@@ -454,3 +454,101 @@ test('LabelController.createLabel and modifyLabels trim the text as String.trim 
   compare(t, 'LBC trim');
 });
 
+test('LabelController.modifyLabels applies the edited values, posts one edit, and undo and redo restore the labels and the selection (LC:535-718; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const h6 = new Home();
+  const m = threeLabels(t, h6);
+  const plain8 = t.label(new Label('plain', 7, 8), 'plain');
+  h6.addLabel(plain8);
+  const z = t.label(new Label('z', 0, 0), 'z');
+  h6.addLabel(z);
+  h6.setSelectedItems([m[0], m[1], plain8]);
+  const s6 = t.undoSupport();
+  const c6 = new LabelController(h6, tracePreferences(page, t), t.viewFactory(), s6);
+  const all = [m[0], m[1], plain8, z];
+  t.line(`S ${P.state(c6)}`);
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('modify unchanged', () => c6.modifyLabels());
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('set a text with a line feed, an alignment, a size and an elevation', () => {
+    c6.setText('multi\nline');
+    c6.setAlignment(Alignment.RIGHT);
+    c6.setFontSize(0.1);
+    c6.setElevation(16777217);
+    c6.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('undo', () => s6.edits[1].undo());
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('redo', () => s6.edits[1].redo());
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('set a font name, a colour, a pitch and a one line text', () => {
+    c6.setText('  padded ');
+    c6.setFontName('Mono');
+    c6.setColor(0xFF010203 | 0);
+    c6.setPitch(0.75);
+    c6.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('undo', () => s6.edits[2].undo());
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('set a blank text and no pitch', () => {
+    c6.setText('   ');
+    c6.setPitch(null);
+    c6.modifyLabels();
+  });
+  t.line(`S ${P.state(c6)}`);
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('undo', () => s6.edits[3].undo());
+  t.act('redo', () => s6.edits[3].redo());
+  t.line(`H ${homeLine(t, P, h6, ...all)}`);
+  t.act('undo again', () => {
+    s6.edits[3].undo();
+    s6.edits[3].undo();
+  });
+  const h7 = new Home();
+  const m9 = threeLabels(t, h7);
+  h7.setSelectedItems([m9[0], m9[2]]);
+  const s7 = t.undoSupport();
+  const c7 = new LabelController(h7, tracePreferences(page, t), t.viewFactory(), s7);
+  t.line(`S ${P.state(c7)}`);
+  t.act('set the alignment only and modify', () => {
+    c7.setAlignment(Alignment.CENTER);
+    c7.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, h7, ...m9)}`);
+  t.act('untouched pitch of a selection with different pitches', () => {
+    h7.setSelectedItems([m9[0], m9[1], m9[2]]);
+    c7.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, h7, ...m9)}`);
+  const h8 = new Home();
+  const c8 = new LabelController(h8, tracePreferences(page, t), t.viewFactory(), null);
+  t.act('modify without selection', () => {
+    c8.setText('x');
+    c8.modifyLabels();
+  });
+  h8.addLabel(t.label(new Label('q', 0, 0), 'q'));
+  h8.setSelectedItems([h8.getLabels()[0]]);
+  t.act('modify without undo support', () => {
+    c8.setText('changed');
+    c8.setPitch(2);
+    c8.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, h8, h8.getLabels()[0])}`);
+  t.act('construct with a null preferences', () => new LabelController(h8, null, t.viewFactory(), null));
+  const h9 = new Home();
+  const inch = t.label(new Label('i', 0, 0), 'inch');
+  h9.addLabel(inch);
+  h9.setSelectedItems([inch]);
+  const c9 = new LabelController(h9, tracePreferences(page, t), t.viewFactory(), null);
+  const unit = page.LengthUnit.INCH;
+  t.act('set 10.5 inches and 4 inches and modify', () => {
+    c9.setElevation(unit.unitToCentimeter(10.5));
+    c9.setFontSize(unit.unitToCentimeter(4));
+    c9.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, h9, inch)}`);
+  compare(t, 'LBC modify');
+});

@@ -2872,21 +2872,21 @@
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
     "lines": {
-      "covered": 804,
+      "covered": 857,
       "total": 859
     },
     "branches": {
-      "covered": 141,
-      "total": 158
+      "covered": 170,
+      "total": 182
     },
     "functions": {
-      "covered": 38,
+      "covered": 42,
       "total": 42
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 3,
+        "dispatch": 2,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -2894,7 +2894,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 1,
+      "superReturn": 2,
       "namespaceMerge": 1
     },
     "leftovers": {
