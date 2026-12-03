@@ -27,49 +27,35 @@
  * @class
  */
 class CompassController implements Controller {
-    /*private*/ home: Home;
+    /*private*/ home: Home = null;
 
-    /*private*/ preferences: any;
+    /*private*/ preferences: any = null;
 
-    /*private*/ viewFactory: ViewFactory;
+    /*private*/ viewFactory: ViewFactory = null;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport = null;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
 
-    /*private*/ compassView: DialogView;
+    /*private*/ compassView: DialogView = null;
 
-    /*private*/ x: number;
+    /*private*/ x: number = 0;
 
-    /*private*/ y: number;
+    /*private*/ y: number = 0;
 
-    /*private*/ diameter: number;
+    /*private*/ diameter: number = 0;
 
-    /*private*/ visible: boolean;
+    /*private*/ visible: boolean = false;
 
-    /*private*/ northDirectionInDegrees: number;
+    /*private*/ northDirectionInDegrees: number = 0;
 
-    /*private*/ latitudeInDegrees: number;
+    /*private*/ latitudeInDegrees: number = 0;
 
-    /*private*/ longitudeInDegrees: number;
+    /*private*/ longitudeInDegrees: number = 0;
 
-    /*private*/ timeZone: string;
+    /*private*/ timeZone: string = null;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.compassView === undefined) { this.compassView = null; }
-        if (this.x === undefined) { this.x = 0; }
-        if (this.y === undefined) { this.y = 0; }
-        if (this.diameter === undefined) { this.diameter = 0; }
-        if (this.visible === undefined) { this.visible = false; }
-        if (this.northDirectionInDegrees === undefined) { this.northDirectionInDegrees = 0; }
-        if (this.latitudeInDegrees === undefined) { this.latitudeInDegrees = 0; }
-        if (this.longitudeInDegrees === undefined) { this.longitudeInDegrees = 0; }
-        if (this.timeZone === undefined) { this.timeZone = null; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -130,9 +116,9 @@ class CompassController implements Controller {
         this.setY(compass.getY());
         this.setDiameter(compass.getDiameter());
         this.setVisible(compass.isVisible());
-        this.setNorthDirectionInDegrees(<number>/* toDegrees */(x => x * 180 / Math.PI)(compass.getNorthDirection()));
-        this.setLatitudeInDegrees(<number>/* toDegrees */(x => x * 180 / Math.PI)(compass.getLatitude()));
-        this.setLongitudeInDegrees(<number>/* toDegrees */(x => x * 180 / Math.PI)(compass.getLongitude()));
+        this.setNorthDirectionInDegrees(Math.toDegrees(compass.getNorthDirection()));
+        this.setLatitudeInDegrees(Math.toDegrees(compass.getLatitude()));
+        this.setLongitudeInDegrees(Math.toDegrees(compass.getLongitude()));
         this.setTimeZone(compass.getTimeZone());
     }
 
@@ -313,9 +299,9 @@ class CompassController implements Controller {
         const y: number = this.getY();
         const diameter: number = this.getDiameter();
         const visible: boolean = this.isVisible();
-        const northDirection: number = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(this.getNorthDirectionInDegrees())); // (float) cast of Java (defect 346)
-        const latitude: number = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(this.getLatitudeInDegrees())); // (float) cast of Java (defect 346)
-        const longitude: number = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(this.getLongitudeInDegrees())); // (float) cast of Java (defect 346)
+        const northDirection: number = Math.fround(Math.toRadians(this.getNorthDirectionInDegrees())); // (float) cast of Java (defect 346)
+        const latitude: number = Math.fround(Math.toRadians(this.getLatitudeInDegrees())); // (float) cast of Java (defect 346)
+        const longitude: number = Math.fround(Math.toRadians(this.getLongitudeInDegrees())); // (float) cast of Java (defect 346)
         const timeZone: string = this.getTimeZone();
         const undoableEdit: javax.swing.undo.UndoableEdit = new CompassController.CompassUndoableEdit(this.home.getCompass(), this.preferences, x, y, diameter, visible, northDirection, latitude, longitude, timeZone);
         CompassController.doModifyCompass(this.home.getCompass(), x, y, diameter, visible, northDirection, latitude, longitude, timeZone);
@@ -357,59 +343,42 @@ namespace CompassController {
      * @extends LocalizedUndoableEdit
      */
     export class CompassUndoableEdit extends LocalizedUndoableEdit {
-        compass: Compass;
+        compass: Compass = null;
 
-        oldX: number;
+        oldX: number = 0;
 
-        oldY: number;
+        oldY: number = 0;
 
-        oldDiameter: number;
+        oldDiameter: number = 0;
 
-        oldNorthDirection: number;
+        oldNorthDirection: number = 0;
 
-        oldLatitude: number;
+        oldLatitude: number = 0;
 
-        oldLongitude: number;
+        oldLongitude: number = 0;
 
-        oldTimeZone: string;
+        oldTimeZone: string = null;
 
-        oldVisible: boolean;
+        oldVisible: boolean = false;
 
-        newX: number;
+        newX: number = 0;
 
-        newY: number;
+        newY: number = 0;
 
-        newDiameter: number;
+        newDiameter: number = 0;
 
-        newNorthDirection: number;
+        newNorthDirection: number = 0;
 
-        newLatitude: number;
+        newLatitude: number = 0;
 
-        newLongitude: number;
+        newLongitude: number = 0;
 
-        newTimeZone: string;
+        newTimeZone: string = null;
 
-        newVisible: boolean;
+        newVisible: boolean = false;
 
         public constructor(compass: Compass, preferences: any, newX: number, newY: number, newDiameter: number, newVisible: boolean, newNorthDirection: number, newLatitude: number, newLongitude: number, newTimeZone: string) {
             super(preferences, CompassController, "undoModifyCompassName");
-            if (this.compass === undefined) { this.compass = null; }
-            if (this.oldX === undefined) { this.oldX = 0; }
-            if (this.oldY === undefined) { this.oldY = 0; }
-            if (this.oldDiameter === undefined) { this.oldDiameter = 0; }
-            if (this.oldNorthDirection === undefined) { this.oldNorthDirection = 0; }
-            if (this.oldLatitude === undefined) { this.oldLatitude = 0; }
-            if (this.oldLongitude === undefined) { this.oldLongitude = 0; }
-            if (this.oldTimeZone === undefined) { this.oldTimeZone = null; }
-            if (this.oldVisible === undefined) { this.oldVisible = false; }
-            if (this.newX === undefined) { this.newX = 0; }
-            if (this.newY === undefined) { this.newY = 0; }
-            if (this.newDiameter === undefined) { this.newDiameter = 0; }
-            if (this.newNorthDirection === undefined) { this.newNorthDirection = 0; }
-            if (this.newLatitude === undefined) { this.newLatitude = 0; }
-            if (this.newLongitude === undefined) { this.newLongitude = 0; }
-            if (this.newTimeZone === undefined) { this.newTimeZone = null; }
-            if (this.newVisible === undefined) { this.newVisible = false; }
             this.compass = compass;
             this.oldX = compass.getX();
             this.oldY = compass.getY();

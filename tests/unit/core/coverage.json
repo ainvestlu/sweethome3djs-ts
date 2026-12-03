@@ -2278,12 +2278,12 @@
   },
   "sh3djs/src/core/viewcontroller/CompassController.ts": {
     "lines": {
-      "covered": 452,
-      "total": 452
+      "covered": 421,
+      "total": 421
     },
     "branches": {
-      "covered": 50,
-      "total": 52
+      "covered": 44,
+      "total": 46
     },
     "functions": {
       "covered": 27,
@@ -2306,7 +2306,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 31
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ContentManager.ts": {
