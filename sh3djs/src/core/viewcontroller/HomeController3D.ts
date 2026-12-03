@@ -1104,7 +1104,18 @@ namespace HomeController3D {
          * @private
          */
         getCameraToAerialViewCenterDistance(): number {
-            return <number>Math.sqrt(Math.pow((this.aerialViewBoundsLowerPoint[0] + this.aerialViewBoundsUpperPoint[0]) / 2 - this.topCamera.getX(), 2) + Math.pow((this.aerialViewBoundsLowerPoint[1] + this.aerialViewBoundsUpperPoint[1]) / 2 - this.topCamera.getY(), 2) + Math.pow((this.aerialViewBoundsLowerPoint[2] + this.aerialViewBoundsUpperPoint[2]) / 2 - this.topCamera.getZ(), 2));
+            return Math.fround(Math.sqrt(Math.pow(Math.fround(this.aerialViewCenter(0) - this.topCamera.getX()), 2) + Math.pow(Math.fround(this.aerialViewCenter(1) - this.topCamera.getY()), 2) + Math.pow(Math.fround(this.aerialViewCenter(2) - this.topCamera.getZ()), 2)));
+        }
+
+        /**
+         * Returns the middle of the aerial view bounds on the given axis, as Java's <code>(lower [axis] + upper [axis]) / 2</code> with floats
+         * (the float sum halved is a float).
+         * @param {number} axis
+         * @return {number}
+         * @private
+         */
+        aerialViewCenter(axis: number): number {
+            return Math.fround(this.aerialViewBoundsLowerPoint[axis] + this.aerialViewBoundsUpperPoint[axis]) / 2;
         }
 
         /**
@@ -1311,16 +1322,16 @@ namespace HomeController3D {
                 this.aerialViewBoundsUpperPoint = [this.MIN_WIDTH, this.MIN_DEPTH, this.MIN_HEIGHT];
             } else if (containsVisibleWalls && selectionEmpty){
                 if (this.MIN_WIDTH > this.aerialViewBoundsUpperPoint[0] - this.aerialViewBoundsLowerPoint[0]){
-                    this.aerialViewBoundsLowerPoint[0] = (this.aerialViewBoundsLowerPoint[0] + this.aerialViewBoundsUpperPoint[0]) / 2 - this.MIN_WIDTH / 2;
-                    this.aerialViewBoundsUpperPoint[0] = this.aerialViewBoundsLowerPoint[0] + this.MIN_WIDTH;
+                    this.aerialViewBoundsLowerPoint[0] = Math.fround(this.aerialViewCenter(0) - this.MIN_WIDTH / 2);
+                    this.aerialViewBoundsUpperPoint[0] = Math.fround(this.aerialViewBoundsLowerPoint[0] + this.MIN_WIDTH);
                 }
                 if (this.MIN_DEPTH > this.aerialViewBoundsUpperPoint[1] - this.aerialViewBoundsLowerPoint[1]){
-                    this.aerialViewBoundsLowerPoint[1] = (this.aerialViewBoundsLowerPoint[1] + this.aerialViewBoundsUpperPoint[1]) / 2 - this.MIN_DEPTH / 2;
-                    this.aerialViewBoundsUpperPoint[1] = this.aerialViewBoundsLowerPoint[1] + this.MIN_DEPTH;
+                    this.aerialViewBoundsLowerPoint[1] = Math.fround(this.aerialViewCenter(1) - this.MIN_DEPTH / 2);
+                    this.aerialViewBoundsUpperPoint[1] = Math.fround(this.aerialViewBoundsLowerPoint[1] + this.MIN_DEPTH);
                 }
                 if (this.MIN_HEIGHT > this.aerialViewBoundsUpperPoint[2] - this.aerialViewBoundsLowerPoint[2]){
-                    this.aerialViewBoundsLowerPoint[2] = (this.aerialViewBoundsLowerPoint[2] + this.aerialViewBoundsUpperPoint[2]) / 2 - this.MIN_HEIGHT / 2;
-                    this.aerialViewBoundsUpperPoint[2] = this.aerialViewBoundsLowerPoint[2] + this.MIN_HEIGHT;
+                    this.aerialViewBoundsLowerPoint[2] = Math.fround(this.aerialViewCenter(2) - this.MIN_HEIGHT / 2);
+                    this.aerialViewBoundsUpperPoint[2] = Math.fround(this.aerialViewBoundsLowerPoint[2] + this.MIN_HEIGHT);
                 }
             }
         }
@@ -1334,6 +1345,8 @@ namespace HomeController3D {
          * @private
          */
         updateAerialViewBounds(x: number, y: number, minZ: number, maxZ: number) {
+            minZ = Math.fround(minZ);
+            maxZ = Math.fround(maxZ);
             if (this.aerialViewBoundsLowerPoint == null){
                 this.aerialViewBoundsLowerPoint = [x, y, minZ];
                 this.aerialViewBoundsUpperPoint = [x, y, maxZ];
@@ -1362,12 +1375,12 @@ namespace HomeController3D {
          * @private
          */
         updateCameraIntervalToAerialViewCenter() {
-            const homeBoundsWidth: number = this.aerialViewBoundsUpperPoint[0] - this.aerialViewBoundsLowerPoint[0];
-            const homeBoundsDepth: number = this.aerialViewBoundsUpperPoint[1] - this.aerialViewBoundsLowerPoint[1];
-            const homeBoundsHeight: number = this.aerialViewBoundsUpperPoint[2] - this.aerialViewBoundsLowerPoint[2];
-            const halfDiagonal: number = <number>Math.sqrt(homeBoundsWidth * homeBoundsWidth + homeBoundsDepth * homeBoundsDepth + homeBoundsHeight * homeBoundsHeight) / 2;
-            this.minDistanceToAerialViewCenter = halfDiagonal * 1.05;
-            this.maxDistanceToAerialViewCenter = Math.max(5 * this.minDistanceToAerialViewCenter, 5000);
+            const homeBoundsWidth: number = Math.fround(this.aerialViewBoundsUpperPoint[0] - this.aerialViewBoundsLowerPoint[0]);
+            const homeBoundsDepth: number = Math.fround(this.aerialViewBoundsUpperPoint[1] - this.aerialViewBoundsLowerPoint[1]);
+            const homeBoundsHeight: number = Math.fround(this.aerialViewBoundsUpperPoint[2] - this.aerialViewBoundsLowerPoint[2]);
+            const halfDiagonal: number = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(homeBoundsWidth * homeBoundsWidth) + Math.fround(homeBoundsDepth * homeBoundsDepth)) + Math.fround(homeBoundsHeight * homeBoundsHeight)))) / 2;
+            this.minDistanceToAerialViewCenter = Math.fround(halfDiagonal * Math.fround(1.05));
+            this.maxDistanceToAerialViewCenter = Math.max(Math.fround(5 * this.minDistanceToAerialViewCenter), 5000);
         }
 
         /**
@@ -1375,22 +1388,24 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public moveCamera(delta: number) {
+            delta = Math.fround(delta);
             super.moveCamera(delta);
-            delta *= 5;
+            delta = Math.fround(delta * 5);
             const newDistanceToCenter: number = this.getCameraToAerialViewCenterDistance() - delta;
             this.placeCameraAt(newDistanceToCenter, false);
         }
 
         public placeCameraAt(distanceToCenter: number, firstPieceOfFurnitureAddedToEmptyHome: boolean) {
+            distanceToCenter = Math.fround(distanceToCenter);
             distanceToCenter = Math.max(distanceToCenter, this.minDistanceToAerialViewCenter);
             distanceToCenter = Math.min(distanceToCenter, this.maxDistanceToAerialViewCenter);
             if (firstPieceOfFurnitureAddedToEmptyHome){
-                distanceToCenter = Math.min(distanceToCenter, 3 * this.minDistanceToAerialViewCenter);
+                distanceToCenter = Math.min(distanceToCenter, Math.fround(3 * this.minDistanceToAerialViewCenter));
             }
             const distanceToCenterAtGroundLevel: number = distanceToCenter * Math.cos(this.topCamera.getPitch());
-            this.topCamera.setX((this.aerialViewBoundsLowerPoint[0] + this.aerialViewBoundsUpperPoint[0]) / 2 + <number>(Math.sin(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setY((this.aerialViewBoundsLowerPoint[1] + this.aerialViewBoundsUpperPoint[1]) / 2 - <number>(Math.cos(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setZ((this.aerialViewBoundsLowerPoint[2] + this.aerialViewBoundsUpperPoint[2]) / 2 + <number>Math.sin(this.topCamera.getPitch()) * distanceToCenter);
+            this.topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            this.topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            this.topCamera.setZ(this.aerialViewCenter(2) + Math.fround(Math.fround(Math.sin(this.topCamera.getPitch())) * distanceToCenter));
         }
 
         /**
@@ -1398,12 +1413,13 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public rotateCameraYaw(delta: number) {
+            delta = Math.fround(delta);
             super.rotateCameraYaw(delta);
-            const newYaw: number = this.topCamera.getYaw() + delta;
+            const newYaw: number = Math.fround(this.topCamera.getYaw() + delta);
             const distanceToCenterAtGroundLevel: number = this.getCameraToAerialViewCenterDistance() * Math.cos(this.topCamera.getPitch());
             this.topCamera.setYaw(newYaw);
-            this.topCamera.setX((this.aerialViewBoundsLowerPoint[0] + this.aerialViewBoundsUpperPoint[0]) / 2 + <number>(Math.sin(newYaw) * distanceToCenterAtGroundLevel));
-            this.topCamera.setY((this.aerialViewBoundsLowerPoint[1] + this.aerialViewBoundsUpperPoint[1]) / 2 - <number>(Math.cos(newYaw) * distanceToCenterAtGroundLevel));
+            this.topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(newYaw) * distanceToCenterAtGroundLevel));
+            this.topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(newYaw) * distanceToCenterAtGroundLevel));
         }
 
         /**
@@ -1411,16 +1427,17 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public rotateCameraPitch(delta: number) {
+            delta = Math.fround(delta);
             super.rotateCameraPitch(delta);
-            let newPitch: number = this.topCamera.getPitch() + delta;
-            newPitch = Math.max(newPitch, <number>0);
-            newPitch = Math.min(newPitch, <number>Math.PI / 2);
+            let newPitch: number = Math.fround(this.topCamera.getPitch() + delta);
+            newPitch = Math.max(newPitch, 0);
+            newPitch = Math.min(newPitch, Math.fround(Math.PI) / 2);
             const distanceToCenter: number = this.getCameraToAerialViewCenterDistance();
             const distanceToCenterAtGroundLevel: number = distanceToCenter * Math.cos(newPitch);
             this.topCamera.setPitch(newPitch);
-            this.topCamera.setX((this.aerialViewBoundsLowerPoint[0] + this.aerialViewBoundsUpperPoint[0]) / 2 + <number>(Math.sin(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setY((this.aerialViewBoundsLowerPoint[1] + this.aerialViewBoundsUpperPoint[1]) / 2 - <number>(Math.cos(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setZ((this.aerialViewBoundsLowerPoint[2] + this.aerialViewBoundsUpperPoint[2]) / 2 + <number>(distanceToCenter * Math.sin(newPitch)));
+            this.topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            this.topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            this.topCamera.setZ(this.aerialViewCenter(2) + Math.fround(distanceToCenter * Math.sin(newPitch)));
         }
 
         /**

@@ -863,8 +863,8 @@
       "total": 1915
     },
     "branches": {
-      "covered": 366,
-      "total": 366
+      "covered": 367,
+      "total": 367
     },
     "functions": {
       "covered": 124,
@@ -1160,8 +1160,8 @@
       "total": 1840
     },
     "branches": {
-      "covered": 389,
-      "total": 389
+      "covered": 388,
+      "total": 388
     },
     "functions": {
       "covered": 126,
@@ -2509,15 +2509,15 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 2263,
+      "covered": 2267,
       "total": 2467
     },
     "branches": {
-      "covered": 366,
-      "total": 518
+      "covered": 367,
+      "total": 519
     },
     "functions": {
-      "covered": 136,
+      "covered": 137,
       "total": 156
     },
     "setAside": {
@@ -2674,16 +2674,16 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
     "lines": {
-      "covered": 1582,
-      "total": 1826
+      "covered": 1760,
+      "total": 1843
     },
     "branches": {
-      "covered": 278,
-      "total": 343
+      "covered": 378,
+      "total": 432
     },
     "functions": {
-      "covered": 94,
-      "total": 119
+      "covered": 117,
+      "total": 120
     },
     "setAside": {
       "branches": {
@@ -2707,15 +2707,15 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2470,
+      "covered": 2472,
       "total": 2800
     },
     "branches": {
-      "covered": 369,
-      "total": 540
+      "covered": 373,
+      "total": 544
     },
     "functions": {
-      "covered": 98,
+      "covered": 99,
       "total": 115
     },
     "setAside": {
@@ -3169,15 +3169,15 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 13476,
+      "covered": 13485,
       "total": 19138
     },
     "branches": {
-      "covered": 1203,
-      "total": 1722
+      "covered": 1207,
+      "total": 1726
     },
     "functions": {
-      "covered": 555,
+      "covered": 556,
       "total": 1072
     },
     "setAside": {

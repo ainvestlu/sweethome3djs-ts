@@ -1,5 +1,18 @@
 # The scenarios played by tests/unit/core/viewcontroller/HomeController3D.test.mjs on the core and, by reflection, by the Java program of
 # java-output.txt on the bb90e71 controller (the commands are described in tests/unit/support/home3d-scenarios.mjs).
+@ HomeController3D(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) starts in the top camera state and follows the home camera (HC3:86-93, 115-121, 296-302)
+prefs unit CENTIMETER
+listen top
+listen obs
+new
+call c.rotateCameraYaw 0.25
+state
+call c.viewFromObserver
+call c.rotateCameraYaw 0.25
+state
+call c.viewFromTop
+call c.rotateCameraYaw 0.25
+state
 @ HomeController3D(...) starts in the observer state when the home camera is the observer camera (HC3:89-91, 1404-1413)
 prefs unit CENTIMETER
 call home.setCamera i:obs
@@ -74,6 +87,135 @@ level l3 Cave -50 12 250
 state
 call l3.setElevation -80
 state
+@ the top camera turns around an empty home, tilts and moves closer or away (HC3:1233-1303)
+prefs unit CENTIMETER
+listen top
+new
+call c.rotateCameraYaw 0.1
+call c.rotateCameraYaw d:0.7
+call c.rotateCameraPitch 0.1
+call c.rotateCameraPitch d:0.3
+call c.moveCamera 10
+call c.moveCamera -10
+call c.moveCamera 1000
+call c.moveCamera -1000
+call c.moveCamera 0.1
+state
+@ the top camera pitch stays between 0 and 90 degrees (HC3:1285-1303)
+prefs unit CENTIMETER
+listen top
+new
+call c.rotateCameraPitch 5
+call c.rotateCameraPitch -5
+call c.rotateCameraPitch -5
+call c.rotateCameraPitch 1.5707964
+call c.rotateCameraPitch 1.5707963
+call c.rotateCameraPitch -0.5
+state
+@ the top camera is placed around walls, whose heights default to the home's (HC3:1051-1081, 1233-1243)
+prefs unit CENTIMETER
+wall w1 0 0 500 0 7.5 250
+wall w2 500 0 500 400 7.5 250
+wall w3 500 400 0 400 7.5 300
+listen top
+new
+call c.rotateCameraYaw 0.3
+call c.moveCamera 33.3
+state
+call w1.setHeight null
+call w2.setHeightAtEnd 400
+state
+call w3.setHeight 120.5
+state
+@ the top camera keeps walls at least one meter wide, deep and 20 cm high (HC3:1190-1207)
+prefs unit CENTIMETER
+wall w1 100 100 140 100 7.5 10
+listen top
+new
+state
+call c.rotateCameraYaw 0.3
+state
+@ the aerial view includes furniture, rooms, polylines, dimension lines and labels of the visible levels (HC3:1083-1188, 1226-1229)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+listen top
+new
+piece p1 100 60 80 200 300 0 0.5
+state
+piece p2 50 50 50 -300 -100 20 1.25
+state
+room r1 0,0 400,0 400,300 0,300
+state
+poly pl1 -500,-500 -400,-450
+state
+dim d1 -300 700 800 700 20 10 40
+state
+label lb1 Hello 900 -50
+call lb1.setPitch 0.25
+state
+call l2.setViewable false
+state
+call l1.setVisible false
+state
+@ the aerial view skips what is not visible in 3D (HC3:1083-1188)
+prefs unit CENTIMETER
+piece p1 100 60 80 200 300 0 0.5
+piece p2 50 50 50 -300 -100 20 1.25
+poly pl1 -500,-500 -400,-450
+dim d1 -300 700 800 700 20 10 40
+label lb1 Hello 900 -50
+label lb2 Pitched 1500 -50
+call lb2.setPitch 0.25
+listen top
+new
+call p2.setVisible false
+call pl1.setVisibleIn3D false
+call d1.setVisibleIn3D false
+state
+call p2.setVisible true
+call pl1.setVisibleIn3D true
+call d1.setVisibleIn3D true
+state
+call lb2.setPitch null
+state
+@ the aerial view of a level's walls, rooms and pieces uses the level elevation (HC3:1051-1188)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+call home.setSelectedLevel i:l2
+wall w1 0 0 500 0 7.5 250
+call w1.setLevel i:l2
+piece p1 100 60 80 200 300 10 0.5
+call p1.setLevel i:l2
+room r1 0,0 400,0 400,300 0,300
+call r1.setLevel i:l2
+poly pl1 -500,-500 -400,-450
+call pl1.setLevel i:l2
+dim d1 -300 700 800 700 20 10 40
+call d1.setLevel i:l2
+label lb1 Hello 900 -50
+call lb1.setPitch 0.25
+call lb1.setLevel i:l2
+listen top
+new
+state
+call l2.setElevation 350
+state
+call l2.setFloorThickness 20
+state
+@ storeCamera stores a copy of the home camera under a name, the newest first, and replaces a camera of the same name (HC3:208-237)
+prefs unit CENTIMETER
+listen home
+new
+call c.storeCamera s:First
+state
+call c.rotateCameraYaw 0.5
+call c.storeCamera s:Second
+state
+call c.rotateCameraYaw 0.25
+call c.storeCamera s:First
+state
 @ storeCamera replaces a stored camera of the same location, time, lens and renderer whatever its name (HC3:215-230)
 prefs unit CENTIMETER
 listen home
@@ -104,6 +246,20 @@ call c.storeCamera s:J
 call c.viewFromTop
 call c.storeCamera s:K
 state
+@ storeCamera keeps at most the maximum count of cameras of the preferences (HC3:232-236)
+prefs unit CENTIMETER
+prefs maxCameras 2
+new
+call c.storeCamera s:A
+call c.rotateCameraYaw 0.5
+call c.storeCamera s:B
+call c.rotateCameraYaw 0.5
+call c.storeCamera s:C
+state
+prefs maxCameras 0
+call c.rotateCameraYaw 0.5
+call c.storeCamera s:D
+state
 @ storeCamera takes a null name only while no camera is stored (HC3:210, 215-218, defect 409)
 prefs unit CENTIMETER
 listen home
@@ -115,6 +271,28 @@ call c.storeCamera s:B
 state
 call top.setX 6
 call c.storeCamera null
+state
+@ goToCamera switches to the observer or top camera, moves it to a stored camera and puts the camera first (HC3:242-254, 1305-1313, 1495-1502)
+prefs unit CENTIMETER
+cam c1 10 20 30 1.5 0.5 1
+ocam o1 100 200 170 2.5 0.25 1.5
+cam c2 -10 -20 300 0.5 0.75 0.5
+call c2.setTime 7777
+call c2.setLens e:SPHERICAL
+call c2.setRenderer s:photo
+call c2.setName s:Far
+call home.setStoredCameras list:c1,o1,c2
+listen home
+listen top
+listen obs
+new
+call c.goToCamera i:o1
+state
+call c.goToCamera i:c2
+state
+call c.goToCamera i:c1
+state
+call c.goToCamera i:c1
 state
 @ goToCamera of a camera that is not stored adds it first (HC3:249-253)
 prefs unit CENTIMETER
@@ -339,6 +517,43 @@ new
 call home.setSelectedLevel i:l2
 call home.setSelectedLevel i:l1
 state
+@ the top state recomputes the camera when walls, rooms, polylines, dimension lines, labels and furniture are added, changed and deleted (HC3:836-914, 958-985)
+prefs unit CENTIMETER
+listen top
+new
+wall w1 0 0 400 0 7.5 250
+call w1.setThickness 20
+remove w1
+room r1 0,0 400,0 400,300 0,300
+call r1.setName s:Kitchen
+call r1.setFloorColor c:FF112233
+remove r1
+poly pl1 0,0 100,100
+call pl1.setThickness 3
+remove pl1
+dim d1 0 0 300 0 20
+call d1.setOffset 30
+remove d1
+label lb1 Hello 100 200
+call lb1.setPitch 0.25
+call lb1.setX 700
+remove lb1
+piece p1 100 60 80 200 300 0 0.5
+call p1.setX 250
+call p1.setHeight 50
+remove p1
+state
+@ the top state sets the first piece added to an empty home closer, and keeps the distance when the home has walls or rooms (HC3:836-914, 1253-1270)
+prefs unit CENTIMETER
+listen top
+new
+piece p1 20 20 20 0 0 0 0
+piece p2 20 20 20 100 0 0 0
+remove p1
+remove p2
+wall w1 0 0 400 0 7.5 250
+piece p3 20 20 20 0 0 0 0
+state
 @ the top state follows the pieces of a group and stops following them when the group is removed (HC3:928-946)
 prefs unit CENTIMETER
 listen top
@@ -350,6 +565,51 @@ call p1.setX 300
 call p2.setElevation 150
 remove g
 call p1.setX 10
+state
+@ the top state follows a group added after it is made (HC3:928-946)
+prefs unit CENTIMETER
+listen top
+new
+piece p1 20 20 20 0 0 0 0
+piece p2 20 20 20 100 0 0 0
+group g p1 p2
+call p1.setX 500
+call c.viewFromObserver
+call p1.setX 900
+remove g
+state
+@ the top state stops listening to the home when the observer state takes over (HC3:949-985, 1321-1358)
+prefs unit CENTIMETER
+wall w1 0 0 400 0 7.5 250
+room r1 0,0 400,0 400,300 0,300
+poly pl1 0,0 100,100
+dim d1 0 0 300 0 20
+label lb1 Hello 100 200
+piece p1 100 60 80 200 300 0 0.5
+level l1 Ground 0 12 250
+listen top
+new
+call c.viewFromObserver
+call w1.setHeight 400
+call r1.setName s:A
+call pl1.setThickness 4
+call d1.setOffset 50
+call lb1.setX 40
+call p1.setX 2000
+call l1.setElevation 20
+wall w2 0 0 700 0 7.5 250
+room r2 0,0 4,0 4,3
+poly pl2 0,0 1,1
+dim d2 0 0 3 0 2
+label lb2 Hi 1 2
+piece p2 1 1 1 1 1 1 0
+level l2 Up 300 12 250
+state
+call c.viewFromTop
+state
+call w1.setHeight 900
+call p1.setX 3000
+call l1.setElevation 30
 state
 @ the top state centred on the selection places the camera on the selected items (HC3:1033-1081)
 prefs unit CENTIMETER
@@ -383,6 +643,217 @@ select lb1
 select w2 r2 pl2 d2 lb2 p2
 select
 select p1 p2
+state
+@ the top state centred on the selection skips items that are not visible or not at a visible level (HC3:1037-1052)
+prefs unit CENTIMETER
+prefs aerial true
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+call home.setSelectedLevel i:l2
+piece p1 100 60 80 200 300 5 0.5
+piece p2 50 50 50 -900 -900 0 0
+poly pl1 -300,-300 -200,-200
+dim d1 0 0 300 0 20
+label lb1 Hello 100 200
+label lb2 Far -2000 -2000
+call lb2.setPitch 0.2
+call p1.setLevel i:l1
+call p2.setLevel i:l2
+call pl1.setVisibleIn3D true
+call d1.setVisibleIn3D true
+call pl1.setLevel i:l2
+call d1.setLevel i:l2
+call lb1.setLevel i:l2
+call lb2.setLevel i:l2
+listen top
+new
+select p1
+select p2
+call p2.setVisible false
+select p2
+call p2.setVisible true
+call pl1.setVisibleIn3D false
+select pl1
+select d1
+call d1.setVisibleIn3D false
+select d1
+select lb1
+select lb2
+call l2.setViewable false
+select lb2
+select obs
+state
+@ the top state keeps the camera distance of a selection, and turns to the preference of the aerial view (HC3:915-921, 998-1021, 1361-1378)
+prefs unit CENTIMETER
+prefs aerial false
+wall w1 0 0 400 0 7.5 250
+piece p1 100 60 80 3000 3000 5 0.5
+listen top
+new
+select p1
+select
+prefs aerial true
+select p1
+call c.moveCamera 10
+select
+select p1
+prefs aerial false
+state
+call c.viewFromObserver
+prefs aerial true
+prefs aerial false
+state
+call c.viewFromTop
+prefs aerial true
+state
+@ the top state turns and tilts around the selection (HC3:1272-1303)
+prefs unit CENTIMETER
+prefs aerial true
+piece p1 100 60 80 200 300 5 0.5
+piece p2 100 60 80 -900 0 5 0.5
+listen top
+new
+select p2
+call c.rotateCameraYaw 0.5
+call c.rotateCameraPitch 0.25
+call c.moveCamera 50
+select p1
+state
+@ a click in the 3D view selects the item under the mouse, in a view that edits (HC3:567-575, 643-686)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+selectionlisten
+new plan
+closest p1
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.releaseMouse 100 200
+state
+closest p2
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.releaseMouse 150 250
+state
+closest null
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.releaseMouse 150 250
+state
+@ a click with the alignment key adds the item under the mouse to the selection, or removes it (HC3:665-686)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+select p1
+new plan
+closest p2
+call c.pressMouse 150 250 1 true true false false e:MOUSE
+call c.releaseMouse 150 250
+state
+call c.pressMouse 150 250 1 true true false false e:MOUSE
+call c.releaseMouse 150 250
+state
+closest null
+call c.pressMouse 150 250 1 true true false false e:MOUSE
+call c.releaseMouse 150 250
+state
+@ a click on an item of a locked base plan selects nothing (HC3:656-661)
+prefs unit CENTIMETER
+prefs editing3D true
+wall w1 0 0 400 0 7.5 250
+piece p1 100 60 80 200 300 0 0
+select p1
+new plan
+closest w1
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.releaseMouse 150 250
+state
+call home.setBasePlanLocked true
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.releaseMouse 150 250
+state
+closest p1
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.releaseMouse 150 250
+state
+@ a double click edits the selected items (HC3:625-628)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+new plan
+call c.pressMouse 150 250 2 false false false false e:MOUSE
+select p1
+call c.pressMouse 150 250 2 false false false false e:MOUSE
+call c.releaseMouse 150 250
+state
+@ a click that moved the mouse or the camera selects nothing (HC3:536-565, 630-631, 653-655, 744-745)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+new plan
+closest null
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.moveMouse 160 260
+call c.releaseMouse 160 260
+state
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.moveCamera 1
+call c.releaseMouse 150 250
+state
+call c.pressMouse 150 250 1 false false false false e:MOUSE
+call c.moveCameraSideways 1
+call c.elevateCamera 1
+call c.rotateCameraYaw 0.1
+call c.rotateCameraPitch 0.1
+call c.modifyFieldOfView 0.1
+call c.goToCamera i:top
+call c.releaseMouse 150 250
+state
+@ the 3D view does nothing with the mouse when editing is off (HC3:567-573, 644-646, 693-695, 754-756)
+prefs unit CENTIMETER
+piece p1 100 60 80 200 300 0 0
+select p1
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+call c.escape
+call c.toggleMagnetism true
+call c.setAlignmentActivated true
+call c.setDuplicationActivated true
+call c.isEditingState
+prefs editing3D true
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.releaseMouse 100 200
+state
+@ the 3D view of a controller with no plan controller ignores the mouse (HC3:567-573, 644-646, 693-695, 754-756)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+closest p1
+new
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+call c.escape
+call c.toggleMagnetism true
+call c.setAlignmentActivated true
+call c.setDuplicationActivated true
+call c.isEditingState
+state
+@ a view that is not a View3D ignores the mouse (HC3:570-573, 644-646)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+closest p1
+view plain
+new plan
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.releaseMouse 100 200
+call c.moveMouse 130 215
 state
 @ the observer state in a view that edits selects the observer camera only when the selection allows (HC3:1416-1428)
 prefs unit CENTIMETER
@@ -429,3 +900,133 @@ new
 call c.getView
 call c.getView
 call c.modifyAttributes
+@ the top state computes its camera in floats, witness 1 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+listen top
+new
+piece p0 1247.6 1862.1469 756.86 -4335.5795 -2930.7 77.72536 3.794
+piece p1 1259.021 1983.5348 1556.6 -4701.63237 -1284.745 85.188 4.5028
+piece p2 241.4 250.1207 1520.1383 -4119.628 31.48 21.716 4.9719
+room r0 -1389.5,-2570.0 667.662,-1850.89 1743.007595,1174.41 -197.809,900.7411
+poly pl0 949.375,-2192.8 314.6,288.6
+label lb0 T 2665.3571 -1991.7614
+call lb0.setPitch 0.806
+call c.rotateCameraPitch d:-0.6267949555929204
+call c.rotateCameraYaw d:-1.8343734580651638
+call c.moveCamera d:3419.6961839814776
+call c.rotateCameraPitch 0.7534
+call c.rotateCameraYaw d:2.823327556354754
+call c.moveCamera 123.17
+call c.moveCamera -151.117313
+call c.moveCamera d:144.08113102920413
+state
+@ the top state computes its camera in floats, witness 2 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+listen top
+new
+wall w0 -18352.8043 12815.872668 7390.0757 -19577.3 19.2 11897.736347
+wall w1 14435.2226 15177.3 15488.84 2951.9 7.014705 6783.019
+piece p0 5076.74 3134.8513 5790.4 -16160.4441 12886.545 29.97993 5.9129
+piece p1 4484.189 7027.93 2492.2442 -6284.584 9563.794 66.9 0.1
+room r0 -10101.46,-2112.0 4234.281887,-5656.31 15041.441,15862.2001 -10104.2,15616.4228
+label lb0 T 736.2 -8586.55
+call lb0.setPitch 0.9
+call c.rotateCameraYaw -0.82
+call c.moveCamera 5801.86
+call c.rotateCameraPitch 0.335
+call c.rotateCameraPitch d:1.005945774604952
+call c.moveCamera d:-250.01931991132633
+call c.rotateCameraPitch 0.26704
+state
+@ the top state computes its camera in floats, witness 3 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+wall w0 32.831 99.2334 97.93 103.1843 4.287 15.2202
+wall w1 84.23 58.264 29.649 23.0977 9.964 15.4279
+listen top
+new
+call c.moveCamera -26.212
+call c.rotateCameraPitch 24.5292
+call c.rotateCameraYaw -31.469
+call c.moveCamera -2.17
+state
+@ the top state computes its camera in floats, witness 4 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+listen top
+new
+piece p0 180.34 129.7 190.03 -251.114 430.966524 72.236 2.710841
+piece p1 114.0026 152.221 155.129 75.394478 -415.07 45.12 1.95
+poly pl0 -178.580742,-10.4317 200.827915,-295.428
+call c.rotateCameraPitch d:0.8154664205222357
+call c.moveCamera 104.917
+call c.moveCamera d:5389.769294757021
+state
+@ the top state computes its camera in floats, witness 5 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+listen top
+piece p0 4921.362 5523.3 1335.452328 -4113.27 2204.412 74.88 6.0
+dim d0 -11792.4621 -10793.26 7528.904 10223.4 13.715067 93.5 191.894
+new
+call c.rotateCameraPitch d:0.6230496578524554
+call c.moveCamera d:-221.43968625410153
+call c.moveCamera d:-8348.121174886597
+call c.rotateCameraPitch d:0.3254166946810486
+state
+@ the top state computes its camera in floats, witness 6 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+listen top
+new
+piece p0 146.78 87.02 174.048784 216.849756 -52.706348 25.4 1.852944
+room r0 -245.2399,-257.997504 53.18,-160.3 55.4636,168.8094 -229.3488,71.093803
+dim d0 -242.4514 129.33 233.197511 -160.73 2.656 8.249861 168.994
+call c.moveCamera d:249.81682891977448
+call c.moveCamera 8086.3902
+call c.rotateCameraYaw d:0.5033552069540583
+call c.rotateCameraPitch -0.0902
+call c.rotateCameraPitch -0.31
+call c.rotateCameraPitch 0.104176
+state
+@ the top state computes its camera in floats, witness 7 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+wall w0 3.987 57.1247 24.7881 0.744 7.436 15.263
+listen top
+new
+call c.moveCamera 2.049
+state
+@ the top state computes its camera in floats, witness 8 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+wall w0 26.09 49.9183 4.86 45.695 6.437 14.37
+listen top
+new
+call c.moveCamera -33.0832
+state
+@ the top state computes its camera in floats, witness 9 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+wall w0 37.19 7.9797 45.7246 0.2913 3.806 19.549
+listen top
+new
+call c.rotateCameraPitch 2.29
+state
+@ the top state computes its camera in floats, witness 10 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+wall w0 105.71 67.478 52.51 9.097 4.6988 2.85
+listen top
+new
+call c.rotateCameraPitch -46.965
+state
+@ the top state computes its camera in floats, witness 11 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+prefs unit CENTIMETER
+prefs aerial true
+level l1 Ground 229.85 8.38 250
+call home.setSelectedLevel i:l1
+wall w0 10.767 27.486 107.431 49.448 3.875 196.79
+call w0.setLevel i:l1
+room r0 7.689,12.114 100.1165,5.494 104.142,118.5185
+call r0.setLevel i:l1
+listen top
+new
+select w0 r0
+call c.moveCamera 20.7196
+call c.moveCamera 1.0239
+call c.rotateCameraYaw 17.6666
+call c.rotateCameraPitch -16.02
+state

@@ -648,6 +648,7 @@ the 15 counted are, in order:
 | 408 | viewcontroller wave, plan 3, Task 4 (V3-T4): the two level listeners of `HomeController3D` added the elevations to the camera's height in doubles, where Java adds floats one at a time | `git log --grep "(V3-T4, defect 408)"` |
 | 409 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.storeCamera(null)` stored the camera when other cameras were stored, where Java throws a `NullPointerException` at `name.equals` | `git log --grep "(V3-T4, defect 409)"` |
 | 410 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.deleteCameras` accepted a null list, and a list longer than the stored cameras, where Java throws a `NullPointerException` and an `IllegalArgumentException` | `git log --grep "(V3-T4, defect 410)"` |
+| 411 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.TopCameraState` computed the aerial view bounds, the distances and the camera's position in doubles, where Java computes them with floats | `git log --grep "(V3-T4, defect 411)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6219,6 +6220,26 @@ the hit-test queries, item 24, are out of scope).
 - After: the null list throws the `TypeError` with that message and a longer list the `IllegalArgumentException` with `Illegal Capacity: <difference>`, before anything is built.
 - Reach: the page's "Delete points of view" dialog passes the cameras it lists, which are all stored; a script may pass others.
 - Proof: "deleteCameras with more cameras than stored fails as ArrayList's capacity does" and "deleteCameras of null fails" (`HomeController3D.test.mjs`), red before the fix.
+
+### HomeController3D.TopCameraState computed the aerial view in doubles (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 411)
+
+- Java: the state keeps its bounds in `float []` (`HomeController3D.java:829-832`) and every method works in floats: the middle of the bounds `(lower + upper) / 2` (`:1023-1031`), the
+  distance `(float)Math.sqrt(Math.pow(..., 2) + ...)` (`:1023-1031`), the extent and half diagonal `(float)Math.sqrt(w * w + d * d + h * h) / 2`, `* 1.05f` and `5 * min`
+  (`:1233-1243`), `delta *= 5` (`:1245-1251`), `placeCameraAt(float ...)` with `3 * min`, `(float)(Math.sin(yaw) * d)` and `(float)Math.sin(pitch) * distance`
+  (`:1253-1270`), `yaw + delta` (`:1272-1283`), `pitch + delta` clamped to `0` and `(float)Math.PI / 2` (`:1285-1303`), and the 1 m / 20 cm minimum of the bounds (`:1190-1207`);
+  its commands take `float` parameters.
+- Before: all of it in doubles, rounded once by the camera's setters (section "the top camera turns around an empty home, tilts and moves closer or away": the camera's x was `-49.833504`,
+  Java `-49.833412`; section "the top camera pitch stays between 0 and 90 degrees", where the pitch is clamped to a double `PI / 2` where Java clamps to the float one: the camera's y was `50.0`,
+  Java `49.99994`).
+- After: `Math.fround` where Java holds a float: the commands' parameters (`delta`, `distanceToCenter` of `placeCameraAt`), the stores into the bounds (`updateAerialViewBounds`' `minZ` and `maxZ`, the
+  1 m and 20 cm adjustments), the middle of the bounds (`aerialViewCenter`: the float sum, halved), the three extents, their squares and sums, the half diagonal, `1.05f`, `5 * min`, `3 * min`,
+  the casts of the sines and cosines, and the sums of an angle and its delta. A float sum that the next operation or a camera setter rounds again has no `Math.fround` of its own, nor has a float
+  halved (exact).
+- Witnesses printed by OpenJDK 21: the 11 sections "the top state computes its camera in floats, witness 1 ... 11", picked from 12 500 random homes (large and small, with levels, with the aerial view
+  centred on a selection) as a greedy cover of the mutants: removing any single `Math.fround` of the class (43 sites) turns at least one of the 26 hand-written sections or of these red
+  (the hand-written sections alone left 48 of the first draft's 63 sites alive; the redundant ones were dropped, the others each got a witness).
+- Reach: every top camera move of the 3D view (the mouse wheel and arrows, the aerial view's centring on a selection, every item added, moved or deleted).
+- Proof: the sections above and the 26 hand-written ones that Java's floats made red (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

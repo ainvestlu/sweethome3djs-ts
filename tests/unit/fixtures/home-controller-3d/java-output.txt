@@ -456,6 +456,30 @@
 #     }
 #   }
 # }
+@ HomeController3D(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) starts in the top camera state and follows the home camera (HC3:86-93, 115-121, 296-302)
+A prefs unit CENTIMETER
+A listen top
+A listen obs
+A new
+M top X 50.0 49.999912
+A call c.rotateCameraYaw 0.25
+M top YAW 3.1415927 3.3915927
+M top X 49.999912 -197.40405
+M top Y 1050.0 1018.9124
+A state
+S cam=top top=Camera(-197.40405 1018.9124 1010.0 3.3915927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.viewFromObserver
+A call c.rotateCameraYaw 0.25
+M obs YAW 5.4977875 5.7477875
+A state
+S cam=obs top=Camera(-197.40405 1018.9124 1010.0 3.3915927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.7477875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call c.viewFromTop
+A call c.rotateCameraYaw 0.25
+M top YAW 3.3915927 3.6415927
+M top X -197.40405 -429.42563
+M top Y 1018.9124 927.5825
+A state
+S cam=top top=Camera(-429.42563 927.5825 1010.0 3.6415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.7477875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
 @ HomeController3D(...) starts in the observer state when the home camera is the observer camera (HC3:89-91, 1404-1413)
 A prefs unit CENTIMETER
 A call home.setCamera i:obs
@@ -597,6 +621,253 @@ S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midda
 A call l3.setElevation -80
 A state
 S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 310.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the top camera turns around an empty home, tilts and moves closer or away (HC3:1233-1303)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A call c.rotateCameraYaw 0.1
+M top YAW 3.1415927 3.2415926
+M top X 49.999912 -49.833412
+M top Y 1050.0 1045.0042
+A call c.rotateCameraYaw d:0.7
+M top YAW 3.2415926 3.9415927
+M top X -49.833412 -667.3561
+M top Y 1045.0042 746.70667
+A call c.rotateCameraPitch 0.1
+M top PITCH 0.7853982 0.8853982
+M top X -667.3561 -592.1561
+M top Y 746.70667 673.6714
+M top Z 1010.0 1104.8375
+A call c.rotateCameraPitch d:0.3
+M top PITCH 0.8853982 1.1853982
+M top X -592.1561 -331.37704
+M top Y 673.6714 420.39893
+M top Z 1104.8375 1320.4794
+A call c.moveCamera 10
+M top X -331.37704 -317.8933
+M top Y 420.39893 407.30334
+M top Z 1320.4794 1274.1469
+A call c.moveCamera -10
+M top X -317.8933 -331.37704
+M top Y 407.30334 420.39893
+M top Z 1274.1469 1320.4794
+A call c.moveCamera 1000
+M top X -331.37704 29.778475
+M top Y 420.39893 69.639435
+M top Z 1320.4794 79.48476
+A call c.moveCamera -1000
+M top X 29.778475 -1298.3715
+M top Y 69.639435 1359.558
+M top Z 79.48476 4643.244
+A call c.moveCamera 0.1
+M top X -1298.3715 -1298.2367
+M top Y 1359.558 1359.427
+M top Z 4643.244 4642.781
+A state
+S cam=top top=Camera(-1298.2367 1359.427 4642.781 3.9415927 1.1853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top camera pitch stays between 0 and 90 degrees (HC3:1285-1303)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A call c.rotateCameraPitch 5
+M top PITCH 0.7853982 1.5707964
+M top X 49.999912 50.0
+M top Y 1050.0 49.99994
+M top Z 1010.0 1424.2136
+A call c.rotateCameraPitch -5
+M top PITCH 1.5707964 0.0
+M top X 50.0 49.999878
+M top Y 49.99994 1464.2136
+M top Z 1424.2136 10.0
+A call c.rotateCameraPitch -5
+A call c.rotateCameraPitch 1.5707964
+M top PITCH 0.0 1.5707964
+M top X 49.999878 50.0
+M top Y 1464.2136 49.99994
+M top Z 10.0 1424.2136
+A call c.rotateCameraPitch 1.5707963
+A call c.rotateCameraPitch -0.5
+M top PITCH 1.5707964 1.0707964
+M top X 50.0 49.99994
+M top Y 49.99994 728.0101
+M top Z 1424.2136 1251.0892
+A state
+S cam=top top=Camera(49.99994 728.0101 1251.0892 3.1415927 1.0707964 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top camera is placed around walls, whose heights default to the home's (HC3:1051-1081, 1233-1243)
+A prefs unit CENTIMETER
+A wall w1 0 0 500 0 7.5 250
+A wall w2 500 0 500 400 7.5 250
+A wall w3 500 400 0 400 7.5 300
+A listen top
+A new
+M top X 50.0 251.87492
+M top Y 1050.0 1066.8488
+M top Z 1010.0 1016.84875
+A call c.rotateCameraYaw 0.3
+M top YAW 3.1415927 3.4415927
+M top X 251.87492 -4.296356
+M top Y 1066.8488 1028.1323
+A call c.moveCamera 33.3
+M top X -4.296356 30.496216
+M top Y 1028.1323 915.65735
+M top Z 1016.84875 899.1155
+A state
+S cam=top top=Camera(30.496216 915.65735 899.1155 3.4415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call w1.setHeight null
+A call w2.setHeightAtEnd 400
+M top Z 899.1155 949.1155
+A state
+S cam=top top=Camera(30.496216 915.65735 949.1155 3.4415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call w3.setHeight 120.5
+A state
+S cam=top top=Camera(30.496216 915.65735 949.1155 3.4415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top camera keeps walls at least one meter wide, deep and 20 cm high (HC3:1190-1207)
+A prefs unit CENTIMETER
+A wall w1 100 100 140 100 7.5 10
+A listen top
+A new
+M top X 50.0 119.999916
+M top Y 1050.0 1079.1387
+M top Z 1010.0 984.1387
+A state
+S cam=top top=Camera(119.999916 1079.1387 984.1387 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.rotateCameraYaw 0.3
+M top YAW 3.1415927 3.4415927
+M top X 119.999916 -169.35529
+M top Y 1079.1387 1035.4069
+A state
+S cam=top top=Camera(-169.35529 1035.4069 984.1387 3.4415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the aerial view includes furniture, rooms, polylines, dimension lines and labels of the visible levels (HC3:1083-1188, 1226-1229)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A listen top
+A new
+M top X 50.0 49.999912
+A piece p1 100 60 80 200 300 0 0.5
+M top X 49.999912 199.99998
+M top Y 1050.0 493.211
+M top Z 1010.0 233.21101
+A state
+S cam=top top=Camera(199.99998 493.211 233.21101 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A piece p2 50 50 50 -300 -100 20 1.25
+M top X 199.99998 -36.67291
+M top Y 493.211 393.66583
+M top Z 233.21101 324.32028
+A state
+S cam=top top=Camera(-36.67291 393.66583 324.32028 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A room r1 0,0 400,0 400,300 0,300
+M top X -36.67291 34.19614
+M top Y 393.66583 435.91992
+M top Z 324.32028 366.57437
+A state
+S cam=top top=Camera(34.19614 435.91992 366.57437 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A poly pl1 -500,-500 -400,-450
+A state
+S cam=top top=Camera(34.19614 435.91992 366.57437 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A dim d1 -300 700 800 700 20 10 40
+A state
+S cam=top top=Camera(34.19614 435.91992 366.57437 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A label lb1 Hello 900 -50
+A call lb1.setPitch 0.25
+M top X 34.19614 284.19614
+M top Y 435.91992 601.20795
+M top Z 366.57437 531.8624
+A state
+S cam=top top=Camera(284.19614 601.20795 531.8624 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call l2.setViewable false
+A state
+S cam=top top=Camera(284.19614 601.20795 531.8624 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call l1.setVisible false
+A state
+S cam=top top=Camera(284.19614 601.20795 531.8624 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the aerial view skips what is not visible in 3D (HC3:1083-1188)
+A prefs unit CENTIMETER
+A piece p1 100 60 80 200 300 0 0.5
+A piece p2 50 50 50 -300 -100 20 1.25
+A poly pl1 -500,-500 -400,-450
+A dim d1 -300 700 800 700 20 10 40
+A label lb1 Hello 900 -50
+A label lb2 Pitched 1500 -50
+A call lb2.setPitch 0.25
+A listen top
+A new
+M top X 50.0 584.1961
+M top Y 1050.0 1136.7444
+M top Z 1010.0 1067.3988
+A call p2.setVisible false
+M top X 584.1961 820.86896
+M top Y 1136.7444 1177.5482
+A call pl1.setVisibleIn3D false
+A call d1.setVisibleIn3D false
+A state
+S cam=top top=Camera(820.86896 1177.5482 1067.3988 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call p2.setVisible true
+M top X 820.86896 584.1961
+M top Y 1177.5482 1136.7444
+A call pl1.setVisibleIn3D true
+M top X 584.1961 499.9999
+M top Y 1136.7444 952.5482
+A call d1.setVisibleIn3D true
+M top Y 952.5482 1137.3988
+A state
+S cam=top top=Camera(499.9999 1137.3988 1067.3988 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call lb2.setPitch null
+M top X 499.9999 149.99991
+A state
+S cam=top top=Camera(149.99991 1137.3988 1067.3988 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the aerial view of a level's walls, rooms and pieces uses the level elevation (HC3:1051-1188)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A call home.setSelectedLevel i:l2
+A wall w1 0 0 500 0 7.5 250
+A call w1.setLevel i:l2
+A piece p1 100 60 80 200 300 10 0.5
+A call p1.setLevel i:l2
+A room r1 0,0 400,0 400,300 0,300
+A call r1.setLevel i:l2
+A poly pl1 -500,-500 -400,-450
+A call pl1.setLevel i:l2
+A dim d1 -300 700 800 700 20 10 40
+A call d1.setLevel i:l2
+A label lb1 Hello 900 -50
+A call lb1.setPitch 0.25
+A call lb1.setLevel i:l2
+A listen top
+A new
+M top X 50.0 449.99994
+M top Y 1050.0 1019.04407
+M top Z 1010.0 1143.8948
+A state
+S cam=top top=Camera(449.99994 1019.04407 1143.8948 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call l2.setElevation 350
+M top Z 1143.8948 1168.8948
+A state
+S cam=top top=Camera(449.99994 1019.04407 1168.8948 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 220.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call l2.setFloorThickness 20
+A state
+S cam=top top=Camera(449.99994 1019.04407 1168.8948 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 220.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ storeCamera stores a copy of the home camera under a name, the newest first, and replaces a camera of the same name (HC3:208-237)
+A prefs unit CENTIMETER
+A listen home
+A new
+A call c.storeCamera s:First
+M home STORED_CAMERAS [] [n1]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'First')] SEL
+A call c.rotateCameraYaw 0.5
+A call c.storeCamera s:Second
+M home STORED_CAMERAS [n1] [n2,n1]
+A state
+S cam=top top=Camera(-429.42563 927.5825 1010.0 3.6415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n2:Camera(-429.42563 927.5825 1010.0 3.6415927 0.7853982 1.0995575 time=midday PINHOLE null 'Second'), n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'First')] SEL
+A call c.rotateCameraYaw 0.25
+A call c.storeCamera s:First
+M home STORED_CAMERAS [n2,n1] [n3,n2]
+A state
+S cam=top top=Camera(-631.63885 781.68884 1010.0 3.8915927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n3:Camera(-631.63885 781.68884 1010.0 3.8915927 0.7853982 1.0995575 time=midday PINHOLE null 'First'), n2:Camera(-429.42563 927.5825 1010.0 3.6415927 0.7853982 1.0995575 time=midday PINHOLE null 'Second')] SEL
 @ storeCamera replaces a stored camera of the same location, time, lens and renderer whatever its name (HC3:215-230)
 A prefs unit CENTIMETER
 A listen home
@@ -645,6 +916,22 @@ A call c.storeCamera s:K
 M home STORED_CAMERAS [n10,n9,n8,n6,n5,n4] [n11,n10,n8,n6,n5,n4]
 A state
 S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 1.5 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n11:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null 'K'), n10:ObserverCamera(50.0 50.0 170.0 1.5 0.19634955 1.0995575 time=midday PINHOLE null 'J'), n8:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 SPHERICAL null 'H'), n6:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'F'), n5:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'other' 'E'), n4:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' 'D')] SEL
+@ storeCamera keeps at most the maximum count of cameras of the preferences (HC3:232-236)
+A prefs unit CENTIMETER
+A prefs maxCameras 2
+A new
+A call c.storeCamera s:A
+A call c.rotateCameraYaw 0.5
+A call c.storeCamera s:B
+A call c.rotateCameraYaw 0.5
+A call c.storeCamera s:C
+A state
+S cam=top top=Camera(-791.4712 590.30206 1010.0 4.141593 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n1:Camera(-791.4712 590.30206 1010.0 4.141593 0.7853982 1.0995575 time=midday PINHOLE null 'C'), n2:Camera(-429.42563 927.5825 1010.0 3.6415927 0.7853982 1.0995575 time=midday PINHOLE null 'B')] SEL
+A prefs maxCameras 0
+A call c.rotateCameraYaw 0.5
+A call c.storeCamera s:D
+A state
+S cam=top top=Camera(-947.49506 120.73688 1010.0 4.641593 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
 @ storeCamera takes a null name only while no camera is stored (HC3:210, 215-218, defect 409)
 A prefs unit CENTIMETER
 A listen home
@@ -663,6 +950,73 @@ A call c.storeCamera null
 X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "name" is null
 A state
 S cam=top top=Camera(6.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n2:Camera(5.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'B'), n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null)] SEL
+@ goToCamera switches to the observer or top camera, moves it to a stored camera and puts the camera first (HC3:242-254, 1305-1313, 1495-1502)
+A prefs unit CENTIMETER
+A cam c1 10 20 30 1.5 0.5 1
+A ocam o1 100 200 170 2.5 0.25 1.5
+A cam c2 -10 -20 300 0.5 0.75 0.5
+A call c2.setTime 7777
+A call c2.setLens e:SPHERICAL
+A call c2.setRenderer s:photo
+A call c2.setName s:Far
+A call home.setStoredCameras list:c1,o1,c2
+A listen home
+A listen top
+A listen obs
+A new
+M top X 50.0 49.999912
+A call c.goToCamera i:o1
+M home CAMERA top obs
+M obs X 50.0 100.0
+M obs Y 50.0 200.0
+M obs YAW 5.4977875 2.5
+M obs PITCH 0.19634955 0.25
+M obs FIELD_OF_VIEW 1.0995575 1.5
+M home STORED_CAMERAS [c1,o1,c2] [o1,c1,c2]
+A state
+S cam=obs top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null) stored=[o1:ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null), c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null), c2:Camera(-10.0 -20.0 300.0 0.5 0.75 0.5 time=7777 SPHERICAL 'photo' 'Far')] SEL obs
+A call c.goToCamera i:c2
+M home CAMERA obs top
+M top X 49.999912 -10.0
+M top Y 1050.0 -20.0
+M top Z 1010.0 300.0
+M top YAW 3.1415927 0.5
+M top PITCH 0.7853982 0.75
+M top FIELD_OF_VIEW 1.0995575 0.5
+M top TIME 1796299200000 7777
+M top LENS PINHOLE SPHERICAL
+M top RENDERER null 'photo'
+M top X -10.0 156.74637
+M top Y -20.0 -145.39792
+M top Z 300.0 217.42438
+M home STORED_CAMERAS [o1,c1,c2] [c2,o1,c1]
+A state
+S cam=top top=Camera(156.74637 -145.39792 217.42438 0.5 0.75 0.5 time=7777 SPHERICAL 'photo' null) obs=ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null) stored=[c2:Camera(-10.0 -20.0 300.0 0.5 0.75 0.5 time=7777 SPHERICAL 'photo' 'Far'), o1:ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null), c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL
+A call c.goToCamera i:c1
+M top X 156.74637 10.0
+M top Y -145.39792 20.0
+M top Z 217.42438 30.0
+M top YAW 0.5 1.5
+M top PITCH 0.75 0.5
+M top FIELD_OF_VIEW 0.5 1.0
+M top TIME 7777 1796299200000
+M top LENS SPHERICAL PINHOLE
+M top RENDERER 'photo' null
+M top X 10.0 115.64068
+M top Y 20.0 45.3451
+M top Z 30.0 45.949722
+M home STORED_CAMERAS [c2,o1,c1] [c1,c2,o1]
+A state
+S cam=top top=Camera(115.64068 45.3451 45.949722 1.5 0.5 1.0 time=midday PINHOLE null null) obs=ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null), c2:Camera(-10.0 -20.0 300.0 0.5 0.75 0.5 time=7777 SPHERICAL 'photo' 'Far'), o1:ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null)] SEL
+A call c.goToCamera i:c1
+M top X 115.64068 10.0
+M top Y 45.3451 20.0
+M top Z 45.949722 30.0
+M top X 10.0 115.64068
+M top Y 20.0 45.3451
+M top Z 30.0 45.949722
+A state
+S cam=top top=Camera(115.64068 45.3451 45.949722 1.5 0.5 1.0 time=midday PINHOLE null null) obs=ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null), c2:Camera(-10.0 -20.0 300.0 0.5 0.75 0.5 time=7777 SPHERICAL 'photo' 'Far'), o1:ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=midday PINHOLE null null)] SEL
 @ goToCamera of a camera that is not stored adds it first (HC3:249-253)
 A prefs unit CENTIMETER
 A cam c1 10 20 30 1.5 0.5 1
@@ -1007,6 +1361,85 @@ M obs Z 935.30115 818.82007
 M obs HEIGHT 1002.1084 877.3072
 A state
 S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 818.82007 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the top state recomputes the camera when walls, rooms, polylines, dimension lines, labels and furniture are added, changed and deleted (HC3:836-914, 958-985)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A wall w1 0 0 400 0 7.5 250
+M top X 49.999912 199.99991
+M top Y 1050.0 1000.0
+M top Z 1010.0 1125.0
+A call w1.setThickness 20
+A remove w1
+M top X 199.99991 49.999912
+M top Y 1000.0 1050.0
+M top Z 1125.0 1010.0
+A room r1 0,0 400,0 400,300 0,300
+M top X 49.999912 199.99991
+M top Y 1050.0 1150.0
+A call r1.setName s:Kitchen
+A call r1.setFloorColor c:FF112233
+A remove r1
+M top X 199.99991 49.999912
+M top Y 1150.0 1050.0
+A poly pl1 0,0 100,100
+A call pl1.setThickness 3
+A remove pl1
+A dim d1 0 0 300 0 20
+A call d1.setOffset 30
+A remove d1
+A label lb1 Hello 100 200
+A call lb1.setPitch 0.25
+M top X 49.999912 99.999916
+M top Y 1050.0 1200.0
+A call lb1.setX 700
+M top X 99.999916 699.99994
+A remove lb1
+M top X 699.99994 49.999912
+M top Y 1200.0 1050.0
+A piece p1 100 60 80 200 300 0 0.5
+M top X 49.999912 199.99998
+M top Y 1050.0 493.211
+M top Z 1010.0 233.21101
+A call p1.setX 250
+M top X 199.99998 249.99998
+A call p1.setHeight 50
+A remove p1
+M top X 249.99998 49.999985
+M top Y 493.211 243.21101
+M top Z 233.21101 203.21101
+A state
+S cam=top top=Camera(49.999985 243.21101 203.21101 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state sets the first piece added to an empty home closer, and keeps the distance when the home has walls or rooms (HC3:836-914, 1253-1270)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A piece p1 20 20 20 0 0 0 0
+M top X 49.999912 -3.372724E-6
+M top Y 1050.0 38.579464
+M top Z 1010.0 48.579464
+A piece p2 20 20 20 100 0 0 0
+M top X -3.372724E-6 49.999996
+M top Y 38.579464 45.768433
+M top Z 48.579464 55.768433
+A remove p1
+M top X 49.999996 99.99999
+A remove p2
+M top X 99.99999 49.999996
+M top Y 45.768433 103.0224
+M top Z 55.768433 63.022396
+A wall w1 0 0 400 0 7.5 250
+M top X 49.999996 199.99998
+M top Y 103.0224 179.00111
+M top Z 63.022396 304.0011
+A piece p3 20 20 20 0 0 0 0
+M top X 199.99998 194.99998
+M top Y 179.00111 182.09251
+M top Z 304.0011 307.09253
+A state
+S cam=top top=Camera(194.99998 182.09251 307.09253 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
 @ the top state follows the pieces of a group and stops following them when the group is removed (HC3:928-946)
 A prefs unit CENTIMETER
 A listen top
@@ -1028,6 +1461,79 @@ M top Z 1110.3048 1035.3048
 A call p1.setX 10
 A state
 S cam=top top=Camera(49.999912 1075.3048 1035.3048 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state follows a group added after it is made (HC3:928-946)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A piece p1 20 20 20 0 0 0 0
+M top X 49.999912 -3.372724E-6
+M top Y 1050.0 38.579464
+M top Z 1010.0 48.579464
+A piece p2 20 20 20 100 0 0 0
+M top X -3.372724E-6 49.999996
+M top Y 38.579464 45.768433
+M top Z 48.579464 55.768433
+A group g p1 p2
+M top X 49.999996 99.99999
+M top X 99.99999 49.999996
+M top Y 45.768433 103.0224
+M top Z 55.768433 63.022396
+M top Y 103.0224 53.022396
+A call p1.setX 500
+M top X 49.999996 300.0
+M top Y 53.022396 156.27019
+M top Z 63.022396 166.27019
+A call c.viewFromObserver
+A call p1.setX 900
+A remove g
+A state
+S cam=obs top=Camera(300.0 156.27019 166.27019 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the top state stops listening to the home when the observer state takes over (HC3:949-985, 1321-1358)
+A prefs unit CENTIMETER
+A wall w1 0 0 400 0 7.5 250
+A room r1 0,0 400,0 400,300 0,300
+A poly pl1 0,0 100,100
+A dim d1 0 0 300 0 20
+A label lb1 Hello 100 200
+A piece p1 100 60 80 200 300 0 0.5
+A level l1 Ground 0 12 250
+A listen top
+A new
+M top X 50.0 199.99992
+M top Y 1050.0 1060.5096
+M top Z 1010.0 1012.2352
+A call c.viewFromObserver
+A call w1.setHeight 400
+A call r1.setName s:A
+A call pl1.setThickness 4
+A call d1.setOffset 50
+A call lb1.setX 40
+A call p1.setX 2000
+A call l1.setElevation 20
+A wall w2 0 0 700 0 7.5 250
+A room r2 0,0 4,0 4,3
+A poly pl2 0,0 1,1
+A dim d2 0 0 3 0 2
+A label lb2 Hi 1 2
+A piece p2 1 1 1 1 1 1 0
+A level l2 Up 300 12 250
+A state
+S cam=obs top=Camera(199.99992 1060.5096 1012.2352 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call c.viewFromTop
+M top X 199.99992 1029.1309
+M top Z 1012.2352 1087.2352
+A state
+S cam=top top=Camera(1029.1309 1060.5096 1087.2352 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call w1.setHeight 900
+M top Z 1087.2352 1337.2352
+A call p1.setX 3000
+M top X 1029.1309 1529.1309
+M top Y 1060.5096 1364.0131
+M top Z 1337.2352 1640.7386
+A call l1.setElevation 30
+A state
+S cam=top top=Camera(1529.1309 1364.0131 1640.7386 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
 @ the top state centred on the selection places the camera on the selected items (HC3:1033-1081)
 A prefs unit CENTIMETER
 A prefs aerial true
@@ -1087,6 +1593,350 @@ M top Y 2628.1584 2190.8079
 M top Z 2603.1584 2520.6584
 A state
 S cam=top top=Camera(-333.36926 2190.8079 2520.6584 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1 p2
+@ the top state centred on the selection skips items that are not visible or not at a visible level (HC3:1037-1052)
+A prefs unit CENTIMETER
+A prefs aerial true
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A call home.setSelectedLevel i:l2
+A piece p1 100 60 80 200 300 5 0.5
+A piece p2 50 50 50 -900 -900 0 0
+A poly pl1 -300,-300 -200,-200
+A dim d1 0 0 300 0 20
+A label lb1 Hello 100 200
+A label lb2 Far -2000 -2000
+A call lb2.setPitch 0.2
+A call p1.setLevel i:l1
+A call p2.setLevel i:l2
+A call pl1.setVisibleIn3D true
+A call d1.setVisibleIn3D true
+A call pl1.setLevel i:l2
+A call d1.setLevel i:l2
+A call lb1.setLevel i:l2
+A call lb2.setLevel i:l2
+A listen top
+A new
+M top X 50.0 -850.0001
+M top Y 1050.0 759.15076
+M top Z 1010.0 1761.5013
+A select p1
+M top X -850.0001 199.99986
+M top Y 759.15076 1884.0013
+M top Z 1761.5013 1629.0013
+A select p2
+M top X 199.99986 -900.0001
+M top Y 1884.0013 684.00134
+M top Z 1629.0013 1909.0013
+A call p2.setVisible false
+M top X -900.0001 -850.0001
+M top Y 684.00134 759.15076
+M top Z 1909.0013 1736.5013
+A select p2
+A call p2.setVisible true
+M top X -850.0001 -900.0001
+M top Y 759.15076 684.00134
+M top Z 1736.5013 1909.0013
+A call pl1.setVisibleIn3D false
+A select pl1
+M top X -900.0001 -850.0001
+M top Y 684.00134 759.15076
+M top Z 1909.0013 1761.5013
+A select d1
+M top X -850.0001 149.99986
+M top Y 759.15076 1594.0013
+M top Z 1761.5013 1884.0013
+A call d1.setVisibleIn3D false
+M top X 149.99986 -870.86914
+M top Y 1594.0013 759.15076
+M top Z 1884.0013 1761.5013
+A select d1
+A select lb1
+A select lb2
+M top X -870.86914 -2000.0001
+M top Y 759.15076 -415.99866
+M top Z 1761.5013 1884.0013
+A call l2.setViewable false
+M top X -2000.0001 199.99986
+M top Y -415.99866 1884.0013
+M top Z 1884.0013 1629.0013
+A select lb2
+A select obs
+A state
+S cam=top top=Camera(199.99986 1884.0013 1629.0013 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the top state keeps the camera distance of a selection, and turns to the preference of the aerial view (HC3:915-921, 998-1021, 1361-1378)
+A prefs unit CENTIMETER
+A prefs aerial false
+A wall w1 0 0 400 0 7.5 250
+A piece p1 100 60 80 3000 3000 5 0.5
+A listen top
+A new
+M top X 50.0 1529.1309
+M top Y 1050.0 3130.438
+M top Z 1010.0 1732.1637
+A select p1
+A select
+A prefs aerial true
+A select p1
+M top X 1529.1309 2999.9998
+M top Y 3130.438 4607.1636
+M top Z 1732.1637 1652.1636
+A call c.moveCamera 10
+M top Y 4607.1636 4571.808
+M top Z 1652.1636 1616.8082
+A select
+M top X 2999.9998 1529.1309
+M top Y 4571.808 3130.438
+M top Z 1616.8082 1732.1637
+A select p1
+M top X 1529.1309 2999.9998
+M top Y 3130.438 4607.1636
+M top Z 1732.1637 1652.1636
+A prefs aerial false
+M top X 2999.9998 1529.1309
+M top Y 4607.1636 3130.438
+M top Z 1652.1636 1732.1637
+A state
+S cam=top top=Camera(1529.1309 3130.438 1732.1637 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.viewFromObserver
+A prefs aerial true
+A prefs aerial false
+A state
+S cam=obs top=Camera(1529.1309 3130.438 1732.1637 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call c.viewFromTop
+A prefs aerial true
+A state
+S cam=top top=Camera(1529.1309 3130.438 1732.1637 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state turns and tilts around the selection (HC3:1272-1303)
+A prefs unit CENTIMETER
+A prefs aerial true
+A piece p1 100 60 80 200 300 5 0.5
+A piece p2 100 60 80 -900 0 5 0.5
+A listen top
+A new
+M top X 50.0 -350.0001
+M top Y 1050.0 1124.9935
+M top Z 1010.0 1019.9935
+A select p2
+M top X -350.0001 -900.00006
+M top Y 1124.9935 974.9935
+A call c.rotateCameraYaw 0.5
+M top YAW 3.1415927 3.6415927
+M top X -900.00006 -1367.4369
+M top Y 974.9935 855.63727
+A call c.rotateCameraPitch 0.25
+M top PITCH 0.7853982 1.0353982
+M top X -1367.4369 -1237.2596
+M top Y 855.63727 617.3495
+M top Z 1019.9935 1230.9008
+A call c.moveCamera 50
+M top X -1237.2596 -1176.1108
+M top Y 617.3495 505.41745
+M top Z 1230.9008 1015.8843
+A select p1
+M top X -1176.1108 -76.11087
+M top Y 505.41745 805.4175
+A state
+S cam=top top=Camera(-76.11087 805.4175 1015.8843 3.6415927 1.0353982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ a click in the 3D view selects the item under the mouse, in a view that edits (HC3:567-575, 643-686)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A selectionlisten
+A new plan
+F createPlanView home preferences controller
+A closest p1
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+A call c.releaseMouse 100 200
+V closest 100 200
+M selection p1
+A state
+S cam=top top=Camera(399.9999 1201.6373 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A closest p2
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+M selection p2
+A state
+S cam=top top=Camera(399.9999 1201.6373 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p2
+A closest null
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+M selection
+A state
+S cam=top top=Camera(399.9999 1201.6373 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ a click with the alignment key adds the item under the mouse to the selection, or removes it (HC3:665-686)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A select p1
+A new plan
+F createPlanView home preferences controller
+A closest p2
+A call c.pressMouse 150 250 1 true true false false e:MOUSE
+F createView3D home preferences controller
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(399.9999 1201.6373 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1 p2
+A call c.pressMouse 150 250 1 true true false false e:MOUSE
+V closest 150 250
+V world 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(399.9999 1201.6373 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A closest null
+A call c.pressMouse 150 250 1 true true false false e:MOUSE
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(399.9999 1201.6373 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ a click on an item of a locked base plan selects nothing (HC3:656-661)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A wall w1 0 0 400 0 7.5 250
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A new plan
+F createPlanView home preferences controller
+A closest w1
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(199.99992 1055.3895 1017.2646 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL w1
+A call home.setBasePlanLocked true
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(199.99992 1055.3895 1017.2646 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A closest p1
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+V closest 150 250
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(199.99992 1055.3895 1017.2646 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ a double click edits the selected items (HC3:625-628)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 150 250 2 false false false false e:MOUSE
+F createView3D home preferences controller
+A select p1
+A call c.pressMouse 150 250 2 false false false false e:MOUSE
+PC modifySelectedItem
+F createHomeFurnitureView preferences controller
+V displayView HomeFurniture-view n1
+A call c.releaseMouse 150 250
+V closest 150 250
+A state
+S cam=top top=Camera(199.99992 1173.47 913.47 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ a click that moved the mouse or the camera selects nothing (HC3:536-565, 630-631, 653-655, 744-745)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A new plan
+F createPlanView home preferences controller
+A closest null
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 150 250
+A call c.moveMouse 160 260
+A call c.releaseMouse 160 260
+A state
+S cam=top top=Camera(199.99992 1173.47 913.47 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+V closest 150 250
+A call c.moveCamera 1
+A call c.releaseMouse 150 250
+A state
+S cam=top top=Camera(199.99992 1169.9343 909.9343 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.pressMouse 150 250 1 false false false false e:MOUSE
+V closest 150 250
+A call c.moveCameraSideways 1
+A call c.elevateCamera 1
+A call c.rotateCameraYaw 0.1
+A call c.rotateCameraPitch 0.1
+A call c.modifyFieldOfView 0.1
+A call c.goToCamera i:top
+A call c.releaseMouse 150 250
+A state
+S cam=top top=Camera(122.25575 1074.8494 992.43695 3.2415926 0.8853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[top:Camera(122.25575 1074.8494 992.43695 3.2415926 0.8853982 1.0995575 time=midday PINHOLE null null)] SEL p1
+@ the 3D view does nothing with the mouse when editing is off (HC3:567-573, 644-646, 693-695, 754-756)
+A prefs unit CENTIMETER
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+A call c.moveMouse 130 215
+A call c.releaseMouse 130 215
+A call c.escape
+A call c.toggleMagnetism true
+A call c.setAlignmentActivated true
+A call c.setDuplicationActivated true
+A call c.isEditingState
+R false
+A prefs editing3D true
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.releaseMouse 100 200
+V closest 100 200
+A state
+S cam=top top=Camera(199.99992 1173.47 913.47 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ the 3D view of a controller with no plan controller ignores the mouse (HC3:567-573, 644-646, 693-695, 754-756)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A closest p1
+A new
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+A call c.moveMouse 130 215
+A call c.releaseMouse 130 215
+A call c.escape
+A call c.toggleMagnetism true
+A call c.setAlignmentActivated true
+A call c.setDuplicationActivated true
+A call c.isEditingState
+R false
+A state
+S cam=top top=Camera(199.99992 1173.47 913.47 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ a view that is not a View3D ignores the mouse (HC3:570-573, 644-646)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A closest p1
+A view plain
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+A call c.releaseMouse 100 200
+A call c.moveMouse 130 215
+A state
+S cam=top top=Camera(199.99992 1173.47 913.47 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
 @ the observer state in a view that edits selects the observer camera only when the selection allows (HC3:1416-1428)
 A prefs unit CENTIMETER
 A prefs editing3D true
@@ -1157,3 +2007,313 @@ R n1
 A call c.modifyAttributes
 F createHome3DAttributesView preferences controller
 V displayView Home3DAttributes-view n1
+@ the top state computes its camera in floats, witness 1 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A piece p0 1247.6 1862.1469 756.86 -4335.5795 -2930.7 77.72536 3.794
+M top X 49.999912 -4335.58
+M top Y 1050.0 -1752.0798
+M top Z 1010.0 1634.7756
+A piece p1 1259.021 1983.5348 1556.6 -4701.63237 -1284.745 85.188 4.5028
+M top X -4335.58 -4538.6543
+M top Y -1752.0798 -526.6124
+M top Z 1634.7756 2589.109
+A piece p2 241.4 250.1207 1520.1383 -4119.628 31.48 21.716 4.9719
+M top Y -526.6124 -8.96875
+M top Z 2589.109 2757.3
+A room r0 -1389.5,-2570.0 667.662,-1850.89 1743.007595,1174.41 -197.809,900.7411
+M top X -4538.6543 -2029.8319
+M top Y -8.96875 2023.5833
+M top Z 2757.3 4281.904
+A poly pl0 949.375,-2192.8 314.6,288.6
+A label lb0 T 2665.3571 -1991.7614
+A call lb0.setPitch 0.806
+M top X -2029.8319 -1568.6572
+M top Y 2023.5833 2306.1162
+M top Z 4281.904 4564.437
+A call c.rotateCameraPitch d:-0.6267949555929204
+M top PITCH 0.7853982 0.15860325
+M top X -1568.6572 -1568.6573
+M top Y 2306.1162 3790.295
+M top Z 4564.437 1657.0505
+A call c.rotateCameraYaw d:-1.8343734580651638
+M top YAW 3.1415927 1.3072193
+M top X -1568.6573 3478.5215
+M top Y 3790.295 -2799.435
+A call c.moveCamera d:3419.6961839814776
+A call c.rotateCameraPitch 0.7534
+M top PITCH 0.15860325 0.9120033
+M top X 3478.5215 1560.3104
+M top Y -2799.435 -2281.7954
+M top Z 1657.0505 5007.1616
+A call c.rotateCameraYaw d:2.823327556354754
+M top YAW 1.3072193 4.1305466
+M top X 1560.3104 -4276.267
+M top Y -2281.7954 343.65247
+A call c.moveCamera 123.17
+A call c.moveCamera -151.117313
+M top X -4276.267 -4662.6987
+M top Y 343.65247 597.849
+M top Z 5007.1616 5604.628
+A call c.moveCamera d:144.08113102920413
+M top X -4662.6987 -4294.26
+M top Y 597.849 355.48816
+M top Z 5604.628 5034.9805
+A state
+S cam=top top=Camera(-4294.26 355.48816 5034.9805 4.1305466 0.9120033 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 2 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A wall w0 -18352.8043 12815.872668 7390.0757 -19577.3 19.2 11897.736347
+M top X 49.999912 -5481.3657
+M top Y 1050.0 12608.608
+M top Z 1010.0 21938.191
+A wall w1 14435.2226 15177.3 15488.84 2951.9 7.014705 6783.019
+M top X -5481.3657 -1433.9948
+M top Y 12608.608 16343.404
+M top Z 21938.191 24495.11
+A piece p0 5076.74 3134.8513 5790.4 -16160.4441 12886.545 29.97993 5.9129
+M top X -1433.9948 -1800.8326
+M top Y 16343.404 16596.102
+M top Z 24495.11 24703.441
+A piece p1 4484.189 7027.93 2492.2442 -6284.584 9563.794 66.9 0.1
+A room r0 -10101.46,-2112.0 4234.281887,-5656.31 15041.441,15862.2001 -10104.2,15616.4228
+M top X -1800.8326 -1800.8328
+M top Y 16596.102 17047.305
+M top Z 24703.441 24856.71
+A label lb0 T 736.2 -8586.55
+M top Y 17047.305 17047.307
+A call lb0.setPitch 0.9
+A call c.rotateCameraYaw -0.82
+M top YAW 3.1415927 2.3215928
+M top X -1800.8328 12023.558
+M top Y 17047.307 11038.797
+A call c.moveCamera 5801.86
+M top X 12023.558 12023.557
+A call c.rotateCameraPitch 0.335
+M top PITCH 0.7853982 1.1203982
+M top X 12023.557 6710.0312
+M top Y 11038.797 6080.8237
+M top Z 24856.71 30021.945
+A call c.rotateCameraPitch d:1.005945774604952
+M top PITCH 1.1203982 1.5707964
+M top X 6710.0312 -1800.8319
+M top Y 6080.8237 -1860.5375
+M top Z 30021.945 32688.598
+A call c.moveCamera d:-250.01931991132633
+M top Z 32688.598 33938.695
+A call c.rotateCameraPitch 0.26704
+A state
+S cam=top top=Camera(-1800.8319 -1860.5375 33938.695 2.3215928 1.5707964 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 3 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A wall w0 32.831 99.2334 97.93 103.1843 4.287 15.2202
+A wall w1 84.23 58.264 29.649 23.0977 9.964 15.4279
+A listen top
+A new
+M top X 50.0 62.505177
+M top Y 1050.0 1057.2667
+M top Z 1010.0 1002.8639
+A call c.moveCamera -26.212
+M top X 62.505177 62.50517
+M top Y 1057.2667 1149.9402
+M top Z 1002.8639 1095.5374
+A call c.rotateCameraPitch 24.5292
+M top PITCH 0.7853982 1.5707964
+M top X 62.50517 62.505264
+M top Y 1149.9402 62.116707
+M top Z 1095.5374 1546.1285
+A call c.rotateCameraYaw -31.469
+M top YAW 3.1415927 -28.327408
+M top X 62.505264 62.50526
+A call c.moveCamera -2.17
+M top Z 1546.1285 1556.9785
+A state
+S cam=top top=Camera(62.50526 62.116707 1556.9785 -28.327408 1.5707964 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 4 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A piece p0 180.34 129.7 190.03 -251.114 430.966524 72.236 2.710841
+M top X 49.999912 -251.11404
+M top Y 1050.0 818.2915
+M top Z 1010.0 554.5759
+A piece p1 114.0026 152.221 155.129 75.394478 -415.07 45.12 1.95
+M top X -251.11404 -96.46338
+M top Y 818.2915 450.706
+M top Z 554.5759 588.7256
+A poly pl0 -178.580742,-10.4317 200.827915,-295.428
+A call c.rotateCameraPitch d:0.8154664205222357
+M top PITCH 0.7853982 1.5707964
+M top X -96.46338 -96.46334
+M top Y 450.706 15.67342
+M top Z 588.7256 768.92194
+A call c.moveCamera 104.917
+A call c.moveCamera d:5389.769294757021
+A state
+S cam=top top=Camera(-96.46334 15.67342 768.92194 3.1415927 1.5707964 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 5 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A listen top
+A piece p0 4921.362 5523.3 1335.452328 -4113.27 2204.412 74.88 6.0
+A dim d0 -11792.4621 -10793.26 7528.904 10223.4 13.715067 93.5 191.894
+A new
+M top X 50.0 -4113.271
+M top Y 1050.0 5640.666
+M top Z 1010.0 4178.8604
+A call c.rotateCameraPitch d:0.6230496578524554
+M top PITCH 0.7853982 1.4084479
+M top X -4113.271 -4113.2705
+M top Y 5640.666 2989.8992
+M top Z 4178.8604 5538.3013
+A call c.moveCamera d:-221.43968625410153
+M top Y 2989.8992 3168.8623
+M top Z 5538.3013 6630.9404
+A call c.moveCamera d:-8348.121174886597
+M top X -4113.2705 -4113.271
+M top Y 3168.8623 6131.847
+M top Z 6630.9404 24721.082
+A call c.rotateCameraPitch d:0.3254166946810486
+M top PITCH 1.4084479 1.5707964
+M top X -4113.271 -4113.2705
+M top Y 6131.847 2204.4111
+M top Z 24721.082 25040.59
+A state
+S cam=top top=Camera(-4113.2705 2204.4111 25040.59 3.1415927 1.5707964 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 6 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A listen top
+A new
+M top X 50.0 49.999912
+A piece p0 146.78 87.02 174.048784 216.849756 -52.706348 25.4 1.852944
+M top X 49.999912 216.84973
+M top Y 1050.0 248.34561
+M top Z 1010.0 413.47635
+A room r0 -245.2399,-257.997504 53.18,-160.3 55.4636,168.8094 -229.3488,71.093803
+M top X 216.84973 16.916294
+M top Y 248.34561 256.45792
+M top Z 413.47635 400.77637
+A dim d0 -242.4514 129.33 233.197511 -160.73 2.656 8.249861 168.994
+A call c.moveCamera d:249.81682891977448
+M top X 16.916294 16.916298
+M top Y 256.45792 217.07709
+M top Z 400.77637 361.39554
+A call c.moveCamera 8086.3902
+A call c.rotateCameraYaw d:0.5033552069540583
+M top YAW 3.1415927 3.644948
+M top X 16.916298 -109.30531
+M top Y 217.07709 184.62173
+A call c.rotateCameraPitch -0.0902
+M top PITCH 0.7853982 0.6951982
+M top X -109.30531 -120.16194
+M top Y 184.62173 204.33716
+M top Z 361.39554 336.76102
+A call c.rotateCameraPitch -0.31
+M top PITCH 0.6951982 0.38519818
+M top X -120.16194 -148.50793
+M top Y 204.33716 255.81287
+M top Z 336.76102 238.77133
+A call c.rotateCameraPitch 0.104176
+M top PITCH 0.38519818 0.48937416
+M top X -148.50793 -140.63646
+M top Y 255.81287 241.51843
+M top Z 238.77133 273.6793
+A state
+S cam=top top=Camera(-140.63646 241.51843 273.6793 3.644948 0.48937416 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 7 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A wall w0 3.987 57.1247 24.7881 0.744 7.436 15.263
+A listen top
+A new
+M top X 50.0 14.387462
+M top Y 1050.0 1041.0079
+M top Z 1010.0 1019.7051
+A call c.moveCamera 2.049
+M top X 14.387462 14.387463
+M top Y 1041.0079 1033.7637
+M top Z 1019.7051 1012.4608
+A state
+S cam=top top=Camera(14.387463 1033.7637 1012.4608 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 8 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A wall w0 26.09 49.9183 4.86 45.695 6.437 14.37
+A listen top
+A new
+M top X 50.0 15.474911
+M top Y 1050.0 1050.6082
+M top Z 1010.0 1009.98645
+A call c.moveCamera -33.0832
+M top X 15.474911 15.4749
+M top Y 1050.6082 1167.5748
+M top Z 1009.98645 1126.9532
+A state
+S cam=top top=Camera(15.4749 1167.5748 1126.9532 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 9 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A wall w0 37.19 7.9797 45.7246 0.2913 3.806 19.549
+A listen top
+A new
+M top X 50.0 41.45721
+M top Y 1050.0 1027.4528
+M top Z 1010.0 1033.0918
+A call c.rotateCameraPitch 2.29
+M top PITCH 0.7853982 1.5707964
+M top X 41.45721 41.4573
+M top Y 1027.4528 4.1354346
+M top Z 1033.0918 1456.9637
+A state
+S cam=top top=Camera(41.4573 4.1354346 1456.9637 3.1415927 1.5707964 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 10 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A wall w0 105.71 67.478 52.51 9.097 4.6988 2.85
+A listen top
+A new
+M top X 50.0 79.10991
+M top Y 1050.0 1048.6422
+M top Z 1010.0 1011.77966
+A call c.rotateCameraPitch -46.965
+M top PITCH 0.7853982 0.0
+M top X 79.10991 79.10988
+M top Y 1048.6422 1467.1448
+M top Z 1011.77966 1.4250002
+A state
+S cam=top top=Camera(79.10988 1467.1448 1.4250002 3.1415927 0.0 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state computes its camera in floats, witness 11 printed by OpenJDK 21 (HC3:998-1303, defect 411)
+A prefs unit CENTIMETER
+A prefs aerial true
+A level l1 Ground 229.85 8.38 250
+A call home.setSelectedLevel i:l1
+A wall w0 10.767 27.486 107.431 49.448 3.875 196.79
+A call w0.setLevel i:l1
+A room r0 7.689,12.114 100.1165,5.494 104.142,118.5185
+A call r0.setLevel i:l1
+A listen top
+A new
+M top X 50.0 57.77455
+M top Y 1050.0 959.4724
+M top Z 1010.0 1110.7861
+A select w0 r0
+M top Z 1110.7861 1221.5212
+A call c.moveCamera 20.7196
+M top X 57.77455 57.77456
+M top Y 959.4724 886.2175
+M top Z 1221.5212 1148.2664
+A call c.moveCamera 1.0239
+M top Y 886.2175 882.5975
+M top Z 1148.2664 1144.6462
+A call c.rotateCameraYaw 17.6666
+M top YAW 3.1415927 20.808191
+M top X 57.77456 817.41925
+M top Y 882.5975 372.3447
+A call c.rotateCameraPitch -16.02
+M top PITCH 0.7853982 0.0
+M top X 817.41925 1132.0745
+M top Y 372.3447 500.89108
+M top Z 1144.6462 324.055
+A state
+S cam=top top=Camera(1132.0745 500.89108 324.055 20.808191 0.0 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL w0 r0
