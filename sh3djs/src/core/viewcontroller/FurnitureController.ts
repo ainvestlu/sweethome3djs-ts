@@ -1327,7 +1327,7 @@ class FurnitureController implements Controller {
     static doDistributeFurnitureAlongAxis(alignedFurniture: HomePieceOfFurniture[], horizontal: boolean) {
         const orthogonalAxis: java.awt.geom.Line2D = horizontal ? new java.awt.geom.Line2D.Float(0, 0, 0, -1) : new java.awt.geom.Line2D.Float(0, 0, 1, 0);
         const furnitureHorizontallySorted: Array<HomePieceOfFurniture> = FurnitureController.sortFurniture(alignedFurniture, null, orthogonalAxis);
-        const axisAngle: number = <number>(horizontal ? 0 : Math.PI / 2);
+        const axisAngle: number = Math.fround(horizontal ? 0 : Math.PI / 2); // defect 422 (FC:1756)
         const firstPiece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[0];
         const firstPieceBoundingRectangleHalfWidth: number = FurnitureController.getPieceBoundingRectangleWidth(firstPiece, axisAngle) / 2;
         const lastPiece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[/* size */(<number>furnitureHorizontallySorted.length) - 1];
@@ -1340,7 +1340,7 @@ class FurnitureController implements Controller {
             gap -= furnitureWidthsAlongAxis[i - 1];
         };}
         gap /= /* size */(<number>furnitureHorizontallySorted.length) - 1;
-        let xOrY: number = (horizontal ? firstPiece.getX() : firstPiece.getY()) + <number>(firstPieceBoundingRectangleHalfWidth + gap);
+        let xOrY: number = Math.fround((horizontal ? firstPiece.getX() : firstPiece.getY()) + Math.fround(firstPieceBoundingRectangleHalfWidth + gap)); // defect 422 (FC:1775-1776)
         for(let i: number = 1; i < /* size */(<number>furnitureHorizontallySorted.length) - 1; i++) {{
             const piece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[i];
             if (horizontal){
@@ -1348,7 +1348,7 @@ class FurnitureController implements Controller {
             } else {
                 piece.setY(<number>(xOrY + furnitureWidthsAlongAxis[i - 1] / 2));
             }
-            xOrY += gap + furnitureWidthsAlongAxis[i - 1];
+            xOrY = Math.fround(xOrY + (gap + furnitureWidthsAlongAxis[i - 1])); // defect 422 (FC:1784)
         };}
     }
 
