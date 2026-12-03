@@ -590,6 +590,7 @@ the 15 counted are, in order:
 | 350 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` converted degrees and radians with JSweet's arrows `x * Math.PI / 180` and `x * 180 / Math.PI`, one ulp off `Math.toRadians` and `Math.toDegrees` (item 6) | `git log --grep "(V2-T3, defect 350)"` |
 | 351 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` took the int of `Math.round(Math.toDegrees(radians))` with `| 0`, where Java's long saturates (1e30 gives -1) before its `(int)` cast | `git log --grep "(V2-T3, defect 351)"` |
 | 352 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 352)"` |
+| 353 | viewcontroller wave, plan 2, Task 3: `Home3DAttributesController.setWallsAlpha` held the double given, where Java's field and parameter are floats | `git log --grep "(V2-T3, defect 353)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5324,6 +5325,16 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 352)"
   (`ObserverCameraController.test.mjs`), red before the fix (`@ NPL controllers`).
+
+### Home3DAttributesController held a double walls alpha (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 353)
+
+- Java: `private float wallsAlpha` (`Home3DAttributesController.java:63`); `setWallsAlpha(float)` (`:274-280`) compares with `!=` before firing
+  `WALLS_ALPHA` and `modify3DAttributes` hands the float to the environment (`:289`, `:321`).
+- Before: the core stored and compared the double it was given (`setWallsAlpha(7.62)` fired `double(7.62)`, Java `7.62`).
+- After: `Math.fround` at entry of `setWallsAlpha` (defect 290's idiom), before the comparison. The color setters take `int`s and need nothing.
+- Proof: the "setters fire Java's events ... setWallsAlpha takes the float" and "modify3DAttributes() ... undo and redo" tests
+  (`Home3DAttributesController.test.mjs`, `defect 353`), red before the fix (`E WALLS_ALPHA 0.0 double(7.62)`), values printed by OpenJDK 21
+  (`tests/unit/fixtures/environment-controllers/java-output.txt`, `@ H3AC setters`, `@ H3AC modify`); the rounding removed turns them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

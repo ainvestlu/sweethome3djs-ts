@@ -298,6 +298,7 @@ class Home3DAttributesController implements Controller {
      * @param {number} wallsAlpha
      */
     public setWallsAlpha(wallsAlpha: number) {
+        wallsAlpha = Math.fround(wallsAlpha); // a Java float parameter (defect 353)
         if (wallsAlpha !== this.wallsAlpha){
             const oldWallsAlpha: number = this.wallsAlpha;
             this.wallsAlpha = wallsAlpha;

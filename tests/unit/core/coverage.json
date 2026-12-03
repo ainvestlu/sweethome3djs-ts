@@ -2608,15 +2608,15 @@
   },
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts": {
     "lines": {
-      "covered": 430,
-      "total": 497
+      "covered": 498,
+      "total": 498
     },
     "branches": {
-      "covered": 43,
-      "total": 44
+      "covered": 59,
+      "total": 61
     },
     "functions": {
-      "covered": 26,
+      "covered": 31,
       "total": 31
     },
     "setAside": {
@@ -2630,7 +2630,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 0,
+      "superReturn": 1,
       "namespaceMerge": 1
     },
     "leftovers": {

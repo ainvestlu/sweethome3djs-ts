@@ -70,6 +70,35 @@ function environmentState(t, e) {
     + ` st=${t.value(e.getSkyTexture())} light=${e.getLightColor()} alpha=${t.float(e.getWallsAlpha())}`;
 }
 
+test('Home3DAttributesController\'s setters fire Java\'s events, the ground color putting the paint back to COLORED, and setWallsAlpha takes the float of its value (H3AC:197-290; defect 353)', () => {
+  const t = tracer(page);
+  const controller = new Home3DAttributesController(new Home(), preferences, t.viewFactory(), null, null);
+  t.listenAll(controller, kinds);
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const i of [0xFF123456 | 0, 0xFF123456 | 0, 0, 7, -1, 7]) {
+    t.act(`setGroundColor ${i}`, () => controller.setGroundColor(i));
+    t.act(`setSkyColor ${i}`, () => controller.setSkyColor(i));
+    t.act(`setLightColor ${i}`, () => controller.setLightColor(i));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const p of [EnvironmentPaint.TEXTURED, EnvironmentPaint.TEXTURED, EnvironmentPaint.COLORED, null, null]) {
+    t.act(`setGroundPaint ${paint(p)}`, () => controller.setGroundPaint(p));
+    t.act(`setSkyPaint ${paint(p)}`, () => controller.setSkyPaint(p));
+  }
+  t.act('setGroundColor 99 (paint back to COLORED)', () => {
+    controller.setGroundPaint(EnvironmentPaint.TEXTURED);
+    controller.setGroundColor(99);
+  });
+  for (const b of [true, true, false, false]) {
+    t.act(`setBackgroundImageVisibleOnGround3D ${b}`, () => controller.setBackgroundImageVisibleOnGround3D(b));
+  }
+  for (const f of FS) {
+    t.act(`setWallsAlpha ${label(f)}`, () => controller.setWallsAlpha(f));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  assert.deepEqual(t.lines, javaSection('H3AC setters', 'environment-controllers'));
+});
+
 test('Home3DAttributesController\'s texture controllers are made lazily, once, and a texture chosen sets the TEXTURED paint (H3AC:89-123, 164-176)', () => {
   const t = tracer(page);
   const controller = new Home3DAttributesController(new Home(), preferences, t.viewFactory(), null, null);
@@ -111,6 +140,64 @@ test('Home3DAttributesController(...) takes the textures, colors, light and wall
   t.line(`S ${controllerState(t, controller)}`);
   t.line(`S textures ${t.value(controller.getGroundTextureController().getTexture())} ${t.value(controller.getSkyTextureController().getTexture())}`);
   assert.deepEqual(t.lines, javaSection('H3AC constructor with textures', 'environment-controllers'));
+});
+
+test('Home3DAttributesController.modify3DAttributes() changes the environment and posts one edit, whose undo and redo restore it in Java\'s order (H3AC:296-336; Review Focus 1; defect 353)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  const environment = home.getEnvironment();
+  t.listenModel('H', environment, (name) => name === 'WALLS_ALPHA');
+  const undoSupport = t.undoSupport();
+  const controller = new Home3DAttributesController(home, preferences, t.viewFactory(), null, undoSupport);
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('modify unchanged', () => controller.modify3DAttributes());
+  t.line(`S ${environmentState(t, environment)}`);
+  t.act('set values', () => {
+    controller.setGroundColor(0xFF223344 | 0);
+    controller.setSkyColor(0xFF556677 | 0);
+    controller.setLightColor(0xFF8899AA | 0);
+    controller.setWallsAlpha(0.7);
+    controller.setBackgroundImageVisibleOnGround3D(true);
+    controller.getGroundTextureController().setTexture(labelledTexture(t, 'grass'));
+    controller.getSkyTextureController().setTexture(labelledTexture(t, 'clouds'));
+  });
+  t.act('modify', () => controller.modify3DAttributes());
+  t.line(`S ${environmentState(t, environment)}`);
+  t.act('undo', () => undoSupport.edits[1].undo());
+  t.line(`S ${environmentState(t, environment)}`);
+  t.act('undo again', () => undoSupport.edits[1].undo());
+  t.act('redo', () => undoSupport.edits[1].redo());
+  t.line(`S ${environmentState(t, environment)}`);
+  t.act('redo again', () => undoSupport.edits[1].redo());
+  t.act('set colored', () => {
+    controller.setGroundPaint(EnvironmentPaint.COLORED);
+    controller.setSkyPaint(EnvironmentPaint.COLORED);
+  });
+  t.act('modify colored', () => controller.modify3DAttributes());
+  t.line(`S ${environmentState(t, environment)}`);
+  t.act('undo to textures', () => undoSupport.edits[2].undo());
+  t.line(`S ${environmentState(t, environment)}`);
+  t.act('redo to colored', () => undoSupport.edits[2].redo());
+  t.line(`S ${environmentState(t, environment)}`);
+  const bare = new Home();
+  const bareController = new Home3DAttributesController(bare, preferences, t.viewFactory(), null, null);
+  t.act('modify with no undo support', () => {
+    bareController.setWallsAlpha(0.25);
+    bareController.modify3DAttributes();
+  });
+  t.line(`S ${environmentState(t, bare.getEnvironment())}`);
+  t.act('null home', () => new Home3DAttributesController(null, preferences, t.viewFactory(), null, null));
+  t.act('null preferences', () => new Home3DAttributesController(bare, null, t.viewFactory(), null, null));
+  const edits = t.undoSupport();
+  const named = new Home3DAttributesController(bare, preferences, t.viewFactory(), null, edits);
+  t.act('edit name', () => {
+    named.modify3DAttributes();
+    edits.edits[0].getPresentationName();
+  });
+  const noFactory = new Home3DAttributesController(bare, preferences, null, null, null);
+  t.act('getView with no factory', () => noFactory.getView());
+  t.act('displayView with no factory', () => noFactory.displayView(null));
+  assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection('H3AC modify', 'environment-controllers')));
 });
 
 test('Home3DAttributesController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (H3AC:136-140)', () => {
