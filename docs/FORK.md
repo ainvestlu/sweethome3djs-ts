@@ -637,6 +637,7 @@ the 15 counted are, in order:
 | 397 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructor of `Transformation` held the doubles of its matrix, where Java's `float [][]` parameter holds floats | `git log --grep "(V3-T3, defect 397)"` |
 | 398 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): `HomeShelfUnit.setShelfElevations` stored and fired the doubles given, where Java's `float []` parameter holds floats | `git log --grep "(V3-T3, defect 398)"` |
 | 399 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): `HomePieceOfFurniture.setModelRotation` stored and fired the doubles given, where Java's `float [][]` parameter holds floats | `git log --grep "(V3-T3, defect 399)"` |
+| 400 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeTexture` held the doubles given as offsets, angle and scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 400)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6073,6 +6074,19 @@ the hit-test queries, item 24, are out of scope).
   comparison and the event use it. The constructor's `piece.getModelRotation()` (`:428`) takes no parameter.
 - Proof: "setModelRotation takes the floats of the doubles given: it stores, fires and compares them (HPF:1460-1466, defect 399)"
   (`HomePieceOfFurniture.test.mjs`), red before the fix.
+
+### HomeTexture held the doubles of its offsets, angle and scale (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 400)
+
+- Java: `private final float xOffset, yOffset, angle` and `private float scale` (`HomeTexture.java:39-42`); the five constructors take `float angle`
+  (`:60`, `:73`), `float scale` (`:85`) and `float xOffset, yOffset, angle, scale` (`:99`, `:114`) and store them (`:120-123`); `equals` compares them
+  with `==` (`:255-265`) and `hashCode` hashes their bits (`:278-283`).
+- Before: `new HomeTexture(texture, 0.3, 94.4, 1 / 3, 1e-7, true)` held the doubles, so it was unequal to the texture of its floats, with another hash
+  code, where Java has one texture.
+- After: `Math.fround` where the shared shape assigns the four fields, so every constructor shape rounds. The width and height come from
+  `texture.getWidth()` and `getHeight()` (`:118-119`), which are Java floats already and are not rounded again.
+- Reach: the page's texture components, and `HomeTexture` built by the wall, room and furniture controllers from what the page gives.
+- Proof: "every constructor takes the floats of the doubles given as offsets, angle and scale (HT:60-114, defect 400)" (`HomeTexture.test.mjs`),
+  red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

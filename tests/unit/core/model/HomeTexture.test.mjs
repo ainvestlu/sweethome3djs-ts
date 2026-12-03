@@ -260,3 +260,19 @@ test('hashCode() is the int of HT:275-284 (defect 40)', () => {
   // an empty name, -0 (its sign bit) and NaN (0x7fc00000)
   assert.equal(hashCode(new HomeTexture(catalog('', new NumberedContent(-7), -1, -1), -0, NaN, 0, 1, false, true)), -1103101959);
 });
+
+test('every constructor takes the floats of the doubles given as offsets, angle and scale (HT:60-114, defect 400)', () => {
+  // HT:60, :73, :85, :99, :114 `float xOffset, yOffset, angle, scale`: a double that is not a float is its float (HT:120-123 store it)
+  const f = Math.fround;
+  const placed = (texture) => [texture.getXOffset(), texture.getYOffset(), texture.getAngle(), texture.getScale()];
+  assert.deepEqual(placed(new HomeTexture(catalogTexture, 0.3)), [0, 0, f(0.3), 1]);
+  assert.deepEqual(placed(new HomeTexture(catalogTexture, 94.4, false)), [0, 0, f(94.4), 1]);
+  assert.deepEqual(placed(new HomeTexture(catalogTexture, 1 / 3, 1e-7, true)), [0, 0, f(1 / 3), f(1e-7)]);
+  assert.deepEqual(placed(new HomeTexture(catalogTexture, 0.3, 94.4, 1 / 3, 1e-7, true)), [f(0.3), f(94.4), f(1 / 3), f(1e-7)]);
+  assert.deepEqual(placed(new HomeTexture(catalogTexture, 0.3, 94.4, 1 / 3, 1e-7, true, false)), [f(0.3), f(94.4), f(1 / 3), f(1e-7)]);
+  // a texture of doubles and the one of their floats are equal (HT:255-265 compares with ==) and hash alike (HT:278-283)
+  const doubles = new HomeTexture(catalogTexture, 0.3, 94.4, 1 / 3, 1e-7, true);
+  const floats = new HomeTexture(catalogTexture, f(0.3), f(94.4), f(1 / 3), f(1e-7), true);
+  assert.equal(doubles.equals(floats), true);
+  assert.equal(doubles.hashCode(), floats.hashCode());
+});

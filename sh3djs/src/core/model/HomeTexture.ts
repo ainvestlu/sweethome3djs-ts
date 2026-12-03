@@ -131,10 +131,11 @@ class HomeTexture implements TextureImage {
         this.image = texture.getImage();
         this.width = texture.getWidth();
         this.height = texture.getHeight();
-        this.xOffset = <number>xOffset;
-        this.yOffset = <number>yOffset;
-        this.angle = <number>angle;
-        this.scale = <number>scale;
+        // the float parameters of every Java constructor (HT:60-114): a double that is not a float is its float (docs/FORK.md, defect 400)
+        this.xOffset = Math.fround(<number>xOffset);
+        this.yOffset = Math.fround(<number>yOffset);
+        this.angle = Math.fround(<number>angle);
+        this.scale = Math.fround(<number>scale);
         this.fittingArea = <boolean>fittingArea;
         this.leftToRightOriented = <boolean>leftToRightOriented;
     }
