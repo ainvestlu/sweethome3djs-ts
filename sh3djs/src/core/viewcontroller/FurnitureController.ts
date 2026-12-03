@@ -524,6 +524,9 @@ class FurnitureController implements Controller {
     }
 
     public toggleFurnitureSort$java_lang_String(furniturePropertyName: string) {
+        if (furniturePropertyName == null){
+            throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:632)
+        }
         if (furniturePropertyName === this.home.getFurnitureSortedPropertyName()){
             this.home.setFurnitureSortedPropertyName(null);
         } else {
@@ -563,6 +566,9 @@ class FurnitureController implements Controller {
         const oldPropertyName: string = this.home.getFurnitureSortedPropertyName();
         const oldDescending: boolean = this.home.isFurnitureDescendingSorted();
         let descending: boolean = false;
+        if (furniturePropertyName == null){
+            throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:678)
+        }
         if (furniturePropertyName === oldPropertyName){
             if (oldDescending){
                 furniturePropertyName = null;

@@ -1839,3 +1839,11 @@ A pieces
 P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
 P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
 P c 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ toggleFurnitureSort of a null property name throws a NullPointerException
+A new
+A call c.toggleFurnitureSort null
+X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null
+@ sortFurniture of a null property name throws a NullPointerException
+A new
+A call c.sortFurniture null
+X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null

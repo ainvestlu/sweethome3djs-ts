@@ -884,3 +884,10 @@ call home.setSelectedItems list:c
 call home.setSelectedItems list:a,b
 call c.alignSelectedFurnitureOnBottom
 pieces
+@ toggleFurnitureSort of a null property name throws a NullPointerException
+new
+call c.toggleFurnitureSort null
+
+@ sortFurniture of a null property name throws a NullPointerException
+new
+call c.sortFurniture null
