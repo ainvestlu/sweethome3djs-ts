@@ -14,7 +14,7 @@ after plan 3; plan 4 added `CatalogPieceOfFurniture`, `CatalogDoorOrWindow`, `Ca
 `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit` and `Home`), none set aside and no
 leftover in the source; the model holds 17641 lines and 0 `any` (21098 and 1084 after plan 3), the whole core 2244 `any` (3328
 after plan 3) and 5288 `tsc --strict` errors (7398 after plan 3; `docs/TYPING.md`). Plan 4 fixed defects 105-209, Step 1d
-defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next wave (viewcontroller): carried from the io wave"
+defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next plan (viewcontroller plan 2): carried from plan 1"
 (first written as "Next wave (io, then viewcontroller)"). The fix round of plan 4's final review (2026-11-27, the commits after that one, up to
 `docs: final review fix round of plan 4`) fixed defects 210-219 (Step 1d: 16-219), closed next-wave item 22 and left every file at
 stage 3; the model then holds 17639 lines (`Label.ts` and `Polyline.ts` one more each, `HomeObject.ts` four fewer), the core still
@@ -107,7 +107,7 @@ committed: this section is their record). Each line: what was decided; why; the 
   non-goals and "After this wave": `io/` next): items 2, 3 (`videoSpeed`, the `Room` and `Label` angles, PR-8's `move` sums), 5, 6
   (except `HomePieceOfFurniture`'s 2), 9, 13, 17, 19 (`HomeFurnitureController`'s part), 20, 22, 23, 29 and 39 of the batch-4 list
   below; why: the model refactor changes no controller, io or page file beyond PF4-4; cost: these mismatches stay a wave longer, and
-  none has a live caller that shows it today. They are rewritten in "Next wave (viewcontroller): carried from the io wave" below.
+  none has a live caller that shows it today. They are rewritten in "Next plan (viewcontroller plan 2): carried from plan 1" below.
 - **P4-C**, the upstream caches (items 10 and 11) stay as Java has them: `Polyline`'s stale path and shape and `Wall`'s one shape for
   both outlines are upstream's own behaviour, pinned by tests; why: the fork's rule is Java fidelity; cost: a hit test after a
   thickness or cap change, or after a neighbour's move, uses the old shape until the points change; the fix is the one each item
@@ -328,12 +328,173 @@ its controller while it ran (T3-1 to T7-1). Each line: what was decided; why; th
   as T3-3's. Cost: a null passed to `XMLWriter.write` raises V8's TypeError wording, not Java's message.
 
 
-## Next wave (viewcontroller): carried from the io wave
+## The viewcontroller wave, plan 1
 
-Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), and
-rewritten at the end of the io wave (2026-12-01): items 1-3 (`io/`) are closed and item 20 is half done; items 23-25 are new. Item
-numbers are kept, since the other documents cite them; line numbers are those of the tree at plan 4's close, so search for the
-text. The next wave takes `viewcontroller/` (spec, "After this wave"); page code waits for Steps 2 and 3.
+The first of four plans over `sh3djs/src/core/viewcontroller/` (2026-12-02 to 2026-12-03; plan
+`docs/superpowers/plans/2026-12-02-viewcontroller-batch1.md`, process of the Step 1d spec): the views and interfaces,
+`LocalizedUndoableEdit`, the photo and video family, the wizard family, the choice and catalogue controllers, and item 23 (Java's
+floats at the model's float parameters). Eight tasks: 1, the tooling (`npm run refactor:status` lists the `viewcontroller/` files as a
+third table, V1-C); 2, `LocalizedUndoableEdit` and the 16 view and interface files, all three stages; 3, the photo and video family
+(defects 291-302); 4, the wizard family to stage 2 (303-311); 5, the wizard family to stage 3 (312-314); 6, the choice and catalogue
+controllers (315-324); 7, item 23 in the model (325-337); 8, these documents. Thirty files are at stage 3 and on the strict list
+(`npm run refactor:status`: 62 model files, 4 io files and 30 of the 45 viewcontroller files at 3; the other 15 are plans 2-4's, at
+stage 0).
+
+| File | Lines a651d6d | `any` a651d6d | Lines now | `any` now | Stage |
+|---|---:|---:|---:|---:|---:|
+| `AbstractPhotoController.ts` | 342 | 6 | 322 | 0 | 3 |
+| `BackgroundImageWizardController.ts` | 585 | 15 | 403 | 0 | 3 |
+| `BaseboardChoiceController.ts` | 297 | 6 | 231 | 0 | 3 |
+| `ContentManager.ts` | 79 | 0 | 79 | 0 | 3 |
+| `Controller.ts` | 28 | 0 | 28 | 0 | 3 |
+| `DialogView.ts` | 32 | 0 | 32 | 0 | 3 |
+| `ExportableView.ts` | 68 | 0 | 68 | 0 | 3 |
+| `FurnitureCatalogController.ts` | 340 | 27 | 265 | 0 | 3 |
+| `FurnitureView.ts` | 57 | 0 | 57 | 0 | 3 |
+| `HelpView.ts` | 31 | 0 | 31 | 0 | 3 |
+| `HomeView.ts` | 500 | 1 | 500 | 0 | 3 |
+| `ImportedFurnitureWizardController.ts` | 1710 | 97 | 962 | 0 | 3 |
+| `ImportedFurnitureWizardStepsView.ts` | 32 | 0 | 32 | 0 | 3 |
+| `ImportedTextureWizardController.ts` | 676 | 40 | 412 | 0 | 3 |
+| `LocalizedUndoableEdit.ts` | 59 | 4 | 58 | 0 | 3 |
+| `ModelMaterialsController.ts` | 300 | 4 | 217 | 0 | 3 |
+| `Object3DFactory.ts` | 37 | 6 | 45 | 0 | 3 |
+| `PageSetupController.ts` | 189 | 5 | 148 | 0 | 3 |
+| `PhotoController.ts` | 237 | 4 | 214 | 0 | 3 |
+| `PhotosController.ts` | 214 | 9 | 175 | 0 | 3 |
+| `PlanView.ts` | 261 | 5 | 261 | 0 | 3 |
+| `TextureChoiceController.ts` | 295 | 29 | 233 | 0 | 3 |
+| `TextureChoiceView.ts` | 33 | 0 | 33 | 0 | 3 |
+| `ThreadedTaskView.ts` | 40 | 0 | 40 | 0 | 3 |
+| `TransferableView.ts` | 77 | 2 | 77 | 0 | 3 |
+| `VideoController.ts` | 430 | 7 | 372 | 0 | 3 |
+| `View.ts` | 41 | 0 | 41 | 0 | 3 |
+| `View3D.ts` | 53 | 0 | 53 | 0 | 3 |
+| `ViewFactory.ts` | 277 | 31 | 277 | 0 | 3 |
+| `WizardController.ts` | 421 | 6 | 349 | 0 | 3 |
+| **30 files** | 7741 | 304 | 6015 | 0 | |
+
+(Lines are `wc -l` of the file at a651d6d, the plan's commit, and now; `any` is the count of `bin/lib/count-any.mjs`.)
+
+Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
+(1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
+`tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 98 files (68 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
+(`## Next plan (viewcontroller plan 2)` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
+
+### Rulings of viewcontroller plan 1
+
+Those made writing the plan (V1-A to V1-G, summarised from its "Rulings made writing this plan"), and those of its controller and
+implementers while it ran, all written here with the prefix `V1-` (the io wave's T3-2, T5-1 and T6-4 are already cited by the plan's
+constraints, so the plan's own ids could not reuse them): V1-T1-1, V1-T2-1, V1-T4-1 to V1-T4-3, V1-T5-1 to V1-T5-10, V1-T6-1 to V1-T6-5
+with V1-T6-R1 and V1-T6-R1b, V1-T7-1 to V1-T7-3 with V1-T7-R1 and V1-T7-R2. Each line: what was decided; why; the cost if it was wrong.
+Each can be undone. Where `docs/FORK.md` states the ruling at its defect, this section cites it.
+
+- **V1-A**, the wave starts now: the user asked on 2026-12-02, and that overrides the spec's "After this wave" (viewcontroller after
+  the user's demo). Cost: none to the process; the user's demo may reorder the later plans.
+- **V1-B**, the wave is four plans, by family, small families first: 1 this plan; 2 `CompassController`, `ObserverCameraController`,
+  `Home3DAttributesController`, `LevelController`, `UserPreferencesController`, `PolylineController`, `LabelController`,
+  `DimensionLineController`, `WallController`, `RoomController`; 3 `FurnitureController`, `HomeFurnitureController`, `HomeController`,
+  `HomeController3D`; 4 `PlanController` (19 142 lines, perhaps two plans). Why: the families share their inner edit classes and
+  carried items. Cost: the batch boundaries move, nothing else does.
+- **V1-C**, the stage tooling covers `viewcontroller/`: `refactor:status` lists the folder as a third table, as P5-B did for `io/`
+  (`bin/lib/refactor-status.mjs`, its test, `docs/TESTING.md`). Cost: a small change to the tool and its test.
+- **V1-D**, `LocalizedUndoableEdit` goes alone and first: its subclasses are inner classes of almost every controller, in every plan,
+  so the spec's "a base class and its subclasses together" would drag the folder into one batch. Each inner edit class goes with its
+  own controller, against a base already at stage 3. Cost: a merge into the base is not possible later; a later change to it must stay
+  strict-clean, which the strict list enforces. Its `__class` and `__interfaces` statics are not `readonly`, because the inner edit
+  classes of `Polyline`, `Room` and `WallController` assign their own: a later controller task must keep this.
+- **V1-E**, the view interfaces type what the page implements (`View`, `DialogView`, `HelpView`, `ThreadedTaskView`,
+  `TextureChoiceView`, `FurnitureView`, `ImportedFurnitureWizardStepsView`, `View3D`, `ExportableView`, `TransferableView`, `PlanView`,
+  `HomeView`, `ViewFactory`, `ContentManager`, `Object3DFactory`, `Controller`); `JSViewFactory` and the page views implement them, and
+  page JS changes only for renames. Cost: a type that disagrees with a page object shows only at run time, so `npm run e2e` is the check
+  (it passed at each task's gates; no page file needed a rename).
+- **V1-F**, the wizard family goes whole (`WizardController` with its three subclasses, stages 1 and 2 together, then 3, which is why
+  `ImportedFurnitureWizardController` is here), and so does the photo family (`AbstractPhotoController`, `PhotoController`,
+  `PhotosController`), with `VideoController` beside it for items 4 and 5. Cost: none.
+- **V1-G**, item 23 is model work done here, before the controllers that reach it: `Math.fround` at entry of each Java `float`
+  parameter of the public mutators and constructors of `Wall`, `Room`, `Label`, `Polyline`, `DimensionLine`, `Compass`, `Camera`,
+  `ObserverCamera`, `CatalogPieceOfFurniture`, `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit` and `Sash` (T6-4's convention).
+  Item 24 (hit-test queries) stays with plan 4. Cost: a method rounded that no caller reaches, as with T6-4.
+- **V1-ID**, the rulings made while the plan ran carry the prefix `V1-` in the documents (a controller's ruling `T2-1` is `V1-T2-1`).
+  Cost: none (names only).
+- **V1-T1-1**, 14 viewcontroller files already read stage 2 when Task 1 ran (the interface files, at 100 / 100 / 100 with no leftovers),
+  not the "stage 0 or 1" the plan expected: the coverage record is the truth. Cost: none.
+- **V1-T2-1**, stage 2 of `ExportableView.FormatType` and `TransferableView.DataType` replaced their lazy statics with plain constants,
+  so two stage-1 tests changed their call form (`SVG_$LI$()` to `SVG`) with their assertions unchanged, as plan 4's lazy-static
+  removals did. Cost: none.
+- **V1-T4-1**, carry 32 (`PhotosController.setFileCompressionQuality` with 0 and -0) is in a file of this plan, so the constraints'
+  "later plan: carry" rule does not apply: it is fixed (defect 311, the fix round of Task 4). Cost: one small extra defect commit.
+- **V1-T4-2**, Review Focus 3's message keys (`imageChoiceError`, `imageChoiceFormatError`, the zero-size image) are raised by Java's
+  Swing panels, not by the controllers: Task 4 pins the controller half (a null image or model keeps Next disabled, no edit); the page
+  half is carried as items 33 and 34 (page code). Cost: the page views' messages stay unpinned until Step 3's interface work.
+- **V1-T4-3**, the furniture wizard's private 8-argument constructor stays: it mirrors Java's private constructor
+  (`ImportedFurnitureWizardController.java:158`); the texture wizard dropped its twin (`:92`). Cost: one internal shape (see V1-T5-3).
+- **V1-T5-1**, `WizardController<P, S>` carries type parameters (`P` the property names a subclass adds, `S` its step-state class)
+  instead of the photo family's `AnyProperty` union, so each controller accepts only its own names and the base's. Cost: a consumer
+  typed with the bare `WizardController` sees only the base's names; method bivariance still lets every subclass be passed.
+- **V1-T5-2**, the subclasses' `getStepState()` overrides with a cast are dropped, and `S` types the result: Java's
+  `ClassCastException` for a foreign step state is not reproduced (the io wave's T3-2 precedent; `docs/FORK.md`, "Findings left
+  unfixed"). Cost: a JS subclass handing a foreign state gets it back with no exception.
+- **V1-T5-3**, the furniture wizard's private 8-argument shape stays a tagged overload signature (one JS-only shape to cover); the
+  texture wizard is not realigned with Java's private 5-argument shape (no caller reaches it). Cost: the two wizards are asymmetric.
+- **V1-T5-4**, one protected `preferences` and `viewFactory` in `WizardController`: the subclasses' mangled copies are gone, Java's
+  always held the same values. Cost: none visible.
+- **V1-T5-5**, the Java protected or private members the nested classes reach are public (`setStepState`, `getStepState`,
+  `getStepsView`, `setStep`, the step-state getters, `proportionalWidth/Depth/Height`, the step state's listener methods), with a doc
+  note, as Task 3 did for the photo family and T6-6 for the exporter. Cost: a wider API.
+- **V1-T5-6**, nullability follows `docs/TESTING.md`: `preferences`, `viewFactory` and `BackgroundImageWizardController`'s `undoSupport`
+  are non-null; `contentManager`, the furniture wizard's `home`, `furnitureController` and `undoSupport`, and the texture and model names are
+  nullable. Cost: a JS caller passing null where the type says non-null gets the runtime's TypeError.
+- **V1-T5-7**, defect 313's check lives in `ImportedTextureWizardController` (it copies the two messages `TexturesCatalog.add` throws);
+  the model's non-null parameter is not widened. Cost: if `TexturesCatalog.add` changes where it first reads the category, the
+  controller's message must follow.
+- **V1-T5-8**, the step-state listener's unreachable null path throws Java's `this.this$0.stepState` message through the helper of
+  defect 312; no Java call reaches it. Cost: none.
+- **V1-T5-9**, `ImportedFurnitureWizardController`'s piece guard is tested at four arguments only (stage 2 tested `instanceof` at any
+  arity; no Java shape of another arity has a piece first). Cost: none for Java-legal calls.
+- **V1-T5-10**, the furniture wizard's attributes step has one `ratio(ev)` helper for the three listeners' `(Float)new / (Float)old`
+  float quotient. Cost: none; the same arithmetic.
+- **V1-T6-1**, `BaseboardChoiceController.setColor(Integer)` compares by value: Java compares two `Integer` objects by reference, a JS
+  number carries no identity, and the value reading was already in place (`docs/FORK.md`, defect 316). Cost: a colour from a fresh
+  box outside -128..127 repainting where Java's would not, for no caller.
+- **V1-T6-2**, PR-4's rule (a weak reference is a strong one in the JS edition, its cleared-reference branch removed) extends to the two
+  listeners of `FurnitureCatalogController`; the photo family keeps the arm and a test that writes null into the field (item 30).
+  Cost: a listener that never removes itself if the core ever holds a controller weakly (no behaviour today); item 30 closes for these
+  two.
+- **V1-T6-3**, `getSelectedFurniture()` returns a copy where Java returns `Collections.unmodifiableList` (the JS edition's design).
+  Cost: a caller that adds to it gets no exception.
+- **V1-T6-4**, a Java package-private member that another class of the core calls is a public TypeScript member
+  (`ModelMaterialsController.setModelSize`, `setModelRotation`, `setModelTransformations`, `setBackFaceShown`,
+  `FurnitureCatalogController.deselectPieceOfFurniture` and `catalogView`). Cost: a wider surface than Java's; no behaviour.
+- **V1-T6-5**, a Java `null` whose only effect is a `NullPointerException` is tested by its class (`npe()` of
+  `tests/unit/support/wizard-trace.mjs`) where the parameter is typed non-null; where nothing would throw (a null property, a null
+  image) the null is checked and Java's message thrown and compared exactly. Cost: a message that differs in a corner case.
+- **V1-T6-R1**, `add/removePropertyChangeListener(property, listener)` with a null property is a defect in each class of this plan that
+  has the method, one number per class (318-324), instead of a carry (item 38 narrows to plans 2-4's files). Cost: seven small null
+  checks Java's callers never reach. **V1-T6-R1b**: the shared methods of the photo and wizard families name the `Property` of the
+  instance's own class in the message. Cost: a class name in a message.
+- **V1-T7-1**, item 23's "every Java float parameter" covers float arrays: where Java copies the array the copy holds `Math.fround`
+  of each element; where Java keeps the caller's reference as the event's new value (`Room.setPoints`, `Polyline.setPoints`,
+  `Polyline.setDashPattern`) the core keeps it when every element already is a float and stores a rounded copy otherwise. Cost: a JS
+  caller passing a double array loses reference identity with the stored array, which no Java caller can observe.
+- **V1-T7-2**, `CatalogLight` and `ObserverCamera`'s constructors have no float parameter of their own (they reach
+  `CatalogPieceOfFurniture`'s and `Camera`'s rounded ones), so they take no defect number; their tests sit under defects 333 and 332.
+  Cost: numbering only.
+- **V1-T7-3**, `Compass.GeographicPoint`'s float constructor belongs to a private class and is left. Cost: none.
+- **V1-T7-R1**, `Compass`'s default latitude and longitude (`(float)Math.toRadians(...)`, `Compass.java:1070-1071`) are not parameters:
+  their own defect, 337. Cost: numbering only.
+- **V1-T7-R2**, `LightSource` and `BoxBounds` constructors (stage-3 model files outside item 23's list) are carried beside `Baseboard`
+  (item 37), under the rule "fixed when item 23 reaches it, carried otherwise". Cost: plan 2 picks them up.
+
+## Next plan (viewcontroller plan 2): carried from plan 1
+
+Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
+at the end of the io wave (2026-12-01) and again at the end of viewcontroller plan 1 (2026-12-03): items 1-3 (`io/`) and 4, 5, 23, 32
+and 36 are closed or resolved, item 20 is half done, items 26-31, 33-35 and 37-39 came from plan 1's tasks and 40-41 are new. Item numbers
+are kept, since the other documents cite them; line numbers are those of the tree at plan 4's close, so search for the text. Plan 2
+takes the next ten controllers (ruling V1-B: `CompassController` to `RoomController`, with items 6 for those files, 14, 38 and the
+checker of item 41 first); page code waits for Steps 2 and 3.
 Items 1, 2, 4, 6, 10, 11, 14, 15, 17 and 18 are also under `docs/FORK.md`, "Findings left unfixed"; the others are recorded here and
 in the earlier carry lists below. The batch-4 list further down is kept as history: each of its items is marked done in plan 4, closed
 by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rulings: clones copy their fields and share nothing
@@ -465,7 +626,7 @@ dialogs are stubs: item 15)
     throws the runtime's `TypeError` message, not Java's.
 28. The wrapper values of `AspectRatio` (`4.0 / 3`, `2.4`, ...) are doubles where Java's `Float`s are floats: the controllers take
     `Math.fround` of the value at each use. Holding the floats in the enum (`Math.fround(4 / 3)`) would let them go; it changes what
-    `getValue()` returns, so it goes with item 23's model work.
+    `getValue()` returns; `AspectRatio` was not in item 23's list (plan 1, Task 7), so this stays carried with the controllers' uses.
 29. A Java comparison of two `String` or `Float` objects by `!=` (`PhotoController.setRenderer`, `PhotosController.setFileFormat`,
     `setFileCompressionQuality`) compares references: Java goes on to fire for equal values held in two objects, and
     `java.beans.PropertyChangeSupport` then stops it, as it does for the JS edition's value comparison, so no event differs. Nothing to
@@ -531,10 +692,22 @@ dialogs are stubs: item 15)
     last bit; the page's `width` and `depth` are the parsed doubles, not floats. No bundled value was found to differ; when the page is next
     edited, `Math.fround` the operands as Java's floats. The page-reader tests (`CatalogPieceOfFurniture.test.mjs`) expect the floats of the
     page's arithmetic.
+40. (Found by plan 1, Task 2.) Java's `ViewFactory.createHelpView(UserPreferences, HelpController)` (`ViewFactory.java:225`) and
+    `HelpController` are absent from the fork: `HelpView` is an interface only, nothing calls the factory method and the page has no help
+    view. Port both when a help view is built (Steps 2 and 3); `docs/FORK.md`, "Findings left unfixed".
+41. (Found by plan 1, Task 4; the checker, to fix before plan 2's files.) `bin/lib/set-aside.mjs` classes Ruling H's `emitted` branches
+    (`super(...) || this`, a namespace's `X || (X = {})`) but misses the `X || (X = {})` of a namespace nested in a namespace, as the inner
+    edit classes of the controllers are. Task 4 hand-classed the nested ones as dead idioms (ruling U-1), which counts them as leftovers
+    to remove rather than as emitted: plan 2's files (the inner edit classes of `PolylineController`, `LabelController`,
+    `DimensionLineController`, `WallController`, `RoomController`, `LevelController`) would meet them again. Teach the checker the nested
+    form, with a test, and re-run `refactor:status` over the 15 files at stage 0.
+
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
 the lists `HomeFurnitureGroup` and `Home` return, copies where Java returns unmodifiable views (the JS edition's design, plan 4,
-Task 8; `docs/FORK.md`); a constructor called with an explicit trailing `undefined` (Task 6's ruling).
+Task 8; `docs/FORK.md`); a constructor called with an explicit trailing `undefined` (Task 6's ruling); the wizards'
+step states take no foreign class (`ClassCastException` not reproduced, V1-T5-2: the same finding as the exporters', `docs/FORK.md`);
+`getSelectedFurniture()` as a copy (V1-T6-3); `BaseboardChoiceController.setColor(Integer)` compared by value (V1-T6-1).
 
 ## Rulings of plan 3
 
@@ -671,7 +844,7 @@ its final review's fix round (items 4, 12 and 36-39). Line numbers are those of 
 marked there, and the ones still open are carried here.
 
 Closed by plan 4 (2026-11-27, Step 1d done): each item is marked done in plan 4 (with its task and defects), closed by a ruling, or
-carried on in "Next wave (viewcontroller): carried from the io wave" above, under the item number given there. Kept as written,
+carried on in "Next plan (viewcontroller plan 2): carried from plan 1" above, under the item number given there. Kept as written,
 with those marks, because plan 4's files and `docs/FORK.md` cite it.
 
 **Scope**
@@ -681,7 +854,7 @@ with those marks, because plan 4's files and `docs/FORK.md` cite it.
    more than plan 3's 7,400 lines, so the next plan may split them (P2-B's rule holds: a subclass never goes ahead of its base).
    *Done in plan 4* (Tasks 3-8): the 10 files at stage 3, in one plan (ruling P4-A).
 2. The leads below that live in controllers, io and page code (P3-A), each with the class that takes it.
-   *Carried* (ruling P4-B): "Next wave (viewcontroller): carried from the io wave" (first written as "carried from Step 1d"), items 1-17.
+   *Carried* (ruling P4-B): "Next plan (viewcontroller plan 2): carried from plan 1" (first written as "carried from Step 1d"), items 1-17.
 
 **Conventions** (the next plan states them once, for every task): batch 3's block below as amended by U-1 to U-3, with plan 3's
 rulings: caches a plain strong reference (PR-4); floats that change an integer, a boolean or a value beyond P3-C's tolerance are

@@ -585,14 +585,17 @@ none (38-45, 155-166, 207-209) name the id, written at Step 1d's close. Step 1d 
 3 46-104, plan 4 105-219. The io wave (2026-11-30 to 2026-12-01, `docs/REFACTOR.md`, "The io wave") numbers 220-290 on the same
 rules, with no cap: Task 2 (`XMLWriter`) 220-223, Task 3 (the exporters) 224-228, Task 4 (`HomeXMLHandler`) 229-250, Task 5 (Java's floats
 in the model and the io) 251-286, Task 6 (the strict rewrites) 287-290; each names its commit by the `(defect <n>)` or
-`(defects <a>-<b>)` its message ends with. Step 1d and the io wave fixed defects 16-290. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
+`(defects <a>-<b>)` its message ends with. Step 1d and the io wave fixed defects 16-290. The viewcontroller wave's plan 1 (2026-12-02 to 2026-12-03, `docs/REFACTOR.md`, "The viewcontroller wave, plan 1") numbers 291-337 on
+the same rules, one per mismatch (one class's methods sharing one idiom may share a number): Task 3 (photo and video family) 291-302,
+Task 4 (wizards, stages 1 and 2) 303-311, Task 5 (wizards, stage 3) 312-314, Task 6 (choice and catalogue controllers) 315-324, Task 7
+(Java's floats in the model, item 23) 325-337; each names its commit by the `(defect <n>)` its message ends with. Defects 16-337 are fixed. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
 Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
 its own section and row besides.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
 or kept by a ruling, or carried: an entry still marked "for plan 4" that is not marked fixed was left to the next wave by ruling P4-B,
-and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", lists each open one by file:
+and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 2): carried from plan 1", lists each open one by file:
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
@@ -823,6 +826,19 @@ and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", 
   `ClassCastException` before the body runs, and a typed call cannot make one. The JSweet dispatchers send such an object to
   `ObjectXMLExporter`'s empty bodies; once they are removed (the exporters' stage 2) the TypeScript override takes it as a typed call.
   Reach: none (every caller passes the exporter's own type).
+- The wizards' step-state casts (found in viewcontroller plan 1, Task 5, ruling V1-T5-2; the JS edition's design, kept):
+  `BackgroundImageWizardController`, `ImportedTextureWizardController` and `ImportedFurnitureWizardController` override the protected
+  `getStepState()` with a cast to their own step-state class, and javac's bridge for `setStepState(WizardControllerStepState)` casts the
+  same way: a step state of another class handed to it throws `ClassCastException`. The TypeScript types the base class with a type
+  parameter `S` for the step-state class, so a typed call cannot hand a foreign one, and the JSweet cast was already a no-op. Not
+  reproduced, as the exporters' bridges above. Reach: none (the step states are made by the controller itself).
+- Carried by viewcontroller plan 1, Task 2: Java's `ViewFactory.createHelpView(UserPreferences, HelpController)` (`ViewFactory.java:225`) and
+  `HelpController` are absent from the fork (`HelpView` exists as an interface only): nothing calls them. Reach: none until the page has a
+  help view (`docs/REFACTOR.md`, "Next plan (viewcontroller plan 2)", item 40).
+- Carried by viewcontroller plan 1, Task 4 (checker): `bin/lib/set-aside.mjs` misses Ruling H's `emitted` kind at nested namespaces: the
+  `X || (X = {})` branch of a namespace inside a namespace (the inner edit classes of the controllers) is not classed as emitted, and Task 4
+  hand-classed those branches as dead idioms (ruling U-1). Reach: coverage numbers of plan 2's files; the checker must be fixed before them
+  (`docs/REFACTOR.md` item 41).
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -4360,7 +4376,7 @@ made.
   rounds to 8; defect 63 counted 410 of the widths 1 to 10000); every other ratio and every product give the same sizes in floats and
   in doubles over the sizes tried (4:3, 3:2, 16:9, 2:1 and 1:1).
 - Before: `Math.round(width / value)` and `Math.round(height * value)` in doubles (carried since plan 3's Task 7 as defect 63's mismatch
-  in the controllers, "Findings left unfixed", and as item 4 of "Next wave (viewcontroller)").
+  in the controllers, "Findings left unfixed", and as item 4 of "Next plan (viewcontroller plan 2)").
 - After: `Math.round(Math.fround(Math.fround(width) / Math.fround(value)))` and the same for the product, as defect 63 did for
   `HomeEnvironment.getVideoHeight` (the ratio's value as the float Java holds; a double quotient of two floats rounded once to a float
   is the float quotient).
@@ -5116,7 +5132,7 @@ The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdenti
 properties under their JS names, less its class's `__transients`; Step 2's server will read these records (`docs/REFACTOR.md`, carry
 item 12). A rename of a field is a change of what it receives, listed here. Every change of the keys since the conversion
 (the renames below, the removed `Wall.symmetric`, plan 3's reorders and the fields of a property named null) is listed for Step 2 in
-`docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", item 12.
+`docs/REFACTOR.md`, "Next plan (viewcontroller plan 2): carried from plan 1", item 12.
 
 - `HomeFurnitureGroup` (model refactor plan 4, Task 7, ruling PF4-7): the six fields `HomeFurnitureGroup.java:45-53` shares by name with
   `HomePieceOfFurniture` were sent under JSweet's names, `__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, `..._deformable`,
