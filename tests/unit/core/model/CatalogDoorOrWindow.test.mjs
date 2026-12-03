@@ -546,3 +546,23 @@ test('each boolean of each CatalogDoorOrWindow constructor lands in its own fiel
   eachBooleanInItsPlace((b) => new CatalogDoorOrWindow('n', icon, model, 1, 2, 3, 0, b.movable, 0.5, 0, sashes(), null, null, 0, null,
     null, 0, 0, 1, b.proportional), { movable: 'isMovable', proportional: 'isProportional' }, { isWidthDepthDeformable: true });
 });
+
+test('the wall thickness and distance take the float of a double, in every shape (CatalogDoorOrWindow.java:61-62, defect 334)', () => {
+  // CDW:31-32 float wallThickness, wallDistance, parameters of every constructor (CDW:61-62, 95-97, ..., 640-641, 673, 709): stored as
+  // floats (CDW:611-614), as are the sizes of CatalogPieceOfFurniture's (defect 333). 0.3 as a float is 0.30000001192092896 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(0.3), 0.30000001192092896);
+  const sashes = () => pageArray(page, [sash]);
+  const walls = (piece) => [piece.getWallThickness(), piece.getWallDistance()];
+  const eighteen = new CatalogDoorOrWindow('door-1', 'Door', 'A door', icon, model, 92, 10, 210, 0, false, 0.3, 1 / 3, sashes(),
+    pageArray(page, ROTATION), 'eTeks', true, price, vat);
+  const modifiable = new CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.3, 1 / 3, sashes(), 0x336699,
+    pageArray(page, ROTATION), true, 2048, 'AInvest', 0.5, false);
+  const twenty = new CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.3, 1 / 3, sashes(), 0x336699,
+    pageArray(page, ROTATION), 0, 2048, 'AInvest', 0.5, 0, 1, false);
+  const thirtyFive = new CatalogDoorOrWindow(null, null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null,
+    0.3, 1 / 3, true, false, null, null, 0, null, null, true, false, true, null, null, null, null, null);
+  for (const piece of [eighteen, modifiable, twenty, thirtyFive]) {
+    assert.deepEqual(walls(piece), [f(0.3), f(1 / 3)]);
+  }
+});

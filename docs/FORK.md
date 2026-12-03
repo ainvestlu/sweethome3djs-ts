@@ -571,6 +571,7 @@ the 15 counted are, in order:
 | 331 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the six float setters of `Camera` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 331)"` |
 | 332 | viewcontroller wave, plan 1, Task 7 (item 23): `ObserverCamera.setPlanScale` and `move` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 332)"` |
 | 333 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogPieceOfFurniture` (and `CatalogLight`, `CatalogShelfUnit` and `CatalogDoorOrWindow` through it) stored the sizes, elevations, icon angles, grade and model rotation as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 333)"` |
+| 334 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogDoorOrWindow` stored `wallThickness` and `wallDistance` as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 334)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5028,6 +5029,18 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
   a double, through CatalogPieceOfFurniture (CL:355-545, defect 333)" (`CatalogLight.test.mjs`) and Review Focus 5's "the bundled
   catalogue's sizes hold their floats ... (defect 333)" (`DefaultUserPreferences.test.mjs`: the 35 sizes counted from the file, every
   piece read by the page, `setWidth`, `setDepth`, `setHeight` of its home copy fire nothing), red before the fix.
+
+### CatalogDoorOrWindow took its wall thickness and distance as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 334)
+
+- Java: every constructor takes `float wallThickness, wallDistance` (`CatalogDoorOrWindow.java:61-62`, `:95-97`, ..., `:640-641`, `:709`)
+  and stores them (`:31-32`, `:611-614`); its other floats go to `CatalogPieceOfFurniture`'s (defect 333).
+- Before: the double stored as it came (the page gives `wallThickness / depth` quotients and a door of the bundled catalogue held a
+  double where Java holds a float).
+- After: `Math.fround` of both after the constructor's shapes, once for all.
+- Not fixed, page code: `DefaultFurnitureCatalog.js:336-339` divides in doubles (carried, see defect 333).
+- Proof: "the wall thickness and distance take the float of a double, in every shape (CatalogDoorOrWindow.java:61-62, defect 334)"
+  (`CatalogDoorOrWindow.test.mjs`: the 18-, modifiable 18-, 20- and 35-argument shapes), red before the fix; the page reader test now
+  expects `Math.fround(0.2)` for `10 / 50`, where it expected the double.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

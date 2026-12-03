@@ -298,8 +298,8 @@
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
     "lines": {
-      "covered": 364,
-      "total": 364
+      "covered": 367,
+      "total": 367
     },
     "branches": {
       "covered": 41,

@@ -816,7 +816,7 @@ test('the page\'s catalog reader builds a door or window with the 35-argument co
   // shelves below
   assert.equal(piece.getCutOutShape(), 'M0,0 L1,0 L1,1 z');
   assert.equal(piece.getWallThickness(), 0.5);
-  assert.equal(piece.getWallDistance(), 0.2);
+  assert.equal(piece.getWallDistance(), Math.fround(0.2)); // 10f / 50f, the float the model stores (defect 334)
   assert.equal(piece.isWallCutOutOnBothSides(), false);
   assert.equal(piece.isWidthDepthDeformable(), false);
   const [sash] = piece.getSashes();

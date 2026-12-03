@@ -224,6 +224,9 @@ class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindo
             this.sashes = sashes;
             this.cutOutShape = cutOutShape;
         }
+        // Java's float parameters wallThickness and wallDistance (CatalogDoorOrWindow.java:61-62, defect 334)
+        this.wallThickness = Math.fround(this.wallThickness);
+        this.wallDistance = Math.fround(this.wallDistance);
     }
 
     /** Returns <code>true</code> for the arguments of the modifiable 18-argument shape: a width, a number, fourth (CDW:670). */
