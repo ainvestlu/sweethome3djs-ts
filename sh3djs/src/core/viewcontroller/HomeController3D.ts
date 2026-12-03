@@ -29,6 +29,9 @@
  * @author Emmanuel Puybaret
  */
 class HomeController3D implements Controller {
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D";
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
+
     /*private*/ home: Home;
 
     /*private*/ preferences: any;
@@ -39,80 +42,50 @@ class HomeController3D implements Controller {
 
     /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ planController: PlanController;
+    /*private*/ planController: PlanController = null;
 
-    /*private*/ home3DView: View;
+    /*private*/ home3DView: View = null;
 
     /*private*/ topCameraState: HomeController3D.CameraControllerState;
 
     /*private*/ observerCameraState: HomeController3D.CameraControllerState;
 
-    /*private*/ cameraState: HomeController3D.CameraControllerState;
+    /*private*/ cameraState: HomeController3D.CameraControllerState = null;
 
-    public constructor(home?: any, planController?: any, preferences?: any, viewFactory?: any, contentManager?: any, undoSupport?: any) {
-        if (((home != null && home instanceof <any>Home) || home === null) && ((planController != null && planController instanceof <any>PlanController) || planController === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null) && ((undoSupport != null && undoSupport instanceof <any>javax.swing.undo.UndoableEditSupport) || undoSupport === null)) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                if (this.home === undefined) { this.home = null; } 
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.planController === undefined) { this.planController = null; } 
-                if (this.home3DView === undefined) { this.home3DView = null; } 
-                if (this.topCameraState === undefined) { this.topCameraState = null; } 
-                if (this.observerCameraState === undefined) { this.observerCameraState = null; } 
-                if (this.cameraState === undefined) { this.cameraState = null; } 
-                this.home = home;
-                this.preferences = preferences;
-                this.viewFactory = viewFactory;
-                this.contentManager = contentManager;
-                this.undoSupport = undoSupport;
-                this.topCameraState = new HomeController3D.TopCameraState(this, preferences);
-                this.observerCameraState = new HomeController3D.ObserverCameraState(this);
-                this.setCameraState(home.getCamera() === home.getTopCamera() ? this.topCameraState : this.observerCameraState);
-                this.addModelListeners(home);
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.planController === undefined) { this.planController = null; } 
-            if (this.home3DView === undefined) { this.home3DView = null; } 
-            if (this.topCameraState === undefined) { this.topCameraState = null; } 
-            if (this.observerCameraState === undefined) { this.observerCameraState = null; } 
-            if (this.cameraState === undefined) { this.cameraState = null; } 
-            (() => {
-                this.planController = planController;
-            })();
-        } else if (((home != null && home instanceof <any>Home) || home === null) && ((planController != null && planController instanceof <any>UserPreferences) || planController === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || viewFactory === null) && ((contentManager != null && contentManager instanceof <any>javax.swing.undo.UndoableEditSupport) || contentManager === null) && undoSupport === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let contentManager: any = __args[3];
-            let undoSupport: any = __args[4];
-            if (this.home === undefined) { this.home = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.planController === undefined) { this.planController = null; } 
-            if (this.home3DView === undefined) { this.home3DView = null; } 
-            if (this.topCameraState === undefined) { this.topCameraState = null; } 
-            if (this.observerCameraState === undefined) { this.observerCameraState = null; } 
-            if (this.cameraState === undefined) { this.cameraState = null; } 
+    /**
+     * Creates the controller of home 3D view.
+     * @param home the home edited by this controller and its view
+     * @java HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
+     */
+    public constructor(...args: HomeController3D.PreferencesArguments);
+    /**
+     * Creates the controller of home 3D view.
+     * @param home the home edited by this controller and its view
+     * @java HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
+     */
+    public constructor(...args: HomeController3D.PlanControllerArguments);
+    public constructor(...args: HomeController3D.Arguments) {
+        // form 2 (docs/AUDIT.md): the six-argument shape is this(home, preferences, viewFactory, contentManager, undoSupport) and the plan controller (HC3:100-109)
+        if (args.length === 6) {
+            const [home, planController, preferences, viewFactory, contentManager, undoSupport] = args;
             this.home = home;
             this.preferences = preferences;
             this.viewFactory = viewFactory;
             this.contentManager = contentManager;
             this.undoSupport = undoSupport;
-            this.topCameraState = new HomeController3D.TopCameraState(this, preferences);
-            this.observerCameraState = new HomeController3D.ObserverCameraState(this);
-            this.setCameraState(home.getCamera() === home.getTopCamera() ? this.topCameraState : this.observerCameraState);
-            this.addModelListeners(home);
-        } else throw new Error('invalid overload');
+            this.planController = planController;
+        } else {
+            const [home, preferences, viewFactory, contentManager, undoSupport] = args;
+            this.home = home;
+            this.preferences = preferences;
+            this.viewFactory = viewFactory;
+            this.contentManager = contentManager;
+            this.undoSupport = undoSupport;
+        }
+        this.topCameraState = new HomeController3D.TopCameraState(this, this.preferences);
+        this.observerCameraState = new HomeController3D.ObserverCameraState(this);
+        this.setCameraState(this.home.getCamera() === this.home.getTopCamera() ? this.topCameraState : this.observerCameraState);
+        this.addModelListeners(this.home);
     }
 
     /**
@@ -121,21 +94,51 @@ class HomeController3D implements Controller {
      * @private
      */
     addModelListeners(home: Home) {
-        home.addPropertyChangeListener("CAMERA", new HomeController3D.HomeController3D$0(this, home));
-        const levelElevationChangeListener: PropertyChangeListener = new HomeController3D.HomeController3D$1(this, home);
+        home.addPropertyChangeListener("CAMERA", () => {
+            this.setCameraState(home.getCamera() === home.getTopCamera() ? this.topCameraState : this.observerCameraState);
+        });
+        // Add listeners to adjust observer camera elevation when the elevation of the selected level or the level selection change
+        const levelElevationChangeListener: Home.Listener = (ev: PropertyChangeEvent) => {
+            if ("ELEVATION" === ev.getPropertyName() && home.getEnvironment().isObserverCameraElevationAdjusted()){
+                home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home), Math.fround(Math.fround(home.getObserverCamera().getZ() + <number>ev.getNewValue()) - <number>ev.getOldValue())));
+            }
+        };
         const selectedLevel: Level = home.getSelectedLevel();
         if (selectedLevel != null){
             selectedLevel.addPropertyChangeListener(levelElevationChangeListener);
         }
-        home.addPropertyChangeListener("SELECTED_LEVEL", new HomeController3D.HomeController3D$2(this, home, levelElevationChangeListener));
-        const selectedLevelListener: PropertyChangeListener = new HomeController3D.HomeController3D$3(this, home);
+        home.addPropertyChangeListener("SELECTED_LEVEL", (ev: PropertyChangeEvent) => {
+            const oldSelectedLevel: Level = <Level>ev.getOldValue();
+            const selectedLevel: Level = home.getSelectedLevel();
+            if (home.getEnvironment().isObserverCameraElevationAdjusted()){
+                home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home), Math.fround(Math.fround(home.getObserverCamera().getZ() + (selectedLevel == null ? 0 : selectedLevel.getElevation())) - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation()))));
+            }
+            if (oldSelectedLevel != null){
+                oldSelectedLevel.removePropertyChangeListener(levelElevationChangeListener);
+            }
+            if (selectedLevel != null){
+                selectedLevel.addPropertyChangeListener(levelElevationChangeListener);
+            }
+        });
+        // Add a listener to home to update visible levels according to selected level
+        const selectedLevelListener: Home.Listener = () => {
+            const levels: Array<Level> = home.getLevels();
+            const selectedLevel: Level = home.getSelectedLevel();
+            let visible: boolean = true;
+            for(let i: number = 0; i < levels.length; i++) {
+                levels[i].setVisible(visible);
+                if (levels[i] === selectedLevel && !home.getEnvironment().isAllLevelsVisible()){
+                    visible = false;
+                }
+            }
+        };
         home.addPropertyChangeListener("SELECTED_LEVEL", selectedLevelListener);
         home.getEnvironment().addPropertyChangeListener("ALL_LEVELS_VISIBLE", selectedLevelListener);
     }
 
     getObserverCameraMinimumElevation(home: Home): number {
         const levels: Array<Level> = home.getLevels();
-        const minimumElevation: number = /* size */(<number>levels.length) === 0 ? 10 : 10 + /* get */levels[0].getElevation();
+        const minimumElevation: number = levels.length === 0 ? 10 : 10 + levels[0].getElevation();
         return minimumElevation;
     }
 
@@ -173,19 +176,19 @@ class HomeController3D implements Controller {
         camera.setName(name);
         const homeStoredCameras: Array<Camera> = this.home.getStoredCameras();
         const storedCameras: Array<Camera> = <any>([]);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(storedCameras, homeStoredCameras);
-        for(let i: number = /* size */(<number>storedCameras.length) - 1; i >= 0; i--) {{
-            const storedCamera: Camera = /* get */storedCameras[i];
+        storedCameras.push(...homeStoredCameras);
+        for(let i: number = storedCameras.length - 1; i >= 0; i--) {{
+            const storedCamera: Camera = storedCameras[i];
             if (name == null){
                 throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null'); // defect 409
             }
             if ((name === storedCamera.getName()) || (camera.getX() === storedCamera.getX() && camera.getY() === storedCamera.getY() && camera.getZ() === storedCamera.getZ() && camera.getPitch() === storedCamera.getPitch() && camera.getYaw() === storedCamera.getYaw() && camera.getFieldOfView() === storedCamera.getFieldOfView() && camera.getTime() === storedCamera.getTime() && camera.getLens() === storedCamera.getLens() && (camera.getRenderer() === storedCamera.getRenderer() || camera.getRenderer() != null && (camera.getRenderer() === storedCamera.getRenderer())))){
-                /* remove */storedCameras.splice(i, 1)[0];
+                storedCameras.splice(i, 1)[0];
             }
         };}
-        /* add */storedCameras.splice(0, 0, camera);
-        while((/* size */(<number>storedCameras.length) > this.preferences.getStoredCamerasMaxCount())) {{
-            /* remove */storedCameras.splice(/* size */(<number>storedCameras.length) - 1, 1)[0];
+        storedCameras.splice(0, 0, camera);
+        while((storedCameras.length > this.preferences.getStoredCamerasMaxCount())) {{
+            storedCameras.splice(storedCameras.length - 1, 1)[0];
         }};
         this.home.setStoredCameras(storedCameras);
     }
@@ -202,8 +205,11 @@ class HomeController3D implements Controller {
         }
         this.cameraState.goToCamera(camera);
         const storedCameras: Array<Camera> = <any>(this.home.getStoredCameras().slice(0));
-        /* remove */(a => { let index = a.indexOf(camera); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(storedCameras);
-        /* add */storedCameras.splice(0, 0, camera);
+        const index: number = storedCameras.indexOf(camera);
+        if (index >= 0){
+            storedCameras.splice(index, 1);
+        }
+        storedCameras.splice(0, 0, camera);
         this.home.setStoredCameras(storedCameras);
     }
 
@@ -223,8 +229,8 @@ class HomeController3D implements Controller {
         for(let index = 0; index < homeStoredCameras.length; index++) {
             let camera = homeStoredCameras[index];
             {
-                if (!/* contains */(cameras.indexOf(<any>(camera)) >= 0)){
-                    /* add */(storedCameras.push(camera)>0);
+                if (cameras.indexOf(camera) < 0){
+                    storedCameras.push(camera);
                 }
             }
         }
@@ -404,18 +410,25 @@ class HomeController3D implements Controller {
         return this.topCameraState;
     }
 }
-HomeController3D["__class"] = "com.eteks.sweethome3d.viewcontroller.HomeController3D";
-HomeController3D["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
-
 namespace HomeController3D {
+    /** HC3:75-79. */
+    export type PreferencesArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
+        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** HC3:100-105. */
+    export type PlanControllerArguments = [home: Home, planController: PlanController | null, preferences: UserPreferences, viewFactory: ViewFactory,
+        contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = PreferencesArguments | PlanControllerArguments;
 
     /**
      * Controller state classes super class.
      * @class
      */
     export abstract class CameraControllerState {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.CameraControllerState";
+
         public enter() {
         }
 
@@ -471,10 +484,7 @@ namespace HomeController3D {
         public setEditionActivated(editionActivated: boolean) {
         }
 
-        constructor() {
-        }
     }
-    CameraControllerState["__class"] = "com.eteks.sweethome3d.viewcontroller.HomeController3D.CameraControllerState";
 
 
     /**
@@ -484,24 +494,19 @@ namespace HomeController3D {
      * @class
      */
     export class UserPreferencesChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.UserPreferencesChangeListener";
+
         topCameraState: HomeController3D.TopCameraState;
 
         public constructor(topCameraState: HomeController3D.TopCameraState) {
-            if (this.topCameraState === undefined) { this.topCameraState = null; }
-            this.topCameraState = <any>(topCameraState);
+            this.topCameraState = topCameraState;
         }
 
         public propertyChange(ev: PropertyChangeEvent) {
-            const topCameraState: HomeController3D.TopCameraState = /* get */this.topCameraState;
             const preferences: any = ev.getSource();
-            if (topCameraState == null){
-                preferences.removePropertyChangeListener(/* valueOf */ev.getPropertyName(), this);
-            } else {
-                topCameraState.setAerialViewCenteredOnSelectionEnabled(preferences.isAerialViewCenteredOnSelectionEnabled());
-            }
+            this.topCameraState.setAerialViewCenteredOnSelectionEnabled(preferences.isAerialViewCenteredOnSelectionEnabled());
         }
     }
-    UserPreferencesChangeListener["__class"] = "com.eteks.sweethome3d.viewcontroller.HomeController3D.UserPreferencesChangeListener";
 
 
     /**
@@ -510,40 +515,42 @@ namespace HomeController3D {
      * @class
      */
     export abstract class EditingCameraState extends HomeController3D.CameraControllerState {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.EditingCameraState";
+
         public __parent: any;
-        cameraMoved: boolean;
+        cameraMoved: boolean = false;
 
-        mouseMoved: boolean;
+        mouseMoved: boolean = false;
 
-        elevationActivated: boolean;
+        elevationActivated: boolean = false;
 
-        rotationActivated: boolean;
+        rotationActivated: boolean = false;
 
-        lastMousePressedPoint3D: number[];
+        lastMousePressedPoint3D: number[] = null;
 
-        distancesRatio: number;
+        distancesRatio: number = 0;
 
-        yLastMousePress: number;
+        yLastMousePress: number = 0;
 
-        angleMousePress: number;
+        angleMousePress: number = null;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
-        duplicationActivated: boolean;
+        duplicationActivated: boolean = false;
 
-        magnetismToggled: boolean;
+        magnetismToggled: boolean = false;
 
-        pointerType: View.PointerType;
+        pointerType: View.PointerType = null;
 
-        movedItems: Array<HomePieceOfFurniture>;
+        movedItems: Array<HomePieceOfFurniture> = null;
 
-        closestMovedPiece: HomePieceOfFurniture;
+        closestMovedPiece: HomePieceOfFurniture = null;
 
-        movedItemsStartPoint: number[];
+        movedItemsStartPoint: number[] = null;
 
-        movedItemsDeltaX: number;
+        movedItemsDeltaX: number = null;
 
-        movedItemsDeltaY: number;
+        movedItemsDeltaY: number = null;
 
         /**
          * Returns <code>true</code> if this controller is moving items.
@@ -604,26 +611,26 @@ namespace HomeController3D {
                         let item = selectedItems[index];
                         {
                             if (item != null && item instanceof <any>HomeFurnitureGroup){
-                                /* addAll */((l1, l2) => l1.push.apply(l1, l2))(allSelectedItems, (<HomeFurnitureGroup><any>item).getAllFurniture());
+                                allSelectedItems.push(...(<HomeFurnitureGroup><any>item).getAllFurniture());
                             } else {
-                                /* add */(allSelectedItems.push(item)>0);
+                                allSelectedItems.push(item);
                             }
                         }
                     }
-                    if (/* contains */(allSelectedItems.indexOf(<any>(closestItem)) >= 0) && this.__parent.planController.isItemMovable(closestItem) && (closestItem != null && closestItem instanceof <any>HomePieceOfFurniture)){
+                    if (allSelectedItems.indexOf(closestItem) >= 0 && this.__parent.planController.isItemMovable(closestItem) && (closestItem != null && closestItem instanceof <any>HomePieceOfFurniture)){
                         this.movedItems = <any>([]);
                         for(let index = 0; index < selectedItems.length; index++) {
                             let item = selectedItems[index];
                             {
                                 if (this.__parent.planController.isItemMovable(item) && (item != null && item instanceof <any>HomePieceOfFurniture)){
-                                    /* add */(this.movedItems.push(<HomePieceOfFurniture><any>item)>0);
+                                    this.movedItems.push(<HomePieceOfFurniture><any>item);
                                 }
                             }
                         }
                         this.elevationActivated = !alignmentActivated && duplicationActivated;
                         this.rotationActivated = alignmentActivated && duplicationActivated;
                         if ((this.elevationActivated || this.rotationActivated) && (closestItem != null && closestItem instanceof <any>HomePieceOfFurniture)){
-                            if (/* size */(<number>selectedItems.length) > 1){
+                            if (selectedItems.length > 1){
                                 this.elevationActivated = false;
                                 this.rotationActivated = false;
                             }
@@ -646,7 +653,7 @@ namespace HomeController3D {
                         this.movedItemsDeltaX = null;
                         this.movedItemsDeltaY = null;
                     }
-                } else if (clickCount === 2 && !/* isEmpty */(this.__parent.home.getSelectedItems().length == 0)){
+                } else if (clickCount === 2 && this.__parent.home.getSelectedItems().length !== 0){
                     this.__parent.planController.modifySelectedItem();
                 }
                 this.mouseMoved = false;
@@ -679,18 +686,18 @@ namespace HomeController3D {
                     if (this.alignmentActivated){
                         if (item != null){
                             const selectedItems: Array<Selectable> = <any>(this.__parent.home.getSelectedItems().slice(0));
-                            if (/* contains */(selectedItems.indexOf(<any>(item)) >= 0)){
+                            if (selectedItems.indexOf(item) >= 0){
                                 this.__parent.home.deselectItem(item);
                             } else {
-                                /* add */(selectedItems.push(item)>0);
+                                selectedItems.push(item);
                                 this.__parent.home.setSelectedItems(selectedItems);
                             }
                         }
                     } else {
                         if (item != null){
-                            this.__parent.home.setSelectedItems(/* asList */[item]);
+                            this.__parent.home.setSelectedItems([item]);
                         } else {
-                            const selectedItems: Array<Selectable> = /* emptyList */[];
+                            const selectedItems: Array<Selectable> = [];
                             this.__parent.home.setSelectedItems(selectedItems);
                         }
                     }
@@ -712,7 +719,7 @@ namespace HomeController3D {
             y = Math.fround(y);
             if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled() && this.movedItems != null){
                 if (this.movedItemsDeltaY == null){
-                    this.movedItemsStartPoint = this.rotationActivated ? /* get */this.movedItems[0].getPoints()[0] : [this.closestMovedPiece.getX(), this.closestMovedPiece.getY()];
+                    this.movedItemsStartPoint = this.rotationActivated ? this.movedItems[0].getPoints()[0] : [this.closestMovedPiece.getX(), this.closestMovedPiece.getY()];
                     this.angleMousePress = null;
                     this.__parent.planController.setFeedbackDisplayed(false);
                     this.__parent.planController.moveMouse(this.movedItemsStartPoint[0], this.movedItemsStartPoint[1]);
@@ -728,7 +735,7 @@ namespace HomeController3D {
                     }
                 }
                 if (this.rotationActivated && this.angleMousePress == null){
-                    this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.movedItemsStartPoint[1] - /* get */this.movedItems[0].getY()), Math.fround(this.movedItemsStartPoint[0] - /* get */this.movedItems[0].getX())));
+                    this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.movedItemsStartPoint[1] - this.movedItems[0].getY()), Math.fround(this.movedItemsStartPoint[0] - this.movedItems[0].getX())));
                     if (this.pointerType === View.PointerType.TOUCH){
                         this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
                     }
@@ -736,9 +743,9 @@ namespace HomeController3D {
                 const point: number[] = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
                 if (this.rotationActivated){
                     const newAngle: number = Math.fround(this.angleMousePress - Math.fround(Math.fround(Math.fround(point[0] - this.lastMousePressedPoint3D[0]) * this.distancesRatio) / 50));
-                    const indicatorCenterDistance: number = Math.fround(java.awt.geom.Point2D.distance(/* get */this.movedItems[0].getX(), /* get */this.movedItems[0].getY(), this.movedItemsStartPoint[0], this.movedItemsStartPoint[1]));
-                    this.movedItemsDeltaX = Math.fround(Math.fround(/* get */this.movedItems[0].getX() + Math.fround(indicatorCenterDistance * Math.fround(Math.cos(newAngle)))) - this.movedItemsStartPoint[0]);
-                    this.movedItemsDeltaY = Math.fround(Math.fround(/* get */this.movedItems[0].getY() + Math.fround(indicatorCenterDistance * Math.fround(Math.sin(newAngle)))) - this.movedItemsStartPoint[1]);
+                    const indicatorCenterDistance: number = Math.fround(java.awt.geom.Point2D.distance(this.movedItems[0].getX(), this.movedItems[0].getY(), this.movedItemsStartPoint[0], this.movedItemsStartPoint[1]));
+                    this.movedItemsDeltaX = Math.fround(Math.fround(this.movedItems[0].getX() + Math.fround(indicatorCenterDistance * Math.fround(Math.cos(newAngle)))) - this.movedItemsStartPoint[0]);
+                    this.movedItemsDeltaY = Math.fround(Math.fround(this.movedItems[0].getY() + Math.fround(indicatorCenterDistance * Math.fround(Math.sin(newAngle)))) - this.movedItemsStartPoint[1]);
                 } else if (this.elevationActivated){
                     this.movedItemsDeltaX = 0.0;
                     this.movedItemsDeltaY = Math.fround(Math.fround(Math.fround(this.lastMousePressedPoint3D[2] - point[2]) * this.distancesRatio) + Math.fround(Math.fround(y - this.yLastMousePress) * Math.fround(1 - Math.cos(this.__parent.home.getCamera().getPitch()))));
@@ -778,7 +785,7 @@ namespace HomeController3D {
          */
         public setAlignmentActivated(alignmentActivated: boolean) {
             if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()){
-                if (this.pointerType === View.PointerType.TOUCH && alignmentActivated && /* size */(<number>this.__parent.home.getSelectedItems().length) === 1 && !this.mouseMoved){
+                if (this.pointerType === View.PointerType.TOUCH && alignmentActivated && this.__parent.home.getSelectedItems().length === 1 && !this.mouseMoved){
                     this.elevationActivated = true;
                     this.rotationActivated = false;
                 }
@@ -793,7 +800,7 @@ namespace HomeController3D {
          */
         public setDuplicationActivated(duplicationActivated: boolean) {
             if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()){
-                if (this.pointerType === View.PointerType.TOUCH && duplicationActivated && /* size */(<number>this.__parent.home.getSelectedItems().length) === 1){
+                if (this.pointerType === View.PointerType.TOUCH && duplicationActivated && this.__parent.home.getSelectedItems().length === 1){
                     if (this.elevationActivated && !this.mouseMoved){
                         this.elevationActivated = false;
                         this.rotationActivated = true;
@@ -813,26 +820,8 @@ namespace HomeController3D {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.cameraMoved === undefined) { this.cameraMoved = false; }
-            if (this.mouseMoved === undefined) { this.mouseMoved = false; }
-            if (this.elevationActivated === undefined) { this.elevationActivated = false; }
-            if (this.rotationActivated === undefined) { this.rotationActivated = false; }
-            if (this.lastMousePressedPoint3D === undefined) { this.lastMousePressedPoint3D = null; }
-            if (this.distancesRatio === undefined) { this.distancesRatio = 0; }
-            if (this.yLastMousePress === undefined) { this.yLastMousePress = 0; }
-            if (this.angleMousePress === undefined) { this.angleMousePress = null; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
-            if (this.duplicationActivated === undefined) { this.duplicationActivated = false; }
-            if (this.magnetismToggled === undefined) { this.magnetismToggled = false; }
-            if (this.pointerType === undefined) { this.pointerType = null; }
-            if (this.movedItems === undefined) { this.movedItems = null; }
-            if (this.closestMovedPiece === undefined) { this.closestMovedPiece = null; }
-            if (this.movedItemsStartPoint === undefined) { this.movedItemsStartPoint = null; }
-            if (this.movedItemsDeltaX === undefined) { this.movedItemsDeltaX = null; }
-            if (this.movedItemsDeltaY === undefined) { this.movedItemsDeltaY = null; }
         }
     }
-    EditingCameraState["__class"] = "com.eteks.sweethome3d.viewcontroller.HomeController3D.EditingCameraState";
 
 
     /**
@@ -842,30 +831,32 @@ namespace HomeController3D {
      * @extends HomeController3D.EditingCameraState
      */
     export class TopCameraState extends HomeController3D.EditingCameraState {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.TopCameraState";
+
         public __parent: any;
-        MIN_WIDTH: number;
+        MIN_WIDTH: number = 100;
 
-        MIN_DEPTH: number;
+        MIN_DEPTH: number = this.MIN_WIDTH;
 
-        MIN_HEIGHT: number;
+        MIN_HEIGHT: number = 20;
 
-        topCamera: Camera;
+        topCamera: Camera = null;
 
-        aerialViewBoundsLowerPoint: number[];
+        aerialViewBoundsLowerPoint: number[] = null;
 
-        aerialViewBoundsUpperPoint: number[];
+        aerialViewBoundsUpperPoint: number[] = null;
 
-        minDistanceToAerialViewCenter: number;
+        minDistanceToAerialViewCenter: number = 0;
 
-        maxDistanceToAerialViewCenter: number;
+        maxDistanceToAerialViewCenter: number = 0;
 
-        aerialViewCenteredOnSelectionEnabled: boolean;
+        aerialViewCenteredOnSelectionEnabled: boolean = false;
 
-        previousSelectionEmpty: boolean;
+        previousSelectionEmpty: boolean = false;
 
-        distanceToCenterWithSelection: number;
+        distanceToCenterWithSelection: number = -1;
 
-        objectChangeListener: PropertyChangeListener;
+        objectChangeListener: Home.Listener;
 
         levelsListener: CollectionListener<Level>;
 
@@ -888,18 +879,9 @@ namespace HomeController3D {
         public constructor(__parent: any, preferences: any) {
             super(__parent);
             this.__parent = __parent;
-            this.MIN_WIDTH = 100;
-            this.MIN_DEPTH = this.MIN_WIDTH;
-            this.MIN_HEIGHT = 20;
-            if (this.topCamera === undefined) { this.topCamera = null; }
-            if (this.aerialViewBoundsLowerPoint === undefined) { this.aerialViewBoundsLowerPoint = null; }
-            if (this.aerialViewBoundsUpperPoint === undefined) { this.aerialViewBoundsUpperPoint = null; }
-            if (this.minDistanceToAerialViewCenter === undefined) { this.minDistanceToAerialViewCenter = 0; }
-            if (this.maxDistanceToAerialViewCenter === undefined) { this.maxDistanceToAerialViewCenter = 0; }
-            if (this.aerialViewCenteredOnSelectionEnabled === undefined) { this.aerialViewCenteredOnSelectionEnabled = false; }
-            if (this.previousSelectionEmpty === undefined) { this.previousSelectionEmpty = false; }
-            this.distanceToCenterWithSelection = -1;
-            this.objectChangeListener = new TopCameraState.TopCameraState$0(this);
+            this.objectChangeListener = () => {
+                this.updateCameraFromHomeBounds(false, false);
+            };
             this.levelsListener = (ev: CollectionEvent<Level>) => {
                 if (ev.getType() === CollectionEvent.Type.ADD){
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
@@ -919,7 +901,7 @@ namespace HomeController3D {
             this.furnitureListener = (ev: CollectionEvent<HomePieceOfFurniture>) => {
                 if (ev.getType() === CollectionEvent.Type.ADD){
                     this.addPropertyChangeListener(ev.getItem(), this.objectChangeListener);
-                    this.updateCameraFromHomeBounds(/* size */(<number>__parent.home.getFurniture().length) === 1 && /* isEmpty */(__parent.home.getWalls().length == 0) && /* isEmpty */(__parent.home.getRooms().length == 0), false);
+                    this.updateCameraFromHomeBounds(__parent.home.getFurniture().length === 1 && __parent.home.getWalls().length === 0 && __parent.home.getRooms().length === 0, false);
                 } else if (ev.getType() === CollectionEvent.Type.DELETE){
                     this.removePropertyChangeListener(ev.getItem(), this.objectChangeListener);
                     this.updateCameraFromHomeBounds(false, false);
@@ -957,12 +939,17 @@ namespace HomeController3D {
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
-            this.selectionListener = new TopCameraState.TopCameraState$1(this);
-            if (this.userPreferencesChangeListener === undefined) { this.userPreferencesChangeListener = null; }
+            this.selectionListener = {
+                selectionChanged: (ev: SelectionEvent) => {
+                    const selectionEmpty: boolean = ev.getSelectedItems().length === 0;
+                    this.updateCameraFromHomeBounds(false, this.previousSelectionEmpty && !selectionEmpty);
+                    this.previousSelectionEmpty = selectionEmpty;
+                }
+            };
             this.userPreferencesChangeListener = new HomeController3D.UserPreferencesChangeListener(this);
         }
 
-        addPropertyChangeListener(piece: HomePieceOfFurniture, listener: PropertyChangeListener) {
+        addPropertyChangeListener(piece: HomePieceOfFurniture, listener: Home.Listener) {
             if (piece != null && piece instanceof <any>HomeFurnitureGroup){
                 {
                     let array = (<HomeFurnitureGroup>piece).getFurniture();
@@ -978,7 +965,7 @@ namespace HomeController3D {
             }
         }
 
-        removePropertyChangeListener(piece: HomePieceOfFurniture, listener: PropertyChangeListener) {
+        removePropertyChangeListener(piece: HomePieceOfFurniture, listener: Home.Listener) {
             if (piece != null && piece instanceof <any>HomeFurnitureGroup){
                 {
                     let array = (<HomeFurnitureGroup>piece).getFurniture();
@@ -999,7 +986,7 @@ namespace HomeController3D {
          */
         public enter() {
             this.topCamera = this.__parent.home.getCamera();
-            this.previousSelectionEmpty = /* isEmpty */(this.__parent.home.getSelectedItems().length == 0);
+            this.previousSelectionEmpty = this.__parent.home.getSelectedItems().length === 0;
             this.aerialViewCenteredOnSelectionEnabled = this.__parent.preferences.isAerialViewCenteredOnSelectionEnabled();
             this.updateCameraFromHomeBounds(false, false);
             {
@@ -1011,7 +998,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addLevelsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.levelsListener)));
+            this.__parent.home.addLevelsListener(this.levelsListener);
             {
                 let array = this.__parent.home.getWalls();
                 for(let index = 0; index < array.length; index++) {
@@ -1021,7 +1008,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addWallsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.wallsListener)));
+            this.__parent.home.addWallsListener(this.wallsListener);
             {
                 let array = this.__parent.home.getFurniture();
                 for(let index = 0; index < array.length; index++) {
@@ -1031,7 +1018,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.furnitureListener)));
+            this.__parent.home.addFurnitureListener(this.furnitureListener);
             {
                 let array = this.__parent.home.getRooms();
                 for(let index = 0; index < array.length; index++) {
@@ -1041,7 +1028,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addRoomsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.roomsListener)));
+            this.__parent.home.addRoomsListener(this.roomsListener);
             {
                 let array = this.__parent.home.getPolylines();
                 for(let index = 0; index < array.length; index++) {
@@ -1051,7 +1038,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addPolylinesListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.polylinesListener)));
+            this.__parent.home.addPolylinesListener(this.polylinesListener);
             {
                 let array = this.__parent.home.getDimensionLines();
                 for(let index = 0; index < array.length; index++) {
@@ -1061,7 +1048,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addDimensionLinesListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.dimensionLinesListener)));
+            this.__parent.home.addDimensionLinesListener(this.dimensionLinesListener);
             {
                 let array = this.__parent.home.getLabels();
                 for(let index = 0; index < array.length; index++) {
@@ -1071,7 +1058,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addLabelsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.labelsListener)));
+            this.__parent.home.addLabelsListener(this.labelsListener);
             this.__parent.home.addSelectionListener(this.selectionListener);
             this.__parent.preferences.addPropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
         }
@@ -1102,7 +1089,7 @@ namespace HomeController3D {
                 } else {
                     distanceToCenter = this.getCameraToAerialViewCenterDistance();
                 }
-                if (!/* isEmpty */(this.__parent.home.getSelectedItems().length == 0)){
+                if (this.__parent.home.getSelectedItems().length !== 0){
                     this.distanceToCenterWithSelection = distanceToCenter;
                 }
                 this.updateAerialViewBoundsFromHomeBounds(this.aerialViewCenteredOnSelectionEnabled);
@@ -1139,7 +1126,7 @@ namespace HomeController3D {
          */
         updateAerialViewBoundsFromHomeBounds(centerOnSelection: boolean) {
             this.aerialViewBoundsLowerPoint = this.aerialViewBoundsUpperPoint = null;
-            let selectedItems: Array<Selectable> = /* emptyList */[];
+            let selectedItems: Array<Selectable> = [];
             if (centerOnSelection){
                 selectedItems = <any>([]);
                 {
@@ -1148,13 +1135,13 @@ namespace HomeController3D {
                         let item = array[index];
                         {
                             if ((item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)) && this.isItemAtVisibleLevel(<Elevatable><any>item) && (!(item != null && item instanceof <any>HomePieceOfFurniture) || (<HomePieceOfFurniture><any>item).isVisible()) && (!(item != null && item instanceof <any>Polyline) || (<Polyline><any>item).isVisibleIn3D()) && (!(item != null && item instanceof <any>DimensionLine) || (<DimensionLine><any>item).isVisibleIn3D()) && (!(item != null && item instanceof <any>Label) || (<Label><any>item).getPitch() != null)){
-                                /* add */(selectedItems.push(item)>0);
+                                selectedItems.push(item);
                             }
                         }
                     }
                 }
             }
-            const selectionEmpty: boolean = /* size */(<number>selectedItems.length) === 0 || !centerOnSelection;
+            const selectionEmpty: boolean = selectedItems.length === 0 || !centerOnSelection;
             let containsVisibleWalls: boolean = false;
             {
                 let array = selectionEmpty ? this.__parent.home.getWalls() : Home.getWallsSubList(selectedItems);
@@ -1490,7 +1477,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeWallsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.wallsListener)));
+            this.__parent.home.removeWallsListener(this.wallsListener);
             {
                 let array = this.__parent.home.getFurniture();
                 for(let index = 0; index < array.length; index++) {
@@ -1500,7 +1487,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.furnitureListener)));
+            this.__parent.home.removeFurnitureListener(this.furnitureListener);
             {
                 let array = this.__parent.home.getRooms();
                 for(let index = 0; index < array.length; index++) {
@@ -1510,7 +1497,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeRoomsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.roomsListener)));
+            this.__parent.home.removeRoomsListener(this.roomsListener);
             {
                 let array = this.__parent.home.getPolylines();
                 for(let index = 0; index < array.length; index++) {
@@ -1520,7 +1507,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removePolylinesListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.polylinesListener)));
+            this.__parent.home.removePolylinesListener(this.polylinesListener);
             {
                 let array = this.__parent.home.getDimensionLines();
                 for(let index = 0; index < array.length; index++) {
@@ -1530,7 +1517,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeDimensionLinesListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.dimensionLinesListener)));
+            this.__parent.home.removeDimensionLinesListener(this.dimensionLinesListener);
             {
                 let array = this.__parent.home.getLabels();
                 for(let index = 0; index < array.length; index++) {
@@ -1540,7 +1527,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeLabelsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.labelsListener)));
+            this.__parent.home.removeLabelsListener(this.labelsListener);
             {
                 let array = this.__parent.home.getLevels();
                 for(let index = 0; index < array.length; index++) {
@@ -1550,45 +1537,11 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeLevelsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.levelsListener)));
+            this.__parent.home.removeLevelsListener(this.levelsListener);
             this.__parent.home.removeSelectionListener(this.selectionListener);
             this.__parent.preferences.removePropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
         }
     }
-    TopCameraState["__class"] = "com.eteks.sweethome3d.viewcontroller.HomeController3D.TopCameraState";
-
-
-    export namespace TopCameraState {
-
-        export class TopCameraState$0 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                this.__parent.updateCameraFromHomeBounds(false, false);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-
-        export class TopCameraState$1 implements SelectionListener {
-            public __parent: any;
-            public selectionChanged(ev: SelectionEvent) {
-                const selectionEmpty: boolean = /* isEmpty */(ev.getSelectedItems().length == 0);
-                this.__parent.updateCameraFromHomeBounds(false, this.__parent.previousSelectionEmpty && !selectionEmpty);
-                this.__parent.previousSelectionEmpty = selectionEmpty;
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-        TopCameraState$1["__interfaces"] = ["com.eteks.sweethome3d.model.SelectionListener"];
-
-
-    }
-
 
     /**
      * Observer camera controller state.
@@ -1596,10 +1549,12 @@ namespace HomeController3D {
      * @class
      */
     export class ObserverCameraState extends HomeController3D.EditingCameraState {
-        public __parent: any;
-        observerCamera: ObserverCamera;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.ObserverCameraState";
 
-        levelElevationChangeListener: PropertyChangeListener;
+        public __parent: any;
+        observerCamera: ObserverCamera = null;
+
+        levelElevationChangeListener: Home.Listener;
 
         levelsListener: CollectionListener<Level>;
 
@@ -1617,7 +1572,7 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.addLevelsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.levelsListener)));
+            this.__parent.home.addLevelsListener(this.levelsListener);
             this.selectCamera();
         }
 
@@ -1628,8 +1583,8 @@ namespace HomeController3D {
         selectCamera() {
             if (this.__parent.preferences.isObserverCameraSelectedAtChange()){
                 const selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
-                if (!this.__parent.preferences.isEditingIn3DViewEnabled() || /* isEmpty */(selectedItems.length == 0) || /* size */(<number>selectedItems.length) === 1 && /* get */selectedItems[0] === this.observerCamera){
-                    this.__parent.home.setSelectedItems(/* asList */[this.observerCamera].slice(0));
+                if (!this.__parent.preferences.isEditingIn3DViewEnabled() || selectedItems.length === 0 || selectedItems.length === 1 && selectedItems[0] === this.observerCamera){
+                    this.__parent.home.setSelectedItems([this.observerCamera]);
                 }
             }
         }
@@ -1677,8 +1632,8 @@ namespace HomeController3D {
 
         public getMinimumElevation(): number {
             const levels: Array<Level> = this.__parent.home.getLevels();
-            if (/* size */(<number>levels.length) > 0){
-                return 10 + /* get */levels[0].getElevation();
+            if (levels.length > 0){
+                return 10 + levels[0].getElevation();
             } else {
                 return 10;
             }
@@ -1716,7 +1671,7 @@ namespace HomeController3D {
             delta = Math.fround(delta);
             super.modifyFieldOfView(delta);
             let newFieldOfView: number = this.observerCamera.getFieldOfView() + delta;
-            newFieldOfView = <number>Math.min(Math.max(/* toRadians */(x => x * Math.PI / 180)(2), newFieldOfView), /* toRadians */(x => x * Math.PI / 180)(120));
+            newFieldOfView = <number>Math.min(Math.max(Math.toRadians(2), newFieldOfView), Math.toRadians(120));
             this.observerCamera.setFieldOfView(newFieldOfView);
             this.selectCamera();
         }
@@ -1738,9 +1693,9 @@ namespace HomeController3D {
          */
         public exit() {
             let selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
-            if (/* contains */(selectedItems.indexOf(<any>(this.observerCamera)) >= 0)){
+            if (selectedItems.indexOf(this.observerCamera) >= 0){
                 selectedItems = <any>(selectedItems.slice(0));
-                /* remove */(a => { let index = a.indexOf(this.observerCamera); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems);
+                selectedItems.splice(selectedItems.indexOf(this.observerCamera), 1);
                 this.__parent.home.setSelectedItems(selectedItems);
             }
             {
@@ -1752,15 +1707,18 @@ namespace HomeController3D {
                     }
                 }
             }
-            this.__parent.home.removeLevelsListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this.levelsListener)));
+            this.__parent.home.removeLevelsListener(this.levelsListener);
             this.observerCamera = null;
         }
 
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            if (this.observerCamera === undefined) { this.observerCamera = null; }
-            this.levelElevationChangeListener = new ObserverCameraState.ObserverCameraState$0(this);
+            this.levelElevationChangeListener = (ev: PropertyChangeEvent) => {
+                if ("ELEVATION" === ev.getPropertyName()){
+                    this.updateCameraMinimumElevation();
+                }
+            };
             this.levelsListener = (ev: CollectionEvent<Level>) => {
                 if (ev.getType() === CollectionEvent.Type.ADD){
                     ev.getItem().addPropertyChangeListener(this.levelElevationChangeListener);
@@ -1771,94 +1729,4 @@ namespace HomeController3D {
             };
         }
     }
-    ObserverCameraState["__class"] = "com.eteks.sweethome3d.viewcontroller.HomeController3D.ObserverCameraState";
-
-
-    export namespace ObserverCameraState {
-
-        export class ObserverCameraState$0 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                if (/* name */"ELEVATION" === ev.getPropertyName()){
-                    this.__parent.updateCameraMinimumElevation();
-                }
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
-
-
-    export class HomeController3D$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setCameraState(this.home.getCamera() === this.home.getTopCamera() ? this.__parent.topCameraState : this.__parent.observerCameraState);
-        }
-
-        constructor(__parent: any, private home: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class HomeController3D$1 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            if ((/* name */"ELEVATION" === ev.getPropertyName()) && this.home.getEnvironment().isObserverCameraElevationAdjusted()){
-                this.home.getObserverCamera().setZ(Math.max(this.__parent.getObserverCameraMinimumElevation(this.home), Math.fround(Math.fround(this.home.getObserverCamera().getZ() + <number>ev.getNewValue()) - <number>ev.getOldValue())));
-            }
-        }
-
-        constructor(__parent: any, private home: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class HomeController3D$2 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            const oldSelectedLevel: Level = <Level>ev.getOldValue();
-            const selectedLevel: Level = this.home.getSelectedLevel();
-            if (this.home.getEnvironment().isObserverCameraElevationAdjusted()){
-                this.home.getObserverCamera().setZ(Math.max(this.__parent.getObserverCameraMinimumElevation(this.home), Math.fround(Math.fround(this.home.getObserverCamera().getZ() + (selectedLevel == null ? 0 : selectedLevel.getElevation())) - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation()))));
-            }
-            if (oldSelectedLevel != null){
-                oldSelectedLevel.removePropertyChangeListener(this.levelElevationChangeListener);
-            }
-            if (selectedLevel != null){
-                selectedLevel.addPropertyChangeListener(this.levelElevationChangeListener);
-            }
-        }
-
-        constructor(__parent: any, private home: any, private levelElevationChangeListener: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class HomeController3D$3 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            const levels: Array<Level> = this.home.getLevels();
-            const selectedLevel: Level = this.home.getSelectedLevel();
-            let visible: boolean = true;
-            for(let i: number = 0; i < /* size */(<number>levels.length); i++) {{
-                /* get */levels[i].setVisible(visible);
-                if (/* get */levels[i] === selectedLevel && !this.home.getEnvironment().isAllLevelsVisible()){
-                    visible = false;
-                }
-            };}
-        }
-
-        constructor(__parent: any, private home: any) {
-            this.__parent = __parent;
-        }
-    }
-
 }
-
-

@@ -2674,35 +2674,35 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
     "lines": {
-      "covered": 1861,
-      "total": 1862
+      "covered": 1732,
+      "total": 1732
     },
     "branches": {
-      "covered": 458,
-      "total": 493
+      "covered": 382,
+      "total": 385
     },
     "functions": {
-      "covered": 120,
-      "total": 120
+      "covered": 111,
+      "total": 111
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 10,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
     },
     "emitted": {
       "superReturn": 2,
-      "namespaceMerge": 3
+      "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 57
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
