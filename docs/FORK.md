@@ -606,6 +606,7 @@ the 15 counted are, in order:
 | 366 | viewcontroller wave, plan 2, Task 5: `PolylineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 366)"` |
 | 367 | viewcontroller wave, plan 2, Task 5: `LabelController.setFontSize`, `setPitch` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 367)"` |
 | 368 | viewcontroller wave, plan 2, Task 5: `LabelController.updateProperties` compared the labels' font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 368)"` |
+| 369 | viewcontroller wave, plan 2, Task 5: `LabelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 369)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5570,6 +5571,16 @@ the hit-test queries, item 24, are out of scope).
   The colour (`Integer.equals`) and the text (`String.equals`) compare by value in both.
 - Proof: "LabelController(Home, ...) compares font sizes and pitches as Float.equals does ... (LC:165-218 ...)" (`LabelController.test.mjs`), red before the fix
   (the three `S` lines), each of the two `Object.is` put back to `===` turns it red.
+
+### LabelController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 369)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`LabelController.java:243-252`) call `property.name()`; a null
+  property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null`
+  (OpenJDK 21, `-g`; `tests/unit/fixtures/shape-controllers/java-output.txt`, `@ LBC null property`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354, 358 and 360).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... LabelController.java:243-252 ...)"
+  (`LabelController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

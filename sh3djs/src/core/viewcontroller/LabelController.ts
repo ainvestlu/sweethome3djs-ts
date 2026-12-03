@@ -249,6 +249,9 @@ class LabelController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null'); // Java's property.name() (defect 369)
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -258,6 +261,9 @@ class LabelController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null'); // Java's property.name() (defect 369)
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 

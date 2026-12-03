@@ -306,6 +306,15 @@ test('LabelController setFontSize, setPitch and setElevation hold the floats the
   compare(t, 'LBC float setters');
 });
 
+test('LabelController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (LC:243-252; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const controller = new LabelController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  const listener = () => {};
+  t.act('add null property', () => controller.addPropertyChangeListener(null, listener));
+  t.act('remove null property', () => controller.removePropertyChangeListener(null, listener));
+  compare(t, 'LBC null property');
+});
+
 test('LabelController.createLabel makes a label at (x, y) with the edited values, posts one edit, and undo and redo restore the home (LC:88-105, 401-526; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
