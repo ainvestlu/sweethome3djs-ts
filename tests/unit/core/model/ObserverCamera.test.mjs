@@ -317,3 +317,46 @@ test('ObserverCamera.move stores the float sums Java stores (OC:298-301, defect 
   camera.move(f(0.2), f(0.1));
   assert.deepEqual([camera.getX(), camera.getY()], [f(0.3), f(0.8)]);
 });
+
+test('the float parameters of the constructors, setPlanScale, the setters and move take the float of a double (ObserverCamera.java:54-298, defect 332)', () => {
+  // OC:54 :62 float x, y, z, yaw, pitch, fieldOfView of the constructors (through Camera's), :107 setPlanScale(float), :132 :141 :150 :159
+  // setYaw, setX, setY, setZ (float, then Camera's), :298 move(float, float). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  assert.equal(f(94.4), 94.4000015258789);
+  const D = [94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7];
+  const held = (camera) => [camera.getX(), camera.getY(), camera.getZ(), camera.getYaw(), camera.getPitch(), camera.getFieldOfView()];
+  assert.deepEqual(held(new ObserverCamera(...D)), D.map(f));
+  assert.deepEqual(held(new ObserverCamera('o', ...D)), D.map(f));
+
+  const camera = new ObserverCamera(1, 2, 170, 4, 5, 6);
+  const heard = events(camera);
+  camera.setPlanScale(1.3);
+  assert.equal(camera.getPlanScale(), f(1.3));
+  assert.deepEqual(size(camera), [f(f(46.6) * f(1.3)), f(f(18.6) * f(1.3)), f(f(175) * f(1.3))]); // OC:175-210: above 1, the fixed size
+  assert.deepEqual(heard.map((event) => event[0]), ['WIDTH', 'DEPTH', 'HEIGHT']);
+  heard.length = 0;
+  camera.setPlanScale(1.3); // the double rounds to the scale held: no change
+  camera.setPlanScale(f(1.3));
+  assert.deepEqual(heard, []);
+
+  for (const [setter, getter, value, name] of [['setYaw', 'getYaw', 94.4, 'YAW'], ['setX', 'getX', 0.3, 'X'], ['setY', 'getY', 1 / 3, 'Y']]) {
+    heard.length = 0;
+    camera[setter](value);
+    assert.equal(camera[getter](), f(value), setter);
+    assert.deepEqual(heard.map((event) => event[0]), [name], setter);
+    camera[setter](value);
+    camera[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+  heard.length = 0;
+  camera.setZ(250.7);
+  assert.equal(camera.getZ(), f(250.7));
+  assert.equal(heard[0][0], 'Z');
+  heard.length = 0;
+  camera.setZ(250.7);
+  camera.setZ(f(250.7));
+  assert.deepEqual(heard.filter((event) => event[0] === 'Z'), []);
+
+  const moved = new ObserverCamera(f(0.1), f(0.2), 170, 0, 0, 1);
+  moved.move(0.2, 0.7);
+  assert.deepEqual([moved.getX(), moved.getY()], [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))]);
+});

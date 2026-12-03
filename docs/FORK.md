@@ -569,6 +569,7 @@ the 15 counted are, in order:
 | 329 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the nine float setters and `move` of `DimensionLine` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 329)"` |
 | 330 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the six float setters and `move` of `Compass` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 330)"` |
 | 331 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the six float setters of `Camera` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 331)"` |
+| 332 | viewcontroller wave, plan 1, Task 7 (item 23): `ObserverCamera.setPlanScale` and `move` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 332)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4990,6 +4991,19 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
   doubles.
 - Proof: "the float parameters of the constructors and the setters take the float of a double (Camera.java:65-103, defect 331)"
   (`Camera.test.mjs`), red before the fix.
+
+### ObserverCamera took the plan scale and the move as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 332)
+
+- Java: `setPlanScale(float)` (`ObserverCamera.java:107`) compares and stores a float and sizes the camera with it (`:175-210`), and
+  `move(float, float)` (`:298`) adds floats; the constructors (`:54`, `:62`) and the `setYaw`, `setX`, `setY`, `setZ` overrides (`:132-159`)
+  pass their float on to `Camera`.
+- Before: `setPlanScale(1.3)` held `1.3` (Java `1.2999999523162842`, so the sizes, the shapes and the `WIDTH`, `DEPTH`, `HEIGHT` events
+  differed in the last bits), and `move` summed a double `dx`. The constructors and the four overrides were already right once
+  `Camera` rounds (defect 331); the test pins them.
+- After: `Math.fround` at entry of `setPlanScale` and `move`.
+- Reach: the plan's camera drawing (`PlanController`, `ObserverCameraController`; later plans) passes doubles.
+- Proof: "the float parameters of the constructors, setPlanScale, the setters and move take the float of a double (ObserverCamera.java:54-298,
+  defect 332)" (`ObserverCamera.test.mjs`), red before the fix (the scale).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -88,6 +88,7 @@ class ObserverCamera extends Camera implements Selectable {
      * <code>HEIGHT</code> changes.
      */
     public setPlanScale(scale: number): void {
+        scale = Math.fround(scale); // Java's float parameter (ObserverCamera.java:107, defect 332)
         if (scale !== this.planScale) {
             const oldWidth = this.getWidth();
             const oldDepth = this.getDepth();
@@ -252,6 +253,8 @@ class ObserverCamera extends Camera implements Selectable {
 
     /** Moves this camera of (<code>dx</code>, <code>dy</code>) units, its location the float sums Java stores (ObserverCamera.java:298-301, defect 286). */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameters (ObserverCamera.java:298, defect 332)
+        dy = Math.fround(dy);
         this.setX(Math.fround(this.getX() + dx));
         this.setY(Math.fround(this.getY() + dy));
     }
