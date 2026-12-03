@@ -2146,12 +2146,12 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1079,
-      "total": 1079
+      "covered": 1092,
+      "total": 1092
     },
     "branches": {
-      "covered": 235,
-      "total": 235
+      "covered": 242,
+      "total": 242
     },
     "functions": {
       "covered": 77,

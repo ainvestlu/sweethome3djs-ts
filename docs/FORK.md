@@ -562,6 +562,7 @@ the 15 counted are, in order:
 | 322 | viewcontroller wave, plan 1, Task 6 fix round 1: `AbstractPhotoController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 322)"` |
 | 323 | viewcontroller wave, plan 1, Task 6 fix round 1: `VideoController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 323)"` |
 | 324 | viewcontroller wave, plan 1, Task 6 fix round 1: `WizardController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 324)"` |
+| 325 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the float and `Float` setters of `Wall` (ends, thickness, height, arc extent, shininesses, `move`) used a double argument as it came, where Java's parameter takes its float | `git log --grep "(defect 325)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4891,6 +4892,19 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - **Stage 3 and a test:** the `TextureChoiceController` stage-3 commit adds one test (a `Content` without `equals`, compared by reference
   as `Object.equals` does), because the typed `addRecentTexture` keeps Java's reference fallback as a visible branch that the page's
   `URLContent` never takes; no other stage-3 commit of the task touches a test.
+
+### Wall took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 325)
+
+- Java: the five constructors take `float xStart, yStart, xEnd, yEnd, thickness` and (but the first) `float height` (`Wall.java:82-133`);
+  `setXStart`, `setYStart`, `setXEnd`, `setYEnd`, `setThickness`, `setLeftSideShininess`, `setRightSideShininess` take a `float`
+  (`:145`, `:166`, `:187`, `:208`, `:410`, `:568`, `:590`), `setArcExtent`, `setHeight`, `setHeightAtEnd` a `Float` (`:246`, `:432`,
+  `:452`) and `move` two floats (`:1185`): a caller's double reaches each as its float.
+- Before: the double was stored and compared as it came (`new Wall(0, 0, 94.4, 0, 0.3, 250)` held `94.4` where Java holds `94.4f`,
+  `94.4000015258789`; a setter given the float it holds fired a change); `move` summed a double `dx`.
+- After: `Math.fround` at entry of each, as defect 290 (a null `Float` stays null), the constructors at the stored fields.
+- Reach: the wall dialog's values and the plan's drawing (`WallController`, `PlanController`) pass doubles (the later plans).
+- Proof: "the float parameters of the constructors, the setters and move take the float of a double (Wall.java:123-132, defect 325)"
+  (`Wall.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -158,15 +158,16 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             // (id, xStart, yStart, xEnd, yEnd, thickness, height, pattern), Wall.java:123-132
             super(id);
         }
-        this.xStart = xStart;
-        this.yStart = yStart;
-        this.xEnd = xEnd;
-        this.yEnd = yEnd;
+        // Java's float parameters (Wall.java:123, defect 325)
+        this.xStart = Math.fround(xStart);
+        this.yStart = Math.fround(yStart);
+        this.xEnd = Math.fround(xEnd);
+        this.yEnd = Math.fround(yEnd);
         this.arcExtent = null;
         this.wallAtStart = null;
         this.wallAtEnd = null;
-        this.thickness = thickness as number;
-        this.height = height as number;
+        this.thickness = Math.fround(thickness as number);
+        this.height = Math.fround(height as number);
         this.heightAtEnd = null;
         this.leftSideColor = null;
         this.leftSideTexture = null;
@@ -200,6 +201,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the start point abscissa of this wall, and fires an <code>X_START</code> change. */
     public setXStart(xStart: number): void {
+        xStart = Math.fround(xStart); // Java's float parameter (defect 325)
         if (xStart !== this.xStart) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
@@ -216,6 +218,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the start point ordinate of this wall, and fires a <code>Y_START</code> change. */
     public setYStart(yStart: number): void {
+        yStart = Math.fround(yStart); // Java's float parameter (defect 325)
         if (yStart !== this.yStart) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
@@ -232,6 +235,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the end point abscissa of this wall, and fires an <code>X_END</code> change. */
     public setXEnd(xEnd: number): void {
+        xEnd = Math.fround(xEnd); // Java's float parameter (defect 325)
         if (xEnd !== this.xEnd) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
@@ -248,6 +252,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the end point ordinate of this wall, and fires a <code>Y_END</code> change. */
     public setYEnd(yEnd: number): void {
+        yEnd = Math.fround(yEnd); // Java's float parameter (defect 325)
         if (yEnd !== this.yEnd) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
@@ -276,6 +281,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the arc extent of a round wall, and fires an <code>ARC_EXTENT</code> change when it differs as a Float (defect 87). */
     public setArcExtent(arcExtent: number | null): void {
+        arcExtent = arcExtent != null ? Math.fround(arcExtent) : null; // Java's Float parameter (defect 325)
         if (!Wall.floatEquals(arcExtent, this.arcExtent)) {
             const oldArcExtent = this.arcExtent;
             this.arcExtent = arcExtent;
@@ -397,6 +403,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the thickness of this wall, and fires a <code>THICKNESS</code> change. */
     public setThickness(thickness: number): void {
+        thickness = Math.fround(thickness); // Java's float parameter (defect 325)
         if (thickness !== this.thickness) {
             const oldThickness = this.thickness;
             this.thickness = thickness;
@@ -412,6 +419,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the height of this wall, and fires a <code>HEIGHT</code> change when it differs as a Float (defect 88). */
     public setHeight(height: number | null): void {
+        height = height != null ? Math.fround(height) : null; // Java's Float parameter (defect 325)
         if (!Wall.floatEquals(height, this.height)) {
             const oldHeight = this.height;
             this.height = height;
@@ -426,6 +434,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the height of this wall at its end point, and fires a <code>HEIGHT_AT_END</code> change when it differs as a Float (defect 89). */
     public setHeightAtEnd(heightAtEnd: number | null): void {
+        heightAtEnd = heightAtEnd != null ? Math.fround(heightAtEnd) : null; // Java's Float parameter (defect 325)
         if (!Wall.floatEquals(heightAtEnd, this.heightAtEnd)) {
             const oldHeightAtEnd = this.heightAtEnd;
             this.heightAtEnd = heightAtEnd;
@@ -501,6 +510,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the left side shininess of this wall, and fires a <code>LEFT_SIDE_SHININESS</code> change. */
     public setLeftSideShininess(leftSideShininess: number): void {
+        leftSideShininess = Math.fround(leftSideShininess); // Java's float parameter (defect 325)
         if (leftSideShininess !== this.leftSideShininess) {
             const oldLeftSideShininess = this.leftSideShininess;
             this.leftSideShininess = leftSideShininess;
@@ -515,6 +525,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the right side shininess of this wall, and fires a <code>RIGHT_SIDE_SHININESS</code> change. */
     public setRightSideShininess(rightSideShininess: number): void {
+        rightSideShininess = Math.fround(rightSideShininess); // Java's float parameter (defect 325)
         if (rightSideShininess !== this.rightSideShininess) {
             const oldRightSideShininess = this.rightSideShininess;
             this.rightSideShininess = rightSideShininess;
@@ -1020,6 +1031,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Moves this wall of (<code>dx</code>, <code>dy</code>) units, its ends the float sums Java stores (Wall.java:1185-1190, defect 283). */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameters (defect 325)
+        dy = Math.fround(dy);
         this.setXStart(Math.fround(this.getXStart() + dx));
         this.setYStart(Math.fround(this.getYStart() + dy));
         this.setXEnd(Math.fround(this.getXEnd() + dx));

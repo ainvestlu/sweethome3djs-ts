@@ -28,6 +28,7 @@
 // distance shown plus 20). The preferences and the first texture of the first category ("Beige tiles") are
 // tests/unit/support/test-preferences.mjs; Java's floats are doubles in the JS edition, and the distance and the cosine
 // of the test are compared with upstream's own delta of 1E-5.
+// The 0.1f literals of the Java are Math.fround(0.1) (a Wall now stores the float of its parameters, defect 325).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
@@ -75,7 +76,7 @@ test('testHomePieceOfFurniturePanel', () => {
   const viewFactory = recordingViewFactory();
   // Create a home and add a selected wall to it
   const home = new Home();
-  const wall1 = new Wall(0.1, 0.2, 100.1, 100.2, 7.5, home.getWallHeight());
+  const wall1 = new Wall(Math.fround(0.1), Math.fround(0.2), Math.fround(100.1), Math.fround(100.2), 7.5, home.getWallHeight());
   home.addWall(wall1);
   wall1.setLeftSideColor(10);
   wall1.setRightSideColor(20);
@@ -110,7 +111,7 @@ test('testHomePieceOfFurniturePanel', () => {
   assert.ok(Math.abs(wall1.getYEnd() + 20 * Math.fround(Math.sin(Math.PI / 4)) - wallController.getYEnd()) < 1E-5, 'Wrong Y end');
 
   // 5. Add a second selected wall to home
-  const wall2 = new Wall(0.1, 0.3, 200.1, 200.2, 5, home.getWallHeight());
+  const wall2 = new Wall(Math.fround(0.1), Math.fround(0.3), Math.fround(200.1), Math.fround(200.2), 5, home.getWallHeight());
   home.addWall(wall2);
   wall2.setHeight(300);
   wall2.setLeftSideColor(10);
@@ -119,6 +120,6 @@ test('testHomePieceOfFurniturePanel', () => {
   // Check if wall panel edits null values if walls thickness or colors are the same
   wallController = new WallController(home, preferences, viewFactory, null, null);
   // Check values stored by furniture panel components are equal to the ones set
-  assertWallControllerEquals(0.1, null, null,
+  assertWallControllerEquals(Math.fround(0.1), null, null,
     null, null, null, null, null, 10, null, null, null, wallController);
 });

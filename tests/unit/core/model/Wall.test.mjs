@@ -1152,3 +1152,52 @@ test('Wall.move stores the float sums Java stores (Wall.java:1185-1190, defect 2
   wall.move(f(0.2), f(0.7));
   assert.deepEqual([wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd()], [f(0.3), f(0.9), f(1.5), f(3.4)]);
 });
+
+test('the float parameters of the constructors, the setters and move take the float of a double (Wall.java:123-132, defect 325)', () => {
+  // Wall.java:82-133: the constructors' float xStart, yStart, xEnd, yEnd, thickness and height are stored as floats; :145-208 setXStart,
+  // setYStart, setXEnd, setYEnd (float), :246 setArcExtent (Float), :410 setThickness (float), :432 setHeight and :452 setHeightAtEnd
+  // (Float), :568 and :590 the shininesses (float), :1185 move(float, float). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const doubles = [94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7];
+  const wall = new Wall(doubles[0], doubles[1], doubles[2], doubles[3], doubles[4], doubles[5]);
+  assert.deepEqual([wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), wall.getThickness(), wall.getHeight()],
+    doubles.map(f));
+  const five = new Wall(94.4, 0.3, 1 / 3, 1e-7, 7.1);
+  assert.deepEqual([five.getXStart(), five.getYStart(), five.getXEnd(), five.getYEnd(), five.getThickness()],
+    doubles.slice(0, 5).map(f));
+  const patterned = new Wall(94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7, null);
+  assert.deepEqual([patterned.getXStart(), patterned.getThickness(), patterned.getHeight()], [f(94.4), f(7.1), f(250.7)]);
+  const withId = new Wall('w', 94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7, null);
+  assert.deepEqual([withId.getYStart(), withId.getYEnd(), withId.getHeight()], [f(0.3), f(1e-7), f(250.7)]);
+  const withIdNoPattern = new Wall('w', 94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7);
+  assert.deepEqual([withIdNoPattern.getXEnd(), withIdNoPattern.getHeight()], [f(1 / 3), f(250.7)]);
+
+  const events = [];
+  wall.addPropertyChangeListener((event) => events.push(event.getPropertyName()));
+  const setters = [['setXStart', 'getXStart', 94.4, 'X_START'], ['setYStart', 'getYStart', 0.3, 'Y_START'],
+    ['setXEnd', 'getXEnd', 1 / 3, 'X_END'], ['setYEnd', 'getYEnd', 1e-7, 'Y_END'],
+    ['setThickness', 'getThickness', 7.1, 'THICKNESS'],
+    ['setLeftSideShininess', 'getLeftSideShininess', 0.3, 'LEFT_SIDE_SHININESS'],
+    ['setRightSideShininess', 'getRightSideShininess', 1 / 3, 'RIGHT_SIDE_SHININESS'],
+    ['setArcExtent', 'getArcExtent', 0.3, 'ARC_EXTENT'], ['setHeight', 'getHeight', 94.4, 'HEIGHT'],
+    ['setHeightAtEnd', 'getHeightAtEnd', 1e-7, 'HEIGHT_AT_END']];
+  for (const [setter, getter, value, name] of setters) {
+    const value2 = value * 3; // not the value held: the first call fires, its twins do not
+    events.length = 0;
+    wall[setter](value2);
+    assert.equal(wall[getter](), f(value2), setter);
+    assert.deepEqual(events, [name], setter);
+    const before = events.length;
+    wall[setter](f(value2)); // Java compares the float with the float held: no change
+    wall[setter](value2); // the double rounds to the same float
+    assert.equal(events.length, before, setter);
+  }
+  wall.setArcExtent(null);
+  wall.setHeight(null);
+  assert.deepEqual([wall.getArcExtent(), wall.getHeight()], [null, null]); // a null Float stays null
+
+  const moved = new Wall(f(0.1), f(0.2), f(1.3), f(2.7), 5, 250);
+  moved.move(0.2, 0.7); // doubles: Wall.java:1185 takes floats, so f(0.1) + f(0.2) as in the earlier test
+  assert.deepEqual([moved.getXStart(), moved.getYStart(), moved.getXEnd(), moved.getYEnd()], [f(0.3), f(0.9), f(1.5), f(3.4)]);
+});
