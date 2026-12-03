@@ -473,6 +473,22 @@
 #     act("redo with another selection", () -> ev.get(0).redo());
 #     line("H " + hs(hv));
 #
+#     section("LC modify viewable with a null item");
+#     Level[][] out3 = new Level[1][];
+#     Object[] items3 = new Object[1];
+#     final Home hq = homeWithItems(out3, items3);
+#     label(out3[0][0], "A");
+#     label(out3[0][1], "B");
+#     label(out3[0][2], "C");
+#     hq.setSelectedItems(Arrays.<Selectable>asList(null, hq.getWalls().iterator().next(), hq.getRooms().iterator().next()));
+#     final List<UndoableEdit> eqn = new ArrayList<UndoableEdit>();
+#     final LevelController cqn = new LevelController(hq, new Prefs(), factory(), undoSupport(eqn));
+#     act("setViewable false", () -> cqn.setViewable(false));
+#     act("modify", () -> cqn.modifyLevels());
+#     line("H " + hs(hq));
+#     act("undo", () -> eqn.get(0).undo());
+#     line("H " + hs(hq));
+#
 #     section("LC modify all levels visible");
 #     final Home ha = new Home();
 #     final Level[] la = threeLevels(ha);
@@ -1051,6 +1067,14 @@ H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.
 A undo
 A redo with another selection
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,
+@ LC modify viewable with a null item
+A setViewable false
+A modify
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'B'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=null,wall-A,
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=null,wall-A,room-B,
 @ LC modify all levels visible
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
 A setElevation 300

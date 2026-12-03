@@ -357,6 +357,21 @@ test('LevelController.modifyLevels with viewable false drops the selected items 
   compare(t, 'LC modify viewable');
 });
 
+test('LevelController.modifyLevels keeps a null item of the selection, which is no Elevatable (LVC:496-499, 530-539; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { home, levels } = homeWithItems(t);
+  names(t, levels);
+  home.setSelectedItems([null, home.getWalls()[0], home.getRooms()[0]]);
+  const support = t.undoSupport();
+  const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), support);
+  t.act('setViewable false', () => controller.setViewable(false));
+  t.act('modify', () => controller.modifyLevels());
+  t.line(`H ${homeState(t, home)}`);
+  t.act('undo', () => support.edits[0].undo());
+  t.line(`H ${homeState(t, home)}`);
+  compare(t, 'LC modify viewable with a null item');
+});
+
 test('LevelController.modifyLevels updates the visibility of the levels unless all levels are visible (LVC:508-518; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const home = new Home();
