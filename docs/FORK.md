@@ -566,6 +566,7 @@ the 15 counted are, in order:
 | 326 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the float setters, the points methods and `move` of `Room` used a double argument as it came, where Java's float parameters (and `float [][]`) take their floats | `git log --grep "(defect 326)"` |
 | 327 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, `setX`, `setY`, `setElevation`, `setAngle`, `setPitch` and `move` of `Label` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 327)"` |
 | 328 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the points methods, `setThickness`, `setDashOffset`, `setElevation`, `setDashPattern` and `move` of `Polyline` used a double argument as it came, where Java's float parameters (and `float []`, `float [][]`) take their floats | `git log --grep "(defect 328)"` |
+| 329 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the nine float setters and `move` of `DimensionLine` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 329)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4952,6 +4953,17 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Reach: the polyline dialog and the plan's polyline drawing (`PolylineController`, `PlanController`; later plans) pass doubles.
 - Proof: "the float parameters of the constructors, the setters, the points, the dash pattern and move take the float of a double
   (Polyline.java:95-150, defect 328)" (`Polyline.test.mjs`), red before the fix.
+
+### DimensionLine took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 329)
+
+- Java: the four constructors take `float xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset` (`DimensionLine.java:65-103`),
+  the setters `setXStart`, `setYStart`, `setElevationStart`, `setXEnd`, `setYEnd`, `setElevationEnd`, `setOffset`, `setPitch` and
+  `setEndMarkSize` a `float` (`:126`, `:146`, `:168`, `:188`, `:208`, `:230`, `:260`, `:282`, `:354`) and `move` two floats (`:642`).
+- Before: the double used as it came (`new DimensionLine(0, 0, 94.4, 0, 5)` held `94.4` where Java holds `94.4f`).
+- After: `Math.fround` at entry of each, the constructors at the stored fields of the four shapes.
+- Reach: the dimension line dialog and the plan's drawing (`DimensionLineController`, `PlanController`; later plans) pass doubles.
+- Proof: "the float parameters of the constructors, the setters and move take the float of a double (DimensionLine.java:65-103, defect 329)"
+  (`DimensionLine.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

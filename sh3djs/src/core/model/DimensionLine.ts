@@ -131,6 +131,14 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
             this.elevationEnd = arg6 as number;
             this.offset = arg7 as number;
         }
+        // Java's float parameters of the constructors (DimensionLine.java:65-103, defect 329)
+        this.xStart = Math.fround(this.xStart);
+        this.yStart = Math.fround(this.yStart);
+        this.elevationStart = Math.fround(this.elevationStart);
+        this.xEnd = Math.fround(this.xEnd);
+        this.yEnd = Math.fround(this.yEnd);
+        this.elevationEnd = Math.fround(this.elevationEnd);
+        this.offset = Math.fround(this.offset);
         this.endMarkSize = 10;
         this.pitch = 0;
         this.lengthStyle = null;
@@ -147,6 +155,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the start point abscissa of this dimension line and fires an <code>X_START</code> change when it is another one. */
     public setXStart(xStart: number): void {
+        xStart = Math.fround(xStart); // Java's float parameter (defect 329)
         if (xStart !== this.xStart) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
@@ -162,6 +171,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the start point ordinate of this dimension line and fires a <code>Y_START</code> change when it is another one. */
     public setYStart(yStart: number): void {
+        yStart = Math.fround(yStart); // Java's float parameter (defect 329)
         if (yStart !== this.yStart) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
@@ -180,6 +190,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * one.
      */
     public setElevationStart(elevationStart: number): void {
+        elevationStart = Math.fround(elevationStart); // Java's float parameter (defect 329)
         if (elevationStart !== this.elevationStart) {
             const oldElevationStart = this.elevationStart;
             this.elevationStart = elevationStart;
@@ -195,6 +206,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the end point abscissa of this dimension line and fires an <code>X_END</code> change when it is another one. */
     public setXEnd(xEnd: number): void {
+        xEnd = Math.fround(xEnd); // Java's float parameter (defect 329)
         if (xEnd !== this.xEnd) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
@@ -210,6 +222,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the end point ordinate of this dimension line and fires a <code>Y_END</code> change when it is another one. */
     public setYEnd(yEnd: number): void {
+        yEnd = Math.fround(yEnd); // Java's float parameter (defect 329)
         if (yEnd !== this.yEnd) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
@@ -225,6 +238,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the end point elevation of this dimension line and fires an <code>ELEVATION_END</code> change when it is another one. */
     public setElevationEnd(elevationEnd: number): void {
+        elevationEnd = Math.fround(elevationEnd); // Java's float parameter (defect 329)
         if (elevationEnd !== this.elevationEnd) {
             const oldElevationEnd = this.elevationEnd;
             this.elevationEnd = elevationEnd;
@@ -248,6 +262,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the offset of this dimension line and fires an <code>OFFSET</code> change when it is another one. */
     public setOffset(offset: number): void {
+        offset = Math.fround(offset); // Java's float parameter (defect 329)
         if (offset !== this.offset) {
             const oldOffset = this.offset;
             this.offset = offset;
@@ -263,6 +278,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the pitch angle of this dimension line and fires a <code>PITCH</code> change when it is another one. */
     public setPitch(pitch: number): void {
+        pitch = Math.fround(pitch); // Java's float parameter (defect 329)
         if (pitch !== this.pitch) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
@@ -321,6 +337,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * is another one.
      */
     public setEndMarkSize(endMarkSize: number): void {
+        endMarkSize = Math.fround(endMarkSize); // Java's float parameter (defect 329)
         if (endMarkSize !== this.endMarkSize) {
             const oldEndMarkSize = this.endMarkSize;
             this.endMarkSize = endMarkSize;
@@ -601,6 +618,8 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Moves this dimension line of (<code>dx</code>, <code>dy</code>) units, its ends the float sums Java stores (DimensionLine.java:642-647, defect 281). */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameters (DimensionLine.java:642, defect 329)
+        dy = Math.fround(dy);
         this.setXStart(Math.fround(this.getXStart() + dx));
         this.setYStart(Math.fround(this.getYStart() + dy));
         this.setXEnd(Math.fround(this.getXEnd() + dx));

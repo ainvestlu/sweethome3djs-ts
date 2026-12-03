@@ -583,3 +583,42 @@ test('DimensionLine.move stores the float sums Java stores (DL:642-647, defect 2
   line.move(f(0.2), f(0.7));
   assert.deepEqual([line.getXStart(), line.getYStart(), line.getXEnd(), line.getYEnd()], [f(0.3), f(0.9), f(1.5), f(3.4)]);
 });
+
+test('the float parameters of the constructors, the setters and move take the float of a double (DimensionLine.java:65-103, defect 329)', () => {
+  // DimensionLine.java:65-103 float xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset of the four constructors,
+  // :126-282 setXStart, setYStart, setElevationStart, setXEnd, setYEnd, setElevationEnd, setOffset, setPitch, :354 setEndMarkSize
+  // (float), :642 move(float, float). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const D = [94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7, 0.9];
+  const R = D.map(f);
+  const five = new DimensionLine(D[0], D[1], D[2], D[3], D[4]);
+  assert.deepEqual([five.getXStart(), five.getYStart(), five.getXEnd(), five.getYEnd(), five.getOffset()], [R[0], R[1], R[2], R[3], R[4]]);
+  const six = new DimensionLine('s', D[0], D[1], D[2], D[3], D[4]);
+  assert.deepEqual([six.getXStart(), six.getYStart(), six.getXEnd(), six.getYEnd(), six.getOffset()], [R[0], R[1], R[2], R[3], R[4]]);
+  for (const line of [new DimensionLine(...D), new DimensionLine('e', ...D)]) {
+    assert.deepEqual([line.getXStart(), line.getYStart(), line.getElevationStart(), line.getXEnd(), line.getYEnd(), line.getElevationEnd(),
+      line.getOffset()], R);
+  }
+
+  const line = new DimensionLine(1, 2, 3, 4, 5);
+  const heard = events(line);
+  for (const [setter, getter, value, name] of [['setXStart', 'getXStart', 94.4, 'X_START'], ['setYStart', 'getYStart', 0.3, 'Y_START'],
+    ['setElevationStart', 'getElevationStart', 1 / 3, 'ELEVATION_START'], ['setXEnd', 'getXEnd', 1e-7, 'X_END'],
+    ['setYEnd', 'getYEnd', 7.1, 'Y_END'], ['setElevationEnd', 'getElevationEnd', 250.7, 'ELEVATION_END'],
+    ['setOffset', 'getOffset', 0.9, 'OFFSET'], ['setPitch', 'getPitch', 0.3, 'PITCH'],
+    ['setEndMarkSize', 'getEndMarkSize', 94.4, 'END_MARK_SIZE']]) {
+    heard.length = 0;
+    line[setter](value);
+    assert.equal(line[getter](), f(value), setter);
+    assert.deepEqual(heard.map((event) => event[0]), [name], setter);
+    line[setter](value); // the double rounds to the float held: no change
+    line[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+
+  const moved = new DimensionLine(f(0.1), f(0.2), f(1.3), f(2.7), 5);
+  moved.move(0.2, 0.7);
+  assert.deepEqual([moved.getXStart(), moved.getYStart(), moved.getXEnd(), moved.getYEnd()],
+    [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7)), f(f(1.3) + f(0.2)), f(f(2.7) + f(0.7))]);
+});
