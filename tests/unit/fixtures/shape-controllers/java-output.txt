@@ -376,6 +376,7 @@
 #     h4.setSelectedItems(items(m4[0], other));
 #     final List<UndoableEdit> e4 = new ArrayList<UndoableEdit>();
 #     final PolylineController c4 = pc(h4, undoSupport(e4));
+#     m4[0].addPropertyChangeListener(recorder("M"));
 #     line("H " + pcHome(h4, m4));
 #     act("modify unchanged", () -> c4.modifyPolylines());
 #     line("H " + pcHome(h4, m4));
@@ -715,6 +716,8 @@
 #     final List<UndoableEdit> e6 = new ArrayList<UndoableEdit>();
 #     final Prefs p6 = new Prefs();
 #     final LabelController c6 = new LabelController(h6, p6, factory(), undoSupport(e6));
+#     m[0].addPropertyChangeListener(recorder("M"));
+#     m8.addPropertyChangeListener(recorder("M8"));
 #     line("S " + lcState(c6));
 #     line("H " + lcHome(h6, m[0], m[1], m8, z));
 #     act("modify unchanged", () -> c6.modifyLabels());
@@ -1145,6 +1148,8 @@
 #     h11.setSelectedItems(items(a11, b11, o11));
 #     final List<UndoableEdit> e11 = new ArrayList<UndoableEdit>();
 #     final DimensionLineController c11 = dc(h11, undoSupport(e11));
+#     a11.addPropertyChangeListener(recorder("M"));
+#     b11.addPropertyChangeListener(recorder("M2"));
 #     line("S " + dcState(c11));
 #     line("H " + dcHome(h11, a11, b11));
 #     act("modify unchanged", () -> c11.modifyDimensionLines());
@@ -1394,17 +1399,59 @@ H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OP
 A set values
 S th=0.1 capEd=true cap=SQUARE joinEd=true join=ROUND dash=CUSTOMIZED pat=[3.3, 1.1] off=0.3 arrowsEd=true sa=NONE ea=DISC col=-5517841 elev=40.1 elevEnabled=true
 A modify
+M THICKNESS 3.0 0.1
+M CAP_STYLE ROUND SQUARE
+M JOIN_STYLE BEVEL ROUND
+M DASH_PATTERN [1.0, 1.0] null
+M DASH_STYLE DOT CUSTOMIZED
+M DASH_PATTERN null [3.3, 1.1]
+M DASH_OFFSET 0.5 0.3
+M START_ARROW_STYLE DELTA NONE
+M END_ARROW_STYLE OPEN DISC
+M COLOR -15654349 -5517841
+M VISIBLE_IN_3D false true
+M ELEVATION 0.0 40.1
 U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
 H [pa th=0.1 cap=SQUARE join=ROUND dash=CUSTOMIZED pat=[3.3, 1.1] off=0.3 sa=NONE ea=DISC col=-5517841 v3d=true elev=40.1 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
 A undo
+M THICKNESS 0.1 3.0
+M CAP_STYLE SQUARE ROUND
+M JOIN_STYLE ROUND BEVEL
+M DASH_PATTERN [3.3, 1.1] [1.0, 1.0]
+M DASH_OFFSET 0.3 0.5
+M START_ARROW_STYLE NONE DELTA
+M END_ARROW_STYLE DISC OPEN
+M COLOR -5517841 -15654349
+M VISIBLE_IN_3D true false
 H [pa th=3.0 cap=ROUND join=BEVEL dash=CUSTOMIZED pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
 A undo again
 X javax.swing.undo.CannotUndoException: null
 A redo
+M THICKNESS 3.0 0.1
+M CAP_STYLE ROUND SQUARE
+M JOIN_STYLE BEVEL ROUND
+M DASH_PATTERN [1.0, 1.0] [3.3, 1.1]
+M DASH_OFFSET 0.5 0.3
+M START_ARROW_STYLE DELTA NONE
+M END_ARROW_STYLE OPEN DISC
+M COLOR -15654349 -5517841
+M VISIBLE_IN_3D false true
+M ELEVATION 0.0 40.1
 H [pa th=0.1 cap=SQUARE join=ROUND dash=CUSTOMIZED pat=[3.3, 1.1] off=0.3 sa=NONE ea=DISC col=-5517841 v3d=true elev=40.1 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
 A redo again
 X javax.swing.undo.CannotRedoException: null
 A undo the unchanged edit and redo it
+M THICKNESS 0.1 3.0
+M CAP_STYLE SQUARE ROUND
+M JOIN_STYLE ROUND BEVEL
+M DASH_PATTERN [3.3, 1.1] [1.0, 1.0]
+M DASH_OFFSET 0.3 0.5
+M START_ARROW_STYLE NONE DELTA
+M END_ARROW_STYLE DISC OPEN
+M COLOR -5517841 -15654349
+M VISIBLE_IN_3D true false
+M DASH_PATTERN [1.0, 1.0] [1.0, 1.0]
+M DASH_STYLE CUSTOMIZED DOT
 H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
 @ PC modify solid, hidden and mixed
 S th=1.5 capEd=false cap=null joinEd=true join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 arrowsEd=false sa=null ea=null col=-5588020 elev=30.0 elevEnabled=true
@@ -1681,28 +1728,81 @@ A modify unchanged
 U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
 H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false LEFT) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true LEFT) level=null] [plain text='plain' x=7.0 y=8.0 elev=0.0 pitch=null color=null style=null level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A set a text with a line feed, an alignment, a size and an elevation
+M TEXT 'one' 'multi
+line'
+M STYLE TS('Serif' 24.0 true false LEFT) TS('Serif' 24.0 true false RIGHT)
+M STYLE TS('Serif' 24.0 true false RIGHT) TS('Serif' 0.1 true false RIGHT)
+M ELEVATION 10.0 1.6777216E7
+M8 TEXT 'plain' 'multi
+line'
+M8 STYLE null TS(null 18.0 false false RIGHT)
+M8 STYLE TS(null 18.0 false false RIGHT) TS(null 0.1 false false RIGHT)
+M8 ELEVATION 0.0 1.6777216E7
 U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
 H [la text='multi
 line' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 true false RIGHT) level=null] [lb text='multi
 line' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 false true RIGHT) level=null] [plain text='multi
 line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=null style=TS(null 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A undo
+M TEXT 'multi
+line' 'one'
+M STYLE TS('Serif' 0.1 true false RIGHT) TS('Serif' 24.0 true false LEFT)
+M ELEVATION 1.6777216E7 10.0
+M8 TEXT 'multi
+line' 'plain'
+M8 STYLE TS(null 0.1 false false RIGHT) null
+M8 ELEVATION 1.6777216E7 0.0
 H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false LEFT) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true LEFT) level=null] [plain text='plain' x=7.0 y=8.0 elev=0.0 pitch=null color=null style=null level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A redo
+M TEXT 'one' 'multi
+line'
+M STYLE TS('Serif' 24.0 true false LEFT) TS('Serif' 24.0 true false RIGHT)
+M STYLE TS('Serif' 24.0 true false RIGHT) TS('Serif' 0.1 true false RIGHT)
+M ELEVATION 10.0 1.6777216E7
+M8 TEXT 'plain' 'multi
+line'
+M8 STYLE null TS(null 18.0 false false RIGHT)
+M8 STYLE TS(null 18.0 false false RIGHT) TS(null 0.1 false false RIGHT)
+M8 ELEVATION 0.0 1.6777216E7
 H [la text='multi
 line' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 true false RIGHT) level=null] [lb text='multi
 line' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 false true RIGHT) level=null] [plain text='multi
 line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=null style=TS(null 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A set a font name, a colour, a pitch and a one line text
+M TEXT 'multi
+line' '  padded '
+M STYLE TS('Serif' 0.1 true false RIGHT) TS('Mono' 0.1 true false RIGHT)
+M COLOR -15654349 -16711165
+M PITCH 0.5 0.75
+M8 TEXT 'multi
+line' '  padded '
+M8 STYLE TS(null 0.1 false false RIGHT) TS('Mono' 0.1 false false RIGHT)
+M8 COLOR null -16711165
+M8 PITCH null 0.75
 U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
 P addAutoCompletionString 'LabelText' '  padded '
 H [la text='  padded ' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.75 color=-16711165 style=TS('Mono' 0.1 true false RIGHT) level=null] [lb text='  padded ' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.75 color=-16711165 style=TS('Mono' 0.1 false true RIGHT) level=null] [plain text='  padded ' x=7.0 y=8.0 elev=1.6777216E7 pitch=0.75 color=-16711165 style=TS('Mono' 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A undo
+M TEXT '  padded ' 'multi
+line'
+M STYLE TS('Mono' 0.1 true false RIGHT) TS('Serif' 0.1 true false RIGHT)
+M COLOR -16711165 -15654349
+M PITCH 0.75 0.5
+M8 TEXT '  padded ' 'multi
+line'
+M8 STYLE TS('Mono' 0.1 false false RIGHT) TS(null 0.1 false false RIGHT)
+M8 COLOR -16711165 null
+M8 PITCH 0.75 null
 H [la text='multi
 line' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 true false RIGHT) level=null] [lb text='multi
 line' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 false true RIGHT) level=null] [plain text='multi
 line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=null style=TS(null 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A set a blank text and no pitch
+M STYLE TS('Serif' 0.1 true false RIGHT) TS('Mono' 0.1 true false RIGHT)
+M COLOR -15654349 -16711165
+M PITCH 0.5 null
+M8 STYLE TS(null 0.1 false false RIGHT) TS('Mono' 0.1 false false RIGHT)
+M8 COLOR null -16711165
 U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
 S text='   ' align=RIGHT font='Mono' fontSet=true size=0.1 color=-16711165 pitch=null pitchEnabled=false elev=1.6777216E7
 H [la text='multi
@@ -1710,12 +1810,27 @@ line' x=1.0 y=2.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.
 line' x=3.0 y=4.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false true RIGHT) level=null] [plain text='multi
 line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A undo
+M STYLE TS('Mono' 0.1 true false RIGHT) TS('Serif' 0.1 true false RIGHT)
+M COLOR -16711165 -15654349
+M PITCH null 0.5
+M8 STYLE TS('Mono' 0.1 false false RIGHT) TS(null 0.1 false false RIGHT)
+M8 COLOR -16711165 null
 A redo
+M STYLE TS('Serif' 0.1 true false RIGHT) TS('Mono' 0.1 true false RIGHT)
+M COLOR -15654349 -16711165
+M PITCH 0.5 null
+M8 STYLE TS(null 0.1 false false RIGHT) TS('Mono' 0.1 false false RIGHT)
+M8 COLOR null -16711165
 H [la text='multi
 line' x=1.0 y=2.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 true false RIGHT) level=null] [lb text='multi
 line' x=3.0 y=4.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false true RIGHT) level=null] [plain text='multi
 line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
 A undo again
+M STYLE TS('Mono' 0.1 true false RIGHT) TS('Serif' 0.1 true false RIGHT)
+M COLOR -16711165 -15654349
+M PITCH null 0.5
+M8 STYLE TS('Mono' 0.1 false false RIGHT) TS(null 0.1 false false RIGHT)
+M8 COLOR -16711165 null
 X javax.swing.undo.CannotUndoException: null
 S text=null align=null font='Serif' fontSet=false size=null color=null pitch=null pitchEnabled=null elev=null
 A set the alignment only and modify
@@ -2272,26 +2387,118 @@ H [m10 xs=1.4930894E-14 ys=0.0 es=0.0 xe=1.4930894E-14 ye=0.0 ee=243.84 off=26.6
 S xs=null ys=null es=null xe=null ye=null ee=null dist=null editable=false orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
 H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=null] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=null] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A modify unchanged
+M LENGTH_STYLE null TS(null 18.0 false false CENTER)
+M2 LENGTH_STYLE null TS(null 18.0 false false CENTER)
 U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
 H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A set the start elevation and the offset
+M ELEVATION_END 0.2 0.1
+M ELEVATION_START 0.2 0.1
+M OFFSET 15.0 0.1
+M2 ELEVATION_END 250.3 250.40001
+M2 ELEVATION_START 0.0 0.1
+M2 OFFSET 15.0 0.1
 U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
 S xs=null ys=null es=0.1 xe=null ye=null ee=null dist=null editable=false orient=null off=0.1 size=18.0 color=null v3d=false pitch=0.0
 H [a11 xs=0.0 ys=0.0 es=0.1 xe=100.0 ye=0.0 ee=0.1 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.1 xe=50.0 ye=50.0 ee=250.40001 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A undo
+M ELEVATION_START 0.1 0.2
+M ELEVATION_END 0.1 0.2
+M OFFSET 0.1 15.0
+M2 ELEVATION_START 0.1 0.0
+M2 ELEVATION_END 250.40001 250.3
+M2 OFFSET 0.1 15.0
 H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A redo
+M ELEVATION_END 0.2 0.1
+M ELEVATION_START 0.2 0.1
+M OFFSET 15.0 0.1
+M2 ELEVATION_END 250.3 250.40001
+M2 ELEVATION_START 0.0 0.1
+M2 OFFSET 15.0 0.1
 H [a11 xs=0.0 ys=0.0 es=0.1 xe=100.0 ye=0.0 ee=0.1 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.1 xe=50.0 ye=50.0 ee=250.40001 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A set the elevations, the font size, the colour, the 3D view and the pitch
+M ELEVATION_START 0.1 7.62
+M ELEVATION_END 0.1 1.6777216E7
+M LENGTH_STYLE TS(null 18.0 false false CENTER) TS(null 0.1 false false CENTER)
+M COLOR null -16711165
+M VISIBLE_IN_3D false true
+M PITCH 0.0 -1.5
+M2 ELEVATION_START 0.1 7.62
+M2 ELEVATION_END 250.40001 1.6777216E7
+M2 LENGTH_STYLE TS(null 18.0 false false CENTER) TS(null 0.1 false false CENTER)
+M2 COLOR null -16711165
+M2 VISIBLE_IN_3D false true
+M2 PITCH 0.0 -1.5
 U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
 H [a11 xs=0.0 ys=0.0 es=7.62 xe=100.0 ye=0.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] [b11 xs=50.0 ys=50.0 es=7.62 xe=50.0 ye=50.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A undo twice
+M ELEVATION_START 7.62 0.1
+M ELEVATION_END 1.6777216E7 0.1
+M LENGTH_STYLE TS(null 0.1 false false CENTER) TS(null 18.0 false false CENTER)
+M COLOR -16711165 null
+M VISIBLE_IN_3D true false
+M PITCH -1.5 0.0
+M2 ELEVATION_START 7.62 0.1
+M2 ELEVATION_END 1.6777216E7 250.40001
+M2 LENGTH_STYLE TS(null 0.1 false false CENTER) TS(null 18.0 false false CENTER)
+M2 COLOR -16711165 null
+M2 VISIBLE_IN_3D true false
+M2 PITCH -1.5 0.0
+M ELEVATION_START 0.1 0.2
+M ELEVATION_END 0.1 0.2
+M OFFSET 0.1 15.0
+M2 ELEVATION_START 0.1 0.0
+M2 ELEVATION_END 250.40001 250.3
+M2 OFFSET 0.1 15.0
 H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A redo twice
+M ELEVATION_END 0.2 0.1
+M ELEVATION_START 0.2 0.1
+M OFFSET 15.0 0.1
+M2 ELEVATION_END 250.3 250.40001
+M2 ELEVATION_START 0.0 0.1
+M2 OFFSET 15.0 0.1
+M ELEVATION_START 0.1 7.62
+M ELEVATION_END 0.1 1.6777216E7
+M LENGTH_STYLE TS(null 18.0 false false CENTER) TS(null 0.1 false false CENTER)
+M COLOR null -16711165
+M VISIBLE_IN_3D false true
+M PITCH 0.0 -1.5
+M2 ELEVATION_START 0.1 7.62
+M2 ELEVATION_END 250.40001 1.6777216E7
+M2 LENGTH_STYLE TS(null 18.0 false false CENTER) TS(null 0.1 false false CENTER)
+M2 COLOR null -16711165
+M2 VISIBLE_IN_3D false true
+M2 PITCH 0.0 -1.5
 H [a11 xs=0.0 ys=0.0 es=7.62 xe=100.0 ye=0.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] [b11 xs=50.0 ys=50.0 es=7.62 xe=50.0 ye=50.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
 A undo again
+M ELEVATION_START 7.62 0.1
+M ELEVATION_END 1.6777216E7 0.1
+M LENGTH_STYLE TS(null 0.1 false false CENTER) TS(null 18.0 false false CENTER)
+M COLOR -16711165 null
+M VISIBLE_IN_3D true false
+M PITCH -1.5 0.0
+M2 ELEVATION_START 7.62 0.1
+M2 ELEVATION_END 1.6777216E7 250.40001
+M2 LENGTH_STYLE TS(null 0.1 false false CENTER) TS(null 18.0 false false CENTER)
+M2 COLOR -16711165 null
+M2 VISIBLE_IN_3D true false
+M2 PITCH -1.5 0.0
 X javax.swing.undo.CannotUndoException: null
 A redo and redo again
+M ELEVATION_START 0.1 7.62
+M ELEVATION_END 0.1 1.6777216E7
+M LENGTH_STYLE TS(null 18.0 false false CENTER) TS(null 0.1 false false CENTER)
+M COLOR null -16711165
+M VISIBLE_IN_3D false true
+M PITCH 0.0 -1.5
+M2 ELEVATION_START 0.1 7.62
+M2 ELEVATION_END 250.40001 1.6777216E7
+M2 LENGTH_STYLE TS(null 18.0 false false CENTER) TS(null 0.1 false false CENTER)
+M2 COLOR null -16711165
+M2 VISIBLE_IN_3D false true
+M2 PITCH 0.0 -1.5
 X javax.swing.undo.CannotRedoException: null
 S xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=5.196152 editable=true orient=null off=null size=null color=null v3d=false pitch=0.0
 A set the end point and modify

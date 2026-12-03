@@ -16,6 +16,7 @@
 //     enumName(e, v)      the name of a constant of the numeric enum e
 //     sel(home)           the selection, the base plan lock and the all-levels flag of a home
 //     listen(c, kinds)    a listener on every property of kinds (property name -> 'float', 'floats', 'value' or a numeric enum)
+//     listenModel(prefix, object, kinds)   the same for a model object (kinds also 'style'): its events print as "<prefix> <name> <old> <new>"
 export function shapeTrace(page, t) {
   const enumName = (e, v) => (v == null ? 'null' : e[v]);
   const name = (f) => (f == null ? 'null' : page.Float.toString(Math.fround(f)));
@@ -30,5 +31,15 @@ export function shapeTrace(page, t) {
       controller.addPropertyChangeListener(property, (ev) => t.line(`E ${property} ${show(ev.getOldValue())} ${show(ev.getNewValue())}`));
     }
   };
-  return { name, arr, names, ts, enumName, sel, listen };
+  /** A listener of every property change of the model object <code>object</code> that prints "<prefix> <name> <old> <new>" as the program's recorder does:
+   *  the kind of each property by name ('float', 'floats', 'style', a numeric enum, else its value). */
+  const listenModel = (prefix, object, kinds) => {
+    object.addPropertyChangeListener((ev) => {
+      const kind = kinds[ev.getPropertyName()];
+      const show = (v) => (v == null ? 'null' : kind === 'float' ? t.float(v) : kind === 'floats' ? arr(v) : kind === 'style' ? ts(v)
+        : typeof kind === 'object' ? kind[v] : t.value(v));
+      t.line(`${prefix} ${ev.getPropertyName()} ${show(ev.getOldValue())} ${show(ev.getNewValue())}`);
+    });
+  };
+  return { name, arr, names, ts, enumName, sel, listen, listenModel };
 }

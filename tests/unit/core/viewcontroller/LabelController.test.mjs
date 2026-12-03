@@ -161,6 +161,7 @@ const KINDS = { TEXT: 'value', ALIGNMENT: Alignment, FONT_NAME: 'value', FONT_SI
 const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 0.1];
 const C1 = 0xFF112233 | 0;
 const C2 = 0xFF445566 | 0;
+const MODEL_KINDS = { TEXT: 'value', STYLE: 'style', COLOR: 'value', PITCH: 'float', ELEVATION: 'float' };
 const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines.join('\n').split('\n')), javaSection(section, FIXTURE)));
 
 function printers(t) {
@@ -515,6 +516,8 @@ test('LabelController.modifyLabels applies the edited values, posts one edit, an
   h6.setSelectedItems([m[0], m[1], plain8]);
   const s6 = t.undoSupport();
   const c6 = new LabelController(h6, tracePreferences(page, t), t.viewFactory(), s6);
+  P.S.listenModel('M', m[0], MODEL_KINDS);
+  P.S.listenModel('M8', plain8, MODEL_KINDS);
   const all = [m[0], m[1], plain8, z];
   t.line(`S ${P.state(c6)}`);
   t.line(`H ${homeLine(t, P, h6, ...all)}`);

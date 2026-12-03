@@ -91,6 +91,8 @@ const KINDS = { THICKNESS: 'float', CAP_STYLE: CapStyle, JOIN_STYLE: JoinStyle, 
 const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 0.1];
 const C1 = 0xFF112233 | 0;
 const C2 = 0xFF445566 | 0;
+const MODEL_KINDS = { THICKNESS: 'float', CAP_STYLE: CapStyle, JOIN_STYLE: JoinStyle, DASH_STYLE: DashStyle, DASH_PATTERN: 'floats', DASH_OFFSET: 'float', START_ARROW_STYLE: ArrowStyle,
+  END_ARROW_STYLE: ArrowStyle, COLOR: 'value', ELEVATION: 'float' };
 const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection(section, FIXTURE)));
 
 /** The state line of a controller and of a polyline, as the Java program prints them. */
@@ -311,6 +313,7 @@ test('PolylineController.modifyPolylines applies the edited values, posts one ed
   home.setSelectedItems([ps[0], other]);
   const support = t.undoSupport();
   const controller = new PolylineController(home, tracePreferences(page, t), t.viewFactory(), null, support);
+  P.S.listenModel('M', ps[0], MODEL_KINDS);
   t.line(`H ${homeLine(t, P, home, ...ps)}`);
   t.act('modify unchanged', () => controller.modifyPolylines());
   t.line(`H ${homeLine(t, P, home, ...ps)}`);

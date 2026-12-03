@@ -238,6 +238,8 @@ const KINDS = { X_START: 'float', Y_START: 'float', ELEVATION_START: 'float', X_
 const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 0.1];
 const C1 = 0xFF112233 | 0;
 const C2 = 0xFF445566 | 0;
+const MODEL_KINDS = { X_START: 'float', Y_START: 'float', ELEVATION_START: 'float', X_END: 'float', Y_END: 'float', ELEVATION_END: 'float', OFFSET: 'float', LENGTH_STYLE: 'style', COLOR: 'value',
+  VISIBLE_IN_3D: 'value', PITCH: 'float' };
 const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines.join('\n').split('\n')), javaSection(section, FIXTURE)));
 
 function printers(t) {
@@ -517,7 +519,7 @@ test('DimensionLineController(Home, float, float, ...) holds the floats of its p
   compare(t, 'DLC creation floats');
 });
 
-test('DimensionLineController throws Java\'s NullPointerException where it unboxes a null Float (DLC:574, 586-590, 717-718, 731-732; printed by OpenJDK 21)', () => {
+test('DimensionLineController throws Java\'s NullPointerException where it unboxes a null Float (DLC:574, 586-590, 717-718, 731-740; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
   const make = () => new DimensionLineController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
@@ -677,6 +679,8 @@ test('DimensionLineController.modifyDimensionLines applies the edited values, po
   h11.setSelectedItems([a11, b11, o11]);
   const s11 = t.undoSupport();
   const c11 = make(h11, s11);
+  P.S.listenModel('M', a11, MODEL_KINDS);
+  P.S.listenModel('M2', b11, MODEL_KINDS);
   t.line(`S ${P.state(c11)}`);
   t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
   t.act('modify unchanged', () => c11.modifyDimensionLines());

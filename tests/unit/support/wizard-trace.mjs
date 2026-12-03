@@ -235,6 +235,14 @@ export function withoutRuntimeNpeMessages(core, java) {
  * bare Error for both (its `_super.call(this) || this`), so the two lines are told apart by the action before them ("A undo..." or not).
  */
 export function withUndoExceptions(lines) {
+  // the action is the last "A" line before the exception: lines of the events the action's first calls fired may come between them
+  const actionBefore = (i) => {
+    let k = i - 1;
+    while (k > 0 && !lines[k].startsWith('A ')) {
+      k -= 1;
+    }
+    return lines[k];
+  };
   return lines.map((line, i) => (line === 'X Error: '
-    ? `X javax.swing.undo.${lines[i - 1].startsWith('A undo') ? 'CannotUndoException' : 'CannotRedoException'}: null` : line));
+    ? `X javax.swing.undo.${actionBefore(i).startsWith('A undo') ? 'CannotUndoException' : 'CannotRedoException'}: null` : line));
 }
