@@ -612,6 +612,7 @@ the 15 counted are, in order:
 | 372 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` held double pitches where Java has floats: the pitch `(float)(-Math.PI / 2)` of a new line and the `(float)(Math.PI / 2)` a PLAN line keeps | `git log --grep "(V2-T5, defect 372)"` |
 | 373 | viewcontroller wave, plan 2, Task 5: `DimensionLineController(Home, float, float, ...)` held the doubles of its point where Java's `Float` fields hold floats | `git log --grep "(V2-T5, defect 373)"` |
 | 374 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s ten Float setters held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 374)"` |
+| 375 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.updateProperties` compared the lines' coordinates, offsets, font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 375)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5661,6 +5662,19 @@ the hit-test queries, item 24, are out of scope).
   body even when the value is the held one, and `updateDistanceToEndPoint` re-derives the distance from the coordinates (`setDistanceToEndPoint(-0f)` after `0f` ends at
   `0.0`, where the value reading leaves `-0.0`). The core compares values, so it does not run the body of an equal value. Cost: a typed distance that leaves the end
   point as it was is not re-derived (the difference is at most a float rounding of the distance, or the sign of a zero).
+
+### DimensionLineController compared the lines' values with `===` where Java calls `Float.equals` (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 375)
+
+- Java: `updateProperties` keeps the first line's `xStart`, `yStart`, `elevationStart`, `xEnd`, `yEnd`, `elevationEnd`, `offset`, font size and `pitch` while
+  `value.equals(...)` (`DimensionLineController.java:176-318`); these are `Float.equals`, which compares `Float.floatToIntBits`: two `NaN` are equal, `0.0` and
+  `-0.0` are not. Printed by OpenJDK 21 (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC equals`): two lines with a `NaN` `xStart` and a
+  `NaN` pitch give `xs=NaN pitch=NaN`, a `yStart` of `-0.0` against `0.0` gives `ys=null`, a `NaN` font size gives `size=NaN` and offsets of `-0.0` and `0.0` give
+  `off=null`.
+- Before: `===`, which never holds for `NaN` (`xs=null`, `pitch=null`) and holds for `-0` against `0` (`ys=0.0`).
+- After: `Object.is` for the nine comparisons (the values are floats: the model rounds them); the colour (`Integer.equals`), the booleans and the primitive
+  comparisons of the elevations in the orientation search (`==` on floats, `:249-256`) are unchanged.
+- Proof: "DimensionLineController(Home, ...) compares coordinates, offsets, pitches and font sizes as Float.equals does ... (DLC:176-318 ...)"
+  (`DimensionLineController.test.mjs`), red before the fix (the two `S` lines).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

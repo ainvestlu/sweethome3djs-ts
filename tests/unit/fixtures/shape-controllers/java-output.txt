@@ -815,6 +815,21 @@
 #     n1.setOffset(-0f);
 #     n2.setOffset(0f);
 #     line("S NaN font size and zero offsets " + dcState(dc(h1, null)));
+#     // each of the six coordinates and the offset, two NaN and then 0 against -0
+#     final String[] fields = {"xStart", "yStart", "elevationStart", "xEnd", "yEnd", "elevationEnd", "offset"};
+#     for (int k = 0; k < fields.length; k++) {
+#       for (final float[] pair : new float[][] {{Float.NaN, Float.NaN}, {0f, -0f}}) {
+#         final float[] va = {1f, 2f, 3f, 4f, 5f, 6f, 7f}, vb = {1f, 2f, 3f, 4f, 5f, 6f, 7f};
+#         va[k] = pair[0];
+#         vb[k] = pair[1];
+#         final Home hf = new Home();
+#         final DimensionLine fa = dline("fa", va[0], va[1], va[2], va[3], va[4], va[5], va[6]), fb = dline("fb", vb[0], vb[1], vb[2], vb[3], vb[4], vb[5], vb[6]);
+#         hf.addDimensionLine(fa);
+#         hf.addDimensionLine(fb);
+#         hf.setSelectedItems(items(fa, fb));
+#         line("S " + fields[k] + " " + pair[0] + "," + pair[1] + " " + dcState(dc(hf, null)));
+#       }
+#     }
 #
 #     section("DLC float setters");
 #     final Home h2 = new Home();
@@ -1643,6 +1658,20 @@ X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Hom
 @ DLC equals
 S NaN and zero signs xs=NaN ys=null es=0.0 xe=10.0 ye=0.0 ee=0.0 dist=null editable=false orient=PLAN off=0.0 size=18.0 color=null v3d=false pitch=NaN
 S NaN font size and zero offsets xs=NaN ys=null es=0.0 xe=10.0 ye=0.0 ee=0.0 dist=null editable=false orient=PLAN off=0.0 size=NaN color=null v3d=false pitch=NaN
+S xStart NaN,NaN xs=NaN ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=NaN editable=true orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S xStart 0.0,-0.0 xs=null ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=null editable=false orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S yStart NaN,NaN xs=1.0 ys=NaN es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=NaN editable=true orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S yStart 0.0,-0.0 xs=1.0 ys=null es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=null editable=false orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S elevationStart NaN,NaN xs=1.0 ys=2.0 es=NaN xe=4.0 ye=5.0 ee=6.0 dist=NaN editable=true orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S elevationStart 0.0,-0.0 xs=1.0 ys=2.0 es=null xe=4.0 ye=5.0 ee=6.0 dist=null editable=false orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S xEnd NaN,NaN xs=1.0 ys=2.0 es=3.0 xe=NaN ye=5.0 ee=6.0 dist=NaN editable=true orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S xEnd 0.0,-0.0 xs=1.0 ys=2.0 es=3.0 xe=null ye=5.0 ee=6.0 dist=null editable=false orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S yEnd NaN,NaN xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=NaN ee=6.0 dist=NaN editable=true orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S yEnd 0.0,-0.0 xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=null ee=6.0 dist=null editable=false orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S elevationEnd NaN,NaN xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=NaN dist=NaN editable=true orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S elevationEnd 0.0,-0.0 xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=null dist=null editable=false orient=null off=7.0 size=18.0 color=null v3d=false pitch=0.0
+S offset NaN,NaN xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=5.196152 editable=true orient=null off=NaN size=18.0 color=null v3d=false pitch=0.0
+S offset 0.0,-0.0 xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=5.196152 editable=true orient=null off=null size=18.0 color=null v3d=false pitch=0.0
 @ DLC float setters
 S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A setXStart 7.62

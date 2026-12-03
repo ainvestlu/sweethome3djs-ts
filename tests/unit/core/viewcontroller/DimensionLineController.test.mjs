@@ -293,6 +293,44 @@ test('DimensionLineController(Home, ...) takes the properties the selected dimen
   compare(t, 'DLC construct');
 });
 
+test('DimensionLineController(Home, ...) compares coordinates, offsets, pitches and font sizes as Float.equals does (DLC:176-318; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new DimensionLineController(home, tracePreferences(page, t), t.viewFactory(), null);
+  const h1 = new Home();
+  const n1 = dline(t, 'n1', NaN, 0, 0, 10, 0, 0, 0);
+  const n2 = dline(t, 'n2', NaN, -0, 0, 10, 0, 0, 0);
+  n1.setPitch(NaN);
+  n2.setPitch(NaN);
+  h1.addDimensionLine(n1);
+  h1.addDimensionLine(n2);
+  h1.setSelectedItems([n1, n2]);
+  t.line(`S NaN and zero signs ${P.state(make(h1))}`);
+  n1.setLengthStyle(new TextStyle(NaN));
+  n2.setLengthStyle(new TextStyle(NaN));
+  n1.setOffset(-0);
+  n2.setOffset(0);
+  t.line(`S NaN font size and zero offsets ${P.state(make(h1))}`);
+  // each of the six coordinates and the offset, two NaN and then 0 against -0
+  const fields = ['xStart', 'yStart', 'elevationStart', 'xEnd', 'yEnd', 'elevationEnd', 'offset'];
+  fields.forEach((field, k) => {
+    for (const pair of [[NaN, NaN], [0, -0]]) {
+      const va = [1, 2, 3, 4, 5, 6, 7];
+      const vb = [1, 2, 3, 4, 5, 6, 7];
+      va[k] = pair[0];
+      vb[k] = pair[1];
+      const hf = new Home();
+      const fa = dline(t, 'fa', ...va);
+      const fb = dline(t, 'fb', ...vb);
+      hf.addDimensionLine(fa);
+      hf.addDimensionLine(fb);
+      hf.setSelectedItems([fa, fb]);
+      t.line(`S ${field} ${P.S.name(pair[0])},${P.S.name(pair[1])} ${P.state(make(hf))}`);
+    }
+  });
+  compare(t, 'DLC equals');
+});
+
 test('DimensionLineController setXStart, setYEnd, setElevationStart, setElevationEnd, setOffset, setLengthFontSize and setPitch hold the floats they are given (DLC:325-488, 624-710; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);

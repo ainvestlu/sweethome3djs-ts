@@ -207,7 +207,7 @@ class DimensionLineController implements Controller {
             const firstDimensionLine: DimensionLine = /* get */selectedDimensionLines[0];
             let xStart: number = firstDimensionLine.getXStart();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(xStart === /* get */selectedDimensionLines[i].getXStart())){
+                if (!Object.is(xStart, /* get */selectedDimensionLines[i].getXStart())){ // Float.equals (defect 375)
                     xStart = null;
                     break;
                 }
@@ -215,7 +215,7 @@ class DimensionLineController implements Controller {
             this.setXStart(xStart);
             let yStart: number = firstDimensionLine.getYStart();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(yStart === /* get */selectedDimensionLines[i].getYStart())){
+                if (!Object.is(yStart, /* get */selectedDimensionLines[i].getYStart())){ // Float.equals (defect 375)
                     yStart = null;
                     break;
                 }
@@ -223,7 +223,7 @@ class DimensionLineController implements Controller {
             this.setYStart(yStart);
             let elevationStart: number = firstDimensionLine.getElevationStart();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(elevationStart === /* get */selectedDimensionLines[i].getElevationStart())){
+                if (!Object.is(elevationStart, /* get */selectedDimensionLines[i].getElevationStart())){ // Float.equals (defect 375)
                     elevationStart = null;
                     break;
                 }
@@ -231,7 +231,7 @@ class DimensionLineController implements Controller {
             this.setElevationStart(elevationStart);
             let xEnd: number = firstDimensionLine.getXEnd();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(xEnd === /* get */selectedDimensionLines[i].getXEnd())){
+                if (!Object.is(xEnd, /* get */selectedDimensionLines[i].getXEnd())){ // Float.equals (defect 375)
                     xEnd = null;
                     break;
                 }
@@ -239,7 +239,7 @@ class DimensionLineController implements Controller {
             this.setXEnd(xEnd);
             let yEnd: number = firstDimensionLine.getYEnd();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(yEnd === /* get */selectedDimensionLines[i].getYEnd())){
+                if (!Object.is(yEnd, /* get */selectedDimensionLines[i].getYEnd())){ // Float.equals (defect 375)
                     yEnd = null;
                     break;
                 }
@@ -248,7 +248,7 @@ class DimensionLineController implements Controller {
             let elevationEnd: number = firstDimensionLine.getElevationEnd();
             const elevationDimensionLine: boolean = firstDimensionLine.isElevationDimensionLine();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(elevationEnd === /* get */selectedDimensionLines[i].getElevationEnd()) || elevationDimensionLine !== /* get */selectedDimensionLines[i].isElevationDimensionLine()){
+                if (!Object.is(elevationEnd, /* get */selectedDimensionLines[i].getElevationEnd()) || elevationDimensionLine !== /* get */selectedDimensionLines[i].isElevationDimensionLine()){ // Float.equals (defect 375)
                     elevationEnd = null;
                     break;
                 }
@@ -271,7 +271,7 @@ class DimensionLineController implements Controller {
             this.setOrientation(orientation, false);
             let offset: number = firstDimensionLine.getOffset();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(offset === /* get */selectedDimensionLines[i].getOffset())){
+                if (!Object.is(offset, /* get */selectedDimensionLines[i].getOffset())){ // Float.equals (defect 375)
                     offset = null;
                     break;
                 }
@@ -281,7 +281,7 @@ class DimensionLineController implements Controller {
             let fontSize: number = firstDimensionLine.getLengthStyle() != null ? firstDimensionLine.getLengthStyle().getFontSize() : defaultFontSize;
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
                 const dimensionLine: DimensionLine = /* get */selectedDimensionLines[i];
-                if (!(fontSize === (dimensionLine.getLengthStyle() != null ? dimensionLine.getLengthStyle().getFontSize() : defaultFontSize))){
+                if (!Object.is(fontSize, dimensionLine.getLengthStyle() != null ? dimensionLine.getLengthStyle().getFontSize() : defaultFontSize)){ // Float.equals (defect 375)
                     fontSize = null;
                     break;
                 }
@@ -307,7 +307,7 @@ class DimensionLineController implements Controller {
             this.setVisibleIn3D(visibleIn3D);
             let pitch: number = firstDimensionLine.getPitch();
             for(let i: number = 1; i < /* size */(<number>selectedDimensionLines.length); i++) {{
-                if (!(pitch === /* get */selectedDimensionLines[i].getPitch())){
+                if (!Object.is(pitch, /* get */selectedDimensionLines[i].getPitch())){ // Float.equals (defect 375)
                     pitch = null;
                     break;
                 }
