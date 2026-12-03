@@ -375,10 +375,9 @@ call c.toggleFurnitureVisibleProperty e:PRICE
 call c.toggleFurnitureVisibleProperty s:NOT_A_PROPERTY
 state
 
-@ toggleFurnitureVisibleProperty of a null name throws the NullPointerException of Java's SortableProperty shape
+@ toggleFurnitureVisibleProperty of a null name
 new
-listen home
-call c.toggleFurnitureVisibleProperty nullenum
+call c.toggleFurnitureVisibleProperty null
 state
 
 @ toggleFurnitureVisibleProperty orders the additional properties after the standard ones
@@ -1473,4 +1472,61 @@ piece out1 plain 40 50 90 100 100 0 0 home=no
 piece out2 plain 40 50 90 100 100 0 0 home=no
 new
 call c.deleteFurniture list:out1,out2
+pieces
+
+@ resetFurnitureElevation of a piece without level under a piece of the selected level fails reading the piece's level
+level l1 Ground 0 12 250
+piece s plain 150 100 50 0 0 0 0 level=l1
+piece t plain 10 10 20 0 0 5 0
+new
+call home.setSelectedLevel i:l1
+select t
+call c.resetFurnitureElevation
+pieces
+
+@ createHomeFurnitureGroup of a null leading piece fails reading its angle
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+new
+call c.createHomeFurnitureGroup list:a,b null
+
+@ every alignment of a controller that did not see the selection fails reading the lead piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+select
+select a b
+new
+call c.alignSelectedFurnitureOnTop
+select
+select a b
+new
+call c.alignSelectedFurnitureOnBottom
+select
+select a b
+new
+call c.alignSelectedFurnitureOnLeft
+select
+select a b
+new
+call c.alignSelectedFurnitureOnRight
+select
+select a b
+new
+call c.alignSelectedFurnitureOnFrontSide
+select
+select a b
+new
+call c.alignSelectedFurnitureOnBackSide
+select
+select a b
+new
+call c.alignSelectedFurnitureOnLeftSide
+select
+select a b
+new
+call c.alignSelectedFurnitureOnRightSide
+select
+select a b
+new
+call c.alignSelectedFurnitureSideBySide
 pieces

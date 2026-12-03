@@ -298,8 +298,8 @@ test('getFurnitureInSameGroup(HomePieceOfFurniture) returns the home furniture, 
 
 test('createHomePieceOfFurniture throws a NullPointerException for a piece with a property named null (FC:589-598)', () => {
   const { controller } = setUp();
-  // printed by OpenJDK 21 for a CatalogPieceOfFurniture whose properties map holds a null key:
-  // java.lang.NullPointerException: Cannot invoke "String.startsWith(String)" because "property" is null
+  // FC:594 calls property.startsWith(...) on each name of the piece (the helpful message of OpenJDK 21 names the local variable `property`, as the
+  // fixture's other messages do); the program of the fixture cannot hold a property named null, the page's catalog pieces have no such key
   const piece = { getPropertyNames: () => pageArray(page, [null, 'k']) };
   assert.throws(() => controller.createHomePieceOfFurniture(piece), (error) => error.name === 'TypeError' // the page's own realm
     && error.message === 'Cannot invoke "String.startsWith(String)" because "property" is null');
@@ -307,12 +307,24 @@ test('createHomePieceOfFurniture throws a NullPointerException for a piece with 
 
 // The scenarios of tests/unit/fixtures/furniture-controller/scenarios.txt, played on the core and compared line by line with what the bb90e71
 // FurnitureController prints under OpenJDK 21 (java-output.txt; tests/unit/support/furniture-scenarios.mjs describes the commands).
+const exactMessages = new Set([
+  'resetFurnitureElevation of a piece without level under a piece of the selected level fails reading the piece\'s level',
+  'createHomeFurnitureGroup of a null leading piece fails reading its angle',
+  'every alignment of a controller that did not see the selection fails reading the lead piece',
+  'an alignment, a grouping and a ungrouping with a controller that did not see the selection',
+  'moveSelectedFurnitureBefore without selection does nothing and without undo support fails',
+]);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
     // the core's IllegalArgumentException and IllegalStateException are bridges without __classes: the tracer names them by their constructor
     const core = withUndoExceptions(playScenario(page, commands, () => preferences))
       .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
-    assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'furniture-controller')));
+    // the scenarios of the null paths the core throws on itself (V3-T5-F3) are compared with OpenJDK's message too, not only its class
+    if (exactMessages.has(name)) {
+      assert.deepEqual(core, javaSection(name, 'furniture-controller'));
+    } else {
+      assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'furniture-controller')));
+    }
   });
 }

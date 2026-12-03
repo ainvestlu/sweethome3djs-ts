@@ -352,7 +352,10 @@ class FurnitureController implements Controller {
         if (movedFurniture.length !== 0) {
             // Store current level of the furniture
             const furnitureLevels = movedFurniture.map((piece) => piece.getLevel());
-            const undoSupport = this.undoSupport as javax.swing.undo.UndoableEditSupport; // Java's NullPointerException for no undo support: beginUpdate of null
+            const undoSupport = this.undoSupport;
+            if (undoSupport == null) {
+                throw new TypeError('Cannot invoke "javax.swing.undo.UndoableEditSupport.beginUpdate()" because "this.undoSupport" is null');
+            }
             undoSupport.beginUpdate();
             this.deleteFurniture(movedFurniture);
             this.addFurnitureWithFurnitureLevels(movedFurniture, furnitureLevels, null, beforePiece);
@@ -460,7 +463,7 @@ class FurnitureController implements Controller {
      * Uses <code>furniturePropertyName</code> to sort home furniture
      * or cancels home furniture sort if home is already sorted on <code>furnitureProperty</code>
      * (a <code>HomePieceOfFurniture.SortableProperty</code> is its name, a string, in the JS edition). A null name throws the
-     * NullPointerException of Java's String shape (defect 417: the two shapes cannot be told apart, both throw).
+     * NullPointerException of Java's String shape (defect 417: both shapes throw, with another receiver's name).
      * @java toggleFurnitureSort(java.lang.String)
      * @java toggleFurnitureSort(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
      */
@@ -492,7 +495,7 @@ class FurnitureController implements Controller {
      * @java sortFurniture(java.lang.String)
      * @java sortFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
      */
-    public sortFurniture(furniturePropertyName: string | null): void {
+    public sortFurniture(furniturePropertyName: string): void {
         // Compute sort algorithm described in javadoc
         const oldPropertyName = this.home.getFurnitureSortedPropertyName();
         const oldDescending = this.home.isFurnitureDescendingSorted();
@@ -500,14 +503,15 @@ class FurnitureController implements Controller {
         if (furniturePropertyName == null) {
             throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:678)
         }
+        let sortedPropertyName: string | null = furniturePropertyName;
         if (furniturePropertyName === oldPropertyName) {
             if (oldDescending) {
-                furniturePropertyName = null;
+                sortedPropertyName = null;
             } else {
                 descending = true;
             }
         }
-        this.home.setFurnitureSortedPropertyName(furniturePropertyName);
+        this.home.setFurnitureSortedPropertyName(sortedPropertyName);
         this.home.setFurnitureDescendingSorted(descending);
     }
 
@@ -527,16 +531,14 @@ class FurnitureController implements Controller {
     }
 
     /**
-     * Toggles furniture property visibility in home. A null name throws the NullPointerException of Java's SortableProperty shape,
-     * which reads <code>furnitureProperty.name()</code> (defect 417, FC:800: the two shapes cannot be told apart, and the String one
-     * (FC:733) would store a column named null).
+     * Toggles furniture property visibility in home. A null name is the String shape's: it is added as a column name, then
+     * <code>Home.setFurnitureVisiblePropertyNames</code> stores it and throws the NullPointerException of
+     * <code>SortableProperty.valueOf(null)</code> (<code>Home.java:1602-1606</code>, "Name is null"); the SortableProperty shape would
+     * throw at <code>furnitureProperty.name()</code> (FC:800), and a null cannot tell its shape (V3-T5-F1).
      * @java toggleFurnitureVisibleProperty(java.lang.String)
      * @java toggleFurnitureVisibleProperty(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
      */
     public toggleFurnitureVisibleProperty(furniturePropertyName: string): void {
-        if (furniturePropertyName == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "furnitureProperty" is null');
-        }
         const furnitureVisiblePropertyNames = this.home.getFurnitureVisiblePropertyNames().slice(0);
         if (furnitureVisiblePropertyNames.indexOf(furniturePropertyName) >= 0) {
             furnitureVisiblePropertyNames.splice(furnitureVisiblePropertyNames.indexOf(furniturePropertyName), 1);
@@ -665,7 +667,12 @@ class FurnitureController implements Controller {
             return this.createHomeFurnitureGroup(furniture, furniture[0]);
         } else {
             const furnitureGroupName = this.preferences.getLocalizedString(FurnitureController, "groupName", FurnitureController.getFurnitureGroupCount(this.home.getFurniture()) + 1);
-            return new HomeFurnitureGroup(furniture, rest[0] as HomePieceOfFurniture, furnitureGroupName);
+            const leadingPiece = rest[0];
+            if (leadingPiece == null) {
+                // the group's constructor reads the leading piece's angle (HomeFurnitureGroup.java:80)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.getAngle()" because "leadingPiece" is null');
+            }
+            return new HomeFurnitureGroup(furniture, leadingPiece, furnitureGroupName);
         }
     }
 
@@ -1068,7 +1075,11 @@ class FurnitureController implements Controller {
                     }
                     const highestSurroundingPieceLevel = highestSurroundingPiece.getLevel();
                     if (highestSurroundingPieceLevel != null) {
-                        elevation += Math.fround(highestSurroundingPieceLevel.getElevation() - (piece.getLevel() as Level).getElevation());
+                        const pieceLevel = piece.getLevel();
+                        if (pieceLevel == null) {
+                            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because the return value of "com.eteks.sweethome3d.model.HomePieceOfFurniture.getLevel()" is null');
+                        }
+                        elevation += Math.fround(highestSurroundingPieceLevel.getElevation() - pieceLevel.getElevation());
                     }
                     furnitureNewElevation[i] = Math.max(0, elevation);
                 } else {
@@ -1531,6 +1542,17 @@ namespace FurnitureController {
             this.alignFurniture();
         }
 
+        /**
+         * The lead piece, null when the controller did not see the selection: Java then throws reading its points, in <code>getMinX</code> and its
+         * siblings (the parameter is named <code>piece</code>) or in the side alignments (<code>leadPiece</code>).
+         */
+        protected static nonNullLeadPiece(leadPiece: HomePieceOfFurniture | null, parameter: "piece" | "leadPiece"): HomePieceOfFurniture {
+            if (leadPiece == null) {
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.getPoints()" because "' + parameter + '" is null');
+            }
+            return leadPiece;
+        }
+
         /** @java alignFurniture() */
         public alignFurniture(): void {
             this.alignFurnitureWithAlignedFurniture(this.alignedFurniture, this.leadPiece);
@@ -1637,7 +1659,7 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const minYLeadPiece = FurnitureController.getMinY(leadPiece as HomePieceOfFurniture);
+            const minYLeadPiece = FurnitureController.getMinY(FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "piece"));
             for (const piece of alignedFurniture) {
                 const minY = FurnitureController.getMinY(piece);
                 // a float sum, rounded before the difference (defect 420, FC:1218)
@@ -1658,7 +1680,7 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const maxYLeadPiece = FurnitureController.getMaxY(leadPiece as HomePieceOfFurniture);
+            const maxYLeadPiece = FurnitureController.getMaxY(FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "piece"));
             for (const piece of alignedFurniture) {
                 const maxY = FurnitureController.getMaxY(piece);
                 piece.setY(Math.fround(piece.getY() + maxYLeadPiece) - maxY); // defect 420 (FC:1245)
@@ -1678,7 +1700,7 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const minXLeadPiece = FurnitureController.getMinX(leadPiece as HomePieceOfFurniture);
+            const minXLeadPiece = FurnitureController.getMinX(FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "piece"));
             for (const piece of alignedFurniture) {
                 const minX = FurnitureController.getMinX(piece);
                 piece.setX(Math.fround(piece.getX() + minXLeadPiece) - minX); // defect 420 (FC:1272)
@@ -1698,7 +1720,7 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const maxXLeadPiece = FurnitureController.getMaxX(leadPiece as HomePieceOfFurniture);
+            const maxXLeadPiece = FurnitureController.getMaxX(FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "piece"));
             for (const piece of alignedFurniture) {
                 const maxX = FurnitureController.getMaxX(piece);
                 piece.setX(Math.fround(piece.getX() + maxXLeadPiece) - maxX); // defect 420 (FC:1299)
@@ -1718,10 +1740,11 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
+            const points = lead.getPoints();
             const frontLine = new java.awt.geom.Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]);
             for (const piece of alignedFurniture) {
-                FurnitureController.alignPieceOfFurnitureAlongSides(piece, leadPiece as HomePieceOfFurniture, frontLine, true, null, 0);
+                FurnitureController.alignPieceOfFurnitureAlongSides(piece, lead, frontLine, true, null, 0);
             }
         }
     }
@@ -1738,10 +1761,11 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
+            const points = lead.getPoints();
             const backLine = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
             for (const piece of alignedFurniture) {
-                FurnitureController.alignPieceOfFurnitureAlongSides(piece, leadPiece as HomePieceOfFurniture, backLine, false, null, 0);
+                FurnitureController.alignPieceOfFurnitureAlongSides(piece, lead, backLine, false, null, 0);
             }
         }
     }
@@ -1758,10 +1782,11 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
+            const points = lead.getPoints();
             const leftLine = new java.awt.geom.Line2D.Float(points[3][0], points[3][1], points[0][0], points[0][1]);
             for (const piece of alignedFurniture) {
-                FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(piece, leadPiece as HomePieceOfFurniture, leftLine, false);
+                FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(piece, lead, leftLine, false);
             }
         }
     }
@@ -1778,10 +1803,11 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
+            const points = lead.getPoints();
             const rightLine = new java.awt.geom.Line2D.Float(points[1][0], points[1][1], points[2][0], points[2][1]);
             for (const alignedPiece of alignedFurniture) {
-                FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(alignedPiece, leadPiece as HomePieceOfFurniture, rightLine, true);
+                FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(alignedPiece, lead, rightLine, true);
             }
         }
     }
@@ -1798,7 +1824,7 @@ namespace FurnitureController {
 
         /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
-            const lead = leadPiece as HomePieceOfFurniture;
+            const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
             const points = lead.getPoints();
             // the midpoint of the back line: a float sum, then halved (defect 421, FC:1433)
             const centerLine = new java.awt.geom.Line2D.Float(lead.getX(), lead.getY(),
