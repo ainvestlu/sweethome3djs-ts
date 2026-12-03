@@ -75,6 +75,7 @@
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts",
   "sh3djs/src/core/viewcontroller/ExportableView.ts",
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts",
+  "sh3djs/src/core/viewcontroller/FurnitureController.ts",
   "sh3djs/src/core/viewcontroller/FurnitureView.ts",
   "sh3djs/src/core/viewcontroller/HelpView.ts",
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts",
