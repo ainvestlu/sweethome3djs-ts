@@ -640,6 +640,7 @@ the 15 counted are, in order:
 | 400 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeTexture` held the doubles given as offsets, angle and scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 400)"` |
 | 401 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeMaterial` held the double given as shininess, where Java's `Float` parameter holds a float | `git log --grep "(V3-T3, defect 401)"` |
 | 402 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomePrint` held the doubles given as paper sizes, margins and plan scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 402)"` |
+| 403 | viewcontroller wave, plan 3, Task 3 (items 31, 42, V3-D): the constructors of `BackgroundImage` held the doubles given as distances, points and origin, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 403)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6112,6 +6113,23 @@ the hit-test queries, item 24, are out of scope).
   `HomeController` (plan 3) hands it to the home.
 - Proof: "both constructors take the floats of the doubles given as paper sizes, margins and plan scale (HP:56-104, defect 402)"
   (`HomePrint.test.mjs`), red before the fix.
+- Correction: the commit message of this defect (7d319b4) gives the coverage record's counts of `HomePrint.ts` from before the fix (181 lines,
+  23 of 24 branches); the record after it, which the commit holds, is 183 lines of 183, 25 of 26 branches, 15 of 15 functions.
+
+### BackgroundImage held the doubles of its distance, points and origin (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 403, item 31)
+
+- Java: seven `private final float` fields (`BackgroundImage.java:33-39`); both constructors take them as `float` (`:45-48`, `:57-60`) and store them
+  (`:62-68`).
+- Before: `new BackgroundImage(c, 123.4, ...)` held `123.4`, Java's float `123.4000015258789`; item 31 listed it as carried (the wizard gives floats since
+  defect 303, `HomeXMLHandler` reads floats).
+- After: `Math.fround` where the shared constructor assigns the seven values. Left as it is: the static `getScale(float x5)` (`:135-140`) and the
+  instance `getScale()` (`:123-127`) return the double quotient where Java casts it to a float (P3-C, `BackgroundImage.ts` TSDoc); no controller of plan 3
+  calls it (only `Ground3D.js:120` and `PlanComponent.js:2035`, page code).
+- Reach: `HomeController.ts:2038` (hide and show) copies the floats of the held image, `BackgroundImageWizardController.ts:100` builds it from the
+  wizard's floats (defect 303) and `HomeXMLHandler.ts:764` reads floats: no caller of the editor passes a double today, so the rounding is at the
+  model's entry for any other.
+- Proof: "both constructors take the floats of the doubles given as distances, points and origin (BI:45-72, defect 403)"
+  (`BackgroundImage.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

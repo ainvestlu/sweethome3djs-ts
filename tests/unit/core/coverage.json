@@ -166,8 +166,8 @@
   },
   "sh3djs/src/core/model/BackgroundImage.ts": {
     "lines": {
-      "covered": 127,
-      "total": 127
+      "covered": 128,
+      "total": 128
     },
     "branches": {
       "covered": 14,

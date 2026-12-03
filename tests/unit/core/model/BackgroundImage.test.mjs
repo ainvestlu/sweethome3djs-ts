@@ -60,3 +60,17 @@ test('BackgroundImage keeps a null image, in both constructors (Review Focus 4)'
   assert.equal(hidden.getXOrigin(), 1); // BI:146
   assert.equal(hidden.getYOrigin(), 2); // BI:153
 });
+
+test('both constructors take the floats of the doubles given as distances, points and origin (BI:45-72, defect 403)', () => {
+  // BI:45-48 and :57-60 `float scaleDistance ... yOrigin`: a double that is not a float (0.3, 94.4, 1/3, 1e-7) is its float (BI:62-68 store it)
+  const f = Math.fround;
+  const read = (b) => [b.getScaleDistance(), b.getScaleDistanceXStart(), b.getScaleDistanceYStart(), b.getScaleDistanceXEnd(),
+    b.getScaleDistanceYEnd(), b.getXOrigin(), b.getYOrigin()];
+  const expected = [f(0.3), f(94.4), f(1 / 3), f(1e-7), f(123.4), f(0.7), f(-5.1)];
+  assert.deepEqual(read(new BackgroundImage(image, 0.3, 94.4, 1 / 3, 1e-7, 123.4, 0.7, -5.1)), expected);
+  assert.deepEqual(read(new BackgroundImage(image, 0.3, 94.4, 1 / 3, 1e-7, 123.4, 0.7, -5.1, false)), expected);
+  // the scale of the float twin is the scale of the doubles
+  const doubles = new BackgroundImage(image, 0.3, 94.4, 1 / 3, 1e-7, 123.4, 0.7, -5.1);
+  const floats = new BackgroundImage(image, ...expected);
+  assert.equal(doubles.getScale(), floats.getScale());
+});

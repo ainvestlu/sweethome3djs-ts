@@ -51,14 +51,15 @@ class BackgroundImage {
      */
     public constructor(image: Content | null, scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number,
                        scaleDistanceXEnd: number, scaleDistanceYEnd: number, xOrigin: number, yOrigin: number, visible: boolean = true) {
+        // Java's float parameters (BI:45-48, :57-60): a double that is not a float is its float (docs/FORK.md, defect 403)
         this.image = image;
-        this.scaleDistance = scaleDistance;
-        this.scaleDistanceXStart = scaleDistanceXStart;
-        this.scaleDistanceYStart = scaleDistanceYStart;
-        this.scaleDistanceXEnd = scaleDistanceXEnd;
-        this.scaleDistanceYEnd = scaleDistanceYEnd;
-        this.xOrigin = xOrigin;
-        this.yOrigin = yOrigin;
+        this.scaleDistance = Math.fround(scaleDistance);
+        this.scaleDistanceXStart = Math.fround(scaleDistanceXStart);
+        this.scaleDistanceYStart = Math.fround(scaleDistanceYStart);
+        this.scaleDistanceXEnd = Math.fround(scaleDistanceXEnd);
+        this.scaleDistanceYEnd = Math.fround(scaleDistanceYEnd);
+        this.xOrigin = Math.fround(xOrigin);
+        this.yOrigin = Math.fround(yOrigin);
         this.invisible = !visible;
     }
 
