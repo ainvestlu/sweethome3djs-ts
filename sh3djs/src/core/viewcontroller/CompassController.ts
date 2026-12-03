@@ -143,6 +143,7 @@ class CompassController implements Controller {
      * @param {number} x
      */
     public setX(x: number) {
+        x = Math.fround(x); // a Java float parameter (defect 346)
         if (x !== this.x){
             const oldX: number = this.x;
             this.x = x;
@@ -163,6 +164,7 @@ class CompassController implements Controller {
      * @param {number} y
      */
     public setY(y: number) {
+        y = Math.fround(y); // a Java float parameter (defect 346)
         if (y !== this.y){
             const oldY: number = this.y;
             this.y = y;
@@ -183,6 +185,7 @@ class CompassController implements Controller {
      * @param {number} diameter
      */
     public setDiameter(diameter: number) {
+        diameter = Math.fround(diameter); // a Java float parameter (defect 346)
         if (diameter !== this.diameter){
             const oldDiameter: number = this.diameter;
             this.diameter = diameter;
@@ -222,6 +225,7 @@ class CompassController implements Controller {
      * @param {number} northDirectionInDegrees
      */
     public setNorthDirectionInDegrees(northDirectionInDegrees: number) {
+        northDirectionInDegrees = Math.fround(northDirectionInDegrees); // a Java float parameter (defect 346)
         if (northDirectionInDegrees !== this.northDirectionInDegrees){
             const oldNorthDirectionInDegrees: number = this.northDirectionInDegrees;
             this.northDirectionInDegrees = northDirectionInDegrees;
@@ -242,6 +246,7 @@ class CompassController implements Controller {
      * @param {number} latitudeInDegrees
      */
     public setLatitudeInDegrees(latitudeInDegrees: number) {
+        latitudeInDegrees = Math.fround(latitudeInDegrees); // a Java float parameter (defect 346)
         if (latitudeInDegrees !== this.latitudeInDegrees){
             const oldLatitudeInDegrees: number = this.latitudeInDegrees;
             this.latitudeInDegrees = latitudeInDegrees;
@@ -262,6 +267,7 @@ class CompassController implements Controller {
      * @param {number} longitudeInDegrees
      */
     public setLongitudeInDegrees(longitudeInDegrees: number) {
+        longitudeInDegrees = Math.fround(longitudeInDegrees); // a Java float parameter (defect 346)
         if (longitudeInDegrees !== this.longitudeInDegrees){
             const oldLongitudeInDegrees: number = this.longitudeInDegrees;
             this.longitudeInDegrees = longitudeInDegrees;
@@ -297,9 +303,9 @@ class CompassController implements Controller {
         const y: number = this.getY();
         const diameter: number = this.getDiameter();
         const visible: boolean = this.isVisible();
-        const northDirection: number = <number>/* toRadians */(x => x * Math.PI / 180)(this.getNorthDirectionInDegrees());
-        const latitude: number = <number>/* toRadians */(x => x * Math.PI / 180)(this.getLatitudeInDegrees());
-        const longitude: number = <number>/* toRadians */(x => x * Math.PI / 180)(this.getLongitudeInDegrees());
+        const northDirection: number = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(this.getNorthDirectionInDegrees())); // (float) cast of Java (defect 346)
+        const latitude: number = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(this.getLatitudeInDegrees())); // (float) cast of Java (defect 346)
+        const longitude: number = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(this.getLongitudeInDegrees())); // (float) cast of Java (defect 346)
         const timeZone: string = this.getTimeZone();
         const undoableEdit: javax.swing.undo.UndoableEdit = new CompassController.CompassUndoableEdit(this.home.getCompass(), this.preferences, x, y, diameter, visible, northDirection, latitude, longitude, timeZone);
         CompassController.doModifyCompass(this.home.getCompass(), x, y, diameter, visible, northDirection, latitude, longitude, timeZone);

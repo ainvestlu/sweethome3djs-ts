@@ -583,6 +583,7 @@ the 15 counted are, in order:
 | 343 | viewcontroller wave, plan 2, Task 2 (items 27, 42, V2-B): the `wallsAlpha` of the constructors of `HomeEnvironment` and `setWallsAlpha`, `setSubpartSizeUnderLight` and `setVideoSpeed` used a double as it came, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 343)"` |
 | 344 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.getVideoHeight` rounded the float quotient with the JavaScript `Math.round`, where Java's `Math.round(float)` saturates at `Integer.MAX_VALUE` | `git log --grep "(V2-T2, defect 344)"` |
 | 345 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.setVideoAspectRatio(null)` threw the runtime's own `TypeError` message, where Java's `NullPointerException` names `AspectRatio.getValue()` and `videoAspectRatio` | `git log --grep "(V2-T2, defect 345)"` |
+| 346 | viewcontroller wave, plan 2, Task 3: the float fields of `CompassController` (x, y, diameter, the three angles in degrees) held the double given to their setters, and its constructor and `modifyCompass` skipped Java's `(float)` casts | `git log --grep "(V2-T3, defect 346)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5230,6 +5231,21 @@ the hit-test queries, item 24, are out of scope).
 - After: an explicit check inside the `!==` branch throws a `TypeError` with Java's message (the idiom of defect 61); nothing changes and no event fires.
 - Proof: "setVideoAspectRatio(null) throws OpenJDK 21's NullPointerException message and changes nothing (HomeEnvironment.java:554-556,
   defect 345)" (`HomeEnvironment.test.mjs`), red before the fix.
+
+### CompassController held doubles where Java's fields are floats (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 346)
+
+- Java: `private float x, y, diameter, northDirectionInDegrees, latitudeInDegrees, longitudeInDegrees` (`CompassController.java:46-53`);
+  the six setters take a `float` (`:122`, `:139`, `:156`, `:189`, `:208`, `:227`) and compare with `!=` before firing; `updateProperties`
+  casts `(float)Math.toDegrees(...)` (`:105-107`) and `modifyCompass` `(float)Math.toRadians(...)` (`:276-278`).
+- Before: the core stored and compared the double it was given (`setX(7.62)` fired `7.62`, Java `7.62` as the float `7.619999885559082`;
+  the constructor's latitude was the double `51.46666726405625`, Java's float `51.466667`), so writing a float back fired where Java fires
+  nothing, and an event carried a double no Java listener can see.
+- After: `Math.fround` at entry of the six setters (defect 290's idiom), before the comparison, which also makes the constructor's
+  `(float)Math.toDegrees` cast; `modifyCompass` casts the three radians with `Math.fround`, which the edit keeps (the compass's own setters
+  would round them again, so only the edit's `newNorthDirection`, `newLatitude` and `newLongitude` show it).
+- Proof: the "float setters" (`CompassController.test.mjs`, `defect 346`), "modifyCompass()" and "converts the angles" tests, red before
+  the fix (every event value `double(...)`), values printed by OpenJDK 21 (`tests/unit/fixtures/environment-controllers/java-output.txt`,
+  `@ CC setters`, `@ CC modify`, `@ CC angles`); each of the nine roundings removed in turn turns them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

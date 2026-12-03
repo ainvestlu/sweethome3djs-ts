@@ -81,6 +81,88 @@ function compassState(t, c) {
     + ` lat=${t.float(c.getLatitude())} long=${t.float(c.getLongitude())} tz=${t.value(c.getTimeZone())}`;
 }
 
+test('CompassController\'s float setters take the float of the value, as Java\'s float parameters do, and fire Java\'s events (CC:117-262; defect 346)', () => {
+  const t = tracer(page);
+  const controller = new CompassController(new Home(), preferences, t.viewFactory(), null);
+  t.listenAll(controller, kinds);
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const f of FS) {
+    t.act(`setX ${label(f)}`, () => controller.setX(f));
+    t.act(`setY ${label(f)}`, () => controller.setY(f));
+    t.act(`setDiameter ${label(f)}`, () => controller.setDiameter(f));
+    t.act(`setNorthDirectionInDegrees ${label(f)}`, () => controller.setNorthDirectionInDegrees(f));
+    t.act(`setLatitudeInDegrees ${label(f)}`, () => controller.setLatitudeInDegrees(f));
+    t.act(`setLongitudeInDegrees ${label(f)}`, () => controller.setLongitudeInDegrees(f));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const b of [true, true, false, false, true]) {
+    t.act(`setVisible ${b}`, () => controller.setVisible(b));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  assert.deepEqual(t.lines, javaSection('CC setters', 'environment-controllers'));
+});
+
+test('CompassController.modifyCompass() changes the compass and posts one edit, whose undo and redo restore the floats in Java\'s order (CC:268-345; Review Focus 1; defect 346)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  const compass = home.getCompass();
+  t.listenModel('H', compass);
+  const undoSupport = t.undoSupport();
+  const controller = new CompassController(home, preferences, t.viewFactory(), undoSupport);
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('modify unchanged', () => controller.modifyCompass());
+  t.line(`S ${compassState(t, compass)}`);
+  t.act('set values', () => {
+    controller.setX(7.62);
+    controller.setY(-3.1);
+    controller.setDiameter(81.3);
+    controller.setVisible(false);
+    controller.setNorthDirectionInDegrees(33.3);
+    controller.setLatitudeInDegrees(48.8566);
+    controller.setLongitudeInDegrees(2.3522);
+    controller.setTimeZone('Europe/Paris');
+  });
+  t.act('modify', () => controller.modifyCompass());
+  // CC:276-278: the edit keeps the (float) of the radians, which the compass's own float setters would hide (it rounds them again)
+  for (const field of ['newNorthDirection', 'newLatitude', 'newLongitude']) {
+    assert.equal(Math.fround(undoSupport.edits[1][field]), undoSupport.edits[1][field], field);
+  }
+  t.line(`S ${compassState(t, compass)}`);
+  t.act('undo', () => undoSupport.edits[1].undo());
+  t.line(`S ${compassState(t, compass)}`);
+  t.act('undo again', () => undoSupport.edits[1].undo());
+  t.act('redo', () => undoSupport.edits[1].redo());
+  t.line(`S ${compassState(t, compass)}`);
+  t.act('redo again', () => undoSupport.edits[1].redo());
+  t.act('undo the unchanged edit', () => undoSupport.edits[0].undo());
+  t.act('redo the unchanged edit', () => undoSupport.edits[0].redo());
+  t.line(`S ${compassState(t, compass)}`);
+  assert.deepEqual(withUndoExceptions(t.lines), javaSection('CC modify', 'environment-controllers'));
+});
+
+test('CompassController converts the angles between degrees and radians as Java\'s (float)Math.toRadians and (float)Math.toDegrees do (CC:100-112, 276-278; Review Focus 4; defect 346)', () => {
+  const t = tracer(page);
+  for (const d of DEGREES) {
+    const home = new Home();
+    const controller = new CompassController(home, preferences, t.viewFactory(), new page.javax.swing.undo.UndoableEditSupport());
+    controller.setNorthDirectionInDegrees(d);
+    controller.setLatitudeInDegrees(d);
+    controller.setLongitudeInDegrees(d);
+    t.act(`modify degrees ${label(d)}`, () => controller.modifyCompass());
+    t.line(`S n=${t.float(home.getCompass().getNorthDirection())} lat=${t.float(home.getCompass().getLatitude())} long=${t.float(home.getCompass().getLongitude())}`);
+  }
+  for (const r of RADIANS) {
+    const home = new Home();
+    home.getCompass().setNorthDirection(r);
+    home.getCompass().setLatitude(r);
+    home.getCompass().setLongitude(r);
+    const controller = new CompassController(home, preferences, t.viewFactory(), null);
+    t.line(`A read radians ${label(r)}`);
+    t.line(`S n=${t.float(controller.getNorthDirectionInDegrees())} lat=${t.float(controller.getLatitudeInDegrees())} long=${t.float(controller.getLongitudeInDegrees())}`);
+  }
+  assert.deepEqual(t.lines, javaSection('CC angles', 'environment-controllers'));
+});
+
 test('CompassController makes its view lazily, once, and reads its home, view factory and undo support where Java does (CC:78-96, 268-281)', () => {
   const t = tracer(page);
   const home = new Home();
