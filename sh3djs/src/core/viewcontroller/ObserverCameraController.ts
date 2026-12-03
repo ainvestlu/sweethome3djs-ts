@@ -284,7 +284,7 @@ class ObserverCameraController implements Controller {
             this.yaw = yaw;
             this.propertyChangeSupport.firePropertyChange(/* name */"YAW", oldYaw, yaw);
             if (updateYawInDegrees){
-                this.setYawInDegrees((<number>Math.round(Math.toDegrees(yaw))|0), false);
+                this.setYawInDegrees(ObserverCameraController.degreesOfRadians(yaw), false);
             }
         }
     }
@@ -293,6 +293,24 @@ class ObserverCameraController implements Controller {
      * Returns the edited yaw in radians.
      * @return {number}
      */
+    /**
+     * Java's <code>(int)Math.round(Math.toDegrees(radians))</code>: <code>Math.round(double)</code> gives a long, saturated at
+     * <code>Long.MAX_VALUE</code> and <code>Long.MIN_VALUE</code> (0 for NaN), and the cast keeps its low 32 bits (defect 351).
+     */
+    static degreesOfRadians(radians: number): number {
+        const rounded = Math.round(Math.toDegrees(radians));
+        if (rounded !== rounded) {
+            return 0;
+        }
+        if (rounded >= 9223372036854775807) {
+            return -1;
+        }
+        if (rounded <= -9223372036854775808) {
+            return 0;
+        }
+        return rounded | 0;
+    }
+
     public getYaw(): number {
         return this.yaw;
     }
@@ -323,7 +341,7 @@ class ObserverCameraController implements Controller {
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
             if (updatePitchInDegrees){
-                this.setPitchInDegrees((<number>(Math.round(Math.toDegrees(pitch)))|0), false);
+                this.setPitchInDegrees(ObserverCameraController.degreesOfRadians(pitch), false);
             }
         }
     }
@@ -362,7 +380,7 @@ class ObserverCameraController implements Controller {
             this.fieldOfView = fieldOfView;
             this.propertyChangeSupport.firePropertyChange(/* name */"FIELD_OF_VIEW", oldFieldOfView, fieldOfView);
             if (updateFieldOfViewInDegrees){
-                this.setFieldOfViewInDegrees((<number>(Math.round(Math.toDegrees(fieldOfView)))|0), false);
+                this.setFieldOfViewInDegrees(ObserverCameraController.degreesOfRadians(fieldOfView), false);
             }
         }
     }

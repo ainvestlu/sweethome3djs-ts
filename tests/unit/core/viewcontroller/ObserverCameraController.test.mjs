@@ -175,6 +175,10 @@ function angleScenario(name, yaws, degrees) {
   assert.deepEqual(t.lines, javaSection(name, 'environment-controllers'));
 }
 
+test('ObserverCameraController turns radians into whole degrees as Java\'s (int)Math.round(Math.toDegrees(...)) does, a long saturating before the int (OCC:253-259, 305-311, 357-363; defect 351)', () => {
+  angleScenario('OCC saturation', BIG_YAWS, BIG_DEGS);
+});
+
 test('ObserverCameraController converts with Math.toRadians and Math.toDegrees, where the arrows x * Math.PI / 180 and x * 180 / Math.PI are an ulp off (OCC:243-248, 253-259; defect 350; Review Focus 4)', () => {
   angleScenario('OCC ulp', ULP_YAWS, ULP_DEGS);
 });

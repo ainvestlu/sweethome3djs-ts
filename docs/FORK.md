@@ -588,6 +588,7 @@ the 15 counted are, in order:
 | 348 | viewcontroller wave, plan 2, Task 3: `CompassController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 348)"` |
 | 349 | viewcontroller wave, plan 2, Task 3: the float fields of `ObserverCameraController` (x, y, elevation, minimum elevation, yaw, pitch, field of view) held the double given to their setters | `git log --grep "(V2-T3, defect 349)"` |
 | 350 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` converted degrees and radians with JSweet's arrows `x * Math.PI / 180` and `x * 180 / Math.PI`, one ulp off `Math.toRadians` and `Math.toDegrees` (item 6) | `git log --grep "(V2-T3, defect 350)"` |
+| 351 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` took the int of `Math.round(Math.toDegrees(radians))` with `| 0`, where Java's long saturates (1e30 gives -1) before its `(int)` cast | `git log --grep "(V2-T3, defect 351)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5300,6 +5301,18 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "converts with Math.toRadians and Math.toDegrees, where the arrows ... are an ulp off (... defect 350)"
   (`ObserverCameraController.test.mjs`), red before the fix (`E YAW_IN_DEGREES 315 1390790352`), values printed by OpenJDK 21
   (`@ OCC ulp`); each of the six conversions put back to its arrow in turn turns it red.
+
+### ObserverCameraController took the int of the degrees with JavaScript's wrap (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 351)
+
+- Java: `setYaw`, `setPitch` and `setFieldOfView` set the degrees to `(int)Math.round(Math.toDegrees(radians))` (`ObserverCameraController.java:259`,
+  `:311`, `:363`). `Math.round(double)` returns a `long` (NaN gives 0, a value of 2^63 or more `Long.MAX_VALUE`, one of -2^63 or less
+  `Long.MIN_VALUE`), and the `(int)` cast keeps the low 32 bits: `setYaw(1e30f)` sets the degrees to -1, `setYaw(-1e30f)` to 0,
+  `setYaw(1e10f)` to 1727144763 (OpenJDK 21).
+- Before: the core wrote `Math.round(degrees) | 0`, JavaScript's modulo 2^32 of the double: 0 for 1e30 and for every value past 2^63 (their low bits
+  are zero), where Java says -1 or 0.
+- After: one private helper (`degreesOfRadians`) saturates the rounded value at the long, then keeps the low 32 bits (`| 0`, exact below 2^63).
+- Proof: "turns radians into whole degrees as Java's (int)Math.round(Math.toDegrees(...)) does, a long saturating before the int (... defect 351)"
+  (`ObserverCameraController.test.mjs`), red before the fix (`E YAW_IN_DEGREES 315 0` for 1e30, Java's `315 -1`), values printed by OpenJDK 21 (`@ OCC saturation`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
