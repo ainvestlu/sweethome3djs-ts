@@ -2367,3 +2367,90 @@ W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=
 W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
 W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
 W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+@ RoomController.modifyRooms() splits a sloping wall at a height computed in floats (RMC:1170-1328)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 100
+A wset a HeightAtEnd 245.2
+A wall b 60 -50 60 150 10 250
+A select r
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W n1 0.0 0.0 60.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=100.0 he=129.04001 L=null R=null ws=null we=item:n2
+W n2 60.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=129.04001 he=245.2 L=null R=null ws=item:n1 we=null
+W n3 60.0 -50.0 60.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 60.0 0.0 60.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A undo 0
+A walls
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=100.0 he=245.2 L=null R=null ws=null we=null
+W b 60.0 -50.0 60.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A redo 0
+A walls
+W n1 0.0 0.0 60.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=100.0 he=129.04001 L=null R=null ws=null we=item:n2
+W n2 60.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=129.04001 he=245.2 L=null R=null ws=item:n1 we=null
+W n3 60.0 -50.0 60.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 60.0 0.0 60.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+@ RoomController.modifyRooms() splits a sloping wall of very different heights in floats (RMC:1170-1328)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 0.3
+A wset a HeightAtEnd 150.37
+A wall b 37.3 -50 37.3 150 10 250
+A select r
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W n1 0.0 0.0 37.3 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=0.3 he=18.9587 L=null R=null ws=null we=item:n2
+W n2 37.3 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=18.9587 he=150.37 L=null R=null ws=item:n1 we=null
+W n3 37.3 -50.0 37.3 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 37.3 0.0 37.3 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A undo 0
+A walls
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=0.3 he=150.37 L=null R=null ws=null we=null
+W b 37.3 -50.0 37.3 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A redo 0
+A walls
+W n1 0.0 0.0 37.3 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=0.3 he=18.9587 L=null R=null ws=null we=item:n2
+W n2 37.3 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=18.9587 he=150.37 L=null R=null ws=item:n1 we=null
+W n3 37.3 -50.0 37.3 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 37.3 0.0 37.3 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+@ RoomController.modifyRooms() splits a sloping wall at a distance that is not a float (RMC:1170-1328)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 100 10 100.3
+A wset a HeightAtEnd 156.44
+A wall b 31.3 -50 31.3 150 10 250
+A select r
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W n1 0.0 0.0 31.3 10.433333 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=100.3 he=106.15727 L=null R=null ws=null we=item:n2
+W n2 31.3 10.433333 300.0 100.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=106.15727 he=156.44 L=null R=null ws=item:n1 we=null
+W n3 31.3 -50.0 31.3 10.433333 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 31.3 10.433333 31.3 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A undo 0
+A walls
+W a 0.0 0.0 300.0 100.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=100.3 he=156.44 L=null R=null ws=null we=null
+W b 31.3 -50.0 31.3 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A redo 0
+A walls
+W n1 0.0 0.0 31.3 10.433333 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=100.3 he=106.15727 L=null R=null ws=null we=item:n2
+W n2 31.3 10.433333 300.0 100.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=106.15727 he=156.44 L=null R=null ws=item:n1 we=null
+W n3 31.3 -50.0 31.3 10.433333 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 31.3 10.433333 31.3 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null

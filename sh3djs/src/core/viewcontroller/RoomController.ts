@@ -1155,7 +1155,7 @@ class RoomController implements Controller {
                                             firstWall.setWallAtEnd(secondWall);
                                             secondWall.setWallAtStart(firstWall);
                                             if (wall.getHeightAtEnd() != null){
-                                                const heightAtIntersecion: number = wall.getHeight() + (wall.getHeightAtEnd() - wall.getHeight()) * <number>java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1]) / wall.getLength();
+                                                const heightAtIntersecion: number = Math.fround(wall.getHeight() + Math.fround(Math.fround(Math.fround(wall.getHeightAtEnd() - wall.getHeight()) * Math.fround(java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1]))) / wall.getLength())); // float arithmetic (defect 391)
                                                 firstWall.setHeightAtEnd(heightAtIntersecion);
                                                 secondWall.setHeight(heightAtIntersecion);
                                             }

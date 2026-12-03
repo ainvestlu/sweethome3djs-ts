@@ -628,6 +628,7 @@ the 15 counted are, in order:
 | 388 | viewcontroller wave, plan 2, Task 7: `RoomController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T7, defect 388)"` |
 | 389 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` compared the rooms' floor and ceiling shininesses, the wall sides' shininesses and the baseboard thicknesses and heights with `===`, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T7, defect 389)"` |
 | 390 | viewcontroller wave, plan 2, Task 7: `RoomController`'s three Float setters (`setFloorShininess`, `setCeilingShininess`, `setWallSidesShininess`) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T7, defect 390)"` |
+| 391 | viewcontroller wave, plan 2, Task 7: `RoomController.splitWalls` computed the height of the sloping wall at the split point in doubles, where Java computes it in floats (the difference, the `(float)` distance, the product and the quotient each rounded) | `git log --grep "(V2-T7, defect 391)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5921,6 +5922,19 @@ the hit-test queries, item 24, are out of scope).
 - Reach: `JSViewFactory`'s room view passes the shininess it reads from its slider, a double.
 - Proof: "hold the floats they are given" and "gives the models the floats the controller holds" (`RoomController.test.mjs`), red before the fix; each of the three `Math.fround` and each of the three `Object.is`
   removed turns one of them red.
+
+### RoomController computed the height at the split point in doubles (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 391)
+
+- Java: `splitWalls` (`RoomController.java:1254-1260`) gives the two halves of a sloping wall `wall.getHeight() + (wall.getHeightAtEnd() - wall.getHeight()) * (float)Point2D.distance(...) / wall.getLength()`,
+  all `float`: the difference, the product and the quotient are each rounded to a float, and the distance is cast to one. Printed by OpenJDK 21: a wall of heights 100 and 245.2 split at 60 of its 300 gives
+  `129.04001` at the split point, and the core gave `129.04`.
+- Before: the whole expression in doubles, the model's setters rounding the result once.
+- After: `Math.fround` at the difference, the distance, the product, the quotient and the sum (the last equals the model's own rounding, so it shows nowhere). Witnesses printed by OpenJDK 21, one per operand:
+  heights 100 and 245.2 split at 60 (the product and the quotient); heights 0.3 and 150.37 split at 37.3 (the difference, which a float cannot hold); a wall from (0, 0) to (300, 100) of heights 100.3 and 156.44
+  split at x = 31.3 (a distance that is not a float).
+- Reach: `RoomController.modifyRooms` with `splitSurroundingWalls` on, for a sloping wall.
+- Proof: the three sections "splits a sloping wall ... in floats / of very different heights in floats / at a distance that is not a float" (`RoomController.test.mjs`), red before the fix; each of the four
+  inner `Math.fround` removed turns one or two of them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -1227,3 +1227,48 @@ walls
 redo 0
 rooms
 walls
+@ RoomController.modifyRooms() splits a sloping wall at a height computed in floats (RMC:1170-1328)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 100
+wset a HeightAtEnd 245.2
+wall b 60 -50 60 150 10 250
+select r
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+@ RoomController.modifyRooms() splits a sloping wall of very different heights in floats (RMC:1170-1328)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 0.3
+wset a HeightAtEnd 150.37
+wall b 37.3 -50 37.3 150 10 250
+select r
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+@ RoomController.modifyRooms() splits a sloping wall at a distance that is not a float (RMC:1170-1328)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 100 10 100.3
+wset a HeightAtEnd 156.44
+wall b 31.3 -50 31.3 150 10 250
+select r
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+undo 0
+walls
+redo 0
+walls
