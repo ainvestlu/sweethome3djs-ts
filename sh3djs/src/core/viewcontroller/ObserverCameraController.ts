@@ -26,55 +26,39 @@
  * @author Emmanuel Puybaret
  */
 class ObserverCameraController implements Controller {
-    /*private*/ home: Home;
+    /*private*/ home: Home = null;
 
-    /*private*/ preferences: any;
+    /*private*/ preferences: any = null;
 
-    /*private*/ viewFactory: ViewFactory;
+    /*private*/ viewFactory: ViewFactory = null;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
 
-    /*private*/ observerCameraView: DialogView;
+    /*private*/ observerCameraView: DialogView = null;
 
-    /*private*/ x: number;
+    /*private*/ x: number = 0;
 
-    /*private*/ y: number;
+    /*private*/ y: number = 0;
 
-    /*private*/ elevation: number;
+    /*private*/ elevation: number = 0;
 
-    /*private*/ minimumElevation: number;
+    /*private*/ minimumElevation: number = 0;
 
-    /*private*/ yawInDegrees: number;
+    /*private*/ yawInDegrees: number = 0;
 
-    /*private*/ yaw: number;
+    /*private*/ yaw: number = 0;
 
-    /*private*/ pitchInDegrees: number;
+    /*private*/ pitchInDegrees: number = 0;
 
-    /*private*/ pitch: number;
+    /*private*/ pitch: number = 0;
 
-    /*private*/ fieldOfViewInDegrees: number;
+    /*private*/ fieldOfViewInDegrees: number = 0;
 
-    /*private*/ fieldOfView: number;
+    /*private*/ fieldOfView: number = 0;
 
-    /*private*/ elevationAdjusted: boolean;
+    /*private*/ elevationAdjusted: boolean = false;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.observerCameraView === undefined) { this.observerCameraView = null; }
-        if (this.x === undefined) { this.x = 0; }
-        if (this.y === undefined) { this.y = 0; }
-        if (this.elevation === undefined) { this.elevation = 0; }
-        if (this.minimumElevation === undefined) { this.minimumElevation = 0; }
-        if (this.yawInDegrees === undefined) { this.yawInDegrees = 0; }
-        if (this.yaw === undefined) { this.yaw = 0; }
-        if (this.pitchInDegrees === undefined) { this.pitchInDegrees = 0; }
-        if (this.pitch === undefined) { this.pitch = 0; }
-        if (this.fieldOfViewInDegrees === undefined) { this.fieldOfViewInDegrees = 0; }
-        if (this.fieldOfView === undefined) { this.fieldOfView = 0; }
-        if (this.elevationAdjusted === undefined) { this.elevationAdjusted = false; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

@@ -3037,8 +3037,8 @@
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
     "lines": {
-      "covered": 431,
-      "total": 431
+      "covered": 415,
+      "total": 415
     },
     "branches": {
       "covered": 73,
@@ -3065,7 +3065,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 16
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PageSetupController.ts": {
