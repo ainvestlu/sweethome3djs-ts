@@ -712,7 +712,7 @@ class DimensionLineController implements Controller {
     }
 
     public createDimensionLine$float$float$float$float$float$float$float(xStart: number, yStart: number, elevationStart: number, xEnd: number, yEnd: number, elevationEnd: number, offset: number): DimensionLine {
-        const dimensionLine: DimensionLine = new DimensionLine(this.getXStart(), this.getYStart(), this.getElevationStart(), this.getXEnd(), this.getYEnd(), this.getElevationEnd(), this.getOffset());
+        const dimensionLine: DimensionLine = new DimensionLine(DimensionLineController.unboxed(this.getXStart(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()"'), DimensionLineController.unboxed(this.getYStart(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYStart()"'), DimensionLineController.unboxed(this.getElevationStart(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationStart()"'), DimensionLineController.unboxed(this.getXEnd(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXEnd()"'), DimensionLineController.unboxed(this.getYEnd(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYEnd()"'), DimensionLineController.unboxed(this.getElevationEnd(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationEnd()"'), DimensionLineController.unboxed(this.getOffset(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getOffset()"')); // Java unboxes the values (defect 379)
         this.home.addDimensionLine(dimensionLine);
         return dimensionLine;
     }

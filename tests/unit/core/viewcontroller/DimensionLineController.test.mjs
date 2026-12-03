@@ -545,6 +545,28 @@ test('DimensionLineController throws Java\'s NullPointerException where it unbox
   compare(t, 'DLC unboxed null');
 });
 
+test('DimensionLineController.createDimensionLine(float x7) ignores its arguments, adds the line of the edited values and unboxes them (DLC:715-721; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const prefs = () => tracePreferences(page, t);
+  t.act('a controller of no line', () => new DimensionLineController(new Home(), prefs(), t.viewFactory(), null).createDimensionLine(1, 2, 3, 4, 5, 6, 7));
+  const hm = new Home();
+  const sm = new DimensionLineController(hm, 5, 6, prefs(), t.viewFactory(), null);
+  t.act('a controller of a new line', () => {
+    const made = sm.createDimensionLine(1, 2, 3, 4, 5, 6, 7);
+    t.line(`S ${P.line(t.label(made, 'made'))} lines=${hm.getDimensionLines().length}`);
+  });
+  for (const what of ['xStart', 'yStart', 'elevationStart', 'xEnd', 'yEnd', 'elevationEnd', 'offset']) {
+    const sc = new DimensionLineController(new Home(), 1, 2, prefs(), t.viewFactory(), null);
+    t.act(`a controller of a new line without ${what}`, () => {
+      sc.setOrientation(DIAGONAL);
+      sc[`set${what[0].toUpperCase()}${what.slice(1)}`](null);
+      sc.createDimensionLine(1, 2, 3, 4, 5, 6, 7);
+    });
+  }
+  compare(t, 'DLC created line');
+});
+
 test('DimensionLineController does the float arithmetic of the end point and of the elevation shift on floats (DLC:535-539, 931-936; printed by OpenJDK 21)', () => {
   // searched for in the core (floats whose double arithmetic gives another float than the float one) and printed by OpenJDK 21
   const t = tracer(page);

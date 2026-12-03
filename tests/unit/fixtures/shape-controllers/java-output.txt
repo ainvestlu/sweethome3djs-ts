@@ -780,6 +780,12 @@
 #   }
 #
 #   // ---- DimensionLineController (DLC)
+#   /** A controller whose protected createDimensionLine(float x7) the probe can call. */
+#   static class SubDimension extends DimensionLineController {
+#     SubDimension(Home h) { super(h, new Prefs(), factory(), null); }
+#     SubDimension(Home h, float x, float y) { super(h, x, y, new Prefs(), factory(), null); }
+#     DimensionLine make() { return createDimensionLine(1f, 2f, 3f, 4f, 5f, 6f, 7f); }
+#   }
 #   static String dl(DimensionLine d) {
 #     return "xs=" + d.getXStart() + " ys=" + d.getYStart() + " es=" + d.getElevationStart() + " xe=" + d.getXEnd() + " ye=" + d.getYEnd() + " ee=" + d.getElevationEnd()
 #         + " off=" + d.getOffset() + " pitch=" + d.getPitch() + " color=" + d.getColor() + " v3d=" + d.isVisibleIn3D() + " style=" + ts(d.getLengthStyle());
@@ -1022,6 +1028,29 @@
 #         c.createDimensionLine();
 #       });
 #       line("S lines=" + hc.getDimensionLines().size() + " edits=" + ec.size() + " " + sel(hc));
+#     }
+#
+#     section("DLC created line");
+#     // the protected createDimensionLine(float x7) ignores its arguments, adds the line of the edited values, and unboxes them
+#     act("a controller of no line", () -> new SubDimension(new Home()).make());
+#     final Home hm = new Home();
+#     final SubDimension sm = new SubDimension(hm, 5f, 6f);
+#     act("a controller of a new line", () -> { DimensionLine made = sm.make(); line("S " + dl(label(made, "made")) + " lines=" + hm.getDimensionLines().size()); });
+#     for (final String what : new String[] {"xStart", "yStart", "elevationStart", "xEnd", "yEnd", "elevationEnd", "offset"}) {
+#       final SubDimension sc = new SubDimension(new Home(), 1f, 2f);
+#       act("a controller of a new line without " + what, () -> {
+#         sc.setOrientation(DimensionLineController.DimensionLineOrientation.DIAGONAL);
+#         switch (what) {
+#           case "xStart": sc.setXStart(null); break;
+#           case "yStart": sc.setYStart(null); break;
+#           case "elevationStart": sc.setElevationStart(null); break;
+#           case "xEnd": sc.setXEnd(null); break;
+#           case "yEnd": sc.setYEnd(null); break;
+#           case "elevationEnd": sc.setElevationEnd(null); break;
+#           default: sc.setOffset(null);
+#         }
+#         sc.make();
+#       });
 #     }
 #
 #     section("DLC float arithmetic");
@@ -2181,6 +2210,25 @@ S lines=1 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without pitch
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getPitch()" is null
 S lines=1 edits=0 sel= locked=false allLevels=false
+@ DLC created line
+A a controller of no line
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null
+A a controller of a new line
+S xs=5.0 ys=6.0 es=0.0 xe=5.0 ye=6.0 ee=250.0 off=20.0 pitch=0.0 color=null v3d=false style=null lines=1
+A a controller of a new line without xStart
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null
+A a controller of a new line without yStart
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYStart()" is null
+A a controller of a new line without elevationStart
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationStart()" is null
+A a controller of a new line without xEnd
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXEnd()" is null
+A a controller of a new line without yEnd
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYEnd()" is null
+A a controller of a new line without elevationEnd
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationEnd()" is null
+A a controller of a new line without offset
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getOffset()" is null
 @ DLC float arithmetic
 S xs=289.9358 ys=116.88101 es=62.68452 xe=393.78674 ye=435.6532 ee=253.19624 dist=385.61047 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A setDistanceToEndPoint 67.69183

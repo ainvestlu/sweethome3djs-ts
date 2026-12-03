@@ -616,6 +616,7 @@ the 15 counted are, in order:
 | 376 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 376)"` |
 | 377 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did its float arithmetic in doubles: the differences before `atan2` and the first sum of the elevation shift | `git log --grep "(V2-T5, defect 377)"` |
 | 378 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did not unbox its null Floats where Java does: the pitch of `setOrientation(PLAN)`, the start of `setOrientation`, and the nine values of `createDimensionLine()` | `git log --grep "(V2-T5, defect 378)"` |
+| 379 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.createDimensionLine(float x7)` did not unbox the seven values it makes its line of, where Java unboxes each `Float` getter | `git log --grep "(V2-T5, defect 379)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5722,6 +5723,18 @@ the hit-test queries, item 24, are out of scope).
   changes the end point; the other two throw after the setters Java has called, which change nothing on a null start).
 - Proof: "throws Java's NullPointerException where it unboxes a null Float ... (DLC:574, 586-590, 717-718, 731-732 ...)" (`DimensionLineController.test.mjs`), red before
   the fix (no `X` line for the first PLAN, the end point 5 set, a line made for each missing value).
+
+### DimensionLineController.createDimensionLine(float x7) did not unbox the values it makes its line of (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 379)
+
+- Java: the protected `createDimensionLine(float, float, float, float, float, float, float)` ignores its arguments and makes the line of the controller's own values,
+  `new DimensionLine(getXStart(), getYStart(), getElevationStart(), getXEnd(), getYEnd(), getElevationEnd(), getOffset())` (`DimensionLineController.java:715-721`): each `Float`
+  getter is unboxed, in that order. Printed by OpenJDK 21 (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC created line`): called on the controller of no line (no
+  selection) it throws `Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is
+  null`; on a creation controller at (5, 6) it adds the line (5, 6, 0)-(5, 6, 250) with the offset 20, whatever its arguments.
+- Before: the nulls went to the model's constructor, which rounded them to 0 (a line of zeros added to the home).
+- After: the seven values go through the same `unboxed` helper as `createDimensionLine()` (defect 378).
+- Proof: "createDimensionLine(float x7) ignores its arguments, adds the line of the edited values and unboxes them ... (DLC:715-721 ...)" (`DimensionLineController.test.mjs`), red before
+  the fix, and red with any one of the seven checks removed (a controller of a new line with one value emptied, for each).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
