@@ -630,6 +630,7 @@ the 15 counted are, in order:
 | 390 | viewcontroller wave, plan 2, Task 7: `RoomController`'s three Float setters (`setFloorShininess`, `setCeilingShininess`, `setWallSidesShininess`) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T7, defect 390)"` |
 | 391 | viewcontroller wave, plan 2, Task 7: `RoomController.splitWalls` computed the height of the sloping wall at the split point in doubles, where Java computes it in floats (the difference, the `(float)` distance, the product and the quotient each rounded) | `git log --grep "(V2-T7, defect 391)"` |
 | 392 | viewcontroller wave, plan 2, Task 7: `RoomController.getSurface` and `getSignedSurface` (the 2 % rule that takes a wall side for a room) computed the areas in doubles, where Java accumulates `float` products and sums | `git log --grep "(V2-T7, defect 392)"` |
+| 393 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` (the tallest wall's height) and `splitWalls` (the height at the split point) took the height of a wall that has none as `0`, where Java unboxes it and throws a `NullPointerException` | `git log --grep "(V2-T7, defect 393)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5952,6 +5953,20 @@ the hit-test queries, item 24, are out of scope).
 - Reach: every room dialog (`updateProperties`, `modifyRooms`) decides with this rule which wall sides it edits.
 - Proof: the two sections "takes a wall side for the room when it shares 2 % ... computed in floats" and "... when the sums of its area are rounded to floats" (`RoomController.test.mjs`), red before the fix;
   the products and the first sum removed turn one of them red each.
+
+### RoomController took a missing wall height as 0 where Java throws (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 393)
+
+- Java: `Wall.getHeight()` returns a `Float`, null for a wall that has none, and `updateProperties` (`RoomController.java:563-573`, the maximum height of the wall sides, the `float maxBaseboardHeight` and its loop) and
+  `splitWalls` (`:1254-1260`, the height at the split point) unbox it in arithmetic: a wall with no height throws `NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of
+  "com.eteks.sweethome3d.model.Wall.getHeight()" is null`, from the constructor of the controller (the dialog does not open) or from `modifyRooms`, after the walls it had already re-joined were changed (the neighbours
+  of the wall keep the new halves: printed by OpenJDK 21, "lost its height after the dialog opened"). `Wall.isTrapezoidal()` is false for a missing height, so its `Math.max` branch never unboxes a null.
+- Before: JavaScript's `null + x` and `Math.max(null, x)` take null as `0`: the controller opened with a maximum baseboard height of 0 (or of the other walls'), and a split wall got a height at the split point of
+  `0 + ...`.
+- After: `RoomController.heightOf(wall)` throws a `TypeError` of Java's message for a null height at the three sites (ruling V1-T6-R1: a null access of the core is a `TypeError` of Java's text), at the same
+  point of the statement, so the side effects before it are Java's.
+- Reach: a home whose walls have no height (a new wall takes the home's default height, but the XML reader and scripts can leave it null).
+- Proof: "cannot take the height of a wall that has none" (four cases: the first wall, a later one, each also with a height at its end) and "cannot split a wall that lost its height after the dialog opened"
+  (`RoomController.test.mjs`), red before the fix; each of the three sites put back turns one of them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

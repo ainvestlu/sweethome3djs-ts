@@ -1284,3 +1284,42 @@ wall w 1000 1000 1413.69995 1000 10 250
 select r
 new
 state
+@ RoomController(...) cannot take the height of a wall that has none (RMC:563-573, 1254-1260)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wset w1 Height null
+select r
+new
+state
+wset w1 Height 250
+wall w2 0 300 300 300 10 250
+wset w2 Height null
+new
+state
+wset w2 Height 250
+wset w1 Height null
+wset w1 HeightAtEnd 100
+new
+state
+wset w1 Height 250
+wset w1 HeightAtEnd null
+wset w2 Height null
+wset w2 HeightAtEnd 100
+new
+state
+@ RoomController.modifyRooms() cannot split a wall that lost its height after the dialog opened (RMC:1254-1260)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 100
+wset a HeightAtEnd 200
+wall p 0 0 -50 0 10 250
+wat a start p
+wat p start a
+wall b 150 -50 150 150 10 250
+select r a
+new undo
+wset a Height null
+call c.setSplitSurroundingWalls true
+modify
+walls
+selection
+selection

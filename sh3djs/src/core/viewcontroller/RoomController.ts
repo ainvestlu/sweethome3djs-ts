@@ -481,10 +481,10 @@ class RoomController implements Controller {
                 }
             };}
             this.getWallSidesBaseboardController().setHeight(wallSidesBaseboardHeight);
-            let maxBaseboardHeight: number = firstWallSide.getWall().isTrapezoidal() ? Math.max(firstWallSide.getWall().getHeight(), firstWallSide.getWall().getHeightAtEnd()) : firstWallSide.getWall().getHeight();
+            let maxBaseboardHeight: number = firstWallSide.getWall().isTrapezoidal() ? Math.max(firstWallSide.getWall().getHeight(), firstWallSide.getWall().getHeightAtEnd()) : RoomController.heightOf(firstWallSide.getWall());
             for(let i: number = 1; i < /* size */(<number>wallSides.length); i++) {{
                 const wall: Wall = /* get */wallSides[i].getWall();
-                maxBaseboardHeight = Math.max(maxBaseboardHeight, wall.isTrapezoidal() ? Math.max(wall.getHeight(), wall.getHeightAtEnd()) : wall.getHeight());
+                maxBaseboardHeight = Math.max(maxBaseboardHeight, wall.isTrapezoidal() ? Math.max(wall.getHeight(), wall.getHeightAtEnd()) : RoomController.heightOf(wall));
             };}
             this.getWallSidesBaseboardController().setMaxHeight(maxBaseboardHeight);
             let wallSidesBaseboardColor: number = firstWallSideBaseboard != null ? firstWallSideBaseboard.getColor() : null;
@@ -1158,7 +1158,7 @@ class RoomController implements Controller {
                                             firstWall.setWallAtEnd(secondWall);
                                             secondWall.setWallAtStart(firstWall);
                                             if (wall.getHeightAtEnd() != null){
-                                                const heightAtIntersecion: number = Math.fround(wall.getHeight() + Math.fround(Math.fround(Math.fround(wall.getHeightAtEnd() - wall.getHeight()) * Math.fround(java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1]))) / wall.getLength())); // float arithmetic (defect 391)
+                                                const heightAtIntersecion: number = Math.fround(RoomController.heightOf(wall) + Math.fround(Math.fround(Math.fround(wall.getHeightAtEnd() - wall.getHeight()) * Math.fround(java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1]))) / wall.getLength())); // float arithmetic (defect 391)
                                                 firstWall.setHeightAtEnd(heightAtIntersecion);
                                                 secondWall.setHeight(heightAtIntersecion);
                                             }
@@ -1225,6 +1225,21 @@ class RoomController implements Controller {
             }
             return !/* isEmpty */(deletedWalls.length == 0);
         }
+    }
+
+    /**
+     * Returns the height of <code>wall</code> as a <code>float</code>: Java unboxes <code>Wall.getHeight()</code> and throws a
+     * NullPointerException for a wall that has none (defect 393).
+     * @param {Wall} wall
+     * @return {number}
+     * @private
+     */
+    static heightOf(wall: Wall): number {
+        const height: number = wall.getHeight();
+        if (height == null){
+            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null');
+        }
+        return height;
     }
 
     /**

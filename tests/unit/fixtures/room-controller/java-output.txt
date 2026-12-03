@@ -2468,3 +2468,57 @@ A select r
 A new
 A state
 S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) cannot take the height of a wall that has none (RMC:563-573, 1254-1260)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wset w1 Height null
+A select r
+A new
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null
+A state
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController.isPropertyEditable(com.eteks.sweethome3d.viewcontroller.RoomController$Property)" because "c" is null
+A wset w1 Height 250
+A wall w2 0 300 300 300 10 250
+A wset w2 Height null
+A new
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null
+A state
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController.isPropertyEditable(com.eteks.sweethome3d.viewcontroller.RoomController$Property)" because "c" is null
+A wset w2 Height 250
+A wset w1 Height null
+A wset w1 HeightAtEnd 100
+A new
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null
+A state
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController.isPropertyEditable(com.eteks.sweethome3d.viewcontroller.RoomController$Property)" because "c" is null
+A wset w1 Height 250
+A wset w1 HeightAtEnd null
+A wset w2 Height null
+A wset w2 HeightAtEnd 100
+A new
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null
+A state
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController.isPropertyEditable(com.eteks.sweethome3d.viewcontroller.RoomController$Property)" because "c" is null
+@ RoomController.modifyRooms() cannot split a wall that lost its height after the dialog opened (RMC:1254-1260)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 100
+A wset a HeightAtEnd 200
+A wall p 0 0 -50 0 10 250
+A wat a start p
+A wat p start a
+A wall b 150 -50 150 150 10 250
+A select r a
+A new undo
+A wset a Height null
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A modify
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null
+A walls
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=null he=200.0 L=null R=null ws=null we=null
+W p 0.0 0.0 -50.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W b 150.0 -50.0 150.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A selection
+SEL r a
+A selection
+SEL r a
