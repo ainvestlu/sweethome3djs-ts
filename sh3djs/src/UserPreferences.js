@@ -1017,7 +1017,8 @@ UserPreferences.prototype.addAutoCompletionString = function(property, autoCompl
  */
 UserPreferences.prototype.setAutoCompletionStrings = function(property, autoCompletionStrings) {
   var propertyAutoCompletionStrings = this.autoCompletionStrings [property];
-  if (autoCompletionStrings != propertyAutoCompletionStrings) {
+  // List.equals of Java (UserPreferences.java:1221): equal lists are not a change, a list is never equal to none
+  if (!Arrays.equals(autoCompletionStrings, propertyAutoCompletionStrings)) {
     this.autoCompletionStrings [property] = autoCompletionStrings.slice(0);
     this.propertyChangeSupport.firePropertyChange("AUTO_COMPLETION_STRINGS", 
         null, property);

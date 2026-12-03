@@ -313,3 +313,24 @@ test('UserPreferences.setSupportedLanguages fires LANGUAGE with the new language
   assert.deepEqual(plain(events[0][2]), ['de', 'fr']);
   assert.deepEqual(events[1], ['LANGUAGE', 'en', 'de']);
 });
+
+test('UserPreferences.setAutoCompletionStrings fires only when the list differs, comparing the lists element by element as List.equals does (UserPreferences.java:1219-1226; defect 362)', () => {
+  const page = fresh('en');
+  const preferences = new page.UserPreferences();
+  const events = recorder(preferences, 'AUTO_COMPLETION_STRINGS');
+  preferences.setAutoCompletionStrings('LevelName', ['A', 'B']); // nothing held: List.equals(null) is false, so it fires (:1221)
+  preferences.setAutoCompletionStrings('LevelName', ['A', 'B']); // another list, equal: nothing
+  preferences.setAutoCompletionStrings('LevelName', ['A', 'C']); // an element differs
+  preferences.setAutoCompletionStrings('LevelName', ['A']); // a shorter list
+  preferences.setAutoCompletionStrings('LevelName', []);
+  preferences.setAutoCompletionStrings('LevelName', []); // equal: nothing
+  preferences.setAutoCompletionStrings('Other', []); // nothing held under that property: fires, as an empty list is not null
+  assert.deepEqual(events, [['AUTO_COMPLETION_STRINGS', null, 'LevelName'], ['AUTO_COMPLETION_STRINGS', null, 'LevelName'],
+    ['AUTO_COMPLETION_STRINGS', null, 'LevelName'], ['AUTO_COMPLETION_STRINGS', null, 'LevelName'], ['AUTO_COMPLETION_STRINGS', null, 'Other']]);
+  assert.deepEqual(plain(preferences.getAutoCompletionStrings('LevelName')), []);
+  // addAutoCompletionString (UserPreferences.java:1199-1213) goes through the same comparison
+  preferences.addAutoCompletionString('LevelName', 'Z');
+  preferences.addAutoCompletionString('LevelName', 'Z');
+  assert.equal(events.length, 6);
+  assert.deepEqual(plain(preferences.getAutoCompletionStrings('LevelName')), ['Z']);
+});

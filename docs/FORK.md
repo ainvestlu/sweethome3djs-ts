@@ -599,6 +599,7 @@ the 15 counted are, in order:
 | 359 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.setNewWallThickness`, `setNewWallHeight` and `setNewFloorThickness` held the doubles they were given, where Java's parameters and fields are floats (the unit limits clamp included) | `git log --grep "(V2-T4, defect 359)"` |
 | 360 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 360)"` |
 | 361 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setSupportedLanguages` fired `LANGUAGE` with an undefined variable (a `ReferenceError` once the language changed) | `git log --grep "(V2-T4, defect 361)"` |
+| 362 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setAutoCompletionStrings` compared its lists by identity and fired on every call, where Java fires only for a list that is not `List.equals` to the held one | `git log --grep "(V2-T4, defect 362)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5465,6 +5466,16 @@ the hit-test queries, item 24, are out of scope).
   `Arrays.deepEquals` (`:366`) fires only for a different list; page code other than item 14's lines.
 - Proof: "UserPreferences.setSupportedLanguages fires LANGUAGE with the new language ... (defect 361)" (`DefaultUserPreferences.test.mjs`), red before the fix
   (`ReferenceError: language is not defined`).
+
+### UserPreferences.setAutoCompletionStrings compared its lists by identity (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 362; item 14, ruling V2-C)
+
+- Java: `if (!autoCompletionStrings.equals(propertyAutoCompletionStrings))` (`UserPreferences.java:1221`) fires `AUTO_COMPLETION_STRINGS` only for a list that is not
+  `List.equals` to the held one: the same elements in the same order, and a list is never equal to none (`:1219-1226`); `addAutoCompletionString` (`:1199-1213`) goes through it.
+- Before: `UserPreferences.js:1020` compared the arrays with `!=`, an identity test, so every call fired, an equal list included (`docs/FEATURES.md`, Known limits).
+- After: `!Arrays.equals(...)`, the bridge of defect 296 (equal arrays are not a change; `null` or `undefined` is never equal to a list).
+- Proof: "UserPreferences.setAutoCompletionStrings fires only when the list differs ... (defect 362)" (`DefaultUserPreferences.test.mjs`), red before the fix
+  (a second equal list fired); it plays an equal list, a changed element, a shorter list, two empty lists, a property with nothing held, and `addAutoCompletionString`
+  repeating a string.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
