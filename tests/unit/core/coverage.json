@@ -2410,12 +2410,12 @@
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
     "lines": {
-      "covered": 1071,
-      "total": 1071
+      "covered": 1019,
+      "total": 1019
     },
     "branches": {
-      "covered": 223,
-      "total": 226
+      "covered": 218,
+      "total": 221
     },
     "functions": {
       "covered": 52,
