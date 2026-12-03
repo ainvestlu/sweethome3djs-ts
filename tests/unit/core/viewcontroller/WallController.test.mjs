@@ -6,8 +6,12 @@
 // the boolean defaulting to true, called here with one argument.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { tracePreferences } from '../../support/preferences-double.mjs';
+import { playScenario, readScenarios } from '../../support/wall-scenarios.mjs';
+import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { WallController, Home, Wall, BaseboardChoiceController, TextureChoiceController, HomeTexture, CatalogTexture, URLContent } = page;
@@ -124,3 +128,15 @@ test('WallController.ModifiedWall(Wall) keeps the wall values for the modificati
   assert.equal(modified.getLeftSideColor(), 0xFF0000);
   assert.equal(modified.getThickness(), 7.5);
 });
+
+// The scenarios of tests/unit/fixtures/wall-controller/scenarios.txt, played on the core and compared line by line with what the bb90e71
+// WallController prints under OpenJDK 21 (java-output.txt; tests/unit/support/wall-scenarios.mjs describes the commands).
+const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/wall-controller/scenarios.txt', import.meta.url), 'utf8'));
+for (const { name, commands } of scenarios) {
+  test(`${name} (printed by OpenJDK 21)`, () => {
+    // the core's UnsupportedOperationException is a bridge without __classes: the tracer names it by its constructor
+    const core = withUndoExceptions(playScenario(page, commands, (t) => tracePreferences(page, t)))
+      .map((line) => line.replace(/^X UnsupportedOperationException: /, 'X java.lang.UnsupportedOperationException: '));
+    assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'wall-controller')));
+  });
+}

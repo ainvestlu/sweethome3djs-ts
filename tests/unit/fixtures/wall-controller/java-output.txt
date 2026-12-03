@@ -1,0 +1,1637 @@
+# // Prints the data of tests/unit/fixtures/wall-controller/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 2,
+# // Task 6: WallController, defects 381 on). It plays every scenario of scenarios.txt (beside this file) on the bb90e71 WallController, its
+# // baseboard and texture controllers and the Wall model by reflection and prints one section per scenario ("@ <title>"): the commands are
+# // described in tests/unit/support/wall-scenarios.mjs, which plays the same file on the core, and tests/unit/core/viewcontroller/
+# // WallController.test.mjs compares the lines of each section one by one ("A" a command, "E" / "EL" / "ER" a property change of the
+# // controller and of its two baseboard controllers, "M" one of a wall, "S" the controller's state, "W" the walls', "U" a posted edit,
+# // "F" and "V" the view factory and a view, "X" an exception). Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21
+# // harness", steps 1-2, compiled with -g so that the NullPointerException messages name the parameters, and a stub class
+# // com.apple.eio.FileManager in stubs/ for OperatingSystem.java, whose findFolder(short, int) answers null), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/WallController.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String lv(Level l) { return l.getName() + "@" + l.getElevation() + "/" + l.getElevationIndex(); }
+#   static String lvs(Level[] levels) {
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < levels.length; i++) b.append(i == 0 ? "" : ",").append(lv(levels[i]));
+#     return b.append("]").toString();
+#   }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof LengthUnit) return ((LengthUnit) v).name();
+#     if (v instanceof Level[]) return lvs((Level[]) v);
+#     if (v instanceof float[]) return Arrays.toString((float[]) v);
+#     if (v instanceof TextStyle) return ts((TextStyle) v);
+#     if (v instanceof String) return "'" + v + "'";
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder(final String prefix) {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line(prefix + " " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** A preferences double: every value the controllers read is a field, every setter prints a P line. */
+#   static class Prefs extends UserPreferences {
+#     String language = "en"; LengthUnit unit = LengthUnit.CENTIMETER; String currency = null; boolean vat = false, tree = true, navigation = true,
+#         editing3D = false, aerial = false, observer = true, magnetism = true, rulers = true, grid = true, fromTop = true, floorColored = true,
+#         updates = false, languageEditable = true;
+#     String font = null; int iconSize = 128; TextureImage wallPattern = null, newWallPattern = null; float thickness = 7.5f, height = 250f, floor = 12f;
+#     int autoSave = 0;
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public String getLanguage() { return language; }
+#     public LengthUnit getLengthUnit() { return unit; }
+#     public String getCurrency() { return currency; }
+#     public boolean isValueAddedTaxEnabled() { return vat; }
+#     public boolean isFurnitureCatalogViewedInTree() { return tree; }
+#     public boolean isNavigationPanelVisible() { return navigation; }
+#     public boolean isEditingIn3DViewEnabled() { return editing3D; }
+#     public boolean isAerialViewCenteredOnSelectionEnabled() { return aerial; }
+#     public boolean isObserverCameraSelectedAtChange() { return observer; }
+#     public boolean isMagnetismEnabled() { return magnetism; }
+#     public boolean isRulersVisible() { return rulers; }
+#     public boolean isGridVisible() { return grid; }
+#     public String getDefaultFontName() { return font; }
+#     public boolean isFurnitureViewedFromTop() { return fromTop; }
+#     public int getFurnitureModelIconSize() { return iconSize; }
+#     public boolean isRoomFloorColoredOrTextured() { return floorColored; }
+#     public TextureImage getWallPattern() { return wallPattern; }
+#     public TextureImage getNewWallPattern() { return newWallPattern; }
+#     public float getNewWallThickness() { return thickness; }
+#     public float getNewWallHeight() { return height; }
+#     public float getNewFloorThickness() { return floor; }
+#     public boolean isCheckUpdatesEnabled() { return updates; }
+#     public int getAutoSaveDelayForRecovery() { return autoSave; }
+#     public boolean isLanguageEditable() { return languageEditable; }
+#     public void setLanguage(String v) { line("P setLanguage " + fmt(v)); }
+#     public void setUnit(LengthUnit v) { line("P setUnit " + fmt(v)); }
+#     public void setCurrency(String v) { line("P setCurrency " + fmt(v)); }
+#     public void setValueAddedTaxEnabled(boolean v) { line("P setValueAddedTaxEnabled " + v); }
+#     public void setFurnitureCatalogViewedInTree(boolean v) { line("P setFurnitureCatalogViewedInTree " + v); }
+#     public void setNavigationPanelVisible(boolean v) { line("P setNavigationPanelVisible " + v); }
+#     public void setEditingIn3DViewEnabled(boolean v) { line("P setEditingIn3DViewEnabled " + v); }
+#     public void setAerialViewCenteredOnSelectionEnabled(boolean v) { line("P setAerialViewCenteredOnSelectionEnabled " + v); }
+#     public void setObserverCameraSelectedAtChange(boolean v) { line("P setObserverCameraSelectedAtChange " + v); }
+#     public void setMagnetismEnabled(boolean v) { line("P setMagnetismEnabled " + v); }
+#     public void setRulersVisible(boolean v) { line("P setRulersVisible " + v); }
+#     public void setGridVisible(boolean v) { line("P setGridVisible " + v); }
+#     public void setDefaultFontName(String v) { line("P setDefaultFontName " + fmt(v)); }
+#     public void setFurnitureViewedFromTop(boolean v) { line("P setFurnitureViewedFromTop " + v); }
+#     public void setFurnitureModelIconSize(int v) { line("P setFurnitureModelIconSize " + v); }
+#     public void setFloorColoredOrTextured(boolean v) { line("P setFloorColoredOrTextured " + v); }
+#     public void setWallPattern(TextureImage v) { line("P setWallPattern " + fmt(v)); }
+#     public void setNewWallPattern(TextureImage v) { line("P setNewWallPattern " + fmt(v)); }
+#     public void setNewWallThickness(float v) { line("P setNewWallThickness " + v); }
+#     public void setNewWallHeight(float v) { line("P setNewWallHeight " + v); }
+#     public void setNewFloorThickness(float v) { line("P setNewFloorThickness " + v); }
+#     public void setCheckUpdatesEnabled(boolean v) { line("P setCheckUpdatesEnabled " + v); }
+#     public void setAutoSaveDelayForRecovery(int v) { line("P setAutoSaveDelayForRecovery " + v); }
+#     public void resetIgnoredActionTips() { line("P resetIgnoredActionTips"); }
+#     public void addAutoCompletionString(String property, String s) { line("P addAutoCompletionString " + fmt(property) + " " + fmt(s)); }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   static ViewFactory factory() {
+#     return (ViewFactory) Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         (proxy, method, args) -> {
+#           StringBuilder b = new StringBuilder("F " + method.getName());
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           line(b.toString());
+#           return label(Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#               (p, m, a) -> {
+#                 if (m.getName().equals("displayView")) line("V displayView " + fmt(a[0]));
+#                 return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#               }),
+#               method.getName().replace("create", "").replace("View", "") + "-view");
+#         });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static void section(String name) { line("@ " + name); }
+#
+#   // Float and Integer objects whose identity matters: Java compares a setter's argument with the held box by reference ("!="), so a repeated
+#   // value is passed as the same object (a fresh box of an equal value runs the setter's body again; the core compares by value, ruling V2-T5-1).
+#   static final Float F_A = 7.62f, F_ZERO = 0f, F_NEG_ZERO = -0f, F_NAN = Float.NaN, F_TINY = 1e-45f, F_MAX = 3.4028235e38f, F_NEG = -1.5f,
+#       F_ODD = 16777217f, F_TENTH = 0.1f;
+#   static final Float[] FLOATS = {F_A, F_A, F_ZERO, F_NEG_ZERO, F_ZERO, F_NAN, F_NAN, F_TINY, F_MAX, F_NEG, F_ODD, F_TENTH};
+#   static final Integer C1 = 0xFF112233, C2 = 0xFF445566, C3 = 0;
+#
+#   static String ts(TextStyle s) {
+#     return s == null ? "null" : "TS(" + fmt(s.getFontName()) + " " + s.getFontSize() + " " + s.isBold() + " " + s.isItalic() + " " + s.getAlignment() + ")";
+#   }
+#   static String arr(float[] a) { return a == null ? "null" : Arrays.toString(a); }
+#   static String sel(Home h) {
+#     StringBuilder b = new StringBuilder("sel=");
+#     for (Selectable i : h.getSelectedItems()) b.append(fmt(i)).append(",");
+#     return b.append(" locked=").append(h.isBasePlanLocked()).append(" allLevels=").append(h.isAllLevelsSelection()).toString();
+#   }
+#   static void listenAll(Controller c, Class<? extends Enum> enumClass, String prefix) throws Exception {
+#     Method add = c.getClass().getMethod("addPropertyChangeListener", enumClass, PropertyChangeListener.class);
+#     for (Object p : enumClass.getEnumConstants()) add.invoke(c, p, recorder(prefix));
+#   }
+#   static float[][] pts(float... v) {
+#     float[][] r = new float[v.length / 2][];
+#     for (int i = 0; i < r.length; i++) r[i] = new float[] {v[2 * i], v[2 * i + 1]};
+#     return r;
+#   }
+#   static Polyline poly(float[][] points, float thickness, Polyline.CapStyle cap, Polyline.JoinStyle join, Polyline.DashStyle dash, float offset,
+#       Polyline.ArrowStyle start, Polyline.ArrowStyle end, boolean closed, int color) {
+#     return new Polyline(points, thickness, cap, join, dash, offset, start, end, closed, color);
+#   }
+#   static <T> T nth(Collection<T> c, int i) { return i < c.size() ? new ArrayList<T>(c).get(i) : null; }
+#   static List<Selectable> items(Selectable... s) { return new ArrayList<Selectable>(Arrays.asList(s)); }
+#
+#   // ---- the scenario interpreter: each scenario of scenarios.txt is a list of commands, run on the bb90e71 controllers by reflection
+#
+#   static final Map<String, HomeTexture> TEXTURES = new HashMap<String, HomeTexture>();
+#   static HomeTexture tex(String name) {
+#     HomeTexture t = TEXTURES.get(name);
+#     if (t == null) {
+#       try {
+#         t = new HomeTexture(new CatalogTexture(name, new URLContent(new URL("file:/" + name + ".png")), 10f, 10f));
+#       } catch (Exception ex) {
+#         throw new RuntimeException(ex);
+#       }
+#       TEXTURES.put(name, t);
+#     }
+#     return t;
+#   }
+#
+#   static class Ctx {
+#     final Home home = new Home();
+#     final Map<String, Wall> walls = new LinkedHashMap<String, Wall>();
+#     final Prefs prefs = new Prefs();
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final UndoableEditSupport undo = undoSupport(edits);
+#     WallController c;
+#     Ctx() {
+#       prefs.setNewWallBaseboardThickness(1f);
+#       prefs.setNewWallBaseboardHeight(7f);
+#       prefs.wallPattern = tex("pat");
+#     }
+#     String id(Wall w) {
+#       for (Map.Entry<String, Wall> e : walls.entrySet()) if (e.getValue() == w) return e.getKey();
+#       return "?";
+#     }
+#   }
+#
+#   static String bb(Baseboard b) {
+#     return b == null ? "null" : "BB(" + b.getThickness() + "/" + b.getHeight() + "/" + b.getColor() + "/" + v(b.getTexture(), null) + ")";
+#   }
+#   static String v(Object o, Ctx x) {
+#     if (o == null) return "null";
+#     if (o instanceof Float || o instanceof Integer || o instanceof Boolean) return o.toString();
+#     if (o instanceof Enum) return ((Enum<?>) o).name();
+#     if (o instanceof Baseboard) return bb((Baseboard) o);
+#     if (o instanceof TextureImage) return "tex:" + ((TextureImage) o).getName();
+#     if (o instanceof Wall) return "wall:" + (x == null ? "?" : x.id((Wall) o));
+#     return "obj";
+#   }
+#
+#   static Object parse(Ctx x, String tk, Class<?> type) throws Exception {
+#     if (tk.equals("null")) {
+#       if (type.isPrimitive()) throw new IllegalArgumentException("null for " + type);
+#       return null;
+#     }
+#     if (type == Float.class || type == float.class) {
+#       return Float.valueOf(tk.startsWith("in:") ? LengthUnit.INCH.unitToCentimeter(Float.parseFloat(tk.substring(3))) : Float.parseFloat(tk));
+#     } else if (type == Integer.class || type == int.class) {
+#       return Integer.valueOf(tk.startsWith("c:") ? (int) Long.parseLong(tk.substring(2), 16) : Integer.parseInt(tk));
+#     } else if (type == Boolean.class || type == boolean.class) {
+#       return Boolean.valueOf(tk);
+#     } else if (type.isEnum()) {
+#       return Enum.valueOf((Class) type, tk.substring(2));
+#     } else if (type == HomeTexture.class || type == TextureImage.class) {
+#       return tex(tk.substring(tk.indexOf(':') + 1));
+#     } else if (type == Baseboard.class) {
+#       String[] p = tk.substring(3).split(",");
+#       return Baseboard.getInstance(Float.parseFloat(p[0]), Float.parseFloat(p[1]), p[2].equals("-") ? null : Integer.valueOf((int) Long.parseLong(p[2], 16)),
+#           p[3].equals("-") ? null : tex(p[3]));
+#     } else if (type == Wall.class) {
+#       return x.walls.get(tk);
+#     }
+#     throw new IllegalArgumentException("no parser for " + type + " " + tk);
+#   }
+#
+#   static Method find(Object o, String name, int n) {
+#     for (Method m : o.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterTypes().length == n) return m;
+#     throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#   }
+#
+#   static Object target(Ctx x, String t) {
+#     switch (t) {
+#       case "c": return x.c;
+#       case "left": return x.c.getLeftSideBaseboardController();
+#       case "right": return x.c.getRightSideBaseboardController();
+#       case "lt": return x.c.getLeftSideTextureController();
+#       case "rt": return x.c.getRightSideTextureController();
+#       case "lbt": return x.c.getLeftSideBaseboardController().getTextureController();
+#       case "rbt": return x.c.getRightSideBaseboardController().getTextureController();
+#       default: throw new IllegalArgumentException("no target " + t);
+#     }
+#   }
+#
+#   /** Calls obj.name(args): a boxed argument equal to the value the getter holds is passed as the held box (a JS caller has no boxes: ruling V1-T6-1). */
+#   static void invoke(Ctx x, Object obj, String name, String[] tk, int from) throws Exception {
+#     Method m = find(obj, name, tk.length - from);
+#     Class<?>[] types = m.getParameterTypes();
+#     Object[] args = new Object[types.length];
+#     for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[from + i], types[i]);
+#     if (args.length == 1 && name.startsWith("set") && args[0] != null && !types[0].isPrimitive()) {
+#       for (String getter : new String[] {"get" + name.substring(3), "is" + name.substring(3)}) {
+#         try {
+#           Object held = obj.getClass().getMethod(getter).invoke(obj);
+#           if (held != null && held.equals(args[0])) args[0] = held;
+#         } catch (NoSuchMethodException ex) {
+#           // no such getter
+#         }
+#       }
+#     }
+#     try {
+#       m.invoke(obj, args);
+#     } catch (InvocationTargetException ex) {
+#       throw ex.getCause() instanceof Exception ? (Exception) ex.getCause() : new RuntimeException(ex.getCause());
+#     }
+#   }
+#
+#   static String wallLine(Ctx x, Wall w) {
+#     return w.getXStart() + " " + w.getYStart() + " " + w.getXEnd() + " " + w.getYEnd() + " lc=" + w.getLeftSideColor() + " rc=" + w.getRightSideColor() + " tc=" + w.getTopColor()
+#         + " ls=" + w.getLeftSideShininess() + " rs=" + w.getRightSideShininess() + " h=" + w.getHeight() + " he=" + w.getHeightAtEnd() + " th=" + w.getThickness()
+#         + " arc=" + w.getArcExtent() + " L=" + bb(w.getLeftSideBaseboard()) + " R=" + bb(w.getRightSideBaseboard()) + " lt=" + v(w.getLeftSideTexture(), x)
+#         + " rt=" + v(w.getRightSideTexture(), x) + " pat=" + v(w.getPattern(), x) + " ws=" + v(w.getWallAtStart(), x) + " we=" + v(w.getWallAtEnd(), x);
+#   }
+#
+#   static String bcState(BaseboardChoiceController b) {
+#     return "vis=" + b.getVisible() + " th=" + b.getThickness() + " h=" + b.getHeight() + " max=" + b.getMaxHeight() + " color=" + b.getColor() + " paint=" + b.getPaint()
+#         + " tex=" + v(b.getTextureController().getTexture(), null);
+#   }
+#
+#   static String state(WallController c) {
+#     return "xS=" + c.getXStart() + " yS=" + c.getYStart() + " xE=" + c.getXEnd() + " yE=" + c.getYEnd() + " len=" + c.getLength() + " dist=" + c.getDistanceToEndPoint()
+#         + " edit=" + c.isEditablePoints() + " lc=" + c.getLeftSideColor() + " lp=" + c.getLeftSidePaint() + " ls=" + c.getLeftSideShininess() + " rc=" + c.getRightSideColor()
+#         + " rp=" + c.getRightSidePaint() + " rs=" + c.getRightSideShininess() + " pat=" + v(c.getPattern(), null) + " tc=" + c.getTopColor() + " tp=" + c.getTopPaint()
+#         + " shape=" + c.getShape() + " rh=" + c.getRectangularWallHeight() + " sh=" + c.getSlopingWallHeightAtStart() + " eh=" + c.getSlopingWallHeightAtEnd()
+#         + " th=" + c.getThickness() + " arc=" + c.getArcExtentInDegrees() + " arcLen=" + c.getArcLength()
+#         + " lt=" + v(c.getLeftSideTextureController().getTexture(), null) + " rt=" + v(c.getRightSideTextureController().getTexture(), null)
+#         + " | L " + bcState(c.getLeftSideBaseboardController()) + " | R " + bcState(c.getRightSideBaseboardController());
+#   }
+#
+#   static void exec(Ctx x, String[] tk) throws Exception {
+#     switch (tk[0]) {
+#       case "prefs":
+#         if (tk[1].equals("unit")) x.prefs.unit = LengthUnit.valueOf(tk[2]);
+#         else if (tk[1].equals("wallPattern")) x.prefs.wallPattern = tk[2].equals("null") ? null : tex(tk[2]);
+#         else if (tk[1].equals("baseboardThickness")) x.prefs.setNewWallBaseboardThickness(Float.parseFloat(tk[2]));
+#         else if (tk[1].equals("baseboardHeight")) x.prefs.setNewWallBaseboardHeight(Float.parseFloat(tk[2]));
+#         else throw new IllegalArgumentException(tk[1]);
+#         break;
+#       case "wall": {
+#         Wall w = new Wall(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[6]), Float.parseFloat(tk[7]));
+#         x.walls.put(tk[1], w);
+#         x.home.addWall(w);
+#         break;
+#       }
+#       case "wset": invoke(x, x.walls.get(tk[1]), "set" + tk[2], tk, 3); break;
+#       case "wat": {
+#         Wall w = x.walls.get(tk[1]);
+#         Wall other = tk[3].equals("null") ? null : x.walls.get(tk[3]);
+#         if (tk[2].equals("start")) w.setWallAtStart(other); else w.setWallAtEnd(other);
+#         break;
+#       }
+#       case "wlisten": {
+#         final String id = tk[1];
+#         final Ctx cx = x;
+#         x.walls.get(id).addPropertyChangeListener(new PropertyChangeListener() {
+#             public void propertyChange(PropertyChangeEvent ev) {
+#               line("M " + id + " " + ev.getPropertyName() + " " + v(ev.getOldValue(), cx) + " " + v(ev.getNewValue(), cx));
+#             }
+#           });
+#         break;
+#       }
+#       case "select": {
+#         List<Selectable> items = new ArrayList<Selectable>();
+#         for (int i = 1; i < tk.length; i++) items.add(x.walls.get(tk[i]));
+#         x.home.setSelectedItems(items);
+#         break;
+#       }
+#       case "new": {
+#         x.c = new WallController(x.home, x.prefs, factory(), null, tk.length > 1 && tk[1].equals("undo") ? x.undo : null);
+#         for (final WallController.Property p : WallController.Property.values()) {
+#           final Ctx cx = x;
+#           x.c.addPropertyChangeListener(p, new PropertyChangeListener() {
+#               public void propertyChange(PropertyChangeEvent ev) {
+#                 line("E " + p.name() + " " + v(ev.getOldValue(), cx) + " " + v(ev.getNewValue(), cx));
+#               }
+#             });
+#         }
+#         for (int side = 0; side < 2; side++) {
+#           final String prefix = side == 0 ? "EL " : "ER ";
+#           BaseboardChoiceController b = side == 0 ? x.c.getLeftSideBaseboardController() : x.c.getRightSideBaseboardController();
+#           for (final BaseboardChoiceController.Property p : BaseboardChoiceController.Property.values()) {
+#             b.addPropertyChangeListener(p, new PropertyChangeListener() {
+#                 public void propertyChange(PropertyChangeEvent ev) {
+#                   line(prefix + p.name() + " " + v(ev.getOldValue(), null) + " " + v(ev.getNewValue(), null));
+#                 }
+#               });
+#           }
+#         }
+#         break;
+#       }
+#       case "call": {
+#         int dot = tk[1].indexOf('.');
+#         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
+#         break;
+#       }
+#       case "state": line("S " + state(x.c)); break;
+#       case "walls": for (Map.Entry<String, Wall> e : x.walls.entrySet()) line("W " + e.getKey() + " " + wallLine(x, e.getValue())); break;
+#       case "modify": x.c.modifyWalls(); break;
+#       case "undo": x.edits.get(Integer.parseInt(tk[1])).undo(); break;
+#       case "redo": x.edits.get(Integer.parseInt(tk[1])).redo(); break;
+#       case "view": x.c.getView(); x.c.getView(); x.c.displayView(null); break;
+#       default: throw new IllegalArgumentException(tk[0]);
+#     }
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]), java.nio.charset.StandardCharsets.UTF_8);
+#     List<String> current = null;
+#     List<List<String>> scenarios = new ArrayList<List<String>>();
+#     for (String ln : lines) {
+#       if (ln.startsWith("#") || ln.trim().isEmpty()) continue;
+#       if (ln.startsWith("@ ")) { current = new ArrayList<String>(); scenarios.add(current); }
+#       current.add(ln);
+#     }
+#     for (List<String> sc : scenarios) {
+#       line(sc.get(0));
+#       Ctx x = new Ctx();
+#       for (String ln : sc.subList(1, sc.size())) {
+#         line("A " + ln.trim());
+#         try {
+#           exec(x, ln.trim().split("\\s+"));
+#         } catch (Throwable ex) {
+#           line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#         }
+#       }
+#     }
+#   }
+# }
+@ WallController(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits nothing when no wall is selected (WLC:103-116, 217-253)
+A new
+A state
+S xS=null yS=null xE=null yE=null len=null dist=null edit=false lc=null lp=null ls=null rc=null rp=null rs=null pat=null tc=null tp=null shape=null rh=null sh=null eh=null th=null arc=null arcLen=null lt=null rt=null | L vis=null th=null h=null max=null color=null paint=null tex=null | R vis=null th=null h=null max=null color=null paint=null tex=null
+A view
+F createWallView preferences controller
+V displayView null
+@ WallController(...) takes the values of one wall, its baseboards and its heights (WLC:254-716)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController(...) leaves empty what two selected walls do not share (WLC:254-716)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 10 100 0 9 260
+A wset a LeftSideColor c:FF112233
+A wset a LeftSideShininess 0.25
+A wset a LeftSideBaseboard bb:2,10,-,-
+A wset a TopColor c:FF445566
+A wset b RightSideShininess 0.5
+A select a b
+A new
+A state
+S xS=0.0 yS=null xE=null yE=null len=null dist=null edit=false lc=null lp=null ls=null rc=null rp=DEFAULT rs=null pat=tex:pat tc=null tp=null shape=RECTANGULAR_WALL rh=null sh=null eh=null th=null arc=null arcLen=null lt=null rt=null | L vis=null th=null h=null max=null color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null
+@ WallController(...) takes what two selected walls share (WLC:254-716)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a LeftSideColor c:FF112233
+A wset b LeftSideColor c:FF112233
+A wset a LeftSideShininess 0.25
+A wset b LeftSideShininess 0.25
+A wset a LeftSideBaseboard bb:2,10,FF778899,-
+A wset b LeftSideBaseboard bb:2,10,FF778899,-
+A wset a RightSideTexture tex:oak
+A wset b RightSideTexture tex:oak
+A wset a RightSideBaseboard bb:3,12,-,pine
+A wset b RightSideBaseboard bb:3,12,-,pine
+A wset a TopColor c:FF445566
+A wset b TopColor c:FF445566
+A wset a HeightAtEnd 300
+A wset b HeightAtEnd 300
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=-15654349 lp=COLORED ls=0.25 rc=null rp=TEXTURED rs=0.0 pat=tex:pat tc=-12298906 tp=COLORED shape=SLOPING_WALL rh=250.0 sh=250.0 eh=300.0 th=7.5 arc=null arcLen=null lt=null rt=tex:oak | L vis=true th=2.0 h=10.0 max=300.0 color=-8943463 paint=COLORED tex=null | R vis=true th=3.0 h=12.0 max=300.0 color=null paint=TEXTURED tex=tex:pine
+@ WallController(...) tells a colour from a texture and a baseboard from none (WLC:301-593)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a LeftSideColor c:FF112233
+A wset b LeftSideTexture tex:oak
+A wset a RightSideTexture tex:oak
+A wset b RightSideTexture tex:pine
+A wset a LeftSideBaseboard bb:2,10,FF778899,-
+A wset b LeftSideBaseboard bb:2,10,-,pine
+A wset a RightSideBaseboard bb:2,10,-,pine
+A wset b RightSideBaseboard bb:2,10,-,oak
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=null ls=0.0 rc=null rp=null rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+@ WallController(...) tells baseboards that differ in size or colour (WLC:355-446, 502-593)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wall c 0 0 300 400 7.5 250
+A wset a LeftSideBaseboard bb:2,10,FF778899,-
+A wset b LeftSideBaseboard bb:3,10,FF778899,-
+A wset c LeftSideBaseboard bb:2,11,FF778800,-
+A wset a RightSideBaseboard bb:2,10,FF778899,-
+A wset c RightSideBaseboard bb:2,10,FF778800,-
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=null h=10.0 max=250.0 color=-8943463 paint=COLORED tex=null | R vis=null th=null h=null max=250.0 color=null paint=null tex=null
+A select a c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=2.0 h=null max=250.0 color=null paint=null tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+A select b c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=null h=null max=250.0 color=null paint=null tex=null | R vis=null th=null h=null max=250.0 color=null paint=null tex=null
+@ WallController(...) tells other patterns, tops, heights and arcs apart (WLC:595-715)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 9 260
+A wset a Pattern tex:pat
+A wset b Pattern tex:oak
+A wset a TopColor c:FF445566
+A wset a Height 240
+A wset b HeightAtEnd 300
+A wset a ArcExtent 0.5
+A wset b ArcExtent 1.5
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=null tc=null tp=null shape=null rh=null sh=null eh=null th=null arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null
+@ WallController(...) with the wall pattern of the preferences for walls without one (WLC:595-610)
+A prefs wallPattern oak
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a Pattern tex:oak
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:oak tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController(...) tells sloping walls from rectangular ones (WLC:673-688)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a HeightAtEnd 300
+A wset b HeightAtEnd 300
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=SLOPING_WALL rh=250.0 sh=250.0 eh=300.0 th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=300.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=300.0 color=null paint=DEFAULT tex=null
+A wset b HeightAtEnd null
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=null rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A select b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController.setEditablePoints(boolean) and the colour, paint, texture and pattern setters fire their property (WLC:923-1105)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call c.setEditablePoints false
+E EDITABLE_POINTS true false
+A call c.setEditablePoints false
+A call c.setEditablePoints true
+E EDITABLE_POINTS false true
+A call c.setLeftSideColor c:FF112233
+E LEFT_SIDE_COLOR null -15654349
+E LEFT_SIDE_PAINT DEFAULT COLORED
+A call c.setLeftSideColor c:FF112233
+A call c.setLeftSidePaint e:DEFAULT
+E LEFT_SIDE_PAINT COLORED DEFAULT
+A call c.setLeftSidePaint e:DEFAULT
+A call c.setRightSideColor c:FF445566
+E RIGHT_SIDE_COLOR null -12298906
+E RIGHT_SIDE_PAINT DEFAULT COLORED
+A call c.setRightSideColor null
+E RIGHT_SIDE_COLOR -12298906 null
+A call c.setRightSidePaint e:TEXTURED
+E RIGHT_SIDE_PAINT COLORED TEXTURED
+A call c.setRightSidePaint null
+E RIGHT_SIDE_PAINT TEXTURED null
+A call c.setTopColor c:FF778899
+E TOP_COLOR null -8943463
+A call c.setTopColor c:FF778899
+A call c.setTopPaint e:DEFAULT
+A call c.setTopPaint e:DEFAULT
+A call c.setPattern tex:oak
+E PATTERN tex:pat tex:oak
+A call c.setPattern tex:oak
+A call c.setPattern null
+E PATTERN tex:oak null
+A call c.setLeftSideShininess 0.25
+E LEFT_SIDE_SHININESS 0.0 0.25
+A call c.setLeftSideShininess 0.25
+A call c.setRightSideShininess 0.5
+E RIGHT_SIDE_SHININESS 0.0 0.5
+A call c.setRightSideShininess 0.5
+A call c.setThickness 9
+E THICKNESS 7.5 9.0
+A call c.setThickness 9
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=-15654349 lp=DEFAULT ls=0.25 rc=null rp=null rs=0.5 pat=null tc=-8943463 tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=9.0 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ The texture controllers of the sides make their paint textured, the baseboard controllers their own (WLC:121-180)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call lt.setTexture tex:oak
+E LEFT_SIDE_PAINT DEFAULT TEXTURED
+A call rt.setTexture tex:pine
+E RIGHT_SIDE_PAINT DEFAULT TEXTURED
+A call lt.setTexture null
+A call lbt.setTexture tex:oak
+EL PAINT DEFAULT TEXTURED
+A call rbt.setTexture tex:pine
+ER PAINT DEFAULT TEXTURED
+A call left.setColor c:FF112233
+EL COLOR null -15654349
+EL PAINT TEXTURED COLORED
+A call right.setThickness 2
+ER THICKNESS 1.0 2.0
+A call right.setHeight 10
+ER HEIGHT 7.0 10.0
+A call left.setVisible true
+EL VISIBLE false true
+A call right.setVisible false
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=TEXTURED ls=0.0 rc=null rp=TEXTURED rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=500.0 lt=null rt=tex:pine | L vis=true th=1.0 h=7.0 max=250.0 color=-15654349 paint=COLORED tex=tex:oak | R vis=false th=2.0 h=10.0 max=250.0 color=null paint=TEXTURED tex=tex:pine
+@ WallController.setShape(WallShape) sets the heights of the baseboards (WLC:1110-1136)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 260
+A wset b HeightAtEnd 300
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=null rh=null sh=null eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null
+A call c.setShape null
+A call c.setShape e:RECTANGULAR_WALL
+E SHAPE null RECTANGULAR_WALL
+A call c.setShape e:RECTANGULAR_WALL
+A call c.setSlopingWallHeightAtStart null
+A call c.setSlopingWallHeightAtEnd null
+A call c.setShape e:SLOPING_WALL
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+A call c.setRectangularWallHeight null
+A call c.setShape e:RECTANGULAR_WALL
+E SHAPE SLOPING_WALL RECTANGULAR_WALL
+A call c.setSlopingWallHeightAtStart 200
+E SLOPING_WALL_HEIGHT_AT_START null 200.0
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+EL MAX_HEIGHT null 200.0
+ER MAX_HEIGHT null 200.0
+A call c.setShape e:SLOPING_WALL
+A call c.setSlopingWallHeightAtEnd 210
+E SLOPING_WALL_HEIGHT_AT_END null 210.0
+EL MAX_HEIGHT 200.0 210.0
+ER MAX_HEIGHT 200.0 210.0
+A call c.setShape null
+E SHAPE SLOPING_WALL null
+A call c.setShape e:SLOPING_WALL
+E SHAPE null SLOPING_WALL
+A call c.setSlopingWallHeightAtStart null
+E SLOPING_WALL_HEIGHT_AT_START 200.0 null
+A call c.setShape null
+E SHAPE SLOPING_WALL null
+A call c.setShape e:SLOPING_WALL
+E SHAPE null SLOPING_WALL
+A call c.setSlopingWallHeightAtEnd null
+E SLOPING_WALL_HEIGHT_AT_END 210.0 null
+A call c.setShape null
+E SHAPE SLOPING_WALL null
+A call c.setShape e:SLOPING_WALL
+E SHAPE null SLOPING_WALL
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=SLOPING_WALL rh=null sh=null eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=210.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=210.0 color=null paint=DEFAULT tex=null
+@ The height setters set the shape and the baseboards' maximum height (WLC:1148-1219)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call c.setRectangularWallHeight 200
+E RECTANGULAR_WALL_HEIGHT 250.0 200.0
+EL MAX_HEIGHT 250.0 200.0
+ER MAX_HEIGHT 250.0 200.0
+A call c.setRectangularWallHeight 200
+A call c.setRectangularWallHeight null
+E RECTANGULAR_WALL_HEIGHT 200.0 null
+A call c.setSlopingWallHeightAtStart 220
+E SLOPING_WALL_HEIGHT_AT_START 250.0 220.0
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+EL MAX_HEIGHT 200.0 250.0
+ER MAX_HEIGHT 200.0 250.0
+A call c.setSlopingWallHeightAtStart 220
+A call c.setSlopingWallHeightAtEnd 230
+E SLOPING_WALL_HEIGHT_AT_END 250.0 230.0
+EL MAX_HEIGHT 250.0 230.0
+ER MAX_HEIGHT 250.0 230.0
+A call c.setSlopingWallHeightAtEnd 230
+A call c.setSlopingWallHeightAtEnd 100
+E SLOPING_WALL_HEIGHT_AT_END 230.0 100.0
+EL MAX_HEIGHT 230.0 220.0
+ER MAX_HEIGHT 230.0 220.0
+A call c.setSlopingWallHeightAtStart 90
+E SLOPING_WALL_HEIGHT_AT_START 220.0 90.0
+EL MAX_HEIGHT 220.0 100.0
+ER MAX_HEIGHT 220.0 100.0
+A call c.setSlopingWallHeightAtStart 0.0625
+E SLOPING_WALL_HEIGHT_AT_START 90.0 0.0625
+A call c.setSlopingWallHeightAtEnd 0.0625
+E SLOPING_WALL_HEIGHT_AT_END 100.0 0.0625
+EL MAX_HEIGHT 100.0 0.1
+ER MAX_HEIGHT 100.0 0.1
+A call c.setSlopingWallHeightAtEnd null
+E SLOPING_WALL_HEIGHT_AT_END 0.0625 null
+A call c.setSlopingWallHeightAtStart null
+E SLOPING_WALL_HEIGHT_AT_START 0.0625 null
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=SLOPING_WALL rh=null sh=null eh=null th=7.5 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=0.1 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=0.1 color=null paint=DEFAULT tex=null
+@ The end point setters update the length and the distance (WLC:721-877)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call c.setYStart 400
+E Y_START 0.0 400.0
+E LENGTH 500.0 300.0
+E DISTANCE_TO_END_POINT 500.0 300.0
+A call c.setXStart 300
+E X_START 0.0 300.0
+E LENGTH 300.0 0.0
+E DISTANCE_TO_END_POINT 300.0 0.0
+A call c.setXEnd 0
+E X_END 300.0 0.0
+E LENGTH 0.0 300.0
+E DISTANCE_TO_END_POINT 0.0 300.0
+A call c.setYEnd 0
+E Y_END 400.0 0.0
+E LENGTH 300.0 500.0
+E DISTANCE_TO_END_POINT 300.0 500.0
+A call c.setXStart null
+E X_START 300.0 null
+E LENGTH 500.0 null
+E DISTANCE_TO_END_POINT 500.0 null
+A call c.setYStart null
+E Y_START 400.0 null
+A call c.setXEnd null
+E X_END 0.0 null
+A call c.setYEnd null
+E Y_END 0.0 null
+A call c.setXStart 300
+E X_START null 300.0
+A call c.setYStart 400
+E Y_START null 400.0
+A call c.setXEnd 0
+E X_END null 0.0
+A call c.setYEnd 0
+E Y_END null 0.0
+E LENGTH null 500.0
+E DISTANCE_TO_END_POINT null 500.0
+A call c.setXEnd 0
+A call c.setArcExtentInDegrees 90
+E ARC_EXTENT_IN_DEGREES 0.0 90.0
+A call c.setArcExtentInDegrees null
+E ARC_EXTENT_IN_DEGREES 90.0 null
+A call c.setXStart 0
+E X_START 300.0 0.0
+E LENGTH 500.0 400.0
+E DISTANCE_TO_END_POINT 500.0 400.0
+A state
+S xS=0.0 yS=400.0 xE=0.0 yE=0.0 len=400.0 dist=400.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController.getArcLength() is the length of the round wall, or null when a value is missing (WLC:1264-1282)
+A wall a 0 0 300 0 7.5 250
+A select a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=0.0 len=300.0 dist=300.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=300.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setArcExtentInDegrees 180
+E ARC_EXTENT_IN_DEGREES 0.0 180.0
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=0.0 len=300.0 dist=300.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=180.0 arcLen=471.23892 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setArcExtentInDegrees 0
+E ARC_EXTENT_IN_DEGREES 180.0 0.0
+A call c.setXStart null
+E X_START 0.0 null
+E LENGTH 300.0 null
+E DISTANCE_TO_END_POINT 300.0 null
+A state
+S xS=null yS=0.0 xE=300.0 yE=0.0 len=null dist=null edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setXStart 0
+E X_START null 0.0
+E LENGTH null 300.0
+E DISTANCE_TO_END_POINT null 300.0
+A call c.setArcExtentInDegrees null
+E ARC_EXTENT_IN_DEGREES 0.0 null
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=0.0 len=300.0 dist=300.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController(...) tells the textures of the sides and of the baseboards apart or together (WLC:313-332, 411-446, 460-490, 558-593)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wall c 0 0 300 400 7.5 250
+A wset a LeftSideTexture tex:oak
+A wset b LeftSideTexture tex:pine
+A wset c LeftSideTexture tex:oak
+A wset a RightSideTexture tex:oak
+A wset b RightSideTexture tex:oak
+A wset c RightSideTexture tex:pine
+A wset a LeftSideBaseboard bb:2,10,-,oak
+A wset b LeftSideBaseboard bb:2,10,-,pine
+A wset c LeftSideBaseboard bb:2,10,-,oak
+A wset a RightSideBaseboard bb:2,10,-,oak
+A wset b RightSideBaseboard bb:2,10,-,oak
+A wset c RightSideBaseboard bb:2,10,-,pine
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=null ls=0.0 rc=null rp=TEXTURED rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=tex:oak | L vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=TEXTURED tex=tex:oak
+A select a c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=TEXTURED ls=0.0 rc=null rp=null rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=tex:oak rt=null | L vis=true th=2.0 h=10.0 max=250.0 color=null paint=TEXTURED tex=tex:oak | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+A select b c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=null ls=0.0 rc=null rp=null rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+@ WallController(...) tells baseboard colours apart or together, and tops (WLC:395-409, 542-556, 612-640)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wall c 0 0 300 400 7.5 250
+A wset a LeftSideBaseboard bb:2,10,FF112233,-
+A wset b LeftSideBaseboard bb:2,10,FF112233,-
+A wset c LeftSideBaseboard bb:2,10,FF445566,-
+A wset a RightSideBaseboard bb:2,10,FF112233,-
+A wset b RightSideBaseboard bb:2,10,FF112233,-
+A wset c RightSideBaseboard bb:2,10,FF445566,-
+A wset c TopColor c:FF010203
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=2.0 h=10.0 max=250.0 color=-15654349 paint=COLORED tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=-15654349 paint=COLORED tex=null
+A select a c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=null shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+A select c a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=null shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null | R vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+@ WallController(...) uses the wall height of the home for a wall without one (WLC:642-659)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wall c 0 0 300 400 7.5 250
+A wset a Height null
+A wset b Height null
+A wset c Height 250
+A select a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A select a c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A select c a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ modifyWalls() sets the textures of the sides and of the baseboards (WLC:1549-1554, 1590-1596, 1620-1625, 1661-1667)
+A wall a 0 0 300 400 7.5 250
+A wlisten a
+A select a
+A new undo
+A call lt.setTexture tex:oak
+E LEFT_SIDE_PAINT DEFAULT TEXTURED
+A call rt.setTexture tex:pine
+E RIGHT_SIDE_PAINT DEFAULT TEXTURED
+A call lbt.setTexture tex:pine
+EL PAINT DEFAULT TEXTURED
+A call rbt.setTexture tex:oak
+ER PAINT DEFAULT TEXTURED
+A call left.setVisible true
+EL VISIBLE false true
+A call right.setVisible true
+ER VISIBLE false true
+A call left.setPaint e:TEXTURED
+A call right.setPaint e:TEXTURED
+A modify
+M a LEFT_SIDE_TEXTURE null tex:oak
+M a LEFT_SIDE_BASEBOARD null BB(1.0/7.0/null/tex:pine)
+M a RIGHT_SIDE_TEXTURE null tex:pine
+M a RIGHT_SIDE_BASEBOARD null BB(1.0/7.0/null/tex:oak)
+M a PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(1.0/7.0/null/tex:pine) R=BB(1.0/7.0/null/tex:oak) lt=tex:oak rt=tex:pine pat=tex:pat ws=null we=null
+A call c.setLeftSidePaint e:COLORED
+E LEFT_SIDE_PAINT TEXTURED COLORED
+A call c.setLeftSideColor c:FF112233
+E LEFT_SIDE_COLOR null -15654349
+A call c.setRightSidePaint e:COLORED
+E RIGHT_SIDE_PAINT TEXTURED COLORED
+A call c.setRightSideColor c:FF445566
+E RIGHT_SIDE_COLOR null -12298906
+A call left.setPaint e:COLORED
+EL PAINT TEXTURED COLORED
+A call left.setColor c:FF778899
+EL COLOR null -8943463
+A call right.setPaint e:COLORED
+ER PAINT TEXTURED COLORED
+A call right.setColor c:FF99AABB
+ER COLOR null -6706501
+A modify
+M a LEFT_SIDE_COLOR null -15654349
+M a LEFT_SIDE_TEXTURE tex:oak null
+M a LEFT_SIDE_BASEBOARD BB(1.0/7.0/null/tex:pine) BB(1.0/7.0/-8943463/null)
+M a RIGHT_SIDE_COLOR null -12298906
+M a RIGHT_SIDE_TEXTURE tex:pine null
+M a RIGHT_SIDE_BASEBOARD BB(1.0/7.0/null/tex:oak) BB(1.0/7.0/-6706501/null)
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=-15654349 rc=-12298906 tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(1.0/7.0/-8943463/null) R=BB(1.0/7.0/-6706501/null) lt=null rt=null pat=tex:pat ws=null we=null
+A undo 1
+M a LEFT_SIDE_COLOR -15654349 null
+M a LEFT_SIDE_TEXTURE null tex:oak
+M a LEFT_SIDE_BASEBOARD BB(1.0/7.0/-8943463/null) BB(1.0/7.0/null/tex:pine)
+M a RIGHT_SIDE_COLOR -12298906 null
+M a RIGHT_SIDE_TEXTURE null tex:pine
+M a RIGHT_SIDE_BASEBOARD BB(1.0/7.0/-6706501/null) BB(1.0/7.0/null/tex:oak)
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(1.0/7.0/null/tex:pine) R=BB(1.0/7.0/null/tex:oak) lt=tex:oak rt=tex:pine pat=tex:pat ws=null we=null
+A undo 0
+M a LEFT_SIDE_TEXTURE tex:oak null
+M a LEFT_SIDE_BASEBOARD BB(1.0/7.0/null/tex:pine) null
+M a RIGHT_SIDE_TEXTURE tex:pine null
+M a RIGHT_SIDE_BASEBOARD BB(1.0/7.0/null/tex:oak) null
+M a PATTERN tex:pat null
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+@ WallController(...) tells right colours apart (WLC:448-458)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a RightSideColor c:FF112233
+A wset b RightSideColor c:FF445566
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=null rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController.setLength(Float) moves the end point along the wall, and refuses a round wall (WLC:821-862)
+A wall a 0 0 300 0 7.5 250
+A select a
+A new
+A call c.setLength 100
+E LENGTH 300.0 100.0
+E X_END 300.0 100.0
+E DISTANCE_TO_END_POINT 300.0 100.0
+A call c.setLength 100
+A call c.setLength null
+E LENGTH 100.0 null
+E X_END 100.0 null
+E DISTANCE_TO_END_POINT 100.0 null
+E Y_END 0.0 null
+A call c.setXEnd 300
+E X_END null 300.0
+A call c.setYEnd 0
+E Y_END null 0.0
+E LENGTH null 300.0
+E DISTANCE_TO_END_POINT null 300.0
+A call c.setArcExtentInDegrees 45
+E ARC_EXTENT_IN_DEGREES 0.0 45.0
+A call c.setLength 200
+E LENGTH 300.0 200.0
+X java.lang.UnsupportedOperationException: Computing end point of a round wall from its length not supported
+A call c.setArcExtentInDegrees 0
+E ARC_EXTENT_IN_DEGREES 45.0 0.0
+A call c.setLength 150
+E LENGTH 200.0 150.0
+E X_END 300.0 150.0
+E DISTANCE_TO_END_POINT 300.0 150.0
+@ WallController.setDistanceToEndPoint(Float) moves the end point along the line even for a round wall (WLC:882-911)
+A wall a 0 0 300 0 7.5 250
+A select a
+A new
+A call c.setDistanceToEndPoint 100
+E DISTANCE_TO_END_POINT 300.0 100.0
+E X_END 300.0 100.0
+E LENGTH 300.0 100.0
+A call c.setDistanceToEndPoint 100
+A call c.setDistanceToEndPoint null
+E DISTANCE_TO_END_POINT 100.0 null
+E X_END 100.0 null
+E LENGTH 100.0 null
+E Y_END 0.0 null
+A call c.setXEnd 300
+E X_END null 300.0
+A call c.setYEnd 0
+E Y_END null 0.0
+E LENGTH null 300.0
+E DISTANCE_TO_END_POINT null 300.0
+A call c.setArcExtentInDegrees 45
+E ARC_EXTENT_IN_DEGREES 0.0 45.0
+A call c.setDistanceToEndPoint 200
+E DISTANCE_TO_END_POINT 300.0 200.0
+E X_END 300.0 200.0
+E LENGTH 300.0 205.23444
+A state
+S xS=0.0 yS=0.0 xE=200.0 yE=0.0 len=205.23444 dist=200.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=45.0 arcLen=205.23444 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController.add and removePropertyChangeListener(Property, PropertyChangeListener) (WLC:203-212)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call c.removePropertyChangeListener e:X_START null
+A call c.addPropertyChangeListener e:X_START null
+@ WallController.modifyWalls() changes nothing for a selection of no wall, and without undo support posts no edit (WLC:1287-1394)
+A new
+A modify
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call c.setLeftSideShininess 0.25
+E LEFT_SIDE_SHININESS 0.0 0.25
+A modify
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.25 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+@ WallController.modifyWalls() applies the edited values to the walls, posts one edit, and undo and redo restore them (WLC:1287-1731)
+A wall a 0 0 300 400 7.5 250
+A wall b 10 0 100 0 9 260
+A wlisten a
+A wlisten b
+A wset a LeftSideColor c:FF112233
+M a LEFT_SIDE_COLOR null -15654349
+A wset b RightSideTexture tex:oak
+M b RIGHT_SIDE_TEXTURE null tex:oak
+A select a b
+A new undo
+A state
+S xS=null yS=0.0 xE=null yE=null len=null dist=null edit=false lc=null lp=null ls=0.0 rc=null rp=null rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=null sh=null eh=null th=null arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=null color=null paint=DEFAULT tex=null
+A call c.setLeftSideColor c:FF445566
+E LEFT_SIDE_COLOR null -12298906
+E LEFT_SIDE_PAINT null COLORED
+A call c.setLeftSideShininess 0.5
+E LEFT_SIDE_SHININESS 0.0 0.5
+A call c.setRightSidePaint e:COLORED
+E RIGHT_SIDE_PAINT null COLORED
+A call c.setRightSideColor c:FF778899
+E RIGHT_SIDE_COLOR null -8943463
+A call c.setPattern tex:oak
+E PATTERN tex:pat tex:oak
+A call c.setTopPaint e:COLORED
+E TOP_PAINT DEFAULT COLORED
+A call c.setTopColor c:FF010203
+E TOP_COLOR null -16711165
+A call c.setThickness 12
+E THICKNESS null 12.0
+A call c.setRectangularWallHeight 280
+E RECTANGULAR_WALL_HEIGHT null 280.0
+EL MAX_HEIGHT null 280.0
+ER MAX_HEIGHT null 280.0
+A modify
+M a LEFT_SIDE_COLOR -15654349 -12298906
+M a LEFT_SIDE_SHININESS 0.0 0.5
+M a RIGHT_SIDE_COLOR null -8943463
+M a PATTERN null tex:oak
+M a TOP_COLOR null -16711165
+M a HEIGHT 250.0 280.0
+M a THICKNESS 7.5 12.0
+M b LEFT_SIDE_COLOR null -12298906
+M b LEFT_SIDE_SHININESS 0.0 0.5
+M b RIGHT_SIDE_COLOR null -8943463
+M b RIGHT_SIDE_TEXTURE tex:oak null
+M b PATTERN null tex:oak
+M b TOP_COLOR null -16711165
+M b HEIGHT 260.0 280.0
+M b THICKNESS 9.0 12.0
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=-12298906 rc=-8943463 tc=-16711165 ls=0.5 rs=0.0 h=280.0 he=null th=12.0 arc=null L=null R=null lt=null rt=null pat=tex:oak ws=null we=null
+W b 10.0 0.0 100.0 0.0 lc=-12298906 rc=-8943463 tc=-16711165 ls=0.5 rs=0.0 h=280.0 he=null th=12.0 arc=null L=null R=null lt=null rt=null pat=tex:oak ws=null we=null
+A undo 0
+M a LEFT_SIDE_COLOR -12298906 -15654349
+M a LEFT_SIDE_SHININESS 0.5 0.0
+M a RIGHT_SIDE_COLOR -8943463 null
+M a PATTERN tex:oak null
+M a TOP_COLOR -16711165 null
+M a HEIGHT 280.0 250.0
+M a THICKNESS 12.0 7.5
+M b LEFT_SIDE_COLOR -12298906 null
+M b LEFT_SIDE_SHININESS 0.5 0.0
+M b RIGHT_SIDE_COLOR -8943463 null
+M b RIGHT_SIDE_TEXTURE null tex:oak
+M b PATTERN tex:oak null
+M b TOP_COLOR -16711165 null
+M b HEIGHT 280.0 260.0
+M b THICKNESS 12.0 9.0
+A walls
+W a 0.0 0.0 300.0 400.0 lc=-15654349 rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+W b 10.0 0.0 100.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=260.0 he=null th=9.0 arc=null L=null R=null lt=null rt=tex:oak pat=null ws=null we=null
+A redo 0
+M a LEFT_SIDE_COLOR -15654349 -12298906
+M a LEFT_SIDE_SHININESS 0.0 0.5
+M a RIGHT_SIDE_COLOR null -8943463
+M a PATTERN null tex:oak
+M a TOP_COLOR null -16711165
+M a HEIGHT 250.0 280.0
+M a THICKNESS 7.5 12.0
+M b LEFT_SIDE_COLOR null -12298906
+M b LEFT_SIDE_SHININESS 0.0 0.5
+M b RIGHT_SIDE_COLOR null -8943463
+M b RIGHT_SIDE_TEXTURE tex:oak null
+M b PATTERN null tex:oak
+M b TOP_COLOR null -16711165
+M b HEIGHT 260.0 280.0
+M b THICKNESS 9.0 12.0
+A walls
+W a 0.0 0.0 300.0 400.0 lc=-12298906 rc=-8943463 tc=-16711165 ls=0.5 rs=0.0 h=280.0 he=null th=12.0 arc=null L=null R=null lt=null rt=null pat=tex:oak ws=null we=null
+W b 10.0 0.0 100.0 0.0 lc=-12298906 rc=-8943463 tc=-16711165 ls=0.5 rs=0.0 h=280.0 he=null th=12.0 arc=null L=null R=null lt=null rt=null pat=tex:oak ws=null we=null
+A undo 0
+M a LEFT_SIDE_COLOR -12298906 -15654349
+M a LEFT_SIDE_SHININESS 0.5 0.0
+M a RIGHT_SIDE_COLOR -8943463 null
+M a PATTERN tex:oak null
+M a TOP_COLOR -16711165 null
+M a HEIGHT 280.0 250.0
+M a THICKNESS 12.0 7.5
+M b LEFT_SIDE_COLOR -12298906 null
+M b LEFT_SIDE_SHININESS 0.5 0.0
+M b RIGHT_SIDE_COLOR -8943463 null
+M b RIGHT_SIDE_TEXTURE null tex:oak
+M b PATTERN tex:oak null
+M b TOP_COLOR -16711165 null
+M b HEIGHT 280.0 260.0
+M b THICKNESS 12.0 9.0
+A walls
+W a 0.0 0.0 300.0 400.0 lc=-15654349 rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+W b 10.0 0.0 100.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=260.0 he=null th=9.0 arc=null L=null R=null lt=null rt=tex:oak pat=null ws=null we=null
+A undo 0
+X javax.swing.undo.CannotUndoException: null
+A redo 0
+M a LEFT_SIDE_COLOR -15654349 -12298906
+M a LEFT_SIDE_SHININESS 0.0 0.5
+M a RIGHT_SIDE_COLOR null -8943463
+M a PATTERN null tex:oak
+M a TOP_COLOR null -16711165
+M a HEIGHT 250.0 280.0
+M a THICKNESS 7.5 12.0
+M b LEFT_SIDE_COLOR null -12298906
+M b LEFT_SIDE_SHININESS 0.0 0.5
+M b RIGHT_SIDE_COLOR null -8943463
+M b RIGHT_SIDE_TEXTURE tex:oak null
+M b PATTERN null tex:oak
+M b TOP_COLOR null -16711165
+M b HEIGHT 260.0 280.0
+M b THICKNESS 9.0 12.0
+A redo 0
+X javax.swing.undo.CannotRedoException: null
+@ modifyWalls() paints the sides default, textured, and keeps a colour or a texture that is not set (WLC:1537-1556, 1608-1627)
+A wall a 0 0 300 400 7.5 250
+A wset a LeftSideColor c:FF112233
+A wset a RightSideColor c:FF445566
+A wlisten a
+A select a
+A new undo
+A call c.setLeftSidePaint e:DEFAULT
+E LEFT_SIDE_PAINT COLORED DEFAULT
+A call c.setRightSidePaint e:DEFAULT
+E RIGHT_SIDE_PAINT COLORED DEFAULT
+A modify
+M a LEFT_SIDE_COLOR -15654349 null
+M a RIGHT_SIDE_COLOR -12298906 null
+M a PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setLeftSidePaint e:COLORED
+E LEFT_SIDE_PAINT DEFAULT COLORED
+A call c.setLeftSideColor null
+E LEFT_SIDE_COLOR -15654349 null
+A call c.setRightSidePaint e:TEXTURED
+E RIGHT_SIDE_PAINT DEFAULT TEXTURED
+A call lt.setTexture null
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setLeftSidePaint e:TEXTURED
+E LEFT_SIDE_PAINT COLORED TEXTURED
+A call c.setRightSidePaint e:COLORED
+E RIGHT_SIDE_PAINT TEXTURED COLORED
+A modify
+M a RIGHT_SIDE_COLOR null -12298906
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=-12298906 tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call lt.setTexture tex:oak
+A call c.setRightSideColor c:FF889900
+E RIGHT_SIDE_COLOR -12298906 -7825152
+A modify
+M a LEFT_SIDE_TEXTURE null tex:oak
+M a RIGHT_SIDE_COLOR -12298906 -7825152
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=-7825152 tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=tex:oak rt=null pat=tex:pat ws=null we=null
+A undo 3
+M a LEFT_SIDE_TEXTURE tex:oak null
+M a RIGHT_SIDE_COLOR -7825152 -12298906
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=-12298906 tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+@ modifyWalls() adds, changes and removes the baseboards of the walls (WLC:1560-1606, 1631-1678)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset b LeftSideBaseboard bb:2,10,FF112233,-
+A wset b RightSideBaseboard bb:2,10,-,oak
+A wlisten a
+A wlisten b
+A select a b
+A new undo
+A call left.setVisible true
+EL VISIBLE null true
+A call right.setVisible false
+ER VISIBLE null false
+A modify
+M a LEFT_SIDE_BASEBOARD null BB(1.0/7.0/null/null)
+M a PATTERN null tex:pat
+M b RIGHT_SIDE_BASEBOARD BB(2.0/10.0/null/tex:oak) null
+M b PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(1.0/7.0/null/null) R=null lt=null rt=null pat=tex:pat ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(2.0/10.0/-15654349/null) R=null lt=null rt=null pat=tex:pat ws=null we=null
+A undo 0
+M a LEFT_SIDE_BASEBOARD BB(1.0/7.0/null/null) null
+M a PATTERN tex:pat null
+M b RIGHT_SIDE_BASEBOARD null BB(2.0/10.0/null/tex:oak)
+M b PATTERN tex:pat null
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(2.0/10.0/-15654349/null) R=BB(2.0/10.0/null/tex:oak) lt=null rt=null pat=null ws=null we=null
+A call left.setVisible null
+EL VISIBLE true null
+A call left.setThickness 3
+EL THICKNESS null 3.0
+A call left.setHeight 11
+EL HEIGHT null 11.0
+A call left.setPaint e:COLORED
+EL PAINT null COLORED
+A call left.setColor c:FF445566
+EL COLOR null -12298906
+A call right.setVisible true
+ER VISIBLE false true
+A call right.setPaint e:TEXTURED
+ER PAINT null TEXTURED
+A call right.setThickness 4
+ER THICKNESS null 4.0
+A modify
+M a RIGHT_SIDE_BASEBOARD null BB(4.0/7.0/null/null)
+M a PATTERN null tex:pat
+M b LEFT_SIDE_BASEBOARD BB(2.0/10.0/-15654349/null) BB(3.0/11.0/-12298906/null)
+M b RIGHT_SIDE_BASEBOARD BB(2.0/10.0/null/tex:oak) BB(4.0/10.0/null/tex:oak)
+M b PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(4.0/7.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(3.0/11.0/-12298906/null) R=BB(4.0/10.0/null/tex:oak) lt=null rt=null pat=tex:pat ws=null we=null
+A call left.setPaint e:DEFAULT
+EL PAINT COLORED DEFAULT
+A call right.setPaint e:COLORED
+ER PAINT TEXTURED COLORED
+A call right.setColor null
+A call right.setVisible null
+ER VISIBLE true null
+A modify
+M b LEFT_SIDE_BASEBOARD BB(3.0/11.0/-12298906/null) BB(3.0/11.0/null/null)
+M b RIGHT_SIDE_BASEBOARD BB(4.0/10.0/null/tex:oak) BB(4.0/10.0/null/null)
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(4.0/7.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(3.0/11.0/null/null) R=BB(4.0/10.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+A call left.setPaint e:TEXTURED
+EL PAINT DEFAULT TEXTURED
+A call lbt.setTexture null
+A call right.setPaint null
+ER PAINT COLORED null
+A call left.setColor null
+EL COLOR -12298906 null
+EL PAINT TEXTURED COLORED
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(4.0/7.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=BB(3.0/11.0/null/null) R=BB(4.0/10.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+@ modifyWalls() limits the baseboard height to the height of the walls (WLC:1351-1359)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new undo
+A call left.setVisible true
+EL VISIBLE false true
+A call right.setVisible true
+ER VISIBLE false true
+A call left.setHeight 20
+EL HEIGHT 7.0 20.0
+A call right.setHeight 5
+ER HEIGHT 7.0 5.0
+A call c.setRectangularWallHeight 10
+E RECTANGULAR_WALL_HEIGHT 250.0 10.0
+EL MAX_HEIGHT 250.0 10.0
+ER MAX_HEIGHT 250.0 10.0
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=10.0 he=null th=7.5 arc=null L=BB(1.0/10.0/null/null) R=BB(1.0/5.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setShape e:SLOPING_WALL
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+EL MAX_HEIGHT 10.0 250.0
+ER MAX_HEIGHT 10.0 250.0
+A call c.setSlopingWallHeightAtStart 12
+E SLOPING_WALL_HEIGHT_AT_START 250.0 12.0
+A call c.setSlopingWallHeightAtEnd 8
+E SLOPING_WALL_HEIGHT_AT_END 250.0 8.0
+EL MAX_HEIGHT 250.0 12.0
+ER MAX_HEIGHT 250.0 12.0
+A call right.setHeight 30
+ER HEIGHT 5.0 30.0
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=12.0 he=8.0 th=7.5 arc=null L=BB(1.0/12.0/null/null) R=BB(1.0/12.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+@ modifyWalls() sets the height at end of a sloping wall unless it equals the height (WLC:1334-1349, 1685-1694)
+A wall a 0 0 300 400 7.5 250
+A wlisten a
+A select a
+A new undo
+A call c.setShape e:SLOPING_WALL
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+A call c.setSlopingWallHeightAtStart 200
+E SLOPING_WALL_HEIGHT_AT_START 250.0 200.0
+A call c.setSlopingWallHeightAtEnd 220
+E SLOPING_WALL_HEIGHT_AT_END 250.0 220.0
+EL MAX_HEIGHT 250.0 220.0
+ER MAX_HEIGHT 250.0 220.0
+A modify
+M a PATTERN null tex:pat
+M a HEIGHT 250.0 200.0
+M a HEIGHT_AT_END null 220.0
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=200.0 he=220.0 th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setSlopingWallHeightAtEnd 200
+E SLOPING_WALL_HEIGHT_AT_END 220.0 200.0
+EL MAX_HEIGHT 220.0 200.0
+ER MAX_HEIGHT 220.0 200.0
+A modify
+M a HEIGHT_AT_END 220.0 null
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=200.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setShape null
+E SHAPE SLOPING_WALL null
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=200.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setShape e:SLOPING_WALL
+E SHAPE null SLOPING_WALL
+A call c.setSlopingWallHeightAtStart null
+E SLOPING_WALL_HEIGHT_AT_START 200.0 null
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=200.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setSlopingWallHeightAtStart 150
+E SLOPING_WALL_HEIGHT_AT_START null 150.0
+A call c.setSlopingWallHeightAtEnd null
+E SLOPING_WALL_HEIGHT_AT_END 200.0 null
+A modify
+M a HEIGHT 200.0 150.0
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=150.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A undo 0
+M a PATTERN tex:pat null
+M a HEIGHT 150.0 250.0
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+@ modifyWalls() makes the walls round, or straight again with an arc of 0 (WLC:1330-1333, 1698-1704)
+A wall a 0 0 300 400 7.5 250
+A wlisten a
+A select a
+A new undo
+A call c.setArcExtentInDegrees 90
+E ARC_EXTENT_IN_DEGREES 0.0 90.0
+A modify
+M a PATTERN null tex:pat
+M a ARC_EXTENT null 1.5707964
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=1.5707964 L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setArcExtentInDegrees 0
+E ARC_EXTENT_IN_DEGREES 90.0 0.0
+A modify
+M a ARC_EXTENT 1.5707964 null
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A call c.setArcExtentInDegrees null
+E ARC_EXTENT_IN_DEGREES 0.0 null
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A undo 1
+M a ARC_EXTENT null 1.5707964
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=1.5707964 L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A redo 1
+M a ARC_EXTENT 1.5707964 null
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+@ modifyWalls() moves the points of a wall and of the walls joined to its start (WLC:1733-1784)
+A wall a 0 0 300 0 7.5 250
+A wall b 300 0 300 400 7.5 250
+A wall c 300 400 0 400 7.5 250
+A wall d 0 0 0 400 7.5 250
+A wall e 0 400 0 0 7.5 250
+A wat a end b
+A wat b start a
+A wat b end c
+A wat c start b
+A wat c end d
+A wat d end c
+A wat d start e
+A wat e start d
+A wlisten a
+A wlisten b
+A wlisten c
+A wlisten d
+A wlisten e
+A select b
+A new undo
+A call c.setYStart 1
+E Y_START 0.0 1.0
+E LENGTH 400.0 399.0
+E DISTANCE_TO_END_POINT 400.0 399.0
+A call c.setYEnd 399
+E Y_END 400.0 399.0
+E LENGTH 399.0 398.0
+E DISTANCE_TO_END_POINT 399.0 398.0
+A modify
+M b Y_START 0.0 1.0
+M a Y_END 0.0 1.0
+M b Y_END 400.0 399.0
+M c Y_START 400.0 399.0
+M b PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 1.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=wall:b
+W b 300.0 1.0 300.0 399.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=wall:a we=wall:c
+W c 300.0 399.0 0.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:b we=wall:d
+W d 0.0 0.0 0.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:e we=wall:c
+W e 0.0 400.0 0.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:d we=null
+A undo 0
+M b Y_START 1.0 0.0
+M a Y_END 1.0 0.0
+M b Y_END 399.0 400.0
+M c Y_START 399.0 400.0
+M b PATTERN tex:pat null
+A walls
+W a 0.0 0.0 300.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=wall:b
+W b 300.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:a we=wall:c
+W c 300.0 400.0 0.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:b we=wall:d
+W d 0.0 0.0 0.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:e we=wall:c
+W e 0.0 400.0 0.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:d we=null
+A select d
+A new undo
+A call c.setYStart 399
+E Y_START 0.0 399.0
+E LENGTH 400.0 1.0
+E DISTANCE_TO_END_POINT 400.0 1.0
+A call c.setYEnd 1
+E Y_END 400.0 1.0
+E LENGTH 1.0 398.0
+E DISTANCE_TO_END_POINT 1.0 398.0
+A modify
+M d Y_START 0.0 399.0
+M e Y_START 400.0 399.0
+M d Y_END 400.0 1.0
+M c Y_END 400.0 1.0
+M d PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=wall:b
+W b 300.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:a we=wall:c
+W c 300.0 400.0 0.0 1.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:b we=wall:d
+W d 0.0 399.0 0.0 1.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=wall:e we=wall:c
+W e 0.0 399.0 0.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:d we=null
+A select a
+A new undo
+A call c.setXEnd 303
+E X_END 300.0 303.0
+E LENGTH 300.0 303.0
+E DISTANCE_TO_END_POINT 300.0 303.0
+A modify
+M a X_END 300.0 303.0
+M b X_START 300.0 303.0
+M a PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 303.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=wall:b
+W b 303.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:a we=wall:c
+W c 300.0 400.0 0.0 1.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:b we=wall:d
+W d 0.0 399.0 0.0 1.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=wall:e we=wall:c
+W e 0.0 399.0 0.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=wall:d we=null
+@ modifyWalls() moves the points of the walls joined to its end, whichever side joins (WLC:1759-1783)
+A wall a 0 0 100 0 7.5 250
+A wall b 100 0 100 100 7.5 250
+A wall c 100 100 180 100 7.5 250
+A wat a end b
+A wat b start a
+A wat b end c
+A wat c end b
+A wlisten a
+A wlisten b
+A wlisten c
+A select b
+A new undo
+A call c.setYEnd 160
+E Y_END 100.0 160.0
+E LENGTH 100.0 160.0
+E DISTANCE_TO_END_POINT 100.0 160.0
+A modify
+M c X_END 180.0 100.0
+M b Y_END 100.0 160.0
+M c Y_END 100.0 160.0
+M b PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 100.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=wall:b
+W b 100.0 0.0 100.0 160.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=wall:a we=wall:c
+W c 100.0 100.0 100.0 160.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=wall:b
+A select c
+A new undo
+A call c.setXEnd 180
+E X_END 100.0 180.0
+E LENGTH 60.0 100.0
+E DISTANCE_TO_END_POINT 60.0 100.0
+A modify
+M c X_END 100.0 180.0
+M b X_END 100.0 180.0
+M c PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 100.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=wall:b
+W b 100.0 0.0 180.0 160.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=wall:a we=wall:c
+W c 100.0 100.0 180.0 160.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=wall:b
+@ modifyWalls() moves a wall whose neighbour does not point back to it (WLC:1733-1784)
+A wall a 0 0 100 0 7.5 250
+A wall b 100 0 100 100 7.5 250
+A wall c 0 0 0 0 7.5 250
+A wat b start a
+A wat b end a
+A select b
+A new undo
+A call c.setYStart 1
+E Y_START 0.0 1.0
+E LENGTH 100.0 99.0
+E DISTANCE_TO_END_POINT 100.0 99.0
+A call c.setYEnd 102
+E Y_END 100.0 102.0
+E LENGTH 99.0 101.0
+E DISTANCE_TO_END_POINT 99.0 101.0
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 100.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+W b 100.0 1.0 100.0 102.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=wall:a we=wall:a
+W c 0.0 0.0 0.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+@ modifyWalls() changes nothing when the selection shares no value, then undo and redo (WLC:1287-1394, 1497-1518)
+A wall a 0 0 300 400 7.5 250
+A wall b 10 20 100 0 9 260
+A wlisten a
+A wlisten b
+A select a b
+A new undo
+A modify
+M a PATTERN null tex:pat
+M b PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+W b 10.0 20.0 100.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=260.0 he=null th=9.0 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A undo 0
+M a PATTERN tex:pat null
+M b PATTERN tex:pat null
+A redo 0
+M a PATTERN null tex:pat
+M b PATTERN null tex:pat
+@ modifyWalls() keeps the thickness of each baseboard when the walls differ, and a top painted by default (WLC:1325-1329, 1598-1605, 1669-1676, 1682-1684)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a RightSideBaseboard bb:2,10,-,-
+A wset b RightSideBaseboard bb:3,11,-,-
+A wset a TopColor c:FF445566
+A wlisten a
+A wlisten b
+A select a b
+A new undo
+A call right.setVisible true
+A call c.setTopPaint e:DEFAULT
+E TOP_PAINT null DEFAULT
+A call c.setSlopingWallHeightAtStart null
+E SLOPING_WALL_HEIGHT_AT_START 250.0 null
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+A call c.setSlopingWallHeightAtEnd 300
+E SLOPING_WALL_HEIGHT_AT_END null 300.0
+EL MAX_HEIGHT 250.0 300.0
+ER MAX_HEIGHT 250.0 300.0
+A modify
+M a PATTERN null tex:pat
+M a TOP_COLOR -12298906 null
+M b PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(2.0/10.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(3.0/11.0/null/null) lt=null rt=null pat=tex:pat ws=null we=null
+A undo 0
+M a PATTERN tex:pat null
+M a TOP_COLOR null -12298906
+M b PATTERN tex:pat null
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=-12298906 ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(2.0/10.0/null/null) lt=null rt=null pat=null ws=null we=null
+W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(3.0/11.0/null/null) lt=null rt=null pat=null ws=null we=null

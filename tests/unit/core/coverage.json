@@ -3598,15 +3598,15 @@
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
     "lines": {
-      "covered": 1379,
+      "covered": 1923,
       "total": 1924
     },
     "branches": {
-      "covered": 172,
-      "total": 230
+      "covered": 435,
+      "total": 438
     },
     "functions": {
-      "covered": 67,
+      "covered": 88,
       "total": 88
     },
     "setAside": {
@@ -3620,7 +3620,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 0,
+      "superReturn": 1,
       "namespaceMerge": 1
     },
     "leftovers": {

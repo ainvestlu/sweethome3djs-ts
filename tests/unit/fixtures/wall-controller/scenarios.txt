@@ -1,0 +1,629 @@
+# The scenarios played by tests/unit/core/viewcontroller/WallController.test.mjs on the core and, by reflection, by the Java program of
+# java-output.txt on the bb90e71 controllers (the commands are described in tests/unit/support/wall-scenarios.mjs).
+@ WallController(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits nothing when no wall is selected (WLC:103-116, 217-253)
+new
+state
+view
+@ WallController(...) takes the values of one wall, its baseboards and its heights (WLC:254-716)
+wall a 0 0 300 400 7.5 250
+select a
+new
+state
+@ WallController(...) leaves empty what two selected walls do not share (WLC:254-716)
+wall a 0 0 300 400 7.5 250
+wall b 0 10 100 0 9 260
+wset a LeftSideColor c:FF112233
+wset a LeftSideShininess 0.25
+wset a LeftSideBaseboard bb:2,10,-,-
+wset a TopColor c:FF445566
+wset b RightSideShininess 0.5
+select a b
+new
+state
+@ WallController(...) takes what two selected walls share (WLC:254-716)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a LeftSideColor c:FF112233
+wset b LeftSideColor c:FF112233
+wset a LeftSideShininess 0.25
+wset b LeftSideShininess 0.25
+wset a LeftSideBaseboard bb:2,10,FF778899,-
+wset b LeftSideBaseboard bb:2,10,FF778899,-
+wset a RightSideTexture tex:oak
+wset b RightSideTexture tex:oak
+wset a RightSideBaseboard bb:3,12,-,pine
+wset b RightSideBaseboard bb:3,12,-,pine
+wset a TopColor c:FF445566
+wset b TopColor c:FF445566
+wset a HeightAtEnd 300
+wset b HeightAtEnd 300
+select a b
+new
+state
+@ WallController(...) tells a colour from a texture and a baseboard from none (WLC:301-593)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a LeftSideColor c:FF112233
+wset b LeftSideTexture tex:oak
+wset a RightSideTexture tex:oak
+wset b RightSideTexture tex:pine
+wset a LeftSideBaseboard bb:2,10,FF778899,-
+wset b LeftSideBaseboard bb:2,10,-,pine
+wset a RightSideBaseboard bb:2,10,-,pine
+wset b RightSideBaseboard bb:2,10,-,oak
+select a b
+new
+state
+@ WallController(...) tells baseboards that differ in size or colour (WLC:355-446, 502-593)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wall c 0 0 300 400 7.5 250
+wset a LeftSideBaseboard bb:2,10,FF778899,-
+wset b LeftSideBaseboard bb:3,10,FF778899,-
+wset c LeftSideBaseboard bb:2,11,FF778800,-
+wset a RightSideBaseboard bb:2,10,FF778899,-
+wset c RightSideBaseboard bb:2,10,FF778800,-
+select a b
+new
+state
+select a c
+new
+state
+select b c
+new
+state
+@ WallController(...) tells other patterns, tops, heights and arcs apart (WLC:595-715)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 9 260
+wset a Pattern tex:pat
+wset b Pattern tex:oak
+wset a TopColor c:FF445566
+wset a Height 240
+wset b HeightAtEnd 300
+wset a ArcExtent 0.5
+wset b ArcExtent 1.5
+select a b
+new
+state
+@ WallController(...) with the wall pattern of the preferences for walls without one (WLC:595-610)
+prefs wallPattern oak
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a Pattern tex:oak
+select a b
+new
+state
+@ WallController(...) tells sloping walls from rectangular ones (WLC:673-688)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a HeightAtEnd 300
+wset b HeightAtEnd 300
+select a b
+new
+state
+wset b HeightAtEnd null
+select a b
+new
+state
+select b
+new
+state
+@ WallController.setEditablePoints(boolean) and the colour, paint, texture and pattern setters fire their property (WLC:923-1105)
+wall a 0 0 300 400 7.5 250
+select a
+new
+call c.setEditablePoints false
+call c.setEditablePoints false
+call c.setEditablePoints true
+call c.setLeftSideColor c:FF112233
+call c.setLeftSideColor c:FF112233
+call c.setLeftSidePaint e:DEFAULT
+call c.setLeftSidePaint e:DEFAULT
+call c.setRightSideColor c:FF445566
+call c.setRightSideColor null
+call c.setRightSidePaint e:TEXTURED
+call c.setRightSidePaint null
+call c.setTopColor c:FF778899
+call c.setTopColor c:FF778899
+call c.setTopPaint e:DEFAULT
+call c.setTopPaint e:DEFAULT
+call c.setPattern tex:oak
+call c.setPattern tex:oak
+call c.setPattern null
+call c.setLeftSideShininess 0.25
+call c.setLeftSideShininess 0.25
+call c.setRightSideShininess 0.5
+call c.setRightSideShininess 0.5
+call c.setThickness 9
+call c.setThickness 9
+state
+@ The texture controllers of the sides make their paint textured, the baseboard controllers their own (WLC:121-180)
+wall a 0 0 300 400 7.5 250
+select a
+new
+call lt.setTexture tex:oak
+call rt.setTexture tex:pine
+call lt.setTexture null
+call lbt.setTexture tex:oak
+call rbt.setTexture tex:pine
+call left.setColor c:FF112233
+call right.setThickness 2
+call right.setHeight 10
+call left.setVisible true
+call right.setVisible false
+state
+@ WallController.setShape(WallShape) sets the heights of the baseboards (WLC:1110-1136)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 260
+wset b HeightAtEnd 300
+select a b
+new
+state
+call c.setShape null
+call c.setShape e:RECTANGULAR_WALL
+call c.setShape e:RECTANGULAR_WALL
+call c.setSlopingWallHeightAtStart null
+call c.setSlopingWallHeightAtEnd null
+call c.setShape e:SLOPING_WALL
+call c.setRectangularWallHeight null
+call c.setShape e:RECTANGULAR_WALL
+call c.setSlopingWallHeightAtStart 200
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtEnd 210
+call c.setShape null
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtStart null
+call c.setShape null
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtEnd null
+call c.setShape null
+call c.setShape e:SLOPING_WALL
+state
+@ The height setters set the shape and the baseboards' maximum height (WLC:1148-1219)
+wall a 0 0 300 400 7.5 250
+select a
+new
+call c.setRectangularWallHeight 200
+call c.setRectangularWallHeight 200
+call c.setRectangularWallHeight null
+call c.setSlopingWallHeightAtStart 220
+call c.setSlopingWallHeightAtStart 220
+call c.setSlopingWallHeightAtEnd 230
+call c.setSlopingWallHeightAtEnd 230
+call c.setSlopingWallHeightAtEnd 100
+call c.setSlopingWallHeightAtStart 90
+call c.setSlopingWallHeightAtStart 0.0625
+call c.setSlopingWallHeightAtEnd 0.0625
+call c.setSlopingWallHeightAtEnd null
+call c.setSlopingWallHeightAtStart null
+state
+@ The end point setters update the length and the distance (WLC:721-877)
+wall a 0 0 300 400 7.5 250
+select a
+new
+call c.setYStart 400
+call c.setXStart 300
+call c.setXEnd 0
+call c.setYEnd 0
+call c.setXStart null
+call c.setYStart null
+call c.setXEnd null
+call c.setYEnd null
+call c.setXStart 300
+call c.setYStart 400
+call c.setXEnd 0
+call c.setYEnd 0
+call c.setXEnd 0
+call c.setArcExtentInDegrees 90
+call c.setArcExtentInDegrees null
+call c.setXStart 0
+state
+@ WallController.getArcLength() is the length of the round wall, or null when a value is missing (WLC:1264-1282)
+wall a 0 0 300 0 7.5 250
+select a
+new
+state
+call c.setArcExtentInDegrees 180
+state
+call c.setArcExtentInDegrees 0
+call c.setXStart null
+state
+call c.setXStart 0
+call c.setArcExtentInDegrees null
+state
+@ WallController(...) tells the textures of the sides and of the baseboards apart or together (WLC:313-332, 411-446, 460-490, 558-593)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wall c 0 0 300 400 7.5 250
+wset a LeftSideTexture tex:oak
+wset b LeftSideTexture tex:pine
+wset c LeftSideTexture tex:oak
+wset a RightSideTexture tex:oak
+wset b RightSideTexture tex:oak
+wset c RightSideTexture tex:pine
+wset a LeftSideBaseboard bb:2,10,-,oak
+wset b LeftSideBaseboard bb:2,10,-,pine
+wset c LeftSideBaseboard bb:2,10,-,oak
+wset a RightSideBaseboard bb:2,10,-,oak
+wset b RightSideBaseboard bb:2,10,-,oak
+wset c RightSideBaseboard bb:2,10,-,pine
+select a b
+new
+state
+select a c
+new
+state
+select b c
+new
+state
+@ WallController(...) tells baseboard colours apart or together, and tops (WLC:395-409, 542-556, 612-640)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wall c 0 0 300 400 7.5 250
+wset a LeftSideBaseboard bb:2,10,FF112233,-
+wset b LeftSideBaseboard bb:2,10,FF112233,-
+wset c LeftSideBaseboard bb:2,10,FF445566,-
+wset a RightSideBaseboard bb:2,10,FF112233,-
+wset b RightSideBaseboard bb:2,10,FF112233,-
+wset c RightSideBaseboard bb:2,10,FF445566,-
+wset c TopColor c:FF010203
+select a b
+new
+state
+select a c
+new
+state
+select c a
+new
+state
+@ WallController(...) uses the wall height of the home for a wall without one (WLC:642-659)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wall c 0 0 300 400 7.5 250
+wset a Height null
+wset b Height null
+wset c Height 250
+select a
+new
+state
+select a b
+new
+state
+select a c
+new
+state
+select c a
+new
+state
+@ modifyWalls() sets the textures of the sides and of the baseboards (WLC:1549-1554, 1590-1596, 1620-1625, 1661-1667)
+wall a 0 0 300 400 7.5 250
+wlisten a
+select a
+new undo
+call lt.setTexture tex:oak
+call rt.setTexture tex:pine
+call lbt.setTexture tex:pine
+call rbt.setTexture tex:oak
+call left.setVisible true
+call right.setVisible true
+call left.setPaint e:TEXTURED
+call right.setPaint e:TEXTURED
+modify
+walls
+call c.setLeftSidePaint e:COLORED
+call c.setLeftSideColor c:FF112233
+call c.setRightSidePaint e:COLORED
+call c.setRightSideColor c:FF445566
+call left.setPaint e:COLORED
+call left.setColor c:FF778899
+call right.setPaint e:COLORED
+call right.setColor c:FF99AABB
+modify
+walls
+undo 1
+walls
+undo 0
+walls
+@ WallController(...) tells right colours apart (WLC:448-458)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a RightSideColor c:FF112233
+wset b RightSideColor c:FF445566
+select a b
+new
+state
+@ WallController.setLength(Float) moves the end point along the wall, and refuses a round wall (WLC:821-862)
+wall a 0 0 300 0 7.5 250
+select a
+new
+call c.setLength 100
+call c.setLength 100
+call c.setLength null
+call c.setXEnd 300
+call c.setYEnd 0
+call c.setArcExtentInDegrees 45
+call c.setLength 200
+call c.setArcExtentInDegrees 0
+call c.setLength 150
+@ WallController.setDistanceToEndPoint(Float) moves the end point along the line even for a round wall (WLC:882-911)
+wall a 0 0 300 0 7.5 250
+select a
+new
+call c.setDistanceToEndPoint 100
+call c.setDistanceToEndPoint 100
+call c.setDistanceToEndPoint null
+call c.setXEnd 300
+call c.setYEnd 0
+call c.setArcExtentInDegrees 45
+call c.setDistanceToEndPoint 200
+state
+@ WallController.add and removePropertyChangeListener(Property, PropertyChangeListener) (WLC:203-212)
+wall a 0 0 300 400 7.5 250
+select a
+new
+call c.removePropertyChangeListener e:X_START null
+call c.addPropertyChangeListener e:X_START null
+@ WallController.modifyWalls() changes nothing for a selection of no wall, and without undo support posts no edit (WLC:1287-1394)
+new
+modify
+wall a 0 0 300 400 7.5 250
+select a
+new
+call c.setLeftSideShininess 0.25
+modify
+walls
+@ WallController.modifyWalls() applies the edited values to the walls, posts one edit, and undo and redo restore them (WLC:1287-1731)
+wall a 0 0 300 400 7.5 250
+wall b 10 0 100 0 9 260
+wlisten a
+wlisten b
+wset a LeftSideColor c:FF112233
+wset b RightSideTexture tex:oak
+select a b
+new undo
+state
+call c.setLeftSideColor c:FF445566
+call c.setLeftSideShininess 0.5
+call c.setRightSidePaint e:COLORED
+call c.setRightSideColor c:FF778899
+call c.setPattern tex:oak
+call c.setTopPaint e:COLORED
+call c.setTopColor c:FF010203
+call c.setThickness 12
+call c.setRectangularWallHeight 280
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+undo 0
+walls
+undo 0
+redo 0
+redo 0
+@ modifyWalls() paints the sides default, textured, and keeps a colour or a texture that is not set (WLC:1537-1556, 1608-1627)
+wall a 0 0 300 400 7.5 250
+wset a LeftSideColor c:FF112233
+wset a RightSideColor c:FF445566
+wlisten a
+select a
+new undo
+call c.setLeftSidePaint e:DEFAULT
+call c.setRightSidePaint e:DEFAULT
+modify
+walls
+call c.setLeftSidePaint e:COLORED
+call c.setLeftSideColor null
+call c.setRightSidePaint e:TEXTURED
+call lt.setTexture null
+modify
+walls
+call c.setLeftSidePaint e:TEXTURED
+call c.setRightSidePaint e:COLORED
+modify
+walls
+call lt.setTexture tex:oak
+call c.setRightSideColor c:FF889900
+modify
+walls
+undo 3
+walls
+@ modifyWalls() adds, changes and removes the baseboards of the walls (WLC:1560-1606, 1631-1678)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset b LeftSideBaseboard bb:2,10,FF112233,-
+wset b RightSideBaseboard bb:2,10,-,oak
+wlisten a
+wlisten b
+select a b
+new undo
+call left.setVisible true
+call right.setVisible false
+modify
+walls
+undo 0
+walls
+call left.setVisible null
+call left.setThickness 3
+call left.setHeight 11
+call left.setPaint e:COLORED
+call left.setColor c:FF445566
+call right.setVisible true
+call right.setPaint e:TEXTURED
+call right.setThickness 4
+modify
+walls
+call left.setPaint e:DEFAULT
+call right.setPaint e:COLORED
+call right.setColor null
+call right.setVisible null
+modify
+walls
+call left.setPaint e:TEXTURED
+call lbt.setTexture null
+call right.setPaint null
+call left.setColor null
+modify
+walls
+@ modifyWalls() limits the baseboard height to the height of the walls (WLC:1351-1359)
+wall a 0 0 300 400 7.5 250
+select a
+new undo
+call left.setVisible true
+call right.setVisible true
+call left.setHeight 20
+call right.setHeight 5
+call c.setRectangularWallHeight 10
+modify
+walls
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtStart 12
+call c.setSlopingWallHeightAtEnd 8
+call right.setHeight 30
+modify
+walls
+@ modifyWalls() sets the height at end of a sloping wall unless it equals the height (WLC:1334-1349, 1685-1694)
+wall a 0 0 300 400 7.5 250
+wlisten a
+select a
+new undo
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtStart 200
+call c.setSlopingWallHeightAtEnd 220
+modify
+walls
+call c.setSlopingWallHeightAtEnd 200
+modify
+walls
+call c.setShape null
+modify
+walls
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtStart null
+modify
+walls
+call c.setSlopingWallHeightAtStart 150
+call c.setSlopingWallHeightAtEnd null
+modify
+walls
+undo 0
+walls
+@ modifyWalls() makes the walls round, or straight again with an arc of 0 (WLC:1330-1333, 1698-1704)
+wall a 0 0 300 400 7.5 250
+wlisten a
+select a
+new undo
+call c.setArcExtentInDegrees 90
+modify
+walls
+call c.setArcExtentInDegrees 0
+modify
+walls
+call c.setArcExtentInDegrees null
+modify
+walls
+undo 1
+walls
+redo 1
+walls
+@ modifyWalls() moves the points of a wall and of the walls joined to its start (WLC:1733-1784)
+wall a 0 0 300 0 7.5 250
+wall b 300 0 300 400 7.5 250
+wall c 300 400 0 400 7.5 250
+wall d 0 0 0 400 7.5 250
+wall e 0 400 0 0 7.5 250
+wat a end b
+wat b start a
+wat b end c
+wat c start b
+wat c end d
+wat d end c
+wat d start e
+wat e start d
+wlisten a
+wlisten b
+wlisten c
+wlisten d
+wlisten e
+select b
+new undo
+call c.setYStart 1
+call c.setYEnd 399
+modify
+walls
+undo 0
+walls
+select d
+new undo
+call c.setYStart 399
+call c.setYEnd 1
+modify
+walls
+select a
+new undo
+call c.setXEnd 303
+modify
+walls
+@ modifyWalls() moves the points of the walls joined to its end, whichever side joins (WLC:1759-1783)
+wall a 0 0 100 0 7.5 250
+wall b 100 0 100 100 7.5 250
+wall c 100 100 180 100 7.5 250
+wat a end b
+wat b start a
+wat b end c
+wat c end b
+wlisten a
+wlisten b
+wlisten c
+select b
+new undo
+call c.setYEnd 160
+modify
+walls
+select c
+new undo
+call c.setXEnd 180
+modify
+walls
+@ modifyWalls() moves a wall whose neighbour does not point back to it (WLC:1733-1784)
+wall a 0 0 100 0 7.5 250
+wall b 100 0 100 100 7.5 250
+wall c 0 0 0 0 7.5 250
+wat b start a
+wat b end a
+select b
+new undo
+call c.setYStart 1
+call c.setYEnd 102
+modify
+walls
+@ modifyWalls() changes nothing when the selection shares no value, then undo and redo (WLC:1287-1394, 1497-1518)
+wall a 0 0 300 400 7.5 250
+wall b 10 20 100 0 9 260
+wlisten a
+wlisten b
+select a b
+new undo
+modify
+walls
+undo 0
+redo 0
+@ modifyWalls() keeps the thickness of each baseboard when the walls differ, and a top painted by default (WLC:1325-1329, 1598-1605, 1669-1676, 1682-1684)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a RightSideBaseboard bb:2,10,-,-
+wset b RightSideBaseboard bb:3,11,-,-
+wset a TopColor c:FF445566
+wlisten a
+wlisten b
+select a b
+new undo
+call right.setVisible true
+call c.setTopPaint e:DEFAULT
+call c.setSlopingWallHeightAtStart null
+call c.setSlopingWallHeightAtEnd 300
+modify
+walls
+undo 0
+walls
