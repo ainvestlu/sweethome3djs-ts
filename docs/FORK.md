@@ -5757,6 +5757,9 @@ the hit-test queries, item 24, are out of scope).
   and for the counterpart call of each setter (`setXStart` -> `setXEnd(xStart, false)` and the five others, whose argument is the box just set). It skips the equality test only. A call from outside
   keeps the value reading of ruling V2-T5-1 (a JS caller has no box identity); the other calls of `setOrientation` (the start values handed to the end setters) are not forced: whether they share a box with the held
   end depends on the history of the line, which no number can say.
+- Null is no fresh box: a null handed to a setter (the counterpart call with an emptied value, `setYStart(null)` after `setYEnd(null)` in an ELEVATION line) is compared with the held null by `!=`, which is false, so Java skips
+  the body and fires nothing; `fresh` therefore counts only for a non-null value (`(fresh && value != null) || !Object.is(...)`). The first version forced null too and fired a spurious `Y_END null -> null` (found by the re-review);
+  the fixture's section has the case (`DIAGONAL`, `setYEnd(null)`, `ELEVATION`, `setYStart(null)` ends with `Y_START 200.0 -> null` alone), red with the null guard removed.
 - Proof: "runs the body of the end point setters Java hands (float)(...) values to ... (DLC:520-547, 583-591 ...)" (`DimensionLineController.test.mjs`), red before the fix (the two events missing, `dist=100.4`
   for 100.0, `1.0E-30` for 0.0), also red with the `fresh` test removed from all six setters, or the argument removed from the three casts together. It gives `Object.is` in `setDistanceToEndPoint` its witness through the
   `-0` case, and replaces the "no witness" remark of defect 374.

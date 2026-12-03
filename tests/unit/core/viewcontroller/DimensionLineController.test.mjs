@@ -577,6 +577,15 @@ test('DimensionLineController runs the body of the end point setters Java hands 
     t.act(`setOrientation ${P.S.enumName(DimensionLineOrientation, o)}`, () => co.setOrientation(o));
     t.line(`S ${P.state(co)}`);
   }
+  const cn = new DimensionLineController(new Home(), 100, 200, tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(cn, KINDS);
+  t.act('DIAGONAL, an end ordinate of null, ELEVATION, a start ordinate of null', () => {
+    cn.setOrientation(DIAGONAL);
+    cn.setYEnd(null);
+    cn.setOrientation(ELEVATION);
+    cn.setYStart(null);
+  });
+  t.line(`S ${P.state(cn)}`);
   compare(t, 'DLC fresh end points');
 });
 

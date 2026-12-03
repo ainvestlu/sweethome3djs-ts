@@ -304,7 +304,7 @@ class DimensionLineController implements Controller {
         if (xStart != null) {
             xStart = Math.fround(xStart);
         }
-        if (fresh || !Object.is(xStart, this.xStart)) {
+        if ((fresh && xStart != null) || !Object.is(xStart, this.xStart)) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange("X_START", oldXStart, xStart);
@@ -327,7 +327,7 @@ class DimensionLineController implements Controller {
         if (yStart != null) {
             yStart = Math.fround(yStart);
         }
-        if (fresh || !Object.is(yStart, this.yStart)) {
+        if ((fresh && yStart != null) || !Object.is(yStart, this.yStart)) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange("Y_START", oldYStart, yStart);
@@ -350,7 +350,7 @@ class DimensionLineController implements Controller {
         if (elevationStart != null) {
             elevationStart = Math.fround(elevationStart);
         }
-        if (fresh || !Object.is(elevationStart, this.elevationStart)) {
+        if ((fresh && elevationStart != null) || !Object.is(elevationStart, this.elevationStart)) {
             const oldElevationStart = this.elevationStart;
             this.elevationStart = elevationStart;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_START", oldElevationStart, elevationStart);
@@ -373,7 +373,7 @@ class DimensionLineController implements Controller {
         if (xEnd != null) {
             xEnd = Math.fround(xEnd);
         }
-        if (fresh || !Object.is(xEnd, this.xEnd)) {
+        if ((fresh && xEnd != null) || !Object.is(xEnd, this.xEnd)) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange("X_END", oldXEnd, xEnd);
@@ -396,7 +396,7 @@ class DimensionLineController implements Controller {
         if (yEnd != null) {
             yEnd = Math.fround(yEnd);
         }
-        if (fresh || !Object.is(yEnd, this.yEnd)) {
+        if ((fresh && yEnd != null) || !Object.is(yEnd, this.yEnd)) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange("Y_END", oldYEnd, yEnd);
@@ -419,7 +419,7 @@ class DimensionLineController implements Controller {
         if (elevationEnd != null) {
             elevationEnd = Math.fround(elevationEnd);
         }
-        if (fresh || !Object.is(elevationEnd, this.elevationEnd)) {
+        if ((fresh && elevationEnd != null) || !Object.is(elevationEnd, this.elevationEnd)) {
             const oldElevationEnd = this.elevationEnd;
             this.elevationEnd = elevationEnd;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_END", oldElevationEnd, elevationEnd);

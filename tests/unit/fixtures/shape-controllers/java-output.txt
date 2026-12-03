@@ -1066,6 +1066,17 @@
 #       line("S " + dcState(co));
 #     }
 #
+#     // a null handed to the counterpart setter is no fresh box: Java compares null with the held null and skips the body
+#     final DimensionLineController cn = new DimensionLineController(new Home(), 100f, 200f, new Prefs(), factory(), null);
+#     listenAll(cn, DimensionLineController.Property.class, "E");
+#     act("DIAGONAL, an end ordinate of null, ELEVATION, a start ordinate of null", () -> {
+#       cn.setOrientation(DimensionLineController.DimensionLineOrientation.DIAGONAL);
+#       cn.setYEnd(null);
+#       cn.setOrientation(DimensionLineController.DimensionLineOrientation.ELEVATION);
+#       cn.setYStart(null);
+#     });
+#     line("S " + dcState(cn));
+#
 #     section("DLC created line");
 #     // the protected createDimensionLine(float x7) ignores its arguments, adds the line of the edited values, and unboxes them
 #     act("a controller of no line", () -> new SubDimension(new Home()).make());
@@ -2409,6 +2420,13 @@ E DISTANCE_TO_END_POINT 100.0 0.0
 E X_END 1.0E7 1.00001E7
 E DISTANCE_TO_END_POINT 0.0 100.0
 S xs=1.0E7 ys=0.0 es=0.0 xe=1.00001E7 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A DIAGONAL, an end ordinate of null, ELEVATION, a start ordinate of null
+E ORIENTATION ELEVATION DIAGONAL
+E Y_END 200.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+E ORIENTATION DIAGONAL ELEVATION
+E Y_START 200.0 null
+S xs=100.0 ys=null es=0.0 xe=100.0 ye=null ee=250.0 dist=null editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
 @ DLC created line
 A a controller of no line
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null
