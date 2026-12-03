@@ -1167,7 +1167,7 @@ declare class UserPreferences {
      * Changes the unit currently in use, and notifies listeners of this change.
      * @param {LengthUnit} unit one of the values of Unit.
      */
-    public setUnit(unit: LengthUnit);
+    public setUnit(unit: LengthUnit | null);
 
     /**
      * Returns the preferred language to display information, noted with an ISO 639 code
@@ -1180,9 +1180,9 @@ declare class UserPreferences {
      * If {@linkplain #isLanguageEditable() language can be changed}, sets the preferred language to display information,
      * changes current default locale accordingly and notifies listeners of this change.
      * @param {string} language an ISO 639 code that may be followed by an underscore and an ISO 3166 code
-     * (for example fr, de, it, en_US, zh_CN).
+     * (for example fr, de, it, en_US, zh_CN). A null language throws a TypeError (Java's NullPointerException) inside.
      */
-    public setLanguage(language: string);
+    public setLanguage(language: string | null);
 
     /**
      * Returns <code>true</code> if the language in preferences can be set.
@@ -1224,13 +1224,13 @@ declare class UserPreferences {
      * if prices aren't used in application.
      * @return {string}
      */
-    public getCurrency(): string;
+    public getCurrency(): string | null;
 
     /**
      * Sets the currency in use.
      * @param {string} currency
      */
-    public setCurrency(currency: string);
+    public setCurrency(currency: string | null);
 
     /**
      * Returns <code>true</code> if Value Added Tax should be taken in account in prices.
@@ -1280,6 +1280,18 @@ declare class UserPreferences {
      * @param {boolean} navigationPanelVisible
      */
     public setNavigationPanelVisible(navigationPanelVisible: boolean);
+
+    /**
+     * Returns whether interactive editing in 3D view is enabled or not.
+     * @return {boolean}
+     */
+    public isEditingIn3DViewEnabled(): boolean;
+
+    /**
+     * Sets whether interactive editing in 3D view is enabled or not.
+     * @param {boolean} editingIn3DViewEnabled
+     */
+    public setEditingIn3DViewEnabled(editingIn3DViewEnabled: boolean);
 
     /**
      * Sets whether aerial view should be centered on selection or not.
@@ -1359,13 +1371,13 @@ declare class UserPreferences {
      * if the default font should be the default one in the application.
      * @return {string}
      */
-    public getDefaultFontName(): string;
+    public getDefaultFontName(): string | null;
 
     /**
      * Sets the name of the font that should be used by default.
      * @param {string} defaultFontName
      */
-    public setDefaultFontName(defaultFontName: string);
+    public setDefaultFontName(defaultFontName: string | null);
 
     /**
      * Returns <code>true</code> if furniture should be viewed from its top in plan.
@@ -1410,29 +1422,29 @@ declare class UserPreferences {
 
     /**
      * Returns the wall pattern in plan used by default.
-     * @return {URLContent}
+     * @return {TextureImage}
      */
-    public getWallPattern(): URLContent;
+    public getWallPattern(): TextureImage | null;
 
     /**
      * Sets how walls should be displayed in plan by default, and notifies
      * listeners of this change.
-     * @param {URLContent} wallPattern
+     * @param {TextureImage} wallPattern
      */
-    public setWallPattern(wallPattern: URLContent);
+    public setWallPattern(wallPattern: TextureImage | null);
 
     /**
      * Returns the pattern used for new walls in plan or <code>null</code> if it's not set.
-     * @return {URLContent}
+     * @return {TextureImage}
      */
-    public getNewWallPattern(): URLContent;
+    public getNewWallPattern(): TextureImage | null;
 
     /**
      * Sets how new walls should be displayed in plan, and notifies
      * listeners of this change.
-     * @param {URLContent} newWallPattern
+     * @param {TextureImage} newWallPattern
      */
-    public setNewWallPattern(newWallPattern: URLContent);
+    public setNewWallPattern(newWallPattern: TextureImage | null);
 
     /**
      * Returns default thickness of new walls in home.

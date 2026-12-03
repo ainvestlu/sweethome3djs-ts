@@ -94,6 +94,7 @@
   "sh3djs/src/core/viewcontroller/TextureChoiceView.ts",
   "sh3djs/src/core/viewcontroller/ThreadedTaskView.ts",
   "sh3djs/src/core/viewcontroller/TransferableView.ts",
+  "sh3djs/src/core/viewcontroller/UserPreferencesController.ts",
   "sh3djs/src/core/viewcontroller/VideoController.ts",
   "sh3djs/src/core/viewcontroller/View.ts",
   "sh3djs/src/core/viewcontroller/View3D.ts",

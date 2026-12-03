@@ -26,21 +26,21 @@ class UserPreferencesController implements Controller {
 
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    private readonly preferences: any;
+    private readonly preferences: UserPreferences;
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly homeController: HomeController;
+    private readonly homeController: HomeController | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    private userPreferencesView: DialogView = null;
+    private userPreferencesView: DialogView | null = null;
 
-    private language: string = null;
+    private language: string | null = null;
 
-    private unit: LengthUnit = null;
+    private unit: LengthUnit | null = null;
 
-    private currency: string = null;
+    private currency: string | null = null;
 
     private valueAddedTaxEnabled: boolean = false;
 
@@ -60,7 +60,7 @@ class UserPreferencesController implements Controller {
 
     private gridVisible: boolean = false;
 
-    private defaultFontName: string = null;
+    private defaultFontName: string | null = null;
 
     private furnitureViewedFromTop: boolean = false;
 
@@ -68,9 +68,9 @@ class UserPreferencesController implements Controller {
 
     private roomFloorColoredOrTextured: boolean = false;
 
-    private wallPattern: TextureImage = null;
+    private wallPattern: TextureImage | null = null;
 
-    private newWallPattern: TextureImage = null;
+    private newWallPattern: TextureImage | null = null;
 
     private newWallThickness: number = 0;
 
@@ -88,8 +88,8 @@ class UserPreferencesController implements Controller {
      * Creates the controller of user preferences view. Java's two constructors, with and without the home controller, are this one:
      * the home controller, which the application's preferences view gives, defaults to <code>null</code>.
      */
-    public constructor(preferences: any, viewFactory: ViewFactory, contentManager: ContentManager,
-                       homeController: HomeController = null) {
+    public constructor(preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
+                       homeController: HomeController | null = null) {
         this.preferences = preferences;
         this.viewFactory = viewFactory;
         this.homeController = homeController;
@@ -112,7 +112,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener): void {
+    public addPropertyChangeListener(property: UserPreferencesController.Property, listener: Home.Listener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null'); // defect 360
         }
@@ -120,7 +120,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener): void {
+    public removePropertyChangeListener(property: UserPreferencesController.Property, listener: Home.Listener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null'); // defect 360
         }
@@ -169,7 +169,7 @@ class UserPreferencesController implements Controller {
      * may render it differently.
      * The implementation of this method always returns <code>true</code> except for <code>LANGUAGE</code> if it's not editable.
      */
-    public isPropertyEditable(property: any): boolean {
+    public isPropertyEditable(property: UserPreferencesController.Property): boolean {
         switch (property) {
             case "LANGUAGE":
                 return this.preferences.isLanguageEditable();
@@ -179,7 +179,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Sets the edited language. */
-    public setLanguage(language: string): void {
+    public setLanguage(language: string | null): void {
         if (language !== this.language) {
             const oldLanguage = this.language;
             this.language = language;
@@ -188,12 +188,12 @@ class UserPreferencesController implements Controller {
     }
 
     /** Returns the edited language. */
-    public getLanguage(): string {
+    public getLanguage(): string | null {
         return this.language;
     }
 
     /** Sets the edited unit. */
-    public setUnit(unit: LengthUnit): void {
+    public setUnit(unit: LengthUnit | null): void {
         if (unit !== this.unit) {
             const oldUnit = this.unit;
             this.unit = unit;
@@ -202,12 +202,12 @@ class UserPreferencesController implements Controller {
     }
 
     /** Returns the edited unit. */
-    public getUnit(): LengthUnit {
+    public getUnit(): LengthUnit | null {
         return this.unit;
     }
 
     /** Sets the edited currency. */
-    public setCurrency(currency: string): void {
+    public setCurrency(currency: string | null): void {
         if (currency !== this.currency) {
             const oldCurrency = this.currency;
             this.currency = currency;
@@ -219,7 +219,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Returns the edited currency. */
-    public getCurrency(): string {
+    public getCurrency(): string | null {
         return this.currency;
     }
 
@@ -341,7 +341,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Sets the name of the font that should be used by default. */
-    public setDefaultFontName(defaultFontName: string): void {
+    public setDefaultFontName(defaultFontName: string | null): void {
         if (defaultFontName !== this.defaultFontName) {
             const oldName = this.defaultFontName;
             this.defaultFontName = defaultFontName;
@@ -353,7 +353,7 @@ class UserPreferencesController implements Controller {
      * Returns the name of the font that should be used by default or <code>null</code>
      * if the default font should be the default one in the application.
      */
-    public getDefaultFontName(): string {
+    public getDefaultFontName(): string | null {
         return this.defaultFontName;
     }
 
@@ -398,7 +398,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Sets default walls top pattern in plan, and notifies listeners of this change. */
-    public setWallPattern(wallPattern: TextureImage): void {
+    public setWallPattern(wallPattern: TextureImage | null): void {
         if (this.wallPattern !== wallPattern) {
             const oldWallPattern = this.wallPattern;
             this.wallPattern = wallPattern;
@@ -407,12 +407,12 @@ class UserPreferencesController implements Controller {
     }
 
     /** Returns the default walls top pattern in plan. */
-    public getWallPattern(): TextureImage {
+    public getWallPattern(): TextureImage | null {
         return this.wallPattern;
     }
 
     /** Sets the edited new wall top pattern in plan, and notifies listeners of this change. */
-    public setNewWallPattern(newWallPattern: TextureImage): void {
+    public setNewWallPattern(newWallPattern: TextureImage | null): void {
         if (this.newWallPattern !== newWallPattern) {
             const oldNewWallPattern = this.newWallPattern;
             this.newWallPattern = newWallPattern;
@@ -421,7 +421,7 @@ class UserPreferencesController implements Controller {
     }
 
     /** Returns the edited new wall top pattern in plan. */
-    public getNewWallPattern(): TextureImage {
+    public getNewWallPattern(): TextureImage | null {
         return this.newWallPattern;
     }
 
