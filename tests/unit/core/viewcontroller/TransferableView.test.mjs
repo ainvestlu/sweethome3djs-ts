@@ -25,5 +25,9 @@ test('TransferableView.DataType(String) is a protected constructor, called by a 
 test('TransferableView.DataType.PLAN_IMAGE and FURNITURE_LIST are the two predefined types (TV:33-34)', () => {
   assert.equal(DataType.PLAN_IMAGE.name(), 'PLAN_IMAGE');
   assert.equal(DataType.FURNITURE_LIST.name(), 'FURNITURE_LIST');
-  assert.equal(DataType.PLAN_IMAGE, DataType.PLAN_IMAGE);
+  // TV:33-34 `public static final DataType PLAN_IMAGE = new DataType("PLAN_IMAGE")`: instances of the class, two distinct values, named
+  // by toString
+  assert.ok(DataType.PLAN_IMAGE instanceof DataType && DataType.FURNITURE_LIST instanceof DataType);
+  assert.notEqual(DataType.PLAN_IMAGE, DataType.FURNITURE_LIST);
+  assert.deepEqual([DataType.PLAN_IMAGE.toString(), DataType.FURNITURE_LIST.toString()], ['PLAN_IMAGE', 'FURNITURE_LIST']); // TV:46-49
 });

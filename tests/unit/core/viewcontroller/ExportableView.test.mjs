@@ -21,5 +21,8 @@ test('ExportableView.FormatType(String) keeps the name it is given, as name() an
 test('ExportableView.FormatType.SVG and CSV are the two predefined types (EV:37-38)', () => {
   assert.equal(FormatType.SVG.name(), 'SVG');
   assert.equal(FormatType.CSV.name(), 'CSV');
-  assert.equal(FormatType.SVG, FormatType.SVG);
+  // EV:37-38 `public static final FormatType SVG = new FormatType("SVG")`: instances of the class, two distinct values, named by toString
+  assert.ok(FormatType.SVG instanceof FormatType && FormatType.CSV instanceof FormatType);
+  assert.notEqual(FormatType.SVG, FormatType.CSV);
+  assert.deepEqual([FormatType.SVG.toString(), FormatType.CSV.toString()], ['SVG', 'CSV']); // EV:51-53
 });

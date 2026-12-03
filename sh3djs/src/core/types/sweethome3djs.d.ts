@@ -1128,7 +1128,7 @@ declare class UserPreferences {
     /**
      * Returns the renderer used to create photos, <code>null</code> when none was chosen (<code>UserPreferences.getPhotoRenderer</code>).
      * The hand-written <code>UserPreferences.js</code> does not implement it yet: the photo and video controllers call it
-     * (<code>docs/REFACTOR.md</code>, "Next wave (viewcontroller)", item 15).
+     * (<code>docs/REFACTOR.md</code>, "Next plan (viewcontroller plan 2): carried from plan 1", item 26).
      */
     getPhotoRenderer(): string | null;
 
