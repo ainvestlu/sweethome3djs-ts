@@ -649,6 +649,7 @@ the 15 counted are, in order:
 | 409 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.storeCamera(null)` stored the camera when other cameras were stored, where Java throws a `NullPointerException` at `name.equals` | `git log --grep "(V3-T4, defect 409)"` |
 | 410 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.deleteCameras` accepted a null list, and a list longer than the stored cameras, where Java throws a `NullPointerException` and an `IllegalArgumentException` | `git log --grep "(V3-T4, defect 410)"` |
 | 411 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.TopCameraState` computed the aerial view bounds, the distances and the camera's position in doubles, where Java computes them with floats | `git log --grep "(V3-T4, defect 411)"` |
+| 412 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.ObserverCameraState` took its commands' deltas as doubles and multiplied the sines and cosines unrounded, where Java's parameters and casts are floats | `git log --grep "(V3-T4, defect 412)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6240,6 +6241,21 @@ the hit-test queries, item 24, are out of scope).
   (the hand-written sections alone left 48 of the first draft's 63 sites alive; the redundant ones were dropped, the others each got a witness).
 - Reach: every top camera move of the 3D view (the mouse wheel and arrows, the aerial view's centring on a selection, every item added, moved or deleted).
 - Proof: the sections above and the 26 hand-written ones that Java's floats made red (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix.
+
+### HomeController3D.ObserverCameraState moved its camera in doubles (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 412)
+
+- Java: the commands take `float delta` (`HomeController3D.java:1430-1493`); `moveCamera` sets `x - (float)Math.sin(yaw) * delta` and `y + (float)Math.cos(yaw) * delta` (`:1431-1436`) and
+  `moveCameraSideways` `x - (float)Math.cos(yaw) * delta`, `y - (float)Math.sin(yaw) * delta` (`:1439-1444`): the sine is cast to a float and the product is a float product; `elevateCamera`,
+  `rotateCameraYaw`, `rotateCameraPitch` and `modifyFieldOfView` add `delta` to a float.
+- Before: the deltas were the doubles a caller gave and the products of unrounded sines (section "the observer camera moves, sideways and turns around in floats": a camera at yaw 0.3 moved by 0.1 and then by the double 0.3 ended at y `-2.9178655`, Java `-2.9178653`).
+- After: `Math.fround` of each `delta` at entry (six methods), and of the sine or cosine and of the product in the two move methods. The sums with the camera's own value, the clamps and the
+  `(float)Math.PI / 2` bounds are left as they were: a float sum that the camera's setter rounds again, a clamp whose bounds are floats (or whose rounded result is the same float), give Java's values
+  (removing the first draft's rounds of the sums, the elevation, the pitch bounds and the field of view sum left every random home the same).
+- Witnesses printed by OpenJDK 21: the 4 sections "the observer state computes its camera in floats, witness 1 ... 4", picked from 4000 random observers (all four units, levels, magnitudes of 1 to
+  100) as a greedy cover of the mutants: removing any single `Math.fround` of the class (14 sites) turns at least one of them red; the section "the observer camera moves, sideways and turns around
+  in floats" and "a camera stored, recalled and deleted fires the home's events in Java's order" (hand-written) were red too.
+- Reach: the 3D view's navigation panel and the arrow keys move the observer camera through these commands.
+- Proof: the six sections above (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

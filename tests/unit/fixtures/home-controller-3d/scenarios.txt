@@ -20,6 +20,26 @@ listen obs
 new
 call c.moveCamera 10
 state
+@ the observer camera moves, sideways and turns around in floats (HC3:1430-1445, 1468-1473)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+call obs.setYaw 0.3
+call obs.setX 12.7
+call obs.setY -3.3
+listen obs
+new
+call c.moveCamera 0.1
+call c.moveCamera d:0.3
+call c.moveCamera 1234.567
+call c.moveCamera -77.7
+call c.moveCameraSideways 0.1
+call c.moveCameraSideways d:0.7
+call c.moveCameraSideways 999.9
+call c.rotateCameraYaw 0.1
+call c.rotateCameraYaw d:0.2
+call c.rotateCameraYaw 3.7
+call c.rotateCameraYaw -9.1
+state
 @ the observer camera pitch stays between -90 and 90 degrees (HC3:1475-1483)
 prefs unit CENTIMETER
 call home.setCamera i:obs
@@ -352,6 +372,21 @@ call c.deleteCameras null
 state
 call home.setStoredCameras list:
 call c.deleteCameras null
+@ a camera stored, recalled and deleted fires the home's events in Java's order (HC3:208-269)
+prefs unit CENTIMETER
+listen home
+listen top
+listen obs
+new
+call c.storeCamera s:A
+call c.viewFromObserver
+call c.moveCamera 50
+call c.storeCamera s:B
+call c.viewFromTop
+state
+call c.goToCamera i:o1
+call home.getStoredCameras
+call c.deleteCameras list:
 @ the observer camera elevation follows the selected level when it is adjusted (HC3:137-154)
 prefs unit CENTIMETER
 level l1 Ground 0 12 250
@@ -1029,4 +1064,67 @@ call c.moveCamera 20.7196
 call c.moveCamera 1.0239
 call c.rotateCameraYaw 17.6666
 call c.rotateCameraPitch -16.02
+state
+@ the observer state computes its camera in floats, witness 1 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+prefs unit METER
+call home.setCamera i:obs
+call obs.setX 7586.1905
+call obs.setY 3217.2
+call obs.setZ 24987.7
+call obs.setYaw 0.860115
+call obs.setPitch -0.9
+call obs.setFieldOfView 0.992
+new
+call c.moveCameraSideways d:25632.578415815056
+call c.moveCamera d:-12511.427248667685
+call c.modifyFieldOfView -0.3
+call c.modifyFieldOfView -0.261
+call c.moveCamera d:25274.487036995815
+call c.rotateCameraYaw d:-3.2020643408566194
+state
+@ the observer state computes its camera in floats, witness 2 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+prefs unit MILLIMETER
+call home.setCamera i:obs
+call obs.setX 1292.941435
+call obs.setY -735.0383
+call obs.setZ 503.4761
+call obs.setYaw -2.067
+call obs.setPitch 0.316515
+call obs.setFieldOfView 1.2351
+new
+call c.elevateCamera d:-431.59010598573946
+call c.rotateCameraPitch -1.038
+call c.rotateCameraYaw 1.618
+call c.moveCameraSideways 2743.873
+call c.elevateCamera 1130.4382
+call c.moveCamera d:2345.0546483996995
+state
+@ the observer state computes its camera in floats, witness 3 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+call obs.setX 1711.215
+call obs.setY 3087.5238
+call obs.setZ 1171.9
+call obs.setYaw 6.666
+call obs.setPitch -0.8587
+call obs.setFieldOfView 1.234284
+new
+call c.rotateCameraYaw -0.542937
+call c.elevateCamera 747.8
+call c.elevateCamera d:-1416.1731999710396
+call c.rotateCameraPitch d:0.7253243236531159
+state
+@ the observer state computes its camera in floats, witness 4 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+prefs unit MILLIMETER
+call home.setCamera i:obs
+call obs.setX 401.22
+call obs.setY 135.1
+call obs.setZ 241.4
+call obs.setYaw -1.29
+call obs.setPitch 0.4
+call obs.setFieldOfView 1.0
+new
+call c.rotateCameraPitch -0.5789
+call c.rotateCameraPitch 1.3203
+call c.modifyFieldOfView d:-0.30992880996677075
 state

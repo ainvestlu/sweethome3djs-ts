@@ -1626,9 +1626,10 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public moveCamera(delta: number) {
+            delta = Math.fround(delta);
             super.moveCamera(delta);
-            this.observerCamera.setX(this.observerCamera.getX() - <number>Math.sin(this.observerCamera.getYaw()) * delta);
-            this.observerCamera.setY(this.observerCamera.getY() + <number>Math.cos(this.observerCamera.getYaw()) * delta);
+            this.observerCamera.setX(this.observerCamera.getX() - Math.fround(Math.fround(Math.sin(this.observerCamera.getYaw())) * delta));
+            this.observerCamera.setY(this.observerCamera.getY() + Math.fround(Math.fround(Math.cos(this.observerCamera.getYaw())) * delta));
             this.selectCamera();
         }
 
@@ -1637,9 +1638,10 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public moveCameraSideways(delta: number) {
+            delta = Math.fround(delta);
             super.moveCameraSideways(delta);
-            this.observerCamera.setX(this.observerCamera.getX() - <number>Math.cos(this.observerCamera.getYaw()) * delta);
-            this.observerCamera.setY(this.observerCamera.getY() - <number>Math.sin(this.observerCamera.getYaw()) * delta);
+            this.observerCamera.setX(this.observerCamera.getX() - Math.fround(Math.fround(Math.cos(this.observerCamera.getYaw())) * delta));
+            this.observerCamera.setY(this.observerCamera.getY() - Math.fround(Math.fround(Math.sin(this.observerCamera.getYaw())) * delta));
             this.selectCamera();
         }
 
@@ -1648,6 +1650,7 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public elevateCamera(delta: number) {
+            delta = Math.fround(delta);
             super.elevateCamera(delta);
             let newElevation: number = this.observerCamera.getZ() + delta;
             newElevation = Math.min(Math.max(newElevation, this.getMinimumElevation()), this.__parent.preferences.getLengthUnit().getMaximumElevation());
@@ -1673,6 +1676,7 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public rotateCameraYaw(delta: number) {
+            delta = Math.fround(delta);
             super.rotateCameraYaw(delta);
             this.observerCamera.setYaw(this.observerCamera.getYaw() + delta);
             this.selectCamera();
@@ -1683,6 +1687,7 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public rotateCameraPitch(delta: number) {
+            delta = Math.fround(delta);
             super.rotateCameraPitch(delta);
             let newPitch: number = this.observerCamera.getPitch() + delta;
             newPitch = Math.min(Math.max(-<number>Math.PI / 2, newPitch), <number>Math.PI / 2);
@@ -1695,6 +1700,7 @@ namespace HomeController3D {
          * @param {number} delta
          */
         public modifyFieldOfView(delta: number) {
+            delta = Math.fround(delta);
             super.modifyFieldOfView(delta);
             let newFieldOfView: number = this.observerCamera.getFieldOfView() + delta;
             newFieldOfView = <number>Math.min(Math.max(/* toRadians */(x => x * Math.PI / 180)(2), newFieldOfView), /* toRadians */(x => x * Math.PI / 180)(120));

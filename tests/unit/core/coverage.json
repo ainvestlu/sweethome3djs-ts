@@ -2674,15 +2674,15 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
     "lines": {
-      "covered": 1760,
-      "total": 1843
+      "covered": 1771,
+      "total": 1849
     },
     "branches": {
       "covered": 378,
       "total": 432
     },
     "functions": {
-      "covered": 117,
+      "covered": 118,
       "total": 120
     },
     "setAside": {

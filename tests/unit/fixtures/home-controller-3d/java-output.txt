@@ -490,6 +490,45 @@ M obs X 50.0 57.071064
 M obs Y 50.0 57.07107
 A state
 S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(57.071064 57.07107 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera moves, sideways and turns around in floats (HC3:1430-1445, 1468-1473)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A call obs.setYaw 0.3
+A call obs.setX 12.7
+A call obs.setY -3.3
+A listen obs
+A new
+A call c.moveCamera 0.1
+M obs X 12.7 12.670447
+M obs Y -3.3 -3.2044663
+A call c.moveCamera d:0.3
+M obs X 12.670447 12.581791
+M obs Y -3.2044663 -2.9178653
+A call c.moveCamera 1234.567
+M obs X 12.581791 -352.25772
+M obs Y -2.9178653 1176.5092
+A call c.moveCamera -77.7
+M obs X -352.25772 -329.2958
+M obs Y 1176.5092 1102.2795
+A call c.moveCameraSideways 0.1
+M obs X -329.2958 -329.39133
+M obs Y 1102.2795 1102.25
+A call c.moveCameraSideways d:0.7
+M obs X -329.39133 -330.06006
+M obs Y 1102.25 1102.0431
+A call c.moveCameraSideways 999.9
+M obs X -330.06006 -1285.301
+M obs Y 1102.0431 806.5524
+A call c.rotateCameraYaw 0.1
+M obs YAW 0.3 0.4
+A call c.rotateCameraYaw d:0.2
+M obs YAW 0.4 0.6
+A call c.rotateCameraYaw 3.7
+M obs YAW 0.6 4.3
+A call c.rotateCameraYaw -9.1
+M obs YAW 4.3 -4.8
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(-1285.301 806.5524 170.0 -4.8 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
 @ the observer camera pitch stays between -90 and 90 degrees (HC3:1475-1483)
 A prefs unit CENTIMETER
 A call home.setCamera i:obs
@@ -1093,6 +1132,31 @@ S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=
 A call home.setStoredCameras list:
 A call c.deleteCameras null
 X java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "cameras" is null
+@ a camera stored, recalled and deleted fires the home's events in Java's order (HC3:208-269)
+A prefs unit CENTIMETER
+A listen home
+A listen top
+A listen obs
+A new
+M top X 50.0 49.999912
+A call c.storeCamera s:A
+M home STORED_CAMERAS [] [n1]
+A call c.viewFromObserver
+M home CAMERA top obs
+A call c.moveCamera 50
+M obs X 50.0 85.35533
+M obs Y 50.0 85.35535
+A call c.storeCamera s:B
+M home STORED_CAMERAS [n1] [n2,n1]
+A call c.viewFromTop
+M home CAMERA obs top
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(85.35533 85.35535 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n2:ObserverCamera(85.35533 85.35535 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null 'B'), n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'A')] SEL
+A call c.goToCamera i:o1
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Camera.getX()" because "camera" is null
+A call home.getStoredCameras
+R [n2,n1]
+A call c.deleteCameras list:
 @ the observer camera elevation follows the selected level when it is adjusted (HC3:137-154)
 A prefs unit CENTIMETER
 A level l1 Ground 0 12 250
@@ -2317,3 +2381,70 @@ M top Y 372.3447 500.89108
 M top Z 1144.6462 324.055
 A state
 S cam=top top=Camera(1132.0745 500.89108 324.055 20.808191 0.0 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL w0 r0
+@ the observer state computes its camera in floats, witness 1 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+A prefs unit METER
+A call home.setCamera i:obs
+A call obs.setX 7586.1905
+A call obs.setY 3217.2
+A call obs.setZ 24987.7
+A call obs.setYaw 0.860115
+A call obs.setPitch -0.9
+A call obs.setFieldOfView 0.992
+A new
+A call c.moveCameraSideways d:25632.578415815056
+A call c.moveCamera d:-12511.427248667685
+A call c.modifyFieldOfView -0.3
+A call c.modifyFieldOfView -0.261
+A call c.moveCamera d:25274.487036995815
+A call c.rotateCameraYaw d:-3.2020643408566194
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(-18808.578 -7884.1953 24987.7 -2.3419492 -0.9 0.43099996 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer state computes its camera in floats, witness 2 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+A prefs unit MILLIMETER
+A call home.setCamera i:obs
+A call obs.setX 1292.941435
+A call obs.setY -735.0383
+A call obs.setZ 503.4761
+A call obs.setYaw -2.067
+A call obs.setPitch 0.316515
+A call obs.setFieldOfView 1.2351
+A new
+A call c.elevateCamera d:-431.59010598573946
+A call c.rotateCameraPitch -1.038
+A call c.rotateCameraYaw 1.618
+A call c.moveCameraSideways 2743.873
+A call c.elevateCamera 1130.4382
+A call c.moveCamera d:2345.0546483996995
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(-161.05774 2568.5972 1202.3242 -0.44899988 -0.721485 1.2351 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer state computes its camera in floats, witness 3 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A call obs.setX 1711.215
+A call obs.setY 3087.5238
+A call obs.setZ 1171.9
+A call obs.setYaw 6.666
+A call obs.setPitch -0.8587
+A call obs.setFieldOfView 1.234284
+A new
+A call c.rotateCameraYaw -0.542937
+A call c.elevateCamera 747.8
+A call c.elevateCamera d:-1416.1731999710396
+A call c.rotateCameraPitch d:0.7253243236531159
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(1711.215 3087.5237 503.52673 6.123063 -0.13337564 1.234284 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer state computes its camera in floats, witness 4 printed by OpenJDK 21 (HC3:1430-1493, defect 412)
+A prefs unit MILLIMETER
+A call home.setCamera i:obs
+A call obs.setX 401.22
+A call obs.setY 135.1
+A call obs.setZ 241.4
+A call obs.setYaw -1.29
+A call obs.setPitch 0.4
+A call obs.setFieldOfView 1.0
+A new
+A call c.rotateCameraPitch -0.5789
+A call c.rotateCameraPitch 1.3203
+A call c.modifyFieldOfView d:-0.30992880996677075
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(401.22 135.1 241.4 -1.29 1.1414 0.6900712 time=midday PINHOLE null null) stored=[] SEL obs
