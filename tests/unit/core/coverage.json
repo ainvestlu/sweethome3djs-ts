@@ -3598,16 +3598,16 @@
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
     "lines": {
-      "covered": 1972,
-      "total": 1972
+      "covered": 1868,
+      "total": 1868
     },
     "branches": {
-      "covered": 475,
-      "total": 477
+      "covered": 465,
+      "total": 467
     },
     "functions": {
-      "covered": 88,
-      "total": 88
+      "covered": 85,
+      "total": 85
     },
     "setAside": {
       "branches": {
@@ -3626,7 +3626,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 88
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {

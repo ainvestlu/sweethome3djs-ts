@@ -38,96 +38,63 @@ class WallController implements Controller {
 
     /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ leftSideTextureController: TextureChoiceController;
+    /*private*/ leftSideTextureController: TextureChoiceController = null;
 
-    /*private*/ leftSideBaseboardController: BaseboardChoiceController;
+    /*private*/ leftSideBaseboardController: BaseboardChoiceController = null;
 
-    /*private*/ rightSideTextureController: TextureChoiceController;
+    /*private*/ rightSideTextureController: TextureChoiceController = null;
 
-    /*private*/ rightSideBaseboardController: BaseboardChoiceController;
+    /*private*/ rightSideBaseboardController: BaseboardChoiceController = null;
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ wallView: DialogView;
+    /*private*/ wallView: DialogView = null;
 
-    /*private*/ editablePoints: boolean;
+    /*private*/ editablePoints: boolean = false;
 
-    /*private*/ xStart: number;
+    /*private*/ xStart: number = null;
 
-    /*private*/ yStart: number;
+    /*private*/ yStart: number = null;
 
-    /*private*/ xEnd: number;
+    /*private*/ xEnd: number = null;
 
-    /*private*/ yEnd: number;
+    /*private*/ yEnd: number = null;
 
-    /*private*/ length: number;
+    /*private*/ length: number = null;
 
-    /*private*/ distanceToEndPoint: number;
+    /*private*/ distanceToEndPoint: number = null;
 
-    /*private*/ leftSideColor: number;
+    /*private*/ leftSideColor: number = null;
 
-    /*private*/ leftSidePaint: WallController.WallPaint;
+    /*private*/ leftSidePaint: WallController.WallPaint = null;
 
-    /*private*/ leftSideShininess: number;
+    /*private*/ leftSideShininess: number = null;
 
-    /*private*/ rightSideColor: number;
+    /*private*/ rightSideColor: number = null;
 
-    /*private*/ rightSidePaint: WallController.WallPaint;
+    /*private*/ rightSidePaint: WallController.WallPaint = null;
 
-    /*private*/ rightSideShininess: number;
+    /*private*/ rightSideShininess: number = null;
 
-    /*private*/ pattern: TextureImage;
+    /*private*/ pattern: TextureImage = null;
 
-    /*private*/ topColor: number;
+    /*private*/ topColor: number = null;
 
-    /*private*/ topPaint: WallController.WallPaint;
+    /*private*/ topPaint: WallController.WallPaint = null;
 
-    /*private*/ shape: WallController.WallShape;
+    /*private*/ shape: WallController.WallShape = null;
 
-    /*private*/ rectangularWallHeight: number;
+    /*private*/ rectangularWallHeight: number = null;
 
-    /*private*/ slopingWallHeightAtStart: number;
+    /*private*/ slopingWallHeightAtStart: number = null;
 
-    /*private*/ sloppingWallHeightAtEnd: number;
+    /*private*/ sloppingWallHeightAtEnd: number = null;
 
-    /*private*/ thickness: number;
+    /*private*/ thickness: number = null;
 
-    /*private*/ arcExtentInDegrees: number;
+    /*private*/ arcExtentInDegrees: number = null;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.leftSideTextureController === undefined) { this.leftSideTextureController = null; }
-        if (this.leftSideBaseboardController === undefined) { this.leftSideBaseboardController = null; }
-        if (this.rightSideTextureController === undefined) { this.rightSideTextureController = null; }
-        if (this.rightSideBaseboardController === undefined) { this.rightSideBaseboardController = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.wallView === undefined) { this.wallView = null; }
-        if (this.editablePoints === undefined) { this.editablePoints = false; }
-        if (this.xStart === undefined) { this.xStart = null; }
-        if (this.yStart === undefined) { this.yStart = null; }
-        if (this.xEnd === undefined) { this.xEnd = null; }
-        if (this.yEnd === undefined) { this.yEnd = null; }
-        if (this.length === undefined) { this.length = null; }
-        if (this.distanceToEndPoint === undefined) { this.distanceToEndPoint = null; }
-        if (this.leftSideColor === undefined) { this.leftSideColor = null; }
-        if (this.leftSidePaint === undefined) { this.leftSidePaint = null; }
-        if (this.leftSideShininess === undefined) { this.leftSideShininess = null; }
-        if (this.rightSideColor === undefined) { this.rightSideColor = null; }
-        if (this.rightSidePaint === undefined) { this.rightSidePaint = null; }
-        if (this.rightSideShininess === undefined) { this.rightSideShininess = null; }
-        if (this.pattern === undefined) { this.pattern = null; }
-        if (this.topColor === undefined) { this.topColor = null; }
-        if (this.topPaint === undefined) { this.topPaint = null; }
-        if (this.shape === undefined) { this.shape = null; }
-        if (this.rectangularWallHeight === undefined) { this.rectangularWallHeight = null; }
-        if (this.slopingWallHeightAtStart === undefined) { this.slopingWallHeightAtStart = null; }
-        if (this.sloppingWallHeightAtEnd === undefined) { this.sloppingWallHeightAtEnd = null; }
-        if (this.thickness === undefined) { this.thickness = null; }
-        if (this.arcExtentInDegrees === undefined) { this.arcExtentInDegrees = null; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -144,7 +111,7 @@ class WallController implements Controller {
     public getLeftSideTextureController(): TextureChoiceController {
         if (this.leftSideTextureController == null){
             this.leftSideTextureController = new TextureChoiceController(this.preferences.getLocalizedString(WallController, "leftSideTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.leftSideTextureController.addPropertyChangeListener("TEXTURE", new WallController.WallController$0(this));
+            this.leftSideTextureController.addPropertyChangeListener("TEXTURE", () => this.setLeftSidePaint(WallController.WallPaint.TEXTURED));
         }
         return this.leftSideTextureController;
     }
@@ -167,7 +134,7 @@ class WallController implements Controller {
     public getRightSideTextureController(): TextureChoiceController {
         if (this.rightSideTextureController == null){
             this.rightSideTextureController = new TextureChoiceController(this.preferences.getLocalizedString(WallController, "rightSideTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.rightSideTextureController.addPropertyChangeListener("TEXTURE", new WallController.WallController$1(this));
+            this.rightSideTextureController.addPropertyChangeListener("TEXTURE", () => this.setRightSidePaint(WallController.WallPaint.TEXTURED));
         }
         return this.rightSideTextureController;
     }
@@ -224,6 +191,15 @@ class WallController implements Controller {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null'); // defect 383
         }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+    }
+
+    /**
+     * Returns <code>pattern.equals(other)</code>: the pattern's own <code>equals</code> (a <code>HomeTexture</code> compares its fields), else
+     * <code>Object.equals</code>, the identity (a <code>CatalogTexture</code>); the caller has checked that <code>pattern</code> is not null.
+     */
+    private static patternEquals(pattern: TextureImage, other: TextureImage): boolean {
+        const javaObject = <{ equals?(other: TextureImage | null): boolean }>pattern;
+        return javaObject.equals ? javaObject.equals(other) : pattern === other;
     }
 
     /**
@@ -536,7 +512,7 @@ class WallController implements Controller {
                 if (pattern == null){
                     throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.TextureImage.equals(Object)" because "pattern" is null'); // defect 387
                 }
-                if (!/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(pattern,otherPattern))){
+                if (!WallController.patternEquals(pattern, otherPattern)){
                     pattern = null;
                     break;
                 }
@@ -627,9 +603,9 @@ class WallController implements Controller {
                 };}
             }
             if (arcExtent != null){
-                this.setArcExtentInDegrees(<number>/* toDegrees */(x => x * 180 / Math.PI)(arcExtent));
+                this.setArcExtentInDegrees(Math.fround(Math.toDegrees(arcExtent))); // (float)Math.toDegrees, the bridge of Java's constant (item 6, V2-T6-1)
             } else {
-                this.setArcExtentInDegrees(/* size */(<number>selectedWalls.length) === 1 ? new Number(0).valueOf() : null);
+                this.setArcExtentInDegrees(/* size */(<number>selectedWalls.length) === 1 ? 0 : null);
             }
         }
     }
@@ -747,7 +723,7 @@ class WallController implements Controller {
             const wall: Wall = new Wall(xStart, yStart, xEnd, yEnd, 0, 0);
             const arcExtent: number = this.getArcExtentInDegrees();
             if (arcExtent != null){
-                wall.setArcExtent(<number>/* toRadians */(x => x * Math.PI / 180)(arcExtent));
+                wall.setArcExtent(Math.fround(Math.toRadians(arcExtent)));
             }
             this.setLength(wall.getLength(), false);
         } else {
@@ -1233,7 +1209,7 @@ class WallController implements Controller {
         const arcExtentInDegrees: number = this.getArcExtentInDegrees();
         if (xStart != null && yStart != null && xEnd != null && yEnd != null && arcExtentInDegrees != null){
             const wall: Wall = new Wall(xStart, yStart, xEnd, yEnd, 1.0E-5, 0);
-            wall.setArcExtent(<number>/* toRadians */(x => x * Math.PI / 180)(arcExtentInDegrees));
+            wall.setArcExtent(Math.fround(Math.toRadians(arcExtentInDegrees)));
             return wall.getLength();
         } else {
             return null;
@@ -1277,7 +1253,7 @@ class WallController implements Controller {
             const thickness: number = this.getThickness();
             let arcExtent: number = this.getArcExtentInDegrees();
             if (arcExtent != null){
-                arcExtent = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(arcExtent)); // (float)Math.toRadians (defect 386)
+                arcExtent = Math.fround(Math.toRadians(arcExtent)); // (float)Math.toRadians (defect 386)
             }
             let height: number;
             if (this.getShape() === WallController.WallShape.SLOPING_WALL){
@@ -1304,9 +1280,9 @@ class WallController implements Controller {
                     rightSideBaseboardHeight = Math.min(rightSideBaseboardHeight, maxHeight);
                 }
             }
-            const modifiedWalls: WallController.ModifiedWall[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */(<number>selectedWalls.length));
-            for(let i: number = 0; i < modifiedWalls.length; i++) {{
-                modifiedWalls[i] = new WallController.ModifiedWall(/* get */selectedWalls[i]);
+            const modifiedWalls: WallController.ModifiedWall[] = [];
+            for(let i: number = 0; i < /* size */(<number>selectedWalls.length); i++) {{
+                modifiedWalls.push(new WallController.ModifiedWall(/* get */selectedWalls[i]));
             };}
             WallController.doModifyWalls(modifiedWalls, this.preferences.getNewWallBaseboardThickness(), this.preferences.getNewWallBaseboardHeight(), xStart, yStart, xEnd, yEnd, leftSidePaint, leftSideColor, leftSideTexture, leftSideShininess, leftSideBaseboardVisible, leftSideBaseboardThickness, leftSideBaseboardHeight, leftSideBaseboardPaint, leftSideBaseboardColor, leftSideBaseboardTexture, rightSidePaint, rightSideColor, rightSideTexture, rightSideShininess, rightSideBaseboardVisible, rightSideBaseboardThickness, rightSideBaseboardHeight, rightSideBaseboardPaint, rightSideBaseboardColor, rightSideBaseboardTexture, pattern, modifiedTopColor, topColor, height, heightAtEnd, thickness, arcExtent);
             if (this.undoSupport != null){
@@ -1685,42 +1661,6 @@ namespace WallController {
 
         constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedWalls: WallController.ModifiedWall[], newWallBaseboardThickness: number, newWallBaseboardHeight: number, xStart: number, yStart: number, xEnd: number, yEnd: number, leftSidePaint: WallController.WallPaint, leftSideColor: number, leftSideTexture: HomeTexture, leftSideShininess: number, leftSideBaseboardVisible: boolean, leftSideBaseboardThickness: number, leftSideBaseboardHeight: number, leftSideBaseboardPaint: BaseboardChoiceController.BaseboardPaint, leftSideBaseboardColor: number, leftSideBaseboardTexture: HomeTexture, rightSidePaint: WallController.WallPaint, rightSideColor: number, rightSideTexture: HomeTexture, rightSideShininess: number, rightSideBaseboardVisible: boolean, rightSideBaseboardThickness: number, rightSideBaseboardHeight: number, rightSideBaseboardPaint: BaseboardChoiceController.BaseboardPaint, rightSideBaseboardColor: number, rightSideBaseboardTexture: HomeTexture, pattern: TextureImage, modifiedTopColor: boolean, topColor: number, height: number, heightAtEnd: number, thickness: number, arcExtent: number) {
             super(preferences, WallController, "undoModifyWallsName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.modifiedWalls === undefined) { this.modifiedWalls = null; }
-            if (this.newWallBaseboardThickness === undefined) { this.newWallBaseboardThickness = 0; }
-            if (this.newWallBaseboardHeight === undefined) { this.newWallBaseboardHeight = 0; }
-            if (this.xStart === undefined) { this.xStart = null; }
-            if (this.yStart === undefined) { this.yStart = null; }
-            if (this.xEnd === undefined) { this.xEnd = null; }
-            if (this.yEnd === undefined) { this.yEnd = null; }
-            if (this.leftSidePaint === undefined) { this.leftSidePaint = null; }
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; }
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; }
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = null; }
-            if (this.leftSideBaseboardVisible === undefined) { this.leftSideBaseboardVisible = null; }
-            if (this.leftSideBaseboardThickness === undefined) { this.leftSideBaseboardThickness = null; }
-            if (this.leftSideBaseboardHeight === undefined) { this.leftSideBaseboardHeight = null; }
-            if (this.leftSideBaseboardPaint === undefined) { this.leftSideBaseboardPaint = null; }
-            if (this.leftSideBaseboardColor === undefined) { this.leftSideBaseboardColor = null; }
-            if (this.leftSideBaseboardTexture === undefined) { this.leftSideBaseboardTexture = null; }
-            if (this.rightSidePaint === undefined) { this.rightSidePaint = null; }
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; }
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; }
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = null; }
-            if (this.rightSideBaseboardVisible === undefined) { this.rightSideBaseboardVisible = null; }
-            if (this.rightSideBaseboardThickness === undefined) { this.rightSideBaseboardThickness = null; }
-            if (this.rightSideBaseboardHeight === undefined) { this.rightSideBaseboardHeight = null; }
-            if (this.rightSideBaseboardPaint === undefined) { this.rightSideBaseboardPaint = null; }
-            if (this.rightSideBaseboardColor === undefined) { this.rightSideBaseboardColor = null; }
-            if (this.rightSideBaseboardTexture === undefined) { this.rightSideBaseboardTexture = null; }
-            if (this.pattern === undefined) { this.pattern = null; }
-            if (this.modifiedTopColor === undefined) { this.modifiedTopColor = false; }
-            if (this.topColor === undefined) { this.topColor = null; }
-            if (this.height === undefined) { this.height = null; }
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; }
-            if (this.thickness === undefined) { this.thickness = null; }
-            if (this.arcExtent === undefined) { this.arcExtent = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.modifiedWalls = modifiedWalls;
@@ -1827,25 +1767,6 @@ namespace WallController {
         arcExtent: number;
 
         public constructor(wall: Wall) {
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.xStart === undefined) { this.xStart = 0; }
-            if (this.yStart === undefined) { this.yStart = 0; }
-            if (this.xEnd === undefined) { this.xEnd = 0; }
-            if (this.yEnd === undefined) { this.yEnd = 0; }
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; }
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; }
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; }
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; }
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; }
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; }
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; }
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; }
-            if (this.pattern === undefined) { this.pattern = null; }
-            if (this.topColor === undefined) { this.topColor = null; }
-            if (this.height === undefined) { this.height = null; }
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; }
-            if (this.thickness === undefined) { this.thickness = 0; }
-            if (this.arcExtent === undefined) { this.arcExtent = null; }
             this.wall = wall;
             this.xStart = wall.getXStart();
             this.yStart = wall.getYStart();
@@ -1944,31 +1865,6 @@ namespace WallController {
         }
     }
     ModifiedWall["__class"] = "com.eteks.sweethome3d.viewcontroller.WallController.ModifiedWall";
-
-
-    export class WallController$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setLeftSidePaint(WallController.WallPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class WallController$1 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setRightSidePaint(WallController.WallPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
 }
 
 
