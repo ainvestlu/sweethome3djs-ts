@@ -596,6 +596,7 @@ the 15 counted are, in order:
 | 356 | viewcontroller wave, plan 2, Task 4: `LevelController`'s elevation index moves did their `int` differences, sums and decrements in doubles, where Java's wrap at 2^31 (`updateLevelElevationIndex`, `updateLevelElevation`) | `git log --grep "(V2-T4, defect 356)"` |
 | 357 | viewcontroller wave, plan 2, Task 4: `LevelController` read its levels array at index -1 (a selected level the home does not hold) as `undefined`, where Java throws `ArrayIndexOutOfBoundsException` | `git log --grep "(V2-T4, defect 357)"` |
 | 358 | viewcontroller wave, plan 2, Task 4: `LevelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 358)"` |
+| 359 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.setNewWallThickness`, `setNewWallHeight` and `setNewFloorThickness` held the doubles they were given, where Java's parameters and fields are floats (the unit limits clamp included) | `git log --grep "(V2-T4, defect 359)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5420,6 +5421,25 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324 and 348, 352, 354).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 358)"
   (`LevelController.test.mjs`), red before the fix.
+
+### UserPreferencesController's length setters held doubles (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 359)
+
+- Java: `setNewWallThickness(float)`, `setNewWallHeight(float)` and `setNewFloorThickness(float)` (`UserPreferencesController.java:527-533`, `:545-551`, `:563-569`)
+  hold, compare and fire floats, `updateProperties` feeds them `Math.min(Math.max(minimumLength, ...), maximumLength / 10)` of the unit's float limits
+  (`:153-157`) and `modifyUserPreferences` hands them to the preferences (`:690-692`). Printed by OpenJDK 21
+  (`tests/unit/fixtures/level-preferences-controllers/java-output.txt`, `@ UPC float setters`, `@ UPC clamps`): lengths of 4, 120 and 6 inches
+  (`10.16`, `304.8`, `15.24`) fire and are written back as the floats `10.16`, `304.8`, `15.24`; a value below the unit's minimum becomes the float `0.1`, and one
+  above the inch units' maximum `99974.41` (height) or a tenth of it, `9997.44` (thickness, floor).
+- Before: the doubles as they came (`double(10.16)` held, fired and written back); a value below the minimum took the page's double `0.1`
+  (`LengthUnit.js` answers its limits in doubles: `footToCentimeter(3280)` is `99974.40000000001`, Java's float `99974.41`; carried, `docs/REFACTOR.md`, item 43).
+- After: `Math.fround` of the argument at entry of the three setters. The clamp needs nothing more: a double division and one rounding to float give the float
+  division's result (the double carries more than twice the float's digits), so `maximumLength / 10` feeds the setter right, and `Math.min` and `Math.max` of
+  floats are floats. The clamp's witness test gives the controller a unit whose limits are the floats OpenJDK printed.
+- Reach: the preferences dialog's spinners (`JSViewFactory`) pass their numbers to the three setters, and the page's preferences hold doubles
+  (`UserPreferences.java:925`, `:945`, `:1033` take floats; the page's `setNewWallThickness`, `UserPreferences.js:767`, stores what it is given).
+- Proof: "setNewWallThickness, setNewWallHeight and setNewFloorThickness hold, fire and write back the floats ... (defect 359 ...)" and
+  "clamps the new wall thickness, height and floor thickness ... in floats (... defect 359 ...)" (`UserPreferencesController.test.mjs`), red before the fix
+  (`E NEW_WALL_THICKNESS 7.5 double(10.16)`, `thickness=double(9997.440625)`); each of the three roundings removed turns the first red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

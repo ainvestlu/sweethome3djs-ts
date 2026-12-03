@@ -612,6 +612,7 @@ class UserPreferencesController implements Controller {
      * @param {number} newWallThickness
      */
     public setNewWallThickness(newWallThickness: number) {
+        newWallThickness = Math.fround(newWallThickness); // Java's float parameter (defect 359)
         if (newWallThickness !== this.newWallThickness){
             const oldNewWallThickness: number = this.newWallThickness;
             this.newWallThickness = newWallThickness;
@@ -632,6 +633,7 @@ class UserPreferencesController implements Controller {
      * @param {number} newWallHeight
      */
     public setNewWallHeight(newWallHeight: number) {
+        newWallHeight = Math.fround(newWallHeight); // Java's float parameter (defect 359)
         if (newWallHeight !== this.newWallHeight){
             const oldNewWallHeight: number = this.newWallHeight;
             this.newWallHeight = newWallHeight;
@@ -652,6 +654,7 @@ class UserPreferencesController implements Controller {
      * @param {number} newFloorThickness
      */
     public setNewFloorThickness(newFloorThickness: number) {
+        newFloorThickness = Math.fround(newFloorThickness); // Java's float parameter (defect 359)
         if (newFloorThickness !== this.newFloorThickness){
             const oldNewFloorThickness: number = this.newFloorThickness;
             this.newFloorThickness = newFloorThickness;

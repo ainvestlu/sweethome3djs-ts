@@ -86,6 +86,9 @@ test('UserPreferencesController(UserPreferences, ViewFactory, ContentManager, Ho
 // prints as Float.toString, and "double(...)" where the core holds a double.
 const FIXTURE = 'level-preferences-controllers';
 const { LengthUnit } = page;
+const UNITS = [LengthUnit.CENTIMETER, LengthUnit.MILLIMETER, LengthUnit.METER, LengthUnit.INCH, LengthUnit.INCH_FRACTION, LengthUnit.INCH_DECIMALS,
+  LengthUnit.FOOT_DECIMALS];
+const LENGTHS = [0.01, 0.1, 7.62, 0.3, 99974.4, 9997.44, 250, 100000, 1e9, -4, NaN].map(Math.fround);
 const PROPERTIES = ['LANGUAGE', 'UNIT', 'CURRENCY', 'VALUE_ADDED_TAX_ENABLED', 'MAGNETISM_ENABLED', 'RULERS_VISIBLE', 'GRID_VISIBLE', 'DEFAULT_FONT_NAME',
   'FURNITURE_VIEWED_FROM_TOP', 'FURNITURE_MODEL_ICON_SIZE', 'ROOM_FLOOR_COLORED_OR_TEXTURED', 'WALL_PATTERN', 'NEW_WALL_PATTERN', 'NEW_WALL_THICKNESS',
   'NEW_WALL_HEIGHT', 'NEW_FLOOR_THICKNESS', 'FURNITURE_CATALOG_VIEWED_IN_TREE', 'NAVIGATION_PANEL_VISIBLE', 'EDITING_IN_3D_VIEW_ENABLED',
@@ -273,3 +276,38 @@ test('UserPreferencesController.removePropertyChangeListener stops the events of
   });
   compare(t, 'UPC listeners');
 });
+test('UserPreferencesController.setNewWallThickness, setNewWallHeight and setNewFloorThickness hold, fire and write back the floats of the lengths they are given (UPC:524-576, 690-692; defect 359; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const controller = new UserPreferencesController(tracePreferences(page, t), t.viewFactory(), null);
+  listen(t, controller);
+  t.act('set the lengths of 4 inches, 120 inches and 6 inches', () => {
+    controller.setNewWallThickness(10.16);
+    controller.setNewWallHeight(304.8);
+    controller.setNewFloorThickness(15.24);
+  });
+  t.line(`S ${state(t, controller)}`);
+  t.act('modify', () => controller.modifyUserPreferences());
+  const low = { thickness: 0.01, height: 0.01, floor: 0.01 };
+  t.line(`S ${state(t, new UserPreferencesController(tracePreferences(page, t, low), t.viewFactory(), null))}`);
+  compare(t, 'UPC float setters');
+});
+
+test('UserPreferencesController(...) clamps the new wall thickness, height and floor thickness to the unit\'s limits under every unit, in floats (UPC:153-157; defect 359; printed by OpenJDK 21)', () => {
+  // The unit is a double that answers the limits OpenJDK 21 printed for it ("S unit <name> min= max="): LengthUnit.js (page code) computes
+  // them in doubles (docs/REFACTOR.md, item 43), and this test is about the controller's arithmetic.
+  const limits = new Map(javaSection('UPC clamps', FIXTURE).filter((line) => line.startsWith('S unit '))
+    .map((line) => line.match(/^S unit (\S+) min=(\S+) max=(\S+)$/).slice(1)).map(([name, min, max]) => [name, [Math.fround(Number(min)), Math.fround(Number(max))]]));
+  const t = tracer(page);
+  for (const unit of UNITS) {
+    const [min, max] = limits.get(unit.name());
+    const javaUnit = { name: () => unit.name(), getMinimumLength: () => min, getMaximumLength: () => max };
+    t.line(`S unit ${unit.name()} min=${t.float(min)} max=${t.float(max)}`);
+    for (const value of LENGTHS) {
+      const c = new UserPreferencesController(tracePreferences(page, t, { unit: javaUnit, thickness: value, height: value, floor: value }), recordingViewFactory(), null);
+      t.line(`S ${unit.name()} ${page.Float.toString(value)} thickness=${t.float(c.getNewWallThickness())} height=${t.float(c.getNewWallHeight())}`
+        + ` floor=${t.float(c.getNewFloorThickness())}`);
+    }
+  }
+  compare(t, 'UPC clamps');
+});
+
