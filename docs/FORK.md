@@ -5543,6 +5543,8 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the dash pattern field of the polyline dialog (`JSViewFactory`) and the polylines already in a home (a pattern read from a file holds floats).
 - Proof: "PolylineController(...) and setDashPattern compare dash patterns as Arrays.equals does ... (defect 365 ...)" (`PolylineController.test.mjs`), red before
   the fix (`S equal customized patterns ... dash=null pat=null`, `E DASH_PATTERN ... [double(0.1), NaN]`, the `[-0.0] -> [0.0]` event missing).
+- Coverage record (correction of the commit message, which gave the wrong counts): the file's branches went 100 of 113 -> 98 of 105 because the two inline lambdas had 17 branch entries (12 covered, 5
+  uncovered) and the new code has 9 (all covered), and one more branch of `updateProperties` was covered by the new tests: 113 - 17 + 9 = 105, 100 - 12 + 9 + 1 = 98. The branches of the bridge are `core.js`'s.
 
 ### PolylineController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 366)
 
@@ -5714,7 +5716,7 @@ the hit-test queries, item 24, are out of scope).
 - Java: where it computes with a `Float` Java unboxes it, and a null one throws a `NullPointerException` naming it: `setOrientation(PLAN)` tests `this.pitch != 0`
   (`DimensionLineController.java:574`), `setOrientation(PLAN)` adds `xStart + distanceToEndPoint` (`:586`) and `setOrientation(ELEVATION)` `elevationStart +
   distanceToEndPoint` (`:590`) from locals, and `createDimensionLine()` passes `getXStart()`, `getYStart()`, `getElevationStart()`, `getXEnd()`, `getYEnd()`,
-  `getElevationEnd()` and `getOffset()` to a method of `float`s (`:731-732`), in that order. Printed by OpenJDK 21
+  `getElevationEnd()` and `getOffset()` to a method of `float`s (`:731-732`), in that order, then unboxes the `Boolean` `isVisibleIn3D()` and the `Float` `getPitch()` (`:739-740`, the line is made and added by then). Printed by OpenJDK 21
   (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC unboxed null`): `Cannot invoke "java.lang.Float.floatValue()" because "this.pitch" is null`,
   `because "xStart" is null`, `because "elevationStart" is null` and `because the return value of "...DimensionLineController.getXEnd()" is null` (each getter).
 - Before: the null went on: `null !== 0` made the PLAN orientation set the pitch, `null + 5` was 5 (an end point at 5 given to a line with no start), and the
@@ -5735,6 +5737,13 @@ the hit-test queries, item 24, are out of scope).
 - After: the seven values go through the same `unboxed` helper as `createDimensionLine()` (defect 378).
 - Proof: "createDimensionLine(float x7) ignores its arguments, adds the line of the edited values and unboxes them ... (DLC:715-721 ...)" (`DimensionLineController.test.mjs`), red before
   the fix, and red with any one of the seven checks removed (a controller of a new line with one value emptied, for each).
+
+### PolylineController, LabelController and DimensionLineController, the rest of Task 5 (2026-12-03, viewcontroller wave, plan 2)
+
+- The three controllers match OpenJDK 21 line by line (`tests/unit/fixtures/shape-controllers/java-output.txt`: states of selections that differ, numbers that differ from themselves, every setter and
+  event, creation, modify with undo and redo and the model's events, the unboxing of null Floats, `String.trim`, the lengths typed in inches, float witnesses) apart from defects 364-379 and the carried items 46
+  (`trim()` elsewhere) and 47 (`Home(float)`) of `docs/REFACTOR.md`. Rulings V2-T5-1 to V2-T5-10 and V2-T5-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 2, Task 5".
+- Item 38 closes for the three classes (defects 366, 369, 376). The stage-1 test commits name each set-aside branch; the stage-2 and stage-3 commits count every coverage drop.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

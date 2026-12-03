@@ -732,9 +732,9 @@ dialogs are stubs: item 15)
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
     `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354; Task 4: `LevelController` 358,
-    `UserPreferencesController` 360.* Still carried, one number per class when its plan reaches it (checked with
-    `grep "public addPropertyChangeListener(property"`): `DimensionLineController`, `LabelController`, `PolylineController`, `RoomController`,
-    `WallController` (plan 2); `HomeFurnitureController` (plan 3); `PlanController` (plan 4). `Home` and
+    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376.* Still carried, one number per class when its plan
+    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `RoomController`, `WallController` (plan 2); `HomeFurnitureController` (plan 3);
+    `PlanController` (plan 4). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
 39. `sh3djs/src/DefaultFurnitureCatalog.js` computes in doubles where Java's `DefaultFurnitureCatalog` works in floats (page code, found by
@@ -812,6 +812,15 @@ dialogs are stubs: item 15)
 45. `UserPreferences.js:303` (`setSupportedLanguages`) compares `this.supportedLanguages != supportedLanguages` by identity, so a list equal to the held one still
     fires `SUPPORTED_LANGUAGES` and reruns `initSupportedLanguages`; Java's `Arrays.deepEquals` (`UserPreferences.java:366`) does neither. Page code outside item 14's three lines: carried.
 
+**Found by plan 2, Task 5** (viewcontroller wave)
+46. JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
+    characters up to U+0020 and no other. Fixed in `LabelController` (defect 370, a private `javaTrim`). Still in `PlanController.ts:4079`, `:4099` (`room.getName().trim().length > 0`) and `:4938`, `:4957`
+    (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The fix is the expression of
+    `javaTrim` (`core.js:1017` has it for `Float.parseFloat`), as a `JavaString.trim` bridge when a second class needs it.
+47. `Home(float wallHeight)` (`Home.ts:205-209`; `Home.java:147-149`, `:162`) keeps the double it is given: `new Home(262.3).getWallHeight()` is `262.3`, Java's `float` is `262.29999`. Reached by
+    `DimensionLineController(Home, float, float, ...)` (`DimensionLineController.java:115`: the elevation and the distance of a new line, `262.3` for Java's `262.29999`); the probe's home is 262.5, which is a float. A model
+    file at stage 3 outside item 42's list: carried (`Math.fround` the parameter, as item 42's classes do).
+
 **Rulings of viewcontroller plan 2, Task 2** (the model floats the ten controllers reach)
 - **V2-T2-1:** `HomeEnvironment`'s three mismatches take three numbers and three commits: 343 (the rounding idiom of its constructors and three
   float setters), 344 (`getVideoHeight`'s saturation), 345 (`setVideoAspectRatio(null)`'s message). Cost if wrong: numbering only.
@@ -881,6 +890,38 @@ dialogs are stubs: item 15)
 - **V2-T4-N:** no other mismatch found in the two files: every setter, event order, undo and redo, view call and null of `tests/unit/fixtures/level-preferences-controllers/java-output.txt`
   matches OpenJDK 21 apart from defects 355-360 and the carried items 43 and 44 (the model floats these controllers reach were done in Task 2: `Level`). Integer parameters given non-integers by a JS caller
   are not Java-legal and not handled.
+
+**Rulings of viewcontroller plan 2, Task 5** (`PolylineController`, `LabelController`, `DimensionLineController`; defects 364-379)
+- **V2-T5-1:** a Java `!=` on two boxes reads as a value comparison, as in V2-T4-1: the three `Float` setters of `PolylineController`, the three of `LabelController` and the ten of
+  `DimensionLineController` take `Math.fround` and compare with `Object.is`; their `Integer`, `Boolean`, `String` and enum setters compare by value (V1-T6-1). Cost if wrong, found by the probe:
+  Java's own chained calls pass fresh boxes (`setDistanceToEndPoint` hands the end point setters `(float)(...)` values), so each of those setters runs its body even for the held value, and
+  `updateDistanceToEndPoint` re-derives the distance from the coordinates: `setDistanceToEndPoint(-0f)` after `0f` ends at `0.0` in Java and at `-0.0` in the core. The core does nothing for an equal
+  value; the probe's distance list has no `-0`, and the `Object.is` of `setDistanceToEndPoint` has no witness (defect 374's commit says so). At most the sign of a zero, or a float rounding of a typed
+  distance that leaves the end point where it was.
+- **V2-T5-2:** `PolylineController` has its own private `floatArray` (the shape of `Polyline`'s, ruling V1-T7-1): the fifth copy (`Room`, `Polyline`, `ModelMaterialsController`,
+  `ImportedFurnitureWizardController`, now this one), which plan 3 merges into one bridge (V2-F). Cost: one more copy.
+- **V2-T5-3:** Java's protected `createLabel(String, float, float)` and `createDimensionLine(float, float, float, float, float, float, float)` are public overloads of the core's `createLabel` and
+  `createDimensionLine` (TypeScript overload signatures share one access, and the tests call both shapes); the seven-float shape ignores its arguments and makes the line of the controller's values, as Java does.
+  Cost: a wider API.
+- **V2-T5-4:** Java's unboxing `NullPointerException`s are thrown by two private helpers, `LabelController.unboxed` and `DimensionLineController.unboxed` (with `unboxedGetter` and `unboxedBoolean`), whose
+  messages are those OpenJDK 21 prints with `-g` (the field, the local or the call named). Cost: two copies of a three-line helper, and a message that must follow Java's if a name changes.
+- **V2-T5-5:** `UserPreferences.getDefaultTextStyle` is declared as the page class has it (`sweethome3djs.d.ts`: a class of selectable item in, a `TextStyle` out; it said `string` both ways). Cost: none (the
+  page code is unchanged); a typed caller passing a string would stop compiling (none exists).
+- **V2-T5-6:** the two-shape constructors of `LabelController` and `DimensionLineController` are form 2 chains on `args.length` (4 or 6): a JS call of another arity reaches the `else` (the six-argument shape)
+  with `undefined` arguments instead of JSweet's `invalid overload`, and the `instanceof` checks of the four-argument shape are gone (V2-T4-4). `x` and `y` take `Math.fround` at entry (T6-4): observable for the
+  dimension line (defect 373), not for the label (the model rounds them). Cost: none for Java-legal calls.
+- **V2-T5-7:** `LabelController.javaTrim` is a private copy of the `[\x00-\x20]` expression of `core.js`; the other `trim()` of the core are carried (item 46). Cost: a second copy of the expression.
+- **V2-T5-8:** the three controllers went through the three stages: tests first (the fixture's sections, the stage-1 test commits name the set-aside branches: the `else throw` and the `|| x === null`
+  operands of `float` parameters of the JSweet dispatchers), then the defects one commit each (`git log --grep "(V2-T5, defect N)"`), the stage-2 commits (guards and dispatchers) and the stage-3 ones (rewrite, strict list).
+  Every coverage drop of a stage-2 or stage-3 commit is counted in its message; the one of defect 365 is corrected in `docs/FORK.md` (its commit message gave wrong counts).
+- **V2-T5-9:** Review Focus of the task: 1 (undo and redo) is pinned for each of the five edit classes with the model's own events (`M` lines) in Java's order; 2 (a selection of items that differ) for each controller
+  (the constructors' states, the modify tests: a field left null leaves each item's value); 3 (lengths typed in inches) by one case per controller (polyline: 0.5, 1.25 and 10.5 inches; label: 10.5 and 4; dimension line: 10.5, 4
+  and 96; 3.5 inches is avoided, item 43); 4 (angles in degrees) and 5 (levels in order) do not apply to these files: the pitches are radians the views give, and none of the three reads levels.
+- **V2-T5-10:** the witnesses of defect 377 (three dimension lines whose double arithmetic gives another float) were searched in the core (millions of random lines) and then printed by OpenJDK 21; the search is a
+  scratch tool, not kept. Cost: none.
+- **V2-T5-N:** no other mismatch found in the three files: every setter, event order, state of a selection, creation, modify with undo and redo (the model's events included), view call, unboxing and null of
+  `tests/unit/fixtures/shape-controllers/java-output.txt` matches OpenJDK 21 apart from defects 364-379 and the carried items 46 and 47 (and 43 for inches such as 3.5). Integer parameters given non-integers by a
+  JS caller are not Java-legal and not handled.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

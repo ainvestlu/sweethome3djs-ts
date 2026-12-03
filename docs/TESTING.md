@@ -122,6 +122,11 @@ each unit, `modifyUserPreferences`, nulls. Its `P` lines are the calls the contr
 `tests/unit/support/preferences-double.mjs` (`tracePreferences(page, t, values)`, tested by `preferences-double.test.mjs`); its `H` lines are a home's levels and selection. A `Float` setter
 the probe calls twice with one value passes the same object both times (ruling V2-T4-1).
 
+`tests/unit/fixtures/shape-controllers/java-output.txt` (the viewcontroller wave, plan 2, Task 5: defects 364-379) is printed the same way by a probe of `PolylineController`, `LabelController` and
+`DimensionLineController` (compiled with `-g` and the stub): selections whose values differ, the setters with the `Float` objects Java passes, numbers that differ from themselves, creation,
+modify with undo and redo (its `M` lines are the model's own events, in Java's order), the unboxing of null Floats, `String.trim`, the lengths typed in inches and float witnesses searched in the core. Its
+printers are `tests/unit/support/shape-controller-trace.mjs` (`listenModel` prints a model object's events); `withUndoExceptions` finds the action of an exception through the events its first calls fired.
+
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a

@@ -432,6 +432,8 @@ take"):
    private 38-argument constructor, CPF:778; the 35-argument door or window, CDW:594; the 33-argument light, CL:522), the missing
    ones `undefined`: a piece with shifted fields, not an exception. At stage 3 (plan 4, Task 4) the implementations take one rest parameter of the union of the shapes' tuples (below), and TypeScript types that `else` as the longest shape: only such a call, which no Java code can make, gives it another arity. No call in the core or the page has such an arity (the inventory
    lists them `exempt`, erased, with no call). `CatalogShelfUnit.ts` has one shape and no chain.
+   `LabelController.ts` and `DimensionLineController.ts` (plan 2, Task 5) are such chains on `args.length` too: the constructors take the labelled tuples `ModificationArguments` (4) and
+   `CreationArguments` (6), and `createLabel` and `createDimensionLine` take 3 (or 7) arguments against none, each chain ending in a plain `else`; Java's protected shapes of the two methods are public overloads.
    The home furniture constructors (`HomePieceOfFurniture.ts`, `HomeDoorOrWindow.ts`, `HomeLight.ts`, `HomeShelfUnit.ts`,
    `HomeFurnitureGroup.ts`; plan 4, Task 6) are such chains too, with every Java shape kept: 1 to 3 arguments, the two 2-argument
    shapes told apart by their second argument (an array or null: the piece and its copied property names; anything else: the id
