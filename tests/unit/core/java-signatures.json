@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2499,
+    "callsMatched": 2500,
     "callsDefect": 1,
     "callsUnverified": 98,
     "callsByName": 148,
@@ -2792,8 +2792,8 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLineController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":80,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"DimensionLineController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected dimension lines (DLC:80-90, 158-318)"}]},
-      {"id":"DimensionLineController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":97,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"DimensionLineController(Home, float, float, UserPreferences, ViewFactory, UndoableEditSupport) starts a vertical dimension line at the point (DLC:97-117)"}]},
+      {"id":"DimensionLineController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":80,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"DimensionLineController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected dimension lines (DLC:80-90, 158-318)"}]},
+      {"id":"DimensionLineController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":97,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 2","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"DimensionLineController(Home, float, float, UserPreferences, ViewFactory, UndoableEditSupport) starts a vertical dimension line at the point (DLC:97-117)"}]},
       {"id":"getView()","kind":"method","access":"public","line":126,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":137,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.DimensionLineController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":144,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -2827,8 +2827,8 @@
       {"id":"isVisibleIn3D()","kind":"method","access":"public","line":690,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setPitch(java.lang.Float)","kind":"method","access":"public","line":697,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getPitch()","kind":"method","access":"public","line":708,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"createDimensionLine(float,float,float,float,float,float,float)","kind":"method","access":"protected","line":715,"adapter":"kept","scope":"wave1","ts":"branch 1 -> createDimensionLine$float$float$float$float$float$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"createDimensionLine(float x7) adds a dimension line made from the edited values, whatever its arguments (DLC:715-723)"}]},
-      {"id":"createDimensionLine()","kind":"method","access":"public","line":726,"adapter":"kept","scope":"wave1","ts":"branch 2 -> createDimensionLine$","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"createDimensionLine() adds the line, sets its style, color, visibility and pitch, selects it and posts an undoable edit (DLC:726-754)"}]},
+      {"id":"createDimensionLine(float,float,float,float,float,float,float)","kind":"method","access":"protected","line":715,"adapter":"kept","scope":"wave1","ts":"@java createDimensionLine overload 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"createDimensionLine(float x7) adds a dimension line made from the edited values, whatever its arguments (DLC:715-723)"}]},
+      {"id":"createDimensionLine()","kind":"method","access":"public","line":726,"adapter":"kept","scope":"wave1","ts":"@java createDimensionLine overload 2","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/DimensionLineController.test.mjs","test":"createDimensionLine() adds the line, sets its style, color, visibility and pitch, selects it and posts an undoable edit (DLC:726-754)"}]},
       {"id":"modifyDimensionLines()","kind":"method","access":"public","line":815,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },

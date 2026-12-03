@@ -2410,23 +2410,23 @@
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
     "lines": {
-      "covered": 1142,
-      "total": 1142
+      "covered": 1071,
+      "total": 1071
     },
     "branches": {
-      "covered": 254,
-      "total": 265
+      "covered": 223,
+      "total": 226
     },
     "functions": {
-      "covered": 54,
-      "total": 54
+      "covered": 52,
+      "total": 52
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 6,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2436,9 +2436,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 2,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 74
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ExportableView.ts": {
