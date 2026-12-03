@@ -254,6 +254,16 @@ test('ObserverCameraController makes its view lazily, once, and reads its home a
   assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('OCC view and nulls', 'environment-controllers')));
 });
 
+test('ObserverCameraController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (OCC:97-109; defect 352)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/environment-controllers/java-output.txt, '@ NPL controllers')
+  const t = tracer(page);
+  const controller = new ObserverCameraController(new Home(), preferences, t.viewFactory());
+  const listener = () => {};
+  t.act('ObserverCameraController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('ObserverCameraController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'environment-controllers', (name) => name.startsWith('ObserverCameraController ')));
+});
+
 test('ObserverCameraController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (OCC:105-109)', () => {
   const controller = new ObserverCameraController(new Home(), preferences, recordingViewFactory());
   const events = [];

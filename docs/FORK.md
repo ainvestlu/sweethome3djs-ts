@@ -589,6 +589,7 @@ the 15 counted are, in order:
 | 349 | viewcontroller wave, plan 2, Task 3: the float fields of `ObserverCameraController` (x, y, elevation, minimum elevation, yaw, pitch, field of view) held the double given to their setters | `git log --grep "(V2-T3, defect 349)"` |
 | 350 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` converted degrees and radians with JSweet's arrows `x * Math.PI / 180` and `x * 180 / Math.PI`, one ulp off `Math.toRadians` and `Math.toDegrees` (item 6) | `git log --grep "(V2-T3, defect 350)"` |
 | 351 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` took the int of `Math.round(Math.toDegrees(radians))` with `| 0`, where Java's long saturates (1e30 gives -1) before its `(int)` cast | `git log --grep "(V2-T3, defect 351)"` |
+| 352 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 352)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5313,6 +5314,16 @@ the hit-test queries, item 24, are out of scope).
 - After: one private helper (`degreesOfRadians`) saturates the rounded value at the long, then keeps the low 32 bits (`| 0`, exact below 2^63).
 - Proof: "turns radians into whole degrees as Java's (int)Math.round(Math.toDegrees(...)) does, a long saturating before the int (... defect 351)"
   (`ObserverCameraController.test.mjs`), red before the fix (`E YAW_IN_DEGREES 315 0` for 1e30, Java's `315 -1`), values printed by OpenJDK 21 (`@ OCC saturation`).
+
+### ObserverCameraController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 352)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`ObserverCameraController.java:97-109`) call `property.name()`; a
+  null property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ObserverCameraController$Property.name()"
+  because "property" is null` (OpenJDK 21, `-g`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 352)"
+  (`ObserverCameraController.test.mjs`), red before the fix (`@ NPL controllers`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

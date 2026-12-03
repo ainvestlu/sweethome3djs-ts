@@ -3037,12 +3037,12 @@
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
     "lines": {
-      "covered": 425,
-      "total": 425
+      "covered": 431,
+      "total": 431
     },
     "branches": {
-      "covered": 68,
-      "total": 69
+      "covered": 71,
+      "total": 72
     },
     "functions": {
       "covered": 31,
