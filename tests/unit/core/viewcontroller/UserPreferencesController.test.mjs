@@ -320,3 +320,19 @@ test('UserPreferencesController.addPropertyChangeListener and removePropertyChan
   compare(t, 'UPC null property');
 });
 
+
+test('UserPreferencesController keeps as floats the lengths typed in inches, converted by the preferences\' unit, and writes them back (UPC:524-576, 690-692; printed by OpenJDK 21)', () => {
+  // OpenJDK 21 on bb90e71: LengthUnit.INCH.unitToCentimeter(4f) is 10.16, (120f) 304.8 and (6f) 15.24; the page's unit answers doubles (LengthUnit.js, item 43)
+  const t = tracer(page);
+  const prefs = tracePreferences(page, t, { unit: LengthUnit.INCH });
+  const controller = new UserPreferencesController(prefs, t.viewFactory(), null);
+  const unit = controller.getUnit();
+  controller.setNewWallThickness(unit.unitToCentimeter(4));
+  controller.setNewWallHeight(unit.unitToCentimeter(120));
+  controller.setNewFloorThickness(unit.unitToCentimeter(6));
+  assert.deepEqual([controller.getNewWallThickness(), controller.getNewWallHeight(), controller.getNewFloorThickness()],
+    [Math.fround(10.16), Math.fround(304.8), Math.fround(15.24)]);
+  t.act('modify', () => controller.modifyUserPreferences());
+  assert.deepEqual(t.lines.filter((line) => /^P setNew(Wall(Thickness|Height)|FloorThickness) /.test(line)),
+    ['P setNewWallThickness 10.16', 'P setNewWallHeight 304.8', 'P setNewFloorThickness 15.24']);
+});

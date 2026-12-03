@@ -586,3 +586,22 @@ test('LevelController.addPropertyChangeListener and removePropertyChangeListener
   compare(t, 'LC null property');
 });
 
+
+test('LevelController keeps as floats the lengths typed in inches, converted by the preferences\' unit (LVC:201-357, 488-525; printed by OpenJDK 21)', () => {
+  // OpenJDK 21 on bb90e71: LengthUnit.INCH.unitToCentimeter(10.5f) is 26.67, (4f) 10.16 and (96f) 243.84; the page's unit answers doubles
+  // (26.669999999999998 for 10.5), which the controller rounds to those floats. (LengthUnit.js computes in doubles: other inputs differ by an ulp
+  // from Java's float arithmetic, 3.5 inches being Java's 8.889999 and the page's 8.89; page code, docs/REFACTOR.md, item 43.)
+  const preferences = testPreferences(page);
+  preferences.setUnit(page.LengthUnit.INCH);
+  const unit = preferences.getLengthUnit();
+  const { home, levels } = setUp();
+  const controller = new LevelController(home, preferences, recordingViewFactory(), null);
+  controller.setElevation(unit.unitToCentimeter(10.5));
+  controller.setFloorThickness(unit.unitToCentimeter(4));
+  controller.setHeight(unit.unitToCentimeter(96));
+  assert.deepEqual([controller.getElevation(), controller.getFloorThickness(), controller.getHeight()],
+    [Math.fround(26.67), Math.fround(10.16), Math.fround(243.84)]);
+  controller.modifyLevels();
+  assert.deepEqual([levels[1].getElevation(), levels[1].getFloorThickness(), levels[1].getHeight()],
+    [Math.fround(26.67), Math.fround(10.16), Math.fround(243.84)]);
+});
