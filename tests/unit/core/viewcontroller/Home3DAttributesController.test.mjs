@@ -200,6 +200,16 @@ test('Home3DAttributesController.modify3DAttributes() changes the environment an
   assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection('H3AC modify', 'environment-controllers')));
 });
 
+test('Home3DAttributesController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (H3AC:128-140; defect 354)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/environment-controllers/java-output.txt, '@ NPL controllers')
+  const t = tracer(page);
+  const controller = new Home3DAttributesController(new Home(), preferences, t.viewFactory(), null, null);
+  const listener = () => {};
+  t.act('Home3DAttributesController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('Home3DAttributesController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'environment-controllers', (name) => name.startsWith('Home3DAttributesController ')));
+});
+
 test('Home3DAttributesController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (H3AC:136-140)', () => {
   const controller = new Home3DAttributesController(new Home(), preferences, recordingViewFactory(), null, null);
   const events = [];

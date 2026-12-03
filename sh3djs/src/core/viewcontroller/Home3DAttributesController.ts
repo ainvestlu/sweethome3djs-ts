@@ -135,6 +135,9 @@ class Home3DAttributesController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null'); // defect 354
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -144,6 +147,9 @@ class Home3DAttributesController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null'); // defect 354
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 
