@@ -375,9 +375,10 @@ call c.toggleFurnitureVisibleProperty e:PRICE
 call c.toggleFurnitureVisibleProperty s:NOT_A_PROPERTY
 state
 
-@ toggleFurnitureVisibleProperty of a null name
+@ toggleFurnitureVisibleProperty of a null name throws the NullPointerException of Java's SortableProperty shape
 new
-call c.toggleFurnitureVisibleProperty null
+listen home
+call c.toggleFurnitureVisibleProperty nullenum
 state
 
 @ toggleFurnitureVisibleProperty orders the additional properties after the standard ones

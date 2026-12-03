@@ -20,7 +20,7 @@
 //   new [3] [null=<home|prefs|factory|undo>]...   FurnitureController(home, prefs, factory, null, undo), or the 3-argument constructor
 //   call <target>.<method> <args>   a call on c (the controller), home, prefs or an item id; its result prints as "R <value>"
 //   state | pieces | undo <i> | redo <i>
-// A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), true or false,
+// A value is null (nullenum: null for a method's enum shape, where it has one), NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), true or false,
 // e:<NAME> (a constant of the enum the method takes), s:<text> (a string, _ is a space), i:<id> (an item), list:<id>,<id> (a List of items),
 // strs:<a>,<b> (a List of strings), enums:<A>,<B> (a List of the enum's constants). An "A" line is printed for each command, an "X" line when it throws. An object the scenario did not name is
 // printed as n1, n2, ... in the order it is first printed.
@@ -90,7 +90,7 @@ export function playScenario(page, commands, makePreferences) {
   };
   const sel = () => `SEL${home.getSelectedItems().map((s) => ` ${id(s)}`).join('')}`;
   const parse = (tk) => {
-    if (tk === 'null') {
+    if (tk === 'null' || tk === 'nullenum') {
       return null;
     } else if (tk.startsWith('d:')) {
       return Number(tk.slice(2));

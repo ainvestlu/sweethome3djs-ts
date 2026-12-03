@@ -666,6 +666,10 @@ class FurnitureController implements Controller {
     }
 
     public toggleFurnitureVisibleProperty$java_lang_String(furniturePropertyName: string) {
+        if (furniturePropertyName == null){
+            // a null cannot tell its Java shape: it is the SortableProperty one's, which throws (FC:800), where the String one's would insert a null name (FC:733)
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "furnitureProperty" is null'); // defect 417
+        }
         const furnitureVisiblePropertyNames: Array<string> = <any>(this.home.getFurnitureVisiblePropertyNames().slice(0));
         if (/* contains */(furnitureVisiblePropertyNames.indexOf(<any>(furniturePropertyName)) >= 0)){
             /* remove */(a => { let index = a.indexOf(furniturePropertyName); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(furnitureVisiblePropertyNames);

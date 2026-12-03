@@ -161,6 +161,7 @@
 #   }
 #
 #   static boolean fits(Class<?> type, String tk) {
+#     if (tk.equals("nullenum")) return type.isEnum();
 #     if (tk.equals("null")) return !type.isPrimitive();
 #     if (type == float.class || type == Float.class) return tk.startsWith("d:") || tk.matches("-?[0-9].*") || tk.equals("NaN");
 #     if (type == int.class || type == Integer.class) return tk.matches("-?[0-9]+");
@@ -173,7 +174,7 @@
 #   }
 #
 #   static Object parse(Ctx x, String tk, Class<?> type) throws Exception {
-#     if (tk.equals("null")) return null;
+#     if (tk.equals("null") || tk.equals("nullenum")) return null;
 #     if (type == Float.class || type == float.class) {
 #       // d:<n> is a double a JS caller passes where Java passes the float it casts to
 #       return Float.valueOf(tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
@@ -1036,12 +1037,13 @@ A call c.toggleFurnitureVisibleProperty s:NOT_A_PROPERTY
 M home FURNITURE_VISIBLE_PROPERTIES ['NAME'] ['NOT A PROPERTY','NAME']
 A state
 S sorted=null desc=false visible=['NOT A PROPERTY','NAME'] locked=false allLevels=false level=null SEL
-@ toggleFurnitureVisibleProperty of a null name
+@ toggleFurnitureVisibleProperty of a null name throws the NullPointerException of Java's SortableProperty shape
 A new
-A call c.toggleFurnitureVisibleProperty null
-X java.lang.NullPointerException: Name is null
+A listen home
+A call c.toggleFurnitureVisibleProperty nullenum
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "furnitureProperty" is null
 A state
-S sorted=null desc=false visible=[null,'NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
 @ toggleFurnitureVisibleProperty orders the additional properties after the standard ones
 A new
 A call home.setFurnitureAdditionalProperties list:
