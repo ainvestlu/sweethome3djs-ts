@@ -1,0 +1,1841 @@
+# // Prints the data of tests/unit/fixtures/furniture-controller/java-output.txt (viewcontroller wave, plan 3, Task 5: FurnitureController, defects 417
+# // on). It plays every scenario of scenarios.txt (beside this file) on the bb90e71 FurnitureController (a subclass whose two hooks, the movable and
+# // deletable tests, answer from sets) by reflection, and prints one section per scenario ("@ <title>"): the commands are described in
+# // tests/unit/support/furniture-scenarios.mjs, which plays the same file on the core, and tests/unit/core/viewcontroller/FurnitureController.test.mjs
+# // compares the lines of each section one by one ("A" a command, "M" a property change, a selection change or a change of the furniture list,
+# // "S" the home's sort, visible properties, lock and selection, "P" the furniture tree, "R" a result, "F" and "V" the view factory and a view,
+# // "U" a posted edit, "X" an exception).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java, whose
+# // findFolder(short, int) answers null), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/FurnitureController.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out -sourcepath src/sh3d/src:stubs Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.math.BigDecimal;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String f(float v) { return Float.toString(v); }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** A preferences double: the getters and setters are UserPreferences' own, the localized strings are their keys and arguments. */
+#   static class Prefs extends UserPreferences {
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   /** The controller of the scenarios: the hooks a subclass overrides answer from two sets ("immovable <id>", "undeletable <id>"). */
+#   static class Ctl extends FurnitureController {
+#     final Set<Object> immovable = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+#     final Set<Object> undeletable = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+#     Ctl(Home h, UserPreferences p, ViewFactory f) { super(h, p, f); }
+#     Ctl(Home h, UserPreferences p, ViewFactory f, ContentManager c, UndoableEditSupport u) { super(h, p, f, c, u); }
+#     protected boolean isPieceOfFurnitureMovable(HomePieceOfFurniture piece) { return !immovable.contains(piece); }
+#     protected boolean isPieceOfFurnitureDeletable(HomePieceOfFurniture piece) { return !undeletable.contains(piece); }
+#   }
+#
+#   static Object defaultOf(Class<?> type) {
+#     if (type == float.class) return 0f;
+#     if (type == int.class) return 0;
+#     if (type == boolean.class) return false;
+#     if (type == long.class) return 0L;
+#     if (type == double.class) return 0d;
+#     return null;
+#   }
+#
+#   static Object objectMethod(Object proxy, Method m, Object[] a) {
+#     return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (proxy == a[0]) : m.getName().equals("toString") ? "view" : null;
+#   }
+#
+#   static Object proxy(Class<?> type, InvocationHandler h) {
+#     return Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {type}, h);
+#   }
+#
+#   static ViewFactory factory(final Ctx x) {
+#     return (ViewFactory) proxy(ViewFactory.class, (p, method, args) -> {
+#       StringBuilder b = new StringBuilder("F " + method.getName());
+#       for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : o instanceof Home ? "home" : String.valueOf(o));
+#       line(b.toString());
+#       final String name = method.getName().replace("create", "").replace("View", "") + "-view";
+#       return proxy(method.getReturnType(), (q, m, a) -> {
+#         if (m.getName().equals("displayView")) { line("V displayView " + name + " " + v(x, a.length == 0 ? null : a[0])); return null; }
+#         Object o = objectMethod(q, m, a);
+#         return o != null ? o : defaultOf(m.getReturnType());
+#       });
+#     });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static class Ctx {
+#     final Home home = new Home();
+#     final Map<String, Object> items = new LinkedHashMap<String, Object>();
+#     final IdentityHashMap<Object, String> extra = new IdentityHashMap<Object, String>();
+#     final Prefs prefs = new Prefs();
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final UndoableEditSupport undo = undoSupport(edits);
+#     Ctl c;
+#     Ctx() {
+#       items.put("home", home);
+#       items.put("prefs", prefs);
+#     }
+#     String id(Object o) {
+#       for (Map.Entry<String, Object> e : items.entrySet()) if (e.getValue() == o) return e.getKey();
+#       String s = extra.get(o);
+#       if (s == null) {
+#         s = "n" + (extra.size() + 1);
+#         extra.put(o, s);
+#       }
+#       return s;
+#     }
+#   }
+#
+#   static String v(Ctx x, Object o) {
+#     if (o == null) return "null";
+#     if (o instanceof Float || o instanceof Integer || o instanceof Long || o instanceof Boolean) return o.toString();
+#     if (o instanceof Enum) return "'" + ((Enum<?>) o).name() + "'";
+#     if (o instanceof String) return "'" + o + "'";
+#     if (o instanceof float[]) {
+#       float[] a = (float[]) o;
+#       StringBuilder b = new StringBuilder("[");
+#       for (int i = 0; i < a.length; i++) b.append(i == 0 ? "" : ", ").append(f(a[i]));
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof Object[]) return v(x, Arrays.asList((Object[]) o));
+#     if (o instanceof Collection) {
+#       StringBuilder b = new StringBuilder("[");
+#       boolean first = true;
+#       for (Object e : (Collection<?>) o) {
+#         b.append(first ? "" : ",").append(v(x, e));
+#         first = false;
+#       }
+#       return b.append("]").toString();
+#     }
+#     return x.id(o);
+#   }
+#
+#   static boolean fits(Class<?> type, String tk) {
+#     if (tk.equals("null")) return !type.isPrimitive();
+#     if (type == float.class || type == Float.class) return tk.startsWith("d:") || tk.matches("-?[0-9].*") || tk.equals("NaN");
+#     if (type == int.class || type == Integer.class) return tk.matches("-?[0-9]+");
+#     if (type == boolean.class || type == Boolean.class) return tk.equals("true") || tk.equals("false");
+#     if (type.isEnum()) return tk.startsWith("e:");
+#     if (type == Object.class) return true;
+#     if (type == String.class) return !tk.startsWith("e:") && !tk.startsWith("list:") && !tk.startsWith("strs:") && !tk.startsWith("enums:") && !tk.startsWith("i:");
+#     if (type == List.class) return tk.startsWith("list:") || tk.startsWith("strs:") || tk.startsWith("enums:");
+#     return tk.startsWith("i:");
+#   }
+#
+#   static Object parse(Ctx x, String tk, Class<?> type) throws Exception {
+#     if (tk.equals("null")) return null;
+#     if (type == Float.class || type == float.class) {
+#       // d:<n> is a double a JS caller passes where Java passes the float it casts to
+#       return Float.valueOf(tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
+#     } else if (type == Integer.class || type == int.class) {
+#       return Integer.valueOf(tk);
+#     } else if (type == Boolean.class || type == boolean.class) {
+#       return Boolean.valueOf(tk);
+#     } else if (type == String.class || type == Object.class) {
+#       return tk.startsWith("s:") ? tk.substring(2).replace('_', ' ') : tk;
+#     } else if (type.isEnum()) {
+#       return Enum.valueOf((Class) type, tk.substring(2));
+#     } else if (type == List.class) {
+#       List<Object> list = new ArrayList<Object>();
+#       if (tk.startsWith("enums:")) {
+#         if (tk.length() > 6) for (String s : tk.substring(6).split(",")) list.add(HomePieceOfFurniture.SortableProperty.valueOf(s));
+#       } else if (tk.startsWith("strs:")) {
+#         if (tk.length() > 5) for (String s : tk.substring(5).split(",")) list.add(s);
+#       } else if (tk.length() > 5) {
+#         for (String id : tk.substring(5).split(",")) list.add(x.items.get(id));
+#       }
+#       return list;
+#     } else if (tk.startsWith("i:")) {
+#       return x.items.get(tk.substring(2));
+#     }
+#     throw new IllegalArgumentException("no parser for " + type + " " + tk);
+#   }
+#
+#   /** The method of the object's class (public, protected or private, the class's own first) with this name whose parameters take the tokens. */
+#   static Method find(Object o, String name, String[] tk, int from) {
+#     int n = tk.length - from;
+#     Method fallback = null;
+#     for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+#       for (Method m : c.getDeclaredMethods()) {
+#         if (!m.getName().equals(name) || m.getParameterTypes().length != n || m.isSynthetic() || m.isBridge()) continue;
+#         boolean ok = true;
+#         for (int i = 0; i < n; i++) ok &= fits(m.getParameterTypes()[i], tk[from + i]);
+#         if (ok) {
+#           m.setAccessible(true);
+#           // a null token stands for the String shape when the class has one
+#           boolean nullIsString = true;
+#           for (int i = 0; i < n; i++) if (tk[from + i].equals("null") && m.getParameterTypes()[i].isEnum()) nullIsString = false;
+#           if (nullIsString) return m;
+#           if (fallback == null) fallback = m;
+#         }
+#       }
+#     }
+#     if (fallback != null) return fallback;
+#     throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#   }
+#
+#   static Object target(Ctx x, String t) {
+#     return t.equals("c") ? x.c : x.items.get(t);
+#   }
+#
+#   /** Calls obj.name(args) and prints its result when it has one ("R ..."). */
+#   static void invoke(Ctx x, Object obj, String name, String[] tk, int from) throws Exception {
+#     Method m = find(obj, name, tk, from);
+#     Class<?>[] types = m.getParameterTypes();
+#     Object[] args = new Object[types.length];
+#     for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[from + i], types[i]);
+#     try {
+#       Object result = m.invoke(obj, args);
+#       if (m.getReturnType() != void.class) line("R " + v(x, result));
+#     } catch (InvocationTargetException ex) {
+#       throw ex.getCause() instanceof Exception ? (Exception) ex.getCause() : new RuntimeException(ex.getCause());
+#     }
+#   }
+#
+#   static String pieceLine(Ctx x, HomePieceOfFurniture p) {
+#     return x.id(p) + " " + f(p.getX()) + " " + f(p.getY()) + " " + f(p.getElevation()) + " " + f(p.getAngle()) + " vis=" + p.isVisible()
+#         + " lvl=" + v(x, p.getLevel()) + " mov=" + p.isMovable();
+#   }
+#
+#   static void tree(Ctx x, List<HomePieceOfFurniture> list, String indent) {
+#     for (HomePieceOfFurniture p : list) {
+#       line("P" + indent + " " + pieceLine(x, p));
+#       if (p instanceof HomeFurnitureGroup) tree(x, ((HomeFurnitureGroup) p).getFurniture(), indent + " ");
+#     }
+#   }
+#
+#   static String sel(Ctx x) {
+#     StringBuilder b = new StringBuilder("SEL");
+#     for (Selectable i : x.home.getSelectedItems()) b.append(' ').append(x.id(i));
+#     return b.toString();
+#   }
+#
+#   static Map<String, String> props(String[] tk, int from) {
+#     Map<String, String> m = new LinkedHashMap<String, String>();
+#     for (int i = from; i < tk.length; i++) if (tk[i].startsWith("prop:")) m.put(tk[i].substring(5, tk[i].indexOf('=')), tk[i].substring(tk[i].indexOf('=') + 1));
+#     return m;
+#   }
+#
+#   static String opt(String[] tk, String key, String def) {
+#     for (String t : tk) if (t.startsWith(key + "=")) return t.substring(key.length() + 1);
+#     return def;
+#   }
+#
+#   static void exec(final Ctx x, String[] tk) throws Exception {
+#     final Home home = x.home;
+#     switch (tk[0]) {
+#       case "level": case "newlevel": {
+#         Level l = new Level(tk[2], Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]));
+#         x.items.put(tk[1], l);
+#         if (tk[0].equals("level")) home.addLevel(l);
+#         break;
+#       }
+#       case "catalog": case "piece": {
+#         // catalog <id> <kind> <w> <d> <h> [drop=<f>] [movable=<b>] [prop:<k>=<v>]...: a catalog piece (kind plain, door, shelf)
+#         // piece <id> <kind> <w> <d> <h> <x> <y> <elevation> <angle> [drop=..] [movable=..] [level=<id>] [visible=<b>] [pitch=<f>] [roll=<f>] [home=no]: its home piece
+#         String kind = tk[2];
+#         float w = Float.parseFloat(tk[3]), d = Float.parseFloat(tk[4]), h = Float.parseFloat(tk[5]);
+#         float drop = Float.parseFloat(opt(tk, "drop", "1"));
+#         boolean movable = Boolean.parseBoolean(opt(tk, "movable", "true"));
+#         Map<String, String> properties = props(tk, 6);
+#         CatalogPieceOfFurniture catalog;
+#         if (kind.equals("door")) {
+#           catalog = new CatalogDoorOrWindow("Door", (Content) null, (Content) null, w, d, h, 0f, movable, 1f, 0f, new Sash[0], (Integer) null, (float[][]) null, 0, (Long) null, (String) null, 0f, 0f, 1f, false);
+#         } else if (kind.equals("shelf")) {
+#           catalog = new CatalogShelfUnit(null, "Shelf", null, null, null, (String[]) null, (Long) null, (Float) null, (Content) null, (Content) null, (Content) null, w, d, h, 0f, drop,
+#               new float[] {30f}, (BoxBounds[]) null, movable, (String) null, (float[][]) null, 0, (Long) null, (String) null, true, true, true, true, (BigDecimal) null,
+#               (BigDecimal) null, (String) null, properties, (Map<String, Content>) null);
+#         } else {
+#           catalog = new CatalogPieceOfFurniture(null, "Chair", null, null, (String[]) null, (Long) null, (Float) null, (Content) null, (Content) null, (Content) null, w, d, h, 0f, drop,
+#               movable, (String) null, (float[][]) null, false, (Long) null, (String) null, true, true, true, true, (BigDecimal) null, (BigDecimal) null, (String) null, properties);
+#         }
+#         if (tk[0].equals("catalog")) {
+#           x.items.put(tk[1], catalog);
+#           break;
+#         }
+#         HomePieceOfFurniture p = kind.equals("door") ? new HomeDoorOrWindow((DoorOrWindow) catalog)
+#             : kind.equals("shelf") ? new HomeShelfUnit((ShelfUnit) catalog) : new HomePieceOfFurniture(catalog);
+#         p.setX(Float.parseFloat(tk[6]));
+#         p.setY(Float.parseFloat(tk[7]));
+#         p.setElevation(Float.parseFloat(tk[8]));
+#         p.setAngle(Float.parseFloat(tk[9]));
+#         if (!opt(tk, "pitch", "").isEmpty()) p.setPitch(Float.parseFloat(opt(tk, "pitch", "")));
+#         if (!opt(tk, "roll", "").isEmpty()) p.setRoll(Float.parseFloat(opt(tk, "roll", "")));
+#         if (!opt(tk, "visible", "true").equals("true")) p.setVisible(false);
+#         x.items.put(tk[1], p);
+#         if (!opt(tk, "home", "yes").equals("no")) home.addPieceOfFurniture(p);
+#         if (!opt(tk, "level", "").isEmpty()) p.setLevel((Level) x.items.get(opt(tk, "level", "")));
+#         break;
+#       }
+#       case "make": {
+#         // make <id> <catalog id>: c.createHomePieceOfFurniture(catalog piece), not added to the home
+#         x.items.put(tk[1], x.c.createHomePieceOfFurniture((PieceOfFurniture) x.items.get(tk[2])));
+#         break;
+#       }
+#       case "group": {
+#         // group <id> <piece id>... [in=<group id>]: removes the pieces from the home and adds a group of them (to the given group when in= names one)
+#         List<HomePieceOfFurniture> children = new ArrayList<HomePieceOfFurniture>();
+#         for (int i = 2; i < tk.length; i++) {
+#           if (tk[i].contains("=")) continue;
+#           HomePieceOfFurniture p = (HomePieceOfFurniture) x.items.get(tk[i]);
+#           children.add(p);
+#           home.deletePieceOfFurniture(p);
+#         }
+#         HomeFurnitureGroup g = new HomeFurnitureGroup(children, "G");
+#         x.items.put(tk[1], g);
+#         if (opt(tk, "in", "").isEmpty()) home.addPieceOfFurniture(g);
+#         else { HomeFurnitureGroup in = (HomeFurnitureGroup) x.items.get(opt(tk, "in", "")); home.addPieceOfFurnitureToGroup(g, in, in.getFurniture().size()); }
+#         break;
+#       }
+#       case "select": {
+#         List<Selectable> items = new ArrayList<Selectable>();
+#         for (int i = 1; i < tk.length; i++) items.add((Selectable) x.items.get(tk[i]));
+#         home.setSelectedItems(items);
+#         break;
+#       }
+#       case "listen": {
+#         final String id = tk[1];
+#         PropertyChangeListener l = new PropertyChangeListener() {
+#             public void propertyChange(PropertyChangeEvent ev) {
+#               line("M " + id + " " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
+#             }
+#           };
+#         Object o = x.items.get(id);
+#         if (o instanceof Home) {
+#           for (String name : new String[] {"FURNITURE_SORTED_PROPERTY", "FURNITURE_DESCENDING_SORTED", "FURNITURE_VISIBLE_PROPERTIES", "BASE_PLAN_LOCKED", "SELECTED_LEVEL", "ALL_LEVELS_SELECTION"}) {
+#             home.addPropertyChangeListener(Home.Property.valueOf(name), l);
+#           }
+#         } else {
+#           o.getClass().getMethod("addPropertyChangeListener", PropertyChangeListener.class).invoke(o, l);
+#         }
+#         break;
+#       }
+#       case "selectionlisten":
+#         home.addSelectionListener(new SelectionListener() {
+#             public void selectionChanged(SelectionEvent ev) {
+#               StringBuilder b = new StringBuilder("M selection");
+#               for (Object i : ev.getSelectedItems()) b.append(' ').append(x.id(i));
+#               line(b.toString());
+#             }
+#           });
+#         break;
+#       case "furniturelisten":
+#         home.addFurnitureListener(new CollectionListener<HomePieceOfFurniture>() {
+#             public void collectionChanged(CollectionEvent<HomePieceOfFurniture> ev) {
+#               line("M furniture " + ev.getType().name() + " " + x.id(ev.getItem()) + " " + ev.getIndex());
+#             }
+#           });
+#         break;
+#       case "immovable": x.c.immovable.add(x.items.get(tk[1])); break;
+#       case "undeletable": x.c.undeletable.add(x.items.get(tk[1])); break;
+#       case "new": {
+#         // new [3] [null=<home|prefs|factory|undo>]: FurnitureController(home, prefs, factory[, null, undo])
+#         List<String> nulls = new ArrayList<String>();
+#         boolean three = false;
+#         for (int i = 1; i < tk.length; i++) {
+#           if (tk[i].equals("3")) three = true; else nulls.add(tk[i].substring(5));
+#         }
+#         ViewFactory factory = factory(x);
+#         Home h = nulls.contains("home") ? null : home;
+#         UserPreferences p = nulls.contains("prefs") ? null : x.prefs;
+#         ViewFactory fa = nulls.contains("factory") ? null : factory;
+#         UndoableEditSupport u = nulls.contains("undo") ? null : x.undo;
+#         x.c = three ? new Ctl(h, p, fa) : new Ctl(h, p, fa, null, u);
+#         break;
+#       }
+#       case "call": {
+#         int dot = tk[1].indexOf('.');
+#         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
+#         break;
+#       }
+#       case "state":
+#         line("S sorted=" + v(x, home.getFurnitureSortedPropertyName()) + " desc=" + home.isFurnitureDescendingSorted() + " visible=" + v(x, home.getFurnitureVisiblePropertyNames())
+#             + " locked=" + home.isBasePlanLocked() + " allLevels=" + home.isAllLevelsSelection() + " level=" + v(x, home.getSelectedLevel()) + " " + sel(x));
+#         break;
+#       case "pieces":
+#         tree(x, home.getFurniture(), "");
+#         break;
+#       case "undo": x.edits.get(Integer.parseInt(tk[1])).undo(); break;
+#       case "redo": x.edits.get(Integer.parseInt(tk[1])).redo(); break;
+#       default: throw new IllegalArgumentException(tk[0]);
+#     }
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]), java.nio.charset.StandardCharsets.UTF_8);
+#     Ctx x = null;
+#     for (String l : lines) {
+#       if (l.startsWith("#") || l.trim().isEmpty()) continue;
+#       if (l.startsWith("@ ")) {
+#         line("@ " + l.substring(2).trim());
+#         x = new Ctx();
+#         continue;
+#       }
+#       final Ctx cx = x;
+#       final String[] tk = l.trim().split("\\s+");
+#       act(l.trim(), () -> exec(cx, tk));
+#     }
+#   }
+# }
+@ the controller creates its view once, lazily
+A new
+A call c.getView
+F createFurnitureView home preferences controller
+R n1
+A call c.getView
+R n1
+@ the three-argument constructor has no undo support
+A piece a plain 40 50 90 100 100 0 0
+A new 3
+A furniturelisten
+A call c.addFurniture list:
+A piece b plain 40 50 90 200 100 0 0 home=no
+A call c.addFurniture list:b
+M furniture ADD b 1
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL b
+A call c.deleteSelection
+M furniture DELETE b 1
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+@ a controller of a null home fails to listen
+A new null=home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.addSelectionListener(com.eteks.sweethome3d.model.SelectionListener)" because "this.home" is null
+@ a controller of null preferences, factory or undo support is built and fails where it uses them
+A new null=prefs
+A call c.getView
+F createFurnitureView home null controller
+R n1
+A new null=factory
+A call c.getView
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createFurnitureView(com.eteks.sweethome3d.model.Home, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.FurnitureController)" because "this.viewFactory" is null
+A new null=undo
+A piece a plain 40 50 90 100 100 0 0 home=no
+A call c.addFurniture list:a
+A select a
+A call c.deleteSelection
+@ addFurniture adds at the end, selects, sets the level and posts an undoable edit
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A piece a plain 40 50 90 100 100 0 0
+A call home.setSelectedLevel i:l2
+A piece b plain 40 50 90 200 100 0 0 home=no
+A piece c plain 40 50 90 300 100 0 0 home=no
+A new
+A listen home
+A selectionlisten
+A furniturelisten
+A call c.addFurniture list:b,c
+M furniture ADD b 1
+M furniture ADD c 2
+M selection b c
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=l2 SEL b c
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+A undo 0
+M selection c
+M furniture DELETE b 1
+M selection
+M furniture DELETE c 1
+M selection
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=l2 SEL
+A redo 0
+M furniture ADD b 1
+M furniture ADD c 2
+M selection b c
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=l2 SEL b c
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+@ addFurniture inserts before a piece, in the group of that piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A group grp g1 g2
+A piece x plain 40 50 90 0 0 0 0 home=no
+A piece y plain 40 50 90 0 0 0 0 home=no
+A new
+A furniturelisten
+A call c.addFurniture list:x i:b
+M furniture ADD x 1
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+A call c.addFurniture list:y i:g2
+M furniture ADD y -1
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P x 0.0 0.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 200.0 50.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  y 0.0 0.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 1
+M furniture DELETE y -1
+A undo 0
+M furniture DELETE x 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A redo 0
+M furniture ADD x 1
+A redo 1
+M furniture ADD y -1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P x 0.0 0.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 200.0 50.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  y 0.0 0.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ addFurnitureToGroup adds to the end of the group and refuses a null group
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A group grp g1 g2
+A piece x plain 40 50 90 0 0 0 0 home=no
+A new
+A call c.addFurnitureToGroup list:x i:grp
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+A pieces
+P grp 200.0 50.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  x 0.0 0.0 0.0 0.0 vis=true lvl=null mov=true
+A call c.addFurnitureToGroup list:x null
+X java.lang.IllegalArgumentException: Group shouldn't be null
+A undo 0
+A pieces
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ addFurniture unlocks the base plan for a piece that is part of it
+A piece a plain 40 50 90 100 100 0 0
+A piece door door 90 10 200 0 0 0 0 home=no
+A new
+A call home.setBasePlanLocked true
+A listen home
+A call c.addFurniture list:door
+M home BASE_PLAN_LOCKED true false
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL door
+A undo 0
+M home BASE_PLAN_LOCKED false true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL
+A redo 0
+M home BASE_PLAN_LOCKED true false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL door
+@ an addFurniture of an empty list and of a null list
+A new
+A call c.addFurniture list:
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+A call c.addFurniture null
+X java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "furniture" is null
+@ deleteSelection deletes the selected pieces and undo restores them in place
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A new
+A select a c
+A listen home
+A furniturelisten
+A call c.deleteSelection
+M furniture DELETE a 0
+M furniture DELETE c 1
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+A undo 0
+M furniture ADD a 0
+M furniture ADD c 2
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL a c
+A redo 0
+M furniture DELETE a 0
+M furniture DELETE c 1
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+A pieces
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ deleteFurniture replaces the children of a group by the group
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group grp g1 g2
+A new
+A furniturelisten
+A call c.deleteFurniture list:g1,g2
+M furniture DELETE grp 1
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+M furniture ADD grp 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A redo 0
+M furniture DELETE grp 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ deleteFurniture of the pieces of a nested group and in two groups
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece h1 plain 40 50 90 500 100 0 0
+A piece h2 plain 40 50 90 600 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group inner g1 g2
+A group outer inner h1
+A group other h2 a
+A new
+A furniturelisten
+A call c.deleteFurniture list:g1,g2,h1
+M furniture DELETE outer 0
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+P other 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+M furniture ADD outer 0
+A pieces
+P outer 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  inner 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P other 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ deleteFurniture keeps a piece the controller says is not deletable
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A new
+A undeletable b
+A select a b
+A call c.deleteSelection
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call c.deleteFurniture list:b
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ deleteFurniture of an empty selection posts an edit
+A piece a plain 40 50 90 100 100 0 0
+A new
+A call c.deleteSelection
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A undo 0
+A call c.deleteFurniture list:
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+@ deleting a piece unlocks the base plan and resets the all levels selection through the undo
+A piece a plain 40 50 90 100 100 0 0
+A piece door door 90 10 200 0 0 0 0
+A new
+A call home.setBasePlanLocked true
+A call home.setAllLevelsSelection true
+A listen home
+A call c.deleteFurniture list:door
+M home ALL_LEVELS_SELECTION true false
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL
+A undo 0
+M home ALL_LEVELS_SELECTION false true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=true level=null SEL
+@ moveSelectedFurnitureBefore reorders the selected pieces and posts a compound edit
+A level l1 Ground 0 12 250
+A piece a plain 40 50 90 100 100 0 0 level=l1
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A piece d plain 40 50 90 400 100 0 0
+A new
+A select a b
+A furniturelisten
+A call c.moveSelectedFurnitureBefore i:d
+M furniture DELETE a 0
+M furniture DELETE b 0
+M furniture ADD a 1
+M furniture ADD b 2
+U posted undoReorderName undo=Undo undoReorderName redo=Redo undoReorderName significant=true
+A pieces
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+M furniture DELETE a 1
+M furniture DELETE b 1
+M furniture ADD a 0
+M furniture ADD b 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=l1 mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A redo 0
+M furniture DELETE a 0
+M furniture DELETE b 0
+M furniture ADD a 1
+M furniture ADD b 2
+A pieces
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ moveSelectedFurnitureBefore into a group and to the end
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A group grp g1 g2
+A new
+A select a
+A call c.moveSelectedFurnitureBefore i:g2
+U posted undoReorderName undo=Undo undoReorderName redo=Redo undoReorderName significant=true
+A pieces
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A select b
+A call c.moveSelectedFurnitureBefore null
+U posted undoReorderName undo=Undo undoReorderName redo=Redo undoReorderName significant=true
+A pieces
+P grp 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ moveSelectedFurnitureBefore without selection does nothing and without undo support fails
+A piece a plain 40 50 90 100 100 0 0
+A new
+A call c.moveSelectedFurnitureBefore i:a
+A new null=undo
+A select a
+A call c.moveSelectedFurnitureBefore i:a
+X java.lang.NullPointerException: Cannot invoke "javax.swing.undo.UndoableEditSupport.beginUpdate()" because "this.undoSupport" is null
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ setSelectedFurniture selects the pieces, with the base plan locked only those that are not part of it
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece door door 90 10 200 0 0 0 0
+A piece fixed plain 40 50 90 300 100 0 0 movable=false
+A new
+A selectionlisten
+A listen home
+A call c.setSelectedFurniture list:a,door
+M selection a door
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL a door
+A call home.setBasePlanLocked true
+M home BASE_PLAN_LOCKED false true
+A call c.setSelectedFurniture list:a,door,fixed,b
+M selection a b
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL a b
+A call c.selectAll
+M selection a b
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL a b
+@ setSelectedFurniture without a reset keeps the other kinds of selected items
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A new
+A call home.setSelectedItems list:a,b
+A call c.setSelectedFurniture list:b,c false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL b c
+A call c.setSelectedFurniture list:a false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL a
+A call c.setSelectedFurniture list: false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+A call home.setAllLevelsSelection true
+A call c.setSelectedFurniture list:a
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL a
+@ a piece that becomes immovable leaves the selection while the base plan is locked
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A new
+A select a b
+A call home.setBasePlanLocked true
+A call a.setMovable false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL b
+A call b.setName s:B
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL b
+A call home.setBasePlanLocked false
+A call b.setMovable false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL b
+@ the listener on movable follows the pieces added to the home and to its groups, and stops for the deleted ones
+A piece a plain 40 50 90 100 100 0 0
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A group grp g1 g2
+A new
+A piece n plain 40 50 90 500 100 0 0 home=no
+A call home.addPieceOfFurniture i:n
+A select n g1
+A call home.setBasePlanLocked true
+A call g1.setMovable false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL n
+A call home.deletePieceOfFurniture i:grp
+A call home.setBasePlanLocked false
+A call g2.setMovable false
+A call home.setBasePlanLocked true
+A select a
+A call n.setMovable false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL a
+@ a piece is a piece of the base plan when it is immovable or a door or a window
+A piece door door 90 10 200 0 0 0 0
+A piece a plain 40 50 90 100 100 0 0 movable=false
+A piece b plain 40 50 90 200 100 0 0
+A new
+A call c.isPieceOfFurniturePartOfBasePlan i:door
+R true
+A call c.isPieceOfFurniturePartOfBasePlan i:a
+R true
+A call c.isPieceOfFurniturePartOfBasePlan i:b
+R false
+A call c.isPieceOfFurnitureMovable i:b
+R true
+A call c.isPieceOfFurnitureDeletable i:b
+R true
+@ createHomePieceOfFurniture makes the class of the catalog piece and drops the preset transformations
+A catalog p1 plain 40 50 90 prop:color=red prop:modelPresetTransformationsName_1=n prop:modelPresetTransformations_1=t prop:other=x
+A catalog p2 door 40 50 90 prop:modelPresetTransformations_2=t prop:a=1
+A catalog p3 shelf 40 50 90 prop:modelPresetTransformationsName_3=n prop:b=2
+A new
+A make m1 p1
+A make m2 p2
+A make m3 p3
+A call m1.getPropertyNames
+R ['color','other']
+A call m2.getPropertyNames
+R []
+A call m3.getPropertyNames
+R ['b']
+A call m1.getProperty s:color
+R 'red'
+A call m1.isDoorOrWindow
+R false
+A call m2.isDoorOrWindow
+R true
+A call m3.getShelfElevations
+R [30.0]
+@ toggleFurnitureSort sorts, then cancels the sort on the same property
+A new
+A listen home
+A call c.toggleFurnitureSort s:NAME
+M home FURNITURE_SORTED_PROPERTY null 'NAME'
+A call c.toggleFurnitureSort s:NAME
+M home FURNITURE_SORTED_PROPERTY 'NAME' null
+A call c.toggleFurnitureSort s:X
+M home FURNITURE_SORTED_PROPERTY null 'X'
+A call c.toggleFurnitureSort s:NAME
+M home FURNITURE_SORTED_PROPERTY 'X' 'NAME'
+A call c.toggleFurnitureSort e:NAME
+M home FURNITURE_SORTED_PROPERTY 'NAME' null
+A call c.toggleFurnitureSort e:WIDTH
+M home FURNITURE_SORTED_PROPERTY null 'WIDTH'
+A call c.toggleFurnitureSort e:WIDTH
+M home FURNITURE_SORTED_PROPERTY 'WIDTH' null
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+@ toggleFurnitureSortOrder flips the order
+A new
+A listen home
+A call c.toggleFurnitureSortOrder
+M home FURNITURE_DESCENDING_SORTED false true
+A call c.toggleFurnitureSortOrder
+M home FURNITURE_DESCENDING_SORTED true false
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+@ sortFurniture sorts ascending, descending, then not at all
+A new
+A listen home
+A call c.sortFurniture s:NAME
+M home FURNITURE_SORTED_PROPERTY null 'NAME'
+A call c.sortFurniture s:NAME
+M home FURNITURE_DESCENDING_SORTED false true
+A call c.sortFurniture s:NAME
+M home FURNITURE_SORTED_PROPERTY 'NAME' null
+M home FURNITURE_DESCENDING_SORTED true false
+A call c.sortFurniture s:WIDTH
+M home FURNITURE_SORTED_PROPERTY null 'WIDTH'
+A call c.sortFurniture s:X
+M home FURNITURE_SORTED_PROPERTY 'WIDTH' 'X'
+A call c.sortFurniture e:X
+M home FURNITURE_DESCENDING_SORTED false true
+A call c.sortFurniture e:X
+M home FURNITURE_SORTED_PROPERTY 'X' null
+M home FURNITURE_DESCENDING_SORTED true false
+A call c.sortFurniture e:X
+M home FURNITURE_SORTED_PROPERTY null 'X'
+A call c.sortFurniture e:Y
+M home FURNITURE_SORTED_PROPERTY 'X' 'Y'
+A state
+S sorted='Y' desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+@ setFurnitureVisiblePropertyNames and setFurnitureVisibleProperties set the visible properties
+A new
+A listen home
+A call c.setFurnitureVisiblePropertyNames strs:NAME,WIDTH
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] ['NAME','WIDTH']
+A call c.setFurnitureVisibleProperties enums:HEIGHT,DEPTH
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH'] ['HEIGHT','DEPTH']
+A state
+S sorted=null desc=false visible=['HEIGHT','DEPTH'] locked=false allLevels=false level=null SEL
+A call c.setFurnitureVisiblePropertyNames null
+X java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null
+A call c.setFurnitureVisibleProperties null
+X java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null
+@ toggleFurnitureVisibleProperty hides a visible property, shows a hidden one after its predecessor and keeps one column
+A new
+A listen home
+A call c.setFurnitureVisiblePropertyNames strs:NAME,WIDTH,DEPTH
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] ['NAME','WIDTH','DEPTH']
+A call c.toggleFurnitureVisibleProperty s:WIDTH
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH','DEPTH'] ['NAME','DEPTH']
+A state
+S sorted=null desc=false visible=['NAME','DEPTH'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty s:WIDTH
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','DEPTH'] ['NAME','WIDTH','DEPTH']
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty s:HEIGHT
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH','DEPTH'] ['NAME','WIDTH','DEPTH','HEIGHT']
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty s:CATALOG_ID
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH','DEPTH','HEIGHT'] ['CATALOG ID','NAME','WIDTH','DEPTH','HEIGHT']
+A state
+S sorted=null desc=false visible=['CATALOG ID','NAME','WIDTH','DEPTH','HEIGHT'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty s:DESCRIPTION
+M home FURNITURE_VISIBLE_PROPERTIES ['CATALOG ID','NAME','WIDTH','DEPTH','HEIGHT'] ['CATALOG ID','NAME','DESCRIPTION','WIDTH','DEPTH','HEIGHT']
+A state
+S sorted=null desc=false visible=['CATALOG ID','NAME','DESCRIPTION','WIDTH','DEPTH','HEIGHT'] locked=false allLevels=false level=null SEL
+A call c.setFurnitureVisiblePropertyNames strs:NAME
+M home FURNITURE_VISIBLE_PROPERTIES ['CATALOG ID','NAME','DESCRIPTION','WIDTH','DEPTH','HEIGHT'] ['NAME']
+A call c.toggleFurnitureVisibleProperty s:NAME
+A state
+S sorted=null desc=false visible=['NAME'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty e:PRICE
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME'] ['NAME','PRICE']
+A call c.toggleFurnitureVisibleProperty e:PRICE
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','PRICE'] ['NAME']
+A call c.toggleFurnitureVisibleProperty s:NOT_A_PROPERTY
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME'] ['NOT A PROPERTY','NAME']
+A state
+S sorted=null desc=false visible=['NOT A PROPERTY','NAME'] locked=false allLevels=false level=null SEL
+@ toggleFurnitureVisibleProperty of a null name
+A new
+A call c.toggleFurnitureVisibleProperty null
+X java.lang.NullPointerException: Name is null
+A state
+S sorted=null desc=false visible=[null,'NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL
+@ toggleFurnitureVisibleProperty orders the additional properties after the standard ones
+A new
+A call home.setFurnitureAdditionalProperties list:
+A call c.setFurnitureVisiblePropertyNames strs:NAME
+A call c.toggleFurnitureVisibleProperty s:PRICE
+A call c.toggleFurnitureVisibleProperty s:X
+A state
+S sorted=null desc=false visible=['NAME','X','PRICE'] locked=false allLevels=false level=null SEL
+@ modifySelectedFurniture opens the dialog for a selection only
+A piece a plain 40 50 90 100 100 0 0
+A new
+A call c.modifySelectedFurniture
+A select a
+A call c.modifySelectedFurniture
+F createFurnitureView home preferences controller
+F createHomeFurnitureView preferences controller
+V displayView HomeFurniture-view n1
+A new null=factory
+A call c.modifySelectedFurniture
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createFurnitureView(com.eteks.sweethome3d.model.Home, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.FurnitureController)" because "this.viewFactory" is null
+@ toggleSelectedFurnitureVisibility toggles one selected piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A new
+A call c.toggleSelectedFurnitureVisibility
+A select a b
+A call c.toggleSelectedFurnitureVisibility
+A select a
+A listen a
+A call c.toggleSelectedFurnitureVisibility
+M a VISIBLE true false
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+A undo 0
+M a VISIBLE false true
+A redo 0
+M a VISIBLE true false
+A call c.toggleSelectedFurnitureVisibility
+M a VISIBLE false true
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ importFurniture displays the wizard
+A new
+A call c.importFurniture
+F createImportedFurnitureWizardStepsView null null true preferences controller
+F createFurnitureView home preferences controller
+F createWizardView preferences controller
+V displayView Wizard-view n1
+A call c.importFurniture s:model
+F createImportedFurnitureWizardStepsView null model true preferences controller
+F createWizardView preferences controller
+V displayView Wizard-view n1
+A call c.importFurniture null
+F createImportedFurnitureWizardStepsView null null true preferences controller
+F createWizardView preferences controller
+V displayView Wizard-view n1
+@ setVisualProperty and setHomeProperty set a property of the home
+A new
+A call c.setVisualProperty s:a s:b
+A call c.setHomeProperty s:k s:v
+A call home.getProperty s:k
+R 'v'
+A call home.getVisualProperty s:a
+R 'b'
+A call c.setHomeProperty null s:v
+@ groupSelectedFurniture groups the movable selected pieces, undo and redo restore the pieces and the group
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 20 0
+A piece c plain 40 50 90 300 100 0 0
+A piece d plain 40 50 90 400 100 0 0
+A new
+A select b c
+A listen home
+A furniturelisten
+A selectionlisten
+A call c.groupSelectedFurniture
+M selection c
+M furniture DELETE b 1
+M selection
+M furniture DELETE c 1
+M furniture ADD n1 1
+M selection n1
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n1 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 20.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL n1
+A undo 0
+M selection
+M furniture DELETE n1 1
+M furniture ADD b 1
+M furniture ADD c 2
+M selection b c
+M selection b c
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 20.0 0.0 vis=true lvl=null mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL b c
+A redo 0
+M selection c
+M furniture DELETE b 1
+M selection
+M furniture DELETE c 1
+M furniture ADD n1 1
+M selection n1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n1 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 20.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL n1
+@ groupSelectedFurniture names the group after the count of groups and leads with the lead piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A piece d plain 40 50 90 400 100 0 0
+A piece e plain 40 50 90 500 100 0 0
+A new
+A select a b
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A call n1.getName
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A select e
+A call c.setSelectedFurniture list:c,d,e
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P n1 150.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  e 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call n2.getName
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call n2.getX
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call n2.getY
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+@ groupSelectedFurniture with the lead piece not first and a group inside a group
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 10 0.5
+A piece d plain 40 50 90 400 100 0 0
+A new
+A select a
+A call c.setSelectedFurniture list:a,b
+A call c.setSelectedFurniture list:b,a,c false
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P n1 204.76865 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 10.0 0.5 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call n1.getName
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A select n1 d
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A call n2.getName
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A pieces
+P n1 204.76865 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 10.0 0.5 vis=true lvl=null mov=true
+P n2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 1
+A pieces
+P n1 204.76865 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 10.0 0.5 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P c 300.0 100.0 10.0 0.5 vis=true lvl=null mov=true
+P d 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ groupSelectedFurniture of a movable and an immovable piece and with nothing movable
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0 movable=false
+A new
+A immovable a
+A select a b
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n1 200.0 100.0 0.0 0.0 vis=true lvl=null mov=false
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=false
+A immovable b
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n2 200.0 100.0 0.0 0.0 vis=true lvl=null mov=false
+P  n1 200.0 100.0 0.0 0.0 vis=true lvl=null mov=false
+P   b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=false
+A select
+A call c.groupSelectedFurniture
+@ groupSelectedFurniture with the base plan locked and with a group of a piece that is part of the base plan
+A piece a plain 40 50 90 100 100 0 0
+A piece door door 90 10 200 200 100 0 0
+A new
+A call home.setBasePlanLocked true
+A select a
+A call c.setSelectedFurniture list:a
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL n1
+A undo 0
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL a
+A redo 0
+A pieces
+P n1 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P door 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ groupSelectedFurniture without undo support
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A new null=undo
+A select a b
+A call c.groupSelectedFurniture
+A pieces
+P n1 150.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ ungroupSelectedFurniture replaces the groups by their pieces and undo restores the groups
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group grp g1 g2
+A new
+A select grp
+A listen home
+A furniturelisten
+A call c.ungroupSelectedFurniture
+M furniture DELETE grp 1
+M furniture ADD g1 1
+M furniture ADD g2 2
+U posted undoUngroupName undo=Undo undoUngroupName redo=Redo undoUngroupName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL g1 g2
+A undo 0
+M furniture DELETE g1 1
+M furniture DELETE g2 1
+M furniture ADD grp 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL grp
+A redo 0
+M furniture DELETE grp 1
+M furniture ADD g1 1
+M furniture ADD g2 2
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ ungroupSelectedFurniture of two groups and of a group inside a group
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece h1 plain 40 50 90 500 100 0 0
+A piece h2 plain 40 50 90 600 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group inner g1 g2
+A group outer inner a
+A group other h1 h2
+A new
+A select inner other
+A call c.ungroupSelectedFurniture
+U posted undoUngroupName undo=Undo undoUngroupName redo=Redo undoUngroupName significant=true
+A pieces
+P outer 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P outer 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  inner 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P other 550.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A select outer
+A call c.ungroupSelectedFurniture
+U posted undoUngroupName undo=Undo undoUngroupName redo=Redo undoUngroupName significant=true
+A pieces
+P inner 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P other 550.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 1
+A pieces
+P outer 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  inner 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P other 550.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ ungroupSelectedFurniture keeps an immovable group and unlocks the base plan for a door in a group
+A piece door door 90 10 200 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A group grp door g2
+A group fixed a b
+A new
+A call home.setBasePlanLocked true
+A immovable fixed
+A select grp fixed a
+A call c.ungroupSelectedFurniture
+U posted undoUngroupName undo=Undo undoUngroupName redo=Redo undoUngroupName significant=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL door g2
+A pieces
+P door 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P fixed 150.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call c.setSelectedFurniture list:
+A call home.setSelectedItems list:fixed
+A call c.ungroupSelectedFurniture
+A pieces
+P door 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P fixed 150.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call home.setSelectedItems list:a
+A call c.ungroupSelectedFurniture
+A undo 0
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=true allLevels=false level=null SEL grp fixed a
+@ ungroupSelectedFurniture without undo support and without a group
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A group grp g1 g2
+A new null=undo
+A select grp
+A call c.ungroupSelectedFurniture
+A pieces
+P g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A new
+A select g1
+A call c.ungroupSelectedFurniture
+@ alignSelectedFurnitureOnTop aligns the pieces on the top of the lead piece, undo and redo
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select a b c
+A listen b
+A call c.alignSelectedFurnitureOnTop
+M b Y 150.0 102.5465
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 102.5465 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 109.54433 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+M b Y 102.5465 150.0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+A redo 0
+M b Y 150.0 102.5465
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 102.5465 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 109.54433 0.0 1.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnBottom aligns the pieces on the bottom of the lead piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select b a c
+A call c.alignSelectedFurnitureOnBottom
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 152.54651 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 143.00217 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnLeft aligns the pieces on the left of the lead piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select a b c
+A call c.alignSelectedFurnitureOnLeft
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 113.51886 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 114.54434 80.0 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+A redo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 113.51886 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 114.54434 80.0 0.0 1.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnFrontSide aligns the pieces on the front side of the lead piece
+A piece a plain 40 50 90 100 100 0 0.3
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select a b c
+A call c.alignSelectedFurnitureOnFrontSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 204.1006 136.74388 0.0 0.5 vis=true lvl=null mov=true
+P c 279.90927 144.94789 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+A redo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 204.1006 136.74388 0.0 0.5 vis=true lvl=null mov=true
+P c 279.90927 144.94789 0.0 1.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnBackSide aligns the pieces on the back side of the lead piece
+A piece a plain 40 50 90 100 100 0 0.3
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select a b c
+A call c.alignSelectedFurnitureOnBackSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 206.66508 128.4536 0.0 0.5 vis=true lvl=null mov=true
+P c 273.865 164.48734 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnLeftSide aligns the pieces on the left side of the lead piece
+A piece a plain 40 50 90 100 100 0 0.3
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select a b c
+A call c.alignSelectedFurnitureOnLeftSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 106.44617 121.06041 0.0 0.5 vis=true lvl=null mov=true
+P c 137.65929 29.782131 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+A redo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 106.44617 121.06041 0.0 0.5 vis=true lvl=null mov=true
+P c 137.65929 29.782131 0.0 1.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnRightSide aligns the pieces on the right side of the lead piece
+A piece a plain 40 50 90 100 100 0 0.3
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new
+A select a b c
+A call c.alignSelectedFurnitureOnRightSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 82.78815 113.74213 0.0 0.5 vis=true lvl=null mov=true
+P c 108.56644 20.782658 0.0 1.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+@ an alignment needs two movable pieces and posts no edit without undo support
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 200 150 0 0.5
+A new
+A select a
+A call c.alignSelectedFurnitureOnTop
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+A select a b
+A immovable b
+A call c.alignSelectedFurnitureOnLeft
+A new null=undo
+A select a b
+A call c.alignSelectedFurnitureOnLeft
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 113.51886 150.0 0.0 0.5 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=null SEL a b
+@ distributeSelectedFurnitureHorizontally spreads the pieces along the horizontal axis, undo and redo
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 150 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A piece d plain 30 20 90 400 60 0 0.2
+A new
+A select a b c d
+A call c.distributeSelectedFurnitureHorizontally
+U posted undoDistributeName undo=Undo undoDistributeName redo=Redo undoDistributeName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 195.91417 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 306.37268 80.0 0.0 1.0 vis=true lvl=null mov=true
+P d 400.0 60.0 0.0 0.2 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 150.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+P d 400.0 60.0 0.0 0.2 vis=true lvl=null mov=true
+A redo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 195.91417 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 306.37268 80.0 0.0 1.0 vis=true lvl=null mov=true
+P d 400.0 60.0 0.0 0.2 vis=true lvl=null mov=true
+@ distributeSelectedFurniture without undo support
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 150 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A new null=undo
+A select a b c
+A call c.distributeSelectedFurniture true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 192.72783 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+@ resetFurnitureElevation puts the pieces on the highest surrounding piece
+A piece table plain 120 80 75 200 200 0 0
+A piece lamp plain 20 20 30 200 200 40 0
+A piece vase plain 10 10 20 210 205 10 0
+A piece far plain 10 10 20 500 500 15 0
+A new
+A select lamp vase far
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P table 200.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+P lamp 200.0 200.0 75.0 0.0 vis=true lvl=null mov=true
+P vase 210.0 205.0 75.0 0.0 vis=true lvl=null mov=true
+P far 500.0 500.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P table 200.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+P lamp 200.0 200.0 40.0 0.0 vis=true lvl=null mov=true
+P vase 210.0 205.0 10.0 0.0 vis=true lvl=null mov=true
+P far 500.0 500.0 15.0 0.0 vis=true lvl=null mov=true
+A redo 0
+A pieces
+P table 200.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+P lamp 200.0 200.0 75.0 0.0 vis=true lvl=null mov=true
+P vase 210.0 205.0 75.0 0.0 vis=true lvl=null mov=true
+P far 500.0 500.0 0.0 0.0 vis=true lvl=null mov=true
+@ resetFurnitureElevation with a horizontally rotated surrounding piece and a drop on top height
+A piece table plain 120 80 75 200 200 20 0 pitch=1.5707964
+A piece shelf plain 100 60 80 400 200 0 0 drop=0.5
+A piece hole plain 100 60 80 600 200 0 0 drop=-1
+A piece lamp plain 20 20 30 200 200 40 0
+A piece vase plain 10 10 20 400 200 10 0
+A piece fall plain 10 10 20 600 200 10 0
+A new
+A select lamp vase fall
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P table 200.0 200.0 20.0 0.0 vis=true lvl=null mov=true
+P shelf 400.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+P hole 600.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+P lamp 200.0 200.0 95.0 0.0 vis=true lvl=null mov=true
+P vase 400.0 200.0 40.0 0.0 vis=true lvl=null mov=true
+P fall 600.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+@ resetFurnitureElevation takes the levels into account and ignores the selected pieces
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A piece table plain 120 80 75 200 200 0 0 level=l1
+A piece lamp plain 20 20 30 200 200 40 0 level=l2
+A piece top plain 20 20 30 200 200 5 0 level=l2
+A new
+A call home.setSelectedLevel i:l2
+A select lamp
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P table 200.0 200.0 0.0 0.0 vis=true lvl=l1 mov=true
+P lamp 200.0 200.0 35.0 0.0 vis=true lvl=l2 mov=true
+P top 200.0 200.0 5.0 0.0 vis=true lvl=l2 mov=true
+A select lamp top
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P table 200.0 200.0 0.0 0.0 vis=true lvl=l1 mov=true
+P lamp 200.0 200.0 0.0 0.0 vis=true lvl=l2 mov=true
+P top 200.0 200.0 0.0 0.0 vis=true lvl=l2 mov=true
+A call home.setSelectedLevel i:l1
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+@ resetFurnitureElevation of a selection of one piece without undo support and with nothing selected
+A piece table plain 120 80 75 200 200 0 0
+A piece lamp plain 20 20 30 200 200 40 0
+A new null=undo
+A select lamp
+A call c.resetFurnitureElevation
+A pieces
+P table 200.0 200.0 0.0 0.0 vis=true lvl=null mov=true
+P lamp 200.0 200.0 75.0 0.0 vis=true lvl=null mov=true
+A select
+A call c.resetFurnitureElevation
+@ getHighestSurroundingPieceOfFurniture and getSurroundingFurniture list the pieces around a piece
+A piece table plain 120 80 75 200 200 0 0
+A piece shelf shelf 120 80 75 200 200 0 0 drop=-1
+A piece lamp plain 20 20 30 200 200 40 0
+A piece other plain 20 20 30 200 200 40 0 visible=false
+A piece far plain 10 10 20 500 500 15 0
+A new
+A call c.getHighestSurroundingPieceOfFurniture i:lamp
+R table
+A call c.getHighestSurroundingPieceOfFurniture i:far
+R null
+A call c.getHighestSurroundingPieceOfFurniture i:lamp list:table
+R null
+A call c.getSurroundingFurniture i:lamp
+R [table,shelf]
+A call c.getSurroundingFurniture i:lamp list:table 0.05 false
+R []
+A call c.getSurroundingFurniture i:lamp list: 0.2 true
+R [table,shelf]
+A call c.getSurroundingFurniture i:far
+R []
+A call c.getFurnitureInSameGroup i:lamp
+R [table,shelf,lamp,other,far]
+A call c.isPieceOfFurnitureVisibleAtSelectedLevel i:lamp
+R true
+A call c.isPieceOfFurnitureVisibleAtSelectedLevel i:other
+R false
+@ getFurnitureInSameGroup answers the group's furniture or the home's, and the visibility depends on the selected level
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A piece g1 plain 40 50 90 300 100 0 0 level=l1
+A piece g2 plain 40 50 90 400 100 0 0 level=l1
+A group grp g1 g2
+A piece a plain 40 50 90 100 100 0 0 level=l2
+A piece b plain 40 50 90 100 100 0 0 level=l1
+A piece out plain 40 50 90 100 100 0 0 home=no
+A new
+A call c.getFurnitureInSameGroup i:g1
+R [g1,g2]
+A call c.getFurnitureInSameGroup i:a
+R [grp,a,b]
+A call c.getFurnitureInSameGroup i:out
+R [grp,a,b]
+A call home.setSelectedLevel i:l2
+A call c.isPieceOfFurnitureVisibleAtSelectedLevel i:a
+R true
+A call c.isPieceOfFurnitureVisibleAtSelectedLevel i:b
+R false
+A call l1.setViewable false
+A call c.isPieceOfFurnitureVisibleAtSelectedLevel i:b
+R false
+A call home.setSelectedLevel i:l1
+A call c.isPieceOfFurnitureVisibleAtSelectedLevel i:b
+R false
+@ addFurniture before a piece that is not in the home
+A piece a plain 40 50 90 100 100 0 0
+A piece out plain 40 50 90 100 100 0 0 home=no
+A piece x plain 40 50 90 0 0 0 0 home=no
+A new
+A call c.addFurniture list:x i:out
+X java.lang.IndexOutOfBoundsException: Index: -1, Size: 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ deleteFurniture of a piece that is not in the home
+A piece a plain 40 50 90 100 100 0 0
+A piece out plain 40 50 90 100 100 0 0 home=no
+A new
+A furniturelisten
+A call c.deleteFurniture list:out
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call c.deleteFurniture list:out,a
+M furniture DELETE a 0
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+@ setSelectedFurniture of a null list and createHomePieceOfFurniture of a null piece
+A new
+A call c.setSelectedFurniture null
+X java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null
+A call c.setSelectedFurniture null false
+X java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null
+A call c.createHomePieceOfFurniture null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.PieceOfFurniture.getPropertyNames()" because "piece" is null
+@ moveSelectedFurnitureBefore a selected piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A new
+A select a b
+A call c.moveSelectedFurnitureBefore i:a
+X java.lang.IndexOutOfBoundsException: Index: -1, Size: 1
+A pieces
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ an alignment, a grouping and a ungrouping with a controller that did not see the selection
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A select a b c
+A new
+A call c.alignSelectedFurnitureOnTop
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.getPoints()" because "piece" is null
+A call c.alignSelectedFurnitureSideBySide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P n1 140.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 140.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  c 180.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P n1 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ distributeSelectedFurniture and resetFurnitureElevation with a controller that did not see the selection
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A piece c plain 40 50 90 300 100 0 0
+A select a b c
+A new
+A call c.distributeSelectedFurniture true
+U posted undoDistributeName undo=Undo undoDistributeName redo=Redo undoDistributeName significant=true
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ the lead piece is the first selected piece, then stays while it is selected
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 150 0 0
+A piece c plain 40 50 90 300 200 0 0
+A new
+A select a b c
+A call home.setSelectedItems list:b,c,a
+A call c.alignSelectedFurnitureOnTop
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call home.setSelectedItems list:c,a
+A call c.alignSelectedFurnitureOnLeft
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P c 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A call home.setSelectedItems list:c
+A call home.setSelectedItems list:a,b
+A call c.alignSelectedFurnitureOnBottom
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P c 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true

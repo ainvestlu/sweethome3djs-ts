@@ -7,8 +7,11 @@
 // records its calls and answers view doubles, the undo support records the edits posted to it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { playScenario, readScenarios } from '../../support/furniture-scenarios.mjs';
+import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { FurnitureController, Home, HomePieceOfFurniture, HomeFurnitureGroup, CatalogPieceOfFurniture, Level, Wall } = page;
@@ -292,3 +295,15 @@ test('getFurnitureInSameGroup(HomePieceOfFurniture) returns the home furniture, 
   assert.deepEqual(plain(controller.getFurnitureInSameGroup(inGroup)), [inGroup, sibling]);
   assert.deepEqual(plain(controller.getFurnitureInSameGroup(group)), plain(home.getFurniture()));
 });
+
+// The scenarios of tests/unit/fixtures/furniture-controller/scenarios.txt, played on the core and compared line by line with what the bb90e71
+// FurnitureController prints under OpenJDK 21 (java-output.txt; tests/unit/support/furniture-scenarios.mjs describes the commands).
+const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
+for (const { name, commands } of scenarios) {
+  test(`${name} (printed by OpenJDK 21)`, () => {
+    // the core's IllegalArgumentException is a bridge without __classes: the tracer names it by its constructor
+    const core = withUndoExceptions(playScenario(page, commands, () => preferences))
+      .map((line) => line.replace(/^X IllegalArgumentException: /, 'X java.lang.IllegalArgumentException: '));
+    assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'furniture-controller')));
+  });
+}

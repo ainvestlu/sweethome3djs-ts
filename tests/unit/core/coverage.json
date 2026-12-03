@@ -863,8 +863,8 @@
       "total": 1915
     },
     "branches": {
-      "covered": 367,
-      "total": 367
+      "covered": 368,
+      "total": 368
     },
     "functions": {
       "covered": 124,
@@ -1160,8 +1160,8 @@
       "total": 1840
     },
     "branches": {
-      "covered": 388,
-      "total": 388
+      "covered": 389,
+      "total": 389
     },
     "functions": {
       "covered": 126,
@@ -2509,16 +2509,16 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 2277,
+      "covered": 2401,
       "total": 2467
     },
     "branches": {
-      "covered": 372,
-      "total": 523
+      "covered": 532,
+      "total": 661
     },
     "functions": {
-      "covered": 137,
-      "total": 156
+      "covered": 153,
+      "total": 158
     },
     "setAside": {
       "branches": {
@@ -2707,15 +2707,15 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2472,
+      "covered": 2497,
       "total": 2800
     },
     "branches": {
-      "covered": 373,
-      "total": 544
+      "covered": 382,
+      "total": 550
     },
     "functions": {
-      "covered": 99,
+      "covered": 102,
       "total": 115
     },
     "setAside": {
@@ -2777,8 +2777,8 @@
       "total": 966
     },
     "branches": {
-      "covered": 160,
-      "total": 164
+      "covered": 159,
+      "total": 163
     },
     "functions": {
       "covered": 88,

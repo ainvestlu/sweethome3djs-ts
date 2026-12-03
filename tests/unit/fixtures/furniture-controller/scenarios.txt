@@ -1,0 +1,886 @@
+# The scenarios the Java program of java-output.txt (its "#" lines) plays on the bb90e71 FurnitureController, and tests/unit/core/viewcontroller/FurnitureController.test.mjs on the core
+# (viewcontroller wave, plan 3, Task 5: FurnitureController, defects 417 on). The commands are described in tests/unit/support/furniture-scenarios.mjs.
+
+@ the controller creates its view once, lazily
+new
+call c.getView
+call c.getView
+
+@ the three-argument constructor has no undo support
+piece a plain 40 50 90 100 100 0 0
+new 3
+furniturelisten
+call c.addFurniture list:
+piece b plain 40 50 90 200 100 0 0 home=no
+call c.addFurniture list:b
+state
+call c.deleteSelection
+state
+
+@ a controller of a null home fails to listen
+new null=home
+
+@ a controller of null preferences, factory or undo support is built and fails where it uses them
+new null=prefs
+call c.getView
+new null=factory
+call c.getView
+new null=undo
+piece a plain 40 50 90 100 100 0 0 home=no
+call c.addFurniture list:a
+select a
+call c.deleteSelection
+
+@ addFurniture adds at the end, selects, sets the level and posts an undoable edit
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece a plain 40 50 90 100 100 0 0
+call home.setSelectedLevel i:l2
+piece b plain 40 50 90 200 100 0 0 home=no
+piece c plain 40 50 90 300 100 0 0 home=no
+new
+listen home
+selectionlisten
+furniturelisten
+call c.addFurniture list:b,c
+state
+pieces
+undo 0
+state
+redo 0
+state
+pieces
+
+@ addFurniture inserts before a piece, in the group of that piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+group grp g1 g2
+piece x plain 40 50 90 0 0 0 0 home=no
+piece y plain 40 50 90 0 0 0 0 home=no
+new
+furniturelisten
+call c.addFurniture list:x i:b
+call c.addFurniture list:y i:g2
+pieces
+undo 1
+undo 0
+pieces
+redo 0
+redo 1
+pieces
+
+@ addFurnitureToGroup adds to the end of the group and refuses a null group
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+group grp g1 g2
+piece x plain 40 50 90 0 0 0 0 home=no
+new
+call c.addFurnitureToGroup list:x i:grp
+pieces
+call c.addFurnitureToGroup list:x null
+undo 0
+pieces
+
+@ addFurniture unlocks the base plan for a piece that is part of it
+piece a plain 40 50 90 100 100 0 0
+piece door door 90 10 200 0 0 0 0 home=no
+new
+call home.setBasePlanLocked true
+listen home
+call c.addFurniture list:door
+state
+undo 0
+state
+redo 0
+state
+
+@ an addFurniture of an empty list and of a null list
+new
+call c.addFurniture list:
+call c.addFurniture null
+
+@ deleteSelection deletes the selected pieces and undo restores them in place
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+new
+select a c
+listen home
+furniturelisten
+call c.deleteSelection
+state
+undo 0
+state
+redo 0
+state
+pieces
+
+@ deleteFurniture replaces the children of a group by the group
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group grp g1 g2
+new
+furniturelisten
+call c.deleteFurniture list:g1,g2
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ deleteFurniture of the pieces of a nested group and in two groups
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece h1 plain 40 50 90 500 100 0 0
+piece h2 plain 40 50 90 600 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group inner g1 g2
+group outer inner h1
+group other h2 a
+new
+furniturelisten
+call c.deleteFurniture list:g1,g2,h1
+pieces
+undo 0
+pieces
+
+@ deleteFurniture keeps a piece the controller says is not deletable
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+new
+undeletable b
+select a b
+call c.deleteSelection
+pieces
+undo 0
+pieces
+call c.deleteFurniture list:b
+pieces
+
+@ deleteFurniture of an empty selection posts an edit
+piece a plain 40 50 90 100 100 0 0
+new
+call c.deleteSelection
+undo 0
+call c.deleteFurniture list:
+
+@ deleting a piece unlocks the base plan and resets the all levels selection through the undo
+piece a plain 40 50 90 100 100 0 0
+piece door door 90 10 200 0 0 0 0
+new
+call home.setBasePlanLocked true
+call home.setAllLevelsSelection true
+listen home
+call c.deleteFurniture list:door
+state
+undo 0
+state
+
+@ moveSelectedFurnitureBefore reorders the selected pieces and posts a compound edit
+level l1 Ground 0 12 250
+piece a plain 40 50 90 100 100 0 0 level=l1
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+piece d plain 40 50 90 400 100 0 0
+new
+select a b
+furniturelisten
+call c.moveSelectedFurnitureBefore i:d
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ moveSelectedFurnitureBefore into a group and to the end
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+group grp g1 g2
+new
+select a
+call c.moveSelectedFurnitureBefore i:g2
+pieces
+select b
+call c.moveSelectedFurnitureBefore null
+pieces
+
+@ moveSelectedFurnitureBefore without selection does nothing and without undo support fails
+piece a plain 40 50 90 100 100 0 0
+new
+call c.moveSelectedFurnitureBefore i:a
+new null=undo
+select a
+call c.moveSelectedFurnitureBefore i:a
+pieces
+
+@ setSelectedFurniture selects the pieces, with the base plan locked only those that are not part of it
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece door door 90 10 200 0 0 0 0
+piece fixed plain 40 50 90 300 100 0 0 movable=false
+new
+selectionlisten
+listen home
+call c.setSelectedFurniture list:a,door
+state
+call home.setBasePlanLocked true
+call c.setSelectedFurniture list:a,door,fixed,b
+state
+call c.selectAll
+state
+
+@ setSelectedFurniture without a reset keeps the other kinds of selected items
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+new
+call home.setSelectedItems list:a,b
+call c.setSelectedFurniture list:b,c false
+state
+call c.setSelectedFurniture list:a false
+state
+call c.setSelectedFurniture list: false
+state
+call home.setAllLevelsSelection true
+call c.setSelectedFurniture list:a
+state
+
+@ a piece that becomes immovable leaves the selection while the base plan is locked
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+new
+select a b
+call home.setBasePlanLocked true
+call a.setMovable false
+state
+call b.setName s:B
+state
+call home.setBasePlanLocked false
+call b.setMovable false
+state
+
+@ the listener on movable follows the pieces added to the home and to its groups, and stops for the deleted ones
+piece a plain 40 50 90 100 100 0 0
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+group grp g1 g2
+new
+piece n plain 40 50 90 500 100 0 0 home=no
+call home.addPieceOfFurniture i:n
+select n g1
+call home.setBasePlanLocked true
+call g1.setMovable false
+state
+call home.deletePieceOfFurniture i:grp
+call home.setBasePlanLocked false
+call g2.setMovable false
+call home.setBasePlanLocked true
+select a
+call n.setMovable false
+state
+
+@ a piece is a piece of the base plan when it is immovable or a door or a window
+piece door door 90 10 200 0 0 0 0
+piece a plain 40 50 90 100 100 0 0 movable=false
+piece b plain 40 50 90 200 100 0 0
+new
+call c.isPieceOfFurniturePartOfBasePlan i:door
+call c.isPieceOfFurniturePartOfBasePlan i:a
+call c.isPieceOfFurniturePartOfBasePlan i:b
+call c.isPieceOfFurnitureMovable i:b
+call c.isPieceOfFurnitureDeletable i:b
+
+@ createHomePieceOfFurniture makes the class of the catalog piece and drops the preset transformations
+catalog p1 plain 40 50 90 prop:color=red prop:modelPresetTransformationsName_1=n prop:modelPresetTransformations_1=t prop:other=x
+catalog p2 door 40 50 90 prop:modelPresetTransformations_2=t prop:a=1
+catalog p3 shelf 40 50 90 prop:modelPresetTransformationsName_3=n prop:b=2
+new
+make m1 p1
+make m2 p2
+make m3 p3
+call m1.getPropertyNames
+call m2.getPropertyNames
+call m3.getPropertyNames
+call m1.getProperty s:color
+call m1.isDoorOrWindow
+call m2.isDoorOrWindow
+call m3.getShelfElevations
+
+@ toggleFurnitureSort sorts, then cancels the sort on the same property
+new
+listen home
+call c.toggleFurnitureSort s:NAME
+call c.toggleFurnitureSort s:NAME
+call c.toggleFurnitureSort s:X
+call c.toggleFurnitureSort s:NAME
+call c.toggleFurnitureSort e:NAME
+call c.toggleFurnitureSort e:WIDTH
+call c.toggleFurnitureSort e:WIDTH
+state
+
+@ toggleFurnitureSortOrder flips the order
+new
+listen home
+call c.toggleFurnitureSortOrder
+call c.toggleFurnitureSortOrder
+state
+
+@ sortFurniture sorts ascending, descending, then not at all
+new
+listen home
+call c.sortFurniture s:NAME
+call c.sortFurniture s:NAME
+call c.sortFurniture s:NAME
+call c.sortFurniture s:WIDTH
+call c.sortFurniture s:X
+call c.sortFurniture e:X
+call c.sortFurniture e:X
+call c.sortFurniture e:X
+call c.sortFurniture e:Y
+state
+
+@ setFurnitureVisiblePropertyNames and setFurnitureVisibleProperties set the visible properties
+new
+listen home
+call c.setFurnitureVisiblePropertyNames strs:NAME,WIDTH
+call c.setFurnitureVisibleProperties enums:HEIGHT,DEPTH
+state
+call c.setFurnitureVisiblePropertyNames null
+call c.setFurnitureVisibleProperties null
+
+@ toggleFurnitureVisibleProperty hides a visible property, shows a hidden one after its predecessor and keeps one column
+new
+listen home
+call c.setFurnitureVisiblePropertyNames strs:NAME,WIDTH,DEPTH
+call c.toggleFurnitureVisibleProperty s:WIDTH
+state
+call c.toggleFurnitureVisibleProperty s:WIDTH
+state
+call c.toggleFurnitureVisibleProperty s:HEIGHT
+state
+call c.toggleFurnitureVisibleProperty s:CATALOG_ID
+state
+call c.toggleFurnitureVisibleProperty s:DESCRIPTION
+state
+call c.setFurnitureVisiblePropertyNames strs:NAME
+call c.toggleFurnitureVisibleProperty s:NAME
+state
+call c.toggleFurnitureVisibleProperty e:PRICE
+call c.toggleFurnitureVisibleProperty e:PRICE
+call c.toggleFurnitureVisibleProperty s:NOT_A_PROPERTY
+state
+
+@ toggleFurnitureVisibleProperty of a null name
+new
+call c.toggleFurnitureVisibleProperty null
+state
+
+@ toggleFurnitureVisibleProperty orders the additional properties after the standard ones
+new
+call home.setFurnitureAdditionalProperties list:
+call c.setFurnitureVisiblePropertyNames strs:NAME
+call c.toggleFurnitureVisibleProperty s:PRICE
+call c.toggleFurnitureVisibleProperty s:X
+state
+
+@ modifySelectedFurniture opens the dialog for a selection only
+piece a plain 40 50 90 100 100 0 0
+new
+call c.modifySelectedFurniture
+select a
+call c.modifySelectedFurniture
+new null=factory
+call c.modifySelectedFurniture
+
+@ toggleSelectedFurnitureVisibility toggles one selected piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+new
+call c.toggleSelectedFurnitureVisibility
+select a b
+call c.toggleSelectedFurnitureVisibility
+select a
+listen a
+call c.toggleSelectedFurnitureVisibility
+undo 0
+redo 0
+call c.toggleSelectedFurnitureVisibility
+pieces
+
+@ importFurniture displays the wizard
+new
+call c.importFurniture
+call c.importFurniture s:model
+call c.importFurniture null
+
+@ setVisualProperty and setHomeProperty set a property of the home
+new
+call c.setVisualProperty s:a s:b
+call c.setHomeProperty s:k s:v
+call home.getProperty s:k
+call home.getVisualProperty s:a
+call c.setHomeProperty null s:v
+
+@ groupSelectedFurniture groups the movable selected pieces, undo and redo restore the pieces and the group
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 20 0
+piece c plain 40 50 90 300 100 0 0
+piece d plain 40 50 90 400 100 0 0
+new
+select b c
+listen home
+furniturelisten
+selectionlisten
+call c.groupSelectedFurniture
+pieces
+state
+undo 0
+pieces
+state
+redo 0
+pieces
+state
+
+@ groupSelectedFurniture names the group after the count of groups and leads with the lead piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+piece d plain 40 50 90 400 100 0 0
+piece e plain 40 50 90 500 100 0 0
+new
+select a b
+call c.groupSelectedFurniture
+call n1.getName
+select e
+call c.setSelectedFurniture list:c,d,e
+call c.groupSelectedFurniture
+pieces
+call n2.getName
+call n2.getX
+call n2.getY
+
+@ groupSelectedFurniture with the lead piece not first and a group inside a group
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 10 0.5
+piece d plain 40 50 90 400 100 0 0
+new
+select a
+call c.setSelectedFurniture list:a,b
+call c.setSelectedFurniture list:b,a,c false
+call c.groupSelectedFurniture
+pieces
+call n1.getName
+select n1 d
+call c.groupSelectedFurniture
+call n2.getName
+pieces
+undo 1
+pieces
+undo 0
+pieces
+
+@ groupSelectedFurniture of a movable and an immovable piece and with nothing movable
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0 movable=false
+new
+immovable a
+select a b
+call c.groupSelectedFurniture
+pieces
+immovable b
+call c.groupSelectedFurniture
+pieces
+select
+call c.groupSelectedFurniture
+
+@ groupSelectedFurniture with the base plan locked and with a group of a piece that is part of the base plan
+piece a plain 40 50 90 100 100 0 0
+piece door door 90 10 200 200 100 0 0
+new
+call home.setBasePlanLocked true
+select a
+call c.setSelectedFurniture list:a
+call c.groupSelectedFurniture
+state
+undo 0
+state
+redo 0
+pieces
+
+@ groupSelectedFurniture without undo support
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+new null=undo
+select a b
+call c.groupSelectedFurniture
+pieces
+
+@ ungroupSelectedFurniture replaces the groups by their pieces and undo restores the groups
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group grp g1 g2
+new
+select grp
+listen home
+furniturelisten
+call c.ungroupSelectedFurniture
+pieces
+state
+undo 0
+pieces
+state
+redo 0
+pieces
+
+@ ungroupSelectedFurniture of two groups and of a group inside a group
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece h1 plain 40 50 90 500 100 0 0
+piece h2 plain 40 50 90 600 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group inner g1 g2
+group outer inner a
+group other h1 h2
+new
+select inner other
+call c.ungroupSelectedFurniture
+pieces
+undo 0
+pieces
+select outer
+call c.ungroupSelectedFurniture
+pieces
+undo 1
+pieces
+
+@ ungroupSelectedFurniture keeps an immovable group and unlocks the base plan for a door in a group
+piece door door 90 10 200 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+group grp door g2
+group fixed a b
+new
+call home.setBasePlanLocked true
+immovable fixed
+select grp fixed a
+call c.ungroupSelectedFurniture
+state
+pieces
+call c.setSelectedFurniture list:
+call home.setSelectedItems list:fixed
+call c.ungroupSelectedFurniture
+pieces
+call home.setSelectedItems list:a
+call c.ungroupSelectedFurniture
+undo 0
+state
+
+@ ungroupSelectedFurniture without undo support and without a group
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+group grp g1 g2
+new null=undo
+select grp
+call c.ungroupSelectedFurniture
+pieces
+new
+select g1
+call c.ungroupSelectedFurniture
+
+@ alignSelectedFurnitureOnTop aligns the pieces on the top of the lead piece, undo and redo
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select a b c
+listen b
+call c.alignSelectedFurnitureOnTop
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnBottom aligns the pieces on the bottom of the lead piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select b a c
+call c.alignSelectedFurnitureOnBottom
+pieces
+undo 0
+pieces
+
+@ alignSelectedFurnitureOnLeft aligns the pieces on the left of the lead piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select a b c
+call c.alignSelectedFurnitureOnLeft
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnFrontSide aligns the pieces on the front side of the lead piece
+piece a plain 40 50 90 100 100 0 0.3
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select a b c
+call c.alignSelectedFurnitureOnFrontSide
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnBackSide aligns the pieces on the back side of the lead piece
+piece a plain 40 50 90 100 100 0 0.3
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select a b c
+call c.alignSelectedFurnitureOnBackSide
+pieces
+undo 0
+pieces
+
+@ alignSelectedFurnitureOnLeftSide aligns the pieces on the left side of the lead piece
+piece a plain 40 50 90 100 100 0 0.3
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select a b c
+call c.alignSelectedFurnitureOnLeftSide
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnRightSide aligns the pieces on the right side of the lead piece
+piece a plain 40 50 90 100 100 0 0.3
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select a b c
+call c.alignSelectedFurnitureOnRightSide
+pieces
+undo 0
+pieces
+
+@ an alignment needs two movable pieces and posts no edit without undo support
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 200 150 0 0.5
+new
+select a
+call c.alignSelectedFurnitureOnTop
+pieces
+select a b
+immovable b
+call c.alignSelectedFurnitureOnLeft
+new null=undo
+select a b
+call c.alignSelectedFurnitureOnLeft
+pieces
+state
+
+@ distributeSelectedFurnitureHorizontally spreads the pieces along the horizontal axis, undo and redo
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 150 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+piece d plain 30 20 90 400 60 0 0.2
+new
+select a b c d
+call c.distributeSelectedFurnitureHorizontally
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ distributeSelectedFurniture without undo support
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 150 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new null=undo
+select a b c
+call c.distributeSelectedFurniture true
+pieces
+
+@ resetFurnitureElevation puts the pieces on the highest surrounding piece
+piece table plain 120 80 75 200 200 0 0
+piece lamp plain 20 20 30 200 200 40 0
+piece vase plain 10 10 20 210 205 10 0
+piece far plain 10 10 20 500 500 15 0
+new
+select lamp vase far
+call c.resetFurnitureElevation
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ resetFurnitureElevation with a horizontally rotated surrounding piece and a drop on top height
+piece table plain 120 80 75 200 200 20 0 pitch=1.5707964
+piece shelf plain 100 60 80 400 200 0 0 drop=0.5
+piece hole plain 100 60 80 600 200 0 0 drop=-1
+piece lamp plain 20 20 30 200 200 40 0
+piece vase plain 10 10 20 400 200 10 0
+piece fall plain 10 10 20 600 200 10 0
+new
+select lamp vase fall
+call c.resetFurnitureElevation
+pieces
+
+@ resetFurnitureElevation takes the levels into account and ignores the selected pieces
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece table plain 120 80 75 200 200 0 0 level=l1
+piece lamp plain 20 20 30 200 200 40 0 level=l2
+piece top plain 20 20 30 200 200 5 0 level=l2
+new
+call home.setSelectedLevel i:l2
+select lamp
+call c.resetFurnitureElevation
+pieces
+select lamp top
+call c.resetFurnitureElevation
+pieces
+call home.setSelectedLevel i:l1
+call c.resetFurnitureElevation
+
+@ resetFurnitureElevation of a selection of one piece without undo support and with nothing selected
+piece table plain 120 80 75 200 200 0 0
+piece lamp plain 20 20 30 200 200 40 0
+new null=undo
+select lamp
+call c.resetFurnitureElevation
+pieces
+select
+call c.resetFurnitureElevation
+
+@ getHighestSurroundingPieceOfFurniture and getSurroundingFurniture list the pieces around a piece
+piece table plain 120 80 75 200 200 0 0
+piece shelf shelf 120 80 75 200 200 0 0 drop=-1
+piece lamp plain 20 20 30 200 200 40 0
+piece other plain 20 20 30 200 200 40 0 visible=false
+piece far plain 10 10 20 500 500 15 0
+new
+call c.getHighestSurroundingPieceOfFurniture i:lamp
+call c.getHighestSurroundingPieceOfFurniture i:far
+call c.getHighestSurroundingPieceOfFurniture i:lamp list:table
+call c.getSurroundingFurniture i:lamp
+call c.getSurroundingFurniture i:lamp list:table 0.05 false
+call c.getSurroundingFurniture i:lamp list: 0.2 true
+call c.getSurroundingFurniture i:far
+call c.getFurnitureInSameGroup i:lamp
+call c.isPieceOfFurnitureVisibleAtSelectedLevel i:lamp
+call c.isPieceOfFurnitureVisibleAtSelectedLevel i:other
+
+@ getFurnitureInSameGroup answers the group's furniture or the home's, and the visibility depends on the selected level
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece g1 plain 40 50 90 300 100 0 0 level=l1
+piece g2 plain 40 50 90 400 100 0 0 level=l1
+group grp g1 g2
+piece a plain 40 50 90 100 100 0 0 level=l2
+piece b plain 40 50 90 100 100 0 0 level=l1
+piece out plain 40 50 90 100 100 0 0 home=no
+new
+call c.getFurnitureInSameGroup i:g1
+call c.getFurnitureInSameGroup i:a
+call c.getFurnitureInSameGroup i:out
+call home.setSelectedLevel i:l2
+call c.isPieceOfFurnitureVisibleAtSelectedLevel i:a
+call c.isPieceOfFurnitureVisibleAtSelectedLevel i:b
+call l1.setViewable false
+call c.isPieceOfFurnitureVisibleAtSelectedLevel i:b
+call home.setSelectedLevel i:l1
+call c.isPieceOfFurnitureVisibleAtSelectedLevel i:b
+
+@ addFurniture before a piece that is not in the home
+piece a plain 40 50 90 100 100 0 0
+piece out plain 40 50 90 100 100 0 0 home=no
+piece x plain 40 50 90 0 0 0 0 home=no
+new
+call c.addFurniture list:x i:out
+pieces
+
+@ deleteFurniture of a piece that is not in the home
+piece a plain 40 50 90 100 100 0 0
+piece out plain 40 50 90 100 100 0 0 home=no
+new
+furniturelisten
+call c.deleteFurniture list:out
+pieces
+call c.deleteFurniture list:out,a
+pieces
+
+@ setSelectedFurniture of a null list and createHomePieceOfFurniture of a null piece
+new
+call c.setSelectedFurniture null
+call c.setSelectedFurniture null false
+call c.createHomePieceOfFurniture null
+
+@ moveSelectedFurnitureBefore a selected piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+new
+select a b
+call c.moveSelectedFurnitureBefore i:a
+pieces
+
+@ an alignment, a grouping and a ungrouping with a controller that did not see the selection
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+select a b c
+new
+call c.alignSelectedFurnitureOnTop
+call c.alignSelectedFurnitureSideBySide
+call c.groupSelectedFurniture
+pieces
+undo 0
+pieces
+
+@ distributeSelectedFurniture and resetFurnitureElevation with a controller that did not see the selection
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+piece c plain 40 50 90 300 100 0 0
+select a b c
+new
+call c.distributeSelectedFurniture true
+call c.resetFurnitureElevation
+pieces
+
+@ the lead piece is the first selected piece, then stays while it is selected
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 150 0 0
+piece c plain 40 50 90 300 200 0 0
+new
+select a b c
+call home.setSelectedItems list:b,c,a
+call c.alignSelectedFurnitureOnTop
+pieces
+call home.setSelectedItems list:c,a
+call c.alignSelectedFurnitureOnLeft
+pieces
+call home.setSelectedItems list:c
+call home.setSelectedItems list:a,b
+call c.alignSelectedFurnitureOnBottom
+pieces
