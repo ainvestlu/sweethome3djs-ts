@@ -654,6 +654,14 @@ the 15 counted are, in order:
 | 414 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` handed the 3D view `Math.round` of the mouse's coordinates, where Java's `Math.round(float)` gives an `int` (0 for NaN, the integer range's ends for the huge, 0 for -0.4) | `git log --grep "(V3-T4, defect 414)"` |
 | 415 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F1): `HomeController3D.TopCameraState` compared the minimum width and depth of the bounds with double differences, where Java subtracts floats | `git log --grep "(V3-T4, defect 415)"` |
 | 416 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F2): `ObserverCameraState.getMinimumElevation()` and the controller's minimum elevation of the observer camera returned a double sum, where Java returns floats | `git log --grep "(V3-T4, defect 416)"` |
+| 417 | viewcontroller wave, plan 3, Task 5 (V3-T5): `FurnitureController.toggleFurnitureSort`, `sortFurniture` and `toggleFurnitureVisibleProperty` took a null property name, where Java throws a `NullPointerException` (item 9) | `git log --grep "(V3-T5, defect 417)"` |
+| 418 | viewcontroller wave, plan 3, Task 5 (V3-T5): the group, ungroup and delete edits kept their pieces in a JSweet map emulation that threw for a null key beside another and iterated in the order the keys were met, where Java's `HashMap` iterates its null key first | `git log --grep "(V3-T5, defect 418)"` |
+| 419 | viewcontroller wave, plan 3, Task 5 (V3-T5): the sort along an axis compared the distances by subtraction, where Java's `Double.compare` orders -0 before 0 | `git log --grep "(V3-T5, defect 419)"` |
+| 420 | viewcontroller wave, plan 3, Task 5 (V3-T5): the alignments on the top, bottom, left and right of the lead piece added in doubles, where Java adds floats | `git log --grep "(V3-T5, defect 420)"` |
+| 421 | viewcontroller wave, plan 3, Task 5 (V3-T5): the alignments along the sides of the lead piece, and side by side, computed their angles, deltas and side distance in doubles, where Java's are floats | `git log --grep "(V3-T5, defect 421)"` |
+| 422 | viewcontroller wave, plan 3, Task 5 (V3-T5): the distribution of furniture took the vertical axis angle as a double and grew its position in doubles, where Java's are floats | `git log --grep "(V3-T5, defect 422)"` |
+| 423 | viewcontroller wave, plan 3, Task 5 (V3-T5): the elevation reset and the surrounding furniture added elevations, products and margins in doubles, and started the highest elevation below `Float.MIN_VALUE` | `git log --grep "(V3-T5, defect 423)"` |
+| 424 | viewcontroller wave, plan 3, Task 5 (V3-T5): `deleteFurniture` removed one occurrence of a group's pieces from its list where Java's `removeAll` removes every one | `git log --grep "(V3-T5, defect 424)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6333,6 +6341,91 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the sum in both. The private one is used only under `Math.max` and a camera setter, which round: no witness; the public one is pinned by calling it.
 - Reach: a caller of the public method (the observer camera's panel); the controller's own uses were unaffected.
 - Proof: "the minimum elevation of the observer state is a float, 10 plus the first level's elevation" (`HomeController3D.test.mjs`, `observerstate` command), red before the fix.
+
+### FurnitureController took a null property name (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 417, item 9)
+
+- Java: `toggleFurnitureSort(String)` and `sortFurniture(String)` start with `furniturePropertyName.equals(...)` (`FurnitureController.java:632`, `:678`; `sortFurniture` reads the old name and order first, `:673-677`): a null
+  name throws `NullPointerException: Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null` (OpenJDK 21, the fixture's sections). Their `SortableProperty` twins (`:647`, `:697`) throw the same
+  with the receiver `furnitureProperty`. `toggleFurnitureVisibleProperty(String)` (`:733`) tolerates a null (`propertiesOrder.indexOf(null)` is -1, the name is added at index 0 and a column named null is stored),
+  its twin (`:799-800`) throws at `furnitureProperty.name()`.
+- Before: the three methods took the null (the sort families compared and went on, the visible one stored a null column).
+- After: a null throws the `TypeError` with the String shape's message in the two sort families, and with the `SortableProperty` shape's `.name()` message in `toggleFurnitureVisibleProperty` (V3-T5-2: the two shapes
+  are one JS function, a null cannot tell its shape, and no column named null is stored).
+- Reach: the page's furniture table passes a column name; a script may pass null.
+- Proof: "toggleFurnitureSort of a null property name ...", "sortFurniture of a null property name ..." and "toggleFurnitureVisibleProperty of a null name throws the NullPointerException of Java's SortableProperty shape"
+  (`FurnitureController.test.mjs`, fixture `furniture-controller`; the last one uses the token `nullenum`, null for the enum shape of the Java program), red before. Two commits.
+
+### FurnitureController's group, ungroup and delete edits used a map that is not Java's HashMap (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 418)
+
+- Java: the three edits keep their pieces in `HashMap<HomeFurnitureGroup, TreeMap<Integer, HomePieceOfFurniture>>` (`FurnitureController.java:367-368`, `:836-837`, `:1055-1056`, a null key for the pieces of the home itself), then
+  walk its entries.
+- Before: two mismatches of the one idiom. A `put` that met a null key beside another key threw a `TypeError` (`Cannot read properties of null (reading 'equals')`): grouping a piece of a group with a piece outside it
+  failed before posting its edit, where Java groups them. And the entries came in the order the keys were met, where a `HashMap` iterates its null key first (hash 0, bucket 0): deleting `[child of a group, piece of the home]`
+  deleted the child first, and the selection the undo restores came in that order.
+- After: `FurnitureController.sortedByIndexInGroup` returns the pieces of the home first, then the groups, each with its pieces sorted by index (a `TreeMap` keeps one piece per index, the last put).
+  Two different groups (non-null keys) are iterated by Java in the order of their identity hashes, which no JS edition can reproduce: they come in the order met (V3-T5-3).
+- Proof: "deleteFurniture of a child of a group and a piece outside it", "groupSelectedFurniture of pieces of a group and outside it, with levels", "ungroupSelectedFurniture of a group inside a group and a group outside it",
+  "deleteFurniture of a piece of a group before a piece outside it, ..." and "groupSelectedFurniture of a piece of a group, a piece outside it and a second group fails where Java's group index is out of bounds"
+  (Java's `homeSortedMap.lastKey() + 1 - groupedPieces.length`, `:869-871`, is -2 there and `addPieceOfFurniture` throws `IndexOutOfBoundsException`), red before (5 scenarios).
+
+### FurnitureController sorted along an axis with a subtraction (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 419)
+
+- Java: the comparator of `sortFurniture(HomePieceOfFurniture [], ...)` (`FurnitureController.java:1465-1466`) is `Double.compare(distSq(p2) * relativeCCW(p2), distSq(p1) * relativeCCW(p1))`. A piece on the line of the
+  axis beyond its ends has `relativeCCW` -1 and the product -0.0, which `Double.compare` orders before a 0.0.
+- Before: JSweet's `/* compare */(a - b)` treated -0 and 0 as equal and kept the selection order (three pieces on the lead piece's line were put side by side in another order).
+- After: the new bridge `Double.compare` of `core.js` (declared in `sweethome3djs.d.ts`; `tests/unit/core/Double.test.mjs`, values printed by OpenJDK 21: -0 before 0, NaN after everything and equal to itself).
+  `PlanController.java` has 3 uses of `Double.compare` or `Float.compare` (counted at bb90e71), which plan 4 reads through the bridges.
+- Proof: "alignSelectedFurnitureSideBySide of pieces aligned on the lead piece line", red before.
+
+### FurnitureController's alignments on an edge added in doubles (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 420)
+
+- Java: `piece.setY(piece.getY() + minYLeadPiece - minY)` and its three siblings (`FurnitureController.java:1218`, `:1245`, `:1272`, `:1299`): float sums, the first rounded before the difference.
+- Before: one rounding of the double sum. After: `Math.fround(piece.getY() + minYLeadPiece) - minY` (the outer rounding is `setY`'s).
+- Witnesses: 300 random alignments (two to five pieces, any angle) played on both programs, each added `Math.fround` removed in turn: the 4 removals are noticed by 17, 20, 9 and 13 of the scenarios and a greedy
+  cover picked 4 (the fixture's "sums its floats as Java does" sections). Red before: 5 scenarios.
+
+### FurnitureController's alignments along the sides computed in doubles (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 421)
+
+- Java: `alignPieceOfFurnitureAlongSides` (`FurnitureController.java:1480-1510`) takes a float `sideDistance`, casts the deltas to floats (`:1488-1489`, `:1500-1501`: the sums of two float casts); the bounding rectangle helpers add the
+  float angles first (`additionalAngle + piece.getAngle()`, `:1526-1527`, `:1534-1535`); the side by side alignment builds its centre line from `(points [0][0] + points [1][0]) / 2` (`:1433`) and grows a float
+  `sideDistance` by the double width of each piece (`:1440`, `:1445`).
+- Before: all of these in doubles. After: `Math.fround` at the casts, at the angle sum, at the midpoint's sum and at each `sideDistance` step (the outer rounds of the delta sums are `move`'s).
+- Witnesses: 900 random alignments, each of the twelve added `Math.fround` removed in turn (two outer ones dropped as redundant): a greedy cover picked 2 side by side scenarios, and one scenario of each other
+  side command is kept (the front, left and right ones are not red before). Red before: 4 scenarios.
+
+### FurnitureController's distribution computed its angle and its position in doubles (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 422)
+
+- Java: `float axisAngle = (float)(horizontal ? 0 : Math.PI / 2)` (`FurnitureController.java:1756`), `float xOrY = (...) + (float)(half + gap)` (`:1775-1776`) and `xOrY += gap + width` (`:1784`).
+- Before: `Math.PI / 2` as a double and a double running position. After: floats at the three places.
+- Witnesses: 900 random distributions, each of the four added `Math.fround` removed in turn, the first two scenarios that notice each (8, horizontal and vertical). Red before: 11 scenarios.
+
+### FurnitureController's elevation reset and surrounding furniture computed in doubles (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 423)
+
+- Java: `resetFurnitureElevation` and `getHighestSurroundingPieceOfFurniture` add `getHeightInPlan()` or `getHeight() * getDropOnTopElevation()` (a float product) and the level difference to a float elevation
+  (`FurnitureController.java:1805-1810`, `:1885-1887`), compare it with `float highestElevation = Float.MIN_VALUE` (`:1881`), and `getSurroundingFurniture` takes `margin = Math.min(w, d) * marginError`
+  in floats (`:1912`, `0.05f` and `0.2f`).
+- Before: double sums and products, `1.4E-45` (below `Float.MIN_VALUE`, so a piece at the float minimum elevation was taken as the highest), a double margin and a double `0.05`/`0.2`.
+- After: floats (the sums, the products, `Math.fround(1.4E-45)`, the margin and `Math.fround(marginError)` at entry; the outer rounding of the last sum is `setElevation`'s).
+- Witnesses: 3000 random stacks over two levels, 150 constructed ties (equal float sums, different double sums), and margin cases built from Java's float arithmetic (the margin is a tenth of the *target's* side, so
+  the corner has to sit within a nanometre of the rounding), each of the ten added `Math.fround` removed in turn, a greedy cover picked 7. Red before: 6 of them.
+
+### FurnitureController.deleteFurniture removed one occurrence of a group's pieces (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 424)
+
+- Java: `deletedFurniture.removeAll(groupFurniture)` (`FurnitureController.java:359`) removes every occurrence of each piece of the group.
+- Before: the JSweet helper removed the first occurrence only: a list `[g1, a, g1, g2]` kept a copy of `g1` beside the group that replaced it, and posted an edit that deleted `g1` twice.
+- After: the list is filtered. Proof: "deleteFurniture of a list that holds a piece twice replaces the pieces of a group by the group", red before. (Its commit c583e05 went in without the coverage record; 292f692 adds it.)
+
+### FurnitureController, the rest of Task 5 (2026-12-04, viewcontroller wave, plan 3)
+
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/furniture-controller/java-output.txt`, `scenarios.txt`; the commands are described in `tests/unit/support/furniture-scenarios.mjs`) apart from the
+  order of two different groups' pieces (identity hashes: V3-T5-3). Beyond the fixture, 400 and 700 random mixes of selection, group, ungroup, delete, add, move, align, distribute, reset, lock, undo and redo
+  over homes of 4 to 8 pieces (doors, lights, shelf units, immovable pieces, groups, two levels) agree with Java except 13, each a delete or a grouping that meets a piece of a group beside another key (a second group, or the home): the order of the two keys is Java's identity-hash order.
+- Wrong on some points of the commit messages (commits are never amended): e6ba305 (stage 1) gives the coverage as 2451/2506, 553/656 and 21 emitted, written before the run; the run measured 2459/2506,
+  567/666 and 17 emitted; 059f011 (defect 420) says "the five to nine pieces" where the alignments had two to five; 80da856 says the same four branches
+  of `ImportedFurnitureWizardController` stay uncovered without a check beyond their count.
+- Carried, unfixed: nothing in `FurnitureController`; `PlanController`'s own mismatches stay with plan 4 (items 10, 11, and the drift of Task 4's report). Page code: none found.
+- Java quirks kept on purpose: the arrays of the group, ungroup and delete edits have one slot per piece counted and a `TreeMap` entry per index, so two pieces that share an index (two pieces not in the home)
+  leave an empty slot and fail later as Java does (`new Array<T>(n)` holes, no cast).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

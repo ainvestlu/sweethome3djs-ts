@@ -143,6 +143,11 @@ levels, cameras and stored cameras, preferences, `new [plan] [null=<name>]`, `ca
 `tests/unit/support/home3d-scenarios.mjs` (its header describes every command and value) plays the same file on the core for `HomeController3D.test.mjs`. The 3D view and the plan view are doubles on both sides
 (`closest <id>` and `world <px> <py> <x> <y> <z>` set what the 3D view answers; every pixel it is asked for prints as a `V` line). The float defects' witnesses were found by random scenarios played on both
 programs and picked by mutation (`docs/REFACTOR.md`, V3-T4-1); those scripts were scratch and are not kept.
+`tests/unit/fixtures/furniture-controller/java-output.txt` (the viewcontroller wave, plan 3, Task 5: defects 417-424) is made the same way for `FurnitureController`: `scenarios.txt` holds the scenarios (pieces of kind plain, door,
+light or shelf with their levels and groups, `new [3] [null=<name>]`, `call <target>.<method> <args>` on the controller, the home or a piece, `state`, `pieces`, `undo <i>`, `redo <i>`, `listen`, `selectionlisten`,
+`furniturelisten`, `alignsides`), played by reflection on a subclass of the bb90e71 controller whose movable and deletable hooks answer from sets, and `tests/unit/support/furniture-scenarios.mjs` (its header describes every command and
+value) plays the same file on the core for `FurnitureController.test.mjs`. A `null` token is the String shape of an overloaded method, `nullenum` its `SortableProperty` shape; the private shapes of Java's overloads are called by their JS names by arity.
+The float witnesses were found by random scenarios played on both programs and picked by mutation (`docs/REFACTOR.md`, V3-T5-5); those scripts were scratch and are not kept.
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core

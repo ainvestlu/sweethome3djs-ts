@@ -925,6 +925,30 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
 - **V3-T4-N (no other mismatch):** besides defects 408-415 and the carried items above, the 105 scenarios and the random corpora (12 500 top and aerial homes, large, small and with levels, 4 000 observers, 1 500 drags) found no difference in `HomeController3D` (the near-threshold corpus of 13 000 homes missed defect 415: all its bounds were far from 0; the reviewer's witness found it): checked reach, the model classes it reads (`Camera`, `ObserverCamera`, `Level`, `Wall`, `Room`, `Polyline`,
   `DimensionLine`, `Label`, `HomePieceOfFurniture`, `HomeFurnitureGroup`, `Home`) were already rounded (V3-T3-N). Item 30 closes for the class (V3-E, the arm removed at stage 2); item 6 closes for the class
   (V3-T4-5); the setter-to-setter list: `HomeController3D` calls no setter of its own with a computed box (the camera's setters are the model's, called with floats). Cost if wrong: a defect found later.
+- **V3-T5-1 (order of the commits):** as V3-T4-1: the 68 scenarios the core already matched first (80da856), then defects 417 to 424 each with its sections (red before, green after), then stage 1, 2 and 3. Cost if wrong: none.
+- **V3-T5-2 (the `*Property` twins' null, defect 417; settles V3-T1-1's leftover):** a null cannot tell its Java shape, the two being one JS function. In `toggleFurnitureSort` and `sortFurniture` both shapes throw
+  (`furniturePropertyName.equals`, `furnitureProperty.equals`, `FurnitureController.java:632`, `:648`, `:678`, `:701`) and the core throws the String shape's message (item 9 names the property *name*). In
+  `toggleFurnitureVisibleProperty` only the `SortableProperty` shape throws (`:800`, `furnitureProperty.name()`), the String shape stores a column named null (`:733`): the core throws the enum shape's, so that no null column is
+  stored. `docs/AUDIT.md`, "`*Property` twins", says so. Cost if wrong: a caller that passes a null String name to `toggleFurnitureVisibleProperty` gets a `NullPointerException` where Java adds a column named null.
+- **V3-T5-3 (HashMap and TreeMap of the group edits, defect 418):** the pieces of the home (null key) come first, then the groups in the order they were met, each piece list sorted by index with one piece per index (the last put).
+  Java iterates two groups by their identity hashes, which a JS edition cannot reproduce (13 of 1100 random mixes differ in exactly that order, and `fuzz mix 334` shows Java itself putting a group before the null key when its hash lands in
+  bucket 0). The arrays of the three edits keep Java's size (one slot per piece counted) as `new Array<T>(n)` holes: two pieces that share an index (not in the home) leave an empty slot and fail later, as Java's null does. Cost if wrong: the order
+  of two groups' events in a delete or a grouping, and the selection an undo restores.
+- **V3-T5-4 (a new bridge, `Double.compare`, defect 419):** `sh3djs/src/core.js` and `sweethome3djs.d.ts` gain `Double.compare`, tested against OpenJDK 21 (`tests/unit/core/Double.test.mjs`). Why not a private copy: `PlanController.java` uses
+  `Double.compare` / `Float.compare` three times (V2-F: one bridge per helper). Cost if wrong: a global `Double` in the page (the page only names `java.awt.geom.Line2D.Double`, namespaced).
+- **V3-T5-5 (float witnesses by mutation, defects 420-423):** as V3-T4-1: random scenarios on both programs (300 to 3000 per family), every added `Math.fround` removed in turn, a greedy cover for the witnesses; an outer rounding that a setter does again
+  (`setX`, `setY`, `setElevation`, `move`) was dropped as redundant (three sites); the margin and tie witnesses were built from Java's float arithmetic because about 3000 random margin cases found none (the margin is a tenth of the target's own side). Cost if wrong: a
+  witness set from a corpus the generator shaped; each fround is noticed by at least one scenario (10 of 10, 12 of 12, 4 of 4, 4 of 4).
+- **V3-T5-6 (names and visibility):** the private shapes of Java's overloads take `<name>With<Param>` (form 3: `addFurnitureWithFurnitureLevels`, `getSurroundingFurnitureWithIgnoredFurniture`, `getHighestSurroundingPieceOfFurnitureWithIgnoredFurniture`,
+  `sortFurnitureWithFurniture`, `getFurnitureInSameGroupWithFurniture`), and so does the abstract `alignFurniture(HomePieceOfFurniture [], HomePieceOfFurniture)` of the alignment edits (`alignFurnitureWithAlignedFurniture`; `alignFurniture()` keeps the name).
+  The Java `private static` helpers the nested edits call are `public static` (`doAddFurniture`, ...), as `LabelController.doDeleteLabel` is; `isPieceOfFurnitureMovable` and `isPieceOfFurnitureDeletable` are public because `HomeController`, of the same package,
+  calls them (V3-T4-8). The scenario interpreter names the private shapes by their arity. Cost if wrong: a name.
+- **V3-T5-7 (stages 2 and 3 share one rewrite):** the file was rewritten once, typed; the stage-2 commit (200b435) holds the rewrite (no leftover, 100/100/100, the typing ratchet lowered 1271 to 1041) and the stage-3 commit (589a3f6) adds it to the
+  strict list, since no strict error was left to remove. Cost if wrong: a stage-3 commit smaller than usual.
+- **V3-T5-8 (PlanController's callers, plan 4's file):** `PlanController.ts` called mangled names of the collapsed families; the calls are renamed and its `addFurniture` dispatcher lost the branch of Java's private four-argument shape (its `super.addFurniture`
+  with four arguments), which no Java caller reaches. Nothing else of `PlanController` changed. Cost if wrong: plan 4 finds one dispatcher shorter.
+- **V3-T5-N (no other mismatch):** besides defects 417-424 and the order of two groups (V3-T5-3), the 116 scenarios, the random corpora (align 1200, distribute 1200, reset 3000+900+900+150, margin cases, mixes 1100) found none. The setter-to-setter list: `FurnitureController` calls
+  no setter of its own with a computed box (`setElevation`, `setX`, `setY`, `setLevel`, `setVisible` are the model's, called with floats or rounded at entry); `move` rounds its arguments.
 
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
@@ -981,7 +1005,7 @@ follows ruling V1-FR-2.
    idiom defects 144-146 and 197-204 removed from the model (batch-4 item 19, its controller part).
 8. *(Plan 3.)* `HomeController.ts:2489` removes a texture listener through a fresh `funcInst` wrapper, so the listener added at `:562` is never
    removed (batch-4 item 20).
-9. *(Plan 3.)* `FurnitureController.ts:488` sorts a piece's property names, a null one included, where Java's sort throws a
+9. *Closed in plan 3, Task 5 (defect 417, V3-T5-2).* `FurnitureController.ts:488` sorts a piece's property names, a null one included, where Java's sort throws a
    `NullPointerException` (batch-4 item 22, its controller part).
 10. *(Plan 4.)* `PlanController`'s own margin squares, in doubles where Java's arguments are floats: `roomPath.intersects(x - margin, ...)`
     (`PlanController.ts:3326`, `PlanController.java:3651`) and the piece rectangle widened by the margin (`:2449`,
@@ -1038,7 +1062,7 @@ follows ruling V1-FR-2.
 20. *Done* (boxed half: the io wave, Task 2; `*Property` half: viewcontroller plan 3, Task 1, V3-T1-1). `overload-shared` (`bin/lib/java-signatures.mjs`)
     needed a ruling on boxed and `*Property` twins (which `shadowing()` treats as one shape). *Its boxed-twin half is done in the io wave
     (Task 2)*: `XMLWriter.writeFloatAttribute` and `writeLongAttribute` are form-2 families, one overload signature per shape, the boxed
-    shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half is settled* (docs/AUDIT.md, "`*Property` twins"): the three
+    shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half is settled* (docs/AUDIT.md, "`*Property` twins"; the null of the third pair, V3-T5-2): the three
     `FurnitureController` pairs (`toggleFurnitureSort`, `sortFurniture`, `toggleFurnitureVisibleProperty`) are form 1, both shapes tagged
     on one plain `string` signature; form 2 with one tagged overload signature per shape is allowed (a note); no code changed.
 21. The signature audit follows one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias

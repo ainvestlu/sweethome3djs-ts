@@ -282,10 +282,21 @@ export function playScenario(page, commands, makePreferences) {
         tree(home.getFurniture(), '');
         break;
       case 'undo':
-        edits[Number(tk[1])].undo();
+      case 'redo': {
+        // the Java program takes the edit from an ArrayList: an index past the posted edits is its IndexOutOfBoundsException
+        const edit = edits[Number(tk[1])];
+        if (edit === undefined) {
+          throw Object.assign(new Error(`Index ${tk[1]} out of bounds for length ${edits.length}`), { __classes: ['', 'java.lang.IndexOutOfBoundsException'] });
+        }
+        if (tk[0] === 'undo') {
+          edit.undo();
+        } else {
+          edit.redo();
+        }
         break;
+      }
       default:
-        edits[Number(tk[1])].redo();
+        throw new Error(`unknown command ${tk[0]}`);
     }
   };
   for (const command of commands) {
