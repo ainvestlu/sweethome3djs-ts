@@ -221,6 +221,23 @@
 #     return t;
 #   }
 #
+#   /** A TextureImage with no equals of its own, as the application's default patterns are: Object.equals, the identity. */
+#   static final Map<String, TextureImage> PLAIN = new HashMap<String, TextureImage>();
+#   static TextureImage plain(final String name) {
+#     TextureImage t = PLAIN.get(name);
+#     if (t == null) {
+#       t = new TextureImage() {
+#           public String getName() { return name; }
+#           public String getCreator() { return null; }
+#           public Content getImage() { return null; }
+#           public float getWidth() { return 1f; }
+#           public float getHeight() { return 1f; }
+#         };
+#       PLAIN.put(name, t);
+#     }
+#     return t;
+#   }
+#
 #   static class Ctx {
 #     final Home home = new Home();
 #     final Map<String, Wall> walls = new LinkedHashMap<String, Wall>();
@@ -267,6 +284,8 @@
 #       return Boolean.valueOf(tk);
 #     } else if (type.isEnum()) {
 #       return Enum.valueOf((Class) type, tk.substring(2));
+#     } else if (type == TextureImage.class && tk.startsWith("pat:")) {
+#       return plain(tk.substring(4));
 #     } else if (type == HomeTexture.class || type == TextureImage.class) {
 #       return tex(tk.substring(tk.indexOf(':') + 1));
 #     } else if (type == Baseboard.class) {
@@ -346,7 +365,7 @@
 #     switch (tk[0]) {
 #       case "prefs":
 #         if (tk[1].equals("unit")) x.prefs.unit = LengthUnit.valueOf(tk[2]);
-#         else if (tk[1].equals("wallPattern")) x.prefs.wallPattern = tk[2].equals("null") ? null : tex(tk[2]);
+#         else if (tk[1].equals("wallPattern")) x.prefs.wallPattern = tk[2].equals("null") ? null : tk[2].startsWith("pat:") ? plain(tk[2].substring(4)) : tex(tk[2]);
 #         else if (tk[1].equals("baseboardThickness")) x.prefs.setNewWallBaseboardThickness(Float.parseFloat(tk[2]));
 #         else if (tk[1].equals("baseboardHeight")) x.prefs.setNewWallBaseboardHeight(Float.parseFloat(tk[2]));
 #         else throw new IllegalArgumentException(tk[1]);
@@ -2241,3 +2260,21 @@ A undo 1
 M a ARC_EXTENT 0.7853982 null
 A walls
 W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+@ WallController(...) compares the patterns that have no equals by identity (WLC:595-610)
+A prefs wallPattern pat:plain
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wall c 0 0 300 400 7.5 250
+A wset a Pattern pat:other
+A select b c
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:plain tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=null tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A select a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:other tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null

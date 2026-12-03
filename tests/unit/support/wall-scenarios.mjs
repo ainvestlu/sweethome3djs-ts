@@ -14,7 +14,7 @@
 //                                       controllers), lbt or rbt (the textures of the baseboard controllers)
 //   state | walls | modify | undo <i> | redo <i> | view
 // A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), in:<n> (n inches in centimetres), c:<hex> (an Integer colour), true or false, e:<NAME> (a
-// constant of the enum the method takes), tex:<name> (a texture), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
+// constant of the enum the method takes), tex:<name> (a texture), pat:<name> (a pattern with no equals of its own), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
 // A boxed argument equal to the value the getter of the setter holds is passed as the held box by the Java program, as a JS caller has no
 // boxes (V1-T6-1): the core compares by value. An "A" line is printed for each command, an "X" line when it throws.
 import { pageArray } from './core.mjs';
@@ -47,6 +47,14 @@ export function playScenario(page, commands, makePreferences) {
       textures.set(name, new HomeTexture(new CatalogTexture(name, new URLContent(`file:/${name}.png`), 10, 10)));
     }
     return textures.get(name);
+  };
+  // a TextureImage with no equals of its own, as the application's default patterns are: Object.equals, the identity
+  const plains = new Map();
+  const plain = (name) => {
+    if (!plains.has(name)) {
+      plains.set(name, { getName: () => name, getCreator: () => null, getImage: () => null, getWidth: () => 1, getHeight: () => 1 });
+    }
+    return plains.get(name);
   };
   const walls = new Map();
   const wallId = (w) => [...walls.entries()].find(([, other]) => other === w)?.[0] ?? '?';
@@ -118,6 +126,8 @@ export function playScenario(page, commands, makePreferences) {
       return tk === 'true';
     } else if (tk.startsWith('e:')) {
       return method.endsWith('PropertyChangeListener') ? tk.slice(2) : enumOf(method)[tk.slice(2)]; // a property of a controller is its name
+    } else if (tk.startsWith('pat:')) {
+      return plain(tk.slice(4));
     } else if (tk.startsWith('tex:')) {
       return tex(tk.slice(4));
     } else if (tk.startsWith('bb:')) {
@@ -143,7 +153,7 @@ export function playScenario(page, commands, makePreferences) {
         if (tk[1] === 'unit') {
           prefs.v.unit = page.LengthUnit[tk[2]];
         } else if (tk[1] === 'wallPattern') {
-          prefs.v.wallPattern = tk[2] === 'null' ? null : tex(tk[2]);
+          prefs.v.wallPattern = tk[2] === 'null' ? null : tk[2].startsWith('pat:') ? plain(tk[2].slice(4)) : tex(tk[2]);
         } else if (tk[1] === 'baseboardThickness') {
           prefs.setNewWallBaseboardThickness(page.Float.parseFloat(tk[2]));
         } else {

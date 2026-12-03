@@ -933,3 +933,18 @@ modify
 walls
 undo 1
 walls
+@ WallController(...) compares the patterns that have no equals by identity (WLC:595-610)
+prefs wallPattern pat:plain
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wall c 0 0 300 400 7.5 250
+wset a Pattern pat:other
+select b c
+new
+state
+select a b
+new
+state
+select a
+new
+state
