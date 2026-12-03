@@ -68,6 +68,7 @@
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts",
   "sh3djs/src/core/viewcontroller/BackgroundImageWizardController.ts",
   "sh3djs/src/core/viewcontroller/BaseboardChoiceController.ts",
+  "sh3djs/src/core/viewcontroller/CompassController.ts",
   "sh3djs/src/core/viewcontroller/ContentManager.ts",
   "sh3djs/src/core/viewcontroller/Controller.ts",
   "sh3djs/src/core/viewcontroller/DialogView.ts",

@@ -20,42 +20,41 @@
 /**
  * A MVC controller for the compass view.
  * @author Emmanuel Puybaret
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
  */
 class CompassController implements Controller {
-    /*private*/ home: Home = null;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.CompassController";
 
-    /*private*/ preferences: any = null;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory = null;
+    private readonly home: Home;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport = null;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ compassView: DialogView = null;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ x: number = 0;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ y: number = 0;
+    private compassView: DialogView | null = null;
 
-    /*private*/ diameter: number = 0;
+    private x: number = 0;
 
-    /*private*/ visible: boolean = false;
+    private y: number = 0;
 
-    /*private*/ northDirectionInDegrees: number = 0;
+    private diameter: number = 0;
 
-    /*private*/ latitudeInDegrees: number = 0;
+    private visible: boolean = false;
 
-    /*private*/ longitudeInDegrees: number = 0;
+    private northDirectionInDegrees: number = 0;
 
-    /*private*/ timeZone: string = null;
+    private latitudeInDegrees: number = 0;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    private longitudeInDegrees: number = 0;
+
+    private timeZone: string | null = null;
+
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -64,54 +63,38 @@ class CompassController implements Controller {
         this.updateProperties();
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.compassView == null){
+        if (this.compassView == null) {
             this.compassView = this.viewFactory.createCompassView(this.preferences, this);
         }
         return this.compassView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: CompassController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because "property" is null'); // defect 348
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: CompassController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because "property" is null'); // defect 348
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Updates compass properties edited by this controller.
-     */
-    updateProperties() {
-        const compass: Compass = this.home.getCompass();
+    /** Updates compass properties edited by this controller. */
+    protected updateProperties(): void {
+        const compass = this.home.getCompass();
         this.setX(compass.getX());
         this.setY(compass.getY());
         this.setDiameter(compass.getDiameter());
@@ -122,193 +105,146 @@ class CompassController implements Controller {
         this.setTimeZone(compass.getTimeZone());
     }
 
-    /**
-     * Returns the edited abscissa of the center.
-     * @return {number}
-     */
+    /** Returns the edited abscissa of the center. */
     public getX(): number {
         return this.x;
     }
 
-    /**
-     * Sets the edited abscissa of the center.
-     * @param {number} x
-     */
-    public setX(x: number) {
-        x = Math.fround(x); // a Java float parameter (defect 346)
-        if (x !== this.x){
-            const oldX: number = this.x;
+    /** Sets the edited abscissa of the center, a Java <code>float</code> parameter (defect 346). */
+    public setX(x: number): void {
+        x = Math.fround(x);
+        if (x !== this.x) {
+            const oldX = this.x;
             this.x = x;
-            this.propertyChangeSupport.firePropertyChange(/* name */"X", oldX, x);
+            this.propertyChangeSupport.firePropertyChange("X", oldX, x);
         }
     }
 
-    /**
-     * Returns the edited ordinate of the center.
-     * @return {number}
-     */
+    /** Returns the edited ordinate of the center. */
     public getY(): number {
         return this.y;
     }
 
-    /**
-     * Sets the edited ordinate of the center.
-     * @param {number} y
-     */
-    public setY(y: number) {
-        y = Math.fround(y); // a Java float parameter (defect 346)
-        if (y !== this.y){
-            const oldY: number = this.y;
+    /** Sets the edited ordinate of the center, a Java <code>float</code> parameter (defect 346). */
+    public setY(y: number): void {
+        y = Math.fround(y);
+        if (y !== this.y) {
+            const oldY = this.y;
             this.y = y;
-            this.propertyChangeSupport.firePropertyChange(/* name */"Y", oldY, y);
+            this.propertyChangeSupport.firePropertyChange("Y", oldY, y);
         }
     }
 
-    /**
-     * Returns the edited diameter.
-     * @return {number}
-     */
+    /** Returns the edited diameter. */
     public getDiameter(): number {
         return this.diameter;
     }
 
-    /**
-     * Sets the edited diameter.
-     * @param {number} diameter
-     */
-    public setDiameter(diameter: number) {
-        diameter = Math.fround(diameter); // a Java float parameter (defect 346)
-        if (diameter !== this.diameter){
-            const oldDiameter: number = this.diameter;
+    /** Sets the edited diameter, a Java <code>float</code> parameter (defect 346). */
+    public setDiameter(diameter: number): void {
+        diameter = Math.fround(diameter);
+        if (diameter !== this.diameter) {
+            const oldDiameter = this.diameter;
             this.diameter = diameter;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DIAMETER", oldDiameter, diameter);
+            this.propertyChangeSupport.firePropertyChange("DIAMETER", oldDiameter, diameter);
         }
     }
 
-    /**
-     * Returns whether compass is visible or not.
-     * @return {boolean}
-     */
+    /** Returns whether compass is visible or not. */
     public isVisible(): boolean {
         return this.visible;
     }
 
-    /**
-     * Sets whether this compass is visible or not.
-     * @param {boolean} visible
-     */
-    public setVisible(visible: boolean) {
-        if (visible !== this.visible){
+    /** Sets whether this compass is visible or not. */
+    public setVisible(visible: boolean): void {
+        if (visible !== this.visible) {
             this.visible = visible;
-            this.propertyChangeSupport.firePropertyChange(/* name */"VISIBLE", !visible, visible);
+            this.propertyChangeSupport.firePropertyChange("VISIBLE", !visible, visible);
         }
     }
 
-    /**
-     * Returns the edited North direction angle in degrees.
-     * @return {number}
-     */
+    /** Returns the edited North direction angle in degrees. */
     public getNorthDirectionInDegrees(): number {
         return this.northDirectionInDegrees;
     }
 
-    /**
-     * Sets the edited North direction angle.
-     * @param {number} northDirectionInDegrees
-     */
-    public setNorthDirectionInDegrees(northDirectionInDegrees: number) {
-        northDirectionInDegrees = Math.fround(northDirectionInDegrees); // a Java float parameter (defect 346)
-        if (northDirectionInDegrees !== this.northDirectionInDegrees){
-            const oldNorthDirectionInDegrees: number = this.northDirectionInDegrees;
+    /** Sets the edited North direction angle, a Java <code>float</code> parameter (defect 346). */
+    public setNorthDirectionInDegrees(northDirectionInDegrees: number): void {
+        northDirectionInDegrees = Math.fround(northDirectionInDegrees);
+        if (northDirectionInDegrees !== this.northDirectionInDegrees) {
+            const oldNorthDirectionInDegrees = this.northDirectionInDegrees;
             this.northDirectionInDegrees = northDirectionInDegrees;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NORTH_DIRECTION_IN_DEGREES", oldNorthDirectionInDegrees, northDirectionInDegrees);
+            this.propertyChangeSupport.firePropertyChange("NORTH_DIRECTION_IN_DEGREES", oldNorthDirectionInDegrees, northDirectionInDegrees);
         }
     }
 
-    /**
-     * Returns the edited latitude in degrees.
-     * @return {number}
-     */
+    /** Returns the edited latitude in degrees. */
     public getLatitudeInDegrees(): number {
         return this.latitudeInDegrees;
     }
 
-    /**
-     * Sets the edited latitude in degrees.
-     * @param {number} latitudeInDegrees
-     */
-    public setLatitudeInDegrees(latitudeInDegrees: number) {
-        latitudeInDegrees = Math.fround(latitudeInDegrees); // a Java float parameter (defect 346)
-        if (latitudeInDegrees !== this.latitudeInDegrees){
-            const oldLatitudeInDegrees: number = this.latitudeInDegrees;
+    /** Sets the edited latitude in degrees, a Java <code>float</code> parameter (defect 346). */
+    public setLatitudeInDegrees(latitudeInDegrees: number): void {
+        latitudeInDegrees = Math.fround(latitudeInDegrees);
+        if (latitudeInDegrees !== this.latitudeInDegrees) {
+            const oldLatitudeInDegrees = this.latitudeInDegrees;
             this.latitudeInDegrees = latitudeInDegrees;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LATITUDE_IN_DEGREES", oldLatitudeInDegrees, latitudeInDegrees);
+            this.propertyChangeSupport.firePropertyChange("LATITUDE_IN_DEGREES", oldLatitudeInDegrees, latitudeInDegrees);
         }
     }
 
-    /**
-     * Returns the edited longitude in degrees.
-     * @return {number}
-     */
+    /** Returns the edited longitude in degrees. */
     public getLongitudeInDegrees(): number {
         return this.longitudeInDegrees;
     }
 
-    /**
-     * Sets the edited longitude of the center.
-     * @param {number} longitudeInDegrees
-     */
-    public setLongitudeInDegrees(longitudeInDegrees: number) {
-        longitudeInDegrees = Math.fround(longitudeInDegrees); // a Java float parameter (defect 346)
-        if (longitudeInDegrees !== this.longitudeInDegrees){
-            const oldLongitudeInDegrees: number = this.longitudeInDegrees;
+    /** Sets the edited longitude of the center, a Java <code>float</code> parameter (defect 346). */
+    public setLongitudeInDegrees(longitudeInDegrees: number): void {
+        longitudeInDegrees = Math.fround(longitudeInDegrees);
+        if (longitudeInDegrees !== this.longitudeInDegrees) {
+            const oldLongitudeInDegrees = this.longitudeInDegrees;
             this.longitudeInDegrees = longitudeInDegrees;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LONGITUDE_IN_DEGREES", oldLongitudeInDegrees, longitudeInDegrees);
+            this.propertyChangeSupport.firePropertyChange("LONGITUDE_IN_DEGREES", oldLongitudeInDegrees, longitudeInDegrees);
         }
     }
 
-    /**
-     * Returns the edited time zone identifier.
-     * @return {string}
-     */
-    public getTimeZone(): string {
+    /** Returns the edited time zone identifier. */
+    public getTimeZone(): string | null {
         return this.timeZone;
     }
 
-    /**
-     * Sets the edited time zone identifier.
-     * @param {string} timeZone
-     */
-    public setTimeZone(timeZone: string) {
+    /** Sets the edited time zone identifier. */
+    public setTimeZone(timeZone: string): void {
         if (timeZone == null) {
             // Java's !timeZone.equals(this.timeZone) reads the null parameter (defect 347)
             throw new TypeError('Cannot invoke "String.equals(Object)" because "timeZone" is null');
         }
-        if (!(timeZone === this.timeZone)){
-            const oldTimeZone: string = this.timeZone;
+        if (timeZone !== this.timeZone) {
+            const oldTimeZone = this.timeZone;
             this.timeZone = timeZone;
-            this.propertyChangeSupport.firePropertyChange(/* name */"TIME_ZONE", oldTimeZone, timeZone);
+            this.propertyChangeSupport.firePropertyChange("TIME_ZONE", oldTimeZone, timeZone);
         }
     }
 
-    /**
-     * Modifies home compass from the values stored in this controller.
-     */
-    public modifyCompass() {
-        const x: number = this.getX();
-        const y: number = this.getY();
-        const diameter: number = this.getDiameter();
-        const visible: boolean = this.isVisible();
-        const northDirection: number = Math.fround(Math.toRadians(this.getNorthDirectionInDegrees())); // (float) cast of Java (defect 346)
-        const latitude: number = Math.fround(Math.toRadians(this.getLatitudeInDegrees())); // (float) cast of Java (defect 346)
-        const longitude: number = Math.fround(Math.toRadians(this.getLongitudeInDegrees())); // (float) cast of Java (defect 346)
-        const timeZone: string = this.getTimeZone();
-        const undoableEdit: javax.swing.undo.UndoableEdit = new CompassController.CompassUndoableEdit(this.home.getCompass(), this.preferences, x, y, diameter, visible, northDirection, latitude, longitude, timeZone);
+    /** Modifies home compass from the values stored in this controller. */
+    public modifyCompass(): void {
+        const x = this.getX();
+        const y = this.getY();
+        const diameter = this.getDiameter();
+        const visible = this.isVisible();
+        const northDirection = Math.fround(Math.toRadians(this.getNorthDirectionInDegrees()));
+        const latitude = Math.fround(Math.toRadians(this.getLatitudeInDegrees()));
+        const longitude = Math.fround(Math.toRadians(this.getLongitudeInDegrees()));
+        const timeZone = this.getTimeZone();
+        const undoableEdit = new CompassController.CompassUndoableEdit(this.home.getCompass(), this.preferences,
+            x, y, diameter, visible, northDirection, latitude, longitude, timeZone);
         CompassController.doModifyCompass(this.home.getCompass(), x, y, diameter, visible, northDirection, latitude, longitude, timeZone);
         this.undoSupport.postEdit(undoableEdit);
     }
 
-    static doModifyCompass(compass: Compass, x: number, y: number, diameter: number, visible: boolean, northDirection: number, latitude: number, longitude: number, timeZone: string) {
+    /** Modifies <code>compass</code>; public (Java's private static) because the undoable edit calls it. */
+    public static doModifyCompass(compass: Compass, x: number, y: number, diameter: number, visible: boolean,
+                                  northDirection: number, latitude: number, longitude: number, timeZone: string | null): void {
         compass.setX(x);
         compass.setY(y);
         compass.setDiameter(diameter);
@@ -319,65 +255,57 @@ class CompassController implements Controller {
         compass.setTimeZone(timeZone);
     }
 }
-CompassController["__class"] = "com.eteks.sweethome3d.viewcontroller.CompassController";
-CompassController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace CompassController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "X" | "Y" | "DIAMETER" | "VISIBLE" | "NORTH_DIRECTION_IN_DEGREES" | "LATITUDE_IN_DEGREES" | "LONGITUDE_IN_DEGREES" | "TIME_ZONE";
 
     /**
      * Undoable edit for compass. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @param {Compass} compass
-     * @param {UserPreferences} preferences
-     * @param {number} newX
-     * @param {number} newY
-     * @param {number} newDiameter
-     * @param {boolean} newVisible
-     * @param {number} newNorthDirection
-     * @param {number} newLatitude
-     * @param {number} newLongitude
-     * @param {string} newTimeZone
-     * @class
-     * @extends LocalizedUndoableEdit
      */
     export class CompassUndoableEdit extends LocalizedUndoableEdit {
-        compass: Compass = null;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.CompassController.CompassUndoableEdit";
 
-        oldX: number = 0;
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldY: number = 0;
+        private readonly compass: Compass;
 
-        oldDiameter: number = 0;
+        private readonly oldX: number;
 
-        oldNorthDirection: number = 0;
+        private readonly oldY: number;
 
-        oldLatitude: number = 0;
+        private readonly oldDiameter: number;
 
-        oldLongitude: number = 0;
+        private readonly oldNorthDirection: number;
 
-        oldTimeZone: string = null;
+        private readonly oldLatitude: number;
 
-        oldVisible: boolean = false;
+        private readonly oldLongitude: number;
 
-        newX: number = 0;
+        private readonly oldTimeZone: string | null;
 
-        newY: number = 0;
+        private readonly oldVisible: boolean;
 
-        newDiameter: number = 0;
+        public readonly newX: number;
 
-        newNorthDirection: number = 0;
+        public readonly newY: number;
 
-        newLatitude: number = 0;
+        public readonly newDiameter: number;
 
-        newLongitude: number = 0;
+        /** The new North direction in radians, a float (read by the tests: the compass rounds what it is given again). */
+        public readonly newNorthDirection: number;
 
-        newTimeZone: string = null;
+        public readonly newLatitude: number;
 
-        newVisible: boolean = false;
+        public readonly newLongitude: number;
 
-        public constructor(compass: Compass, preferences: any, newX: number, newY: number, newDiameter: number, newVisible: boolean, newNorthDirection: number, newLatitude: number, newLongitude: number, newTimeZone: string) {
+        private readonly newTimeZone: string | null;
+
+        private readonly newVisible: boolean;
+
+        public constructor(compass: Compass, preferences: UserPreferences, newX: number, newY: number, newDiameter: number, newVisible: boolean,
+                           newNorthDirection: number, newLatitude: number, newLongitude: number, newTimeZone: string | null) {
             super(preferences, CompassController, "undoModifyCompassName");
             this.compass = compass;
             this.oldX = compass.getX();
@@ -398,26 +326,16 @@ namespace CompassController {
             this.newTimeZone = newTimeZone;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
-            CompassController.doModifyCompass(this.compass, this.oldX, this.oldY, this.oldDiameter, this.oldVisible, this.oldNorthDirection, this.oldLatitude, this.oldLongitude, this.oldTimeZone);
+            CompassController.doModifyCompass(this.compass, this.oldX, this.oldY, this.oldDiameter, this.oldVisible,
+                this.oldNorthDirection, this.oldLatitude, this.oldLongitude, this.oldTimeZone);
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            CompassController.doModifyCompass(this.compass, this.newX, this.newY, this.newDiameter, this.newVisible, this.newNorthDirection, this.newLatitude, this.newLongitude, this.newTimeZone);
+            CompassController.doModifyCompass(this.compass, this.newX, this.newY, this.newDiameter, this.newVisible,
+                this.newNorthDirection, this.newLatitude, this.newLongitude, this.newTimeZone);
         }
     }
-    CompassUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.CompassController.CompassUndoableEdit";
-    CompassUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
-
 }
-
-
