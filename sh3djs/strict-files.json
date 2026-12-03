@@ -102,5 +102,6 @@
   "sh3djs/src/core/viewcontroller/View.ts",
   "sh3djs/src/core/viewcontroller/View3D.ts",
   "sh3djs/src/core/viewcontroller/ViewFactory.ts",
+  "sh3djs/src/core/viewcontroller/WallController.ts",
   "sh3djs/src/core/viewcontroller/WizardController.ts"
 ]
