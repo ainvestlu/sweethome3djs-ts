@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { ratios } from '../../support/photo-ratio-fixture.mjs';
-import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences, trace } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { VideoController, Home, AspectRatio } = page;
@@ -88,18 +88,6 @@ test('VideoController.setRenderer(String) sets the renderer of the first camera 
   assert.equal(first.getRenderer(), 'sunflow');
   assert.deepEqual(plain(controller.getCameraPath()), [first]); // VC:351-353: setCameraPath of the copy
 });
-
-/** Every property change of the controller and of the home environment, in the order they fire: [name, old, new]. */
-function trace(controller, environment, names) {
-  const log = [];
-  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
-    event.getOldValue(), event.getNewValue()]);
-  for (const name of names) {
-    controller.addPropertyChangeListener(name, listener);
-  }
-  environment.addPropertyChangeListener(listener);
-  return log;
-}
 
 test('VideoController.displayView(View) displays the view the factory made (VC:102-115)', () => {
   const view = recordingView();

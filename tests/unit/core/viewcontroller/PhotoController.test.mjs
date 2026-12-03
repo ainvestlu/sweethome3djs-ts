@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
-import { recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { recorder, recordingView, recordingViewFactory, testPreferences, trace } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PhotoController, Home, Camera, AspectRatio } = page;
@@ -100,18 +100,6 @@ test('PhotoController.setLens(Lens) sets the aspect ratio of a spherical or fish
   controller.setLens(Lens.FISHEYE);
   assert.equal(controller.getAspectRatio(), AspectRatio.SQUARE_RATIO); // PHC:196-197
 });
-
-/** Every property change of the controller and of the home environment, in the order they fire: [name, old, new]. */
-function trace(controller, environment, names) {
-  const log = [];
-  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
-    event.getOldValue(), event.getNewValue()]);
-  for (const name of names) {
-    controller.addPropertyChangeListener(name, listener);
-  }
-  environment.addPropertyChangeListener(listener);
-  return log;
-}
 
 test('PhotoController.displayView(View) displays the view the factory made (PHC:118-131)', () => {
   const view = recordingView();

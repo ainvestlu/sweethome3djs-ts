@@ -14,6 +14,9 @@
 //   plainView(name)             a View double carrying the interface mark (an argument whose overload is chosen by that mark)
 //   recorder()                  a PropertyChangeListener that records [propertyName, oldValue, newValue]
 //   undoRecorder(page)          a javax.swing.undo.UndoableEditSupport whose posted edits are kept in .edits
+//   trace(controller, environment, names)
+//                               the property changes of the controller (the listed properties) and of a home environment, in the
+//                               order they fire, in a log of [name, old, new] (the environment's names prefixed "ENV ")
 export const noView = {
   displayView() {},
   setEnabled() {},
@@ -114,4 +117,17 @@ export function undoRecorder(page) {
   support.addUndoableEditListener({ undoableEditHappened: (ev) => edits.push(ev.getEdit()) });
   support.edits = edits;
   return support;
+}
+
+/** Every property change of <code>controller</code> (the properties <code>names</code>) and of the home environment
+ *  <code>environment</code>, in the order they fire: [name, old, new] in the returned log; the environment's names start with "ENV ". */
+export function trace(controller, environment, names) {
+  const log = [];
+  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
+    event.getOldValue(), event.getNewValue()]);
+  for (const name of names) {
+    controller.addPropertyChangeListener(name, listener);
+  }
+  environment.addPropertyChangeListener(listener);
+  return log;
 }

@@ -31,7 +31,8 @@ including the `.ts` files with `--exclude-after-remap`: c8 12.0.0 then reports e
 
 Controller tests take their doubles from `tests/unit/support/controller-doubles.mjs` (its header lists them): real core classes everywhere,
 and doubles only for what the application provides (a `UserPreferences` subclass answering localized strings with their keys, a
-recording view factory, recording views, a content manager, an undo-edit recorder). A view the controller picks an overload by
+recording view factory, recording views, a content manager, an undo-edit recorder), and the `trace(controller, environment, names)` helper (the property changes of a
+controller and of its home environment in firing order; its test is `controller-doubles.test.mjs`). A view the controller picks an overload by
 (`instanceof` of an interface) carries the `__interfaces` mark, as JSweet marks implementations.
 
 ## Adding a suite

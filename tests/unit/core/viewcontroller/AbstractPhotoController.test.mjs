@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { floatOfBits, ratios, views } from '../../support/photo-ratio-fixture.mjs';
-import { contentManager, plainView, recorder, testPreferences } from '../../support/controller-doubles.mjs';
+import { contentManager, plainView, recorder, testPreferences, trace } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { AbstractPhotoController, Home, AspectRatio, HomeEnvironment, PropertyChangeEvent } = page;
@@ -104,18 +104,6 @@ test('setHeight(int) sets the height, the environment and the width that follows
   assert.deepEqual([home.getEnvironment().getPhotoWidth(), home.getEnvironment().getPhotoHeight()], [889, 500]);
 });
 
-/** Every property change of the controller and of the home environment, in the order they fire: [name, old, new]. */
-function trace(controller, environment) {
-  const log = [];
-  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
-    event.getOldValue(), event.getNewValue()]);
-  for (const name of ['ASPECT_RATIO', 'WIDTH', 'HEIGHT', 'QUALITY', 'CEILING_LIGHT_COLOR']) {
-    controller.addPropertyChangeListener(name, listener);
-  }
-  environment.addPropertyChangeListener(listener);
-  return log;
-}
-
 test('getContentManager(), get3DView() and get3DViewAspectRatio() give what the constructor was given and 1 (APC:55-63, 111-113, 294-303)', () => {
   const manager = contentManager();
   const view = plainView('3D');
@@ -130,7 +118,7 @@ test('setAspectRatio(AspectRatio), setWidth(int) and setHeight(int) fire the con
   const home = new Home();
   const environment = home.getEnvironment();
   const controller = newController(home);
-  const log = trace(controller, environment);
+  const log = trace(controller, environment, ['ASPECT_RATIO', 'WIDTH', 'HEIGHT', 'QUALITY', 'CEILING_LIGHT_COLOR']);
   controller.setAspectRatio(AspectRatio.RATIO_16_9);
   // printed by OpenJDK 21 (the bb90e71 AbstractPhotoController on a new Home): APC:146-148 then 155, 188 and 220
   assert.deepEqual(log, [['ASPECT_RATIO', AspectRatio.VIEW_3D_RATIO, AspectRatio.RATIO_16_9],
