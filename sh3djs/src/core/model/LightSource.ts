@@ -41,11 +41,12 @@ class LightSource {
      * @java LightSource(float,float,float,int,java.lang.Float)
      */
     public constructor(x: number, y: number, z: number, color: number, diameter: number | null = null) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
+        // Java's float and Float parameters (LS:40, :48): a double that is not a float is its float (docs/FORK.md, defect 404)
+        this.x = Math.fround(x);
+        this.y = Math.fround(y);
+        this.z = Math.fround(z);
         this.color = color;
-        this.diameter = diameter;
+        this.diameter = diameter == null ? null : Math.fround(diameter);
     }
 
     /** Returns the abscissa of this source. */

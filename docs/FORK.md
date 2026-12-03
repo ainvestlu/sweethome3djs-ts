@@ -641,6 +641,7 @@ the 15 counted are, in order:
 | 401 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeMaterial` held the double given as shininess, where Java's `Float` parameter holds a float | `git log --grep "(V3-T3, defect 401)"` |
 | 402 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomePrint` held the doubles given as paper sizes, margins and plan scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 402)"` |
 | 403 | viewcontroller wave, plan 3, Task 3 (items 31, 42, V3-D): the constructors of `BackgroundImage` held the doubles given as distances, points and origin, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 403)"` |
+| 404 | viewcontroller wave, plan 3, Task 3 (items 37, 42, V3-D): the constructors of `LightSource` held the doubles given as position and diameter, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 404)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6130,6 +6131,18 @@ the hit-test queries, item 24, are out of scope).
   model's entry for any other.
 - Proof: "both constructors take the floats of the doubles given as distances, points and origin (BI:45-72, defect 403)"
   (`BackgroundImage.test.mjs`), red before the fix.
+
+### LightSource held the doubles of its position and diameter (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 404, item 37)
+
+- Java: `private final float x, y, z` and `private final Float diameter` (`LightSource.java:31-35`); both constructors take `float x, y, z` (`:40`, `:48`)
+  and `Float diameter` (`:48`) and store them (`:49-53`).
+- Before: `new LightSource(0.3, 94.4, 1 / 3, color, 0.3)` held the doubles, where Java's floats are `0.30000001192092896` and `94.4000015258789`.
+- After: `Math.fround` on `x`, `y`, `z` and on a non-null diameter, where the shared constructor assigns them. The `int color` is not a float
+  parameter and is untouched.
+- Reach: the catalogue reader builds the sources from double divisions (`DefaultFurnitureCatalog.js:557-565`, page code, item 39); `HomeXMLHandler.ts:749`
+  reads floats; plan 3's controllers only read the lights of the pieces. Rounding at the model's entry is enough.
+- Proof: "both constructors take the floats of the doubles given as position and diameter (LS:40-54, defect 404)" (`LightSource.test.mjs`),
+  red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

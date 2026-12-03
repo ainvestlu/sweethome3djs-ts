@@ -1519,12 +1519,12 @@
   },
   "sh3djs/src/core/model/LightSource.ts": {
     "lines": {
-      "covered": 75,
-      "total": 75
+      "covered": 76,
+      "total": 76
     },
     "branches": {
-      "covered": 8,
-      "total": 8
+      "covered": 10,
+      "total": 10
     },
     "functions": {
       "covered": 6,

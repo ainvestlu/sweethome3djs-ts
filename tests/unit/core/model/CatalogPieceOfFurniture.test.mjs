@@ -830,7 +830,8 @@ test('the page\'s catalog reader builds a light with the 33-argument constructor
   assert.equal(piece.constructor, catalogPage.CatalogLight);
   assert.deepEqual(pageValues(piece), { ...PAGE_VALUES, staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z' });
   const [source] = piece.getLightSources();
-  assert.deepEqual([source.getX(), source.getY(), source.getZ(), source.getColor(), source.getDiameter()], [0.5, 0.5, 0.5, 0xFFEECC, 0.2]);
+  assert.deepEqual([source.getX(), source.getY(), source.getZ(), source.getColor(), source.getDiameter()], [0.5, 0.5, 0.5, 0xFFEECC, Math.fround(0.2)]);
+  // LS:48-53: the Float diameter 0.2 the reader gives is the float 0.20000000298023224 (defect 404)
   assert.deepEqual(plain(piece.getLightSourceMaterialNames()), ['bulb', 'glass']);
 });
 
