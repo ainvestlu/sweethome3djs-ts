@@ -192,3 +192,18 @@ test('hashCode() with a real HomeTexture is Java\'s (defect 40)', () => {
   assert.equal(new Baseboard(-1, -1, -16711936, odd).hashCode(), 1010892537);
   assert.equal(Baseboard.getInstance(1, 2, null, placed).hashCode(), 7944914);
 });
+
+test('the thickness and the height are the floats of the doubles given, by the constructor and by getInstance (Baseboard.java:47-76, defect 342)', () => {
+  // BB:47 public Baseboard(float thickness, float height, ...), BB:74 getInstance(float, float, ...): the fields are floats.
+  // 7.62 as a float is 7.619999885559082 and 10.1 is 10.100000381469727 (OpenJDK 21). The public constructor still crosses the two (BB:48)
+  const f = Math.fround;
+  assert.equal(f(7.62), 7.619999885559082);
+  assert.equal(f(10.1), 10.100000381469727);
+  const crossed = new Baseboard(7.62, 10.1, null, null);
+  assert.deepEqual([crossed.getThickness(), crossed.getHeight()], [f(10.1), f(7.62)]);
+  const instance = Baseboard.getInstance(7.62, 10.1, null, null);
+  assert.deepEqual([instance.getThickness(), instance.getHeight()], [f(7.62), f(10.1)]);
+  // the float twin of a double is the same baseboard
+  assert.ok(Baseboard.getInstance(f(7.62), f(10.1), null, null).equals(instance));
+  assert.equal(new Baseboard(0.3, 1 / 3, 5, null).hashCode(), new Baseboard(f(0.3), f(1 / 3), 5, null).hashCode());
+});

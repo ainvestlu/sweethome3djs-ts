@@ -579,6 +579,7 @@ the 15 counted are, in order:
 | 339 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ImportedFurnitureWizardController.setModelRotation` held and fired a double array as given, where Java's `float [][]` field holds floats | `git log --grep "(V1-FR, defect 339)"` |
 | 340 | viewcontroller wave, plan 2, Task 2 (items 42, V2-B): the constructors and the three setters of `Level` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 340)"` |
 | 341 | viewcontroller wave, plan 2, Task 2 (items 42, V2-B): the constructors and `deriveStyle(float)` of `TextStyle` used a double font size as it came, where Java's float parameter takes its float | `git log --grep "(V2-T2, defect 341)"` |
+| 342 | viewcontroller wave, plan 2, Task 2 (items 37, 42, V2-B): the public constructor and `getInstance` of `Baseboard` held the doubles given as thickness and height, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 342)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5180,6 +5181,20 @@ the hit-test queries, item 24, are out of scope).
   `hashCode` then see the same float as Java. Reached by `DimensionLineController` (`:687`, `:810`), `LabelController` and the page.
 - Proof: "the font size of the constructors and of deriveStyle(float) is the float of a double (TextStyle.java:47-67, :164, defect 341)"
   (`TextStyle.test.mjs`), red before the fix; each of the three roundings removed in turn turns it red.
+
+### Baseboard took doubles at its thickness and height (2026-12-03, viewcontroller wave, plan 2, Task 2; defect 342)
+
+- Java: `private final float thickness, height` (`Baseboard.java:37-38`); `Baseboard(float thickness, float height, Integer, HomeTexture)` (`:47`)
+  and `getInstance(float thickness, float height, ...)` (`:74`) hold floats; `equals` compares them with `==` (`:124-125`).
+- Before: `new Baseboard(7.62, 10.1, null, null)` held `7.62` and `10.1` (Java `7.619999885559082` and `10.100000381469727`), so a baseboard
+  of a double and the one of its float were two unequal baseboards where Java has one.
+- After: `Math.fround` where the private shape assigns its two fields, so the public constructor and `getInstance` both round. The public
+  constructor still crosses thickness and height (`Baseboard.java:47-49`, kept on purpose, pinned by its own test), and rounds each value
+  it stores.
+- Reach: `RoomController.ts:1423`, `WallController.ts:1367`, `:1422` (through `BaseboardChoiceController`, which already gives floats since
+  defect 316); item 37 narrowed to `LightSource` and `BoxBounds`.
+- Proof: "the thickness and the height are the floats of the doubles given, by the constructor and by getInstance (Baseboard.java:47-76,
+  defect 342)" (`Baseboard.test.mjs`), red before the fix; each of the four roundings removed in turn turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

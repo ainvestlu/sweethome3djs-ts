@@ -54,12 +54,12 @@ class Baseboard {
     public constructor(thickness: number, height: number, color: number | null, texture: HomeTexture | null, cached?: boolean) {
         if (cached === undefined) {
             // the public shape: this(height, thickness, color, texture, true)
-            this.height = thickness;
-            this.thickness = height;
+            this.height = Math.fround(thickness);
+            this.thickness = Math.fround(height);
             cached = true;
         } else {
-            this.height = height;
-            this.thickness = thickness;
+            this.height = Math.fround(height);
+            this.thickness = Math.fround(thickness);
         }
         this.color = color;
         this.texture = texture;
