@@ -291,10 +291,40 @@
 #     h5.addLevel(lq);
 #     h5.setSelectedLevel(lq);
 #     final LevelController q = new LevelController(h5, new Prefs(), factory(), null);
-#     for (LevelController.Property p : LevelController.Property.values()) q.addPropertyChangeListener(p, recorder("E"));
-#     line("S " + lcState(q));
+#     q.addPropertyChangeListener(LevelController.Property.ELEVATION, recorder("E"));
+#     q.addPropertyChangeListener(LevelController.Property.ELEVATION_INDEX, recorder("E"));
+#     line("S idx=" + q.getElevationIndex());
 #     act("setElevation 0 (after the level with the maximum index)", () -> q.setElevation(F_ZERO));
-#     line("S " + lcState(q));
+#     line("S idx=" + q.getElevationIndex());
+#     section("LC index arithmetic");
+#     final Method byIndex = LevelController.class.getDeclaredMethod("updateLevelElevationIndex", Level.class, int.class, List.class);
+#     final Method byElevation = LevelController.class.getDeclaredMethod("updateLevelElevation", Level.class, float.class, List.class);
+#     byIndex.setAccessible(true);
+#     byElevation.setAccessible(true);
+#     final int mn = Integer.MIN_VALUE, mx = Integer.MAX_VALUE;
+#     // updateLevelElevationIndex: X (index a) moves to index n among X, L (b) and M (c), all at elevation 0, listed in this order
+#     for (final int[] k : new int[][] {{mn, mn, mn + 1, 0}, {mn, mn, 0, 0}, {mn, mn, mx, 0}, {mn + 1, mn, mn, 1}, {0, 1, 2, 5}, {5, 1, 2, 0}}) {
+#       final Level x = new Level("X", 0f, 12f, 250f), l = new Level("L", 0f, 12f, 250f), z = new Level("M", 0f, 12f, 250f);
+#       x.setElevationIndex(k[0]);
+#       l.setElevationIndex(k[1]);
+#       z.setElevationIndex(k[2]);
+#       act("updateLevelElevationIndex " + k[0] + "," + k[1] + "," + k[2] + " to " + k[3], () -> {
+#         byIndex.invoke(null, x, k[3], Arrays.asList(x, l, z));
+#         line("S X=" + x.getElevationIndex() + " L=" + l.getElevationIndex() + " M=" + z.getElevationIndex());
+#       });
+#     }
+#     // updateLevelElevation: X (elevation 0, index a) moves to elevation e among X, L (elevation 10, index b) and M (elevation 0, index c)
+#     for (final int[] k : new int[][] {{mn, mn, mx, 0}, {mn, mn, mn, 10}, {0, 1, 2, 10}, {0, 1, 2, 0}}) {
+#       final Level x = new Level("X", 0f, 12f, 250f), l = new Level("L", 10f, 12f, 250f), z = new Level("M", 0f, 12f, 250f);
+#       x.setElevationIndex(k[0]);
+#       l.setElevationIndex(k[1]);
+#       z.setElevationIndex(k[2]);
+#       act("updateLevelElevation " + k[0] + "," + k[1] + "," + k[2] + " to " + k[3], () -> {
+#         Object index = byElevation.invoke(null, x, (float) k[3], Arrays.asList(x, l, z));
+#         line("S index=" + index + " X=" + x.getElevation() + "/" + x.getElevationIndex() + " L=" + l.getElevation() + "/" + l.getElevationIndex()
+#             + " M=" + z.getElevation() + "/" + z.getElevationIndex());
+#       });
+#     }
 #     section("LC equal indexes");
 #     final Home h6 = new Home();
 #     final Level d = new Level("D", 0f, 12f, 250f), e2 = new Level("E", 0f, 12f, 250f), g = new Level("G", 0f, 12f, 250f);
@@ -899,12 +929,32 @@ E ELEVATION_INDEX 0 2147483647
 E LEVELS [B@0.0/2147483647,A@0.0/0,C@250.0/0] [A@0.0/0,B@0.0/2147483647,C@250.0/0]
 E SELECT_LEVEL_INDEX 0 1
 S name='B' viewable=true elevation=0.0 idx=2147483647 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,B@0.0/2147483647,C@250.0/0]
-S name='Q' viewable=true elevation=50.0 idx=0 ft=12.0 h=250.0 sel=1 levels=[P@0.0/2147483647,Q@50.0/0]
+S idx=0
 A setElevation 0 (after the level with the maximum index)
 E ELEVATION 50.0 0.0
 E ELEVATION_INDEX 0 -2147483648
-E LEVELS [P@0.0/2147483647,Q@0.0/-2147483648] [P@0.0/2147483647,Q@0.0/-2147483648]
-S name='Q' viewable=true elevation=0.0 idx=-2147483648 ft=12.0 h=250.0 sel=1 levels=[P@0.0/2147483647,Q@0.0/-2147483648]
+S idx=-2147483648
+@ LC index arithmetic
+A updateLevelElevationIndex -2147483648,-2147483648,-2147483647 to 0
+S X=0 L=-2147483648 M=-2147483647
+A updateLevelElevationIndex -2147483648,-2147483648,0 to 0
+S X=0 L=-2147483648 M=1
+A updateLevelElevationIndex -2147483648,-2147483648,2147483647 to 0
+S X=0 L=-2147483648 M=-2147483648
+A updateLevelElevationIndex -2147483647,-2147483648,-2147483648 to 1
+S X=1 L=-2147483647 M=-2147483647
+A updateLevelElevationIndex 0,1,2 to 5
+S X=5 L=0 M=1
+A updateLevelElevationIndex 5,1,2 to 0
+S X=0 L=2 M=3
+A updateLevelElevation -2147483648,-2147483648,2147483647 to 0
+S index=-2147483648 X=0.0/-2147483648 L=10.0/-2147483648 M=0.0/2147483647
+A updateLevelElevation -2147483648,-2147483648,-2147483648 to 10
+S index=-2147483647 X=10.0/-2147483647 L=10.0/-2147483648 M=0.0/2147483647
+A updateLevelElevation 0,1,2 to 10
+S index=2 X=10.0/2 L=10.0/1 M=0.0/1
+A updateLevelElevation 0,1,2 to 0
+S index=3 X=0.0/3 L=10.0/1 M=0.0/2
 @ LC equal indexes
 S name='D' viewable=true elevation=0.0 idx=0 ft=12.0 h=250.0 sel=1 levels=[E@0.0/0,D@0.0/0,G@0.0/2]
 A setElevationIndex 3

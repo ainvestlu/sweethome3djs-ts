@@ -241,9 +241,9 @@ class LevelController implements Controller {
                 levelIndex = i;
             } else {
                 if (homeLevel.getElevation() === elevation){
-                    elevationIndex = homeLevel.getElevationIndex() + 1;
+                    elevationIndex = (homeLevel.getElevationIndex() + 1) | 0; // a Java int wraps (defect 356)
                 } else if (i > levelIndex && homeLevel.getElevation() === level.getElevation()){
-                    homeLevel.setElevationIndex(homeLevel.getElevationIndex() - 1);
+                    homeLevel.setElevationIndex((homeLevel.getElevationIndex() - 1) | 0);
                 }
             }
         };}
@@ -281,12 +281,12 @@ class LevelController implements Controller {
      * @private
      */
     static updateLevelElevationIndex(level: Level, elevationIndex: number, levels: Array<Level>) {
-        const elevationIndexSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(elevationIndex - level.getElevationIndex());
+        const elevationIndexSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((elevationIndex - level.getElevationIndex()) | 0);
         for(let index = 0; index < levels.length; index++) {
             let homeLevel = levels[index];
             {
-                if (homeLevel !== level && homeLevel.getElevation() === level.getElevation() && /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(homeLevel.getElevationIndex() - level.getElevationIndex()) === elevationIndexSignum && /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(homeLevel.getElevationIndex() - elevationIndex) !== elevationIndexSignum){
-                    homeLevel.setElevationIndex(homeLevel.getElevationIndex() - (<number>elevationIndexSignum|0));
+                if (homeLevel !== level && homeLevel.getElevation() === level.getElevation() && /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((homeLevel.getElevationIndex() - level.getElevationIndex()) | 0) === elevationIndexSignum && /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((homeLevel.getElevationIndex() - elevationIndex) | 0) !== elevationIndexSignum){
+                    homeLevel.setElevationIndex((homeLevel.getElevationIndex() - (<number>elevationIndexSignum|0)) | 0);
                 } else if (homeLevel.getElevation() > level.getElevation()){
                     break;
                 }

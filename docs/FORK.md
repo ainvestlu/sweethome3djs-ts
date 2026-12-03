@@ -593,6 +593,7 @@ the 15 counted are, in order:
 | 353 | viewcontroller wave, plan 2, Task 3: `Home3DAttributesController.setWallsAlpha` held the double given, where Java's field and parameter are floats | `git log --grep "(V2-T3, defect 353)"` |
 | 354 | viewcontroller wave, plan 2, Task 3: `Home3DAttributesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 354)"` |
 | 355 | viewcontroller wave, plan 2, Task 4: `LevelController.setElevation`, `setFloorThickness` and `setHeight` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T4, defect 355)"` |
+| 356 | viewcontroller wave, plan 2, Task 4: `LevelController`'s elevation index moves did their `int` differences, sums and decrements in doubles, where Java's wrap at 2^31 (`updateLevelElevationIndex`, `updateLevelElevation`) | `git log --grep "(V2-T4, defect 356)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5373,6 +5374,25 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "setElevation, setFloorThickness and setHeight hold, fire and copy the floats ... (defect 355 ...)" (`LevelController.test.mjs`), red before the
   fix (`E FLOOR_THICKNESS 12.0 double(7.62)`, the `-0.0` events missing); each of the three roundings and the `Object.is` put back to their old form
   turns it red. It also plays modify, undo and redo with floats the level cannot hold exactly (`100.1`, `15.55`, `300.3`).
+
+### LevelController's index moves did their int arithmetic in doubles (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 356)
+
+- Java: `updateLevelElevationIndex` (`LevelController.java:286-300`) takes `Math.signum(elevationIndex - level.getElevationIndex())` (`:288`) and
+  `Math.signum(homeLevel.getElevationIndex() - level.getElevationIndex())` and `... - elevationIndex` (`:292-293`) of `int` differences and lowers
+  an index by `(int)elevationIndexSignum` (`:294`); `updateLevelElevation` (`:229-250`) sets an index to `homeLevel.getElevationIndex() + 1` (`:240`) and
+  lowers one by 1 (`:243`). All are `int` arithmetic, which wraps at 2^31: from index `MAX_VALUE` to `MIN_VALUE` the difference is +1, a level moved
+  to the elevation of a level whose index is `MAX_VALUE` gets `MIN_VALUE`. Printed by OpenJDK 21 (`tests/unit/fixtures/level-preferences-controllers/java-output.txt`,
+  `@ LC elevation limits`, `@ LC index arithmetic`, the private statics called by reflection on levels at the edges of the range).
+- Before: the differences, sums and decrements were JavaScript numbers: `setElevationIndex(MIN_VALUE)` after `MAX_VALUE` moved the other levels as a
+  negative difference would (`A@0/1,B@0/2` where Java leaves them), and `setElevation(0)` onto a level at `MAX_VALUE` fired `ELEVATION_INDEX 0 2147483648`.
+- After: each of the six results is `| 0`.
+- Reach: none through the dialog's spinner (indexes are small); a controller built over levels with such indexes, or a call from page code.
+- Not fixed, carried (`docs/REFACTOR.md`, item 44): `Home.addLevel` (`Home.java:642`, `Home.ts:355`) adds `homeLevel.getElevationIndex() + 1` without the wrap
+  for a level whose index is negative, so `LevelController.updateLevels` (which adds each level to a temporary home) still holds 2147483648 where Java holds
+  `MIN_VALUE` after a move onto a level at `MAX_VALUE`; the defect's test reads the controller's own `ELEVATION_INDEX` event there, not the clone.
+- Proof: "setElevationIndex and setElevation compute their index differences and sums as Java ints ..." and "index moves wrap their int differences,
+  sums and decrements ..." (`LevelController.test.mjs`, `defect 356`), red before the fix; each of the six `| 0` removed in turn turns the second test red (the
+  witnesses were found by enumerating the edge values of the six sites).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

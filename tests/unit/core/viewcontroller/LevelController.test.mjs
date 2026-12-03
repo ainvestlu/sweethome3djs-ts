@@ -489,3 +489,59 @@ test('LevelController.setElevation, setFloorThickness and setHeight hold, fire a
   compare(t, 'LC float setters');
 });
 
+test('LevelController.setElevationIndex and setElevation compute their index differences and sums as Java ints, which wrap (LVC:286-300, 229-250; defect 356; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  const levels = threeLevels(home);
+  home.setSelectedLevel(levels[1]);
+  const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), null);
+  listen(t, controller);
+  for (const i of [2147483647, -2147483648, 0, 2147483647]) {
+    t.act(`setElevationIndex ${i}`, () => controller.setElevationIndex(i));
+  }
+  t.line(`S ${state(t, controller)}`);
+  const other = new Home();
+  const p = new Level('P', 0, 12, 250);
+  const q = new Level('Q', 50, 12, 250);
+  p.setElevationIndex(2147483647);
+  q.setElevationIndex(0);
+  other.addLevel(p);
+  other.addLevel(q);
+  other.setSelectedLevel(q);
+  const mover = new LevelController(other, tracePreferences(page, t), t.viewFactory(), null);
+  for (const name of ['ELEVATION', 'ELEVATION_INDEX']) {
+    mover.addPropertyChangeListener(name, (ev) => t.line(`E ${name} ${name === 'ELEVATION' ? t.float(ev.getOldValue()) : ev.getOldValue()} ${name === 'ELEVATION' ? t.float(ev.getNewValue()) : ev.getNewValue()}`));
+  }
+  t.line(`S idx=${mover.getElevationIndex()}`);
+  t.act('setElevation 0 (after the level with the maximum index)', () => mover.setElevation(0));
+  t.line(`S idx=${mover.getElevationIndex()}`);
+  compare(t, 'LC elevation limits');
+});
+
+test('LevelController\'s index moves wrap their int differences, sums and decrements as Java does, at the edges of the int range (LVC:229-250, 286-300; defect 356; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const MIN = -2147483648;
+  const MAX = 2147483647;
+  const levelAt = (name, elevation, index) => {
+    const level = new Level(name, elevation, 12, 250);
+    level.setElevationIndex(index);
+    return level;
+  };
+  for (const k of [[MIN, MIN, MIN + 1, 0], [MIN, MIN, 0, 0], [MIN, MIN, MAX, 0], [MIN + 1, MIN, MIN, 1], [0, 1, 2, 5], [5, 1, 2, 0]]) {
+    const [x, l, m] = [levelAt('X', 0, k[0]), levelAt('L', 0, k[1]), levelAt('M', 0, k[2])];
+    t.act(`updateLevelElevationIndex ${k[0]},${k[1]},${k[2]} to ${k[3]}`, () => {
+      LevelController.updateLevelElevationIndex(x, k[3], [x, l, m]);
+      t.line(`S X=${x.getElevationIndex()} L=${l.getElevationIndex()} M=${m.getElevationIndex()}`);
+    });
+  }
+  const at = (level) => `${t.float(level.getElevation())}/${level.getElevationIndex()}`;
+  for (const k of [[MIN, MIN, MAX, 0], [MIN, MIN, MIN, 10], [0, 1, 2, 10], [0, 1, 2, 0]]) {
+    const [x, l, m] = [levelAt('X', 0, k[0]), levelAt('L', 10, k[1]), levelAt('M', 0, k[2])];
+    t.act(`updateLevelElevation ${k[0]},${k[1]},${k[2]} to ${k[3]}`, () => {
+      const index = LevelController.updateLevelElevation(x, k[3], [x, l, m]);
+      t.line(`S index=${index} X=${at(x)} L=${at(l)} M=${at(m)}`);
+    });
+  }
+  compare(t, 'LC index arithmetic');
+});
+
