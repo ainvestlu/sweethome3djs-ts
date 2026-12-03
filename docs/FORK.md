@@ -587,6 +587,7 @@ the 15 counted are, in order:
 | 347 | viewcontroller wave, plan 2, Task 3: `CompassController.setTimeZone(null)` stored the null and fired, where Java's `!timeZone.equals(...)` throws a `NullPointerException` | `git log --grep "(V2-T3, defect 347)"` |
 | 348 | viewcontroller wave, plan 2, Task 3: `CompassController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 348)"` |
 | 349 | viewcontroller wave, plan 2, Task 3: the float fields of `ObserverCameraController` (x, y, elevation, minimum elevation, yaw, pitch, field of view) held the double given to their setters | `git log --grep "(V2-T3, defect 349)"` |
+| 350 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController` converted degrees and radians with JSweet's arrows `x * Math.PI / 180` and `x * 180 / Math.PI`, one ulp off `Math.toRadians` and `Math.toDegrees` (item 6) | `git log --grep "(V2-T3, defect 350)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5284,6 +5285,21 @@ the hit-test queries, item 24, are out of scope).
   `defect 349`), red before the fix (every event value `double(...)`), values printed by OpenJDK 21
   (`tests/unit/fixtures/environment-controllers/java-output.txt`, `@ OCC setters`, `@ OCC levels and elevation`); each of the seven roundings
   removed in turn turns them red.
+
+### ObserverCameraController converted its angles with JSweet's arrows (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 350)
+
+- Java: the degrees setters pass `(float)Math.toRadians(degrees)` (`ObserverCameraController.java:249`, `:301`, `:353`) and the radians setters
+  `(int)Math.round(Math.toDegrees(radians))` (`:259`, `:311`, `:363`); OpenJDK 21's `Math.toRadians` and `Math.toDegrees` are one
+  multiplication by `0.017453292519943295` and by `57.29577951308232` (defects 59 and 60).
+- Before: the six conversions were JSweet's inline arrows `x * Math.PI / 180` and `x * 180 / Math.PI`, two roundings, one ulp off for some inputs.
+  Found by exhaustive search (every positive float, and every int in both signs): the arrow and the bridge give different **floats** for
+  the int `1367586143` degrees (`23868880` against Java's `23868882`) and, for the degrees rounded to an int, for the yaws, pitches and fields of
+  view `174196512`, `589607680`, `2426217472` radians and more (the degrees `9980724943.5` by the arrow, `9980724943.499998` by Java, which rounds to the
+  int `1390790351`, the arrow's `1390790352`). All are far from an angle a view shows.
+- After: the six conversions call the `core.js` bridges `Math.toRadians` and `Math.toDegrees` (ruling V2-D).
+- Proof: "converts with Math.toRadians and Math.toDegrees, where the arrows ... are an ulp off (... defect 350)"
+  (`ObserverCameraController.test.mjs`), red before the fix (`E YAW_IN_DEGREES 315 1390790352`), values printed by OpenJDK 21
+  (`@ OCC ulp`); each of the six conversions put back to its arrow in turn turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -175,6 +175,10 @@ function angleScenario(name, yaws, degrees) {
   assert.deepEqual(t.lines, javaSection(name, 'environment-controllers'));
 }
 
+test('ObserverCameraController converts with Math.toRadians and Math.toDegrees, where the arrows x * Math.PI / 180 and x * 180 / Math.PI are an ulp off (OCC:243-248, 253-259; defect 350; Review Focus 4)', () => {
+  angleScenario('OCC ulp', ULP_YAWS, ULP_DEGS);
+});
+
 test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation by the selected level, and modifyObserverCamera() writes the camera and the environment (OCC:169-205, 389-421; defect 349)', () => {
   const t = tracer(page);
   const home = new Home();
