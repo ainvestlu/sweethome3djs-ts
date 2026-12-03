@@ -1326,3 +1326,26 @@ test('the float-parameter methods the furniture controllers call take the float 
     'light setPower(0.3) twice: 0.3 | events 1'
   ]);
 });
+
+test('setModelRotation takes the floats of the doubles given: it stores, fires and compares them (HPF:1460-1466, defect 399)', () => {
+  // HPF:1460 `float [][] modelRotation`: a double that is not a float (0.3, 94.4, 1/3, 1e-7) is its float; HPF:1461 compares floats,
+  // HPF:1463 stores a deep clone, HPF:1464 fires the array given
+  const f = Math.fround;
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const doubles = pageArray(page, [[0.3, 1 / 3, 0], [1e-7, 1, 94.4], [0, 0, 1]]);
+  piece.setModelRotation(doubles);
+  const floats = [[f(0.3), f(1 / 3), 0], [f(1e-7), 1, f(94.4)], [0, 0, 1]];
+  assert.deepEqual(plain(piece.getModelRotation()), floats);
+  assert.equal(events.length, 1);
+  assert.deepEqual(plain(events[0][2]), floats);
+  assert.equal(doubles[0][0], 0.3, 'the caller\'s array is not changed');
+  // the double twin of the stored floats, and the floats, change nothing
+  piece.setModelRotation(pageArray(page, [[0.3, 1 / 3, 0], [1e-7, 1, 94.4], [0, 0, 1]]));
+  piece.setModelRotation(pageArray(page, floats));
+  assert.equal(events.length, 1);
+  // an array of floats is the array fired (HPF:1464)
+  const given = pageArray(page, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  piece.setModelRotation(given);
+  assert.equal(events[1][2], given);
+});

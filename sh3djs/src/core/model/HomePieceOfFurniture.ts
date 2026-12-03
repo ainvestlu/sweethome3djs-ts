@@ -1398,6 +1398,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Sets the rotation 3 by 3 matrix of this piece of furniture and notifies listeners of this change.
      */
     public setModelRotation(modelRotation: number[][]): void {
+        // Java's float [][] parameter holds floats (HPF:1460, docs/FORK.md, defect 399): a double that is not a float is rounded in a copy (V1-T7-1)
+        modelRotation = Float.toFloatArray2D(modelRotation);
         if (!Arrays.deepEquals(modelRotation, this.modelRotation)) {
             const oldModelRotation: number[][] = CatalogPieceOfFurniture.deepClone(this.modelRotation);
             this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
