@@ -300,7 +300,7 @@ class FurnitureController implements Controller {
                 {
                     const groupFurniture: Array<HomePieceOfFurniture> = group.getFurniture();
                     if (/* containsAll */((a, r) => { for(let i=0;i<r.length;i++) { if(a.indexOf(<any>r[i])<0) return false; } return true; } )(deletedFurniture,groupFurniture)){
-                        /* removeAll */((a, r) => { let b=false; for(let i=0;i<r.length;i++) { let ndx=a.indexOf(r[i]); if(ndx>=0) { a.splice(ndx, 1); b=true; } } return b; })(deletedFurniture,groupFurniture);
+                        deletedFurniture = deletedFurniture.filter((deleted) => groupFurniture.indexOf(deleted) < 0); // removeAll removes every occurrence (defect 424, FC:359)
                         /* add */(deletedFurniture.push(group)>0);
                         updated = true;
                     }

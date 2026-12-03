@@ -2788,3 +2788,23 @@ A pieces
 P lead 0.0 0.0 0.0 0.4 vis=true lvl=null mov=true
 P a -5.3714504 16.477055 0.0 0.1 vis=true lvl=null mov=true
 P b 28.397976 -6.741596 0.0 0.1 vis=true lvl=null mov=true
+@ deleteFurniture of a list that holds a piece twice replaces the pieces of a group by the group
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group grp g1 g2
+A new
+A furniturelisten
+A call c.deleteFurniture list:g1,a,g1,g2
+M furniture DELETE a 0
+M furniture DELETE grp 0
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+A undo 0
+M furniture ADD a 0
+M furniture ADD grp 1
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true

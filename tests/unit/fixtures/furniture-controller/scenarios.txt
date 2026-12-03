@@ -1454,3 +1454,15 @@ call a.setX d:0
 alignsides a lead true 12.5
 alignsides b lead false 12.5
 pieces
+
+@ deleteFurniture of a list that holds a piece twice replaces the pieces of a group by the group
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group grp g1 g2
+new
+furniturelisten
+call c.deleteFurniture list:g1,a,g1,g2
+pieces
+undo 0
+pieces
