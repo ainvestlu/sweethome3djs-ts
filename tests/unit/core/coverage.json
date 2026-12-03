@@ -1816,8 +1816,8 @@
   },
   "sh3djs/src/core/model/Sash.ts": {
     "lines": {
-      "covered": 76,
-      "total": 76
+      "covered": 77,
+      "total": 77
     },
     "branches": {
       "covered": 7,

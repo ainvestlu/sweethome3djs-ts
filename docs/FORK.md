@@ -573,6 +573,7 @@ the 15 counted are, in order:
 | 333 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogPieceOfFurniture` (and `CatalogLight`, `CatalogShelfUnit` and `CatalogDoorOrWindow` through it) stored the sizes, elevations, icon angles, grade and model rotation as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 333)"` |
 | 334 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogDoorOrWindow` stored `wallThickness` and `wallDistance` as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 334)"` |
 | 335 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `CatalogShelfUnit` copied the shelf elevations as the doubles given, where Java's `float []` holds floats | `git log --grep "(defect 335)"` |
+| 336 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `Sash` stored its five values as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 336)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5054,6 +5055,19 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Not fixed, page code: `DefaultFurnitureCatalog.js:584` divides in doubles (carried, see defect 333).
 - Proof: "the shelf elevations take the float of each double given (CatalogShelfUnit.java:78-99, defect 335)" (`CatalogShelfUnit.test.mjs`),
   red before the fix.
+
+### Sash stored its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 336)
+
+- Java: `Sash(float xAxis, float yAxis, float width, float startAngle, float endAngle)` (`Sash.java:41-50`) stores them in `final float`
+  fields (`:32-36`), which the getters return (`:57-90`).
+- Before: the double stored as it came (the page builds each sash from `parseFloat(...) / doorOrWindowWidth` and
+  `parseFloat(...) * Math.PI / 180`: a sash of the bundled catalogue held `1.5707963267948966` for a quarter turn where Java holds
+  `1.5707964f`).
+- After: `Math.fround` of each at the constructor.
+- Not fixed, page code: `DefaultFurnitureCatalog.js:498-502` divides and multiplies in doubles (carried, see defect 333).
+- Proof: "Sash takes the float of each double given (Sash.java:41-50, defect 336)" (`Sash.test.mjs`), red before the fix. The constructor
+  test now gives `Math.fround(-Math.PI / 2)` (it gave `-Math.PI / 2` and expected it back) and the page reader test expects the floats
+  of its sash values.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

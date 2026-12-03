@@ -821,7 +821,7 @@ test('the page\'s catalog reader builds a door or window with the 35-argument co
   assert.equal(piece.isWidthDepthDeformable(), false);
   const [sash] = piece.getSashes();
   assert.deepEqual([sash.getXAxis(), sash.getYAxis(), sash.getWidth(), sash.getStartAngle(), sash.getEndAngle()],
-    [0.2, 0.5, 0.8, 0, Math.PI / 2]);
+    [0.2, 0.5, 0.8, 0, Math.PI / 2].map(Math.fround)); // the floats the model stores (defect 336)
 });
 
 test('the page\'s catalog reader builds a light with the 33-argument constructor (DefaultFurnitureCatalog.js:357)', () => {

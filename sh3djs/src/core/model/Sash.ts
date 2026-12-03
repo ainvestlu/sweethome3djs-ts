@@ -36,11 +36,12 @@ class Sash {
 
     /** Creates a window sash. */
     public constructor(xAxis: number, yAxis: number, width: number, startAngle: number, endAngle: number) {
-        this.xAxis = xAxis;
-        this.yAxis = yAxis;
-        this.width = width;
-        this.startAngle = startAngle;
-        this.endAngle = endAngle;
+        // Java's float parameters (Sash.java:41-44, defect 336)
+        this.xAxis = Math.fround(xAxis);
+        this.yAxis = Math.fround(yAxis);
+        this.width = Math.fround(width);
+        this.startAngle = Math.fround(startAngle);
+        this.endAngle = Math.fround(endAngle);
     }
 
     /**
