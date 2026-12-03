@@ -585,6 +585,7 @@ the 15 counted are, in order:
 | 345 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.setVideoAspectRatio(null)` threw the runtime's own `TypeError` message, where Java's `NullPointerException` names `AspectRatio.getValue()` and `videoAspectRatio` | `git log --grep "(V2-T2, defect 345)"` |
 | 346 | viewcontroller wave, plan 2, Task 3: the float fields of `CompassController` (x, y, diameter, the three angles in degrees) held the double given to their setters, and its constructor and `modifyCompass` skipped Java's `(float)` casts | `git log --grep "(V2-T3, defect 346)"` |
 | 347 | viewcontroller wave, plan 2, Task 3: `CompassController.setTimeZone(null)` stored the null and fired, where Java's `!timeZone.equals(...)` throws a `NullPointerException` | `git log --grep "(V2-T3, defect 347)"` |
+| 348 | viewcontroller wave, plan 2, Task 3: `CompassController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 348)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5256,6 +5257,16 @@ the hit-test queries, item 24, are out of scope).
 - After: an explicit check throws a `TypeError` with Java's message (the idiom of defect 61); nothing changes and no event fires.
 - Proof: "setTimeZone(String) fires when the zone changes and throws Java's NullPointerException for null (... defect 347)"
   (`CompassController.test.mjs`), red before the fix; values printed by OpenJDK 21 (`@ CC time zone`).
+
+### CompassController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 348)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`CompassController.java:93-105`) call `property.name()`; a
+  null property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because
+  "property" is null` (OpenJDK 21, `-g`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 348)"
+  (`CompassController.test.mjs`), red before the fix (`@ NPL controllers`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

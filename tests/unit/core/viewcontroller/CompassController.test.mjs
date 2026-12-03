@@ -211,3 +211,12 @@ test('CompassController.setTimeZone(String) fires when the zone changes and thro
   assert.deepEqual(t.lines, javaSection('CC time zone', 'environment-controllers'));
 });
 
+test('CompassController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (CC:93-105; defect 348)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/environment-controllers/java-output.txt, '@ NPL controllers')
+  const t = tracer(page);
+  const controller = new CompassController(new Home(), preferences, t.viewFactory(), null);
+  const listener = () => {};
+  t.act('CompassController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('CompassController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'environment-controllers', (name) => name.startsWith('CompassController ')));
+});
