@@ -2522,3 +2522,9 @@ A selection
 SEL r a
 A selection
 SEL r a
+@ RoomController.isPropertyEditable refuses a null property (RMC:222-235)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A call c.isPropertyEditable null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.ordinal()" because "property" is null

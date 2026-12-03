@@ -1323,3 +1323,8 @@ modify
 walls
 selection
 selection
+@ RoomController.isPropertyEditable refuses a null property (RMC:222-235)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+call c.isPropertyEditable null

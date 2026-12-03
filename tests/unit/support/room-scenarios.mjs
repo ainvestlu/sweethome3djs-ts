@@ -141,7 +141,7 @@ export function playScenario(page, commands, makePreferences) {
     } else if (tk === 'true' || tk === 'false') {
       return tk === 'true';
     } else if (tk.startsWith('e:')) {
-      if (method.endsWith('PropertyChangeListener')) {
+      if (method.endsWith('PropertyChangeListener') || method === 'isPropertyEditable') {
         return tk.slice(2); // a property of a controller is its name
       }
       return (targetName === 'b' ? page.BaseboardChoiceController.BaseboardPaint : RoomController.RoomPaint)[tk.slice(2)];

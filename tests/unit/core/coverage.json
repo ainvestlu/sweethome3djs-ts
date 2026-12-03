@@ -3268,12 +3268,12 @@
   },
   "sh3djs/src/core/viewcontroller/RoomController.ts": {
     "lines": {
-      "covered": 2005,
-      "total": 2005
+      "covered": 2008,
+      "total": 2008
     },
     "branches": {
-      "covered": 468,
-      "total": 482
+      "covered": 470,
+      "total": 484
     },
     "functions": {
       "covered": 80,

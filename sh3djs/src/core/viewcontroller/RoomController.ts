@@ -221,6 +221,9 @@ class RoomController implements Controller {
      * @return {boolean}
      */
     public isPropertyEditable(property: any): boolean {
+        if (property == null){
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.ordinal()" because "property" is null'); // defect 394
+        }
         switch((property)) {
         case "SPLIT_SURROUNDING_WALLS":
         case "WALL_SIDES_COLOR":

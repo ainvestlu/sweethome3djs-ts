@@ -631,6 +631,7 @@ the 15 counted are, in order:
 | 391 | viewcontroller wave, plan 2, Task 7: `RoomController.splitWalls` computed the height of the sloping wall at the split point in doubles, where Java computes it in floats (the difference, the `(float)` distance, the product and the quotient each rounded) | `git log --grep "(V2-T7, defect 391)"` |
 | 392 | viewcontroller wave, plan 2, Task 7: `RoomController.getSurface` and `getSignedSurface` (the 2 % rule that takes a wall side for a room) computed the areas in doubles, where Java accumulates `float` products and sums | `git log --grep "(V2-T7, defect 392)"` |
 | 393 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` (the tallest wall's height) and `splitWalls` (the height at the split point) took the height of a wall that has none as `0`, where Java unboxes it and throws a `NullPointerException` | `git log --grep "(V2-T7, defect 393)"` |
+| 394 | viewcontroller wave, plan 2, Task 7: `RoomController.isPropertyEditable` answered `true` for a null property, where Java's `switch` on it throws a `NullPointerException` | `git log --grep "(V2-T7, defect 394)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5967,6 +5968,15 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a home whose walls have no height (a new wall takes the home's default height, but the XML reader and scripts can leave it null).
 - Proof: "cannot take the height of a wall that has none" (four cases: the first wall, a later one, each also with a height at its end) and "cannot split a wall that lost its height after the dialog opened"
   (`RoomController.test.mjs`), red before the fix; each of the three sites put back turns one of them red.
+
+### RoomController.isPropertyEditable answered true for a null property (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 394)
+
+- Java: `isPropertyEditable(Property)` (`RoomController.java:222-235`) is a `switch` on the property, which calls `property.ordinal()` first, so a null property throws
+  `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.ordinal()" because "property" is null` (OpenJDK 21, the class compiled with `-g`).
+- Before: the `switch` of the converted code took its `default` and answered `true`.
+- After: a `TypeError` of Java's message when the property is null (ruling V1-T6-R1: a null access of the core is a `TypeError` of Java's text), before the `switch`.
+- Reach: the room view asks the controller for the editability of each of its properties; a null one is a bug of the caller that Java reports at once.
+- Proof: "isPropertyEditable refuses a null property" (`RoomController.test.mjs`), red before the fix; the check removed turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
