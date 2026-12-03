@@ -102,9 +102,15 @@ test('ObserverCameraController.setFieldOfViewInDegrees(int) and setFieldOfViewIn
 const FS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217];
 // (float)Math.toRadians(degrees): OpenJDK 21's Math.toRadians is one multiplication by 0.017453292519943295
 const radians = (degrees) => Math.fround(degrees * 0.017453292519943295);
-const YAWS = [1.5707964, 1.5707964, 0.5, NaN, NaN, 1e30, -1e30, Infinity, -Infinity, 3.4028235e38, 1e10, 1e19,
-  radians(0.5), radians(1.5), radians(-0.5), radians(2.5), -0, 0, 174196512];
-const DEGS = [90, 90, 0, -45, 360, 1234567890, 2147483647, -2147483648, -1, 1367586143];
+const YAWS = [1.5707964, 1.5707964, 0.5, NaN, NaN, 0.5, radians(0.5), radians(1.5), radians(-0.5), radians(2.5), -0, 0];
+const DEGS = [90, 90, 0, -45, 360, -1];
+// radians whose degrees leave an int or a long: Math.round(double) saturates at the long, and (int) keeps its low 32 bits (defect 351)
+const BIG_YAWS = [1e30, -1e30, Infinity, -Infinity, 3.4028235e38, 1e10, 1e19, -1e19, 1e12];
+const BIG_DEGS = [1234567890, 2147483647, -2147483648];
+// where the arrows x * Math.PI / 180 and x * 180 / Math.PI differ from Math.toRadians and Math.toDegrees (defect 350): found by an exhaustive search
+// of the floats (docs/FORK.md); 1367586143 degrees give the float 23868880 by the arrow and 23868882 by Math.toRadians
+const ULP_YAWS = [174196512, 589607680, 2426217472];
+const ULP_DEGS = [1367586143, -1367586143];
 const kinds = { X: 'float', Y: 'float', ELEVATION: 'float', MINIMUM_ELEVATION: 'float', YAW_IN_DEGREES: 'value', YAW: 'float', PITCH_IN_DEGREES: 'value',
   PITCH: 'float', FIELD_OF_VIEW_IN_DEGREES: 'value', FIELD_OF_VIEW: 'float', OBSERVER_CAMERA_ELEVATION_ADJUSTED: 'value' };
 const label = (f) => page.Float.toString(Math.fround(f));
@@ -120,6 +126,109 @@ function cameraState(t, home) {
   return `x=${t.float(o.getX())} y=${t.float(o.getY())} z=${t.float(o.getZ())} yaw=${t.float(o.getYaw())} pitch=${t.float(o.getPitch())}`
     + ` fov=${t.float(o.getFieldOfView())} adj=${home.getEnvironment().isObserverCameraElevationAdjusted()}`;
 }
+
+test('ObserverCameraController\'s setters take the float of the value, as Java\'s float parameters do, and fire Java\'s events (OCC:127-216, 237-381; defect 349)', () => {
+  const t = tracer(page);
+  const controller = new ObserverCameraController(new Home(), preferences, t.viewFactory());
+  t.listenAll(controller, kinds);
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const f of FS) {
+    t.act(`setX ${label(f)}`, () => controller.setX(f));
+    t.act(`setY ${label(f)}`, () => controller.setY(f));
+    t.act(`setElevation ${label(f)}`, () => controller.setElevation(f));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const f of YAWS) {
+    t.act(`setYaw ${label(f)}`, () => controller.setYaw(f));
+    t.act(`setPitch ${label(f)}`, () => controller.setPitch(f));
+    t.act(`setFieldOfView ${label(f)}`, () => controller.setFieldOfView(f));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  for (const d of DEGS) {
+    t.act(`setYawInDegrees ${d}`, () => controller.setYawInDegrees(d));
+    t.act(`setPitchInDegrees ${d}`, () => controller.setPitchInDegrees(d));
+    t.act(`setFieldOfViewInDegrees ${d}`, () => controller.setFieldOfViewInDegrees(d));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('setFieldOfViewInDegrees 77 false', () => controller.setFieldOfViewInDegrees(77, false));
+  t.act('setFieldOfViewInDegrees 77 false again', () => controller.setFieldOfViewInDegrees(77, false));
+  t.act('setFieldOfViewInDegrees 78 true', () => controller.setFieldOfViewInDegrees(78, true));
+  t.line(`S ${controllerState(t, controller)}`);
+  assert.deepEqual(t.lines, javaSection('OCC setters', 'environment-controllers'));
+});
+
+function angleScenario(name, yaws, degrees) {
+  const t = tracer(page);
+  const controller = new ObserverCameraController(new Home(), preferences, t.viewFactory());
+  t.listenAll(controller, kinds);
+  for (const f of yaws) {
+    t.act(`setYaw ${label(f)}`, () => controller.setYaw(f));
+    t.act(`setPitch ${label(f)}`, () => controller.setPitch(f));
+    t.act(`setFieldOfView ${label(f)}`, () => controller.setFieldOfView(f));
+  }
+  for (const d of degrees) {
+    t.act(`setYawInDegrees ${d}`, () => controller.setYawInDegrees(d));
+    t.act(`setPitchInDegrees ${d}`, () => controller.setPitchInDegrees(d));
+    t.act(`setFieldOfViewInDegrees ${d}`, () => controller.setFieldOfViewInDegrees(d));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  assert.deepEqual(t.lines, javaSection(name, 'environment-controllers'));
+}
+
+test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation by the selected level, and modifyObserverCamera() writes the camera and the environment (OCC:169-205, 389-421; defect 349)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  home.getObserverCamera().setZ(170);
+  const ground = new Level('Ground', 0.3, 12, 250);
+  const first = new Level('First', 300.3, 12, 250);
+  home.addLevel(ground);
+  home.addLevel(first);
+  home.setSelectedLevel(first);
+  t.listenModel('H', home.getObserverCamera());
+  t.listenModel('N', home.getEnvironment(), () => false);
+  const controller = new ObserverCameraController(home, preferences, t.viewFactory());
+  t.listenAll(controller, kinds);
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('setElevationAdjusted false', () => controller.setElevationAdjusted(false));
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('setElevationAdjusted false again', () => controller.setElevationAdjusted(false));
+  t.act('setElevationAdjusted true', () => controller.setElevationAdjusted(true));
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('set values', () => {
+    controller.setX(12.34);
+    controller.setY(-5.6);
+    controller.setElevation(7.77);
+    controller.setYaw(0.3);
+    controller.setPitch(-0.2);
+    controller.setFieldOfView(1.1);
+  });
+  t.act('modify (adjusted, level 1)', () => controller.modifyObserverCamera());
+  t.line(`S ${cameraState(t, home)}`);
+  t.act('setElevationAdjusted false', () => controller.setElevationAdjusted(false));
+  t.line(`S ${controllerState(t, controller)}`);
+  t.act('modify (not adjusted)', () => controller.modifyObserverCamera());
+  t.line(`S ${cameraState(t, home)}`);
+  t.act('set elevation 0 adjusted', () => {
+    controller.setElevationAdjusted(true);
+    controller.setElevation(-100);
+  });
+  t.act('modify (adjusted, below the minimum)', () => controller.modifyObserverCamera());
+  t.line(`S ${cameraState(t, home)}`);
+  home.setSelectedLevel(null);
+  t.act('setElevationAdjusted false without selected level', () => controller.setElevationAdjusted(false));
+  t.act('modify without selected level', () => controller.modifyObserverCamera());
+  t.line(`S ${cameraState(t, home)}`);
+  t.act('setElevationAdjusted true without selected level', () => controller.setElevationAdjusted(true));
+  t.act('modify adjusted without selected level', () => controller.modifyObserverCamera());
+  t.line(`S ${cameraState(t, home)}`);
+  const bare = new Home();
+  bare.getObserverCamera().setZ(5);
+  const bareController = new ObserverCameraController(bare, preferences, t.viewFactory());
+  bare.setSelectedLevel(null);
+  t.act('modify with no level', () => bareController.modifyObserverCamera());
+  t.line(`S ${cameraState(t, bare)} ${controllerState(t, bareController)}`);
+  assert.deepEqual(t.lines, javaSection('OCC levels and elevation', 'environment-controllers'));
+});
 
 test('ObserverCameraController makes its view lazily, once, and reads its home and view factory where Java does (OCC:80-95, 111-125)', () => {
   const t = tracer(page);

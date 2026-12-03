@@ -141,6 +141,7 @@ class ObserverCameraController implements Controller {
      * @param {number} x
      */
     public setX(x: number) {
+        x = Math.fround(x); // a Java float parameter (defect 349)
         if (x !== this.x){
             const oldX: number = this.x;
             this.x = x;
@@ -161,6 +162,7 @@ class ObserverCameraController implements Controller {
      * @param {number} y
      */
     public setY(y: number) {
+        y = Math.fround(y); // a Java float parameter (defect 349)
         if (y !== this.y){
             const oldY: number = this.y;
             this.y = y;
@@ -181,6 +183,7 @@ class ObserverCameraController implements Controller {
      * @param {number} elevation
      */
     public setElevation(elevation: number) {
+        elevation = Math.fround(elevation); // a Java float parameter (defect 349)
         if (elevation !== this.elevation){
             const oldObserverCameraElevation: number = this.elevation;
             this.elevation = elevation;
@@ -202,6 +205,7 @@ class ObserverCameraController implements Controller {
      * @private
      */
     setMinimumElevation(minimumElevation: number) {
+        minimumElevation = Math.fround(minimumElevation); // a Java float parameter (defect 349)
         if (minimumElevation !== this.minimumElevation){
             const oldMinimumElevation: number = this.minimumElevation;
             this.minimumElevation = minimumElevation;
@@ -274,6 +278,7 @@ class ObserverCameraController implements Controller {
     }
 
     public setYaw(yaw: number, updateYawInDegrees: boolean = true) {
+        yaw = Math.fround(yaw); // a Java float parameter (defect 349)
         if (yaw !== this.yaw){
             const oldYaw: number = this.yaw;
             this.yaw = yaw;
@@ -312,6 +317,7 @@ class ObserverCameraController implements Controller {
     }
 
     public setPitch(pitch: number, updatePitchInDegrees: boolean = true) {
+        pitch = Math.fround(pitch); // a Java float parameter (defect 349)
         if (pitch !== this.pitch){
             const oldPitch: number = this.pitch;
             this.pitch = pitch;
@@ -350,6 +356,7 @@ class ObserverCameraController implements Controller {
     }
 
     public setFieldOfView(fieldOfView: number, updateFieldOfViewInDegrees: boolean = true) {
+        fieldOfView = Math.fround(fieldOfView); // a Java float parameter (defect 349)
         if (fieldOfView !== this.fieldOfView){
             const oldFieldOfView: number = this.fieldOfView;
             this.fieldOfView = fieldOfView;

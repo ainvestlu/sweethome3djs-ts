@@ -12,8 +12,8 @@
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
 # //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe) > java-output.new && mv java-output.new $F/java-output.txt
 # // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites (a new Compass takes its default place from the zone).
-# // The witnesses: 1367586143 degrees (the arrow x * Math.PI / 180 gives the float 23868880, Math.toRadians 23868882) and the yaw
-# // 174196512f (the arrow's degrees round to 9980724944, Math.toRadians's to 9980724943), found by exhaustive search (docs/FORK.md).
+# // The witnesses (section "OCC ulp"): 1367586143 degrees (the arrow x * Math.PI / 180 gives the float 23868880, Math.toRadians 23868882) and the yaws
+# // 174196512f, 589607680f and 2426217472f (the arrow x * 180 / Math.PI rounds one more than Math.toDegrees), found by exhaustive search (docs/FORK.md).
 # import java.beans.*;
 # import java.lang.reflect.*;
 # import java.net.URL;
@@ -226,9 +226,15 @@
 #         + " adj=" + h.getEnvironment().isObserverCameraElevationAdjusted();
 #   }
 #
-#   static final float[] YAWS = {1.5707964f, 1.5707964f, 0.5f, Float.NaN, Float.NaN, 1e30f, -1e30f, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 3.4028235e38f,
-#       1e10f, 1e19f, (float) Math.toRadians(0.5), (float) Math.toRadians(1.5), (float) Math.toRadians(-0.5), (float) Math.toRadians(2.5), -0f, 0f, 174196512f};
-#   static final int[] DEGS = {90, 90, 0, -45, 360, 1234567890, Integer.MAX_VALUE, Integer.MIN_VALUE, -1, 1367586143};
+#   static final float[] YAWS = {1.5707964f, 1.5707964f, 0.5f, Float.NaN, Float.NaN, 0.5f, (float) Math.toRadians(0.5), (float) Math.toRadians(1.5),
+#       (float) Math.toRadians(-0.5), (float) Math.toRadians(2.5), -0f, 0f};
+#   static final int[] DEGS = {90, 90, 0, -45, 360, -1};
+#   /** Radians whose degrees leave an int or a long: Math.round(double) saturates at the long, and (int) keeps its low 32 bits. */
+#   static final float[] BIG_YAWS = {1e30f, -1e30f, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 3.4028235e38f, 1e10f, 1e19f, -1e19f, 1e12f};
+#   static final int[] BIG_DEGS = {1234567890, Integer.MAX_VALUE, Integer.MIN_VALUE};
+#   /** Where the arrows x * Math.PI / 180 and x * 180 / Math.PI differ from Math.toRadians and Math.toDegrees (found by exhaustive search). */
+#   static final float[] ULP_YAWS = {174196512f, 589607680f, 2426217472f};
+#   static final int[] ULP_DEGS = {1367586143, -1367586143};
 #
 #   static void observer() throws Exception {
 #     section("OCC setters");
@@ -259,10 +265,42 @@
 #     act("setFieldOfViewInDegrees 78 true", () -> c.setFieldOfViewInDegrees(78, true));
 #     line("S " + occState(c));
 #
+#     section("OCC saturation");
+#     final Home sh = new Home();
+#     final ObserverCameraController sc = new ObserverCameraController(sh, preferences(), factory());
+#     for (ObserverCameraController.Property p : ObserverCameraController.Property.values()) sc.addPropertyChangeListener(p, recorder("E"));
+#     for (final float f : BIG_YAWS) {
+#       act("setYaw " + f, () -> sc.setYaw(f));
+#       act("setPitch " + f, () -> sc.setPitch(f));
+#       act("setFieldOfView " + f, () -> sc.setFieldOfView(f));
+#     }
+#     for (final int d : BIG_DEGS) {
+#       act("setYawInDegrees " + d, () -> sc.setYawInDegrees(d));
+#       act("setPitchInDegrees " + d, () -> sc.setPitchInDegrees(d));
+#       act("setFieldOfViewInDegrees " + d, () -> sc.setFieldOfViewInDegrees(d));
+#     }
+#     line("S " + occState(sc));
+#
+#     section("OCC ulp");
+#     final Home uh = new Home();
+#     final ObserverCameraController uc = new ObserverCameraController(uh, preferences(), factory());
+#     for (ObserverCameraController.Property p : ObserverCameraController.Property.values()) uc.addPropertyChangeListener(p, recorder("E"));
+#     for (final float f : ULP_YAWS) {
+#       act("setYaw " + f, () -> uc.setYaw(f));
+#       act("setPitch " + f, () -> uc.setPitch(f));
+#       act("setFieldOfView " + f, () -> uc.setFieldOfView(f));
+#     }
+#     for (final int d : ULP_DEGS) {
+#       act("setYawInDegrees " + d, () -> uc.setYawInDegrees(d));
+#       act("setPitchInDegrees " + d, () -> uc.setPitchInDegrees(d));
+#       act("setFieldOfViewInDegrees " + d, () -> uc.setFieldOfViewInDegrees(d));
+#     }
+#     line("S " + occState(uc));
+#
 #     section("OCC levels and elevation");
 #     final Home h = new Home();
 #     h.getObserverCamera().setZ(170f);
-#     final Level l0 = new Level("Ground", 40f, 12f, 250f);
+#     final Level l0 = new Level("Ground", 0.3f, 12f, 250f);
 #     final Level l1 = new Level("First", 300.3f, 12f, 250f);
 #     h.addLevel(l0);
 #     h.addLevel(l1);
@@ -773,15 +811,130 @@ E FIELD_OF_VIEW_IN_DEGREES 29 0
 A setYaw NaN
 A setPitch NaN
 A setFieldOfView NaN
+A setYaw 0.5
+E YAW NaN 0.5
+E YAW_IN_DEGREES 0 29
+A setPitch 0.5
+E PITCH NaN 0.5
+E PITCH_IN_DEGREES 0 29
+A setFieldOfView 0.5
+E FIELD_OF_VIEW NaN 0.5
+E FIELD_OF_VIEW_IN_DEGREES 0 29
+A setYaw 0.008726646
+E YAW 0.5 0.008726646
+E YAW_IN_DEGREES 29 0
+A setPitch 0.008726646
+E PITCH 0.5 0.008726646
+E PITCH_IN_DEGREES 29 0
+A setFieldOfView 0.008726646
+E FIELD_OF_VIEW 0.5 0.008726646
+E FIELD_OF_VIEW_IN_DEGREES 29 0
+A setYaw 0.02617994
+E YAW 0.008726646 0.02617994
+E YAW_IN_DEGREES 0 2
+A setPitch 0.02617994
+E PITCH 0.008726646 0.02617994
+E PITCH_IN_DEGREES 0 2
+A setFieldOfView 0.02617994
+E FIELD_OF_VIEW 0.008726646 0.02617994
+E FIELD_OF_VIEW_IN_DEGREES 0 2
+A setYaw -0.008726646
+E YAW 0.02617994 -0.008726646
+E YAW_IN_DEGREES 2 0
+A setPitch -0.008726646
+E PITCH 0.02617994 -0.008726646
+E PITCH_IN_DEGREES 2 0
+A setFieldOfView -0.008726646
+E FIELD_OF_VIEW 0.02617994 -0.008726646
+E FIELD_OF_VIEW_IN_DEGREES 2 0
+A setYaw 0.04363323
+E YAW -0.008726646 0.04363323
+E YAW_IN_DEGREES 0 2
+A setPitch 0.04363323
+E PITCH -0.008726646 0.04363323
+E PITCH_IN_DEGREES 0 2
+A setFieldOfView 0.04363323
+E FIELD_OF_VIEW -0.008726646 0.04363323
+E FIELD_OF_VIEW_IN_DEGREES 0 2
+A setYaw -0.0
+E YAW 0.04363323 -0.0
+E YAW_IN_DEGREES 2 0
+A setPitch -0.0
+E PITCH 0.04363323 -0.0
+E PITCH_IN_DEGREES 2 0
+A setFieldOfView -0.0
+E FIELD_OF_VIEW 0.04363323 -0.0
+E FIELD_OF_VIEW_IN_DEGREES 2 0
+A setYaw 0.0
+A setPitch 0.0
+A setFieldOfView 0.0
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=0 yaw=-0.0 pitchd=0 pitch=-0.0 fovd=0 fov=-0.0 adj=true editable=false
+A setYawInDegrees 90
+E YAW_IN_DEGREES 0 90
+E YAW -0.0 1.5707964
+A setPitchInDegrees 90
+E PITCH_IN_DEGREES 0 90
+E PITCH -0.0 1.5707964
+A setFieldOfViewInDegrees 90
+E FIELD_OF_VIEW_IN_DEGREES 0 90
+E FIELD_OF_VIEW -0.0 1.5707964
+A setYawInDegrees 90
+A setPitchInDegrees 90
+A setFieldOfViewInDegrees 90
+A setYawInDegrees 0
+E YAW_IN_DEGREES 90 0
+E YAW 1.5707964 0.0
+A setPitchInDegrees 0
+E PITCH_IN_DEGREES 90 0
+E PITCH 1.5707964 0.0
+A setFieldOfViewInDegrees 0
+E FIELD_OF_VIEW_IN_DEGREES 90 0
+E FIELD_OF_VIEW 1.5707964 0.0
+A setYawInDegrees -45
+E YAW_IN_DEGREES 0 -45
+E YAW 0.0 -0.7853982
+A setPitchInDegrees -45
+E PITCH_IN_DEGREES 0 -45
+E PITCH 0.0 -0.7853982
+A setFieldOfViewInDegrees -45
+E FIELD_OF_VIEW_IN_DEGREES 0 -45
+E FIELD_OF_VIEW 0.0 -0.7853982
+A setYawInDegrees 360
+E YAW_IN_DEGREES -45 360
+E YAW -0.7853982 6.2831855
+A setPitchInDegrees 360
+E PITCH_IN_DEGREES -45 360
+E PITCH -0.7853982 6.2831855
+A setFieldOfViewInDegrees 360
+E FIELD_OF_VIEW_IN_DEGREES -45 360
+E FIELD_OF_VIEW -0.7853982 6.2831855
+A setYawInDegrees -1
+E YAW_IN_DEGREES 360 -1
+E YAW 6.2831855 -0.017453292
+A setPitchInDegrees -1
+E PITCH_IN_DEGREES 360 -1
+E PITCH 6.2831855 -0.017453292
+A setFieldOfViewInDegrees -1
+E FIELD_OF_VIEW_IN_DEGREES 360 -1
+E FIELD_OF_VIEW 6.2831855 -0.017453292
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=-1 yaw=-0.017453292 pitchd=-1 pitch=-0.017453292 fovd=-1 fov=-0.017453292 adj=true editable=false
+A setFieldOfViewInDegrees 77 false
+E FIELD_OF_VIEW_IN_DEGREES -1 77
+A setFieldOfViewInDegrees 77 false again
+A setFieldOfViewInDegrees 78 true
+E FIELD_OF_VIEW_IN_DEGREES 77 78
+E FIELD_OF_VIEW -0.017453292 1.3613569
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=-1 yaw=-0.017453292 pitchd=-1 pitch=-0.017453292 fovd=78 fov=1.3613569 adj=true editable=false
+@ OCC saturation
 A setYaw 1.0E30
-E YAW NaN 1.0E30
-E YAW_IN_DEGREES 0 -1
+E YAW 5.4977875 1.0E30
+E YAW_IN_DEGREES 315 -1
 A setPitch 1.0E30
-E PITCH NaN 1.0E30
-E PITCH_IN_DEGREES 0 -1
+E PITCH 0.19634955 1.0E30
+E PITCH_IN_DEGREES 11 -1
 A setFieldOfView 1.0E30
-E FIELD_OF_VIEW NaN 1.0E30
-E FIELD_OF_VIEW_IN_DEGREES 0 -1
+E FIELD_OF_VIEW 1.0995575 1.0E30
+E FIELD_OF_VIEW_IN_DEGREES 63 -1
 A setYaw -1.0E30
 E YAW 1.0E30 -1.0E30
 E YAW_IN_DEGREES -1 0
@@ -836,112 +989,33 @@ E PITCH_IN_DEGREES 1727144763 -1
 A setFieldOfView 1.0E19
 E FIELD_OF_VIEW 1.0E10 1.0E19
 E FIELD_OF_VIEW_IN_DEGREES 1727144763 -1
-A setYaw 0.008726646
-E YAW 1.0E19 0.008726646
+A setYaw -1.0E19
+E YAW 1.0E19 -1.0E19
 E YAW_IN_DEGREES -1 0
-A setPitch 0.008726646
-E PITCH 1.0E19 0.008726646
+A setPitch -1.0E19
+E PITCH 1.0E19 -1.0E19
 E PITCH_IN_DEGREES -1 0
-A setFieldOfView 0.008726646
-E FIELD_OF_VIEW 1.0E19 0.008726646
+A setFieldOfView -1.0E19
+E FIELD_OF_VIEW 1.0E19 -1.0E19
 E FIELD_OF_VIEW_IN_DEGREES -1 0
-A setYaw 0.02617994
-E YAW 0.008726646 0.02617994
-E YAW_IN_DEGREES 0 2
-A setPitch 0.02617994
-E PITCH 0.008726646 0.02617994
-E PITCH_IN_DEGREES 0 2
-A setFieldOfView 0.02617994
-E FIELD_OF_VIEW 0.008726646 0.02617994
-E FIELD_OF_VIEW_IN_DEGREES 0 2
-A setYaw -0.008726646
-E YAW 0.02617994 -0.008726646
-E YAW_IN_DEGREES 2 0
-A setPitch -0.008726646
-E PITCH 0.02617994 -0.008726646
-E PITCH_IN_DEGREES 2 0
-A setFieldOfView -0.008726646
-E FIELD_OF_VIEW 0.02617994 -0.008726646
-E FIELD_OF_VIEW_IN_DEGREES 2 0
-A setYaw 0.04363323
-E YAW -0.008726646 0.04363323
-E YAW_IN_DEGREES 0 2
-A setPitch 0.04363323
-E PITCH -0.008726646 0.04363323
-E PITCH_IN_DEGREES 0 2
-A setFieldOfView 0.04363323
-E FIELD_OF_VIEW -0.008726646 0.04363323
-E FIELD_OF_VIEW_IN_DEGREES 0 2
-A setYaw -0.0
-E YAW 0.04363323 -0.0
-E YAW_IN_DEGREES 2 0
-A setPitch -0.0
-E PITCH 0.04363323 -0.0
-E PITCH_IN_DEGREES 2 0
-A setFieldOfView -0.0
-E FIELD_OF_VIEW 0.04363323 -0.0
-E FIELD_OF_VIEW_IN_DEGREES 2 0
-A setYaw 0.0
-A setPitch 0.0
-A setFieldOfView 0.0
-A setYaw 1.7419651E8
-E YAW -0.0 1.7419651E8
-E YAW_IN_DEGREES 0 1390790351
-A setPitch 1.7419651E8
-E PITCH -0.0 1.7419651E8
-E PITCH_IN_DEGREES 0 1390790351
-A setFieldOfView 1.7419651E8
-E FIELD_OF_VIEW -0.0 1.7419651E8
-E FIELD_OF_VIEW_IN_DEGREES 0 1390790351
-S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=1390790351 yaw=1.7419651E8 pitchd=1390790351 pitch=1.7419651E8 fovd=1390790351 fov=1.7419651E8 adj=true editable=false
-A setYawInDegrees 90
-E YAW_IN_DEGREES 1390790351 90
-E YAW 1.7419651E8 1.5707964
-A setPitchInDegrees 90
-E PITCH_IN_DEGREES 1390790351 90
-E PITCH 1.7419651E8 1.5707964
-A setFieldOfViewInDegrees 90
-E FIELD_OF_VIEW_IN_DEGREES 1390790351 90
-E FIELD_OF_VIEW 1.7419651E8 1.5707964
-A setYawInDegrees 90
-A setPitchInDegrees 90
-A setFieldOfViewInDegrees 90
-A setYawInDegrees 0
-E YAW_IN_DEGREES 90 0
-E YAW 1.5707964 0.0
-A setPitchInDegrees 0
-E PITCH_IN_DEGREES 90 0
-E PITCH 1.5707964 0.0
-A setFieldOfViewInDegrees 0
-E FIELD_OF_VIEW_IN_DEGREES 90 0
-E FIELD_OF_VIEW 1.5707964 0.0
-A setYawInDegrees -45
-E YAW_IN_DEGREES 0 -45
-E YAW 0.0 -0.7853982
-A setPitchInDegrees -45
-E PITCH_IN_DEGREES 0 -45
-E PITCH 0.0 -0.7853982
-A setFieldOfViewInDegrees -45
-E FIELD_OF_VIEW_IN_DEGREES 0 -45
-E FIELD_OF_VIEW 0.0 -0.7853982
-A setYawInDegrees 360
-E YAW_IN_DEGREES -45 360
-E YAW -0.7853982 6.2831855
-A setPitchInDegrees 360
-E PITCH_IN_DEGREES -45 360
-E PITCH -0.7853982 6.2831855
-A setFieldOfViewInDegrees 360
-E FIELD_OF_VIEW_IN_DEGREES -45 360
-E FIELD_OF_VIEW -0.7853982 6.2831855
+A setYaw 1.0E12
+E YAW -1.0E19 1.0E12
+E YAW_IN_DEGREES 0 915549759
+A setPitch 1.0E12
+E PITCH -1.0E19 1.0E12
+E PITCH_IN_DEGREES 0 915549759
+A setFieldOfView 1.0E12
+E FIELD_OF_VIEW -1.0E19 1.0E12
+E FIELD_OF_VIEW_IN_DEGREES 0 915549759
 A setYawInDegrees 1234567890
-E YAW_IN_DEGREES 360 1234567890
-E YAW 6.2831855 2.1547274E7
+E YAW_IN_DEGREES 915549759 1234567890
+E YAW 1.0E12 2.1547274E7
 A setPitchInDegrees 1234567890
-E PITCH_IN_DEGREES 360 1234567890
-E PITCH 6.2831855 2.1547274E7
+E PITCH_IN_DEGREES 915549759 1234567890
+E PITCH 1.0E12 2.1547274E7
 A setFieldOfViewInDegrees 1234567890
-E FIELD_OF_VIEW_IN_DEGREES 360 1234567890
-E FIELD_OF_VIEW 6.2831855 2.1547274E7
+E FIELD_OF_VIEW_IN_DEGREES 915549759 1234567890
+E FIELD_OF_VIEW 1.0E12 2.1547274E7
 A setYawInDegrees 2147483647
 E YAW_IN_DEGREES 1234567890 2147483647
 E YAW 2.1547274E7 3.748066E7
@@ -960,43 +1034,65 @@ E PITCH 3.748066E7 -3.748066E7
 A setFieldOfViewInDegrees -2147483648
 E FIELD_OF_VIEW_IN_DEGREES 2147483647 -2147483648
 E FIELD_OF_VIEW 3.748066E7 -3.748066E7
-A setYawInDegrees -1
-E YAW_IN_DEGREES -2147483648 -1
-E YAW -3.748066E7 -0.017453292
-A setPitchInDegrees -1
-E PITCH_IN_DEGREES -2147483648 -1
-E PITCH -3.748066E7 -0.017453292
-A setFieldOfViewInDegrees -1
-E FIELD_OF_VIEW_IN_DEGREES -2147483648 -1
-E FIELD_OF_VIEW -3.748066E7 -0.017453292
+S x=50.0 y=50.0 e=170.0 min=10.0 yawd=-2147483648 yaw=-3.748066E7 pitchd=-2147483648 pitch=-3.748066E7 fovd=-2147483648 fov=-3.748066E7 adj=true editable=false
+@ OCC ulp
+A setYaw 1.7419651E8
+E YAW 5.4977875 1.7419651E8
+E YAW_IN_DEGREES 315 1390790351
+A setPitch 1.7419651E8
+E PITCH 0.19634955 1.7419651E8
+E PITCH_IN_DEGREES 11 1390790351
+A setFieldOfView 1.7419651E8
+E FIELD_OF_VIEW 1.0995575 1.7419651E8
+E FIELD_OF_VIEW_IN_DEGREES 63 1390790351
+A setYaw 5.896077E8
+E YAW 1.7419651E8 5.896077E8
+E YAW_IN_DEGREES 1390790351 -577706736
+A setPitch 5.896077E8
+E PITCH 1.7419651E8 5.896077E8
+E PITCH_IN_DEGREES 1390790351 -577706736
+A setFieldOfView 5.896077E8
+E FIELD_OF_VIEW 1.7419651E8 5.896077E8
+E FIELD_OF_VIEW_IN_DEGREES 1390790351 -577706736
+A setYaw 2.4262175E9
+E YAW 5.896077E8 2.4262175E9
+E YAW_IN_DEGREES -577706736 1573067854
+A setPitch 2.4262175E9
+E PITCH 5.896077E8 2.4262175E9
+E PITCH_IN_DEGREES -577706736 1573067854
+A setFieldOfView 2.4262175E9
+E FIELD_OF_VIEW 5.896077E8 2.4262175E9
+E FIELD_OF_VIEW_IN_DEGREES -577706736 1573067854
 A setYawInDegrees 1367586143
-E YAW_IN_DEGREES -1 1367586143
-E YAW -0.017453292 2.3868882E7
+E YAW_IN_DEGREES 1573067854 1367586143
+E YAW 2.4262175E9 2.3868882E7
 A setPitchInDegrees 1367586143
-E PITCH_IN_DEGREES -1 1367586143
-E PITCH -0.017453292 2.3868882E7
+E PITCH_IN_DEGREES 1573067854 1367586143
+E PITCH 2.4262175E9 2.3868882E7
 A setFieldOfViewInDegrees 1367586143
-E FIELD_OF_VIEW_IN_DEGREES -1 1367586143
-E FIELD_OF_VIEW -0.017453292 2.3868882E7
-S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=1367586143 yaw=2.3868882E7 pitchd=1367586143 pitch=2.3868882E7 fovd=1367586143 fov=2.3868882E7 adj=true editable=false
-A setFieldOfViewInDegrees 77 false
-E FIELD_OF_VIEW_IN_DEGREES 1367586143 77
-A setFieldOfViewInDegrees 77 false again
-A setFieldOfViewInDegrees 78 true
-E FIELD_OF_VIEW_IN_DEGREES 77 78
-E FIELD_OF_VIEW 2.3868882E7 1.3613569
-S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=1367586143 yaw=2.3868882E7 pitchd=1367586143 pitch=2.3868882E7 fovd=78 fov=1.3613569 adj=true editable=false
+E FIELD_OF_VIEW_IN_DEGREES 1573067854 1367586143
+E FIELD_OF_VIEW 2.4262175E9 2.3868882E7
+A setYawInDegrees -1367586143
+E YAW_IN_DEGREES 1367586143 -1367586143
+E YAW 2.3868882E7 -2.3868882E7
+A setPitchInDegrees -1367586143
+E PITCH_IN_DEGREES 1367586143 -1367586143
+E PITCH 2.3868882E7 -2.3868882E7
+A setFieldOfViewInDegrees -1367586143
+E FIELD_OF_VIEW_IN_DEGREES 1367586143 -1367586143
+E FIELD_OF_VIEW 2.3868882E7 -2.3868882E7
+S x=50.0 y=50.0 e=170.0 min=10.0 yawd=-1367586143 yaw=-2.3868882E7 pitchd=-1367586143 pitch=-2.3868882E7 fovd=-1367586143 fov=-2.3868882E7 adj=true editable=false
 @ OCC levels and elevation
-S x=50.0 y=50.0 e=-130.29999 min=50.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=true
+S x=50.0 y=50.0 e=-130.29999 min=10.3 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=true
 A setElevationAdjusted false
 E OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
 E ELEVATION -130.29999 170.0
-S x=50.0 y=50.0 e=170.0 min=50.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=false editable=true
+S x=50.0 y=50.0 e=170.0 min=10.3 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=false editable=true
 A setElevationAdjusted false again
 A setElevationAdjusted true
 E OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
 E ELEVATION 170.0 -130.29999
-S x=50.0 y=50.0 e=-130.29999 min=50.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=true
+S x=50.0 y=50.0 e=-130.29999 min=10.3 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=true
 A set values
 E X 50.0 12.34
 E Y 50.0 -5.6
@@ -1020,7 +1116,7 @@ S x=12.34 y=-5.6 z=308.06998 yaw=0.3 pitch=-0.2 fov=1.1 adj=true
 A setElevationAdjusted false
 E OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
 E ELEVATION 7.77 308.06998
-S x=12.34 y=-5.6 e=308.06998 min=50.0 yawd=17 yaw=0.3 pitchd=-11 pitch=-0.2 fovd=63 fov=1.1 adj=false editable=true
+S x=12.34 y=-5.6 e=308.06998 min=10.3 yawd=17 yaw=0.3 pitchd=-11 pitch=-0.2 fovd=63 fov=1.1 adj=false editable=true
 A modify (not adjusted)
 N OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
 S x=12.34 y=-5.6 z=308.06998 yaw=0.3 pitch=-0.2 fov=1.1 adj=false

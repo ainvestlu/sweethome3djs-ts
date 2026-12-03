@@ -586,6 +586,7 @@ the 15 counted are, in order:
 | 346 | viewcontroller wave, plan 2, Task 3: the float fields of `CompassController` (x, y, diameter, the three angles in degrees) held the double given to their setters, and its constructor and `modifyCompass` skipped Java's `(float)` casts | `git log --grep "(V2-T3, defect 346)"` |
 | 347 | viewcontroller wave, plan 2, Task 3: `CompassController.setTimeZone(null)` stored the null and fired, where Java's `!timeZone.equals(...)` throws a `NullPointerException` | `git log --grep "(V2-T3, defect 347)"` |
 | 348 | viewcontroller wave, plan 2, Task 3: `CompassController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 348)"` |
+| 349 | viewcontroller wave, plan 2, Task 3: the float fields of `ObserverCameraController` (x, y, elevation, minimum elevation, yaw, pitch, field of view) held the double given to their setters | `git log --grep "(V2-T3, defect 349)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5267,6 +5268,22 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 348)"
   (`CompassController.test.mjs`), red before the fix (`@ NPL controllers`).
+
+### ObserverCameraController held doubles where Java's fields are floats (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 349)
+
+- Java: `private float x, y, elevation, minimumElevation, yaw, pitch, fieldOfView` (`ObserverCameraController.java:55-65`); `setX`, `setY`,
+  `setElevation`, the private `setMinimumElevation` and the private `setYaw`, `setPitch` and `setFieldOfView` (reached by the public ones)
+  take a `float` and compare with `!=` before firing; `updateProperties` passes `10 + levels.get(0).getElevation()`, a float sum, to
+  `setMinimumElevation` (`:116-118`).
+- Before: the core stored and compared the double it was given (`setX(7.62)` fired `double(7.62)`, Java `7.62`; a first level at `0.3`
+  gave the minimum elevation `10.300000011920929`, Java's float `10.3`), so every event carried a double no Java listener sees.
+- After: `Math.fround` at entry of the seven setters (defect 290's idiom), before the comparison, which also makes the float sum.
+  `modifyObserverCamera`'s `z += level.getElevation()` and `Math.max(z, 10 + ...)` stay double sums (ruling V2-T3-2): `setZ` rounds the
+  result once, and the double sum of two floats rounded once to a float is the float sum, so nothing shows.
+- Proof: the "setters take the float" and "setElevationAdjusted(boolean) ... modifyObserverCamera()" tests (`ObserverCameraController.test.mjs`,
+  `defect 349`), red before the fix (every event value `double(...)`), values printed by OpenJDK 21
+  (`tests/unit/fixtures/environment-controllers/java-output.txt`, `@ OCC setters`, `@ OCC levels and elevation`); each of the seven roundings
+  removed in turn turns them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
