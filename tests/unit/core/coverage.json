@@ -1981,8 +1981,8 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 212,
-      "total": 212
+      "covered": 213,
+      "total": 213
     },
     "branches": {
       "covered": 49,

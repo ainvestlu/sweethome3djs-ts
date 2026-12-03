@@ -239,3 +239,23 @@ test('a null font name is kept by the private constructor and given by deriveSty
   // TJ:153: the same name, another String instance, is equal by equals: the style itself
   assert.equal(named.deriveStyle(['Null', '3'].join(' ')), named);
 });
+
+test('the font size of the constructors and of deriveStyle(float) is the float of a double (TextStyle.java:47-67, :164, defect 341)', () => {
+  // TJ:47 :51 :59 :67 float fontSize, TJ:164 deriveStyle(float fontSize), compared with == on floats at TJ:165.
+  // 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  for (const style of [new TextStyle(94.4), new TextStyle(94.4, true, false), new TextStyle('Serif', 94.4, true, false),
+    new TextStyle('Serif', 94.4, true, false, TextStyle.Alignment.LEFT)]) {
+    assert.equal(style.getFontSize(), f(94.4));
+  }
+  assert.ok(new TextStyle(0.3).equals(new TextStyle(f(0.3))));
+  assert.equal(new TextStyle(1 / 3).hashCode(), new TextStyle(f(1 / 3)).hashCode());
+  const base = new TextStyle('Serif', 24, false, false);
+  const derived = base.deriveStyleWithFontSize(94.4);
+  assert.equal(derived.getFontSize(), f(94.4));
+  // the double rounds to the size held, and so does its float: Java returns this style itself
+  assert.equal(derived.deriveStyleWithFontSize(94.4), derived);
+  assert.equal(derived.deriveStyleWithFontSize(f(94.4)), derived);
+  assert.equal(base.deriveStyleWithFontSize(24 + 2 ** -30), base);
+});

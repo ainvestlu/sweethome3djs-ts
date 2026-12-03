@@ -578,6 +578,7 @@ the 15 counted are, in order:
 | 338 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ModelMaterialsController.setModelRotation` held a double array as given, where Java's `float [][]` field holds floats | `git log --grep "(V1-FR, defect 338)"` |
 | 339 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ImportedFurnitureWizardController.setModelRotation` held and fired a double array as given, where Java's `float [][]` field holds floats | `git log --grep "(V1-FR, defect 339)"` |
 | 340 | viewcontroller wave, plan 2, Task 2 (items 42, V2-B): the constructors and the three setters of `Level` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 340)"` |
+| 341 | viewcontroller wave, plan 2, Task 2 (items 42, V2-B): the constructors and `deriveStyle(float)` of `TextStyle` used a double font size as it came, where Java's float parameter takes its float | `git log --grep "(V2-T2, defect 341)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5168,6 +5169,17 @@ the hit-test queries, item 24, are out of scope).
   `LevelController`, `HomeController` and `PlanController`.
 - Proof: "the float parameters of the constructors and the setters take the float of a double (Level.java:55-77, :121-166, defect 340)"
   (`Level.test.mjs`), red before the fix; each of the nine roundings removed in turn turns it red.
+
+### TextStyle took a double font size (2026-12-03, viewcontroller wave, plan 2, Task 2; defect 341)
+
+- Java: `private final float fontSize` (`TextStyle.java:40`); the four public constructors take `float fontSize` (`:47`, `:51`, `:59`, `:67`) and
+  `deriveStyle(float fontSize)` (`:164`, the core's `deriveStyleWithFontSize`) compares it with `==` against the held float (`:165`).
+- Before: the core held and compared the double it was given, so `new TextStyle(94.4)` read back `94.4` (Java `94.4000015258789`), and
+  `deriveStyleWithFontSize(94.4)` on a style of that size built a new style where Java returns the style itself.
+- After: `Math.fround` at both constructor shapes and at the entry of `deriveStyleWithFontSize`, before the comparison. `equals` and
+  `hashCode` then see the same float as Java. Reached by `DimensionLineController` (`:687`, `:810`), `LabelController` and the page.
+- Proof: "the font size of the constructors and of deriveStyle(float) is the float of a double (TextStyle.java:47-67, :164, defect 341)"
+  (`TextStyle.test.mjs`), red before the fix; each of the three roundings removed in turn turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

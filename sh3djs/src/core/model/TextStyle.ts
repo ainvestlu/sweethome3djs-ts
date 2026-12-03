@@ -71,13 +71,13 @@ class TextStyle {
         // a size first: TextStyle(float) or TextStyle(float, boolean, boolean), this(null, fontSize, bold, italic)
         if (typeof fontNameOrSize === 'number') {
             this.fontName = null;
-            this.fontSize = fontNameOrSize;
+            this.fontSize = Math.fround(fontNameOrSize);
             this.bold = fontSizeOrBold === undefined ? false : fontSizeOrBold as boolean;
             this.italic = boldOrItalic === undefined ? false : boldOrItalic;
             this.alignment = TextStyle.Alignment.CENTER;
         } else {
             this.fontName = fontNameOrSize;
-            this.fontSize = fontSizeOrBold as number;
+            this.fontSize = Math.fround(fontSizeOrBold as number);
             this.bold = boldOrItalic as boolean;
             this.italic = italic as boolean;
             this.alignment = alignment;
@@ -144,6 +144,7 @@ class TextStyle {
      * @java deriveStyle(float)
      */
     public deriveStyleWithFontSize(fontSize: number): TextStyle {
+        fontSize = Math.fround(fontSize);
         return this.getFontSize() === fontSize
             ? this
             : this.getInstance(this.getFontName(), fontSize, this.isBold(), this.isItalic(), this.getAlignment());
