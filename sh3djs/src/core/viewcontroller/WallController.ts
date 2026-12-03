@@ -688,11 +688,11 @@ class WallController implements Controller {
      * Sets the edited abscissa of the end point.
      * @param {number} xEnd
      */
-    public setXEnd(xEnd: number) {
+    public setXEnd(xEnd: number, fresh: boolean = false) {
         if (xEnd != null){
             xEnd = Math.fround(xEnd); // a Java Float holds a float (defect 381)
         }
-        if (!Object.is(xEnd, this.xEnd)){
+        if (fresh || !Object.is(xEnd, this.xEnd)){ // a fresh box is never the held one (defect 384)
             const oldXEnd: number = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"X_END", oldXEnd, xEnd);
@@ -713,11 +713,11 @@ class WallController implements Controller {
      * Sets the edited ordinate of the end point.
      * @param {number} yEnd
      */
-    public setYEnd(yEnd: number) {
+    public setYEnd(yEnd: number, fresh: boolean = false) {
         if (yEnd != null){
             yEnd = Math.fround(yEnd); // a Java Float holds a float (defect 381)
         }
-        if (!Object.is(yEnd, this.yEnd)){
+        if (fresh || !Object.is(yEnd, this.yEnd)){ // a fresh box is never the held one (defect 384)
             const oldYEnd: number = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"Y_END", oldYEnd, yEnd);
@@ -779,8 +779,8 @@ class WallController implements Controller {
                 if (xStart != null && yStart != null && xEnd != null && yEnd != null && length != null){
                     if (this.getArcExtentInDegrees() != null && /* floatValue */this.getArcExtentInDegrees() === 0){
                         const wallAngle: number = Math.atan2(yStart - yEnd, xEnd - xStart);
-                        this.setXEnd(<number>(xStart + length * Math.cos(wallAngle)));
-                        this.setYEnd(<number>(yStart - length * Math.sin(wallAngle)));
+                        this.setXEnd(<number>(xStart + length * Math.cos(wallAngle)), true);
+                        this.setYEnd(<number>(yStart - length * Math.sin(wallAngle)), true);
                     } else {
                         throw new UnsupportedOperationException("Computing end point of a round wall from its length not supported");
                     }
@@ -823,8 +823,8 @@ class WallController implements Controller {
                 const yEnd: number = this.getYEnd();
                 if (xStart != null && yStart != null && xEnd != null && yEnd != null && distanceToEndPoint != null){
                     const wallAngle: number = Math.atan2(yStart - yEnd, xEnd - xStart);
-                    this.setXEnd(<number>(xStart + distanceToEndPoint * Math.cos(wallAngle)));
-                    this.setYEnd(<number>(yStart - distanceToEndPoint * Math.sin(wallAngle)));
+                    this.setXEnd(<number>(xStart + distanceToEndPoint * Math.cos(wallAngle)), true);
+                    this.setYEnd(<number>(yStart - distanceToEndPoint * Math.sin(wallAngle)), true);
                 } else {
                     this.setXEnd(null);
                     this.setYEnd(null);

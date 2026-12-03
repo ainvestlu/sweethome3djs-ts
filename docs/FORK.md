@@ -622,6 +622,7 @@ the 15 counted are, in order:
 | 382 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the walls' coordinates, shininesses, baseboard thicknesses and heights, height at end and arc extent with `===`, and `modifyWalls` the height at end with the height, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T6, defect 382)"` |
 | 383 | viewcontroller wave, plan 2, Task 6: `WallController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T6, defect 383)"` |
 | 387 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the patterns of the selected walls without the `NullPointerException` Java throws when the first wall has none and the preferences have none | `git log --grep "(V2-T6, defect 387)"` |
+| 384 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` hand the end point setters values Java makes fresh boxes of (`(float)(...)` casts), so their body always runs and derives the length and the distance from the coordinates again; the core compared values and skipped it | `git log --grep "(V2-T6, defect 384)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5824,6 +5825,22 @@ the hit-test queries, item 24, are out of scope).
 - After: the `TypeError` of Java's message where the call is, before the comparison.
 - Reach: the wall dialog on two walls without a pattern when the preferences have none (`DefaultUserPreferences` always sets one: an application's own `UserPreferences` subclass may not).
 - Proof: "cannot compare the patterns when the preferences have none" (`WallController.test.mjs`), red before the fix (the `X` line missing); with the check removed it is red again.
+
+### WallController's end point setters skipped the body Java always runs for a fresh box (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 384)
+
+- Java: `setLength(Float, true)` and `setDistanceToEndPoint(Float, true)` move the end point with `setXEnd((float)(xStart + length * Math.cos(wallAngle)))` and `setYEnd((float)(yStart - length * Math.sin(wallAngle)))`
+  (`WallController.java:850-851`, `:903-904`): each is a new `Float`, so `setXEnd` and `setYEnd` (`:761-789`) always run their body, whose end is `updateLength()` and
+  `updateDistanceToEndPoint()`: the length and the distance are derived from the coordinates again, as in defect 380 (`DimensionLineController`). Printed by OpenJDK 21
+  (`tests/unit/fixtures/wall-controller/java-output.txt`, "run the body of the end point setters"): the wall (1e7, 1e7)-(1e7 + 3, 1e7 + 4), whose end point a float cannot tell from the one a distance of 5.0000005
+  gives, fires `DISTANCE_TO_END_POINT 5.0 -> 5.0000005` and then `5.0000005 -> 5.0`; a length of 5.0000005 fires `LENGTH 5.0 -> 5.0000005` and `5.0000005 -> 5.0`; `-0` after `0` fires both ways.
+- Before: `setXEnd` and `setYEnd` compared values and skipped the body when the coordinate kept its value, so the distance and the length stayed as typed (`dist=5.0000005`, `len=5.0000005`) and the second event
+  of each pair was missing. (The first draft of ruling V2-T6-2 would have called it a cost: the review's probe of defect 380 showed events and values.)
+- After: a `fresh` parameter (false by default) of `setXEnd` and `setYEnd`, true for the four calls of `setLength` and `setDistanceToEndPoint`: it skips the equality test only. No null is ever fresh here (a computed
+  number), so the test is `fresh || !Object.is(...)` (`DimensionLineController` guards it with `value != null`, as its counterpart calls hand nulls). A call from outside keeps the value reading of ruling V1-T6-1.
+  The calls of `updateLength` and `updateDistanceToEndPoint` hand fresh boxes too (`wall.getLength()`, `(float)Point2D.distance(...)`), but the setters they call (`updateEndPoint` false) only store and fire, which
+  `java.beans` filters by `equals`: no value or event differs, so nothing is forced there.
+- Proof: "setLength(Float) and setDistanceToEndPoint(Float) run the body of the end point setters, which Java hands fresh boxes" (`WallController.test.mjs`), red before the fix; it is red with `fresh` removed
+  from both calls of either method, or from both setters. The `Object.is` of `setLength` and of `setDistanceToEndPoint` (defect 381) has its `-0` witness here: red with either put back to `!==`.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

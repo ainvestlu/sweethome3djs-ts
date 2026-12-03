@@ -2112,3 +2112,67 @@ A select a b
 A new
 A state
 S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=null tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController.setLength(Float) and setDistanceToEndPoint(Float) run the body of the end point setters, which Java hands fresh boxes (WLC:836-911; defect 384)
+A wall a 10000000 10000000 10000003 10000004 7.5 250
+A select a
+A new
+A call c.setDistanceToEndPoint 5.0000005
+E DISTANCE_TO_END_POINT 5.0 5.0000005
+E DISTANCE_TO_END_POINT 5.0000005 5.0
+A state
+S xS=1.0E7 yS=1.0E7 xE=1.0000003E7 yE=1.0000004E7 len=5.0 dist=5.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=5.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setLength 5.0000005
+E LENGTH 5.0 5.0000005
+E LENGTH 5.0000005 5.0
+A state
+S xS=1.0E7 yS=1.0E7 xE=1.0000003E7 yE=1.0000004E7 len=5.0 dist=5.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=5.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setLength 5.0000005
+E LENGTH 5.0 5.0000005
+E LENGTH 5.0000005 5.0
+A call c.setDistanceToEndPoint 0
+E DISTANCE_TO_END_POINT 5.0 0.0
+E X_END 1.0000003E7 1.0E7
+E LENGTH 5.0 4.0
+E DISTANCE_TO_END_POINT 0.0 4.0
+E Y_END 1.0000004E7 1.0E7
+E LENGTH 4.0 0.0
+E DISTANCE_TO_END_POINT 4.0 0.0
+A call c.setDistanceToEndPoint -0
+E DISTANCE_TO_END_POINT 0.0 -0.0
+E DISTANCE_TO_END_POINT -0.0 0.0
+A state
+S xS=1.0E7 yS=1.0E7 xE=1.0E7 yE=1.0E7 len=0.0 dist=0.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=0.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setLength 0
+A call c.setLength -0
+E LENGTH 0.0 -0.0
+E LENGTH -0.0 0.0
+A state
+S xS=1.0E7 yS=1.0E7 xE=1.0E7 yE=1.0E7 len=0.0 dist=0.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=0.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setDistanceToEndPoint 5.0000005
+E DISTANCE_TO_END_POINT 0.0 5.0000005
+E X_END 1.0E7 1.0000005E7
+E LENGTH 0.0 5.0
+E DISTANCE_TO_END_POINT 5.0000005 5.0
+A state
+S xS=1.0E7 yS=1.0E7 xE=1.0000005E7 yE=1.0E7 len=5.0 dist=5.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=5.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ setLength(Float) with a length that does not move the end point, and a null length (WLC:836-862; defect 384)
+A wall a 0 0 300 0 7.5 250
+A select a
+A new
+A call c.setLength 300.00003
+E LENGTH 300.0 300.00003
+E X_END 300.0 300.00003
+E DISTANCE_TO_END_POINT 300.0 300.00003
+A call c.setLength 1e-30
+E LENGTH 300.00003 1.0E-30
+E X_END 300.00003 1.0E-30
+E DISTANCE_TO_END_POINT 300.00003 1.0E-30
+A call c.setLength null
+E LENGTH 1.0E-30 null
+E X_END 1.0E-30 null
+E DISTANCE_TO_END_POINT 1.0E-30 null
+E Y_END 0.0 null
+A call c.setXEnd 3.4028235e38
+E X_END null 3.4028235E38
+A state
+S xS=0.0 yS=0.0 xE=3.4028235E38 yE=null len=null dist=null edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null

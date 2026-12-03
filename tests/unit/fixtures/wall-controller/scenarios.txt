@@ -877,3 +877,29 @@ wset a Pattern tex:oak
 select a b
 new
 state
+@ WallController.setLength(Float) and setDistanceToEndPoint(Float) run the body of the end point setters, which Java hands fresh boxes (WLC:836-911; defect 384)
+wall a 10000000 10000000 10000003 10000004 7.5 250
+select a
+new
+call c.setDistanceToEndPoint 5.0000005
+state
+call c.setLength 5.0000005
+state
+call c.setLength 5.0000005
+call c.setDistanceToEndPoint 0
+call c.setDistanceToEndPoint -0
+state
+call c.setLength 0
+call c.setLength -0
+state
+call c.setDistanceToEndPoint 5.0000005
+state
+@ setLength(Float) with a length that does not move the end point, and a null length (WLC:836-862; defect 384)
+wall a 0 0 300 0 7.5 250
+select a
+new
+call c.setLength 300.00003
+call c.setLength 1e-30
+call c.setLength null
+call c.setXEnd 3.4028235e38
+state
