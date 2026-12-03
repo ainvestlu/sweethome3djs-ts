@@ -1420,8 +1420,8 @@
   },
   "sh3djs/src/core/model/Level.ts": {
     "lines": {
-      "covered": 211,
-      "total": 211
+      "covered": 214,
+      "total": 214
     },
     "branches": {
       "covered": 33,

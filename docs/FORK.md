@@ -577,6 +577,7 @@ the 15 counted are, in order:
 | 337 | viewcontroller wave, plan 1, Task 7 fix round 1: `Compass`'s default latitude and longitude were the doubles of `Math.toRadians`, where Java casts both to float (`Compass.java:1070-1071`) | `git log --grep "(V1-T7, defect 337)"` |
 | 338 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ModelMaterialsController.setModelRotation` held a double array as given, where Java's `float [][]` field holds floats | `git log --grep "(V1-FR, defect 338)"` |
 | 339 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ImportedFurnitureWizardController.setModelRotation` held and fired a double array as given, where Java's `float [][]` field holds floats | `git log --grep "(V1-FR, defect 339)"` |
+| 340 | viewcontroller wave, plan 2, Task 2 (items 42, V2-B): the constructors and the three setters of `Level` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 340)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5155,6 +5156,18 @@ the hit-test queries, item 24, are out of scope).
 - Reach: none today (the page has no furniture import view, item 34); the wizard's own steps view would call it.
 - Proof: "ImportedFurnitureWizardController.setModelRotation(float [][]) holds and fires the floats of a double array, and keeps an array of
   floats by reference (IFWC:90, 451-456; ruling V1-FR-2; defect 339)" (`ImportedFurnitureWizardController.test.mjs`), red before the fix.
+
+### Level took doubles at its float parameters (2026-12-03, viewcontroller wave, plan 2, Task 2; defect 340)
+
+- Java: `private float elevation, floorThickness, height` (`Level.java:40-42`); the constructors take `float elevation, float floorThickness,
+  float height` (`:55`, `:68`) and `setElevation`, `setFloorThickness` and `setHeight` a `float` (`:121`, `:140`, `:159`), compared with `!=`
+  on floats before firing.
+- Before: the core stored and compared the double it was given (`new Level("a", 94.4, 0.3, 1 / 3)` held `94.4`, Java `94.4000015258789`), so
+  writing a level's own float back fired where Java fires nothing.
+- After: `Math.fround` at entry of the two constructors and the three setters (defect 290's idiom), before the comparison. Reached by
+  `LevelController`, `HomeController` and `PlanController`.
+- Proof: "the float parameters of the constructors and the setters take the float of a double (Level.java:55-77, :121-166, defect 340)"
+  (`Level.test.mjs`), red before the fix; each of the nine roundings removed in turn turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

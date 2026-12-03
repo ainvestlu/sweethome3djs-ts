@@ -155,3 +155,26 @@ test('Level.clone keeps the id and every field, and tells none of the original\'
   assert.deepEqual(heard, []);
   assert.equal(level.getName(), 'Ground');
 });
+
+test('the float parameters of the constructors and the setters take the float of a double (Level.java:55-77, :121-166, defect 340)', () => {
+  // LV:55 :68 float elevation, floorThickness, height; LV:121 :140 :159 setElevation, setFloorThickness, setHeight (float).
+  // 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  for (const level of [new Level('a', 94.4, 0.3, 1 / 3), new Level('id', 'a', 94.4, 0.3, 1 / 3)]) {
+    assert.deepEqual([level.getElevation(), level.getFloorThickness(), level.getHeight()], [f(94.4), f(0.3), f(1 / 3)]);
+  }
+  const level = new Level('a', 1, 2, 3);
+  const heard = events(level);
+  for (const [setter, getter, value, name] of [['setElevation', 'getElevation', 94.4, 'ELEVATION'],
+    ['setFloorThickness', 'getFloorThickness', 0.3, 'FLOOR_THICKNESS'], ['setHeight', 'getHeight', 1 / 3, 'HEIGHT']]) {
+    heard.length = 0;
+    level[setter](value);
+    assert.equal(level[getter](), f(value), setter);
+    assert.deepEqual(heard.map((event) => event[0]), [name], setter);
+    assert.equal(heard[0][2], f(value), setter);
+    level[setter](value); // the double rounds to the float held: no change
+    level[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+});

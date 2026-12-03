@@ -70,15 +70,15 @@ class Level extends HomeObject {
         if (arguments.length === 4) {
             super(HomeObject.createId("level"));
             this.name = idOrName;
-            this.elevation = nameOrElevation as number;
-            this.floorThickness = elevationOrFloorThickness;
-            this.height = floorThicknessOrHeight;
+            this.elevation = Math.fround(nameOrElevation as number);
+            this.floorThickness = Math.fround(elevationOrFloorThickness);
+            this.height = Math.fround(floorThicknessOrHeight);
         } else {
             super(idOrName);
             this.name = nameOrElevation as string | null;
-            this.elevation = elevationOrFloorThickness;
-            this.floorThickness = floorThicknessOrHeight;
-            this.height = height as number;
+            this.elevation = Math.fround(elevationOrFloorThickness);
+            this.floorThickness = Math.fround(floorThicknessOrHeight);
+            this.height = Math.fround(height as number);
         }
         this.backgroundImage = null;
         this.visible = true;
@@ -107,6 +107,7 @@ class Level extends HomeObject {
 
     /** Sets the elevation of this level and fires an <code>ELEVATION</code> change when it is another one. */
     public setElevation(elevation: number): void {
+        elevation = Math.fround(elevation);
         if (elevation !== this.elevation) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
@@ -121,6 +122,7 @@ class Level extends HomeObject {
 
     /** Sets the floor thickness of this level and fires a <code>FLOOR_THICKNESS</code> change when it is another one. */
     public setFloorThickness(floorThickness: number): void {
+        floorThickness = Math.fround(floorThickness);
         if (floorThickness !== this.floorThickness) {
             const oldFloorThickness = this.floorThickness;
             this.floorThickness = floorThickness;
@@ -135,6 +137,7 @@ class Level extends HomeObject {
 
     /** Sets the height of this level and fires a <code>HEIGHT</code> change when it is another one. */
     public setHeight(height: number): void {
+        height = Math.fround(height);
         if (height !== this.height) {
             const oldHeight = this.height;
             this.height = height;
