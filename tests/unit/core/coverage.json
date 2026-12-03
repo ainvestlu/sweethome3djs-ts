@@ -2410,12 +2410,12 @@
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
     "lines": {
-      "covered": 1140,
+      "covered": 1142,
       "total": 1142
     },
     "branches": {
-      "covered": 247,
-      "total": 261
+      "covered": 254,
+      "total": 265
     },
     "functions": {
       "covered": 54,
@@ -2872,12 +2872,12 @@
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
     "lines": {
-      "covered": 857,
+      "covered": 859,
       "total": 859
     },
     "branches": {
-      "covered": 170,
-      "total": 182
+      "covered": 181,
+      "total": 188
     },
     "functions": {
       "covered": 42,

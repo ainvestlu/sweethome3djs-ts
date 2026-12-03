@@ -290,6 +290,10 @@ test('DimensionLineController(Home, ...) takes the properties the selected dimen
     v.displayView(null);
   });
   t.act('null home', () => new DimensionLineController(null, tracePreferences(page, t), t.viewFactory(), null));
+  t.act('null view factory, in each shape, then its view', () => {
+    new DimensionLineController(new Home(), tracePreferences(page, t), null, null);
+    new DimensionLineController(new Home(), 1, 2, tracePreferences(page, t), null, null).getView();
+  });
   compare(t, 'DLC construct');
 });
 
@@ -408,6 +412,22 @@ test('DimensionLineController setColor, setVisibleIn3D and setEditableDistance f
     t.act(`setEditableDistance ${b}`, () => s.setEditableDistance(b));
   }
   compare(t, 'DLC setters');
+});
+
+test('DimensionLineController removes a listener it was given once, and the same one twice has no effect (DLC:144-153; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const sl = new DimensionLineController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  const once = (ev) => t.line(`E1 ${ev.getPropertyName()} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`);
+  t.act('add twice, remove once', () => {
+    sl.addPropertyChangeListener('COLOR', once);
+    sl.addPropertyChangeListener('COLOR', once);
+    sl.removePropertyChangeListener('COLOR', once);
+    sl.setColor(C1);
+    sl.removePropertyChangeListener('COLOR', once);
+    sl.removePropertyChangeListener('COLOR', once);
+    sl.setColor(C2);
+  });
+  compare(t, 'DLC listeners');
 });
 
 test('DimensionLineController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (DLC:144-153; printed by OpenJDK 21)', () => {

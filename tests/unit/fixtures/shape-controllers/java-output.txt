@@ -516,6 +516,10 @@
 #     final LabelController v = lc(h0, null);
 #     act("getView", () -> { v.getView(); v.getView(); v.displayView(null); });
 #     act("null home", () -> new LabelController(null, new Prefs(), factory(), null));
+#     act("null view factory, in each shape, then its view", () -> {
+#       new LabelController(new Home(), new Prefs(), null, null);
+#       new LabelController(new Home(), 1f, 2f, new Prefs(), null, null).getView();
+#     });
 #
 #     section("LBC equals");
 #     final Home h1 = new Home();
@@ -633,6 +637,38 @@
 #     final LabelController c11 = new LabelController(h11, 16777217f, 0.3f, new Prefs(), factory(), null);
 #     act("create at a point between two floats", () -> { c11.setText("f"); c11.createLabel(); });
 #     line("H " + lcHome(h11, label(nth(h11.getLabels(), 0), "m11")));
+#
+#     section("LBC listeners");
+#     final LabelController sl = lc(new Home(), null);
+#     final PropertyChangeListener once = recorder("E1");
+#     act("add twice, remove once", () -> {
+#       sl.addPropertyChangeListener(LabelController.Property.TEXT, once);
+#       sl.addPropertyChangeListener(LabelController.Property.TEXT, once);
+#       sl.removePropertyChangeListener(LabelController.Property.TEXT, once);
+#       sl.setText("x");
+#       sl.removePropertyChangeListener(LabelController.Property.TEXT, once);
+#       sl.removePropertyChangeListener(LabelController.Property.TEXT, once);
+#       sl.setText("y");
+#     });
+#
+#     section("LBC modify without a style");
+#     // a label that has no style takes the default one: from the alignment, from the font name, from the font size
+#     final Home hs = new Home();
+#     final Label ls1 = label(new Label("s1", 0, 0), "s1"), ls2 = label(new Label("s2", 0, 0), "s2"), ls3 = label(new Label("s3", 0, 0), "s3");
+#     hs.addLabel(ls1);
+#     hs.addLabel(ls2);
+#     hs.addLabel(ls3);
+#     hs.setSelectedItems(items(ls1));
+#     final LabelController cs1 = lc(hs, null);
+#     act("set the font name only and modify", () -> { cs1.setAlignment(null); cs1.setFontName("Serif"); cs1.modifyLabels(); });
+#     line("H " + lcHome(hs, ls1, ls2, ls3));
+#     final Home he = new Home();
+#     final Label le = label(new Label("e", 0, 0), "le");
+#     he.addLabel(le);
+#     final LabelController ce = lc(he, null);
+#     he.setSelectedItems(items(le));
+#     act("set the font size on a controller made without a selection, then modify", () -> { ce.setFontSize(20f); ce.modifyLabels(); });
+#     line("H " + lcHome(he, le));
 #
 #     section("LBC unboxed null");
 #     // a controller of selected labels has no point: Java unboxes the null x and y of createLabel()
@@ -800,6 +836,10 @@
 #     final DimensionLineController v = dc(h0, null);
 #     act("getView", () -> { v.getView(); v.getView(); v.displayView(null); });
 #     act("null home", () -> new DimensionLineController(null, new Prefs(), factory(), null));
+#     act("null view factory, in each shape, then its view", () -> {
+#       new DimensionLineController(new Home(), new Prefs(), null, null);
+#       new DimensionLineController(new Home(), 1f, 2f, new Prefs(), null, null).getView();
+#     });
 #
 #     section("DLC equals");
 #     final Home h1 = new Home();
@@ -868,6 +908,19 @@
 #     for (final Integer c : new Integer[] {C1, C1, C2, null, null, C3}) act("setColor " + c, () -> s2.setColor(c));
 #     for (final Boolean b : new Boolean[] {true, true, false, null, null, true}) act("setVisibleIn3D " + b, () -> s2.setVisibleIn3D(b));
 #     for (final boolean b : new boolean[] {true, true, false, false, true}) act("setEditableDistance " + b, () -> s2.setEditableDistance(b));
+#
+#     section("DLC listeners");
+#     final DimensionLineController sl = dc(new Home(), null);
+#     final PropertyChangeListener once = recorder("E1");
+#     act("add twice, remove once", () -> {
+#       sl.addPropertyChangeListener(DimensionLineController.Property.COLOR, once);
+#       sl.addPropertyChangeListener(DimensionLineController.Property.COLOR, once);
+#       sl.removePropertyChangeListener(DimensionLineController.Property.COLOR, once);
+#       sl.setColor(C1);
+#       sl.removePropertyChangeListener(DimensionLineController.Property.COLOR, once);
+#       sl.removePropertyChangeListener(DimensionLineController.Property.COLOR, once);
+#       sl.setColor(C2);
+#     });
 #
 #     section("DLC null property");
 #     act("add null property", () -> s2.addPropertyChangeListener(null, recorder("E")));
@@ -1365,6 +1418,8 @@ F createLabelView true preferences controller
 V displayView null
 A null home
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getSelectedItems()" because "this.home" is null
+A null view factory, in each shape, then its view
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createLabelView(boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.LabelController)" because "this.viewFactory" is null
 @ LBC equals
 S NaN pitch, font size and elevation text='n' align=CENTER font=null fontSet=true size=NaN color=null pitch=NaN pitchEnabled=true elev=null
 S zero pitches text='n' align=CENTER font=null fontSet=true size=NaN color=null pitch=0.0 pitchEnabled=true elev=null
@@ -1544,6 +1599,15 @@ X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Use
 A create at a point between two floats
 P addAutoCompletionString 'LabelText' 'f'
 H [m11 text='f' x=1.6777216E7 y=0.3 elev=0.0 pitch=null color=null style=TS(null 18.0 false false CENTER) level=null] labels=1 sel=m11, locked=false allLevels=false
+@ LBC listeners
+A add twice, remove once
+E1 TEXT null 'x'
+@ LBC modify without a style
+A set the font name only and modify
+P addAutoCompletionString 'LabelText' 's1'
+H [s1 text='s1' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=TS('Serif' 18.0 false false CENTER) level=null] [s2 text='s2' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] [s3 text='s3' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=3 sel=s1, locked=false allLevels=false
+A set the font size on a controller made without a selection, then modify
+H [le text='e' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=TS(null 20.0 false false CENTER) level=null] labels=1 sel=le, locked=false allLevels=false
 @ LBC unboxed null
 A createLabel of a controller that has no point
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null
@@ -1656,6 +1720,8 @@ F createDimensionLineView true preferences controller
 V displayView null
 A null home
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getSelectedItems()" because "this.home" is null
+A null view factory, in each shape, then its view
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createDimensionLineView(boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.DimensionLineController)" because "this.viewFactory" is null
 @ DLC equals
 S NaN and zero signs xs=NaN ys=null es=0.0 xe=10.0 ye=0.0 ee=0.0 dist=null editable=false orient=PLAN off=0.0 size=18.0 color=null v3d=false pitch=NaN
 S NaN font size and zero offsets xs=NaN ys=null es=0.0 xe=10.0 ye=0.0 ee=0.0 dist=null editable=false orient=PLAN off=0.0 size=NaN color=null v3d=false pitch=NaN
@@ -1963,6 +2029,9 @@ E EDITABLE_DISTANCE true false
 A setEditableDistance false
 A setEditableDistance true
 E EDITABLE_DISTANCE false true
+@ DLC listeners
+A add twice, remove once
+E1 COLOR null -15654349
 @ DLC null property
 A add null property
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.DimensionLineController$Property.name()" because "property" is null

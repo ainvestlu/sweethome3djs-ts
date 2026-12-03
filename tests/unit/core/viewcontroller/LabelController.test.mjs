@@ -226,6 +226,10 @@ test('LabelController(Home, ...) takes the properties the selected labels share,
     v.displayView(null);
   });
   t.act('null home', () => new LabelController(null, tracePreferences(page, t), t.viewFactory(), null));
+  t.act('null view factory, in each shape, then its view', () => {
+    new LabelController(new Home(), tracePreferences(page, t), null, null);
+    new LabelController(new Home(), 1, 2, tracePreferences(page, t), null, null).getView();
+  });
   compare(t, 'LBC construct');
 });
 
@@ -399,6 +403,51 @@ test('LabelController.createLabel makes a label at (x, y) with the edited values
   });
   t.line(`H ${homeLine(t, P, h11, t.label(nth(h11.getLabels(), 0), 'm11'))}`);
   compare(t, 'LBC create');
+});
+
+test('LabelController removes a listener it was given once, and the same one twice has no effect (LC:243-252; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const sl = new LabelController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  const once = (ev) => t.line(`E1 ${ev.getPropertyName()} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`);
+  t.act('add twice, remove once', () => {
+    sl.addPropertyChangeListener('TEXT', once);
+    sl.addPropertyChangeListener('TEXT', once);
+    sl.removePropertyChangeListener('TEXT', once);
+    sl.setText('x');
+    sl.removePropertyChangeListener('TEXT', once);
+    sl.removePropertyChangeListener('TEXT', once);
+    sl.setText('y');
+  });
+  compare(t, 'LBC listeners');
+});
+
+test('LabelController.modifyLabels gives a label that has no style the default one, from the alignment, the font name or the font size (LC:646-659; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const hs = new Home();
+  const [ls1, ls2, ls3] = [t.label(new Label('s1', 0, 0), 's1'), t.label(new Label('s2', 0, 0), 's2'), t.label(new Label('s3', 0, 0), 's3')];
+  for (const l of [ls1, ls2, ls3]) {
+    hs.addLabel(l);
+  }
+  hs.setSelectedItems([ls1]);
+  const cs1 = new LabelController(hs, tracePreferences(page, t), t.viewFactory(), null);
+  t.act('set the font name only and modify', () => {
+    cs1.setAlignment(null);
+    cs1.setFontName('Serif');
+    cs1.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, hs, ls1, ls2, ls3)}`);
+  const he = new Home();
+  const le = t.label(new Label('e', 0, 0), 'le');
+  he.addLabel(le);
+  const ce = new LabelController(he, tracePreferences(page, t), t.viewFactory(), null);
+  he.setSelectedItems([le]);
+  t.act('set the font size on a controller made without a selection, then modify', () => {
+    ce.setFontSize(20);
+    ce.modifyLabels();
+  });
+  t.line(`H ${homeLine(t, P, he, le)}`);
+  compare(t, 'LBC modify without a style');
 });
 
 test('LabelController.createLabel unboxes the null x and y of a controller of selected labels and the null elevation of a creation controller (LC:49-50, 75-76, 418, 443; printed by OpenJDK 21)', () => {
