@@ -281,6 +281,30 @@ test('ImportedFurnitureWizardController\'s float setters take the float of the n
   assert.equal(page.Float.toString(controller.getIconYaw()), '3.1415927');
 });
 
+test('ImportedFurnitureWizardController.setModelRotation(float [][]) holds and fires the floats of a double array, and keeps an array of floats by reference (IFWC:90, 451-456; ruling V1-FR-2; defect 339)', () => {
+  const controller = new ImportedFurnitureWizardController(null, null, null, new TestPreferences(), null, new TestViewFactory(), null, null);
+  const events = [];
+  controller.addPropertyChangeListener('MODEL_ROTATION', (ev) => events.push([ev.getOldValue(), ev.getNewValue()]));
+  const start = controller.getModelRotation();
+  // IFWC:90 `private float [][] modelRotation`: Java's field cannot hold the double 0.1, its caller's array holds 0.1f
+  const doubles = [[0.1, 0, 0], [0, 1, 0], [0, 0, 94.4]];
+  controller.setModelRotation(doubles);
+  const held = controller.getModelRotation();
+  assert.deepEqual(held, [[Math.fround(0.1), 0, 0], [0, 1, 0], [0, 0, Math.fround(94.4)]]);
+  assert.notEqual(held, doubles); // a rounded copy (ruling V1-T7-1): the caller's array is left as it is
+  assert.deepEqual(doubles, [[0.1, 0, 0], [0, 1, 0], [0, 0, 94.4]]);
+  // IFWC:452 compares the arrays by reference: the held array again fires nothing; an array of floats is kept (IFWC:454) and fired
+  controller.setModelRotation(held);
+  const floats = [[Math.fround(0.1), 0, -0], [0, 1, 0], [0, 0, Math.fround(94.4)]];
+  controller.setModelRotation(floats);
+  assert.equal(controller.getModelRotation(), floats);
+  controller.setModelRotation(null);
+  assert.equal(controller.getModelRotation(), null);
+  assert.equal(events.length, 3);
+  assert.deepEqual(events.map(([oldValue, newValue]) => [oldValue === start, newValue]), [[true, held], [false, floats], [false, null]]);
+  assert.ok(events[0][1] === held && events[1][0] === held && events[1][1] === floats && events[2][0] === floats);
+});
+
 test('ImportedFurnitureWizardController\'s sizes are at least Java\'s float 0.001 (IFWC:538, 567, 596; defect 309)', () => {
   const controller = attributesStep();
   // Printed by OpenJDK 21 on bb90e71 ("@ IFWC floats"): setWidth(0.0005f) holds Math.max(0.0005f, 0.001f), the float 0.001

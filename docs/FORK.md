@@ -576,6 +576,7 @@ the 15 counted are, in order:
 | 336 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `Sash` stored its five values as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 336)"` |
 | 337 | viewcontroller wave, plan 1, Task 7 fix round 1: `Compass`'s default latitude and longitude were the doubles of `Math.toRadians`, where Java casts both to float (`Compass.java:1070-1071`) | `git log --grep "(defect 337)"` |
 | 338 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ModelMaterialsController.setModelRotation` held a double array as given, where Java's `float [][]` field holds floats | `git log --grep "defect 338)"` |
+| 339 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ImportedFurnitureWizardController.setModelRotation` held and fired a double array as given, where Java's `float [][]` field holds floats | `git log --grep "defect 339)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5140,6 +5141,18 @@ the hit-test queries, item 24, are out of scope).
   reference as before; no caller passes doubles today.
 - Proof: "ModelMaterialsController.setModelRotation(float [][]) holds the floats of a double array and keeps an array of floats by reference
   (MMC:54, 131-133; ruling V1-FR-2; defect 338)" (`ModelMaterialsController.test.mjs`), red before the fix.
+
+### ImportedFurnitureWizardController.setModelRotation held a double array (2026-12-03, viewcontroller wave, plan 1, final review's fix round; defect 339)
+
+- Java: `private float [][] modelRotation` (`ImportedFurnitureWizardController.java:90`); `setModelRotation(float [][])` compares the
+  arrays by reference, keeps the caller's and fires `MODEL_ROTATION` with it (`:451-456`); the array can hold only floats.
+- Before: the core kept and fired any array as given, doubles included.
+- After: ruling V1-FR-2, as defect 338: the array given is first turned into Java's floats (kept when every element already is a float,
+  else a rounded copy), then compared by reference, held and fired as Java does; null stays null. A double array is a new copy at each
+  call, so it always fires, as a new float array does in Java.
+- Reach: none today (the page has no furniture import view, item 34); the wizard's own steps view would call it.
+- Proof: "ImportedFurnitureWizardController.setModelRotation(float [][]) holds and fires the floats of a double array, and keeps an array of
+  floats by reference (IFWC:90, 451-456; ruling V1-FR-2; defect 339)" (`ImportedFurnitureWizardController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
