@@ -1,7 +1,8 @@
 // Unit tests of the core's ObserverCameraController (sh3djs/src/core/viewcontroller/ObserverCameraController.ts).
 // Expected values: ObserverCameraController.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/ObserverCameraController.java`), cited OCC:<line>.
-// Java's angle fields are floats ((float)Math.toRadians); the core's are doubles: the radians are compared within 1e-6.
+// Java's angle fields are floats ((float)Math.toRadians) and the core's are too since defect 349 (each setter rounds with Math.fround): the first tests compare them
+// with a double (Math.PI / 2, ...) within 1e-6 (`near`), the floats themselves are pinned exactly further down (`radians`, the OpenJDK 21 fixture).
 // Java's public setters call the private two-argument ones with true (OCC:237-239, 263-265, 289-291, 315-317, 341-343, 368-370): the
 // core has one method with the boolean defaulting to true, which these tests call with one argument.
 import test from 'node:test';

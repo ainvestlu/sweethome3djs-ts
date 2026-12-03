@@ -156,8 +156,8 @@ class ObserverCameraController implements Controller {
         return this.elevation;
     }
 
-    /** Sets the minimum elevation (private in Java), a Java <code>float</code> parameter (defect 349). */
-    public setMinimumElevation(minimumElevation: number): void {
+    /** Sets the minimum elevation (private, as in Java: ObserverCameraController.java:184), a Java <code>float</code> parameter (defect 349). */
+    private setMinimumElevation(minimumElevation: number): void {
         minimumElevation = Math.fround(minimumElevation);
         if (minimumElevation !== this.minimumElevation) {
             const oldMinimumElevation = this.minimumElevation;

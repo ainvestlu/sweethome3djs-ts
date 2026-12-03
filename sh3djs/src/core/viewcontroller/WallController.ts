@@ -551,7 +551,7 @@ class WallController implements Controller {
             }
             this.setSlopingWallHeightAtEnd(heightAtEnd == null && selectedWalls.length === 1 ? height : heightAtEnd);
             let allWallsRectangular: boolean = !firstWall.isTrapezoidal();
-            let allWallsTrapezoidal: boolean | null = firstWall.isTrapezoidal();
+            let allWallsTrapezoidal: boolean = firstWall.isTrapezoidal();
             for (let i = 1; i < selectedWalls.length; i++) {
                 if (!selectedWalls[i].isTrapezoidal()) {
                     allWallsTrapezoidal = false;
@@ -1164,11 +1164,11 @@ class WallController implements Controller {
             if (this.undoSupport != null) {
                 const undoableEdit = new WallController.WallsModificationUndoableEdit(
                     this.home, this.preferences, oldSelection.slice(0), modifiedWalls, this.preferences.getNewWallBaseboardThickness(),
-                this.preferences.getNewWallBaseboardHeight(), xStart, yStart, xEnd, yEnd, leftSidePaint, leftSideColor, leftSideTexture,
-                leftSideShininess, leftSideBaseboardVisible, leftSideBaseboardThickness, leftSideBaseboardHeight, leftSideBaseboardPaint,
-                leftSideBaseboardColor, leftSideBaseboardTexture, rightSidePaint, rightSideColor, rightSideTexture, rightSideShininess,
-                rightSideBaseboardVisible, rightSideBaseboardThickness, rightSideBaseboardHeight, rightSideBaseboardPaint, rightSideBaseboardColor,
-                rightSideBaseboardTexture, pattern, modifiedTopColor, topColor, height, heightAtEnd, thickness, arcExtent);
+                    this.preferences.getNewWallBaseboardHeight(), xStart, yStart, xEnd, yEnd, leftSidePaint, leftSideColor, leftSideTexture,
+                    leftSideShininess, leftSideBaseboardVisible, leftSideBaseboardThickness, leftSideBaseboardHeight, leftSideBaseboardPaint,
+                    leftSideBaseboardColor, leftSideBaseboardTexture, rightSidePaint, rightSideColor, rightSideTexture, rightSideShininess,
+                    rightSideBaseboardVisible, rightSideBaseboardThickness, rightSideBaseboardHeight, rightSideBaseboardPaint, rightSideBaseboardColor,
+                    rightSideBaseboardTexture, pattern, modifiedTopColor, topColor, height, heightAtEnd, thickness, arcExtent);
                 this.undoSupport.postEdit(undoableEdit);
             }
         }
@@ -1557,13 +1557,13 @@ namespace WallController {
         public redo(): void {
             super.redo();
             WallController.doModifyWalls(this.modifiedWalls,
-            this.newWallBaseboardThickness, this.newWallBaseboardHeight, this.xStart, this.yStart, this.xEnd, this.yEnd, this.leftSidePaint,
-            this.leftSideColor, this.leftSideTexture, this.leftSideShininess, this.leftSideBaseboardVisible, this.leftSideBaseboardThickness,
-            this.leftSideBaseboardHeight, this.leftSideBaseboardPaint, this.leftSideBaseboardColor, this.leftSideBaseboardTexture,
-            this.rightSidePaint, this.rightSideColor, this.rightSideTexture, this.rightSideShininess, this.rightSideBaseboardVisible,
-            this.rightSideBaseboardThickness, this.rightSideBaseboardHeight, this.rightSideBaseboardPaint, this.rightSideBaseboardColor,
-            this.rightSideBaseboardTexture, this.pattern, this.modifiedTopColor, this.topColor, this.height, this.heightAtEnd, this.thickness,
-            this.arcExtent);
+                this.newWallBaseboardThickness, this.newWallBaseboardHeight, this.xStart, this.yStart, this.xEnd, this.yEnd, this.leftSidePaint,
+                this.leftSideColor, this.leftSideTexture, this.leftSideShininess, this.leftSideBaseboardVisible, this.leftSideBaseboardThickness,
+                this.leftSideBaseboardHeight, this.leftSideBaseboardPaint, this.leftSideBaseboardColor, this.leftSideBaseboardTexture,
+                this.rightSidePaint, this.rightSideColor, this.rightSideTexture, this.rightSideShininess, this.rightSideBaseboardVisible,
+                this.rightSideBaseboardThickness, this.rightSideBaseboardHeight, this.rightSideBaseboardPaint, this.rightSideBaseboardColor,
+                this.rightSideBaseboardTexture, this.pattern, this.modifiedTopColor, this.topColor, this.height, this.heightAtEnd, this.thickness,
+                this.arcExtent);
             this.home.setSelectedItems(this.oldSelection.slice(0));
         }
     }

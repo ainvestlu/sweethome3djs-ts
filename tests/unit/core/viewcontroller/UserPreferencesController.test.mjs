@@ -1,9 +1,9 @@
 // Unit tests of the core's UserPreferencesController (sh3djs/src/core/viewcontroller/UserPreferencesController.ts).
 // Expected values: UserPreferencesController.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/UserPreferencesController.java`), cited UPC:<line>.
-// The three-argument constructor is replaced by upstream's JS edition (@Replace of the adapter,
-// `git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, lines 303-308: preferences, view
-// factory, property change support and updateProperties, and no home controller); it is tested as written there.
+// The constructor is one with the home controller defaulting to null (V2-T4-4): the adapter's replaced three-argument body
+// (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, lines 303-308) is gone, and a
+// controller is built here with three arguments (no home controller) or four.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';

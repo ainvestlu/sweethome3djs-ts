@@ -328,7 +328,8 @@ test('UserPreferences.setAutoCompletionStrings fires only when the list differs,
   assert.deepEqual(events, [['AUTO_COMPLETION_STRINGS', null, 'LevelName'], ['AUTO_COMPLETION_STRINGS', null, 'LevelName'],
     ['AUTO_COMPLETION_STRINGS', null, 'LevelName'], ['AUTO_COMPLETION_STRINGS', null, 'LevelName'], ['AUTO_COMPLETION_STRINGS', null, 'Other']]);
   assert.deepEqual(plain(preferences.getAutoCompletionStrings('LevelName')), []);
-  // addAutoCompletionString (UserPreferences.java:1199-1213) goes through the same comparison
+  // addAutoCompletionString (UserPreferences.java:1199-1213): the first 'Z' goes through setAutoCompletionStrings' comparison (a new list differs from the
+  // empty one held, so it fires); the second returns at `contains` (:1205-1208) and fires nothing
   preferences.addAutoCompletionString('LevelName', 'Z');
   preferences.addAutoCompletionString('LevelName', 'Z');
   assert.equal(events.length, 6);
