@@ -662,7 +662,9 @@ dialogs are stubs: item 15)
 26. `UserPreferences.js` has no `getPhotoRenderer` and `setPhotoRenderer`, which `PhotoController` and `VideoController` call
     (`UserPreferences.java:1307-1322`): the d.ts of the core declares them (`types/sweethome3djs.d.ts`) for the controllers; the page's
     class needs them (and the `PHOTO_RENDERER` property) before the photo and video dialogs exist.
-27. `HomeEnvironment` (a model file at stage 3, so carried, `docs/FORK.md`, "Findings left unfixed"): `getVideoHeight` rounds with
+27. *Done in viewcontroller plan 2, Task 2 (defects 343, 344 and 345, one commit each: V2-T2-1; `docs/FORK.md`): the `wallsAlpha` constructors and the
+    three float setters round, `getVideoHeight` saturates through `Math.roundToInt`, `setVideoAspectRatio(null)` throws Java's message. The text below is
+    what was found.* `HomeEnvironment` (a model file at stage 3, so carried, `docs/FORK.md`, "Findings left unfixed"): `getVideoHeight` rounds with
     `Math.round`, where Java's `Math.round(float)` saturates (`Math.roundToInt` is the fix: a width of 2147483647 at 1:1 gives
     2147483648, Java 2147483647); `setVideoSpeed(float)` keeps a double as it came (`1.3`, Java `1.2999999523162842`), as the other
     float setters of the environment may (`wallsAlpha`, the photo and video sizes are ints), item 23's class; `setVideoAspectRatio(null)`
@@ -715,7 +717,8 @@ dialogs are stubs: item 15)
     (V1-T7-1's kept reference: the caller's array when every element already is a float, else a rounded copy): done for
     `ModelMaterialsController.setModelRotation` and `ImportedFurnitureWizardController.setModelRotation` (defects 338, 339) in the final
     review's fix round; plans 2-4 apply it to the float arrays of their controllers.
-37. `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
+37. *`Baseboard` done in viewcontroller plan 2, Task 2 (defect 342; the swap of the public constructor kept). `LightSource` and `BoxBounds` stay
+    carried to plan 3.* `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
     (`new Baseboard(7.62, 10.1, null, null)` holds `7.62` and `10.1`, Java's float parameters the floats `7.619999885559082` and
     `10.100000381469727`), and swaps thickness and height as Java's public constructor does (`this(height, thickness, ...)`,
     `Baseboard.java:47-49`, kept on purpose, the test pins it). `BaseboardChoiceController` takes the floats of what it is given
@@ -759,10 +762,10 @@ dialogs are stubs: item 15)
 **Found by the final review of plan 1** (ruling V1-FR-1)
 42. The model's `float`, `Float` and float-array parameters of public constructors and mutators that still store a double (each a
     stage-3 model file outside item 23's 13 classes; lines of `git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/<Class>.java`):
-    - `Level`: the constructors (`Level.java:55`, `:68`: `float elevation, floorThickness, height`), `setElevation` (`:121`),
+    - *Done in plan 2, Task 2 (defect 340).* `Level`: the constructors (`Level.java:55`, `:68`: `float elevation, floorThickness, height`), `setElevation` (`:121`),
       `setFloorThickness` (`:140`), `setHeight` (`:159`); reached by `LevelController` (plan 2), `HomeController` and `PlanController`
       (`PlanController.ts:3494`, plan 4).
-    - `TextStyle`: the constructors (`TextStyle.java:47`, `:51`, `:59`, `:67`: `float fontSize`) and `deriveStyle(float)` (`:164`, the core's
+    - *Done in plan 2, Task 2 (defect 341).* `TextStyle`: the constructors (`TextStyle.java:47`, `:51`, `:59`, `:67`: `float fontSize`) and `deriveStyle(float)` (`:164`, the core's
       `deriveStyleWithFontSize`); reached by `DimensionLineController` (`DimensionLineController.ts:687`, plan 2), `PlanController` and the
       page (`PlanComponent.js`).
     - `HomeTexture`: the constructors (`HomeTexture.java:60`, `:73`, `:85`, `:99`, `:114`: `float xOffset, yOffset, angle, scale`); built
@@ -778,19 +781,35 @@ dialogs are stubs: item 15)
     - `HomeShelfUnit.setShelfElevations(float [])` (`HomeShelfUnit.java:99`, a copy) and `HomePieceOfFurniture.setModelRotation(float [][])`
       (`HomePieceOfFurniture.java:1460`, a deep clone; `HomePieceOfFurniture.ts:1400`): Java copies, so ruling V1-T7-1 says the copies
       hold floats.
-    - Already carried, the same rule: `Baseboard` (`Baseboard.java:47`, and `getInstance` `:74`), `LightSource` (`LightSource.java:40`, `:48`)
+    - Already carried, the same rule (`Baseboard` and `HomeEnvironment` done in plan 2, Task 2: defects 342-345): `Baseboard` (`Baseboard.java:47`, and `getInstance` `:74`), `LightSource` (`LightSource.java:40`, `:48`)
       and `BoxBounds` (`BoxBounds.java:42`) (item 37); `BackgroundImage` (`BackgroundImage.java:45`, `:57`; item 31); `HomeEnvironment` (`setVideoSpeed`
       `HomeEnvironment.java:599`, and its `wallsAlpha` constructors `:106`, `:117`, `:128`, `setWallsAlpha` `:363`,
       `setSubpartSizeUnderLight` `:402`; item 27, with `getVideoHeight`'s saturation).
 
     The rule: each plan rounds, with item 23's idiom (T6-4: `Math.fround` at entry of each Java `float` and `Float` parameter, arrays by
-    ruling V1-T7-1) and one defect per class, the model classes its controllers reach. Plan 2: at least `Level`, `TextStyle`,
+    ruling V1-T7-1) and one defect per class, the model classes its controllers reach. Plan 2 (Task 2 done: `Level`, `TextStyle`, `Baseboard` and
+    `HomeEnvironment`, defects 340-345; the ten plan-2 controllers reach no other class with an unrounded float parameter: V2-T2-N): at least `Level`, `TextStyle`,
     `Baseboard` and `HomeEnvironment`, and what the `Wall`, `Room`, `Label`, `DimensionLine`, `Polyline`, `Level`, `Compass`,
     `ObserverCamera`, `Home3DAttributes` and `UserPreferences` controllers reach. Plan 3: `Transformation` (`HomeFurnitureController.ts:790`
     parses with `parseFloat`), `HomeShelfUnit.setShelfElevations`, `HomePieceOfFurniture.setModelRotation`, `HomeTexture`, `HomeMaterial`,
     `HomePrint` (`HomeController`), `BackgroundImage` (`HomeController.ts:2038`), `LightSource` and `BoxBounds` (the furniture controllers).
     Plan 4: what `PlanController` reaches and is still left. `CatalogTexture` goes with the first of them to touch the texture catalogue,
     else with the page's catalogue readers (item 39). A class no controller of a plan reaches stays here.
+
+**Rulings of viewcontroller plan 2, Task 2** (the model floats the ten controllers reach)
+- **V2-T2-1:** `HomeEnvironment`'s three mismatches take three numbers and three commits: 343 (the rounding idiom of its constructors and three
+  float setters), 344 (`getVideoHeight`'s saturation), 345 (`setVideoAspectRatio(null)`'s message). Cost if wrong: numbering only.
+- **V2-T2-2:** `HomeEnvironment.setVideoAspectRatio` keeps its non-null parameter type; the null check sits inside the `!==` branch, as Java's
+  `getValue()` call does, and throws a `TypeError` with Java's message (defect 61's idiom). Cost if wrong: none (a type widening).
+- **V2-T2-3:** `Baseboard` rounds where its private shape assigns the two fields, which covers the public constructor (after its swap of the two
+  arguments, `Baseboard.java:47-49`) and `getInstance` with one rounding per field and shape. Cost if wrong: none.
+- **V2-T2-N:** the ten plan-2 controllers were grepped for `new <ModelClass>(` and setter calls: they reach `Level`, `TextStyle`, `Baseboard`, `HomeEnvironment`
+  (this task) and `Wall`, `Label`, `DimensionLine`, `Polyline`, `Compass`, `Camera` and `ObserverCamera` (plan 1's defects 325-332). `HomeTexture` is
+  reached only as a value passed through `TextureChoiceController` (built by the page, never by the ten controllers), so item 42 keeps it for
+  plan 3. No other class was found. Cost if wrong: one class rounded a plan late.
+- Revert check: removing each added `Math.fround` in turn turned its test red (Level 9, TextStyle 3, Baseboard 4, HomeEnvironment 6), as did
+  `Math.roundToInt` back to `Math.round` and the null check removed. The two `Math.fround` already on `getVideoHeight`'s line (defect 63) are not
+  pinned by these tests (removing one of the inner two leaves them green): carried as a note, they predate this task.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
