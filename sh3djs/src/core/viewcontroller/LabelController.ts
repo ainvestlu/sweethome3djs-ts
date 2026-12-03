@@ -43,81 +43,34 @@ class LabelController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ labelView: DialogView;
+    /*private*/ labelView: DialogView = null;
 
-    /*private*/ text: string;
+    /*private*/ text: string = null;
 
-    /*private*/ alignment: TextStyle.Alignment;
+    /*private*/ alignment: TextStyle.Alignment = null;
 
-    /*private*/ fontName: string;
+    /*private*/ fontName: string = null;
 
-    /*private*/ fontNameSet: boolean;
+    /*private*/ fontNameSet: boolean = false;
 
-    /*private*/ fontSize: number;
+    /*private*/ fontSize: number = null;
 
-    /*private*/ color: number;
+    /*private*/ color: number = null;
 
-    /*private*/ pitch: number;
+    /*private*/ pitch: number = null;
 
-    /*private*/ pitchEnabled: boolean;
+    /*private*/ pitchEnabled: boolean = null;
 
-    /*private*/ elevation: number;
+    /*private*/ elevation: number = null;
 
-    public constructor(home?: any, x?: any, y?: any, preferences?: any, viewFactory?: any, undoSupport?: any) {
-        if (((home != null && home instanceof <any>Home) || home === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((undoSupport != null && undoSupport instanceof <any>javax.swing.undo.UndoableEditSupport) || undoSupport === null)) {
-            let __args = arguments;
-            if (this.home === undefined) { this.home = null; } 
-            if (this.x === undefined) { this.x = null; } 
-            if (this.y === undefined) { this.y = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.labelView === undefined) { this.labelView = null; } 
-            if (this.text === undefined) { this.text = null; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontNameSet === undefined) { this.fontNameSet = false; } 
-            if (this.fontSize === undefined) { this.fontSize = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.pitch === undefined) { this.pitch = null; } 
-            if (this.pitchEnabled === undefined) { this.pitchEnabled = null; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
-            this.home = home;
-            this.x = x;
-            this.y = y;
-            this.preferences = preferences;
-            this.viewFactory = viewFactory;
-            this.undoSupport = undoSupport;
-            this.propertyChangeSupport = new PropertyChangeSupport(this);
-            this.alignment = TextStyle.Alignment.CENTER;
-            this.fontName = preferences.getDefaultFontName();
-            this.fontNameSet = true;
-            this.fontSize = preferences.getDefaultTextStyle(Label).getFontSize();
-            this.pitchEnabled = false;
-            this.elevation = 0.0;
-        } else if (((home != null && home instanceof <any>Home) || home === null) && ((x != null && x instanceof <any>UserPreferences) || x === null) && ((y != null && (y.constructor != null && y.constructor["__interfaces"] != null && y.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || y === null) && ((preferences != null && preferences instanceof <any>javax.swing.undo.UndoableEditSupport) || preferences === null) && viewFactory === undefined && undoSupport === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let undoSupport: any = __args[3];
-            if (this.home === undefined) { this.home = null; } 
-            if (this.x === undefined) { this.x = null; } 
-            if (this.y === undefined) { this.y = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.labelView === undefined) { this.labelView = null; } 
-            if (this.text === undefined) { this.text = null; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontNameSet === undefined) { this.fontNameSet = false; } 
-            if (this.fontSize === undefined) { this.fontSize = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.pitch === undefined) { this.pitch = null; } 
-            if (this.pitchEnabled === undefined) { this.pitchEnabled = null; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
+    /** @java LabelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport) */
+    public constructor(...args: LabelController.ModificationArguments);
+    /** @java LabelController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport) */
+    public constructor(...args: LabelController.CreationArguments);
+    public constructor(...args: LabelController.Arguments) {
+        // form 2 (docs/AUDIT.md): the shape of 4 arguments edits the selected labels, the one of 6 creates a label at a point
+        if (args.length === 4) {
+            const [home, preferences, viewFactory, undoSupport] = args;
             this.home = home;
             this.x = null;
             this.y = null;
@@ -126,7 +79,22 @@ class LabelController implements Controller {
             this.undoSupport = undoSupport;
             this.propertyChangeSupport = new PropertyChangeSupport(this);
             this.updateProperties();
-        } else throw new Error('invalid overload');
+        } else {
+            const [home, x, y, preferences, viewFactory, undoSupport] = args;
+            this.home = home;
+            this.x = Math.fround(x); // Java's float parameters (ruling T6-4)
+            this.y = Math.fround(y);
+            this.preferences = preferences;
+            this.viewFactory = viewFactory;
+            this.undoSupport = undoSupport;
+            this.propertyChangeSupport = new PropertyChangeSupport(this);
+            this.alignment = TextStyle.Alignment.CENTER;
+            this.fontName = this.preferences.getDefaultFontName();
+            this.fontNameSet = true;
+            this.fontSize = this.preferences.getDefaultTextStyle(Label).getFontSize();
+            this.pitchEnabled = false;
+            this.elevation = 0;
+        }
     }
 
     /**
@@ -435,67 +403,61 @@ class LabelController implements Controller {
         return this.elevation;
     }
 
-    public createLabel$java_lang_String$float$float(text: string, x: number, y: number): Label {
-        const label: Label = new Label(text, x, y);
-        this.home.addLabel(label);
-        return label;
-    }
-
     /**
-     * Returns a new label instance placed at the given coordinates and added to home.
-     * @param {string} text
-     * @param {number} x
-     * @param {number} y
-     * @return {Label}
+     * Returns a new label instance placed at the given coordinates and added to home (Java's protected <code>createLabel(String, float, float)</code>,
+     * public here: both shapes are one overloaded method), or, with no argument, controls the creation of a label from the edited values (LC:401-457).
+     * @java createLabel(java.lang.String,float,float)
      */
-    public createLabel(text?: any, x?: any, y?: any): any {
-        if (((typeof text === 'string') || text === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null)) {
-            return <any>this.createLabel$java_lang_String$float$float(text, x, y);
-        } else if (text === undefined && x === undefined && y === undefined) {
-            return <any>this.createLabel$();
-        } else throw new Error('invalid overload');
-    }
-
-    public createLabel$() {
-        const text: string = this.getText();
-        if (text != null && LabelController.javaTrim(text).length > 0){ // String.trim (defect 370)
-            const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const basePlanLocked: boolean = this.home.isBasePlanLocked();
-            const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-            if (this.x == null) {
-                throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null'); // Java unboxes the field (defect 371)
-            }
-            const label: Label = this.createLabel$java_lang_String$float$float(text, this.x, this.y);
-            const alignment: TextStyle.Alignment = this.getAlignment();
-            const fontName: string = this.getFontName();
-            const fontSize: number = this.getFontSize();
-            if (fontName != null || fontSize != null || this.getPitch() != null){
-                let style: TextStyle = this.preferences.getDefaultTextStyle(Label);
-                if (fontName != null){
-                    style = style.deriveStyle(fontName);
+    public createLabel(text: string, x: number, y: number): Label;
+    /** @java createLabel() */
+    public createLabel(): void;
+    public createLabel(...args: [text: string, x: number, y: number] | []): Label | void {
+        if (args.length === 3) {
+            const [text, x, y] = args;
+            const label: Label = new Label(text, x, y);
+            this.home.addLabel(label);
+            return label;
+        } else {
+            const text: string = this.getText();
+            if (text != null && LabelController.javaTrim(text).length > 0){ // String.trim (defect 370)
+                const oldSelection: Array<Selectable> = this.home.getSelectedItems();
+                const basePlanLocked: boolean = this.home.isBasePlanLocked();
+                const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
+                if (this.x == null) {
+                    throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null'); // Java unboxes the field (defect 371)
                 }
-                if (fontSize != null){
-                    style = style.deriveStyleWithFontSize(fontSize);
+                const label: Label = this.createLabel(text, this.x, this.y);
+                const alignment: TextStyle.Alignment = this.getAlignment();
+                const fontName: string = this.getFontName();
+                const fontSize: number = this.getFontSize();
+                if (fontName != null || fontSize != null || this.getPitch() != null){
+                    let style: TextStyle = this.preferences.getDefaultTextStyle(Label);
+                    if (fontName != null){
+                        style = style.deriveStyle(fontName);
+                    }
+                    if (fontSize != null){
+                        style = style.deriveStyleWithFontSize(fontSize);
+                    }
+                    if (alignment != null){
+                        style = style.deriveStyleWithAlignment(alignment);
+                    }
+                    label.setStyle(style);
                 }
-                if (alignment != null){
-                    style = style.deriveStyleWithAlignment(alignment);
+                if (this.color != null){
+                    label.setColor(this.color);
                 }
-                label.setStyle(style);
-            }
-            if (this.color != null){
-                label.setColor(this.color);
-            }
-            label.setColor(this.getColor());
-            label.setPitch(this.getPitch());
-            label.setElevation(LabelController.unboxed(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
-            const newBasePlanLocked: boolean = basePlanLocked && !this.isLabelPartOfBasePlan(label);
-            LabelController.doAddAndSelectLabel(this.home, label, false, newBasePlanLocked);
-            if (this.undoSupport != null){
-                const undoableEdit: javax.swing.undo.UndoableEdit = new LabelController.LabelCreationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, label, newBasePlanLocked);
-                this.undoSupport.postEdit(undoableEdit);
-            }
-            if (text.indexOf('\n') < 0){
-                this.preferences.addAutoCompletionString("LabelText", text);
+                label.setColor(this.getColor());
+                label.setPitch(this.getPitch());
+                label.setElevation(LabelController.unboxed(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
+                const newBasePlanLocked: boolean = basePlanLocked && !this.isLabelPartOfBasePlan(label);
+                LabelController.doAddAndSelectLabel(this.home, label, false, newBasePlanLocked);
+                if (this.undoSupport != null){
+                    const undoableEdit: javax.swing.undo.UndoableEdit = new LabelController.LabelCreationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, label, newBasePlanLocked);
+                    this.undoSupport.postEdit(undoableEdit);
+                }
+                if (text.indexOf('\n') < 0){
+                    this.preferences.addAutoCompletionString("LabelText", text);
+                }
             }
         }
     }
@@ -665,6 +627,16 @@ LabelController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Control
 
 namespace LabelController {
 
+    /** LC:70. */
+    export type ModificationArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** LC:88. */
+    export type CreationArguments = [home: Home, x: number, y: number, preferences: UserPreferences, viewFactory: ViewFactory,
+        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = ModificationArguments | CreationArguments;
+
     /**
      * Undoable edit for label creation. This class isn't anonymous to avoid
      * being bound to controller and its view.
@@ -686,12 +658,6 @@ namespace LabelController {
 
         constructor(home: Home, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, label: Label, newBasePlanLocked: boolean) {
             super(preferences, LabelController, "undoCreateLabelName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.label === undefined) { this.label = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -758,19 +724,6 @@ namespace LabelController {
 
         constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedLabels: LabelController.ModifiedLabel[], text: string, alignment: TextStyle.Alignment, fontName: string, fontNameSet: boolean, fontSize: number, defaultStyle: TextStyle, color: number, pitch: number, pitchEnabled: boolean, elevation: number) {
             super(preferences, LabelController, "undoModifyLabelsName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.modifiedLabels === undefined) { this.modifiedLabels = null; }
-            if (this.text === undefined) { this.text = null; }
-            if (this.alignment === undefined) { this.alignment = null; }
-            if (this.fontName === undefined) { this.fontName = null; }
-            if (this.fontNameSet === undefined) { this.fontNameSet = false; }
-            if (this.fontSize === undefined) { this.fontSize = null; }
-            if (this.defaultStyle === undefined) { this.defaultStyle = null; }
-            if (this.color === undefined) { this.color = null; }
-            if (this.pitch === undefined) { this.pitch = null; }
-            if (this.pitchEnabled === undefined) { this.pitchEnabled = null; }
-            if (this.elevation === undefined) { this.elevation = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.modifiedLabels = modifiedLabels;
@@ -828,12 +781,6 @@ namespace LabelController {
         elevation: number;
 
         public constructor(label: Label) {
-            if (this.label === undefined) { this.label = null; }
-            if (this.text === undefined) { this.text = null; }
-            if (this.style === undefined) { this.style = null; }
-            if (this.color === undefined) { this.color = null; }
-            if (this.pitch === undefined) { this.pitch = null; }
-            if (this.elevation === undefined) { this.elevation = 0; }
             this.label = label;
             this.text = label.getText();
             this.style = label.getStyle();

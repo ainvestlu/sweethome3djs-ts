@@ -2872,23 +2872,23 @@
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
     "lines": {
-      "covered": 859,
-      "total": 859
+      "covered": 806,
+      "total": 806
     },
     "branches": {
-      "covered": 181,
-      "total": 188
+      "covered": 154,
+      "total": 157
     },
     "functions": {
-      "covered": 42,
-      "total": 42
+      "covered": 40,
+      "total": 40
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 2,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2898,9 +2898,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 2,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 59
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {

@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2498,
+    "callsMatched": 2499,
     "callsDefect": 1,
     "callsUnverified": 98,
     "callsByName": 148,
@@ -4268,8 +4268,8 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"LabelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":70,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected labels, and nothing when none is selected (LC:70-83, 110-220)"}]},
-      {"id":"LabelController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":88,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController(Home, float, float, UserPreferences, ViewFactory, UndoableEditSupport) starts a label at (x, y) with the default style (LC:88-105)"}]},
+      {"id":"LabelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":70,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 1","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected labels, and nothing when none is selected (LC:70-83, 110-220)"}]},
+      {"id":"LabelController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":88,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 2","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController(Home, float, float, UserPreferences, ViewFactory, UndoableEditSupport) starts a label at (x, y) with the default style (LC:88-105)"}]},
       {"id":"updateProperties()","kind":"method","access":"protected","line":110,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getView()","kind":"method","access":"public","line":225,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":236,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4291,8 +4291,8 @@
       {"id":"isPitchEnabled()","kind":"method","access":"public","line":375,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setElevation(java.lang.Float)","kind":"method","access":"public","line":382,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevation()","kind":"method","access":"public","line":393,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"createLabel(java.lang.String,float,float)","kind":"method","access":"protected","line":401,"adapter":"kept","scope":"wave1","ts":"branch 1 -> createLabel$java_lang_String$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.createLabel(String, float, float) makes the label and adds it to the home (LC:401-405)"}]},
-      {"id":"createLabel()","kind":"method","access":"public","line":410,"adapter":"kept","scope":"wave1","ts":"branch 2 -> createLabel$","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.createLabel() adds the typed label with its style, selects it and posts one undoable edit (LC:410-457)"}]},
+      {"id":"createLabel(java.lang.String,float,float)","kind":"method","access":"protected","line":401,"adapter":"kept","scope":"wave1","ts":"@java createLabel overload 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.createLabel(String, float, float) makes the label and adds it to the home (LC:401-405)"}]},
+      {"id":"createLabel()","kind":"method","access":"public","line":410,"adapter":"kept","scope":"wave1","ts":"@java createLabel overload 2","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.createLabel() adds the typed label with its style, selects it and posts one undoable edit (LC:410-457)"}]},
       {"id":"isLabelPartOfBasePlan(com.eteks.sweethome3d.model.Label)","kind":"method","access":"protected","line":528,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"modifyLabels()","kind":"method","access":"public","line":535,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
