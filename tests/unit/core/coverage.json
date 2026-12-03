@@ -1387,8 +1387,8 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 309,
-      "total": 309
+      "covered": 315,
+      "total": 315
     },
     "branches": {
       "covered": 57,

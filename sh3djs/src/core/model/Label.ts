@@ -68,13 +68,13 @@ class Label extends HomeObject implements Selectable, Elevatable {
         if (arguments.length === 3) {
             super(HomeObject.createId("label"));
             this.text = idOrText;
-            this.x = textOrX as number;
-            this.y = xOrY;
+            this.x = Math.fround(textOrX as number); // Java's float parameters (Label.java:62, defect 327)
+            this.y = Math.fround(xOrY);
         } else {
             super(idOrText);
             this.text = textOrX as string | null;
-            this.x = xOrY;
-            this.y = y as number;
+            this.x = Math.fround(xOrY);
+            this.y = Math.fround(y as number);
         }
         this.style = null;
         this.color = null;
@@ -106,6 +106,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the abscissa of the text of this label and fires an <code>X</code> change when it is another one. */
     public setX(x: number): void {
+        x = Math.fround(x); // Java's float parameter (defect 327)
         if (x !== this.x) {
             const oldX = this.x;
             this.x = x;
@@ -120,6 +121,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the ordinate of the text of this label and fires a <code>Y</code> change when it is another one. */
     public setY(y: number): void {
+        y = Math.fround(y); // Java's float parameter (defect 327)
         if (y !== this.y) {
             const oldY = this.y;
             this.y = y;
@@ -143,6 +145,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the elevation of this label on its level and fires an <code>ELEVATION</code> change when it is another one. */
     public setElevation(elevation: number): void {
+        elevation = Math.fround(elevation); // Java's float parameter (defect 327)
         if (elevation !== this.elevation) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
@@ -233,9 +236,10 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>angle</code> between 0 and 2 PI, <code>(float)</code> as Java casts it (LB:238 for the angle, defect 260; LB:265
-     * for the pitch, defect 261).
+     * for the pitch, defect 261), of the float the parameter holds (LB:236, :262, defect 327).
      */
     private static toPositiveAngle(angle: number): number {
+        angle = Math.fround(angle);
         return Math.fround((angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
     }
 
@@ -295,6 +299,8 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /** Moves this label of (<code>dx</code>, <code>dy</code>) units, its point the float sums Java stores (LB:348-351, defect 280). */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameters (Label.java:348, defect 327)
+        dy = Math.fround(dy);
         this.setX(Math.fround(this.getX() + dx));
         this.setY(Math.fround(this.getY() + dy));
     }

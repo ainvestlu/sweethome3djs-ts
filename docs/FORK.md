@@ -564,6 +564,7 @@ the 15 counted are, in order:
 | 324 | viewcontroller wave, plan 1, Task 6 fix round 1: `WizardController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 324)"` |
 | 325 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the float and `Float` setters of `Wall` (ends, thickness, height, arc extent, shininesses, `move`) used a double argument as it came, where Java's parameter takes its float | `git log --grep "(defect 325)"` |
 | 326 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the float setters, the points methods and `move` of `Room` used a double argument as it came, where Java's float parameters (and `float [][]`) take their floats | `git log --grep "(defect 326)"` |
+| 327 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, `setX`, `setY`, `setElevation`, `setAngle`, `setPitch` and `move` of `Label` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 327)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4924,6 +4925,18 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Reach: the room dialog and the plan's room drawing (`RoomController`, `PlanController`; later plans) pass doubles.
 - Proof: "the float parameters of the constructors, the setters, the points and move take the float of a double (Room.java:87-98,
   defect 326)" (`Room.test.mjs`), red before the fix.
+
+### Label took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 327)
+
+- Java: the constructors take `float x, y` (`Label.java:54`, `:62`), `setX`, `setY`, `setElevation` a `float` (`:100`, `:119`, `:154`),
+  `setAngle` a `float` and `setPitch` a `Float` that `(float)((a % TWICE_PI + TWICE_PI) % TWICE_PI)` takes as a double and casts back
+  (`:236-238`, `:262-265`), and `move` two floats (`:348`).
+- Before: the double used as it came; the angle and the pitch took the remainder of the double (`-4.504452426494288` gave
+  `1.7787328958511353`, the float it is gives `1.7787331342697144`).
+- After: `Math.fround` at entry of each, in `toPositiveAngle` for the angle and the pitch (a null `Float` stays null).
+- Reach: the label dialog and the plan's label drawing (`LabelController`, `PlanController`; later plans) pass doubles.
+- Proof: "the float parameters of the constructors, the setters and move take the float of a double (Label.java:54-67, defect 327)"
+  (`Label.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

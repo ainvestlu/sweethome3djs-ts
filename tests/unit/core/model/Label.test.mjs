@@ -343,3 +343,45 @@ test('Label.move stores the float sums Java stores (LB:348-351, defect 280)', ()
   label.move(f(0.2), f(0.1));
   assert.deepEqual([label.getX(), label.getY()], [f(0.3), f(0.8)]);
 });
+
+test('the float parameters of the constructors, the setters and move take the float of a double (Label.java:54-67, defect 327)', () => {
+  // Label.java:54, :62 float x, y of the constructors, :100 :119 :154 setX, setY, setElevation (float), :236 setAngle (float) and :262
+  // setPitch (Float), both cast (float)((a % TWICE_PI + TWICE_PI) % TWICE_PI) of the float given, :348 move(float, float).
+  // 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const three = new Label('t', 94.4, 0.3);
+  assert.deepEqual([three.getX(), three.getY()], [f(94.4), f(0.3)]);
+  const four = new Label('id', 't', 94.4, 0.3);
+  assert.deepEqual([four.getX(), four.getY()], [f(94.4), f(0.3)]);
+  const label = new Label('t', 1, 2);
+  const heard = events(label);
+  for (const [setter, getter, value, name] of [['setX', 'getX', 94.4, 'X'], ['setY', 'getY', 0.3, 'Y'],
+    ['setElevation', 'getElevation', 1 / 3, 'ELEVATION']]) {
+    heard.length = 0;
+    label[setter](value);
+    assert.equal(label[getter](), f(value), setter);
+    assert.deepEqual(heard.map((event) => event[0]), [name], setter);
+    label[setter](value); // the double rounds to the float held: no change
+    label[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+  // a double whose own remainder rounds to 1.7787328958511353 and its float's to 1.7787331342697144
+  const TWO_PI = 2 * Math.PI;
+  const double = -4.504452426494288;
+  const expected = f((f(double) % TWO_PI + TWO_PI) % TWO_PI);
+  assert.equal(expected, 1.7787331342697144);
+  heard.length = 0;
+  label.setAngle(double);
+  label.setPitch(double);
+  assert.deepEqual([label.getAngle(), label.getPitch()], [expected, expected]);
+  label.setAngle(f(double)); // the float itself: the same angle, no change
+  label.setPitch(f(double));
+  assert.deepEqual(heard.map((event) => event[0]), ['ANGLE', 'PITCH']);
+  label.setPitch(null); // a null Float stays null
+  assert.equal(label.getPitch(), null);
+
+  const moved = new Label('t', f(0.1), f(0.2));
+  moved.move(0.2, 0.7);
+  assert.deepEqual([moved.getX(), moved.getY()], [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))]);
+});
