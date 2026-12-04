@@ -7,8 +7,11 @@
 // value added tax), the view factory records its calls.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { playScenario, readScenarios } from '../../support/hfc-scenarios.mjs';
+import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeFurnitureController, Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture,
@@ -321,3 +324,20 @@ test('HomeFurnitureController.setModelTransformations(Transformation[]) fires MO
   controller.setModelTransformations(pageArray(page, [new Transformation('Move', matrix())])); // HFC:1445: Arrays.equals -> Transformation.equals
   assert.equal(events.length, 1);
 });
+
+// The scenarios of tests/unit/fixtures/home-furniture-controller/scenarios.txt, played by OpenJDK 21 on the bb90e71 controller (java-output.txt) and here on the core.
+// The scenarios of the null paths the core throws on itself are compared with OpenJDK's message too, not only its class (V3-T6-F, docs/TESTING.md:160-162).
+const exactMessages = new Set([]);
+const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
+for (const { name, commands } of scenarios) {
+  test(`${name} (printed by OpenJDK 21)`, () => {
+    // the core's IllegalArgumentException and IllegalStateException are bridges without __classes: the tracer names them by their constructor
+    const core = withUndoExceptions(playScenario(page, commands))
+      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
+    if (exactMessages.has(name)) {
+      assert.deepEqual(core, javaSection(name, 'home-furniture-controller'));
+    } else {
+      assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'home-furniture-controller')));
+    }
+  });
+}

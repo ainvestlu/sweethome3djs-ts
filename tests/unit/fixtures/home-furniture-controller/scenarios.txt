@@ -1,0 +1,1132 @@
+# The scenarios the Java program of java-output.txt (its "#" lines) plays on the bb90e71 HomeFurnitureController, and tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs
+# on the core (viewcontroller wave, plan 3, Task 6: HomeFurnitureController, defects 425 on). The commands are described in tests/unit/support/hfc-scenarios.mjs.
+
+@ a controller over an empty selection
+new
+state
+
+@ a controller over one plain piece
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+state
+
+@ the five-argument constructor keeps the content manager and the four-argument one has none
+new cm
+call c.getContentManager
+new
+call c.getContentManager
+
+@ the controller creates its view once, lazily
+new
+call c.getView
+call c.getView
+call c.displayView null
+
+@ the texture and model materials controllers are created once, lazily, with their titles
+new
+call c.getTextureController
+call c.getTextureController
+call c.getModelMaterialsController
+call c.getModelMaterialsController
+call tc.getDialogTitle
+call mm.getDialogTitle
+
+@ a controller of a null home, null preferences or a null view factory fails where it uses them
+new null=home
+new null=prefs
+new null=factory
+call c.getView
+
+@ a controller without undo support modifies the furniture and posts nothing
+prefs cur=EUR
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new null=undo
+call c.setX 150
+call c.modifyFurniture
+show a
+
+@ a selection of pieces with different values shows null where they differ
+prefs cur=EUR vat=true vatpct=0.2
+catalog k1 plain 40 50 90 icon=i1 model=m1 creator=Ann
+catalog k2 plain 40 50 90 icon=i2 model=m2 creator=Bob
+piece a plain 40 50 90 100 200 5 0.5 icon=i1 model=m1
+piece b plain 41 50 90 100 200 5 0.5 icon=i2 model=m1
+select a b
+new
+state
+
+@ a selection with equal icons, names and values shows them
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5 icon=i1 model=m1
+piece b plain 40 50 90 100 200 5 0.5 icon=i1 model=m1
+call a.setPrice b:12.5
+call b.setPrice b:12.5
+call a.setValueAddedTaxPercentage b:0.2
+call b.setValueAddedTaxPercentage b:0.2
+call a.setDescription s:Nice
+call b.setDescription s:Nice
+call a.setNameVisible true
+call b.setNameVisible true
+select a b
+new
+state
+
+@ a selection whose names, descriptions, prices and value added taxes differ
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setName s:A
+call b.setName s:B
+call a.setDescription s:Nice
+call a.setPrice b:12.5
+call b.setPrice b:12.6
+call a.setValueAddedTaxPercentage b:0.2
+call b.setValueAddedTaxPercentage b:0.1
+select a b
+new
+state
+call b.setNameVisible true
+new
+state
+
+@ a price is editable only with a currency and not for a group
+prefs cur=null vat=true
+piece a plain 40 50 90 100 200 5 0.5
+call a.setPrice b:5
+select a
+new
+state
+prefs cur=EUR vat=false
+new
+state
+piece b plain 40 50 90 100 200 5 0.5
+group g b
+select g
+new
+state
+select a g
+new
+state
+
+@ a group is edited without its price and its name is the group's
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 91 130 200 5 0.5
+group g a b
+select g
+new
+state
+show g
+
+@ the additional properties of a single selected piece are the modifiable ones of the home
+prefs cur=EUR
+addprop color:STRING weight:NUMBER
+piece a plain 40 50 90 100 200 5 0.5 prop:color=red prop:weight=12
+select a
+new
+state
+call c.isPropertyEditable e:Property.ADDITIONAL_PROPERTIES
+
+@ no additional properties for two selected pieces
+prefs cur=EUR
+addprop color:STRING
+piece a plain 40 50 90 100 200 5 0.5 prop:color=red
+piece b plain 40 50 90 100 200 5 0.5 prop:color=red
+select a b
+new
+state
+
+@ the base plan item, its enabled state and the doors and windows
+piece a plain 40 50 90 100 200 5 0.5
+piece d door 90 15 200 300 200 0 0
+call d.setMovable false
+select d
+new
+state
+select a d
+new
+state
+call a.setMovable false
+new
+state
+
+@ roll and pitch are edited only when every piece can rotate horizontally and has no staircase cut-out
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5 rotatable=false
+piece c plain 40 50 90 100 200 5 0.5 staircase=M_0,0_L_1,0_L_1,1_Z
+select a
+new
+state
+select a b
+new
+state
+select a c
+new
+state
+
+@ the horizontal axis from the roll and the pitch of the selection
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.getHorizontalAxis
+call a.setRoll 0.5
+new
+call c.getHorizontalAxis
+call a.setPitch 0.25
+new
+call c.getHorizontalAxis
+call a.setRoll 0
+new
+call c.getHorizontalAxis
+call a.setPitch 0
+call b.setPitch 0.5
+select a b
+new
+call c.getHorizontalAxis
+call a.setRoll 0.5
+new
+call c.getHorizontalAxis
+call b.setRoll 0.5
+new
+call c.getHorizontalAxis
+call b.setPitch 0
+new
+call c.getHorizontalAxis
+
+@ different widths, depths and heights show null and the other values
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 51 91 100 200 6 0.5
+select a b
+new
+state
+
+@ the color, texture and materials of the pieces decide the paint
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5 model=m
+select a b
+new
+call c.getPaint
+call a.setColor 16711680
+call b.setColor 16711680
+new
+state
+call b.setColor 255
+new
+state
+call a.setColor null
+call b.setColor null
+call a.setTexture tex:t
+call b.setTexture tex:t
+new
+state
+call b.setTexture tex2:t
+new
+state
+call b.setTexture tex:u
+new
+state
+call a.setTexture null
+call b.setTexture null
+call a.setModelMaterials mats:m1/255/null/null
+call b.setModelMaterials mats:m1/255/null/null
+new
+state
+call b.setModelMaterials mats:m1/254/null/null
+new
+state
+call a.setModelMaterials null
+call b.setModelMaterials null
+call a.setColor 1
+new
+state
+
+@ the paint of a selection that holds a group is read from its pieces
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+piece c plain 40 50 90 100 200 5 0.5
+call b.setColor 255
+call c.setColor 255
+group g b c
+select a g
+new
+state
+call a.setColor 255
+new
+state
+
+@ the shininess of the pieces
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.getShininess
+shared a 0
+new
+call c.getShininess
+shared a 0.5
+new
+call c.getShininess
+shared b 0.5
+select a b
+new
+call c.getShininess
+shared b 0
+new
+call c.getShininess
+
+@ the visibility is editable only for the pieces of the home
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5 home=no
+select a
+new
+call c.getVisible
+call c.isPropertyEditable e:Property.VISIBLE
+call a.setVisible false
+new
+call c.getVisible
+select a b
+new
+call c.getVisible
+call c.isPropertyEditable e:Property.VISIBLE
+piece x plain 40 50 90 100 200 5 0.5
+piece y plain 40 50 90 100 200 5 0.5
+call x.setVisible false
+select x y
+new
+call c.getVisible
+
+@ the light power is editable only when every piece is a light
+piece l1 light 20 21 60 100 200 5 0.5
+piece l2 light 20 21 60 100 200 5 0.5
+piece a plain 40 50 90 100 200 5 0.5
+call l1.setPower 0.25
+select l1 l2
+new
+state
+call l2.setPower 0.25
+new
+state
+select l1 a
+new
+state
+
+@ resizable, deformable and texturable pieces in a selection
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5 resizable=false
+piece c plain 40 50 90 100 200 5 0.5 deformable=false
+piece e plain 40 50 90 100 200 5 0.5 texturable=false
+select a
+new
+state
+select a b
+new
+state
+select b
+new
+state
+select a c
+new
+state
+select a e
+new
+state
+select e
+new
+state
+
+@ a selection with a group is deformable only when its pieces are deformable and not rotated around an horizontal axis
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+piece c plain 40 50 90 100 200 5 0.5
+group g a b
+select g
+new
+state
+call b.setPitch 0.5
+new
+state
+select c g
+new
+state
+call b.setPitch 0
+call b.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0
+new
+state
+
+@ the model transformations are edited for a single piece that is not a group
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0
+select a
+new
+state
+select a b
+new
+state
+call c.isPropertyEditable e:Property.MODEL_TRANSFORMATIONS
+select b
+new
+state
+
+@ the preset transformations stop at the first missing name and need a matrix text
+catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=One prop:modelPresetTransformationsName_2=Two prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_0 prop:modelPresetTransformationsName_4=Four prop:modelPresetTransformations_4=x_1_0_0_0_0_1_0_0_0_0_1_0
+register k
+piece a plain 40 50 90 100 200 5 0.5 id=k1
+select a
+new
+call c.getModelPresetTransformationsNames
+
+@ the preset transformations of a group, of two pieces or of a piece not in the catalog are empty
+catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=One prop:modelPresetTransformations_1=x_1_0_0_0_0_1_0_0_0_0_1_0
+register k
+piece a plain 40 50 90 100 200 5 0.5 id=k1
+piece b plain 40 50 90 100 200 5 0.5 id=k1
+piece z plain 40 50 90 100 200 5 0.5 id=zz
+select a b
+new
+call c.getModelPresetTransformationsNames
+select z
+new
+call c.getModelPresetTransformationsNames
+group g a
+select g
+new
+call c.getModelPresetTransformationsNames
+select a
+new
+call c.getModelPresetTransformationsNames
+
+@ the Float setters of the controller fire the changes of a piece's values
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setX 150
+call c.setX 150
+call c.setY 250.5
+call c.setElevation 10
+call c.setRoll 0.25
+call c.setPitch 0.125
+call c.setLightPower 0.5
+call c.setX null
+call c.setX null
+call c.setX 150
+
+@ the boolean and object setters fire the changes of a piece's values
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setName s:Table
+call c.setName s:Table
+call c.setName null
+call c.setNameVisible true
+call c.setNameVisible true
+call c.setNameVisible null
+call c.setDescription s:Nice
+call c.setDescription s:Nice
+call c.setBasePlanItem true
+call c.setBasePlanItem true
+call c.setVisible false
+call c.setModelMirrored true
+call c.setColor 255
+call c.setColor 255
+call c.setColor null
+call c.setPaint e:FurniturePaint.COLORED
+call c.setPaint e:FurniturePaint.COLORED
+call c.setShininess e:FurnitureShininess.SHINY
+call c.setShininess null
+call c.setHorizontalAxis e:FurnitureHorizontalAxis.PITCH
+call c.setHorizontalAxis e:FurnitureHorizontalAxis.PITCH
+call c.setProportional true
+call c.setProportional true
+call c.setProportional false
+
+@ the price and the value added tax percentage of the controller
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setPrice b:12.5
+call c.setPrice b:12.5
+call c.setPrice b:12.7
+call c.setPrice null
+call c.setValueAddedTaxPercentage b:0.1
+call c.setValueAddedTaxPercentage null
+call c.setPrice b:7
+call c.setValueAddedTaxPercentage null
+call c.setPrice b:8
+
+@ a price on two selected pieces does not set the default value added tax percentage
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+select a b
+new
+listen c
+call c.setPrice b:12.5
+state
+
+@ a price without the value added tax enabled does not set its percentage
+prefs cur=EUR vat=false vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setPrice b:12.5
+state
+
+@ proportional sizes cleared by a null width empty the depth and the height
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setProportional true
+call c.setWidth null
+call c.setDepth 30
+call c.setHeight 40
+call c.setWidth 20
+call c.setDepth null
+call c.setHeight null
+call c.setWidth 22
+
+@ a piece that cannot change its width and depth separately keeps them proportional
+piece d door 90 15 200 300 200 0 0 wdd=false
+select d
+new
+listen c
+call c.setWidth 180
+call c.setDepth 30
+call c.setHeight 100
+call c.setHeight null
+call c.setWidth 45
+call c.setDepth null
+
+@ not deformable pieces make the sizes proportional
+piece a plain 40 50 90 100 200 5 0.5 deformable=false
+select a
+new
+listen c
+state
+call c.setProportional false
+call c.setWidth 80
+call c.setDepth 40
+call c.setHeight 10
+
+@ a model transformation sets the controller proportional and not deformable
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0|u@1,0,0,1,0,1,0,0,0,0,1,0
+call c.setModelTransformations trs:
+call c.setModelTransformations null
+call c.setModelTransformations null
+call c.setModelTransformations trs:
+state
+
+@ modifying one piece sets every edited value and undo and redo restore them
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+call a.setName s:Chair
+select a
+new
+listen a
+call c.setName s:Table
+call c.setNameVisible true
+call c.setDescription s:Nice
+call c.setPrice b:12.5
+call c.setValueAddedTaxPercentage b:0.1
+call c.setX 150.5
+call c.setY 250.25
+call c.setElevation 10
+call c.setAngle 1
+call c.setRoll 0.25
+call c.setHorizontalAxis e:FurnitureHorizontalAxis.ROLL
+call c.setBasePlanItem true
+call c.setWidth 80
+call c.setDepth 60
+call c.setHeight 100
+call c.setColor 255
+call c.setPaint e:FurniturePaint.COLORED
+call c.setShininess e:FurnitureShininess.SHINY
+call c.setModelMirrored true
+call c.setVisible false
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+undo 0
+show a
+
+@ modifying without touching a field leaves each piece's own value and a field set applies to all
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 41 52 93 110 210 6 0.7
+call a.setName s:A
+call b.setName s:B
+call a.setPrice b:5
+call b.setPrice b:6
+call b.setColor 255
+select a b
+new
+call c.modifyFurniture
+show a b
+call c.setElevation 20
+call c.modifyFurniture
+show a b
+undo 0
+show a b
+undo 1
+show a b
+redo 0
+redo 1
+show a b
+
+@ modifying a piece sets its description to null for a single piece and keeps it for several
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setDescription s:Nice
+call b.setDescription s:Other
+select a
+new
+call c.setDescription null
+call c.modifyFurniture
+show a
+select a b
+new
+call c.modifyFurniture
+show a b
+
+@ the auto completion strings and the default value added tax percentage are updated when furniture is modified
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setName s:Table
+call c.setDescription s:Nice
+call c.setPrice b:5
+call c.setValueAddedTaxPercentage b:0.15
+call c.modifyFurniture
+call prefs.getDefaultValueAddedTaxPercentage
+select a
+new
+call c.setName s:
+call c.setDescription null
+call c.modifyFurniture
+
+@ modifying furniture with an empty selection does nothing
+new
+call c.modifyFurniture
+
+@ the price is rounded to the fraction digits of the currency
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setPrice b:12.345
+call c.modifyFurniture
+show a
+call c.setPrice b:12.355
+call c.modifyFurniture
+show a
+call c.setPrice b:0.005
+call c.modifyFurniture
+show a
+call c.setPrice b:-0.005
+call c.modifyFurniture
+show a
+call c.setPrice b:1234567890123.455
+call c.modifyFurniture
+show a
+
+@ modifying a price changes the currency of the piece only when the price changes
+prefs cur=EUR
+piece a plain 40 50 90 100 200 5 0.5
+call a.setPrice b:5
+call a.setCurrency s:USD
+select a
+new
+call c.modifyFurniture
+show a
+call c.setPrice b:6
+call c.modifyFurniture
+show a
+call c.setPrice null
+call c.modifyFurniture
+show a
+
+@ removing the price and the value added tax percentage of a single piece
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+call a.setPrice b:5
+call a.setValueAddedTaxPercentage b:0.1
+select a
+new
+call c.setPrice null
+call c.setValueAddedTaxPercentage null
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ the price and value added tax of two pieces are not removed and a group has none
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setPrice b:5
+call b.setPrice b:6
+select a b
+new
+call c.setPrice null
+call c.modifyFurniture
+show a b
+call c.setPrice b:9
+call c.setValueAddedTaxPercentage b:0.3
+call c.modifyFurniture
+show a b
+
+@ modifying a selection with a group edits the group and the pieces
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 140 200 5 0.5
+piece x plain 40 50 90 300 200 5 0.5
+call x.setPrice b:5
+group g a b
+select g x
+new
+call c.setPrice b:9
+call c.setName s:Same
+call c.modifyFurniture
+show g a b x
+undo 0
+show g a b x
+redo 0
+show g a b x
+
+@ resizing a group scales its pieces and undo restores them
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 140 200 5 0.5
+group g a b
+select g
+new
+call c.setWidth 160
+call c.modifyFurniture
+show g a b
+undo 0
+show g a b
+redo 0
+show g a b
+undo 0
+show g a b
+
+@ a group with a piece not deformable is resized in proportion
+piece a plain 40 50 90 100 200 5 0.5 deformable=false
+piece b plain 40 50 90 140 200 5 0.5
+group g a b
+select g
+new
+state
+call c.setDepth 100
+call c.modifyFurniture
+show g a b
+undo 0
+show g a b
+
+@ a group is painted, its pieces take the color and undo restores their paint
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 140 200 5 0.5
+call a.setTexture tex:t
+group g a b
+select g
+new
+call c.setColor 255
+call c.setPaint e:FurniturePaint.COLORED
+call c.setShininess e:FurnitureShininess.MATT
+call c.modifyFurniture
+show g a b
+undo 0
+show g a b
+redo 0
+show g a b
+
+@ the proportional resize of a piece that is not deformable scales it
+piece a plain 40 50 90 100 200 5 0.5 deformable=false
+select a
+new
+call c.setWidth 80
+call c.modifyFurniture
+show a
+undo 0
+show a
+call c.setHeight 45
+call c.modifyFurniture
+show a
+
+@ a proportional resize with the depth or the height unset scales the piece as the width does
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setProportional true
+call c.setWidth null
+call c.setDepth 100
+call c.modifyFurniture
+show a
+call c.setWidth null
+call c.setDepth null
+call c.setHeight 45
+call c.modifyFurniture
+show a
+
+@ the sizes of two pieces with different sizes are set and scaled for each
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 20 30 60 140 200 5 0.5
+select a b
+new
+call c.setWidth 80
+call c.modifyFurniture
+show a b
+call c.setDepth 10
+call c.setHeight 20
+call c.modifyFurniture
+show a b
+undo 1
+show a b
+
+@ two pieces resized in proportion are scaled by the width, then the depth, then the height
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 20 30 60 140 200 5 0.5
+select a b
+new
+call c.setProportional true
+call c.setHeight 30
+call c.modifyFurniture
+show a b
+call c.setProportional false
+call c.setWidth 9
+call c.setDepth 8
+call c.modifyFurniture
+show a b
+
+@ a piece whose width and depth are not free takes the other one in proportion
+piece d door 90 15 200 300 200 0 0 wdd=false
+select d
+new
+call c.setDepth 30
+call c.modifyFurniture
+show d
+call c.setWidth 180
+call c.setDepth null
+call c.modifyFurniture
+show d
+
+@ a piece that is not resizable keeps its size and its mirrored model
+piece a plain 40 50 90 100 200 5 0.5 resizable=false
+select a
+new
+state
+call c.setWidth 80
+call c.setModelMirrored true
+call c.modifyFurniture
+show a
+
+@ the paint of a piece decides which of the color, texture and materials is kept
+piece a plain 40 50 90 100 200 5 0.5 model=m
+call a.setColor 255
+select a
+new
+call c.setPaint e:FurniturePaint.TEXTURED
+call tc.setTexture tex:t
+call c.modifyFurniture
+show a
+call c.setPaint e:FurniturePaint.MODEL_MATERIALS
+call mm.setMaterials mats:m1/255/null/null
+call c.modifyFurniture
+show a
+call c.setPaint e:FurniturePaint.DEFAULT
+call c.modifyFurniture
+show a
+call c.setPaint e:FurniturePaint.COLORED
+call c.setColor 65280
+call c.modifyFurniture
+show a
+undo 3
+undo 2
+show a
+undo 1
+show a
+undo 0
+show a
+
+@ the texture and the materials controllers set the paint of the controller
+piece a plain 40 50 90 100 200 5 0.5 model=m
+select a
+new
+listen c
+listen tc
+listen mm
+call tc.setTexture tex:t
+call mm.setMaterials mats:m1/255/null/null
+call mm.setMaterials mats:m1/255/null/null
+call tc.setTexture tex:t
+call tc.setTexture tex2:t
+state
+
+@ the model materials controller follows the size and the transformations of the controller
+piece a plain 40 50 90 100 200 5 0.5 model=m
+select a
+new
+call mm.getModelWidth
+call mm.getModelDepth
+call mm.getModelHeight
+call c.setWidth 80
+call c.setDepth 60
+call c.setHeight 100
+call mm.getModelWidth
+call mm.getModelDepth
+call mm.getModelHeight
+call c.setWidth null
+call c.setDepth 10
+call mm.getModelWidth
+call mm.getModelDepth
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0
+call mm.getModelTransformations
+call c.setModelTransformations null
+call mm.getModelTransformations
+
+@ the model materials controller holds the first piece's model and materials
+piece a plain 40 50 90 100 200 5 0.5 model=m creator=Ann
+piece b plain 20 50 90 100 200 5 0.5 model=m creator=Ann
+call a.setModelMaterials mats:m1/255/null/null
+call b.setModelMaterials mats:m1/255/null/null
+call a.setModelRotation rot:0,1,0,1,0,0,0,0,1
+select a
+new
+call mm.getModel
+call mm.getModelCreator
+call mm.getMaterials
+call mm.getModelRotation
+call mm.getModelFlags
+call mm.getModelWidth
+select a b
+new
+call mm.getModel
+call mm.getMaterials
+call mm.getModelWidth
+call b.setModelMaterials null
+new
+call mm.getModel
+call mm.getMaterials
+call mm.getModelCreator
+
+@ the model of the pieces of a selection is the same content or none
+piece a plain 40 50 90 100 200 5 0.5 model=m
+piece b plain 40 50 90 100 200 5 0.5 model=m2
+select a b
+new
+call mm.getModel
+call c.getPaint
+
+@ modifying a door changes its wall cut-out only with a new transformation and a single piece
+piece d door 90 15 200 300 200 0 0
+call d.setWallThickness 0.5
+call d.setWallDistance 0.25
+call d.setWallWidth 0.75
+call d.setWallLeft 0.125
+call d.setWallHeight 0.5
+call d.setWallTop 0.25
+select d
+new
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 300 200 0 90 15 200
+call c.modifyFurniture
+show d
+undo 0
+show d
+redo 0
+show d
+
+@ the model transformations with sizes of a piece that is not a door only set them
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 150 250 6 41 51 91
+state
+call c.modifyFurniture
+show a
+
+@ modifying the transformations of a piece sets them and an empty array removes them
+piece a plain 40 50 90 100 200 5 0.5
+call a.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0
+select a
+new
+call c.setModelTransformations trs:
+call c.modifyFurniture
+show a
+undo 0
+show a
+call c.setModelTransformations trs:u@1,0,0,2,0,1,0,0,0,0,1,0
+call c.modifyFurniture
+show a
+
+@ modifying the light power of lights
+piece l1 light 20 21 60 100 200 5 0.5
+piece l2 light 20 21 60 140 200 5 0.5
+call l1.setPower 0.25
+select l1 l2
+new
+state
+call c.setLightPower 0.75
+call c.modifyFurniture
+show l1 l2
+undo 0
+show l1 l2
+redo 0
+show l1 l2
+
+@ the modified shininess of pieces
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setShininess 0.5
+select a b
+new
+call c.setShininess e:FurnitureShininess.MATT
+call c.modifyFurniture
+show a b
+call c.setShininess e:FurnitureShininess.SHINY
+call c.modifyFurniture
+show a b
+call c.setShininess e:FurnitureShininess.DEFAULT
+call c.modifyFurniture
+show a b
+call c.setShininess null
+call c.modifyFurniture
+show a b
+undo 0
+undo 1
+undo 2
+undo 3
+show a b
+
+@ a piece that cannot be textured keeps its paint
+piece a plain 40 50 90 100 200 5 0.5 texturable=false
+call a.setColor 255
+select a
+new
+call c.setColor 65280
+call c.setPaint e:FurniturePaint.COLORED
+call c.setShininess e:FurnitureShininess.SHINY
+call c.modifyFurniture
+show a
+
+@ the roll and the pitch set by the horizontal axis
+piece a plain 40 50 90 100 200 5 0.5
+call a.setRoll 0.5
+call a.setPitch 0.25
+select a
+new
+call c.setHorizontalAxis e:FurnitureHorizontalAxis.PITCH
+call c.setPitch 0.75
+call c.modifyFurniture
+show a
+call c.setHorizontalAxis e:FurnitureHorizontalAxis.ROLL
+call c.setRoll 0.125
+call c.modifyFurniture
+show a
+undo 1
+show a
+undo 0
+show a
+call c.setHorizontalAxis null
+call c.setRoll 1
+call c.modifyFurniture
+show a
+
+@ the roll and pitch of a piece that cannot rotate horizontally are left alone and restored
+piece a plain 40 50 90 100 200 5 0.5 rotatable=false
+select a
+new
+call c.setRoll 0.5
+call c.setHorizontalAxis e:FurnitureHorizontalAxis.ROLL
+call c.modifyFurniture
+show a
+undo 0
+show a
+
+@ the base plan item of doors and windows is not changed
+piece d door 90 15 200 300 200 0 0
+piece a plain 40 50 90 100 200 5 0.5
+select a d
+new
+call c.setBasePlanItem true
+call c.modifyFurniture
+show a d
+undo 0
+show a d
+
+@ modifying the visibility of the pieces and the size in plan restored by undo and redo
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setVisible false
+call c.setWidth 80
+call c.modifyFurniture
+call a.setWidthInPlan 33
+call a.setDepthInPlan 44
+call a.setHeightInPlan 55
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ modifying furniture with a selection changed in the meantime selects the old and the new selection
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setX 150
+select b
+call c.modifyFurniture
+select a b
+sel
+undo 0
+sel
+redo 0
+sel
+
+@ the additional properties the home does not know are kept and a property added is removed by undo
+prefs cur=EUR
+addprop color:STRING weight:NUMBER
+piece a plain 40 50 90 100 200 5 0.5 prop:color=red
+select a
+new
+state
+call c.setAdditionalProperties addl:color=red,weight=3
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ several additional properties are set in the order Java's HashMap lists their names
+prefs cur=EUR
+addprop zeta:STRING alpha:STRING mu:STRING beta:STRING omega:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen a
+call c.setAdditionalProperties addl:zeta=1,alpha=2,mu=3,beta=4,omega=5
+call c.modifyFurniture
