@@ -103,7 +103,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
      */
     protected writeChildren(writer: XMLWriter, home: Home): void {
         // Write properties in the alphabetic order of their names
-        const propertiesNames = home.getPropertyNames().slice(0);
+        const propertiesNames = home.getPropertyNames().toArray();
         HomeXMLExporter.sortPropertyNames(propertiesNames);
         for (const propertyName of propertiesNames) {
             this.writeProperty(writer, home, propertyName, home.getProperty(propertyName), false);
@@ -288,7 +288,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
      */
     writeProperties(writer: XMLWriter, object: HomeObject): void {
         // Write properties in the alphabetic order of their names
-        const propertiesNames = object.getPropertyNames().slice(0);
+        const propertiesNames = object.getPropertyNames().toArray();
         HomeXMLExporter.sortPropertyNames(propertiesNames);
         for (const propertyName of propertiesNames) {
             const propertyContent = object.isContentProperty(propertyName);

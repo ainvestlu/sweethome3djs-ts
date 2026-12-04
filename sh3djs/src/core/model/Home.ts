@@ -166,7 +166,7 @@ class Home {
 
     /**
      * The keys of the HashMap Java keeps the properties in, which tell the order and the fail-fast key set of <code>getPropertyNames</code>; they hold no value. A side
-     * table, not a field: the recorders neither record nor copy them (docs/FORK.md, defect 438). Made on demand for a home whose properties were set without them.
+     * table, not a field: the recorders neither record nor copy them (docs/FORK.md, defect 438).
      */
     private static readonly propertyKeys: WeakMap<Home, JavaHashMapKeys> = new WeakMap<Home, JavaHashMapKeys>();
 
@@ -1489,11 +1489,12 @@ class Home {
     }
 
     /**
-     * Returns the property names: the key set of the HashMap of the properties, a live and fail-fast view in the order of Java's HashMap (a modification of the properties
-     * while it is read throws a ConcurrentModificationException), <code>contains</code> asking the map as it is.
+     * Returns the property names: the key set of the HashMap of the properties, in the order of Java's HashMap and live as Java's is (<code>size</code>, <code>contains</code>
+     * and <code>toArray</code> read the properties as they are; an iterator made before a modification of the properties throws a ConcurrentModificationException when
+     * it is read after).
      * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
-    public getPropertyNames(): HomeObject.PropertyNames {
+    public getPropertyNames(): JavaKeySet {
         return this.getPropertyKeys().keySet();
     }
 

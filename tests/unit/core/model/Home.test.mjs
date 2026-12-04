@@ -771,11 +771,11 @@ test('the properties of the home: set, read, removed with null, listed, and thei
   home.setProperty('ratio', '1.5');
   assert.deepEqual([home.getProperty('size'), home.getProperty('missing'), home.getNumericProperty('size'), home.getNumericProperty('ratio'),
     home.getNumericProperty('missing')], ['12', null, 12, 1.5, null]);
-  assert.deepEqual(plain(home.getPropertyNames()).sort(), ['ratio', 'size']);
+  assert.deepEqual(plain(home.getPropertyNames().toArray()).sort(), ['ratio', 'size']);
   home.setProperty('size', null);
   home.setProperty('size', null);
   assert.deepEqual(events, [['size', null, '12'], ['size', '12', null]]);
-  assert.deepEqual(plain(home.getPropertyNames()), ['ratio']);
+  assert.deepEqual(plain(home.getPropertyNames().toArray()), ['ratio']);
   home.setVisualProperty('x', 3);
   assert.deepEqual([home.getVisualProperty('x'), home.getVisualProperty('y')], [3, null]);
 });
@@ -1318,10 +1318,10 @@ test('getPropertyNames lists the name null first and as null, apart from "null" 
   const { home } = propertiesHome();
   home.setProperty(null, 'n'); home.setProperty('null', 'nn'); home.setProperty('toString', 't'); home.setProperty('__proto__', 'p');
   home.setProperty('a', '1');
-  const names = plain(home.getPropertyNames());
+  const names = plain(home.getPropertyNames().toArray());
   assert.deepEqual([names[0], names.slice(1).sort()], [null, ['__proto__', 'a', 'null', 'toString']]);
   home.setProperty(null, null); home.setProperty('toString', null); home.setProperty('__proto__', null);
-  assert.deepEqual(plain(home.getPropertyNames()).sort(), ['a', 'null']);
+  assert.deepEqual(plain(home.getPropertyNames().toArray()).sort(), ['a', 'null']);
 });
 
 test('getNumericProperty reads the property named null apart from "null", and no member of Object.prototype (defect 200)', () => {
@@ -1413,7 +1413,7 @@ test('clone and Home(Home) copy the properties and visual properties named null 
   home.setProperty(null, 'n'); home.setProperty('__proto__', 'p'); home.setProperty('a', '1');
   home.setVisualProperty(null, 'v'); home.setVisualProperty('__proto__', 'vp');
   for (const copy of [home.clone(), new Home(home)]) {
-    const names = plain(copy.getPropertyNames());
+    const names = plain(copy.getPropertyNames().toArray());
     assert.deepEqual([names[0], names.slice(1).sort()], [null, ['__proto__', 'a']]);
     assert.deepEqual([copy.getProperty(null), copy.getProperty('__proto__'), copy.getProperty('a'), copy.getVisualProperty(null),
       copy.getVisualProperty('__proto__')], ['n', 'p', '1', 'v', 'vp']);
@@ -1425,7 +1425,7 @@ test('clone and Home(Home) copy the properties and visual properties named null 
   const other = new Home();
   const clone = other.clone();
   other.setProperty(null, 'later'); other.setVisualProperty(null, 'later');
-  assert.deepEqual([clone.getProperty(null), clone.getVisualProperty(null), plain(clone.getPropertyNames())], [null, null, []]);
+  assert.deepEqual([clone.getProperty(null), clone.getVisualProperty(null), plain(clone.getPropertyNames().toArray())], [null, null, []]);
 });
 
 test('clone and Home(Home) throw Java\'s IndexOutOfBoundsException for an item, a selected or a printed level of no level of the home (defect 205)', () => {

@@ -156,8 +156,8 @@ declare class EmptyStackException extends Error {
 }
 
 /**
- * A bridge to the JavaScript implementation of java.util.ConcurrentModificationException() (src/core.js), which the key set of a
- * <code>JavaHashMapKeys</code> throws: <code>new</code> gives an Error with no message (Java's is null), an instance of this bridge, with the Java
+ * A bridge to the JavaScript implementation of java.util.ConcurrentModificationException() (src/core.js), which the iterator of a
+ * <code>JavaKeySet</code> throws: <code>new</code> gives an Error with no message (Java's is null), an instance of this bridge, with the Java
  * classes in <code>__classes</code>.
  * @private
  */
@@ -169,7 +169,7 @@ declare class ConcurrentModificationException extends Error {
 
 /**
  * A bridge of src/core.js: the keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> as far as they tell the order of its iterator (the table of bins and the trees of
- * HashMap and HashMap.TreeNode without the values: the order of the puts in a bin, the doublings, the trees, the table a copy gets) and its fail-fast key set. The values stay in a Map of the caller.
+ * HashMap and HashMap.TreeNode without the values: the order of the puts in a bin, the doublings, the trees, the table a copy gets) and its key set. The values stay in a Map of the caller.
  * @private
  */
 declare class JavaHashMapKeys {
@@ -187,11 +187,31 @@ declare class JavaHashMapKeys {
     public order(): Array<string | null>;
     /** The keys put one by one in a new HashMap, in the order its iterator lists them. */
     public static orderOf(keys: Array<string | null>): Array<string | null>;
-    /**
-     * <code>keySet()</code> as a live view: an array of the keys in iteration order whose elements throw a ConcurrentModificationException when read after the map
-     * changed its structure, and whose <code>contains</code> asks the map as it is.
-     */
-    public keySet(): Array<string | null> & { contains(key: string | null): boolean };
+    /** <code>keySet()</code>: the live key set of this map. */
+    public keySet(): JavaKeySet;
+}
+
+/** The iterator of a {@link JavaKeySet}: fail-fast, as HashMap.HashIterator (a ConcurrentModificationException when the map changed its structure, a NoSuchElementException when the keys are all given). */
+interface JavaKeyIterator {
+    hasNext(): boolean;
+    next(): string | null;
+}
+
+/**
+ * A bridge of src/core.js: a <code>java.util.Set&lt;String&gt;</code> that is the key set of a map, as <code>HashMap.keySet()</code> is: <code>size</code>, <code>isEmpty</code>,
+ * <code>contains</code> and <code>toArray</code> read the map as it is, <code>iterator</code> is fail-fast. Java's for-each over it is
+ * <code>for (const it = set.iterator(); it.hasNext();) { const key = it.next(); ... }</code> (the core is compiled to ES5: no for-of over an iterable).
+ * @private
+ */
+declare class JavaKeySet {
+    /** The key set of a map that never changes, listing the keys in this order. */
+    public static of(keys: ReadonlyArray<string | null>): JavaKeySet;
+    public size(): number;
+    public isEmpty(): boolean;
+    public contains(key: string | null): boolean;
+    /** A new array of the keys now, in the order of the iterator. */
+    public toArray(): Array<string | null>;
+    public iterator(): JavaKeyIterator;
 }
 
 /**

@@ -48,7 +48,7 @@ abstract class HomeObject {
     /**
      * The keys of the map Java keeps the properties in (a singleton map for one property, a HashMap for more, null for none), which tell the order and the
      * fail-fast key set of <code>getPropertyNames</code>; they hold no value. A side table, not a field: the incremental recorder neither records nor copies
-     * them (docs/FORK.md, defect 438). Made on demand for an object whose properties were set without them.
+     * them (docs/FORK.md, defect 438).
      */
     private static readonly propertyKeys: WeakMap<HomeObject, HomeObject.PropertyKeys | null> = new WeakMap<HomeObject, HomeObject.PropertyKeys | null>();
 
@@ -327,25 +327,19 @@ abstract class HomeObject {
     }
 
     /**
-     * Returns the property names: the key set of the map of the properties, a live and fail-fast view in the order of Java's HashMap (a modification of the properties
-     * while it is read throws a ConcurrentModificationException, as HashMap's iterator does), <code>contains</code> asking the map as it is.
+     * Returns the property names: the key set of the map of the properties, in the order of Java's HashMap, live as Java's is (<code>size</code>, <code>contains</code>
+     * and <code>toArray</code> read the properties as they are; an iterator made before a modification of the properties throws a ConcurrentModificationException when
+     * it is read after, as HashMap's does). The map of one property is a singleton and an empty one lists nothing, neither can change: a modification gives the object a new map.
      * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
-    public getPropertyNames(): HomeObject.PropertyNames {
+    public getPropertyNames(): JavaKeySet {
         const keys = this.getPropertyKeys();
         if (keys == null) {
-            return HomeObject.staticNames([]);
+            return JavaKeySet.of([]);
         } else if (keys.hash === undefined) {
-            return HomeObject.staticNames([keys.singleton as string | null]);
+            return JavaKeySet.of([keys.singleton as string | null]);
         }
         return keys.hash.keySet();
-    }
-
-    /** A key set that cannot change: the empty set, or the one of a singleton map. */
-    private static staticNames(names: Array<string | null>): HomeObject.PropertyNames {
-        const view = names.slice(0) as HomeObject.PropertyNames;
-        Object.defineProperty(view, "contains", { value: (name: string | null): boolean => names.indexOf(name) >= 0 });
-        return view;
     }
 
     /**
@@ -389,7 +383,7 @@ abstract class HomeObject {
         // clone.properties.size() == 1 ? Collections.singletonMap(...) : new HashMap(this.properties) (HomeObject.java:316-319)
         const keys = this.getPropertyKeys();
         HomeObject.propertyKeys.set(clone, keys == null ? null : this.getPropertyCount() === 1 ? { singleton: this.getStoredPropertyNames()[0] }
-            : { hash: new JavaHashMapKeys(this.getPropertyNames().slice(0)) });
+            : { hash: new JavaHashMapKeys(this.getPropertyNames().toArray()) });
         clone.propertyChangeSupport = null;
         return clone;
     }
@@ -401,9 +395,6 @@ namespace HomeObject {
 
     /** The keys of the map of the properties: the name of a singleton map, or the keys of a HashMap. */
     export type PropertyKeys = { singleton: string | null; hash?: undefined } | { hash: JavaHashMapKeys; singleton?: undefined };
-
-    /** The key set <code>getPropertyNames</code> returns: the names in an array whose elements are read through the fail-fast check, and a live <code>contains</code>. */
-    export type PropertyNames = Array<string | null> & { contains(name: string | null): boolean };
 
     /** The properties with a name and their value. */
     export type Properties = { [name: string]: string | Content };

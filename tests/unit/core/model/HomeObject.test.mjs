@@ -74,16 +74,16 @@ test('setProperty(String, String) stores a text, which getProperty returns', () 
   object.setProperty('color', 'red');
   assert.equal(object.getProperty('color'), 'red');
   assert.equal(object.isContentProperty('color'), false); // HO:208-211
-  assert.deepEqual(plain(object.getPropertyNames()), ['color']); // HO:279-285
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['color']); // HO:279-285
   // a second name and a replaced value
   object.setProperty('size', 'big');
   object.setProperty('color', 'blue');
   assert.equal(object.getProperty('color'), 'blue');
-  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['color', 'size']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()).sort(), ['color', 'size']);
   // HO:244-256: null removes it
   object.setProperty('size', null);
   assert.equal(object.getProperty('size'), null);
-  assert.deepEqual(plain(object.getPropertyNames()), ['color']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['color']);
 });
 
 test('setProperty(String, String) fires a change with the old and new values', () => {
@@ -183,7 +183,7 @@ test('getProperty, getContentProperty, isContentProperty and getPropertyNames of
   assert.equal(object.getProperty('color'), null);
   assert.equal(object.getContentProperty('color'), null);
   assert.equal(object.isContentProperty('color'), false);
-  assert.deepEqual(plain(object.getPropertyNames()), []);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), []);
 });
 
 test('a property may be named null, as a HashMap key may be (setProperty(String, String) and (String, Object))', () => {
@@ -200,7 +200,7 @@ test('a property may be named null, as a HashMap key may be (setProperty(String,
   assert.equal(object.getProperty(null), null);
   object.setProperty(null, null); // HO:244-256: removed
   assert.equal(object.getContentProperty(null), null);
-  assert.deepEqual(plain(object.getPropertyNames()), []);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), []);
 });
 
 test('setProperty keeps every property through the singleton map, the HashMap and back to none', () => {
@@ -213,15 +213,15 @@ test('setProperty keeps every property through the singleton map, the HashMap an
   object.setProperty('b', '3'); // a second property: HashMap
   object.setProperty('c', '4');
   object.setProperty('b', '5'); // replaced in the HashMap
-  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()).sort(), ['a', 'b', 'c']);
   assert.deepEqual([object.getProperty('a'), object.getProperty('b'), object.getProperty('c')], ['2', '5', '4']);
   object.setProperty('a', null);
   object.setProperty('c', null);
-  assert.deepEqual(plain(object.getPropertyNames()), ['b']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['b']);
   object.setProperty('b', null);
-  assert.deepEqual(plain(object.getPropertyNames()), []);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), []);
   object.setProperty('d', '6'); // a new map after the last one went
-  assert.deepEqual(plain(object.getPropertyNames()), ['d']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['d']);
 });
 
 test('setProperty(name, null) of a property not set changes nothing and fires nothing', () => {
@@ -233,7 +233,7 @@ test('setProperty(name, null) of a property not set changes nothing and fires no
   object.setProperty('a', '1');
   object.setProperty('missing', null);
   assert.deepEqual(events, ['a']);
-  assert.deepEqual(plain(object.getPropertyNames()), ['a']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['a']);
 });
 
 test('a listener object (propertyChange method) is told like a function, with or without a property name (Review Focus 3)', () => {
@@ -327,9 +327,9 @@ test('clone() copies a map of several properties, which the original then change
   original.setProperty('a', '3');
   original.setProperty('c', '4');
   assert.equal(copy.getProperty('a'), '1');
-  assert.deepEqual(plain(copy.getPropertyNames()).sort(), ['a', 'b']);
+  assert.deepEqual(plain(copy.getPropertyNames().toArray()).sort(), ['a', 'b']);
   const empty = label().clone(); // HO:316: no properties, none copied
-  assert.deepEqual(plain(empty.getPropertyNames()), []);
+  assert.deepEqual(plain(empty.getPropertyNames().toArray()), []);
 });
 
 // Review Focus 1: each subclass of HomeObject, built with its shortest Java constructor, has an id made by HomeObject.createId with
@@ -392,7 +392,7 @@ for (const [name, prefix, build] of SUBCLASSES) {
     assert.ok(clone instanceof page[name]);
     assert.notEqual(clone, object);
     assert.equal(clone.getId(), object.getId());
-    assert.deepEqual(plain(clone.getPropertyNames()).sort(), ['data', 'k']);
+    assert.deepEqual(plain(clone.getPropertyNames().toArray()).sort(), ['data', 'k']);
     // each copy has its own properties (HO:316-320)
     object.setProperty('k', 'changed');
     assert.equal(copy.getProperty('k'), 'v');
@@ -410,20 +410,20 @@ test('a property named "null" is not the property named null, which a HashMap ke
   object.setProperty('null', 'v');
   assert.equal(object.getProperty(null), null);
   assert.equal(object.getProperty('null'), 'v');
-  assert.deepEqual(plain(object.getPropertyNames()), ['null']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['null']);
   object.setProperty(null, 'n');
   assert.equal(object.getProperty(null), 'n');
   assert.equal(object.getProperty('null'), 'v');
-  assert.deepEqual(plain(object.getPropertyNames()), ['null', null]); // HashMap: both in bucket 0, in the order of the puts
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), ['null', null]); // HashMap: both in bucket 0, in the order of the puts
   object.setProperty('null', null);
   assert.equal(object.getProperty(null), 'n');
-  assert.deepEqual(plain(object.getPropertyNames()), [null]);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), [null]);
   const clone = object.clone(); // HO:316-320: the null key copied
   object.setProperty(null, null);
-  assert.deepEqual(plain(object.getPropertyNames()), []);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()), []);
   assert.deepEqual(events, [['null', null, 'v'], [null, null, 'n'], ['null', 'v', null], [null, 'n', null]]);
   assert.equal(clone.getProperty(null), 'n');
-  assert.deepEqual(plain(clone.getPropertyNames()), [null]);
+  assert.deepEqual(plain(clone.getPropertyNames().toArray()), [null]);
 });
 
 test('a property may be named like a member of Object.prototype (defect 32)', () => {
@@ -441,17 +441,17 @@ test('a property may be named like a member of Object.prototype (defect 32)', ()
   object.setProperty('a', '1');
   object.setProperty('toString', 't');
   object.setProperty('__proto__', 'x');
-  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['__proto__', 'a', 'toString']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()).sort(), ['__proto__', 'a', 'toString']);
   assert.deepEqual([object.getProperty('a'), object.getProperty('toString'), object.getProperty('__proto__')], ['1', 't', 'x']);
   assert.deepEqual(events, [['a', null, '1'], ['toString', null, 't'], ['__proto__', null, 'x']]);
   const clone = object.clone();
   assert.equal(clone.getProperty('__proto__'), 'x');
-  assert.deepEqual(plain(clone.getPropertyNames()).sort(), ['__proto__', 'a', 'toString']);
+  assert.deepEqual(plain(clone.getPropertyNames().toArray()).sort(), ['__proto__', 'a', 'toString']);
   events.length = 0;
   object.setProperty('constructor', null);
   object.setProperty('toString', null);
   assert.deepEqual(events, [['toString', 't', null]]);
-  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['__proto__', 'a']);
+  assert.deepEqual(plain(object.getPropertyNames().toArray()).sort(), ['__proto__', 'a']);
   const content = new URLContent('test://data.bin');
   object.setProperty('constructor', content);
   assert.equal(object.getContentProperty('constructor'), content);

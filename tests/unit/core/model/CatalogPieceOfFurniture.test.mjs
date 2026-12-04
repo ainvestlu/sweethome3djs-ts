@@ -129,7 +129,7 @@ function fields(piece) {
     price: piece.getPrice(),
     valueAddedTaxPercentage: piece.getValueAddedTaxPercentage(),
     currency: piece.getCurrency(),
-    propertyNames: plain(piece.getPropertyNames()).sort(),
+    propertyNames: plain(piece.getPropertyNames().toArray()).sort(),
     iconYaw: Math.fround(piece.getIconYaw()),
     iconPitch: Math.fround(piece.getIconPitch()),
     iconScale: Math.fround(piece.getIconScale()),
@@ -453,7 +453,7 @@ test('38 arguments with an empty model rotation, prices and both maps (CPF:778-8
   assert.deepEqual(plain(piece.getModelRotation()), []);
   assert.equal(piece.getPrice(), price);
   assert.equal(piece.getValueAddedTaxPercentage(), vat);
-  assert.deepEqual(plain(piece.getPropertyNames()).sort(), ['a', 'c']);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()).sort(), ['a', 'c']);
 });
 
 /** A 38-argument piece with the given properties and contents. */
@@ -464,33 +464,33 @@ function withMaps(properties, contents) {
 
 test('the properties and the contents are merged in one map, whatever their sizes (CPF:803-830)', () => {
   // CPF:804-806: no property and no content, an empty map
-  assert.deepEqual(plain(withMaps(pageObject(page), pageObject(page)).getPropertyNames()), []);
+  assert.deepEqual(plain(withMaps(pageObject(page), pageObject(page)).getPropertyNames().toArray()), []);
   // CPF:807-808: no property and one content, a singleton map of the content
   const one = withMaps(pageObject(page), pageObject(page, { image: icon }));
-  assert.deepEqual(plain(one.getPropertyNames()), ['image']);
+  assert.deepEqual(plain(one.getPropertyNames().toArray()), ['image']);
   assert.equal(one.getContentProperty('image'), icon);
   assert.equal(one.isContentProperty('image'), true);
   assert.equal(one.getProperty('image'), null); // CPF:1161-1167: a content is not a String
   // CPF:809-810: no property and several contents, a copy of the contents
   const two = withMaps(null, pageObject(page, { image: icon, model }));
-  assert.deepEqual(plain(two.getPropertyNames()).sort(), ['image', 'model']);
+  assert.deepEqual(plain(two.getPropertyNames().toArray()).sort(), ['image', 'model']);
   assert.equal(two.getContentProperty('model'), model);
   // CPF:812-813: one property and no content, a singleton map of the property
   const single = withMaps(pageObject(page, { brand: 'Acme' }), null);
-  assert.deepEqual(plain(single.getPropertyNames()), ['brand']);
+  assert.deepEqual(plain(single.getPropertyNames().toArray()), ['brand']);
   assert.equal(single.getProperty('brand'), 'Acme');
   assert.equal(single.isContentProperty('brand'), false);
   assert.equal(single.getContentProperty('brand'), null); // CPF:1183-1189: a String is not a content
   // CPF:812: one property and an empty content map, the same singleton map
-  assert.deepEqual(plain(withMaps(pageObject(page, { brand: 'Acme' }), pageObject(page)).getPropertyNames()), ['brand']);
+  assert.deepEqual(plain(withMaps(pageObject(page, { brand: 'Acme' }), pageObject(page)).getPropertyNames().toArray()), ['brand']);
   // CPF:814-819: one property and one content, a map of both
   const both = withMaps(pageObject(page, { brand: 'Acme' }), pageObject(page, { image: icon }));
-  assert.deepEqual(plain(both.getPropertyNames()).sort(), ['brand', 'image']);
+  assert.deepEqual(plain(both.getPropertyNames().toArray()).sort(), ['brand', 'image']);
   assert.equal(both.getProperty('brand'), 'Acme');
   assert.equal(both.getContentProperty('image'), icon);
   // CPF:815-818: several properties and no content map
   const many = withMaps(pageObject(page, { brand: 'Acme', size: 'L' }), null);
-  assert.deepEqual(plain(many.getPropertyNames()).sort(), ['brand', 'size']);
+  assert.deepEqual(plain(many.getPropertyNames().toArray()).sort(), ['brand', 'size']);
   // a name that is not a property reads null (Map.get), and is not a content
   assert.equal(many.getProperty('missing'), null);
   assert.equal(many.getContentProperty('missing'), null);
@@ -532,29 +532,29 @@ test('29 arguments with model flags (CPF:556-570) with null for every object arg
   // CPF:815-818 through CPF:612: several properties, a copy
   const many = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
     1, true, null, null, 0, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme', size: 'L' }));
-  assert.deepEqual(plain(many.getPropertyNames()).sort(), ['brand', 'size']);
+  assert.deepEqual(plain(many.getPropertyNames().toArray()).sort(), ['brand', 'size']);
 });
 
 test('29 arguments with backFaceShown and several properties (CPF:502-516)', () => {
   const many = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
     1, true, null, null, false, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme', size: 'L' }));
-  assert.deepEqual(plain(many.getPropertyNames()).sort(), ['brand', 'size']);
+  assert.deepEqual(plain(many.getPropertyNames().toArray()).sort(), ['brand', 'size']);
   assert.equal(many.getModelFlags(), 0);
   const single = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
     1, true, null, null, false, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme' }));
-  assert.deepEqual(plain(single.getPropertyNames()), ['brand']);
+  assert.deepEqual(plain(single.getPropertyNames().toArray()), ['brand']);
 });
 
 test('31 arguments with the properties and the contents in each combination (CPF:612-628, CPF:803-830)', () => {
   /** A 31-argument piece with the given maps. */
   const piece31 = (properties, contents) => new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null,
     null, icon, null, model, 1, 2, 3, 0, 1, true, null, null, 0, null, null, true, true, true, true, null, null, null, properties, contents);
-  assert.deepEqual(plain(piece31(null, pageObject(page, { image: icon })).getPropertyNames()), ['image']);
-  assert.deepEqual(plain(piece31(null, pageObject(page, { image: icon, model })).getPropertyNames()).sort(), ['image', 'model']);
-  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme' }), null).getPropertyNames()), ['brand']);
-  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme', size: 'L' }), pageObject(page, { image: icon })).getPropertyNames())
+  assert.deepEqual(plain(piece31(null, pageObject(page, { image: icon })).getPropertyNames().toArray()), ['image']);
+  assert.deepEqual(plain(piece31(null, pageObject(page, { image: icon, model })).getPropertyNames().toArray()).sort(), ['image', 'model']);
+  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme' }), null).getPropertyNames().toArray()), ['brand']);
+  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme', size: 'L' }), pageObject(page, { image: icon })).getPropertyNames().toArray())
     .sort(), ['brand', 'image', 'size']);
-  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme', size: 'L' }), null).getPropertyNames()).sort(), ['brand', 'size']);
+  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme', size: 'L' }), null).getPropertyNames().toArray()).sort(), ['brand', 'size']);
 });
 
 test('28 arguments (CPF:450-462) with null for every object argument', () => {
@@ -776,7 +776,7 @@ function pageValues(piece) {
     modelFlags: piece.getModelFlags(), modelSize: piece.getModelSize(), creator: piece.getCreator(), resizable: piece.isResizable(),
     deformable: piece.isDeformable(), texturable: piece.isTexturable(), horizontallyRotatable: piece.isHorizontallyRotatable(),
     price: piece.getPrice().toString(), valueAddedTaxPercentage: piece.getValueAddedTaxPercentage().toString(),
-    currency: piece.getCurrency(), propertyNames: plain(piece.getPropertyNames()).sort(), iconYaw: Math.fround(piece.getIconYaw()),
+    currency: piece.getCurrency(), propertyNames: plain(piece.getPropertyNames().toArray()).sort(), iconYaw: Math.fround(piece.getIconYaw()),
     iconPitch: piece.getIconPitch(), iconScale: piece.getIconScale(), proportional: piece.isProportional(),
     modifiable: piece.isModifiable(),
   };
@@ -922,7 +922,7 @@ test('a property or a content named "__proto__" is kept as any other (CPF:803-83
   // [__proto__, a]
   const piece = withMapsOf(withProto('p', { a: 'b' }), null);
   assert.equal(piece.getProperty('__proto__'), 'p');
-  assert.deepEqual(plain(piece.getPropertyNames()).sort(), ['__proto__', 'a']);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()).sort(), ['__proto__', 'a']);
   // a singleton map (CPF:812-813) and a content (CPF:807-808, CPF:818)
   assert.equal(withMapsOf(withProto('p'), null).getProperty('__proto__'), 'p');
   assert.equal(withMapsOf(null, withProto(icon)).getContentProperty('__proto__'), icon);

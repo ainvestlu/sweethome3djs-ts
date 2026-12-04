@@ -289,7 +289,7 @@ function describe(ex) {
 
 /** The properties of the home or of a home object, as the Java program prints them. */
 function properties(owner, object) {
-  const names = Array.from(object.getPropertyNames()).sort((a, b) => a === null ? -1 : b === null ? 1 : a < b ? -1 : a > b ? 1 : 0);
+  const names = object.getPropertyNames().toArray().sort((a, b) => a === null ? -1 : b === null ? 1 : a < b ? -1 : a > b ? 1 : 0);
   return names.map((name) => {
     const value = object instanceof javaPage.Home ? object.getProperty(name)
       : object.isContentProperty(name) ? object.getContentProperty(name).getURL() : object.getProperty(name);

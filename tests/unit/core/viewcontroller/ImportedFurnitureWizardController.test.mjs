@@ -177,7 +177,7 @@ test('the defaults of the modifiable piece constructor (CPF:773-775) are kept', 
   assert.equal(piece.getValueAddedTaxPercentage(), null);
   assert.equal(piece.getCurrency(), null);
   // CPF:775, 818-820: no properties nor contents, an empty map
-  assert.deepEqual(plain(piece.getPropertyNames()), []);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()), []);
   // CPF:775, 848: modifiable, so that the imported piece can be modified and deleted from the catalog
   assert.equal(piece.isModifiable(), true);
 });

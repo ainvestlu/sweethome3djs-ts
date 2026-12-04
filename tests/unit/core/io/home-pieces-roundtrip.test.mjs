@@ -38,7 +38,7 @@ function written(piece) {
     modelCenteredAtOrigin: piece.isModelCenteredAtOrigin(), dropOnTopElevation: piece.getDropOnTopElevation(),
     modelTransformations: piece.getModelTransformations() == null ? null
       : plain(piece.getModelTransformations()).map((t) => [t.getName(), plain(t.getMatrix())]),
-    properties: [...piece.getPropertyNames()].sort().map((name) => [name, piece.getProperty(name)]),
+    properties: plain(piece.getPropertyNames().toArray()).sort().map((name) => [name, piece.getProperty(name)]),
   };
   if (piece instanceof HomeDoorOrWindow) {
     Object.assign(view, { wallThickness: piece.getWallThickness(), wallDistance: piece.getWallDistance(), wallWidth: piece.getWallWidth(),

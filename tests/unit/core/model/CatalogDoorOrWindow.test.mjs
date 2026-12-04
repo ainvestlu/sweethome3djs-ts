@@ -64,7 +64,7 @@ function fields(piece) {
     price: piece.getPrice(),
     valueAddedTaxPercentage: piece.getValueAddedTaxPercentage(),
     currency: piece.getCurrency(),
-    propertyNames: plain(piece.getPropertyNames()).sort(),
+    propertyNames: plain(piece.getPropertyNames().toArray()).sort(),
     iconYaw: Math.fround(piece.getIconYaw()),
     iconPitch: Math.fround(piece.getIconPitch()),
     iconScale: Math.fround(piece.getIconScale()),

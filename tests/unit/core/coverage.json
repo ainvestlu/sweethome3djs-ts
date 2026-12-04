@@ -859,8 +859,8 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1934,
-      "total": 1934
+      "covered": 1935,
+      "total": 1935
     },
     "branches": {
       "covered": 372,
@@ -1123,16 +1123,16 @@
   },
   "sh3djs/src/core/model/HomeObject.ts": {
     "lines": {
-      "covered": 413,
-      "total": 413
+      "covered": 404,
+      "total": 404
     },
     "branches": {
-      "covered": 112,
-      "total": 112
+      "covered": 110,
+      "total": 110
     },
     "functions": {
-      "covered": 27,
-      "total": 27
+      "covered": 25,
+      "total": 25
     },
     "setAside": {
       "branches": {
@@ -2509,8 +2509,8 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 1849,
-      "total": 1849
+      "covered": 1850,
+      "total": 1850
     },
     "branches": {
       "covered": 389,
@@ -2707,8 +2707,8 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2328,
-      "total": 2328
+      "covered": 2330,
+      "total": 2330
     },
     "branches": {
       "covered": 588,

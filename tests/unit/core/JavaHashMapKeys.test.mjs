@@ -4,9 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadCore } from '../support/core.mjs';
+import { loadCore, plain } from '../support/core.mjs';
 
-const { JavaHashMapKeys, ConcurrentModificationException } = loadCore();
+const { JavaHashMapKeys, JavaKeySet, ConcurrentModificationException, NoSuchElementException } = loadCore();
 const lines = fs.readFileSync(new URL('../fixtures/hash-map/key-order.txt', import.meta.url), 'utf8').split('\n').filter((line) => line.startsWith('ops'));
 const key = (text) => (text === '<null>' ? null : text === '<empty>' ? '' : text);
 const text = (k) => (k === null ? '<null>' : k === '' ? '<empty>' : k);
@@ -34,21 +34,34 @@ test('JavaHashMapKeys lists the keys in the order of java.util.HashMap after the
   }
 });
 
-test('JavaHashMapKeys.keySet is a fail-fast view: a read after a structural change throws, contains is live, the length is what the iterator had left (HashMap.HashIterator)', () => {
+test('JavaHashMapKeys.keySet is a fail-fast live set: next after a structural change throws, contains, size and toArray read the map as it is, hasNext does not look again (HashMap.KeySet, HashIterator)', () => {
   const map = new JavaHashMapKeys();
   ['b', 'a', 'c'].forEach((k) => map.put(k));
-  const view = map.keySet();
-  assert.deepEqual(Array.from(view), ['a', 'b', 'c']);
-  assert.equal(view.length, 3);
-  assert.equal(view[0], 'a');
+  const set = map.keySet();
+  assert.deepEqual(plain(set.toArray()), ['a', 'b', 'c']);
+  assert.equal(set.size(), 3);
+  const iterator = set.iterator();
+  assert.equal(iterator.next(), 'a');
   map.remove('c');
-  assert.equal(view.contains('c'), false);
-  assert.equal(view.contains('a'), true);
-  assert.throws(() => view[1], (ex) => ex instanceof ConcurrentModificationException && ex.__classes[1] === 'java.util.ConcurrentModificationException');
+  assert.equal(set.contains('c'), false);
+  assert.equal(set.contains('a'), true);
+  assert.equal(set.size(), 2);
+  assert.equal(set.isEmpty(), false);
+  assert.deepEqual(plain(set.toArray()), ['a', 'b']);
+  assert.equal(iterator.hasNext(), true);
+  assert.throws(() => iterator.next(), (ex) => ex instanceof ConcurrentModificationException && ex.__classes[1] === 'java.util.ConcurrentModificationException');
   // a put of a key that is there changes nothing structural
   const other = new JavaHashMapKeys();
   other.put('x');
-  const otherView = other.keySet();
+  const otherIterator = other.keySet().iterator();
   other.put('x');
-  assert.equal(otherView[0], 'x');
+  assert.equal(otherIterator.next(), 'x');
+  assert.throws(() => otherIterator.next(), (ex) => ex instanceof NoSuchElementException);
+  // a set of fixed keys never changes
+  const fixed = JavaKeySet.of(['p', null]);
+  assert.deepEqual(plain(fixed.toArray()), ['p', null]);
+  assert.equal(fixed.contains(null), true);
+  assert.equal(fixed.contains('q'), false);
+  assert.equal(fixed.size(), 2);
+  assert.equal(JavaKeySet.of([]).isEmpty(), true);
 });

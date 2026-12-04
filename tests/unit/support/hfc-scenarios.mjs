@@ -129,7 +129,7 @@ export function playScenario(page, commands) {
     return parts.join(' ');
   };
   const pieceState = (p) => {
-    const names = [...p.getPropertyNames()].sort();
+    const names = p.getPropertyNames().toArray().sort();
     const props = names.map((n) => `${n}=${v(p.isContentProperty(n) ? p.getContentProperty(n) : p.getProperty(n))}`).join(',');
     let s = `Q ${id(p)} name=${v(p.getName())} nv=${p.isNameVisible()} desc=${v(p.getDescription())} price=${v(p.getPrice())} vat=${v(p.getValueAddedTaxPercentage())}`
       + ` cur=${v(p.getCurrency())} x=${t.float(p.getX())} y=${t.float(p.getY())} elev=${t.float(p.getElevation())} angle=${t.float(p.getAngle())}`

@@ -255,7 +255,7 @@ test('HomeFurnitureController.ModifiedPieceOfFurniture.reset stops with a Concur
   const modified = new HomeFurnitureController.ModifiedPieceOfFurniture(piece);
   piece.setX(100);
   piece.setProperty('added', 'x');
-  assert.deepEqual(plain(piece.getPropertyNames()), ['added', 'finish']);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()), ['added', 'finish']);
   assert.throws(() => modified.reset(), (ex) => ex.__classes[1] === 'java.util.ConcurrentModificationException');
   assert.equal(piece.getProperty('added'), null);
   assert.equal(piece.getX(), 100); // the undo stopped before the location

@@ -428,7 +428,8 @@ class FurnitureController implements Controller {
     public createHomePieceOfFurniture(piece: PieceOfFurniture): HomePieceOfFurniture {
         // Don't copy the model preset deformations properties
         const copiedProperties: string[] = [];
-        for (const property of piece.getPropertyNames()) {
+        for (const names = piece.getPropertyNames().iterator(); names.hasNext();) {
+            const property = names.next();
             if (property == null) {
                 throw new TypeError('Cannot invoke "String.startsWith(String)" because "property" is null');
             }

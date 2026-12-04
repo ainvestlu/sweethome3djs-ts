@@ -2100,7 +2100,8 @@ namespace HomeFurnitureController {
             // a Map, not an object read with its prototype: a property named toString or __proto__ is a property like another (item 7, defect 432)
             this.properties = new Map<string | null, string | Content | null>();
             this.propertyKeys = new JavaHashMapKeys();
-            for (const name of piece.getPropertyNames()) {
+            for (const names = piece.getPropertyNames().iterator(); names.hasNext();) {
+                const name = names.next();
                 this.properties.set(name, piece.isContentProperty(name) ? piece.getContentProperty(name) : piece.getProperty(name));
                 this.propertyKeys.put(name);
             }
@@ -2138,7 +2139,8 @@ namespace HomeFurnitureController {
             this.piece.setNameVisible(this.nameVisible);
             this.piece.setDescription(this.description);
             const propertyNames = this.piece.getPropertyNames();
-            for (const name of propertyNames) {
+            for (const names = propertyNames.iterator(); names.hasNext();) {
+                const name = names.next();
                 this.piece.setProperty(name, this.properties.get(name) ?? null);
             }
             // Reset removed properties

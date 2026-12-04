@@ -49,7 +49,7 @@ test('HomeDoorOrWindow(DoorOrWindow) copies the door or window and no property',
   const door = new HomeDoorOrWindow(homeWindowWithProperties());
   assert.match(door.getId(), /^doorOrWindow-/);
   assert.equal(door.getWallThickness(), 0.75);
-  assert.deepEqual(plain(door.getPropertyNames()), []);
+  assert.deepEqual(plain(door.getPropertyNames().toArray()), []);
   assertWindow(new HomeDoorOrWindow(catalogWindow()));
 });
 
@@ -58,7 +58,7 @@ test('HomeDoorOrWindow(DoorOrWindow, String[]) copies the named properties', () 
   const door = new HomeDoorOrWindow(homeWindowWithProperties(), pageArray(page, ['b']));
   assert.match(door.getId(), /^doorOrWindow-/);
   assertWindow(door);
-  assert.deepEqual(plain(door.getPropertyNames()), ['b']);
+  assert.deepEqual(plain(door.getPropertyNames().toArray()), ['b']);
   assert.equal(door.getProperty('b'), '2');
 });
 
@@ -67,7 +67,7 @@ test('HomeDoorOrWindow(String, DoorOrWindow) keeps the id and copies no property
   const door = new HomeDoorOrWindow('door-1', homeWindowWithProperties());
   assert.equal(door.getId(), 'door-1');
   assert.equal(door.getWallThickness(), 0.75);
-  assert.deepEqual(plain(door.getPropertyNames()), []);
+  assert.deepEqual(plain(door.getPropertyNames().toArray()), []);
   assertWindow(new HomeDoorOrWindow('door-2', catalogWindow()));
 });
 
@@ -76,7 +76,7 @@ test('HomeDoorOrWindow(String, DoorOrWindow, String[]) keeps the id and copies t
   const door = new HomeDoorOrWindow('door-1', homeWindowWithProperties(), pageArray(page, ['a']));
   assert.equal(door.getId(), 'door-1');
   assertWindow(door);
-  assert.deepEqual(plain(door.getPropertyNames()), ['a']);
+  assert.deepEqual(plain(door.getPropertyNames().toArray()), ['a']);
   assert.equal(door.getProperty('a'), '1');
 });
 

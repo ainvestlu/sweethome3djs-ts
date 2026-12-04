@@ -692,8 +692,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     }
 
     /** Returns the names of the additional properties of this piece. */
-    public getPropertyNames(): string[] {
-        return Object.keys(this.properties);
+    public getPropertyNames(): JavaKeySet {
+        return JavaKeySet.of(Object.keys(this.properties));
     }
 
     /**

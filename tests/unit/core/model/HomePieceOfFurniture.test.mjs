@@ -44,7 +44,7 @@ test('HomePieceOfFurniture(PieceOfFurniture, String[]) copies the piece and only
   const piece = new HomePieceOfFurniture(catalogPiece(), pageArray(page, ['a', 'c']));
   assert.match(piece.getId(), /^pieceOfFurniture-/);
   assertCopiedFromCatalog(piece);
-  assert.deepEqual(plain(piece.getPropertyNames()).sort(), ['a', 'c']);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()).sort(), ['a', 'c']);
   assert.equal(piece.getProperty('a'), '1');
   assert.equal(piece.getContentProperty('c'), extra);
   assert.equal(piece.getProperty('b'), null);
@@ -55,7 +55,7 @@ test('HomePieceOfFurniture(String, PieceOfFurniture) keeps the id and copies no 
   const piece = new HomePieceOfFurniture('my-chair', catalogPiece());
   assert.equal(piece.getId(), 'my-chair');
   assertCopiedFromCatalog(piece);
-  assert.deepEqual(plain(piece.getPropertyNames()), []);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()), []);
 });
 
 test('HomePieceOfFurniture(String, PieceOfFurniture, String[]) keeps the id and copies the named properties', () => {
@@ -63,14 +63,14 @@ test('HomePieceOfFurniture(String, PieceOfFurniture, String[]) keeps the id and 
   const piece = new HomePieceOfFurniture('my-chair', catalogPiece(), pageArray(page, ['b']));
   assert.equal(piece.getId(), 'my-chair');
   assertCopiedFromCatalog(piece);
-  assert.deepEqual(plain(piece.getPropertyNames()), ['b']);
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()), ['b']);
   assert.equal(piece.getProperty('b'), '2');
   // a name the piece does not have is skipped (HPF:477: value != null)
   const missing = new HomePieceOfFurniture('my-chair', catalogPiece(), pageArray(page, ['b', 'unknown']));
-  assert.deepEqual(plain(missing.getPropertyNames()), ['b']);
+  assert.deepEqual(plain(missing.getPropertyNames().toArray()), ['b']);
   // a null list copies every property (HPF:473: copiedProperties != null ? ... : catalogPiece.getPropertyNames())
   const all = new HomePieceOfFurniture('my-chair', catalogPiece(), null);
-  assert.deepEqual(plain(all.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  assert.deepEqual(plain(all.getPropertyNames().toArray()).sort(), ['a', 'b', 'c']);
 });
 
 test('a HomePieceOfFurniture copied from a HomePieceOfFurniture keeps its place and name display', () => {
@@ -82,7 +82,7 @@ test('a HomePieceOfFurniture copied from a HomePieceOfFurniture keeps its place 
   source.setNameVisible(true);
   const copy = new HomePieceOfFurniture('copy', source, pageArray(page, ['a']));
   assert.deepEqual([copy.getX(), copy.getY(), copy.getAngle(), copy.isNameVisible()], [300, 200, 1, true]);
-  assert.deepEqual(plain(copy.getPropertyNames()), ['a']);
+  assert.deepEqual(plain(copy.getPropertyNames().toArray()), ['a']);
   assert.equal(copy.getCatalogId(), 'chair-1'); // HPF:440, 472
 });
 
@@ -189,7 +189,7 @@ function assertCopiedFromOther(piece) {
   assert.deepEqual([piece.getPrice().toString(), piece.getValueAddedTaxPercentage().toString(), piece.getCurrency()],
     ['5', '0.1', 'USD']); // HPF:435-437
   assert.equal(piece.getCatalogId(), null); // HPF:470: not a catalog piece, no catalog id
-  assert.deepEqual(plain(piece.getPropertyNames()), []); // nor property
+  assert.deepEqual(plain(piece.getPropertyNames().toArray()), []); // nor property
   assert.deepEqual([piece.isVisible(), piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan(),
     piece.isModelCenteredAtOrigin(), piece.getX(), piece.getY()], [true, 10, 20, 30, true, 5, 10]); // HPF:482-488
 }
@@ -215,10 +215,10 @@ test('each HomePieceOfFurniture constructor shape copies a catalog piece, every 
   // HPF:375-377: no property; HPF:386-388 with null: every property (HPF:473: copiedProperties != null ? ... : getPropertyNames())
   const none = new HomePieceOfFurniture(catalogPiece());
   assertCopiedFromCatalog(none);
-  assert.deepEqual(plain(none.getPropertyNames()), []);
+  assert.deepEqual(plain(none.getPropertyNames().toArray()), []);
   const all = new HomePieceOfFurniture(catalogPiece(), null);
   assertCopiedFromCatalog(all);
-  assert.deepEqual(plain(all.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  assert.deepEqual(plain(all.getPropertyNames().toArray()).sort(), ['a', 'b', 'c']);
   assert.equal(all.getContentProperty('c'), extra); // HPF:474-475: a content property copied as content
   assert.equal(all.isContentProperty('c'), true);
 });
@@ -273,7 +273,7 @@ test('each HomePieceOfFurniture constructor shape copies a home piece, every pro
     [new HomePieceOfFurniture('copy-2', source, null), ['a', 'b', 'c']]];
   for (const [copy, properties] of copies) {
     assertCopiedFromHome(copy, source);
-    assert.deepEqual(plain(copy.getPropertyNames()).sort(), properties); // HPF:461-467: a missing name ('z') is skipped
+    assert.deepEqual(plain(copy.getPropertyNames().toArray()).sort(), properties); // HPF:461-467: a missing name ('z') is skipped
   }
   assert.equal(copies[2][0].getContentProperty('c'), extra); // HPF:462-463: a content property copied as content
   assert.equal(copies[3][0].getId(), 'copy-1');
@@ -705,7 +705,7 @@ test('HomePieceOfFurniture.clone copies the piece outside any level, with arrays
   assert.equal(source.getLevel().getName(), 'level');
   assert.equal(clone.getId(), source.getId()); // HomeObject.clone keeps the id
   assertCopiedFromHome(clone, source);
-  assert.deepEqual(plain(clone.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  assert.deepEqual(plain(clone.getPropertyNames().toArray()).sort(), ['a', 'b', 'c']);
   clone.getModelRotation()[0][0] = 3;
   clone.getModelMaterials()[0] = null;
   clone.getModelTransformations()[0] = null;

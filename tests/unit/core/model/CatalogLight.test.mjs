@@ -32,7 +32,7 @@ function fields(light) {
     modelFlags: light.getModelFlags(), modelSize: light.getModelSize(), creator: light.getCreator(),
     resizable: light.isResizable(), deformable: light.isDeformable(), texturable: light.isTexturable(),
     horizontallyRotatable: light.isHorizontallyRotatable(), price: light.getPrice(), valueAddedTaxPercentage: light.getValueAddedTaxPercentage(),
-    currency: light.getCurrency(), propertyNames: plain(light.getPropertyNames()).sort(),
+    currency: light.getCurrency(), propertyNames: plain(light.getPropertyNames().toArray()).sort(),
     lightSources: plain(light.getLightSources()), lightSourceMaterialNames: plain(light.getLightSourceMaterialNames()),
   };
 }

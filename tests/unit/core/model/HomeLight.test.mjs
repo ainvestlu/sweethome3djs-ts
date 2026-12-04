@@ -37,7 +37,7 @@ test('HomeLight(Light) copies the light and no property', () => {
   // HL:49-51: this(light, EMPTY_PROPERTY_ARRAY) -> HL:61-63 createId("light") -> HL:85-90
   const light = new HomeLight(homeLightWithProperties());
   assert.match(light.getId(), /^light-/);
-  assert.deepEqual(plain(light.getPropertyNames()), []);
+  assert.deepEqual(plain(light.getPropertyNames().toArray()), []);
   assertLight(new HomeLight(catalogLight()));
 });
 
@@ -46,7 +46,7 @@ test('HomeLight(Light, String[]) copies the named properties', () => {
   const light = new HomeLight(homeLightWithProperties(), pageArray(page, ['a']));
   assert.match(light.getId(), /^light-/);
   assertLight(light);
-  assert.deepEqual(plain(light.getPropertyNames()), ['a']);
+  assert.deepEqual(plain(light.getPropertyNames().toArray()), ['a']);
   assert.equal(light.getProperty('a'), '1');
 });
 
@@ -54,7 +54,7 @@ test('HomeLight(String, Light) keeps the id and copies no property', () => {
   // HL:72-74: this(id, light, EMPTY_PROPERTY_ARRAY)
   const light = new HomeLight('light-1', homeLightWithProperties());
   assert.equal(light.getId(), 'light-1');
-  assert.deepEqual(plain(light.getPropertyNames()), []);
+  assert.deepEqual(plain(light.getPropertyNames().toArray()), []);
   assertLight(new HomeLight('light-2', catalogLight()));
 });
 
@@ -63,7 +63,7 @@ test('HomeLight(String, Light, String[]) keeps the id and copies the named prope
   const light = new HomeLight('light-1', homeLightWithProperties(), pageArray(page, ['b']));
   assert.equal(light.getId(), 'light-1');
   assertLight(light);
-  assert.deepEqual(plain(light.getPropertyNames()), ['b']);
+  assert.deepEqual(plain(light.getPropertyNames().toArray()), ['b']);
 });
 
 // Stage 1 (plan 4, Task 5): the setters, the copies and the clone. The page's own TypeError for Java's NullPointerException

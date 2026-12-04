@@ -496,7 +496,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     private static copyProperties(target: HomePieceOfFurniture, piece: HomePieceOfFurniture | CatalogPieceOfFurniture,
                                   copiedProperties: string[] | null): void {
-        const properties: Array<string | null> = copiedProperties != null ? copiedProperties : piece.getPropertyNames();
+        const properties: Array<string | null> = copiedProperties != null ? copiedProperties : piece.getPropertyNames().toArray();
         for (let index = 0; index < properties.length; index++) {
             const property = properties[index];
             const value: string | Content | null = piece.isContentProperty(property)

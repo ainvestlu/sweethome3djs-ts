@@ -40,7 +40,7 @@ function written(piece) {
     currency: piece.getCurrency(), staircaseCutOutShape: piece.getStaircaseCutOutShape(),
     dropOnTopElevation: piece.getDropOnTopElevation(),
     // HXE:528, writeProperties: each property, a content one with its URL (type CONTENT)
-    properties: [...piece.getPropertyNames()].sort().map((name) => [name, piece.isContentProperty(name)
+    properties: plain(piece.getPropertyNames().toArray()).sort().map((name) => [name, piece.isContentProperty(name)
       ? content(piece.getContentProperty(name)) : piece.getProperty(name)]),
   };
   if (piece instanceof HomeDoorOrWindow) {

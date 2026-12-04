@@ -2813,28 +2813,102 @@ JavaHashMapKeys.orderOf = function(keys) {
 }
 
 /**
- * Returns <code>map.keySet()</code> as a live view: an array of the keys in iteration order whose elements are read through a check, so that reading
- * one after the map changed its structure throws a ConcurrentModificationException, as HashIterator.next does (the length is the keys the iterator had
- * left to give when the view was made: <code>hasNext()</code> does not look again), and whose <code>contains(key)</code> asks the map as it is.
- * @return {Array}
+ * Returns <code>map.keySet()</code>: a live {@link JavaKeySet} of this map, in the order of its iterator.
+ * @return {JavaKeySet}
  */
 JavaHashMapKeys.prototype.keySet = function() {
-  var map = this;
-  var expectedModCount = this.modCount;
-  var keys = this.order();
-  var view = keys.slice(0);
-  keys.forEach(function(key, index) {
-      Object.defineProperty(view, index, { enumerable: true, configurable: true, get: function() {
-          if (map.modCount !== expectedModCount) {
-            throw new ConcurrentModificationException();
-          }
-          return key;
-        } });
+  return new JavaKeySet(this);
+}
+
+/**
+ * A <code>java.util.Set&lt;String&gt;</code> that is the key set of a map, as <code>HashMap.keySet()</code> is: <code>size()</code>, <code>isEmpty()</code>,
+ * <code>contains(key)</code> and <code>toArray()</code> read the map as it is, and <code>iterator()</code> is fail-fast (<code>HashMap.HashIterator</code>: it lists the keys the map
+ * had when it was made, <code>hasNext()</code> does not look again, and <code>next()</code> throws a ConcurrentModificationException when the map changed its structure since,
+ * a NoSuchElementException when the keys are all given).
+ * @param {{modCount: number, size: function(): number, has: function(*): boolean, order: function(): Array}} map the keys: a {@link JavaHashMapKeys}, or the object of {@link JavaKeySet.of}
+ * @constructor
+ */
+function JavaKeySet(map) {
+  this.map = map;
+}
+
+/**
+ * Returns the key set of a map that never changes (a singleton or an empty map, <code>Collections.unmodifiableSet</code> of fixed keys), listing <code>keys</code> in that order.
+ * @param {Array} keys
+ * @return {JavaKeySet}
+ */
+JavaKeySet.of = function(keys) {
+  var fixed = keys.slice(0);
+  return new JavaKeySet({
+      modCount: 0,
+      size: function() {
+        return fixed.length;
+      },
+      has: function(key) {
+        return fixed.indexOf(key) >= 0;
+      },
+      order: function() {
+        return fixed.slice(0);
+      }
     });
-  Object.defineProperty(view, "contains", { value: function(key) {
-      return map.has(key);
-    } });
-  return view;
+}
+
+/**
+ * Returns the number of keys the map has now.
+ * @return {number}
+ */
+JavaKeySet.prototype.size = function() {
+  return this.map.size();
+}
+
+/**
+ * Returns <code>true</code> if the map has no key now.
+ * @return {boolean}
+ */
+JavaKeySet.prototype.isEmpty = function() {
+  return this.map.size() === 0;
+}
+
+/**
+ * Returns <code>true</code> if the map has <code>key</code> now.
+ * @param {string|null} key
+ * @return {boolean}
+ */
+JavaKeySet.prototype.contains = function(key) {
+  return this.map.has(key);
+}
+
+/**
+ * Returns a new array of the keys the map has now, in the order of its iterator.
+ * @return {Array}
+ */
+JavaKeySet.prototype.toArray = function() {
+  return this.map.order();
+}
+
+/**
+ * Returns an iterator over the keys the map has now: fail-fast, as HashMap.HashIterator.
+ * @return {{hasNext: function(): boolean, next: function(): (string|null)}}
+ */
+JavaKeySet.prototype.iterator = function() {
+  var map = this.map;
+  var expectedModCount = map.modCount;
+  var keys = map.order();
+  var index = 0;
+  return {
+      hasNext: function() {
+        return index < keys.length;
+      },
+      next: function() {
+        if (map.modCount !== expectedModCount) {
+          throw new ConcurrentModificationException();
+        }
+        if (index >= keys.length) {
+          throw new NoSuchElementException();
+        }
+        return keys [index++];
+      }
+    };
 }
 
 /**

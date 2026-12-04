@@ -76,6 +76,9 @@ export function playScenario(page, commands, makePreferences) {
       return `'${o}'`;
     } else if (Array.isArray(o)) {
       return `[${o.map((e) => v(e)).join(',')}]`;
+    } else if (typeof o.toArray === 'function' && typeof o.iterator === 'function') {
+      // a Set of the core (getPropertyNames): the program prints a collection as the list of its elements
+      return v(o.toArray());
     }
     return id(o);
   };

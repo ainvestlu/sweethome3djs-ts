@@ -38,7 +38,7 @@ test('HomeShelfUnit(ShelfUnit) copies the unit and no property', () => {
   // HS:46-48: this(shelfUnit, EMPTY_PROPERTY_ARRAY) -> HS:57-59 createId("shelfUnit") -> HS:79-83
   const unit = new HomeShelfUnit(homeShelfWithProperties());
   assert.match(unit.getId(), /^shelfUnit-/);
-  assert.deepEqual(plain(unit.getPropertyNames()), []);
+  assert.deepEqual(plain(unit.getPropertyNames().toArray()), []);
   assertShelf(new HomeShelfUnit(catalogShelf()));
 });
 
@@ -47,14 +47,14 @@ test('HomeShelfUnit(ShelfUnit, String[]) copies the named properties', () => {
   const unit = new HomeShelfUnit(homeShelfWithProperties(), pageArray(page, ['a']));
   assert.match(unit.getId(), /^shelfUnit-/);
   assertShelf(unit);
-  assert.deepEqual(plain(unit.getPropertyNames()), ['a']);
+  assert.deepEqual(plain(unit.getPropertyNames().toArray()), ['a']);
 });
 
 test('HomeShelfUnit(String, ShelfUnit) keeps the id and copies no property', () => {
   // HS:67-69: this(id, shelfUnit, EMPTY_PROPERTY_ARRAY)
   const unit = new HomeShelfUnit('shelf-1', homeShelfWithProperties());
   assert.equal(unit.getId(), 'shelf-1');
-  assert.deepEqual(plain(unit.getPropertyNames()), []);
+  assert.deepEqual(plain(unit.getPropertyNames().toArray()), []);
   assertShelf(new HomeShelfUnit('shelf-2', catalogShelf()));
 });
 
@@ -63,7 +63,7 @@ test('HomeShelfUnit(String, ShelfUnit, String[]) keeps the id and copies the nam
   const unit = new HomeShelfUnit('shelf-1', homeShelfWithProperties(), pageArray(page, ['b']));
   assert.equal(unit.getId(), 'shelf-1');
   assertShelf(unit);
-  assert.deepEqual(plain(unit.getPropertyNames()), ['b']);
+  assert.deepEqual(plain(unit.getPropertyNames().toArray()), ['b']);
 });
 
 test('HomeShelfUnit.setShelfBoxes(BoxBounds[]) fires SHELF_BOXES once for an equal array of other BoxBounds objects (HS:123-133)', () => {

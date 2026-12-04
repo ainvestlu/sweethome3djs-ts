@@ -141,7 +141,7 @@ test('testProperties', () => {
   };
   object.addPropertyChangeListener(userPropertyChangeListener);
   object.setProperty('name', 'My object');
-  assert.equal(plain(object.getPropertyNames())[0], 'name', 'Wrong property name');
+  assert.equal(plain(object.getPropertyNames().toArray())[0], 'name', 'Wrong property name');
   assert.equal(propertyName, 'name', 'Wrong property property name');
   assert.equal(object.getProperty('name'), 'My object', 'Wrong property value');
   assert.equal(object.clone().getProperty('name'), 'My object', 'Wrong property value on clone');
@@ -150,20 +150,20 @@ test('testProperties', () => {
   assert.equal(object.getProperty('name'), 'My other object', 'Wrong property value');
   // Set a second property that should change internally the way properties are stored
   object.setProperty('id', 'Object1');
-  assert.equal(plain(object.getPropertyNames()).length, 2, 'Wrong count of properties');
+  assert.equal(plain(object.getPropertyNames().toArray()).length, 2, 'Wrong count of properties');
   assert.equal(object.getProperty('id'), 'Object1', 'Wrong property value');
   assert.equal(object.getProperty('name'), 'My other object', 'Wrong property value');
-  assert.equal(plain(object.clone().getPropertyNames()).length, 2, 'Wrong properties count on clone');
+  assert.equal(plain(object.clone().getPropertyNames().toArray()).length, 2, 'Wrong properties count on clone');
   object.setProperty('name', null);
   object.setProperty('id', null);
-  assert.equal(plain(object.getPropertyNames()).length, 0, 'Wrong count of properties');
-  assert.equal(plain(object.clone().getPropertyNames()).length, 0, 'Wrong properties count on clone');
+  assert.equal(plain(object.getPropertyNames().toArray()).length, 0, 'Wrong count of properties');
+  assert.equal(plain(object.clone().getPropertyNames().toArray()).length, 0, 'Wrong properties count on clone');
   // Check content is handled correctly. Upstream reads resources/test.png (a file of its test tree); a URLContent only keeps
   // the URL, so a URL of the same name stands for it
   const imageContent = new URLContent('test://resources/test.png');
   object.setProperty('image', imageContent);
-  assert.equal(plain(object.getPropertyNames())[0], 'image', 'Wrong property name');
-  assert.equal(plain(object.getPropertyNames()).length, 1, 'Wrong count of properties');
+  assert.equal(plain(object.getPropertyNames().toArray())[0], 'image', 'Wrong property name');
+  assert.equal(plain(object.getPropertyNames().toArray()).length, 1, 'Wrong count of properties');
   assert.equal(propertyName, 'image', 'Wrong property property name');
   assert.ok(object.isContentProperty('image'), 'Property not content');
   assert.equal(object.clone().getProperty('image'), null, 'Content string not null');
