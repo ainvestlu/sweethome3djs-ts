@@ -154,12 +154,12 @@ namespace PhotoController {
 
     /**
      * Home camera listener that updates properties when home camera changes. Java binds it to the controller with a weak reference,
-     * to avoid a strong link between home and this controller: the field is null once the controller is gone.
+     * to avoid a strong link between home and this controller; the reference is a plain field in the JS edition, which has no garbage collector to clear it (ruling PR-4, V3-E').
      */
     export class HomeCameraChangeListener {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotoController.HomeCameraChangeListener";
 
-        photoController: PhotoController | null;
+        private readonly photoController: PhotoController;
 
         public constructor(photoController: PhotoController) {
             this.photoController = photoController;
@@ -167,48 +167,37 @@ namespace PhotoController {
 
         public propertyChange(ev: PropertyChangeEvent): void {
             const controller = this.photoController;
-            if (controller == null) {
-                const home: Home = ev.getSource();
-                home.removePropertyChangeListener("CAMERA", this);
-            } else {
-                const oldCamera: Camera | null = ev.getOldValue();
-                if (oldCamera == null) {
-                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.removePropertyChangeListener('
-                        + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getOldValue()" is null');
-                }
-                oldCamera.removePropertyChangeListener(controller.cameraChangeListener);
-                controller.updateProperties();
-                const newCamera: Camera | null = ev.getNewValue();
-                if (newCamera == null) {
-                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.addPropertyChangeListener('
-                        + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getNewValue()" is null');
-                }
-                newCamera.addPropertyChangeListener(controller.cameraChangeListener);
+            const oldCamera: Camera | null = ev.getOldValue();
+            if (oldCamera == null) {
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.removePropertyChangeListener('
+                    + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getOldValue()" is null');
             }
+            oldCamera.removePropertyChangeListener(controller.cameraChangeListener);
+            controller.updateProperties();
+            const newCamera: Camera | null = ev.getNewValue();
+            if (newCamera == null) {
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.addPropertyChangeListener('
+                    + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getNewValue()" is null');
+            }
+            newCamera.addPropertyChangeListener(controller.cameraChangeListener);
         }
     }
 
     /**
      * Camera listener that updates properties when camera changes. Java binds it to the controller with a weak reference, to avoid a
-     * strong link between home and this controller: the field is null once the controller is gone.
+     * strong link between home and this controller; the reference is a plain field in the JS edition, which has no garbage collector to clear it (ruling PR-4, V3-E').
      */
     export class CameraChangeListener {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotoController.CameraChangeListener";
 
-        photoController: AbstractPhotoController | null;
+        private readonly photoController: AbstractPhotoController;
 
         public constructor(photoController: AbstractPhotoController) {
             this.photoController = photoController;
         }
 
         public propertyChange(ev: PropertyChangeEvent): void {
-            const controller = this.photoController;
-            if (controller == null) {
-                const camera: Camera = ev.getSource();
-                camera.removePropertyChangeListener(this);
-            } else {
-                controller.updateProperties();
-            }
+            this.photoController.updateProperties();
         }
     }
 }

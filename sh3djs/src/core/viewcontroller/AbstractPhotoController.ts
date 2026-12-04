@@ -286,12 +286,12 @@ namespace AbstractPhotoController {
 
     /**
      * Home environment listener that updates ceiling light color. Java binds it to the controller with a weak reference, to avoid a
-     * strong link between home and this controller: the field is null once the controller is gone.
+     * strong link between home and this controller; the reference is a plain field in the JS edition, which has no garbage collector to clear it (ruling PR-4, V3-E').
      */
     export class EnvironmentChangeListener {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController.EnvironmentChangeListener";
 
-        photoController: AbstractPhotoController | null;
+        private readonly photoController: AbstractPhotoController;
 
         public constructor(photoController: AbstractPhotoController) {
             this.photoController = photoController;
@@ -299,14 +299,7 @@ namespace AbstractPhotoController {
 
         public propertyChange(ev: PropertyChangeEvent): void {
             const controller = this.photoController;
-            if (controller == null) {
-                const environment: HomeEnvironment = ev.getSource();
-                environment.removePropertyChangeListener("PHOTO_WIDTH", this);
-                environment.removePropertyChangeListener("PHOTO_HEIGHT", this);
-                environment.removePropertyChangeListener("PHOTO_ASPECT_RATIO", this);
-                environment.removePropertyChangeListener("PHOTO_QUALITY", this);
-                environment.removePropertyChangeListener("CEILING_LIGHT_COLOR", this);
-            } else if ("PHOTO_WIDTH" === ev.getPropertyName()) {
+            if ("PHOTO_WIDTH" === ev.getPropertyName()) {
                 controller.setWidth(ev.getNewValue(), false);
             } else if ("PHOTO_HEIGHT" === ev.getPropertyName()) {
                 controller.setHeight(ev.getNewValue(), false);

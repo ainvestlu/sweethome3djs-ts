@@ -215,17 +215,6 @@ test('setVisualProperty(String, Object) and setHomeProperty(String, String) set 
   assert.equal(home.getVisualProperty('photo.visual'), 'blue'); // APC:312
 });
 
-test('EnvironmentChangeListener removes itself from the environment when its controller is gone (APC:87-93)', () => {
-  const controller = newController();
-  const listener = new AbstractPhotoController.EnvironmentChangeListener(controller);
-  listener.photoController = null; // Java's WeakReference cleared by the garbage collector: APC:87
-  const removed = [];
-  const environment = { removePropertyChangeListener: (name, removedListener) => removed.push([name, removedListener]) };
-  listener.propertyChange({ getSource: () => environment, getPropertyName: () => 'PHOTO_WIDTH' });
-  assert.deepEqual(removed, ['PHOTO_WIDTH', 'PHOTO_HEIGHT', 'PHOTO_ASPECT_RATIO', 'PHOTO_QUALITY', 'CEILING_LIGHT_COLOR']
-    .map((name) => [name, listener])); // APC:89-93
-});
-
 /** The mismatches of a loop as [size, got, Java's], none when every value is Java's. */
 const mismatches = (got, java) => got.map((value, index) => [index + 1, value, java[index]]).filter(([, value, expected]) => !Object.is(value, expected));
 

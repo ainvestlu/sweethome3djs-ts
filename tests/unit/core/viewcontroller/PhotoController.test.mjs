@@ -153,21 +153,6 @@ test('PhotoController follows the lens and the renderer of the home camera (PHC:
   assert.equal(home.getObserverCamera().getRenderer(), 'yafaray');
 });
 
-test('HomeCameraChangeListener and CameraChangeListener remove themselves when their controller is gone (PHC:80-90, 104-111)', () => {
-  const { controller } = setUp();
-  const removed = [];
-  const source = { removePropertyChangeListener: (...args) => removed.push(args) };
-  const homeListener = new PhotoController.HomeCameraChangeListener(controller);
-  homeListener.photoController = null; // Java's WeakReference cleared by the garbage collector: PHC:83
-  homeListener.propertyChange({ getSource: () => source });
-  assert.deepEqual(removed, [['CAMERA', homeListener]]); // PHC:85
-  removed.length = 0;
-  const cameraListener = new PhotoController.CameraChangeListener(controller);
-  cameraListener.photoController = null; // PHC:107
-  cameraListener.propertyChange({ getSource: () => source });
-  assert.deepEqual(removed, [[cameraListener]]); // PHC:108
-});
-
 test('PhotoController.HomeCameraChangeListener throws Java\'s NullPointerException message for a null old or new camera (defect 302)', () => {
   const { home, controller } = setUp();
   const listener = new PhotoController.HomeCameraChangeListener(controller);

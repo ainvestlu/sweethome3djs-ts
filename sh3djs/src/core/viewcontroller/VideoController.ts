@@ -343,25 +343,19 @@ namespace VideoController {
 
     /**
      * Home environment listener that updates properties. Java binds it to the controller with a weak reference, to avoid a strong
-     * link between home and this controller: the field is null once the controller is gone.
+     * link between home and this controller; the reference is a plain field in the JS edition, which has no garbage collector to clear it (ruling PR-4, V3-E').
      */
     export class HomeEnvironmentChangeListener {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.VideoController.HomeEnvironmentChangeListener";
 
-        videoController: VideoController | null;
+        private readonly videoController: VideoController;
 
         public constructor(videoController: VideoController) {
             this.videoController = videoController;
         }
 
         public propertyChange(ev: PropertyChangeEvent): void {
-            const controller = this.videoController;
-            if (controller == null) {
-                const environment: HomeEnvironment = ev.getSource();
-                environment.removePropertyChangeListener("CEILING_LIGHT_COLOR", this);
-            } else {
-                controller.updateProperties();
-            }
+            this.videoController.updateProperties();
         }
     }
 }

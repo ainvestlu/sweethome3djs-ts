@@ -151,25 +151,19 @@ namespace PhotosController {
 
     /**
      * Home cameras listener that updates properties when home cameras change. Java binds it to the controller with a weak reference,
-     * to avoid a strong link between home and this controller: the field is null once the controller is gone.
+     * to avoid a strong link between home and this controller; the reference is a plain field in the JS edition, which has no garbage collector to clear it (ruling PR-4, V3-E').
      */
     export class HomeStoredCamerasChangeListener {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotosController.HomeStoredCamerasChangeListener";
 
-        photosController: PhotosController | null;
+        private readonly photosController: PhotosController;
 
         public constructor(photoController: PhotosController) {
             this.photosController = photoController;
         }
 
         public propertyChange(ev: PropertyChangeEvent): void {
-            const controller = this.photosController;
-            if (controller == null) {
-                const home: Home = ev.getSource();
-                home.removePropertyChangeListener("STORED_CAMERAS", this);
-            } else {
-                controller.updateProperties();
-            }
+            this.photosController.updateProperties();
         }
     }
 }

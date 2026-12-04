@@ -211,15 +211,6 @@ test('VideoController.setVisualProperty(String, Object) and setHomeProperty(Stri
   assert.equal(home.getVisualProperty('video.visual'), 'blue'); // VC:394
 });
 
-test('VideoController.HomeEnvironmentChangeListener removes itself from the environment when its controller is gone (VC:88-96)', () => {
-  const { controller } = setUp();
-  const listener = new VideoController.HomeEnvironmentChangeListener(controller);
-  listener.videoController = null; // Java's WeakReference cleared by the garbage collector: VC:90
-  const removed = [];
-  listener.propertyChange({ getSource: () => ({ removePropertyChangeListener: (...args) => removed.push(args) }) });
-  assert.deepEqual(removed, [['CEILING_LIGHT_COLOR', listener]]); // VC:92
-});
-
 test('VideoController divides and multiplies by the ratio in floats, as Java does, for every aspect ratio and size 1 to 5000 (defect 291)', () => {
   // VC:172, 212 and 243: Math.round(int / Float) and Math.round(int * Float) are float operations (JLS 5.6.2); the Java values are
   // printed by OpenJDK 21 over every AspectRatio with a value (tests/unit/fixtures/photo-aspect-ratio/java-output.txt: width 18 at

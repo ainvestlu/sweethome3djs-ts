@@ -125,15 +125,6 @@ test('PhotosController starts without a file format or a compression quality (PS
   assert.deepEqual(listener.events, [['FILE_COMPRESSION_QUALITY', null, 0.5], ['FILE_COMPRESSION_QUALITY', 0.5, null]]);
 });
 
-test('PhotosController.HomeStoredCamerasChangeListener removes itself from the home when its controller is gone (PSC:84-91)', () => {
-  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
-  const listener = new PhotosController.HomeStoredCamerasChangeListener(controller);
-  listener.photosController = null; // Java's WeakReference cleared by the garbage collector: PSC:83
-  const removed = [];
-  listener.propertyChange({ getSource: () => ({ removePropertyChangeListener: (...args) => removed.push(args) }) });
-  assert.deepEqual(removed, [['STORED_CAMERAS', listener]]); // PSC:86
-});
-
 test('PhotosController.setFileCompressionQuality(Float) takes the float of the quality it is given, which it holds and fires (defect 297)', () => {
   const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
   const listener = recorder();
