@@ -63335,3 +63335,253 @@ V moveView 0.0 0.1
 A release 0 300000000
 A state
 S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=10.0
+@ a wall drawn with the magnetism on to a point whose abscissa is NaN runs the Infinity arm of the wall point's beta (fix round 1, ruling V4-T5-11)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A click 100 100
+V deleteFeedback
+A move 200 150
+V makePointVisible 200.0 150.0
+A move NaN 150
+V makePointVisible NaN 150.0
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n1 100.0 100.0 NaN NaN th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A escape
+V deleteFeedback
+V setCursor DRAW
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a room drawn with the magnetism on to a point whose ordinate is NaN runs the Infinity arm of the room point's beta (fix round 1, ruling V4-T5-11)
+A prefs unit=CENTIMETER magnetism=true
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A click 100 100
+V deleteFeedback
+A move 200 150
+V makePointVisible 200.0 150.0
+A click 200 150
+A move 250 NaN
+V makePointVisible 250.0 NaN
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM n1 [[100.0, 100.0], [186.60254, 150.0], [NaN, NaN]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 250.0 NaN false
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room point resized far away by the mouse lands at a double between two floats, magnetised by Java to another room's point: magnetize and updateMagnetizedPoint round its abscissa (defect 482, fix round 1)
+A room r1 0,0;400,0;400,300;0,300
+A room r2 100000008,0;100000108,0;100000108,100
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A call c.setScale 0.4908
+V setScale 0.4908
+V setCursor SELECTION
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A press 0.3 0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setResizeIndicatorVisible false
+V makePointVisible 0.3 0.0
+V setResizeIndicatorVisible true
+A move 100000000 0
+V makePointVisible 1.0E8 0.0
+A release 100000000 0
+U posted undoRoomResizeName undo=Undo undoRoomResizeName redo=Redo undoRoomResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds '1,499,988.17 m²' TextStyle(24.0 false false CENTER) 5.0000004E7 150.0 0.0
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[1.0000001E8, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+RM r2 [[1.0000001E8, 0.0], [1.0000011E8, 0.0], [1.0000011E8, 100.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.4908
+@ a room point resized far away in y by the mouse lands at a double between two floats, magnetised by Java to another room's point: magnetize and updateMagnetizedPoint round its ordinate (defect 482, fix round 1)
+A room r1 0,0;0,400;300,400;300,0
+A room r2 0,100000008;0,100000108;100,100000108
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A call c.setScale 0.4908
+V setScale 0.4908
+V setCursor SELECTION
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A press 0 0.3
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 150.0 200.0 0.0
+V setResizeIndicatorVisible false
+V makePointVisible 0.0 0.3
+V setResizeIndicatorVisible true
+A move 0 100000000
+V makePointVisible 0.0 1.0E8
+A release 0 100000000
+U posted undoRoomResizeName undo=Undo undoRoomResizeName redo=Redo undoRoomResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds '1,499,988.17 m²' TextStyle(24.0 false false CENTER) 150.0 5.0000004E7 0.0
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[0.0, 1.0000001E8], [0.0, 400.0], [300.0, 400.0], [300.0, 0.0]] lvl=null
+RM r2 [[0.0, 1.0000001E8], [0.0, 1.0000011E8], [100.0, 1.0000011E8]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.4908
+@ walls drawn with the alignment on along a signed zero and to a NaN ordinate: the signum of a zero or NaN difference gives Java's point (ruling V4-T5-8)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A press 5 0 align
+V deleteFeedback
+M selection
+A release 5 0
+A move 5 -0
+M walls ADD n1 -1
+M selection
+V makePointVisible 5.0 -0.0
+A state
+W n1 5.0 0.0 5.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A press 5 -0 align
+V deleteFeedback
+M selection
+A release 5 -0
+A move 5 0
+M walls ADD n2 -1
+M selection
+V makePointVisible 5.0 0.0
+A state
+W n2 5.0 0.0 5.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A escape
+M walls DELETE n2 -1
+V deleteFeedback
+V setCursor DRAW
+A press 5 -0 align
+V deleteFeedback
+M selection
+A release 5 -0
+A move 5 -0
+M walls ADD n3 -1
+M selection
+V makePointVisible 5.0 -0.0
+A state
+W n3 5.0 0.0 5.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A escape
+M walls DELETE n3 -1
+V deleteFeedback
+V setCursor DRAW
+A press -0 7 align
+V deleteFeedback
+M selection
+A release -0 7
+A move 0 7
+M walls ADD n4 -1
+M selection
+V makePointVisible 0.0 7.0
+A state
+W n4 -0.0 7.0 0.0 7.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A escape
+M walls DELETE n4 -1
+V deleteFeedback
+V setCursor DRAW
+A press 100 100 align
+V deleteFeedback
+M selection
+A release 100 100
+A move 100 NaN
+M walls ADD n5 -1
+M selection
+V makePointVisible 100.0 NaN
+A state
+W n5 100.0 100.0 100.0 NaN th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A escape
+M walls DELETE n5 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall typed by its length and angle, then the next wall drawn with the alignment straight down from the typed end (fix round 1, the review's probe of the start rounds)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A click 0 0
+V deleteFeedback
+A move 100 0
+V makePointVisible 100.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [100.0,0.0,7.5] 100.0 0.0
+A call c.updateEditableProperty e:LENGTH 250
+A call c.updateEditableProperty e:ANGLE n:30
+A call c.setEditionActivated false
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [250.0,90.0,7.5] 341.50635 91.50635
+A call c.setAlignmentActivated true
+V makePointVisible 100.0 0.0
+A move 216.50635 37.3
+V makePointVisible 216.50635 37.3
+A move 216.50635 -300.6
+V makePointVisible 216.50635 -300.6
+A move 290.4 -125
+V makePointVisible 290.4 -125.0
+A state
+W n1 0.0 0.0 216.50635 -125.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 216.50635 -125.0 290.50635 -125.0 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0

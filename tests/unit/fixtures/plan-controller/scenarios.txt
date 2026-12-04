@@ -22990,3 +22990,97 @@ press 0 -300000000
 move 0 300000000
 release 0 300000000
 state
+@ a wall drawn with the magnetism on to a point whose abscissa is NaN runs the Infinity arm of the wall point's beta (fix round 1, ruling V4-T5-11)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+wall w1 0 0 400 0 7.5 250
+new
+call c.setFeedbackDisplayed false
+mode WALL_CREATION
+click 100 100
+move 200 150
+move NaN 150
+state
+escape
+state
+@ a room drawn with the magnetism on to a point whose ordinate is NaN runs the Infinity arm of the room point's beta (fix round 1, ruling V4-T5-11)
+prefs unit=CENTIMETER magnetism=true
+wall w1 0 0 400 0 7.5 250
+new
+call c.setFeedbackDisplayed false
+mode ROOM_CREATION
+click 100 100
+move 200 150
+click 200 150
+move 250 NaN
+state
+escape
+state
+@ a room point resized far away by the mouse lands at a double between two floats, magnetised by Java to another room's point: magnetize and updateMagnetizedPoint round its abscissa (defect 482, fix round 1)
+room r1 0,0;400,0;400,300;0,300
+room r2 100000008,0;100000108,0;100000108,100
+new
+call c.setFeedbackDisplayed false
+call c.setScale 0.4908
+select r1
+press 0.3 0
+move 100000000 0
+release 100000000 0
+state
+@ a room point resized far away in y by the mouse lands at a double between two floats, magnetised by Java to another room's point: magnetize and updateMagnetizedPoint round its ordinate (defect 482, fix round 1)
+room r1 0,0;0,400;300,400;300,0
+room r2 0,100000008;0,100000108;100,100000108
+new
+call c.setFeedbackDisplayed false
+call c.setScale 0.4908
+select r1
+press 0 0.3
+move 0 100000000
+release 0 100000000
+state
+@ walls drawn with the alignment on along a signed zero and to a NaN ordinate: the signum of a zero or NaN difference gives Java's point (ruling V4-T5-8)
+new
+listen home
+call c.setFeedbackDisplayed false
+mode WALL_CREATION
+press 5 0 align
+release 5 0
+move 5 -0
+state
+escape
+press 5 -0 align
+release 5 -0
+move 5 0
+state
+escape
+press 5 -0 align
+release 5 -0
+move 5 -0
+state
+escape
+press -0 7 align
+release -0 7
+move 0 7
+state
+escape
+press 100 100 align
+release 100 100
+move 100 NaN
+state
+escape
+state
+@ a wall typed by its length and angle, then the next wall drawn with the alignment straight down from the typed end (fix round 1, the review's probe of the start rounds)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+call c.setFeedbackDisplayed false
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 250
+call c.updateEditableProperty e:ANGLE n:30
+call c.setEditionActivated false
+call c.setAlignmentActivated true
+move 216.50635 37.3
+move 216.50635 -300.6
+move 290.4 -125
+state

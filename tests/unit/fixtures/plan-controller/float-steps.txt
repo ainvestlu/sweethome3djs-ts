@@ -451,7 +451,7 @@
 # pinned   task4 :6842 Math.fround(oldDiameter); | killed by 1 scenario(s)
 # Task 5 (viewcontroller wave, plan 4, rulings V4-T5-*): the same measure for the region :8642-10332 (ResizedPieceOfFurniture to DragAndDropState, and SelectionState), each `Math.fround(` the task's defects
 # add replaced alone by a plain parenthesis (`mut.mjs`, witness-search-task5.txt), the scenarios of scenarios.txt played on the core and compared with OpenJDK 21's lines; the line numbers are those of the tree of the
-# defect's commit. The same two reasons as Task 4's for an unpinned step ("a receiver that rounds again", "the callers pass a float"), each tested against the classes of fix round 4 (operands near Float.MAX_VALUE,
+# defect's commit, and so are the pinned or unpinned statuses (fix round 1 re-measured every step at its HEAD: see the fix round 1 lines below). The same two reasons as Task 4's for an unpinned step ("a receiver that rounds again", "the callers pass a float"), each tested against the classes of fix round 4 (operands near Float.MAX_VALUE,
 # subnormals, the origin, signed zeros and NaN, a receiver read in its source, the harness's fixed answers, the scale's extremes). Since defect 478 (its receiver now rounds), Task 4's three entry
 # rounds of setPieceOfFurnitureSize (:6610-6612) are unpinned: their lines above say so.
 # unpinned task5 :10533 Math.fround(width); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6610) and ResizedPieceOfFurniture.reset (the width field, read from HomePieceOfFurniture.getWidth, a float field written only by rounding setters)
@@ -463,7 +463,7 @@
 # pinned   task5 :10562 Math.fround(piece.getHeightInPlan() * height) | killed by 1 scenario(s)
 # not rounded: the quotients of :10556-10562 (the only use is setWidthInPlan, setDepthInPlan and setHeightInPlan, HomePieceOfFurniture.ts:855, :763, :809, whose first statement rounds them; V4-T3-F2) and
 #              the products scale * get...InPlan() of the pitched branch (setters that round first; a product of two floats is exact in a double, so its round is Java's float product)
-# unpinned task5 :10736 Math.fround(xStart) | the callers pass a float: every caller's start point is a getter of a wall, a dimension line, a room or a polyline point, the last press, or the point of an earlier PointWithAngleMagnetism or WallPointWithAngleMagnetism (floats since this defect); the drawing states' typed X and Y reach their start unrounded (/* floatValue */, Tasks 6-7's regions) and the harness types Floats (defect 479)
+# unpinned task5 :10736 Math.fround(xStart) | the callers pass a float: every caller's start point is a getter of a wall, a dimension line, a room or a polyline point, the last press, or the point of an earlier PointWithAngleMagnetism or WallPointWithAngleMagnetism (floats since this defect); the drawing states' typed X and Y reach their start unrounded (/* floatValue */), and their own arithmetic gives double starts (the next start after a typed length and angle, double(341.50634908080104) in Task 1's divergence): both are Tasks 6-7's steps; the review's probe of a wall typed then drawn on with the alignment (fix round 1, kept in scenarios.txt) and the pairs :10736+:11013, :10737+:11014, :10736+:11117 and :10737+:11118 removed together (fix round 1) turn nothing red (defect 479)
 # unpinned task5 :10737 Math.fround(yStart) | the callers pass a float: as xStart (:10736) (defect 479)
 # pinned   task5 :10738 Math.fround(x) | killed by 1 scenario(s) (defect 479)
 # pinned   task5 :10739 Math.fround(y) | killed by 1 scenario(s) (defect 479)
@@ -495,8 +495,8 @@
 # pinned   task5 :10790 Math.fround(magnetizedLength * Math.sin(magnetismAngle))) | killed by 3 scenario(s) (defect 479)
 # pinned   task5 :10791 Math.fround(magnetismAngle) | killed by 1 scenario(s) (defect 479)
 # unpinned task5 :10808 Math.fround(x) | the callers pass a float: WallPointWithAngleMagnetism and RoomPointWithAngleMagnetism hand it a wall's or a room's point coordinate (a getter) or their newX, cast to a float since defects 480 and 481 (at this commit, no scenario reaches their setX(newX) with a double) (defect 479)
-# pinned   task5 :10824 Math.fround(y) | killed by 1 scenario(s) (defect 479)
-# unpinned task5 :11013 Math.fround(xWall) | the callers pass a float: WallCreationState (the controller's x and y, rounded at its entry), WallDrawingState (its start: the last move, a wall's end, or an earlier wall point; the typed X and Y reach it unrounded, Tasks 6-7's regions, and the harness types Floats) and WallResizeState (the opposite end: Wall getters) (defect 480)
+# pinned   task5 :10824 Math.fround(y) | killed by 1 scenario(s) at defect 479's commit (defect 479); at HEAD of fix round 1 unpinned: the callers pass a float (WallPointWithAngleMagnetism and RoomPointWithAngleMagnetism hand it newY cast since defects 480 and 481, or a point's coordinate)
+# unpinned task5 :11013 Math.fround(xWall) | the callers pass a float: WallCreationState (the controller's x and y, rounded at its entry), WallDrawingState (its start: the last move, a wall's end, or an earlier wall point; the drawing states' typed X and Y reach their start unrounded (/* floatValue */), and their own arithmetic gives double starts (the next start after a typed length and angle, double(341.50634908080104) in Task 1's divergence): both are Tasks 6-7's steps; the review's probe of a wall typed then drawn on with the alignment (fix round 1, kept in scenarios.txt) and the pairs :10736+:11013, :10737+:11014, :10736+:11117 and :10737+:11118 removed together (fix round 1) turn nothing red) and WallResizeState (the opposite end: Wall getters) (defect 480)
 # unpinned task5 :11014 Math.fround(yWall) | the callers pass a float: as xWall (:11013) (defect 480)
 # unpinned task5 :11015 Math.fround(x) | a receiver that rounds again: PointWithAngleMagnetism's entry (:10738), the only use (super) (defect 480)
 # unpinned task5 :11016 Math.fround(y) | a receiver that rounds again: PointWithAngleMagnetism's entry (:10739), the only use (super) (defect 480)
@@ -540,11 +540,11 @@
 # pinned   task5 :11175 Math.fround(margin * margin)){ | killed by 1 scenario(s) (defect 481)
 # pinned   task5 :11182 Math.fround(alpha * xClosestObject + beta) | killed by 1 scenario(s) (defect 481)
 # pinned   task5 :11183 Math.fround(margin * margin)){ | killed by 1 scenario(s) (defect 481)
-# unpinned task5 :10870 Math.fround(x) | the callers pass a float: RoomCreationState and RoomDrawingState (the controller's x and y, the last move); RoomResizeState hands the double x - deltaXToResizePoint today (its own step, Tasks 6-7's region), and the designed resizes of search 11 found no witness through it (defect 482)
-# unpinned task5 :10871 Math.fround(y) | the callers pass a float: as x (:10870) (defect 482)
+# unpinned task5 :10870 Math.fround(x) | a receiver that rounds again: updateMagnetizedPoint's entry (:10900), the only use that decides anything (this.x = x is read only when the point is magnetised, and then it is a point's coordinate); removed together with :10900, the room resize of fix round 1 (a double 99999999.7 whose float is 1e8, at the margin's distance from another room's point) turns red (defect 482, corrected in fix round 1: the first reason, "the callers pass a float", was false: RoomResizeState hands a double)
+# unpinned task5 :10871 Math.fround(y) | a receiver that rounds again: updateMagnetizedPoint's entry (:10901), as :10870; removed together with :10901, the room resize in y of fix round 1 turns red (defect 482, corrected in fix round 1)
 # pinned   task5 :10892 Math.fround(margin * margin) | killed by 1 scenario(s) (defect 482)
-# unpinned task5 :10900 Math.fround(x) | the callers pass a float: its only caller, magnetize, hands it its own x rounded at entry (:10870) (defect 482)
-# unpinned task5 :10901 Math.fround(y) | the callers pass a float: its only caller, magnetize, hands it its own y rounded at entry (:10871) (defect 482)
+# unpinned task5 :10900 Math.fround(x) | the callers pass a float: its only caller, magnetize, hands it its x rounded at entry (:10870); the two rounds cover for each other: removed together, the fix round 1 resize scenario turns red (defect 482)
+# unpinned task5 :10901 Math.fround(y) | the callers pass a float: its only caller, magnetize, hands it its y rounded at entry (:10871); removed together with it, the fix round 1 resize scenario in y turns red (defect 482)
 # pinned   task5 :12077 Math.fround(dx * 10), Math.fround(dy * 10)) | killed by 1 scenario(s) (defect 483)
 # pinned   task5 :12077 Math.fround(dy * 10)) | killed by 1 scenario(s) (defect 483)
 # pinned   task5 :12108 Math.fround((this.xLastMouseMove - newX) / this.__parent.get | killed by 1 scenario(s) (defect 483)
@@ -644,3 +644,6 @@
 # pinned   task5 :12109 Math.fround((this.yLastMouseMove - newY) | 0) | killed by 1 scenario(s) (defect 492; the int difference widened to a float)
 # pinned   task5 :12108 (this.xLastMouseMove - newX) | 0 | killed by 1 scenario(s) (defect 492; the int difference's 32-bit wrap, `| 0` removed)
 # pinned   task5 :12109 (this.yLastMouseMove - newY) | 0 | killed by 1 scenario(s) (defect 492; the int difference's 32-bit wrap, `| 0` removed)
+# Fix round 1 (rulings V4-T5-F2 and V4-T5-F3): every Math.fround of the region re-measured at the round's HEAD, after defect 492 (95 steps; the line numbers above stay those of each defect's commit):
+# 72 pinned, 23 unpinned; the only change of status is :10824 (setY), unpinned since defects 480 and 481 cast newY. Pairs removed together: magnetize's and updateMagnetizedPoint's rounds
+# (:10870+:10900, :10871+:10901) turn the two room resize scenarios of fix round 1 red; the start pairs :10736+:11013, :10737+:11014, :10736+:11117 and :10737+:11118 turn nothing red.
