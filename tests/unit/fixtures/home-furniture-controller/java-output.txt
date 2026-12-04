@@ -3107,6 +3107,23 @@ A call c.modifyFurniture
 X java.lang.ClassCastException: class com.eteks.sweethome3d.model.HomePieceOfFurniture cannot be cast to class com.eteks.sweethome3d.model.HomeLight (com.eteks.sweethome3d.model.HomePieceOfFurniture and com.eteks.sweethome3d.model.HomeLight are in unnamed module of loader 'app')
 A show a
 Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ the additional properties of a piece are set in the order Java's HashMap lists their names
+A prefs cur=EUR
+A addprop c:STRING b:STRING a:STRING weight:STRING color:STRING height:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen a
+A call c.setAdditionalProperties addl:c=1,b=2,a=3,weight=4,color=5,height=6
+A call c.modifyFurniture
+M a a null '3'
+M a b null '2'
+M a c null '1'
+M a color null '5'
+M a weight null '4'
+M a height null '6'
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
 @ the preset transformations at an index that does not exist of a piece without presets fail as an ArrayList does
 A piece a plain 40 50 90 100 200 5 0.5
 A select a

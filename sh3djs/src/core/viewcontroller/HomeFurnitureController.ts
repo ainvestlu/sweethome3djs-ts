@@ -1115,15 +1115,22 @@ class HomeFurnitureController implements Controller {
     }
 
     /**
-     * Returns the entries of <code>map</code> in the order they were set.
+     * Returns the entries of <code>map</code> in the order Java's <code>HashMap&lt;String, ...&gt;</code> iterates them after the puts of the entries in the order of
+     * the map: by bucket of its table (16, doubled while the entries outnumber three quarters of it), a bucket in the order its entries came. A bucket of 8 names or more,
+     * which Java may treeify, is not reproduced (defect 436).
      * @private
      */
-    static entriesOf<V>(map: Map<string | null, V>): Array<[string | null, V]> {
-        const entries: Array<[string | null, V]> = [];
+    static inJavaHashMapOrder<V>(map: Map<string | null, V>): Array<[string | null, V]> {
+        let capacity = 16;
+        while (map.size > capacity * 0.75) {
+            capacity *= 2;
+        }
+        const entries: Array<{ entry: [string | null, V], bucket: number, index: number }> = [];
         map.forEach((value, name) => {
-            entries.push([name, value]);
+            const hash: number = name === null ? 0 : JavaString.hashCode(name);
+            entries.push({ entry: [name, value], bucket: (capacity - 1) & (hash ^ (hash >>> 16)), index: entries.length });
         });
-        return entries;
+        return entries.sort((a, b) => a.bucket - b.bucket || a.index - b.index).map((e) => e.entry);
     }
 
     /**
@@ -2075,7 +2082,7 @@ class HomeFurnitureController implements Controller {
                     piece.setNameVisible(nameVisible);
                 }
                 if (additionalProperties != null){
-                    for (const [name, value] of HomeFurnitureController.entriesOf(additionalProperties)) {
+                    for (const [name, value] of HomeFurnitureController.inJavaHashMapOrder(additionalProperties)) {
                         piece.setProperty(name, value);
                     }
                 }
@@ -2647,7 +2654,7 @@ namespace HomeFurnitureController {
                 this.piece.setProperty(name, this.properties.get(name) ?? null);
             }
             // Reset removed properties
-            for (const [name, value] of HomeFurnitureController.entriesOf(this.properties)) {
+            for (const [name, value] of HomeFurnitureController.inJavaHashMapOrder(this.properties)) {
                 if (propertyNames.indexOf(name) < 0) {
                     this.piece.setProperty(name, value);
                 }

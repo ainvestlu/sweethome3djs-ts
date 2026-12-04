@@ -2707,12 +2707,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2910,
-      "total": 2926
+      "covered": 2915,
+      "total": 2933
     },
     "branches": {
-      "covered": 739,
-      "total": 835
+      "covered": 742,
+      "total": 840
     },
     "functions": {
       "covered": 116,

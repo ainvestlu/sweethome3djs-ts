@@ -1704,6 +1704,16 @@ call c.setLightPower 0.5
 call c.modifyFurniture
 show a
 
+@ the additional properties of a piece are set in the order Java's HashMap lists their names
+prefs cur=EUR
+addprop c:STRING b:STRING a:STRING weight:STRING color:STRING height:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen a
+call c.setAdditionalProperties addl:c=1,b=2,a=3,weight=4,color=5,height=6
+call c.modifyFurniture
+
 @ the preset transformations at an index that does not exist of a piece without presets fail as an ArrayList does
 piece a plain 40 50 90 100 200 5 0.5
 select a
