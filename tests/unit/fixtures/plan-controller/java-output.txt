@@ -62336,3 +62336,123 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call d2.isLeftPointAt 313.8526611328125 41.9157829284668 d:22.68527042865753
 R false
+@ Wall.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsPoint d:-6.088248521089554 1.6548058986663818 5
+R false
+@ Wall.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsPoint 5.076092720031738 d:7.05609518289566 0
+R true
+@ Wall.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsPoint 259.5711669921875 72.93733978271484 d:6.61302924156189
+R true
+@ Wall.containsPoint (with baseboards) rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsPoint d:96.27230215072632 37.60682678222656 true 0
+R false
+@ Wall.containsPoint (with baseboards) rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsPoint 194.03347778320312 d:59.81060767173767 true 0
+R true
+@ Wall.containsPoint (with baseboards) rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsPoint 308.0740966796875 101.55867767333984 true d:5.985855132341385
+R false
+@ Wall.isMiddlePointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.isMiddlePointAt d:152.6920747756958 57.24003982543945 3.3333332538604736
+R false
+@ Wall.isMiddlePointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.isMiddlePointAt 147.57701110839844 d:65.2410454750061 10
+R true
+@ Wall.isMiddlePointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.isMiddlePointAt 209.88400268554688 62.6148681640625 d:57.79573631286621
+R true
+@ Wall.containsWallStartAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsWallStartAt d:-10.45101684331894 -6.911142826080322 10
+R true
+@ Wall.containsWallStartAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsWallStartAt 12.054466247558594 d:-14.491040647029877 10
+R true
+@ Wall.containsWallStartAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsWallStartAt 13.609241485595703 -7.62952184677124 d:11.520992636680603
+R false
+@ Wall.containsWallEndAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsWallEndAt d:298.5678462982178 93.23406982421875 3.3333332538604736
+R false
+@ Wall.containsWallEndAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsWallEndAt 300.38775634765625 d:92.67562246322632 3.3333332538604736
+R false
+@ Wall.containsWallEndAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 489)
+A wall w1 0.5 0.25 300.5 100.75 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.containsWallEndAt 306.9728088378906 97.11604309082031 d:4.88453671336174
+R true

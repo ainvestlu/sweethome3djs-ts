@@ -944,10 +944,11 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      */
     public containsPoint(x: number, y: number, includeBaseboards: boolean, margin: number): boolean;
     public containsPoint(x: number, y: number, includeBaseboardsOrMargin: boolean | number, margin?: number): boolean {
+        // Java's float parameters (Wall.java:1097, :1106, defect 489), rounded in each branch of the chain (docs/AUDIT.md, form 2)
         if (arguments.length === 3) {
-            return Wall.containsShapeAtWithMargin(this.getShape(false), x, y, includeBaseboardsOrMargin as number);
+            return Wall.containsShapeAtWithMargin(this.getShape(false), Math.fround(x), Math.fround(y), Math.fround(includeBaseboardsOrMargin as number));
         } else {
-            return Wall.containsShapeAtWithMargin(this.getShape(includeBaseboardsOrMargin as boolean), x, y, margin as number);
+            return Wall.containsShapeAtWithMargin(this.getShape(includeBaseboardsOrMargin as boolean), Math.fround(x), Math.fround(y), Math.fround(margin as number));
         }
     }
 
@@ -956,6 +957,9 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code>; the ends of the middle line are float halves of float sums, as Java's (defect 137).
      */
     public isMiddlePointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Wall.java:1114, defect 489)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const wallPoints = this.getPoints();
         const leftSideMiddlePointIndex = Math.floor(wallPoints.length / 4);
         const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
@@ -980,6 +984,9 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code> around it.
      */
     public containsWallStartAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Wall.java:1133, defect 489)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const wallPoints = this.getPoints();
         const startLine = new java.awt.geom.Line2D.Float(wallPoints[0][0], wallPoints[0][1],
             wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
@@ -991,6 +998,9 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code> around it.
      */
     public containsWallEndAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Wall.java:1145, defect 489)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const wallPoints = this.getPoints();
         const endPointIndex = Math.floor(wallPoints.length / 2);
         const endLine = new java.awt.geom.Line2D.Float(wallPoints[endPointIndex - 1][0], wallPoints[endPointIndex - 1][1],
