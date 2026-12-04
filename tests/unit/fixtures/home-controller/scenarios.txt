@@ -1615,3 +1615,23 @@ select g
 clip null
 call c.pasteToGroup
 undo
+# defect 447
+@ addFurnitureToGroup and pasteToGroup cast the first selected item to a group
+piece p1 plain 40 50 90 0 0 0 0
+piece cl1 plain 40 50 90 0 0 0 0 home=no
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1
+select
+call c.addFurnitureToGroup
+select p1
+call c.addFurnitureToGroup
+clip cl1
+select
+call c.pasteToGroup
+select p1
+call c.pasteToGroup
+pieces

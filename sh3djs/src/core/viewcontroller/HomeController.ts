@@ -1056,7 +1056,22 @@ class HomeController implements Controller {
      * Adds the selected furniture in catalog to the selected group and selects it.
      */
     public addFurnitureToGroup() {
-        this.addFurniture(<HomeFurnitureGroup><any>/* get */this.home.getSelectedItems()[0]);
+        this.addFurniture(this.getFirstSelectedGroup());
+    }
+
+    /**
+     * Returns the first selected item cast to a furniture group, as Java's <code>(HomeFurnitureGroup)home.getSelectedItems().get(0)</code> does.
+     */
+    getFirstSelectedGroup(): HomeFurnitureGroup {
+        const selectedItems: Array<Selectable> = this.home.getSelectedItems();
+        if (selectedItems.length === 0){
+            throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
+        }
+        const item: Selectable = selectedItems[0];
+        if (!(item instanceof HomeFurnitureGroup)){
+            throw ClassCastException.cannotCast((item.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomeFurnitureGroup");
+        }
+        return item;
     }
 
     addFurniture(group: HomeFurnitureGroup) {
@@ -1468,7 +1483,7 @@ class HomeController implements Controller {
         const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
         undoSupport.beginUpdate();
         const addedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(this.getView().getClipboardItems());
-        this.getFurnitureController().addFurnitureToGroup(addedFurniture, <HomeFurnitureGroup><any>/* get */this.home.getSelectedItems()[0]);
+        this.getFurnitureController().addFurnitureToGroup(addedFurniture, this.getFirstSelectedGroup());
         this.adjustFurnitureSizeAndElevation(addedFurniture, true);
         undoSupport.postEdit(new LocalizedUndoableEdit(this.preferences, HomeController, "undoPasteToGroupName"));
         undoSupport.endUpdate();
