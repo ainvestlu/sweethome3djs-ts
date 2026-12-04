@@ -1,0 +1,1420 @@
+@ the application shape names the home and updates the recent homes
+prefs recent=a.sh3d,house.sh3d
+name house.sh3d
+prefs recent=a.sh3d,house.sh3d
+new app
+state
+call c.getRecentHomes
+call c.getContentManager
+@ the preferences shape has no application: no recent homes, no version, no content manager
+prefs recent=a.sh3d
+name house.sh3d
+new prefs
+state
+call c.getRecentHomes
+call c.getContentManager
+call c.getView
+actions all
+@ the content manager shapes
+new app cm
+call c.getContentManager
+new prefs cm
+call c.getContentManager
+@ a home of a more recent version warns the user once the view exists
+name house.sh3d
+version 99999
+new app
+call c.getView
+call c.getView
+@ a home without a name of a more recent version does not warn
+version 99999
+new app
+call c.getView
+@ the recent homes are dropped and deleteRecentHomes disables its action
+prefs recent=a.sh3d,b.sh3d
+new app
+call c.getView
+call c.deleteRecentHomes
+call c.getRecentHomes
+state
+@ the default actions of a home with levels, a background image, a sorted furniture and stored cameras
+level l1 Ground 0 12 250 bg=visible
+level l2 First 262 12 250 viewable=false
+camera cam1 first 1 2 3 0.5 0.25 1
+stored cam1
+addprop Color Weight
+call home.setFurnitureSortedPropertyName s:NAME
+call home.setSelectedLevel i:l1
+new app
+quiet on
+call c.getView
+actions all
+state
+@ the default actions when the observer camera is the home camera and the selected level is not viewable
+level l1 Ground 0 12 250 viewable=false bg=hidden
+call home.setSelectedLevel i:l1
+call home.setCamera i:obscam
+new app
+call c.getView
+@ the sub controllers are made once and share the view factory
+new app cm
+call c.getFurnitureCatalogController
+call c.getFurnitureCatalogController
+call c.getFurnitureController
+call c.getFurnitureController
+call c.getPlanController
+call c.getPlanController
+call c.getHomeController3D
+call c.getHomeController3D
+@ the focused view decides copy, cut and delete
+piece p1 plain 40 50 90 0 0 0 0
+wall w1 0 0 100 0
+catalog cat1 plain 30 30 30
+register cat1
+new app
+quiet on
+view
+select p1
+mark
+focus furniture
+actions
+focus plan
+actions
+focus view3d
+actions
+prefs editing3d=true
+focus view3d
+actions
+focus catalog
+actions
+focus null
+actions
+@ the catalog selection enables adding and modifying
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+catalog cat2 plain 30 30 30 name=Tub
+register cat2
+new app
+quiet on
+view
+mark
+call fcc.setSelectedFurniture list:cat1
+actions
+focus catalog
+actions
+call fcc.setSelectedFurniture list:cat1,cat2
+actions
+call fcc.setSelectedFurniture list:
+actions
+@ a group selected with a catalog selection enables adding to the group
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+group g p1 p2
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+quiet on
+view
+focus furniture
+mark
+call fcc.setSelectedFurniture list:cat1
+select g
+actions
+@ furniture selections: groupable pieces, two, three, a group, a piece in a group
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+piece p3 plain 40 50 90 200 0 0 0
+piece p4 plain 40 50 90 300 0 0 0
+group g p3 p4
+new app
+quiet on
+view
+focus furniture
+mark
+select p1
+actions
+select p1 p2
+actions
+select p1 p2 p3
+actions
+select g
+actions
+select p1 g
+actions
+call home.setSelectedItems list:p1,p2
+actions
+@ a piece alone in the home selection of the plan with a non viewable level
+level l1 Ground 0 12 250 viewable=false
+piece p1 plain 40 50 90 0 0 0 0 level=l1
+piece p2 plain 40 50 90 100 0 0 0 level=l1
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+quiet on
+view
+focus plan
+call fcc.setSelectedFurniture list:cat1
+select p1 p2
+actions all
+@ wall selections: one, two with free ends, joined, arcs
+wall w1 0 0 100 0
+wall w2 100 0 100 100 start=w1
+wall w3 0 0 0 100
+wall w4 200 0 300 0 arc=1
+wall w5 300 0 300 100
+call w1.setWallAtEnd i:w2
+new app
+quiet on
+view
+focus plan
+mark
+select w1
+actions
+select w1 w2
+actions
+select w1 w5
+actions
+select w1 w2 w3
+actions
+select w3 w5
+actions
+select w4 w5
+actions
+select w1 w3 w5
+actions
+@ walls with both ends joined count as no free end
+wall w1 0 0 100 0
+wall w2 100 0 100 100
+wall w3 100 100 0 100
+wall w4 0 100 0 0
+call w1.setWallAtStart i:w4
+call w1.setWallAtEnd i:w2
+call w2.setWallAtStart i:w1
+call w2.setWallAtEnd i:w3
+call w3.setWallAtStart i:w2
+call w3.setWallAtEnd i:w4
+call w4.setWallAtStart i:w3
+call w4.setWallAtEnd i:w1
+new app
+quiet on
+view
+focus plan
+mark
+select w1 w2
+actions
+select w1 w2 w3 w4
+actions
+@ rooms, polylines, dimension lines, labels and the compass
+room r1 0,0;100,0;100,100
+room r2 0,0;100,0;100,100;0,100
+poly pl1 0,0;10,10
+dim d1 0 0 100 0
+label b1 Hello 0 0
+new app
+quiet on
+view
+focus plan
+mark
+select r1
+actions
+select r2
+actions
+select r1 r2
+actions
+call pc.setMode e:Mode.WALL_CREATION
+select r2
+actions
+call pc.setMode e:Mode.SELECTION
+select pl1
+actions
+select d1
+actions
+select b1
+actions
+select compass
+actions
+select
+actions
+@ the plan in a modification state disables most actions and enables the others again
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+wall w1 0 0 100 0
+new app
+quiet on
+view
+focus plan
+select p1 p2 w1
+mark
+listen pc
+call pc.pressMouse 500 500 1 false false
+call pc.moveMouse 600 600
+actions
+call pc.releaseMouse 600 600
+actions
+@ the catalogs and the preferences are written once all changes are notified
+catalog cat1 plain 30 30 30 name=Box
+new app
+call c.getView
+register cat1
+unregister cat1
+regtexture wood
+prefs magnetism=true
+prefs unit=INCH
+prefs magnetism=false
+@ a failing write shows the error once and is not tried again
+prefs failwrite=true
+new app
+call c.getView
+prefs magnetism=true
+prefs magnetism=false
+prefs failwrite=false
+prefs magnetism=true
+@ the language change refreshes the names of the undo and redo actions
+piece p1 plain 40 50 90 0 0 0 0 home=no
+new app
+call c.getView
+call prefs.setLanguage s:en_GB
+call c.cut list:
+call prefs.setLanguage s:en_US
+undo
+call prefs.setLanguage s:en_GB
+redo
+@ the notifications of the undo support: posting an edit, undo, redo, the saved state
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+new app
+quiet on
+call c.getView
+mark
+listen home
+call c.cut list:p1
+state
+call c.cut list:p2
+state
+undo
+state
+undo
+state
+redo
+state
+undo
+undo
+@ undoing back to the saved state clears the modified flag unless a not undoable change was made
+piece p1 plain 40 50 90 0 0 0 0
+new app
+quiet on
+call c.getView
+modified false
+call c.cut list:p1
+state
+undo
+state
+call home.setStoredCameras list:
+state
+redo
+undo
+state
+modified false
+state
+@ the not undoable modifications of the home and the environment mark it modified
+new app
+quiet on
+call c.getView
+modified false
+state
+call env.setVideoWidth 640
+state
+modified false
+call env.setPhotoWidth 800
+state
+call env.setPhotoAspectRatio e:AspectRatio.RATIO_4_3
+state
+modified false
+call env.setPhotoWidth 900
+state
+modified false
+call env.setPhotoHeight 700
+state
+call env.setPhotoAspectRatio e:AspectRatio.VIEW_3D_RATIO
+modified false
+call env.setPhotoWidth 910
+state
+call env.setPhotoHeight 710
+state
+modified false
+call env.setObserverCameraElevationAdjusted false
+state
+modified false
+call env.setVideoAspectRatio e:AspectRatio.RATIO_16_9
+state
+modified false
+call env.setVideoFrameRate 30
+state
+modified false
+call env.setVideoQuality 2
+state
+modified false
+call env.setCeillingLightColor 255
+state
+modified false
+call env.setPhotoQuality 2
+state
+modified false
+call obs.setTime 1000
+state
+modified false
+call top.setTime 1000
+state
+modified false
+call obs.setLens e:Lens.FISHEYE
+state
+modified false
+call top.setLens e:Lens.FISHEYE
+state
+modified false
+call obs.setX 10
+state
+@ levels: adding selects the level, deleting refreshes, the background image and the viewable state of a level are followed
+catalog cat1 plain 30 30 30
+new app
+quiet on
+call c.getView
+mark
+listen home
+call c.getPlanController
+level l1 Ground 0 12 250
+actions
+level l2 First 262 12 250 bg=visible
+actions
+call l2.setViewable false
+actions
+call l2.setBackgroundImage bg:hidden
+actions
+call l2.setBackgroundImage null
+actions
+call l2.setViewable true
+actions
+call home.setSelectedLevel i:l1
+actions
+call home.setSelectedLevel null
+actions
+call home.deleteLevel i:l2
+actions
+call home.deleteLevel i:l1
+actions
+@ a level that is not viewable switches the plan back to the selection mode
+level l1 Ground 0 12 250
+new app
+quiet on
+call c.getView
+call pc.setMode e:Mode.WALL_CREATION
+call l1.setViewable false
+state
+call l1.setViewable true
+call pc.setMode e:Mode.PANNING
+call l1.setViewable false
+state
+call l1.setViewable true
+call pc.setMode e:Mode.ROOM_CREATION
+call l1.setViewable false
+state
+@ the selected level filters the selection, an all levels selection is kept
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece p1 plain 40 50 90 0 0 0 0 level=l1
+piece p2 plain 40 50 90 100 0 0 0 level=l2
+wall w1 0 0 100 0 level=l1
+new app
+quiet on
+call c.getView
+call home.setSelectedLevel i:l1
+select p1 w1 compass
+state
+call home.setSelectedLevel i:l2
+state
+select p2
+call home.setAllLevelsSelection true
+call home.setSelectedLevel i:l1
+state
+@ the stored cameras enable the points of view actions
+camera cam1 first 1 2 3 0.5 0.25 1
+new app
+quiet on
+call c.getView
+mark
+stored cam1
+actions
+stored
+actions
+@ the background image of the home and of the selected level
+level l1 Ground 0 12 250
+new app
+quiet on
+call c.getView
+mark
+bg home
+actions
+bg home state=hidden
+actions
+bg home state=none
+actions
+call home.setSelectedLevel i:l1
+bg l1 state=visible
+actions
+call l1.setViewable false
+actions
+@ the sorted furniture enables the descending order and the compass visibility the select all action
+new app
+quiet on
+call c.getView
+focus plan
+mark
+call home.setFurnitureSortedPropertyName s:NAME
+actions
+call home.setFurnitureSortedPropertyName null
+actions
+call compass.setVisible false
+actions
+call compass.setVisible true
+actions
+call home.setCamera i:obscam
+actions
+call home.setCamera i:topcam
+actions
+@ the plan scale and mode enable the zoom actions and the selection actions
+wall w1 0 0 100 0
+new app
+quiet on
+call c.getView
+select w1
+mark
+call c.zoomIn
+actions
+call c.zoomIn
+actions
+call pc.setMode e:Mode.WALL_CREATION
+actions
+state
+@ adding and deleting items enable the select all action
+new app
+quiet on
+call c.getView
+focus plan
+mark
+wall w1 0 0 100 0
+actions
+call home.deleteWall i:w1
+actions
+piece p1 plain 40 50 90 0 0 0 0
+actions
+focus furniture
+actions
+call home.deletePieceOfFurniture i:p1
+actions
+@ addHomeFurniture adds the selected catalog pieces in the selection mode
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+catalog cat2 door 90 10 200 name=Door
+register cat2
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1,cat2
+call pc.setMode e:Mode.WALL_CREATION
+homelisten
+call c.addHomeFurniture
+pieces
+state
+undo
+pieces
+redo
+pieces
+@ addHomeFurniture with no catalog selection adds nothing
+new app
+quiet on
+call c.getView
+call pc.setMode e:Mode.WALL_CREATION
+call c.addHomeFurniture
+state
+pieces
+@ addHomeFurniture with magnetism rounds the sizes of the new pieces
+prefs magnetism=true
+catalog cat1 plain 30.04 29.96 30 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1
+call c.addHomeFurniture
+pieces
+prefs unit=INCH
+call c.addHomeFurniture
+pieces
+@ addFurnitureToGroup adds the selected catalog pieces to the selected group
+prefs magnetism=true
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+group g p1 p2
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1
+select g
+call c.addFurnitureToGroup
+pieces
+undo
+pieces
+@ modifySelectedFurniture goes to the focused controller
+piece p1 plain 40 50 90 0 0 0 0
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+select p1
+call c.modifySelectedFurniture
+focus furniture
+call c.modifySelectedFurniture
+focus plan
+call c.modifySelectedFurniture
+focus view3d
+call c.modifySelectedFurniture
+focus catalog
+call fcc.setSelectedFurniture list:cat1
+call c.modifySelectedFurniture
+@ the library imports ask the view, the preferences and report failures
+new app cm
+call c.getView
+ans showImportLanguageLibraryDialog s:lang.jar
+call c.importLanguageLibrary
+ans showImportFurnitureLibraryDialog s:furn.sh3f
+call c.importFurnitureLibrary
+ans showImportTexturesLibraryDialog s:tex.sh3t
+call c.importTexturesLibrary
+ans showImportLanguageLibraryDialog null
+call c.importLanguageLibrary
+call c.importLanguageLibrary s:l.jar
+call c.importFurnitureLibrary s:f.sh3f
+call c.importTexturesLibrary s:t.sh3t
+prefs libexists=true
+ans confirmReplaceLanguageLibrary false
+ans confirmReplaceFurnitureLibrary false
+ans confirmReplaceTexturesLibrary false
+call c.importLanguageLibrary s:l.jar
+call c.importFurnitureLibrary s:f.sh3f
+call c.importTexturesLibrary s:t.sh3t
+ans confirmReplaceLanguageLibrary true
+ans confirmReplaceFurnitureLibrary true
+ans confirmReplaceTexturesLibrary true
+call c.importLanguageLibrary s:l.jar
+call c.importFurnitureLibrary s:f.sh3f
+call c.importTexturesLibrary s:t.sh3t
+prefs libfail=true
+call c.importLanguageLibrary s:l.jar
+call c.importFurnitureLibrary s:f.sh3f
+call c.importTexturesLibrary s:t.sh3t
+@ the library imports without a content manager name the library as given
+new app
+call c.getView
+call c.importFurnitureLibrary s:f.sh3f
+call c.importTexturesLibrary s:t.sh3t
+@ importFurniture and importTexture open their wizards
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+call c.getView
+call c.importFurniture
+focus catalog
+call c.importFurniture
+call c.importTexture
+@ undo and redo update the actions and the undo names
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+new app
+call c.getView
+call c.cut list:p1
+call c.cut list:p2
+undo
+undo
+undo
+redo
+redo
+redo
+call c.cut list:p1
+@ cut deletes the items in one edit
+piece p1 plain 40 50 90 0 0 0 0
+wall w1 0 0 100 0
+label b1 Hello 5 5
+new app
+quiet on
+call c.getView
+call c.cut list:p1,w1,b1
+pieces
+items
+undo
+pieces
+items
+@ paste adds items, shifted by 20 when they overlap the selection
+piece p1 plain 40 50 90 0 0 0 0
+piece p1c plain 40 50 90 0 0 0 0 home=no
+piece p2c plain 40 50 90 7 7 0 0 home=no
+wall w1 0 0 100 0
+wall w1c 0 0 100 0 home=no
+new app
+quiet on
+call c.getView
+select p1
+call c.paste list:p1c
+pieces
+select w1
+call c.paste list:w1c
+items
+select p1
+call c.paste list:p2c
+pieces
+undo
+undo
+pieces
+@ paste of two items against a selection of two
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+piece p1c plain 40 50 90 0 0 0 0 home=no
+piece p2c plain 40 50 90 100 0 0 0 home=no
+piece p3c plain 40 50 90 300 0 0 0 home=no
+new app
+quiet on
+call c.getView
+select p1 p2
+call c.paste list:p1c,p2c
+pieces
+select p1 p2
+call c.paste list:p1c,p3c
+pieces
+select p1
+call c.paste list:p1c,p2c
+select
+call c.paste list:p3c
+@ paste of the compass alone adds nothing, with others it removes the compass
+piece p1 plain 40 50 90 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.paste list:compass
+pieces
+state
+call c.paste list:compass,p1
+pieces
+@ cut of the compass and paste with magnetism
+prefs magnetism=true
+piece p1 plain 40.04 50.02 90.3 0 0 0.04 0 home=no
+group g1 p1 home=no
+piece p2 door 90.04 10.02 200.3 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.paste list:p1,p2
+pieces
+@ drop with a destination view and a delta
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 door 90 10 200 20 20 0 0 home=no
+piece p3 plain 40 50 90 0 0 0 0
+new app
+quiet on
+call c.getView
+call c.drop list:p1 30 40
+pieces
+call c.drop list:p2 v:furniture 5 6
+pieces
+undo
+undo
+pieces
+@ drop on the plan or the 3D view with magnetism
+prefs magnetism=true
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:p1 v:plan 30 40
+pieces
+call c.drop list:p2 v:view3d 30 40
+pieces
+@ drop on the plan of two items with magnetism does not adjust the magnetized piece
+prefs magnetism=true
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:p1,p2 v:plan 30 40
+pieces
+@ drop before an item of the furniture list
+piece p1 plain 40 50 90 10 10 0 0
+piece p2 plain 40 50 90 20 10 0 0
+piece p3 plain 40 50 90 30 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:p3 v:furniture i:p2
+pieces
+call c.drop list:p3 v:plan i:p2
+@ drop with a level and an elevation selects the level
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+prefs magnetism=true
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 plain 40 50 90 10 10 0 0 home=no
+piece p3 plain 40 50 90 10 10 0 0 home=no
+piece p4 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call home.setSelectedLevel i:l1
+call c.drop list:p1 v:plan i:l1 5 5 12.5
+pieces
+call c.drop list:p2 v:plan i:l2 5 5 -7
+pieces
+state
+undo
+state
+redo
+state
+call c.drop list:p3 v:plan i:l2 5 5 null
+pieces
+prefs magnetism=false
+call c.drop list:p4 v:plan i:l2 5 5 3
+pieces
+@ drop with a level and an all levels selection restores the selection mode on undo
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p0 plain 40 50 90 10 10 0 0 level=l1
+new app
+quiet on
+call c.getView
+call home.setSelectedLevel i:l1
+select p0
+call home.setAllLevelsSelection true
+call c.drop list:p1 v:plan i:l2 5 5 1
+state
+undo
+state
+@ the drop of files imports each model and moves what was imported
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 plain 40 50 90 10 10 0 0 home=no
+hook displayView:wizard p1
+hook displayView:wizard p2
+new app
+quiet on
+call c.getView
+call c.dropFiles list:s:a.obj,s:b.obj 15 25
+pieces
+state
+undo
+pieces
+redo
+state
+@ the drop of files that import nothing posts nothing
+new app
+quiet on
+call c.getView
+call c.dropFiles list:s:a.obj 15 25
+state
+@ pasteToGroup adds the clipboard furniture to the selected group
+prefs magnetism=true
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+group g p1 p2
+piece c1 plain 40.04 50.02 90 0 0 0 0 home=no
+piece c2 door 90.04 10.02 200 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+select g
+clip c1 c2
+call c.pasteToGroup
+pieces
+undo
+pieces
+@ paste style of a piece with materials
+piece p1 plain 40 50 90 0 0 0 0
+piece cl1 plain 40 50 90 0 0 0 0 home=no mats=m1/255/null/0.5|m2/null/wood/null shin=0.25
+new app
+quiet on
+call c.getView
+select p1
+clip cl1
+focus furniture
+call c.pasteStyle
+pieces
+undo
+pieces
+@ paste style of a piece with a texture, a color, nothing, shininess
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0 color=16711680
+piece t1 plain 40 50 90 0 0 0 0 home=no tex=wood shin=0
+piece t2 plain 40 50 90 0 0 0 0 home=no color=255 shin=1
+piece t3 plain 40 50 90 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+select p1 p2
+clip t1
+call c.pasteStyle
+pieces
+clip t2
+call c.pasteStyle
+pieces
+clip t3
+call c.pasteStyle
+pieces
+@ paste style of a wall
+wall w1 0 0 100 0 pattern=hatch
+wall w2 0 0 100 100 left=255 right=65280 top=16711680 shin=0.5 pattern=hatch
+wall cl1 0 0 100 0 home=no left=16711680 right=255 top=65280 shin=0.25 pattern=crosshatch
+wall cl2 0 0 100 0 home=no lefttex=wood righttex=brick pattern=foreground
+wall cl3 0 0 100 0 home=no pattern=hatch
+new app
+quiet on
+call c.getView
+select w1 w2
+clip cl1
+call c.pasteStyle
+items
+clip cl2
+call c.pasteStyle
+items
+clip cl3
+call c.pasteStyle
+items
+undo
+items
+@ paste style of a room
+room r1 0,0;100,0;100,100
+room r2 0,0;100,0;100,100 floor=255 ceiling=65280 shin=0.5
+room cl1 0,0;100,0;100,100 home=no floor=16711680 ceiling=255 shin=0.25
+room cl2 0,0;100,0;100,100 home=no floortex=wood ceilingtex=brick
+room cl3 0,0;100,0;100,100 home=no
+new app
+quiet on
+call c.getView
+select r1 r2
+clip cl1
+call c.pasteStyle
+items
+clip cl2
+call c.pasteStyle
+items
+clip cl3
+call c.pasteStyle
+items
+@ paste style of a polyline and a label
+poly pl1 0,0;10,10
+poly pl2 0,0;10,10 color=255 thickness=4 dash=DOT
+poly cl1 0,0;10,10 home=no color=16711680 thickness=2 dash=DASH
+label b1 Hello 0 0
+label b2 World 0 0 color=255 style=Arial/24/-
+label cl2 Style 0 0 home=no color=16711680 style=Serif/12/-
+label cl3 Plain 0 0 home=no
+new app
+quiet on
+call c.getView
+select pl1 pl2
+clip cl1
+call c.pasteStyle
+items
+select b1 b2
+clip cl2
+call c.pasteStyle
+items
+clip cl3
+call c.pasteStyle
+items
+undo
+items
+@ paste style selecting nothing of the kind changes nothing
+piece p1 plain 40 50 90 0 0 0 0
+wall cl1 0 0 100 0 home=no
+new app
+quiet on
+call c.getView
+select p1
+clip cl1
+focus plan
+actions all
+call c.pasteStyle
+@ the paste actions follow the clipboard, the selection and the focus
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+piece cl1 plain 40 50 90 0 0 0 0 home=no
+group g p1 p2
+wall w1 0 0 100 0
+wall cl2 0 0 100 0 home=no
+room r1 0,0;100,0;100,100
+room cl3 0,0;100,0;100,100 home=no
+poly pl1 0,0;10,10
+poly cl4 0,0;10,10 home=no
+label b1 Hello 0 0
+label cl5 Hello 0 0 home=no
+dim d1 0 0 100 0
+new app
+quiet on
+call c.getView
+mark
+focus furniture
+clip cl1
+actions
+select g
+actions
+clip cl1 cl2
+actions
+clip null
+actions
+focus plan
+clip cl1
+select g
+actions
+select w1
+clip cl2
+actions
+select r1
+clip cl3
+actions
+select pl1
+clip cl4
+actions
+select b1
+clip cl5
+actions
+select d1
+clip cl5
+actions
+select w1
+clip cl2 cl5
+actions
+prefs editing3d=true
+focus view3d
+clip cl1
+actions
+focus catalog
+actions
+focus null
+actions
+call pc.pressMouse 500 500 1 false false
+call pc.moveMouse 600 600
+focus plan
+actions
+call c.enablePasteAction
+call pc.releaseMouse 600 600
+actions
+@ the paste action with a non viewable level is off
+level l1 Ground 0 12 250 viewable=false
+piece cl1 plain 40 50 90 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+focus plan
+clip cl1
+mark
+actions
+call c.enablePasteAction
+actions
+@ transfer data is collected from the transferable views of the child controllers
+new app
+quiet on
+call c.getView
+ans createTransferData:plan s:planImage
+ans createTransferData:furniture s:list
+call c.createTransferData observer types:PLAN_IMAGE
+call c.createTransferData observer types:PLAN_IMAGE,FURNITURE_LIST
+call c.createTransferData observer types:
+@ delete in the furniture list deletes the selected furniture
+piece p1 plain 40 50 90 0 0 0 0
+wall w1 0 0 100 0
+new app
+quiet on
+call c.getView
+select p1 w1
+focus furniture
+call c.delete
+pieces
+items
+undo
+pieces
+@ delete in the plan deletes the selection
+piece p1 plain 40 50 90 0 0 0 0
+wall w1 0 0 100 0
+new app
+quiet on
+call c.getView
+select p1 w1
+focus plan
+call c.delete
+pieces
+items
+undo
+pieces
+@ delete in the 3D view needs the editing in the 3D view
+piece p1 plain 40 50 90 0 0 0 0
+wall w1 0 0 100 0
+new app
+quiet on
+call c.getView
+select p1 w1
+prefs editing3d=true
+focus view3d
+call c.delete
+items
+undo
+prefs editing3d=false
+focus view3d
+call c.delete
+items
+@ delete in no view or in the catalog
+catalog cat1 plain 30 30 30 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1
+focus null
+call c.delete
+focus catalog
+ans confirmDeleteCatalogSelection false
+call c.delete
+ans confirmDeleteCatalogSelection true
+call c.delete
+@ selectAll goes to the focused controller
+piece p1 plain 40 50 90 0 0 0 0
+wall w1 0 0 100 0
+new app
+quiet on
+call c.getView
+focus furniture
+call c.selectAll
+state
+select
+focus plan
+call c.selectAll
+state
+select
+focus view3d
+call c.selectAll
+state
+select
+focus catalog
+call c.selectAll
+state
+focus null
+call c.selectAll
+@ select all is disabled for an empty home unless the compass is visible
+new app
+quiet on
+call c.getView
+mark
+focus plan
+actions
+call compass.setVisible false
+actions
+focus furniture
+actions
+focus view3d
+actions
+focus catalog
+actions
+@ newHome adds a new home to the application
+prefs newwall=275
+new app
+call c.getView
+call c.newHome
+call c.newHome
+state
+@ newHome without an application fails on the missing application
+prefs newwall=275
+new prefs
+call c.newHome
+@ exit asks only when a home is modified, and closes every home
+new app
+call c.getView
+call c.exit
+ans confirmExit false
+modified true
+call app.addHome i:home
+call c.exit
+state
+ans confirmExit true
+call c.exit
+state
+@ exit with a recovered or repaired home asks too
+ans confirmExit true
+new app
+call c.getView
+call home.setRecovered true
+call app.addHome i:home
+call c.exit
+state
+call home.setRepaired true
+call app.addHome i:home
+call c.exit
+state
+@ exit without an application
+new prefs
+call c.getView
+call c.exit
+@ editPreferences opens the preferences wizard
+new app cm
+call c.getView
+call c.editPreferences
+@ magnetism
+new app
+quiet on
+call c.getView
+listen prefs
+call c.enableMagnetism
+call c.disableMagnetism
+@ setMode selects the mode and shows the action tip once
+new app
+call c.getView
+ans showActionTipMessage true
+call c.setMode e:Mode.WALL_CREATION
+call c.setMode e:Mode.WALL_CREATION
+call c.setMode e:Mode.ROOM_CREATION
+ans showActionTipMessage false
+call c.setMode e:Mode.POLYLINE_CREATION
+call c.setMode e:Mode.DIMENSION_LINE_CREATION
+call c.setMode e:Mode.LABEL_CREATION
+call c.setMode e:Mode.SELECTION
+call c.setMode e:Mode.PANNING
+prefs tip=ROOM_CREATION
+call c.setMode e:Mode.ROOM_CREATION
+@ import, modify, hide, show and delete the background image of the home
+new app
+call c.getView
+quiet on
+call c.importBackgroundImage
+call c.modifyBackgroundImage
+bg home state=visible
+call c.hideBackgroundImage
+levels
+undo
+levels
+redo
+levels
+call c.showBackgroundImage
+levels
+undo
+call c.deleteBackgroundImage
+levels
+undo
+levels
+redo
+levels
+@ the background image of the selected level
+level l1 Ground 0 12 250 bg=visible
+new app
+call c.getView
+quiet on
+call home.setSelectedLevel i:l1
+call c.hideBackgroundImage
+levels
+call home.setSelectedLevel null
+undo
+levels
+state
+redo
+levels
+state
+call c.deleteBackgroundImage
+levels
+call home.setSelectedLevel null
+undo
+levels
+state
+redo
+levels
+@ stored cameras
+camera cam1 first 1 2 3 0.5 0.25 1
+camera cam2 second 4 5 6 1 0.5 1
+new app
+quiet on
+call c.getView
+mark
+ans showStoreCameraDialog s:myview
+call c.storeCamera
+actions
+state
+ans showStoreCameraDialog null
+call c.storeCamera
+stored cam1 cam2
+ans showDeletedCamerasDialog list:cam1
+call c.deleteCameras
+actions
+ans showDeletedCamerasDialog null
+call c.deleteCameras
+ans showDeletedCamerasDialog list:cam2
+call c.deleteCameras
+actions
+@ attachView and detachView
+new app
+call c.getView
+call c.attachView v:plan
+state
+modified false
+call c.detachView v:plan
+state
+modified false
+call c.detachView null
+call c.attachView null
+state
+@ about, the visual property and the home property
+new app
+call c.getView
+call c.about
+call c.setVisualProperty s:colour s:red
+call c.setHomeProperty s:colour s:blue
+listen home
+call c.setHomeProperty s:size s:big
+@ a modifiable catalog piece enables the deletion and the modification in the catalog
+catalog cat1 plain 30 30 30 name=Box modifiable=true
+register cat1
+catalog cat2 plain 30 30 30 name=Tub
+register cat2
+new app
+quiet on
+call c.getView
+mark
+focus catalog
+call fcc.setSelectedFurniture list:cat2
+actions
+call fcc.setSelectedFurniture list:cat1
+actions
+call fcc.setSelectedFurniture list:cat2,cat1
+actions
+call fcc.setSelectedFurniture list:cat1,cat1
+actions
+@ paste is enabled with a viewable level and a clipboard
+level l1 Ground 0 12 250
+piece cl1 plain 40 50 90 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+mark
+focus plan
+clip cl1
+actions
+call home.setSelectedLevel i:l1
+call c.enablePasteAction
+actions
+@ paste to group is off when the clipboard holds an item that is not a piece
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+group g p1 p2
+wall cl1 0 0 100 0 home=no
+piece cl2 plain 40 50 90 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+select g
+mark
+focus furniture
+clip cl2
+actions
+clip cl2 cl1
+actions
+clip cl1 cl2
+actions
+@ a redo that goes back to a saved home is modified again when a change was not undoable
+piece p1 plain 40 50 90 0 0 0 0
+new app
+quiet on
+call c.getView
+modified false
+call c.cut list:p1
+undo
+call home.setStoredCameras list:
+modified false
+redo
+state
+undo
+state
+@ drop of null items fails like Java
+new app
+quiet on
+call c.getView
+call c.drop null 30 40
+call c.drop null v:furniture 3 4
+call c.drop null v:plan null 3 4 null
+call c.drop null v:plan null
+@ drop with a null destination view and with the level shapes
+level l1 Ground 0 12 250
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 plain 40 50 90 10 10 0 0 home=no
+piece p3 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:p1 null 3 4
+pieces
+call home.setSelectedLevel i:l1
+call c.drop list:p2 null i:l1 1 2 null
+pieces
+call c.drop list:p3 null null 1 2 5
+pieces
+@ drop with a level without an application fails
+level l1 Ground 0 12 250
+piece p1 plain 40 50 90 10 10 0 0 home=no
+new prefs
+quiet on
+call c.getView
+call home.setSelectedLevel i:l1
+call c.drop list:p1 null i:l1 1 2 3
+@ the compass dropped with other items is not added
+piece p1 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:compass,p1 v:plan 1 2
+pieces
+call c.drop list:compass 1 2
+@ the plan selection after a magnetized drop and the elevation of dropped furniture
+prefs magnetism=true
+piece p1 door 90 10 200 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:p1 v:plan 1.04 2.03
+pieces
+call c.drop list:p1 v:plan null 1 2 0.04
+@ recent homes with an application
+prefs recent=a.sh3d,b.sh3d
+new app
+call c.getView
+call c.getRecentHomes
+call c.deleteRecentHomes
+call c.getRecentHomes
+@ the walls of a selection with an arc of zero extent
+wall w1 0 0 100 0 arc=0
+wall w2 100 0 200 0 arc=0
+new app
+quiet on
+call c.getView
+focus plan
+mark
+select w1 w2
+actions
+@ drop of a piece at the selected level without an elevation or with several items is a plain drop
+level l1 Ground 0 12 250
+prefs magnetism=true
+wall w1 0 0 100 0 home=no
+piece p1 plain 40 50 90 10 10 0 0 home=no
+piece p2 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call home.setSelectedLevel i:l1
+call c.drop list:w1 v:plan i:l1 1 2 3
+call c.drop list:p1,p2 v:plan i:l1 1 2 3
+call c.drop list:p1 v:plan i:l1 1 2 null
+pieces

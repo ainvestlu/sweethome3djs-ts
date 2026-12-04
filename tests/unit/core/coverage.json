@@ -2150,8 +2150,8 @@
       "total": 1092
     },
     "branches": {
-      "covered": 242,
-      "total": 242
+      "covered": 243,
+      "total": 243
     },
     "functions": {
       "covered": 77,
@@ -2641,21 +2641,21 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2096,
+      "covered": 2663,
       "total": 2819
     },
     "branches": {
-      "covered": 317,
-      "total": 482
+      "covered": 606,
+      "total": 730
     },
     "functions": {
-      "covered": 104,
-      "total": 172
+      "covered": 154,
+      "total": 173
     },
     "setAside": {
       "branches": {
         "fieldDefault": 64,
-        "dispatch": 5,
+        "dispatch": 3,
         "lazyStatic": 0,
         "overloadThrow": 5
       },
@@ -2663,7 +2663,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 3,
+      "superReturn": 5,
       "namespaceMerge": 1
     },
     "leftovers": {
@@ -2678,8 +2678,8 @@
       "total": 1509
     },
     "branches": {
-      "covered": 391,
-      "total": 394
+      "covered": 393,
+      "total": 396
     },
     "functions": {
       "covered": 117,
@@ -2843,8 +2843,8 @@
       "total": 412
     },
     "branches": {
-      "covered": 60,
-      "total": 63
+      "covered": 61,
+      "total": 64
     },
     "functions": {
       "covered": 38,
@@ -3169,15 +3169,15 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 13894,
+      "covered": 14138,
       "total": 19136
     },
     "branches": {
-      "covered": 1341,
-      "total": 1896
+      "covered": 1424,
+      "total": 1985
     },
     "functions": {
-      "covered": 586,
+      "covered": 607,
       "total": 1074
     },
     "setAside": {
@@ -3272,8 +3272,8 @@
       "total": 1806
     },
     "branches": {
-      "covered": 411,
-      "total": 413
+      "covered": 415,
+      "total": 417
     },
     "functions": {
       "covered": 79,
@@ -3602,8 +3602,8 @@
       "total": 1713
     },
     "branches": {
-      "covered": 465,
-      "total": 467
+      "covered": 468,
+      "total": 470
     },
     "functions": {
       "covered": 85,
