@@ -4329,6 +4329,11 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public createDimensionLine$float$float$float$float$float(xStart: number, yStart: number, xEnd: number, yEnd: number, offset: number): DimensionLine {
+        xStart = Math.fround(xStart);
+        yStart = Math.fround(yStart);
+        xEnd = Math.fround(xEnd);
+        yEnd = Math.fround(yEnd);
+        offset = Math.fround(offset);
         const newDimensionLine: DimensionLine = new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addDimensionLine(newDimensionLine);
         return newDimensionLine;
@@ -4362,6 +4367,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedDimensionLineStartAt(x: number, y: number): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>DimensionLine) && this.isItemResizable(/* get */selectedItems[0])){
             const dimensionLine: DimensionLine = <DimensionLine><any>/* get */selectedItems[0];
@@ -4382,6 +4389,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedDimensionLineEndAt(x: number, y: number): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>DimensionLine) && this.isItemResizable(/* get */selectedItems[0])){
             const dimensionLine: DimensionLine = <DimensionLine><any>/* get */selectedItems[0];
@@ -4402,6 +4411,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getOffsetDimensionLineAt(x: number, y: number): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>DimensionLine) && this.isItemResizable(/* get */selectedItems[0])){
             const dimensionLine: DimensionLine = <DimensionLine><any>/* get */selectedItems[0];
@@ -4422,6 +4433,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getPitchRotatedDimensionLineAt(x: number, y: number): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>DimensionLine) && this.isItemMovable(/* get */selectedItems[0])){
             const dimensionLine: DimensionLine = <DimensionLine><any>/* get */selectedItems[0];
@@ -4442,6 +4455,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getElevatedDimensionLineAt(x: number, y: number): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>DimensionLine) && this.isItemMovable(/* get */selectedItems[0])){
             const dimensionLine: DimensionLine = <DimensionLine><any>/* get */selectedItems[0];
@@ -4463,6 +4478,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getHeightResizedDimensionLineAt(x: number, y: number): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>DimensionLine) && this.isItemResizable(/* get */selectedItems[0])){
             const dimensionLine: DimensionLine = <DimensionLine><any>/* get */selectedItems[0];
@@ -4496,6 +4513,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedPolylineAt(x: number, y: number): Polyline {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Polyline) && this.isItemResizable(/* get */selectedItems[0])){
             const polyline: Polyline = <Polyline><any>/* get */selectedItems[0];
@@ -4528,6 +4547,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     isItemSelectedAt(x: number, y: number): boolean {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const margin: number = this.getSelectionMargin();
         {
             let array = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
@@ -4544,10 +4565,14 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public getSelectableItemAt$float$float(x: number, y: number): Selectable {
+        x = Math.fround(x);
+        y = Math.fround(y);
         return this.getSelectableItemAt$float$float$boolean(x, y, true);
     }
 
     public getSelectableItemAt$float$float$boolean(x: number, y: number, ignoreGroupsFurniture: boolean): Selectable {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectableItems: Array<Selectable> = this.getSelectableItemsAt$float$float$boolean$boolean(x, y, true, ignoreGroupsFurniture);
         if (/* size */(<number>selectableItems.length) !== 0){
             return /* get */selectableItems[0];
@@ -4573,10 +4598,14 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public getSelectableItemsAt$float$float(x: number, y: number): Array<Selectable> {
+        x = Math.fround(x);
+        y = Math.fround(y);
         return this.getSelectableItemsAt$float$float$boolean$boolean(x, y, false, true);
     }
 
     public getSelectableItemsAt$float$float$boolean$boolean(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Array<Selectable> {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const items: Array<Selectable> = <any>([]);
         const margin: number = this.getSelectionMargin();
         const textMargin: number = margin / 2;
@@ -4815,6 +4844,10 @@ class PlanController extends FurnitureController implements Controller {
      * @return {*[]}
      */
     getSelectableItemsIntersectingRectangle(x0: number, y0: number, x1: number, y1: number): Array<Selectable> {
+        x0 = Math.fround(x0);
+        y0 = Math.fround(y0);
+        x1 = Math.fround(x1);
+        y1 = Math.fround(y1);
         const items: Array<Selectable> = <any>([]);
         const basePlanLocked: boolean = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isBasePlanLocked();
         {
@@ -4844,6 +4877,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
@@ -4863,6 +4898,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getElevatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
@@ -4883,6 +4920,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getHeightResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedResizablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
@@ -4903,6 +4942,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getPitchRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null && this.getView().isFurnitureSizeInPlanSupported()){
             const margin: number = this.getIndicatorMargin();
@@ -4923,6 +4964,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRollRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null && this.getView().isFurnitureSizeInPlanSupported()){
             const margin: number = this.getIndicatorMargin();
@@ -4943,6 +4986,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getWidthAndDepthResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedResizablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
@@ -5004,6 +5049,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getModifiedLightPowerAt(x: number, y: number): HomeLight {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedPieceOfFurniture();
         if (selectedPiece != null && selectedPiece instanceof <any>HomeLight){
             const margin: number = this.getIndicatorMargin();
@@ -5023,6 +5070,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getPieceOfFurnitureNameAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
@@ -5042,6 +5091,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getPieceOfFurnitureRotatedNameAt(x: number, y: number): HomePieceOfFurniture {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
@@ -5101,6 +5152,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRotatedLabelAt(x: number, y: number): Label {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Label) && this.isItemMovable(/* get */selectedItems[0])){
             const label: Label = <Label><any>/* get */selectedItems[0];
@@ -5120,6 +5173,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getElevatedLabelAt(x: number, y: number): Label {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Label)){
             const label: Label = <Label><any>/* get */selectedItems[0];
@@ -5161,6 +5216,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getYawRotatedCameraAt(x: number, y: number): Camera {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Camera) && this.isItemResizable(/* get */selectedItems[0])){
             const camera: ObserverCamera = <ObserverCamera><any>/* get */selectedItems[0];
@@ -5184,6 +5241,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getPitchRotatedCameraAt(x: number, y: number): Camera {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Camera) && this.isItemResizable(/* get */selectedItems[0])){
             const camera: ObserverCamera = <ObserverCamera><any>/* get */selectedItems[0];
@@ -5207,6 +5266,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getElevatedCameraAt(x: number, y: number): Camera {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Camera) && this.isItemResizable(/* get */selectedItems[0])){
             const camera: ObserverCamera = <ObserverCamera><any>/* get */selectedItems[0];
@@ -5230,6 +5291,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRotatedCompassAt(x: number, y: number): Compass {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Compass) && this.isItemMovable(/* get */selectedItems[0])){
             const compass: Compass = <Compass><any>/* get */selectedItems[0];
@@ -5253,6 +5316,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedCompassAt(x: number, y: number): Compass {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Compass) && this.isItemMovable(/* get */selectedItems[0])){
             const compass: Compass = <Compass><any>/* get */selectedItems[0];
@@ -5517,6 +5582,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     static moveWallPoint(wall: Wall, x: number, y: number, startPoint: boolean) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         if (startPoint){
             PlanController.moveWallStartPoint(wall, x, y, true);
         } else {
@@ -5533,6 +5600,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     static moveRoomPoint(room: Room, x: number, y: number, pointIndex: number) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         room.setPoint(x, y, pointIndex);
     }
 
@@ -5547,6 +5616,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     static moveDimensionLinePoint(dimensionLine: DimensionLine, x: number, y: number, startPoint: boolean) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         if (startPoint){
             dimensionLine.setXStart(x);
             dimensionLine.setYStart(y);
@@ -6424,6 +6495,10 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     setPieceOfFurniturePitch(piece: HomePieceOfFurniture, pitch: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
+        pitch = Math.fround(pitch);
+        widthInPlan = Math.fround(widthInPlan);
+        depthInPlan = Math.fround(depthInPlan);
+        heightInPlan = Math.fround(heightInPlan);
         piece.removePropertyChangeListener(this.furnitureSizeChangeListener);
         piece.setPitch(pitch);
         piece.setWidthInPlan(widthInPlan);
@@ -6462,6 +6537,10 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     setPieceOfFurnitureRoll(piece: HomePieceOfFurniture, roll: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
+        roll = Math.fround(roll);
+        widthInPlan = Math.fround(widthInPlan);
+        depthInPlan = Math.fround(depthInPlan);
+        heightInPlan = Math.fround(heightInPlan);
         piece.removePropertyChangeListener(this.furnitureSizeChangeListener);
         piece.setRoll(roll);
         piece.setWidthInPlan(widthInPlan);
@@ -6528,6 +6607,9 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     setPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture, width: number, depth: number, height: number) {
+        width = Math.fround(width);
+        depth = Math.fround(depth);
+        height = Math.fround(height);
         const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
         piece.removePropertyChangeListener(this.furnitureSizeChangeListener);
         if (piece != null && piece instanceof <any>HomeFurnitureGroup){
