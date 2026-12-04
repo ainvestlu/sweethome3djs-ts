@@ -280,15 +280,12 @@ abstract class HomeObject {
     }
 
     /**
-     * Returns the keys of the map of the properties: made from the properties when this object has none yet (an object read from a file: a map of one property is
-     * a singleton, a map of several is a HashMap made as a copy would be), null while it has no property.
+     * Returns the keys of the map of the properties, null while this object has no property (Java's empty map: its keys
+     * are never read).
      */
     private getPropertyKeys(): HomeObject.PropertyKeys | null {
-        if (!HomeObject.propertyKeys.has(this)) {
-            const names = this.getStoredPropertyNames();
-            HomeObject.propertyKeys.set(this, names.length === 0 ? null : names.length === 1 ? { singleton: names[0] } : { hash: new JavaHashMapKeys(names) });
-        }
-        return HomeObject.propertyKeys.get(this) as HomeObject.PropertyKeys | null;
+        const keys = HomeObject.propertyKeys.get(this);
+        return keys === undefined ? null : keys;
     }
 
     /**

@@ -82,25 +82,3 @@ test('getPropertyNames: a name added while iterating throws, a name set again do
   }
   assert.equal(`ok${names(again)} ${again.getProperty('a')} ${again.getProperty('b')}`, replaced.slice(replaced.indexOf('ok')));
 });
-
-test('an object whose properties were set without its keys (one the recorder rebuilt from a file) lists them as Java\'s HashMap and singleton map would (HomeObject.java:280-286, 316-319)', () => {
-  // the fields are assigned as the recorder assigns them, so the keys are made when the names are first asked
-  const none = new Label('t', 0, 0);
-  assert.deepEqual(Array.from(none.getPropertyNames()), []);
-  const one = new Label('t', 0, 0);
-  one.properties = { only: 'v' };
-  assert.deepEqual(Array.from(one.getPropertyNames()), ['only']);
-  assert.equal(one.getPropertyNames().contains('only'), true);
-  assert.equal(one.getPropertyNames().contains('other'), false);
-  const several = new Label('t', 0, 0);
-  several.properties = { c: '1', b: '2', a: '3' };
-  several.nullNamedProperty = '4';
-  // a HashMap made as a copy of 4 entries has 8 buckets: null (bucket 0), a (1), b (2), c (3)
-  assert.deepEqual(Array.from(several.getPropertyNames()), [null, 'a', 'b', 'c']);
-  several.setProperty('d', '5');
-  assert.deepEqual(Array.from(several.getPropertyNames()), [null, 'a', 'b', 'c', 'd']);
-  const home = new Home();
-  home.properties = { c: '1', b: '2' };
-  home.nullNamedProperty = '3';
-  assert.deepEqual(Array.from(home.getPropertyNames()), [null, 'b', 'c']);
-});

@@ -1476,17 +1476,16 @@ class Home {
     }
 
     /**
-     * Returns the keys of the HashMap of the properties, made from the properties when this home has none yet (a home read from a file: a HashMap made as a copy would be).
+     * Returns the keys of the HashMap of the properties, an empty one until the first property is set (Java's <code>new HashMap()</code>).
      */
     private getPropertyKeys(): JavaHashMapKeys {
-        if (!Home.propertyKeys.has(this)) {
-            const names: Array<string | null> = Object.keys(this.properties);
-            if (this.nullNamedProperty !== undefined) {
-                names.unshift(null);
-            }
-            Home.propertyKeys.set(this, new JavaHashMapKeys(names));
+        const keys = Home.propertyKeys.get(this);
+        if (keys !== undefined) {
+            return keys;
         }
-        return Home.propertyKeys.get(this) as JavaHashMapKeys;
+        const empty = new JavaHashMapKeys();
+        Home.propertyKeys.set(this, empty);
+        return empty;
     }
 
     /**

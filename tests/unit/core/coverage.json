@@ -859,12 +859,12 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1935,
-      "total": 1935
+      "covered": 1934,
+      "total": 1934
     },
     "branches": {
-      "covered": 371,
-      "total": 371
+      "covered": 372,
+      "total": 372
     },
     "functions": {
       "covered": 125,
@@ -1123,12 +1123,12 @@
   },
   "sh3djs/src/core/model/HomeObject.ts": {
     "lines": {
-      "covered": 416,
-      "total": 416
+      "covered": 413,
+      "total": 413
     },
     "branches": {
-      "covered": 115,
-      "total": 115
+      "covered": 112,
+      "total": 112
     },
     "functions": {
       "covered": 27,
