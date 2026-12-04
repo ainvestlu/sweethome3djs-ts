@@ -2958,7 +2958,7 @@ class PlanController extends FurnitureController implements Controller {
         const pieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(piecePoints));
         const doorOrWindowBoundToWall: boolean = (piece != null && piece instanceof <any>HomeDoorOrWindow) && (<HomeDoorOrWindow>piece).isBoundToWall();
         const pieceElevation: number = piece.getGroundElevation();
-        const margin: number = Math.fround(2 * PlanController.PIXEL_MARGIN / this.getScale());
+        const margin: number = 2 * PlanController.PIXEL_MARGIN / this.getScale();
         let referencePiece: HomePieceOfFurniture = null;
         let intersectionWithReferencePieceArea: java.awt.geom.Area = null;
         let intersectionWithReferencePieceSurface: number = 0;

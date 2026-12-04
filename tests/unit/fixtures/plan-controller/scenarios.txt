@@ -3539,3 +3539,19 @@ call c.getWallEndAt 400.8869323730469 1000000 null
 call c.getWallEndAt 400 1000001.0625 null
 call c.getWallStartAt -0.8868257403373718 1000000 null
 call c.getWallStartAt 0 1000001.0625 null
+@ a piece beside another one, its elevation plus its height rounds to the top of the other, stays where it is
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60 40 100 1000 1000 524288 0
+piece p3 60 40 50 1061 1000 524238.03125 0
+new
+listen home
+call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null
+state
+@ a piece beside another one, its elevation a few floats under the top of the other, is moved beside it
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60 40 100 1000 1000 524288 0
+piece p3 60 40 50 1061 1000 524238.5 0
+new
+listen home
+call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null
+state

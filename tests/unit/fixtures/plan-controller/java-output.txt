@@ -10698,3 +10698,34 @@ A call c.getWallStartAt -0.8868257403373718 1000000 null
 R null
 A call c.getWallStartAt 0 1000001.0625 null
 R w1
+@ a piece beside another one, its elevation plus its height rounds to the top of the other, stays where it is
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60 40 100 1000 1000 524288 0
+A piece p3 60 40 50 1061 1000 524238.03125 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null
+R null
+A state
+P p1 1000.0 1000.0 elev=524288.0 angle=0.0 60.0x40.0x100.0 lvl=null
+P p3 1061.0 1000.0 elev=524238.03 angle=0.0 60.0x40.0x50.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a piece beside another one, its elevation a few floats under the top of the other, is moved beside it
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60 40 100 1000 1000 524288 0
+A piece p3 60 40 50 1061 1000 524238.5 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null
+M p3 X 1061.0 1060.0
+R p1
+A state
+P p1 1000.0 1000.0 elev=524288.0 angle=0.0 60.0x40.0x100.0 lvl=null
+P p3 1060.0 1000.0 elev=524238.5 angle=0.0 60.0x40.0x50.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
