@@ -21545,3 +21545,84 @@ state
 undo
 redo
 state
+@ a piece whose width in the plan differs from its width, resized by the mouse: its width in plan is scaled with Java's float product and quotient (defect 478)
+prefs magnetism=false
+piece p1 25 56 97 300 300 0 0
+call p1.setWidthInPlan 26.96660041809082
+call p1.setDepthInPlan 18.093069076538086
+call p1.setHeightInPlan 115.90961456298828
+new
+listen home
+select p1
+press 313.4833068847656 309.0465393066406
+move 331.5166931152344 352.9534606933594
+release 331.5166931152344 352.9534606933594
+state
+undo
+state
+redo
+state
+@ a piece whose depth in the plan differs from its depth, resized by the mouse: its depth in plan is scaled with Java's float product and quotient (defect 478)
+prefs magnetism=false
+piece p1 44 97 70 300 300 0 0
+call p1.setWidthInPlan 51.098670959472656
+call p1.setDepthInPlan 107.5870361328125
+call p1.setHeightInPlan 117.3446044921875
+new
+listen home
+select p1
+press 325.5493469238281 353.79351806640625
+move 341.4506530761719 295.20648193359375
+release 341.4506530761719 295.20648193359375
+state
+undo
+state
+redo
+state
+@ a pitched piece resized by the mouse to 1.75 times its width and escaped: its sizes in plan are reset by the float ratio of the widths (defect 478)
+prefs magnetism=false
+piece p1 144 25.625 32.5 200 200 0 0 pitch=0.5
+new
+listen home
+select p1
+press 272 212.8125
+move 380 232.03125
+escape
+state
+@ a piece whose height in the plan differs from its height, resized in height by the mouse: its height in plan is scaled with Java's float product and quotient (defect 478)
+prefs magnetism=false
+piece p1 23 27 38 300 300 0 0
+call p1.setWidthInPlan 30.88023567199707
+call p1.setDepthInPlan 19.720796585083008
+call p1.setHeightInPlan 46.85673522949219
+new
+listen home
+select p1
+press 284.55987548828125 309.86041259765625
+move 284.55987548828125 245.86041259765625
+release 284.55987548828125 245.86041259765625
+state
+undo
+state
+redo
+state
+@ a group with a pitched piece resized by the mouse, escaped, then resized and released, undone and redone
+prefs magnetism=false
+piece p1 40 20 30 180 200 0 0 pitch=0.5
+piece p2 40 20 30 220 200 0 0
+group g1 G p1 p2
+new
+listen home
+select g1
+press 240 210
+move 260 220
+escape
+state
+press 240 210
+move 260 220
+release 260 220
+state
+undo
+state
+redo
+state

@@ -10529,8 +10529,12 @@ namespace PlanController {
         }
 
         public static setPieceOfFurnitureSize(piece: HomePieceOfFurniture, width: number, depth: number, height: number) {
+            // Java's float parameters, quotient and products (PlanController.java:8731-8754, defect 478)
+            width = Math.fround(width);
+            depth = Math.fround(depth);
+            height = Math.fround(height);
             if (piece.isHorizontallyRotated()){
-                const scale: number = width / piece.getWidth();
+                const scale: number = Math.fround(width / piece.getWidth());
                 piece.scale(scale);
                 piece.setWidthInPlan(scale * piece.getWidthInPlan());
                 piece.setDepthInPlan(scale * piece.getDepthInPlan());
@@ -10549,13 +10553,13 @@ namespace PlanController {
                     }
                 }
             } else {
-                const widthInPlan: number = piece.getWidthInPlan() * width / piece.getWidth();
+                const widthInPlan: number = Math.fround(piece.getWidthInPlan() * width) / piece.getWidth();
                 piece.setWidth(width);
                 piece.setWidthInPlan(widthInPlan);
-                const depthInPlan: number = piece.getDepthInPlan() * depth / piece.getDepth();
+                const depthInPlan: number = Math.fround(piece.getDepthInPlan() * depth) / piece.getDepth();
                 piece.setDepth(depth);
                 piece.setDepthInPlan(depthInPlan);
-                const heightInPlan: number = piece.getHeightInPlan() * height / piece.getHeight();
+                const heightInPlan: number = Math.fround(piece.getHeightInPlan() * height) / piece.getHeight();
                 piece.setHeight(height);
                 piece.setHeightInPlan(heightInPlan);
                 if (piece != null && piece instanceof <any>HomeFurnitureGroup){

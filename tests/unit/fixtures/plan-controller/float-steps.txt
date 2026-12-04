@@ -431,9 +431,9 @@
 # unpinned task4 :6542 Math.fround(depthInPlan); | a receiver that rounds again: HomePieceOfFurniture.setRoll, setWidthInPlan, setDepthInPlan, setHeightInPlan (HomePieceOfFurniture.ts:1368, :855, :763, :809), the only use
 # unpinned task4 :6543 Math.fround(heightInPlan); | a receiver that rounds again: HomePieceOfFurniture.setRoll, setWidthInPlan, setDepthInPlan, setHeightInPlan (HomePieceOfFurniture.ts:1368, :855, :763, :809), the only use
 # pinned   task4 :6559 Math.fround(oldElevation); | killed by 1 scenario(s)
-# pinned   task4 :6610 Math.fround(width); | killed by 1 scenario(s) (fix round 4: the receiver, ResizedPieceOfFurniture.setPieceOfFurnitureSize, does not round; a piece whose size in the plan differs from its size resized by the mouse to a width that is not a float)
-# pinned   task4 :6611 Math.fround(depth); | killed by 1 scenario(s) (fix round 4: the receiver, ResizedPieceOfFurniture.setPieceOfFurnitureSize, does not round; a piece whose size in the plan differs from its size resized by the mouse to a depth that is not a float)
-# pinned   task4 :6612 Math.fround(height); | killed by 1 scenario(s) (fix round 4: the receiver, ResizedPieceOfFurniture.setPieceOfFurnitureSize, does not round; a piece whose size in the plan differs from its size resized by the mouse to a height that is not a float)
+# unpinned task4 :6610 Math.fround(width); | a receiver that rounds again since defect 478 (Task 5): ResizedPieceOfFurniture.setPieceOfFurnitureSize's entry round of its width (PlanController.ts:10533-10535), the only use; pinned at fix round 4, when that receiver did not round; with both rounds removed the depth and height scenarios of fix round 4 turn red
+# unpinned task4 :6611 Math.fround(depth); | a receiver that rounds again since defect 478 (Task 5): ResizedPieceOfFurniture.setPieceOfFurnitureSize's entry round of its depth (PlanController.ts:10533-10535), the only use; pinned at fix round 4, when that receiver did not round; with both rounds removed the depth and height scenarios of fix round 4 turn red
+# unpinned task4 :6612 Math.fround(height); | a receiver that rounds again since defect 478 (Task 5): ResizedPieceOfFurniture.setPieceOfFurnitureSize's entry round of its height (PlanController.ts:10533-10535), the only use; pinned at fix round 4, when that receiver did not round; with both rounds removed the depth and height scenarios of fix round 4 turn red
 # pinned   task4 :6682 Math.fround(oldPower); | killed by 1 scenario(s)
 # pinned   task4 :6697 Math.fround(oldNameXOffset); | killed by 1 scenario(s)
 # pinned   task4 :6698 Math.fround(oldNameYOffset); | killed by 1 scenario(s)
@@ -449,3 +449,17 @@
 # pinned   task4 :6812 Math.fround(oldY); | killed by 1 scenario(s)
 # pinned   task4 :6828 Math.fround(oldNorthDirection); | killed by 1 scenario(s)
 # pinned   task4 :6842 Math.fround(oldDiameter); | killed by 1 scenario(s)
+# Task 5 (viewcontroller wave, plan 4, rulings V4-T5-*): the same measure for the region :8642-10332 (ResizedPieceOfFurniture to DragAndDropState, and SelectionState), each `Math.fround(` the task's defects
+# add replaced alone by a plain parenthesis (`mut.mjs`, witness-search-task5.txt), the scenarios of scenarios.txt played on the core and compared with OpenJDK 21's lines; the line numbers are those of the tree of the
+# defect's commit. The same two reasons as Task 4's for an unpinned step ("a receiver that rounds again", "the callers pass a float"), each tested against the classes of fix round 4 (operands near Float.MAX_VALUE,
+# subnormals, the origin, signed zeros and NaN, a receiver read in its source, the harness's fixed answers, the scale's extremes). Task 4's three entry rounds of setPieceOfFurnitureSize (:6610-6612) are
+# unpinned since defect 478 (their receiver now rounds): their lines above say so.
+# unpinned task5 :10533 Math.fround(width); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6610) and ResizedPieceOfFurniture.reset (the width field, read from HomePieceOfFurniture.getWidth, a float field written only by rounding setters)
+# unpinned task5 :10534 Math.fround(depth); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6611) and ResizedPieceOfFurniture.reset (the depth field, read from getDepth)
+# unpinned task5 :10535 Math.fround(height); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6612) and ResizedPieceOfFurniture.reset (the height field, read from getHeight)
+# pinned   task5 :10537 Math.fround(width / piece.getWidth()); | killed by 1 scenario(s) (a pitched piece resized to 1.75 times its width and escaped: the ratio 144 / 252 is not a float)
+# pinned   task5 :10556 Math.fround(piece.getWidthInPlan() * width) | killed by 1 scenario(s)
+# pinned   task5 :10559 Math.fround(piece.getDepthInPlan() * depth) | killed by 1 scenario(s)
+# pinned   task5 :10562 Math.fround(piece.getHeightInPlan() * height) | killed by 1 scenario(s)
+# not rounded: the quotients of :10556-10562 (the only use is setWidthInPlan, setDepthInPlan and setHeightInPlan, HomePieceOfFurniture.ts:855, :763, :809, whose first statement rounds them; V4-T3-F2) and
+#              the products scale * get...InPlan() of the pitched branch (setters that round first; a product of two floats is exact in a double, so its round is Java's float product)

@@ -715,6 +715,7 @@ the 15 counted are, in order:
 | 475 | viewcontroller wave, plan 4, Task 4 (V4-T4): `moveItems` and its helpers moved the items by the doubles they were given where Java adds floats | `git log --grep "(V4-T4, defect 475)"` |
 | 476 | viewcontroller wave, plan 4, Task 4 (V4-T4): the camera, compass and label indicators, the height of a dimension line and a door's area ratio were computed in doubles where Java works in floats | `git log --grep "(V4-T4, defect 476)"` |
 | 477 | viewcontroller wave, plan 4, Task 4 (V4-T4): `getSelectableItemsAt` sorted the furniture at a point by a subtraction where Java uses `-Float.compare` (signed zeros and NaN) | `git log --grep "(V4-T4, defect 477)"` |
+| 478 | viewcontroller wave, plan 4, Task 5 (V4-T5): `ResizedPieceOfFurniture.setPieceOfFurnitureSize` took no float parameters and scaled the sizes in plan in doubles (item 62's `:8738-8739` half) | `git log --grep "(V4-T5, defect 478)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6939,6 +6940,22 @@ the hit-test queries, item 24, are out of scope).
 - After: `-Float.compare(...)` with the core's `Float.compare` bridge (as `Home` and `HomePieceOfFurniture`). No `Math.fround` is added.
 - Proof: two scenarios printed by OpenJDK 21 (a zero and its negative with three pieces; NaN at the lowest and at two pieces), red before the fix (seen: run on the previous commit's core), which also run the
   comparator's lines and function.
+
+### PlanController's ResizedPieceOfFurniture scaled the sizes in plan in doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 478)
+
+- Java: `public static void setPieceOfFurnitureSize(HomePieceOfFurniture piece, float width, float depth, float height)` (`PlanController.java:8731-8761`) takes floats; for a piece rotated around a
+  horizontal axis it computes `float scale = width / piece.getWidth()` (`:8735`) and sets the sizes in plan to `scale * piece.getWidthInPlan()` and the like (`:8737-8739`, item 62's half that Task 3 left);
+  otherwise `float widthInPlan = piece.getWidthInPlan() * width / piece.getWidth()` (`:8748`, `:8751`, `:8754`): a float product, then a float quotient.
+- Before: no entry round, the quotient `scale` kept as a double, and `getWidthInPlan() * width / getWidth()` divided the exact product (a double) before the setter rounded once. A pitched piece of 144 cm
+  resized to 252 cm and escaped (`reset` divides 144 by 252) got a depth in plan of 25.625 where Java's float ratio gives 25.625002; a piece whose width in plan differs from its width, resized, got
+  48.53988 where Java's two float steps give 48.539883 (the depth and the height the same, each its own scenario).
+- After: `Math.fround` of the three parameters at entry, of `scale`, and of the three products; the quotients go only to `setWidthInPlan`, `setDepthInPlan` and `setHeightInPlan`, which round first
+  (`HomePieceOfFurniture.ts:855`, `:763`, `:809`), and the products `scale * get...InPlan()` are exact in a double: neither takes a round (V4-T3-F2).
+- Reach: every mouse resize of a piece whose size in plan differs from its size (a view that gives no size in plan, a pitched or rolled piece), and the escape of a pitched piece's resize.
+- Proof: four scenarios printed by OpenJDK 21 ("... (defect 478)": the width, the depth and the height of a piece whose sizes in plan differ, and the pitched piece escaped), red before the fix, each red
+  again with its own step reverted (`float-steps.txt`, Task 5 block); a fifth, a group holding a pitched piece resized, escaped and posted, runs the group branch. The entry rounds have no witness: both
+  callers hand floats (`PlanController.setPieceOfFurnitureSize`, rounded at its entry, and `reset`, the piece's own sizes); Task 4's entry rounds of `PlanController.setPieceOfFurnitureSize` (`:6610-6612`),
+  pinned while this receiver did not round, are now unpinned for that reason (removed together with this method's, the depth and height scenarios of Task 4's fix round 4 turn red).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
