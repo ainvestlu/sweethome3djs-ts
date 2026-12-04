@@ -2,7 +2,7 @@
 # on scenario files that are played by OpenJDK 21 (the program of java-output.txt, with the file as its argument) and by the core, whose lines are compared.
 #
 # 1. genHits.mjs (node genHits.mjs <seed> <count>): one item of each kind selected, every hit test of PlanController called 120 times at doubles within the item's reach (scales 1, 1.4970827102661133, 3, 0.5).
-#    Seeds 1-6 (64 + 5 x 200 scenarios, 126 720 calls): no line differs from Java with the entry rounds of the hit tests removed or kept, as the receivers (Room, Wall, DimensionLine, Polyline,
+#    Seeds 1-7 (64 + 5 x 200 + 100 scenarios, 139 680 calls): no line differs from Java with the entry rounds of the hit tests removed or kept, as the receivers (Room, Wall, DimensionLine, Polyline,
 #    HomePieceOfFurniture, Label, Camera, Compass) round their float parameters at entry (V4-T4-2).
 # // witness search for the entry rounds of the hit tests (PlanController.java:4827-5700): scenes of one item of every kind, each hit method called at points that are doubles, a few ulps around the
 # // margin ring of the item's outline (x and y at float grid +/- fractions); usage: node genHits.mjs seed count > file

@@ -260,3 +260,21 @@ A state
 W n1 0.0 0.0 216.50635 -125.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
 W n2 216.50635 -125.0 341.50635 91.50635 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235
+A room r1 359389.95,281471.26;359589.95,281471.26;359589.95,281621.26;359389.95,281621.26
+A call r1.addPoint 383488.16 276647.75 1
+A call r1.setAreaVisible true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call r1.getArea
+R 512350.0
+A call c.getSelectableItemAt 1 1
+V getTextBounds '51.23 m²' TextStyle(24.0 false false CENTER) 371439.06 279134.5 0.0
+R null
+A call c.getRoomAreaAt 359489.95 281546.26
+R null

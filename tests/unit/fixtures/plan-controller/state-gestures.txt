@@ -1,0 +1,238 @@
+# Gestures found by Task 4 (viewcontroller wave, plan 4, ruling V4-T4-4) that drag the indicators of the items whose edits the task covers, and that the core does NOT yet play as the bb90e71
+# PlanController does: the difference is in the state classes (Tasks 5-7), not in the region of Task 4. 16 scenarios, in the language of tests/unit/support/plan-scenarios.mjs, not read by any
+# test (they are not in scenarios.txt because they fail): `V setAlignmentFeedback` is given the doubles of the magnetised point (`double(0.05335395816285882)` where Java passes the float
+# 0.053359985) and the point itself differs in the last bits (`X_START 0.053353958` against Java's `0.053359985`, a wall, a room point and a dimension line resized; the elevation dimension line
+# pitched); a name, an area and a piece name rotated end at `1.8325957` where Java's float is `1.8325958` (`NAME_ANGLE`, `AREA_ANGLE`). The task that takes each state class moves its scenarios to
+# scenarios.txt (regenerating java-output.txt) once they pass. 34 other gesture scenarios (the other indicators of the same items) pass and are in scenarios.txt.
+@ a wall start resized by the mouse, released then undone and redone
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+new
+listen home
+select w1
+press 0 0
+move 15 10
+move 30 20
+release 30 20
+state
+undo
+state
+redo
+state
+undo
+state
+@ a wall start resized by the mouse, escaped
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+new
+listen home
+select w1
+press 0 0
+move 15 10
+move 30 20
+escape
+state
+undo
+@ a room point resized by the mouse, released then undone and redone
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+press 0 0
+move 15 10
+move 30 20
+release 30 20
+state
+undo
+state
+redo
+state
+undo
+state
+@ a room point resized by the mouse, escaped
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+press 0 0
+move 15 10
+move 30 20
+escape
+state
+undo
+@ the name of a room rotated by the mouse, released then undone and redone
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 102
+move 215 112
+move 230 122
+release 230 122
+state
+undo
+state
+redo
+state
+undo
+state
+@ the name of a room rotated by the mouse, escaped
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 102
+move 215 112
+move 230 122
+escape
+state
+undo
+@ the area of a room rotated by the mouse, released then undone and redone
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 140
+move 215 150
+move 230 160
+release 230 160
+state
+undo
+state
+redo
+state
+undo
+state
+@ the area of a room rotated by the mouse, escaped
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 140
+move 215 150
+move 230 160
+escape
+state
+undo
+@ the name of a piece rotated by the mouse, released then undone and redone
+piece p1 60 40 80 100 100 0 0.4
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameYOffset -50
+new
+listen home
+select p1
+press 100 40
+move 115 50
+move 130 60
+release 130 60
+state
+undo
+state
+redo
+state
+undo
+state
+@ the name of a piece rotated by the mouse, escaped
+piece p1 60 40 80 100 100 0 0.4
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameYOffset -50
+new
+listen home
+select p1
+press 100 40
+move 115 50
+move 130 60
+escape
+state
+undo
+@ a dimension line start resized by the mouse, released then undone and redone
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 15 22
+move 30 32
+release 30 32
+state
+undo
+state
+redo
+state
+undo
+state
+@ a dimension line start resized by the mouse, escaped
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 15 22
+move 30 32
+escape
+state
+undo
+@ a dimension line start dragged past its end is reversed, released then undone and redone
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 125 22
+move 250 32
+release 250 32
+state
+undo
+state
+redo
+state
+undo
+state
+@ a dimension line start dragged past its end is reversed, escaped
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 125 22
+move 250 32
+escape
+state
+undo
+@ an elevation dimension line pitched by the mouse, released then undone and redone
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 300 65
+move 310 75
+move 320 85
+release 320 85
+state
+undo
+state
+redo
+state
+undo
+state
+@ an elevation dimension line pitched by the mouse, escaped
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 300 65
+move 310 75
+move 320 85
+escape
+state
+undo
