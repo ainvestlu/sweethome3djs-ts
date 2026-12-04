@@ -1924,3 +1924,43 @@ listen home
 call p1.setHeight 66
 call p1.setDepth 40
 state
+@ defect 463, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (1)
+prefs unit=CENTIMETER magnetism=true wallthickness=19.289 wallheight=250
+wall w0 -32.6539 29.5903 -325.7726 45.1688 8.826 250
+wall w1 16.3971 -72.7201 -134.7445 -189.0933 6.931 250 start=w0
+wall w2 -30.1151 -113.2387 -332.6332 188.8037 15.773 250
+piece p0 67.087 39.024 135.625 -24.0078 -7.9754 37.561 1.5708 kind=door wallthickness=0.7347 walldistance=0.1158
+piece p1 77.77 47.577 80.572 -46.6678 -91.2183 0 0 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p2 84.776 27.065 161.361 -59.7597 -52.6253 80.68 0 kind=shelf shelves=0,0.5 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p3 60.229 36.608 151.544 -50.8030 -7.7911 0 0 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+new
+call c.adjustPieceOfFurnitureOnWallAt i:p1 -131.524 d:-6.361556721 true
+state
+call c.isIntersectionEmpty i:p2 i:p0 d:23.013565466 6.2270
+state
+@ defect 463, getDimensionLinesAlongWall: a witness of the float steps (2)
+prefs unit=METER magnetism=false wallthickness=15.269 wallheight=250
+wall w0 10.483 -41.949 363.281 -41.949 11.941 250
+wall w1 363.281 -41.949 363.281 194.896 11.941 250 start=w0
+wall w2 363.281 194.896 10.483 194.896 11.941 250 start=w1 arc=0.017
+wall w3 10.483 194.896 10.483 -41.949 11.941 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 63.307 23.322 196.789 91.897 196.840 0 6.28319 kind=door wallthickness=0.3608 walldistance=0.2637
+piece p1 70.951 53.664 197.653 327.656 108.225 0 1.57080
+piece p2 113.275 44.721 141.436 195.651 193.406 0 3.14159 kind=door wallthickness=0.6316 walldistance=0.1295
+piece p3 86.568 65.5 187.430 324.270 141.281 0 1.57080 kind=door wallthickness=0.7934 walldistance=0.1397
+new
+call c.setScale 0.37
+call c.getDimensionLinesAlongWall i:p1 i:w1
+call c.getMeasuringDimensionLineAt 16.850 187.799 false
+call c.getMeasuringDimensionLineAt 189.739 79.769 false
+call c.computeRoomPointsAt 124.666 54.474
+call c.getDimensionLinesAlongWall i:p0 i:w2
+call c.getMeasuringDimensionLineAt 5.990 187.180 false
+call c.getMeasuringDimensionLineAt 189.421 80.210 false
+call c.computeRoomPointsAt 183.108 119.107
+call c.getDimensionLinesAlongWall i:p2 i:w2
+call c.getMeasuringDimensionLineAt 360.858 203.830 false
+call c.getMeasuringDimensionLineAt 14.023 196.533 false
+call c.computeRoomPointsAt 240.591 100.786

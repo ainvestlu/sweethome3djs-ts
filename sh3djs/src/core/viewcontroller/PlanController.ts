@@ -3314,11 +3314,13 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRotatedRectangle(x: number, y: number, width: number, height: number, angle: number): java.awt.geom.GeneralPath {
-        const referencePieceLargerBoundingBox: java.awt.geom.Rectangle2D = new java.awt.geom.Rectangle2D.Float(x, y, width, height);
-        const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(angle, x + width / 2, y + height / 2);
-        const rotatedBoundingBox: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-        rotatedBoundingBox.append(referencePieceLargerBoundingBox.getPathIterator(rotation), false);
-        return rotatedBoundingBox;
+        x = Math.fround(x);
+        y = Math.fround(y);
+        width = Math.fround(width);
+        height = Math.fround(height);
+        angle = Math.fround(angle);
+        const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(angle, Math.fround(x + (width / 2)), Math.fround(y + (height / 2)));
+        return Path2DFloat.rectangle(x, y, width, height, rotation);
     }
 
     /**
@@ -6726,7 +6728,10 @@ class PlanController extends FurnitureController implements Controller {
         let previousRoomPoint: number[] = null;
         for(const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {{
             const roomPoint: number[] = [0, 0];
-            switch((it.currentSegment(roomPoint))) {
+            const segment: number = it.currentSegment(roomPoint);
+            roomPoint[0] = Math.fround(roomPoint[0]);
+            roomPoint[1] = Math.fround(roomPoint[1]);
+            switch((segment)) {
             case java.awt.geom.PathIterator.SEG_MOVETO:
                 roomPath = new java.awt.geom.GeneralPath();
                 roomPath.moveTo(roomPoint[0], roomPoint[1]);
@@ -6817,7 +6822,10 @@ class PlanController extends FurnitureController implements Controller {
         const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
         const point: number[] = [0, 0];
         for(const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {{
-            switch((it.currentSegment(point))) {
+            const segment: number = it.currentSegment(point);
+            point[0] = Math.fround(point[0]);
+            point[1] = Math.fround(point[1]);
+            switch((segment)) {
             case java.awt.geom.PathIterator.SEG_MOVETO:
                 path.moveTo(point[0], point[1]);
                 break;

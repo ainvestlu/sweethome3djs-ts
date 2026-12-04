@@ -7254,3 +7254,81 @@ M p1 DEPTH 50.0 40.0
 A state
 P p1 200.0 100.0 elev=0.0 angle=0.0 50.0x40.0x66.0 lvl=null plan=50.0x50.0x50.0
 S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 463, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (1)
+A prefs unit=CENTIMETER magnetism=true wallthickness=19.289 wallheight=250
+A wall w0 -32.6539 29.5903 -325.7726 45.1688 8.826 250
+A wall w1 16.3971 -72.7201 -134.7445 -189.0933 6.931 250 start=w0
+A wall w2 -30.1151 -113.2387 -332.6332 188.8037 15.773 250
+A piece p0 67.087 39.024 135.625 -24.0078 -7.9754 37.561 1.5708 kind=door wallthickness=0.7347 walldistance=0.1158
+A piece p1 77.77 47.577 80.572 -46.6678 -91.2183 0 0 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+A piece p2 84.776 27.065 161.361 -59.7597 -52.6253 80.68 0 kind=shelf shelves=0,0.5 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+A piece p3 60.229 36.608 151.544 -50.8030 -7.7911 0 0 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 -131.524 d:-6.361556721 true
+R w2
+A state
+W w0 -32.6539 29.5903 -325.7726 45.1688 th=8.826 h=250.0 arc=null start=null end=null lvl=null
+W w1 16.3971 -72.7201 -134.7445 -189.0933 th=6.931 h=250.0 arc=null start=w0 end=null lvl=null
+W w2 -30.1151 -113.2387 -332.6332 188.8037 th=15.773 h=250.0 arc=null start=null end=null lvl=null
+P p0 -24.0078 -7.9754 elev=37.561 angle=1.5708 67.087x39.024x135.625 lvl=null
+P p1 -82.77207 -15.904531 elev=0.0 angle=5.498574 77.77x47.577x80.572 lvl=null
+P p2 -59.7597 -52.6253 elev=80.68 angle=0.0 84.776x27.065x161.361 lvl=null
+P p3 -50.803 -7.7911 elev=0.0 angle=0.0 60.229x36.608x151.544 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.isIntersectionEmpty i:p2 i:p0 d:23.013565466 6.2270
+R false
+A state
+W w0 -32.6539 29.5903 -325.7726 45.1688 th=8.826 h=250.0 arc=null start=null end=null lvl=null
+W w1 16.3971 -72.7201 -134.7445 -189.0933 th=6.931 h=250.0 arc=null start=w0 end=null lvl=null
+W w2 -30.1151 -113.2387 -332.6332 188.8037 th=15.773 h=250.0 arc=null start=null end=null lvl=null
+P p0 -24.0078 -7.9754 elev=37.561 angle=1.5708 67.087x39.024x135.625 lvl=null
+P p1 -82.77207 -15.904531 elev=0.0 angle=5.498574 77.77x47.577x80.572 lvl=null
+P p2 -59.7597 -52.6253 elev=80.68 angle=0.0 84.776x27.065x161.361 lvl=null
+P p3 -50.803 -7.7911 elev=0.0 angle=0.0 60.229x36.608x151.544 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 463, getDimensionLinesAlongWall: a witness of the float steps (2)
+A prefs unit=METER magnetism=false wallthickness=15.269 wallheight=250
+A wall w0 10.483 -41.949 363.281 -41.949 11.941 250
+A wall w1 363.281 -41.949 363.281 194.896 11.941 250 start=w0
+A wall w2 363.281 194.896 10.483 194.896 11.941 250 start=w1 arc=0.017
+A wall w3 10.483 194.896 10.483 -41.949 11.941 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 63.307 23.322 196.789 91.897 196.840 0 6.28319 kind=door wallthickness=0.3608 walldistance=0.2637
+A piece p1 70.951 53.664 197.653 327.656 108.225 0 1.57080
+A piece p2 113.275 44.721 141.436 195.651 193.406 0 3.14159 kind=door wallthickness=0.6316 walldistance=0.1295
+A piece p3 86.568 65.5 187.430 324.270 141.281 0 1.57080 kind=door wallthickness=0.7934 walldistance=0.1397
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.37
+V setScale 0.37
+V setCursor SELECTION
+A call c.getDimensionLinesAlongWall i:p1 i:w1
+R [DL(357.31052 72.74961 357.31052 -35.9785 -83.51341),DL(357.31052 188.97397 357.31052 143.7006 -83.51366)]
+A call c.getMeasuringDimensionLineAt 16.850 187.799 false
+R DL(16.453499 188.97397 29.10049 189.0758 -0.0)
+A call c.getMeasuringDimensionLineAt 189.739 79.769 false
+R null
+A call c.computeRoomPointsAt 124.666 54.474
+R [[357.31052, -35.9785], [357.31052, 188.97397], [344.6739, 189.07573], [326.10522, 189.20865], [307.54636, 189.32489], [288.97748, 189.42458], [270.41843, 189.5076], [251.8593, 189.57404], [233.29022, 189.62387], [214.731, 189.65709], [196.16188, 189.6737], [177.60263, 189.6737], [159.0434, 189.6571], [140.47427, 189.62387], [121.9151, 189.57407], [103.34608, 189.5076], [84.78702, 189.42458], [66.228035, 189.32495], [47.659264, 189.20865], [29.10049, 189.0758], [16.453499, 188.97397], [16.453499, -35.9785]]
+A call c.getDimensionLinesAlongWall i:p0 i:w2
+R []
+A call c.getMeasuringDimensionLineAt 5.990 187.180 false
+R DL(16.453499 188.97397 29.10049 189.0758 -0.0)
+A call c.getMeasuringDimensionLineAt 189.421 80.210 false
+R null
+A call c.computeRoomPointsAt 183.108 119.107
+R [[357.31052, -35.9785], [357.31052, 188.97397], [344.6739, 189.07573], [326.10522, 189.20865], [307.54636, 189.32489], [288.97748, 189.42458], [270.41843, 189.5076], [251.8593, 189.57404], [233.29022, 189.62387], [214.731, 189.65709], [196.16188, 189.6737], [177.60263, 189.6737], [159.0434, 189.6571], [140.47427, 189.62387], [121.9151, 189.57407], [103.34608, 189.5076], [84.78702, 189.42458], [66.228035, 189.32495], [47.659264, 189.20865], [29.10049, 189.0758], [16.453499, 188.97397], [16.453499, -35.9785]]
+A call c.getDimensionLinesAlongWall i:p2 i:w2
+R []
+A call c.getMeasuringDimensionLineAt 360.858 203.830 false
+R DL(344.7647 201.01678 363.33405 200.86725 0.0)
+A call c.getMeasuringDimensionLineAt 14.023 196.533 false
+R DL(16.453499 188.97397 29.10049 189.0758 -0.0)
+A call c.computeRoomPointsAt 240.591 100.786
+R [[357.31052, -35.9785], [357.31052, 188.97397], [344.6739, 189.07573], [326.10522, 189.20865], [307.54636, 189.32489], [288.97748, 189.42458], [270.41843, 189.5076], [251.8593, 189.57404], [233.29022, 189.62387], [214.731, 189.65709], [196.16188, 189.6737], [177.60263, 189.6737], [159.0434, 189.6571], [140.47427, 189.62387], [121.9151, 189.57407], [103.34608, 189.5076], [84.78702, 189.42458], [66.228035, 189.32495], [47.659264, 189.20865], [29.10049, 189.0758], [16.453499, 188.97397], [16.453499, -35.9785]]
