@@ -130,7 +130,7 @@ test('every verb, option, flag and token of the scenario language is played by a
   for (const verb of jsVerbs) {
     assert.ok(verbs.has(verb), `verb ${verb}`);
   }
-  for (const word of ['unit=', 'magnetism=', 'wallthickness=', 'wallheight=', 'floorthickness=', 'wallpattern=', 'roomfloorcolor=', 'viewable=', 'arc=', 'start=', 'end=', 'level=',
+  for (const word of ['unit=', 'magnetism=', 'wallthickness=', 'wallheight=', 'floorthickness=', 'wallpattern=', 'roomfloorcolor=', 'missing=', 'empty=', 'viewable=', 'arc=', 'start=', 'end=', 'level=',
     'thickness=', 'closed=', 'kind=', 'movable=', 'resizable=', 'clicks=', 'wallthickness=', 'walldistance=', 'deformable=', 'shelves=', 'boxes=', 'mirrored=', 'pitch=']) {
     assert.ok(words.some((w) => w.startsWith(word)), `option ${word}`);
   }

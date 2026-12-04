@@ -9,7 +9,8 @@
 //
 // The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "c" and "n<digits>" are the harness's own names and refused,
 // and so is an id used twice: a collision stops the scenario with an exception, it never shadows an item):
-//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f> wallpattern=<name>|null roomfloorcolor=<hex>|null   the preferences' setters (they fire).
+//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f> wallpattern=<name>|null roomfloorcolor=<hex>|null   the preferences' setters (they fire);
+//                                             missing=<key>,<key> and empty=<key>,<key>: those localized strings are unknown (getLocalizedString throws IllegalArgumentException) or empty
 //                                             A scenario starts with unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12 on both sides (planPreferences);
 //                                             the new wall pattern (a CatalogTexture of that name) and the new room floor colour (an Integer) answer null until a scenario sets them, and the default text style is
 //                                             UserPreferences' own (the scenario "the preferences the controller reads answer the same on both sides" prints them)
@@ -18,7 +19,7 @@
 //   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
 //   dim <id> <xs> <ys> <xe> <ye> <offset> [level=<id>]   label <id> <text> <x> <y> [level=<id>]
 //   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door|shelf|light] [movable=<b>] [resizable=<b>] [drop=<f>] [pitch=<f>] [mirrored=<b>] [level=<id>]
-//                                             a door also takes [wallthickness=<f>] [walldistance=<f>] (fractions of its depth, 1 and 0 at first) and [deformable=<b>] (its width and depth are deformable, true at first);
+//                                             a door also takes [wallthickness=<f>] [walldistance=<f>] (fractions of its depth, 1 and 0 at first) and [deformable=<b>] (its width and depth are deformable, true at first); a plain piece takes [deformable=<b>] (it is deformable, true at first);
 //                                             a light (kind=light, one light source) takes [power=<f>] (its power, 0.5 at first)
 //                                             a shelf unit takes [shelves=<f>,<f>...] (its shelf elevations, 30 at first) and [boxes=<xl,yl,zl,xu,yu,zu>;...] (its shelf boxes, none at first)
 //   sizeinplan <b>                            whether the plan view can give the size of a piece in the plan (true at first; false: getPieceOfFurnitureSizeInPlan answers null)
@@ -33,6 +34,7 @@
 //   click <x> <y> [flags]                     a press of one click and the release at the same point
 //   dblclick <x> <y> [flags]                  press (1 click), release, press (2 clicks), release, all at that point
 //   escape | mode <NAME>                      escape() | setMode(PlanController.Mode.<NAME>)
+//   wait <ms>                                 lets <ms> milliseconds pass (Java: Thread.sleep; the core's clock, Date.now, stands still between the commands but for this verb)
 //   call <target>.<method> <args>             any call by Java's name (a public method, or a protected or private one of the controller), on c, home, prefs, view (the plan view), or an item id; its result prints as "R <value>".
 //                                             The gestures the verbs do not name go through it: zoom, moveSelection, toggleMagnetism, setAlignmentActivated,
 //                                             setDuplicationActivated, setEditionActivated, updateEditableProperty e:LENGTH 120, selectAll, deleteSelection,
@@ -54,7 +56,7 @@
 // A dimension line or a wall that a called method returns and the home does not hold prints in its "R" line by its points, DL(xs ys xe ye offset) and Wall(xs ys xe ye thickness).
 // A call may also name a method the controller does not make public (a protected or private one of Java, found by name and number of arguments: isItemMovable,
 // getDetectableRoomsAtSelectedLevel, getWallResizeState, createLabel ...).
-// A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour), n:<int>
+// A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to, or a Double where the parameter is an Object: updateEditableProperty), c:<hex> (an Integer colour), n:<int>
 // (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items, or an array of them where the parameter is one: Room [], Polyline []), ia:<n>,<n> (an int array), area:<x>,<y>;<x>,<y>... (the Area of the polygon through those points), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
 // bb:<thickness>,<height>[,<hex colour>] (a Baseboard), bg:<name> (a BackgroundImage, one per name), fa:<f>,<f>... (a float array) and fa2:<x>,<y>;<x>,<y>... (a float array of points); where the parameter is a double,
 // the number is the double (d:<n> or a decimal); a "\u<4 hex digits>" in a text (s:) is that character (s:\u00a0 is a non-breaking space). A TextStyle, a Baseboard and a texture print as TextStyle(<size> <bold> <italic> <alignment>), BB(<thickness>/<height>/<colour>/<texture>) and tex(<name>).
@@ -112,6 +114,12 @@ export function planPreferences(page) {
   page.Locale.setDefault('en');
   class PlanPreferences extends page.UserPreferences {
     getLocalizedString(_resourceClass, resourceKey, ...args) {
+      if (this.missingKeys.has(resourceKey)) {
+        throw new page.IllegalArgumentException(`Unknown key ${resourceKey}`);
+      }
+      if (this.emptyKeys.has(resourceKey)) {
+        return '';
+      }
       if (resourceKey.endsWith('ToolTipFeedback')) {
         return `${resourceKey}=%s`;
       }
@@ -119,6 +127,9 @@ export function planPreferences(page) {
     }
   }
   const prefs = new PlanPreferences();
+  // the keys "prefs missing=" names are unknown (IllegalArgumentException), those "prefs empty=" names are empty strings
+  prefs.missingKeys = new Set();
+  prefs.emptyKeys = new Set();
   prefs.setUnit(page.LengthUnit.CENTIMETER);
   prefs.setMagnetismEnabled(true);
   prefs.setNewWallThickness(7.5);
@@ -401,6 +412,7 @@ export function playScenario(page, commands) {
             floorthickness: () => prefs.setNewFloorThickness(floatOf(val)),
             wallpattern: () => prefs.setNewWallPattern(val === 'null' ? null : new page.CatalogTexture(val, new page.URLContent(`file:/${val}.png`), 10, 10)),
             roomfloorcolor: () => prefs.setNewRoomFloorColor(val === 'null' ? null : parseInt(val, 16) | 0),
+            missing: () => val.split(',').forEach((key) => prefs.missingKeys.add(key)), empty: () => val.split(',').forEach((key) => prefs.emptyKeys.add(key)),
           };
           if (!(key in setters)) {
             throw new page.IllegalArgumentException(key);
@@ -495,7 +507,7 @@ export function playScenario(page, commands) {
             null, null, null);
         } else {
           catalog = new CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, w, d, h, 0, drop, movable, null, null, false, null, null,
-            resizable, true, true, true, null, null, null, null);
+            resizable, opt(tk, 'deformable', 'true') === 'true', true, true, null, null, null, null);
         }
         const p = define(tk[1], kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'shelf' ? new page.HomeShelfUnit(catalog) : kind === 'light' ? new page.HomeLight(catalog) : new HomePieceOfFurniture(catalog));
         p.setX(floatOf(tk[5]));
@@ -583,6 +595,9 @@ export function playScenario(page, commands) {
       case 'escape':
         c.escape();
         break;
+      case 'wait':
+        clock += Number(tk[1]);
+        break;
       case 'mode':
         c.setMode(modeNamed(page, tk[1]));
         break;
@@ -621,8 +636,17 @@ export function playScenario(page, commands) {
         throw new page.IllegalArgumentException(tk[0]);
     }
   };
-  for (const command of commands) {
-    t.act(command, () => exec(command.split(/\s+/)));
+  // the page's clock stands still but for the "wait" verb, so that a wall or a point created "less than 300 ms" before is so whatever the machine's speed
+  const PageDate = vm.runInContext('Date', page);
+  const realNow = PageDate.now;
+  let clock = realNow();
+  PageDate.now = () => clock;
+  try {
+    for (const command of commands) {
+      t.act(command, () => exec(command.split(/\s+/)));
+    }
+  } finally {
+    PageDate.now = realNow;
   }
   return t.lines;
 }

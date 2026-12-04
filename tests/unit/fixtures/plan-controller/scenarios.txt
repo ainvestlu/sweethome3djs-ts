@@ -23084,3 +23084,53 @@ move 216.50635 37.3
 move 216.50635 -300.6
 move 290.4 -125
 state
+@ the harness makes plain pieces that are not deformable
+piece p1 60 40 80 100 100 0 0 deformable=false
+piece p2 60 40 80 200 100 0 0
+new
+call p1.isDeformable
+call p2.isDeformable
+@ the harness gives updateEditableProperty a Double, an Integer or a Float, as a view does
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:250
+call c.updateEditableProperty e:LENGTH n:200
+call c.updateEditableProperty e:LENGTH 150
+call c.escape
+state
+@ the harness makes localized strings unknown or empty: the wall tool tips without their optional angle and thickness parts
+prefs missing=wallAngleToolTipFeedback,wallThicknessToolTipFeedback
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 50
+click 100 50
+move 100 50
+move 150 50
+escape
+state
+@ the harness makes localized strings empty: the wall tool tips with empty angle and thickness parts
+prefs empty=wallAngleToolTipFeedback,wallThicknessToolTipFeedback
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 50
+click 100 50
+move 100 50
+move 150 50
+escape
+state
+@ the harness lets time pass between two commands
+wall w1 0 0 100 0 7.5 250
+new
+listen home
+select w1
+wait 10
+call c.deleteSelection
+state
