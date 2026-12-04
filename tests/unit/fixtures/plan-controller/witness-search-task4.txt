@@ -181,8 +181,8 @@
 #
 # 8. genSb.mjs and genSb2.mjs (fix round 2), the exact-difference steps of the indicator tests near the origin: cameras, compasses, labels and piece names whose anchors are within a margin of 0 (genSb2 puts a camera's
 #    side middle within an ulp of 0 by its own geometry and gives the text box tiny heights and descents, so that the stub's y anchors are arbitrary floats), probed on a grid of +/- 2^-26 .. 2 margins. Each of the
-#    14 steps was reverted alone (mutsb2.mjs) and the differing calls kept: 12 are pinned (19 scenarios of scenarios.txt, "sb ... (defect 476, fix round 2)"); the x steps of isTextAnglePointAt and of the label
-#    elevation point are not: the stub's x anchor is x +/- w/2 rounded to the float grid of x, so x - anchor is exact (a real view's bounds are arbitrary floats, page code).
+#    14 steps was reverted alone (mutsb2.mjs) and the differing calls kept: 12 are pinned (19 scenarios of scenarios.txt, "sb ... (defect 476, fix round 2)"). The x steps of isTextAnglePointAt and of the label
+#    elevation point were first thought out of reach (the stub's x anchor is x +/- w/2 on the grid of x); fix round 3 found witnesses: a label with an empty text has w = 0, so the anchor is the label's own x (2 scenarios, "... (fix round 3)").
 # // near-origin search for the exact-difference steps of the indicator tests (fix round 2): cameras, compasses, labels and piece names with their anchors within a margin of the origin
 # const out = [];
 # const T = 2 ** -26, P2 = Math.fround(Math.PI / 2), P1 = Math.fround(Math.PI);

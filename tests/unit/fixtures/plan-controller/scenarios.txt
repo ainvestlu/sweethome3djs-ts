@@ -21436,3 +21436,21 @@ select d1
 call c.getResizedDimensionLineEndAt d:124 d:-5.000000551342964
 call c.getResizedDimensionLineEndAt d:124 d:-5.000000521540642
 call c.getResizedDimensionLineEndAt d:124 d:-5.000000491738319
+@ the angle point of a label with an empty text near the origin (fix round 3)
+label lb1 Note -1.4901161E-8 10
+call lb1.setText s:
+new
+call c.setScale 10
+select lb1
+call c.getRotatedLabelAt 0.5 0
+call c.getRotatedLabelAt -0.5 0
+call c.getRotatedLabelAt 0.49999997 0
+@ the elevation point of a label with an empty text near the origin (fix round 3)
+label lb2 Note -1.4901161E-8 0
+call lb2.setText s:
+call lb2.setPitch 0.3
+new
+call c.setScale 10
+select lb2
+call c.getElevatedLabelAt 0.5 0
+call c.getElevatedLabelAt -0.5 0

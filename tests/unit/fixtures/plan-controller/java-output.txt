@@ -58928,3 +58928,45 @@ A call c.getResizedDimensionLineEndAt d:124 d:-5.000000521540642
 R d1
 A call c.getResizedDimensionLineEndAt d:124 d:-5.000000491738319
 R d1
+@ the angle point of a label with an empty text near the origin (fix round 3)
+A label lb1 Note -1.4901161E-8 10
+A call lb1.setText s:
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedLabelAt 0.5 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) -1.4901161E-8 10.0 0.0
+R lb1
+A call c.getRotatedLabelAt -0.5 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) -1.4901161E-8 10.0 0.0
+R lb1
+A call c.getRotatedLabelAt 0.49999997 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) -1.4901161E-8 10.0 0.0
+R lb1
+@ the elevation point of a label with an empty text near the origin (fix round 3)
+A label lb2 Note -1.4901161E-8 0
+A call lb2.setText s:
+A call lb2.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select lb2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedLabelAt 0.5 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) -1.4901161E-8 0.0 0.0
+R lb2
+A call c.getElevatedLabelAt -0.5 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) -1.4901161E-8 0.0 0.0
+R lb2

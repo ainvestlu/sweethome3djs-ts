@@ -92,7 +92,7 @@ for (const [title, lines] of storedCore) {
 }
 // The five kinds of difference the state classes still have (ruling V4-T4-4): a line where the core differs from Java must be of one of them, so that a regeneration of core-state-gestures.txt
 // after a partial fix cannot freeze a new wrong line.
-const STATE_DIFFERENCES = [/^V setAlignmentFeedback /, /^M \S+ [XY]_(START|END) /, /^M \S+ (NAME_ANGLE|AREA_ANGLE) /, /^V getTextBounds /, /^M \S+ PITCH /];
+const STATE_DIFFERENCES = [/^V setAlignmentFeedback /, /^M \S+ [XY]_(START|END) /, /^M \S+ (NAME_ANGLE|AREA_ANGLE) /, /^V getTextBounds '[^']*' TextStyle\([0-9.]+ false false CENTER\) \S+ \S+ 1\.8325957$/, /^M d2 PITCH /];
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
     const core = withUndoExceptions(playScenario(page, commands));
