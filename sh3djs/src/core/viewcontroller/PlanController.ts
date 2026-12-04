@@ -5291,62 +5291,44 @@ class PlanController extends FurnitureController implements Controller {
         const joinedDeletedWalls: PlanController.JoinedWall[] = PlanController.JoinedWall.getJoinedWalls(deletedWalls);
         const deletedRooms: Array<Room> = Home.getRoomsSubList(deletedItems);
         const homeRooms: Array<Room> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getRooms();
-        const sortedMap: any = <any>({});
+        const sortedMap: Map<number, Room> = new Map<number, Room>();
         for(let index = 0; index < deletedRooms.length; index++) {
             let room = deletedRooms[index];
             {
-                /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeRooms.indexOf(room), room);
+                sortedMap.set(homeRooms.indexOf(room), room);
             }
         }
-        const rooms: Room[] = /* toArray */((a1, a2) => { if(a1.length >= a2.length) { a1.length=0; a1.push.apply(a1, a2); return a1; } else { return a2.slice(0); } })((s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */((m) => { if(m.entries==null) m.entries=[]; return m.entries.length; })(<any>sortedMap)), /* values */((m) => { let r=[]; if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) r.push(m.entries[i].value); return r; })(<any>sortedMap));
-        const roomsIndices: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(rooms.length);
-        const roomsLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(rooms.length);
-        let i: number = 0;
-        {
-            let array = /* keySet */((m) => { let r=[]; if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) r.push(m.entries[i].key); return r; })(<any>sortedMap);
-            for(let loopIndex = 0; loopIndex < array.length; loopIndex++) {
-                let index = array[loopIndex];
-                {
-                    roomsIndices[i] = index;
-                    roomsLevels[i] = rooms[i].getLevel();
-                    i++;
-                }
-            }
-        }
+        const sortedRooms: Array<[number, Room]> = [];
+        sortedMap.forEach((room, index) => { sortedRooms.push([index, room]); });
+        sortedRooms.sort((entry1, entry2) => entry1[0] - entry2[0]);
+        const rooms: Room[] = sortedRooms.map((entry) => entry[1]);
+        const roomsIndices: number[] = sortedRooms.map((entry) => entry[0]);
+        const roomsLevels: Level[] = rooms.map((room) => room.getLevel());
         const deletedDimensionLines: Array<DimensionLine> = Home.getDimensionLinesSubList(deletedItems);
         const dimensionLines: DimensionLine[] = /* toArray */deletedDimensionLines.slice(0);
         const dimensionLinesLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(dimensionLines.length);
-        for(i = 0; i < dimensionLines.length; i++) {{
+        for(let i: number = 0; i < dimensionLines.length; i++) {{
             dimensionLinesLevels[i] = dimensionLines[i].getLevel();
         };}
         const deletedPolylines: Array<Polyline> = Home.getPolylinesSubList(deletedItems);
         const homePolylines: Array<Polyline> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getPolylines();
-        const sortedPolylinesMap: any = <any>({});
+        const sortedPolylinesMap: Map<number, Polyline> = new Map<number, Polyline>();
         for(let index = 0; index < deletedPolylines.length; index++) {
             let polyline = deletedPolylines[index];
             {
-                /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedPolylinesMap,homePolylines.indexOf(polyline), polyline);
+                sortedPolylinesMap.set(homePolylines.indexOf(polyline), polyline);
             }
         }
-        const polylines: Polyline[] = /* toArray */((a1, a2) => { if(a1.length >= a2.length) { a1.length=0; a1.push.apply(a1, a2); return a1; } else { return a2.slice(0); } })((s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */((m) => { if(m.entries==null) m.entries=[]; return m.entries.length; })(<any>sortedPolylinesMap)), /* values */((m) => { let r=[]; if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) r.push(m.entries[i].value); return r; })(<any>sortedPolylinesMap));
-        const polylinesIndices: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(polylines.length);
-        const polylinesLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(polylines.length);
-        i = 0;
-        {
-            let array = /* keySet */((m) => { let r=[]; if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) r.push(m.entries[i].key); return r; })(<any>sortedPolylinesMap);
-            for(let loopIndex = 0; loopIndex < array.length; loopIndex++) {
-                let index = array[loopIndex];
-                {
-                    polylinesIndices[i] = index;
-                    polylinesLevels[i] = polylines[i].getLevel();
-                    i++;
-                }
-            }
-        }
+        const sortedPolylines: Array<[number, Polyline]> = [];
+        sortedPolylinesMap.forEach((polyline, index) => { sortedPolylines.push([index, polyline]); });
+        sortedPolylines.sort((entry1, entry2) => entry1[0] - entry2[0]);
+        const polylines: Polyline[] = sortedPolylines.map((entry) => entry[1]);
+        const polylinesIndices: number[] = sortedPolylines.map((entry) => entry[0]);
+        const polylinesLevels: Level[] = polylines.map((polyline) => polyline.getLevel());
         const deletedLabels: Array<Label> = Home.getLabelsSubList(deletedItems);
         const labels: Label[] = /* toArray */deletedLabels.slice(0);
         const labelsLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(labels.length);
-        for(i = 0; i < labels.length; i++) {{
+        for(let i: number = 0; i < labels.length; i++) {{
             labelsLevels[i] = labels[i].getLevel();
         };}
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.ItemsDeletionUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, basePlanLocked, allLevelsSelection, /* toArray */deletedItems.slice(0), joinedDeletedWalls, rooms, roomsIndices, roomsLevels, dimensionLines, dimensionLinesLevels, polylines, polylinesIndices, polylinesLevels, labels, labelsLevels));
