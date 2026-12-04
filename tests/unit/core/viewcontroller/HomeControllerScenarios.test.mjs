@@ -11,7 +11,17 @@ import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../.
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 
 // the scenarios whose NullPointerException the core throws itself, with Java's message: compared whole
-const exactMessages = new Set([]);
+const exactMessages = new Set([
+  'newHome without an application fails on the missing application',
+  'exit without an application',
+  'drop with a level without an application fails',
+  'exit stops on a home that is null',
+  'exit asks first and stops on a null home when none is modified',
+  'drop with a level and no elevation of a piece fails unboxing the elevation',
+  'drop with a level of a list that is not a piece fails the cast whatever follows',
+  'paste style without a clipboard item fails at the first item',
+  'paste to group without a clipboard fails at the furniture of the clipboard',
+]);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
