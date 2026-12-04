@@ -156,14 +156,14 @@ state
 @ roll and pitch are edited only when every piece can rotate horizontally and has no staircase cut-out
 piece a plain 40 50 90 100 200 5 0.5
 piece b plain 40 50 90 100 200 5 0.5 rotatable=false
-piece c plain 40 50 90 100 200 5 0.5 staircase=M_0,0_L_1,0_L_1,1_Z
+piece p3 plain 40 50 90 100 200 5 0.5 staircase=M_0,0_L_1,0_L_1,1_Z
 select a
 new
 state
 select a b
 new
 state
-select a c
+select a p3
 new
 state
 
@@ -247,10 +247,10 @@ state
 @ the paint of a selection that holds a group is read from its pieces
 piece a plain 40 50 90 100 200 5 0.5
 piece b plain 40 50 90 100 200 5 0.5
-piece c plain 40 50 90 100 200 5 0.5
+piece p3 plain 40 50 90 100 200 5 0.5
 call b.setColor 255
-call c.setColor 255
-group g b c
+call p3.setColor 255
+group g b p3
 select a g
 new
 state
@@ -317,7 +317,7 @@ state
 @ resizable, deformable and texturable pieces in a selection
 piece a plain 40 50 90 100 200 5 0.5
 piece b plain 40 50 90 100 200 5 0.5 resizable=false
-piece c plain 40 50 90 100 200 5 0.5 deformable=false
+piece p3 plain 40 50 90 100 200 5 0.5 deformable=false
 piece e plain 40 50 90 100 200 5 0.5 texturable=false
 select a
 new
@@ -328,7 +328,7 @@ state
 select b
 new
 state
-select a c
+select a p3
 new
 state
 select a e
@@ -341,7 +341,7 @@ state
 @ a selection with a group is deformable only when its pieces are deformable and not rotated around an horizontal axis
 piece a plain 40 50 90 100 200 5 0.5
 piece b plain 40 50 90 100 200 5 0.5
-piece c plain 40 50 90 100 200 5 0.5
+piece p3 plain 40 50 90 100 200 5 0.5
 group g a b
 select g
 new
@@ -349,7 +349,7 @@ state
 call b.setPitch 0.5
 new
 state
-select c g
+select p3 g
 new
 state
 call b.setPitch 0
@@ -431,7 +431,7 @@ register n
 register o
 piece a plain 40 50 90 100 200 5 0.5 id=k1
 piece b plain 40 50 90 100 200 5 0.5 id=k2
-piece c plain 40 50 90 100 200 5 0.5 id=k3
+piece p3 plain 40 50 90 100 200 5 0.5 id=k3
 piece e plain 40 50 90 100 200 5 0.5 id=k4
 select a
 new
@@ -439,7 +439,7 @@ call c.getModelPresetTransformationsNames
 select b
 new
 call c.getModelPresetTransformationsNames
-select c
+select p3
 new
 call c.getModelPresetTransformationsNames
 select e
@@ -1725,13 +1725,13 @@ call c.getModelPresetTransformations 5
 @ the visibility of the pieces of a group is not editable and the group itself is
 piece a plain 40 50 90 100 200 5 0.5
 piece b plain 40 50 90 140 200 5 0.5
-piece c plain 40 50 90 180 200 5 0.5
+piece p3 plain 40 50 90 180 200 5 0.5
 group g a b
 select g
 new
 call c.getVisible
 call c.isPropertyEditable e:Property.VISIBLE
-select c g
+select p3 g
 new
 call c.isPropertyEditable e:Property.VISIBLE
 select a b
@@ -1742,10 +1742,10 @@ call c.isPropertyEditable e:Property.VISIBLE
 @ a group inside a group is resized and painted and undo restores the pieces of both
 piece a plain 40 50 90 100 200 5 0.5
 piece b plain 40 50 90 140 200 5 0.5
-piece c plain 40 50 90 180 200 5 0.5
-call c.setColor 255
+piece p3 plain 40 50 90 180 200 5 0.5
+call p3.setColor 255
 group g1 a b
-group g2 g1 c
+group g2 g1 p3
 select g2
 new
 call c.setWidth 240
@@ -1754,11 +1754,11 @@ call c.setColor 65280
 call c.setPaint e:FurniturePaint.COLORED
 call c.setShininess e:FurnitureShininess.SHINY
 call c.modifyFurniture
-show g2 g1 a b c
+show g2 g1 a b p3
 undo 0
-show g2 g1 a b c
+show g2 g1 a b p3
 redo 0
-show g2 g1 a b c
+show g2 g1 a b p3
 
 @ a group with a door and a light is edited without its light power and its roll
 piece a plain 40 50 90 100 200 5 0.5

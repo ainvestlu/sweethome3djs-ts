@@ -238,6 +238,13 @@ export function playScenario(page, commands) {
       },
     });
   })();
+  /** The ids c, tc and mm are the targets of the controller and its two sub controllers: no item may take them (a piece named c took the call of the controller). */
+  const itemId = (id) => {
+    if (id === 'c' || id === 'tc' || id === 'mm') {
+      throw new Error(`the id ${id} is reserved for the controller`);
+    }
+    return id;
+  };
   const target = (name) => (name === 'c' ? c : name === 'tc' ? c.getTextureController() : name === 'mm' ? c.getModelMaterialsController() : items.get(name));
   const exec = (tk) => {
     switch (tk[0]) {
@@ -280,7 +287,7 @@ export function playScenario(page, commands) {
               null, creator, flag('resizable'), flag('deformable'), flag('texturable'), flag('rotatable'), null, null, null, properties, contents);
         }
         if (tk[0] === 'catalog') {
-          items.set(tk[1], catalog);
+          items.set(itemId(tk[1]), catalog);
           break;
         }
         const p = kind === 'door' ? new HomeDoorOrWindow(catalog, null) : kind === 'light' ? new HomeLight(catalog, null)
@@ -289,7 +296,7 @@ export function playScenario(page, commands) {
         p.setY(Float.parseFloat(tk[7]));
         p.setElevation(Float.parseFloat(tk[8]));
         p.setAngle(Float.parseFloat(tk[9]));
-        items.set(tk[1], p);
+        items.set(itemId(tk[1]), p);
         if (opt(tk, 'home', 'yes') !== 'no') {
           home.addPieceOfFurniture(p);
         }
@@ -320,7 +327,7 @@ export function playScenario(page, commands) {
           home.deletePieceOfFurniture(p);
         }
         const g = new HomeFurnitureGroup(pageArray(page, children), 'G');
-        items.set(tk[1], g);
+        items.set(itemId(tk[1]), g);
         home.addPieceOfFurniture(g);
         break;
       }
