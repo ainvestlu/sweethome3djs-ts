@@ -294,6 +294,9 @@ class Label extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code>, each difference a float as Java's (defect 141).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Label.java:341, defect 486)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         return Math.abs(Math.fround(x - this.x)) <= margin && Math.abs(Math.fround(y - this.y)) <= margin;
     }
 

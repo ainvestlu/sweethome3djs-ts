@@ -61928,3 +61928,27 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call pl1.getPointIndexAt 195.62002563476562 3.4746334552764893 d:4.379974335432053
 R 2
+@ Label.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 486)
+A label lb1 Hi 50.5 60.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call lb1.containsPoint d:48.49999976158142 60.27522277832031 2
+R true
+@ Label.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 486)
+A label lb1 Hi 50.5 60.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call lb1.containsPoint 43.84490966796875 d:70.25000095367432 10
+R true
+@ Label.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 486)
+A label lb1 Hi 50.5 60.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call lb1.containsPoint 56.818328857421875 70.66680908203125 d:10.416808605194092
+R true

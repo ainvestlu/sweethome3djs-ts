@@ -569,3 +569,6 @@
 # pinned   item24 model/Polyline.ts:666 Math.fround(x) | killed by 1 scenario(s) (defect 485)
 # pinned   item24 model/Polyline.ts:667 Math.fround(y) | killed by 1 scenario(s) (defect 485)
 # pinned   item24 model/Polyline.ts:668 Math.fround(margin) | killed by 1 scenario(s) (defect 485)
+# pinned   item24 model/Label.ts:297 Math.fround(x) | killed by 1 scenario(s) (defect 486)
+# pinned   item24 model/Label.ts:298 Math.fround(y) | killed by 1 scenario(s) (defect 486)
+# pinned   item24 model/Label.ts:299 Math.fround(margin) | killed by 1 scenario(s) (defect 486)
