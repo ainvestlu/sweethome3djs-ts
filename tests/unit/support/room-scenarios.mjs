@@ -24,9 +24,8 @@
 // line when it throws. A wall the scenario did not name (a split wall) is printed as n1, n2, ... in the order it is first printed.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { BASEBOARD_PROPERTIES, baseboardPrinter, readScenarios, textureNamed, undoRecorder } from './scenario-common.mjs';
+import { BASEBOARD_PROPERTIES, baseboardPrinter, readScenarios, idNamer, isIntegerProperty, textureNamed, undoRecorder } from './scenario-common.mjs';
 
-const INT_PROPERTIES = new Set(['FLOOR_COLOR', 'CEILING_COLOR', 'WALL_SIDES_COLOR', 'COLOR']);
 const CONTROLLER_PROPERTIES = ['NAME', 'AREA_VISIBLE', 'FLOOR_VISIBLE', 'FLOOR_COLOR', 'FLOOR_PAINT', 'FLOOR_SHININESS', 'CEILING_VISIBLE', 'CEILING_COLOR',
   'CEILING_PAINT', 'CEILING_SHININESS', 'CEILING_FLAT', 'SPLIT_SURROUNDING_WALLS', 'WALL_SIDES_COLOR', 'WALL_SIDES_PAINT', 'WALL_SIDES_SHININESS',
   'WALL_SIDES_BASEBOARD'];
@@ -41,17 +40,7 @@ export function playScenario(page, commands, makePreferences) {
   const items = new Map();
   const levels = new Map();
   const extra = new Map();
-  const id = (o) => {
-    for (const [name, other] of items) {
-      if (other === o) {
-        return name;
-      }
-    }
-    if (!extra.has(o)) {
-      extra.set(o, `n${extra.size + 1}`);
-    }
-    return extra.get(o);
-  };
+  const id = idNamer(items, extra);
   const home = new Home();
   const prefs = makePreferences(t);
   prefs.setNewWallBaseboardThickness(1);
@@ -73,7 +62,7 @@ export function playScenario(page, commands, makePreferences) {
       } else if (kind.endsWith('_PAINT')) {
         return RoomController.RoomPaint[o];
       }
-      return INT_PROPERTIES.has(kind) || kind.endsWith('_COLOR') ? String(o) : t.float(o);
+      return isIntegerProperty(kind) ? String(o) : t.float(o);
     } else if (o instanceof Baseboard) {
       return bb(o);
     } else if (o instanceof Wall || o instanceof Room) {

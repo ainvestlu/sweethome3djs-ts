@@ -27,7 +27,7 @@
 // controller), observer, types:<A>,<B> (the data types of createTransferData). "A <command>" is printed for each command and "X" when it throws.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, textureNamed, untrail } from './scenario-common.mjs';
+import { readScenarios, idNamer, postedLine, textureNamed, untrail } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -94,17 +94,7 @@ export function playScenario(page, commands, makePreferences) {
     }
     return items.get(key);
   };
-  const id = (o) => {
-    for (const [name, other] of items) {
-      if (other === o) {
-        return name;
-      }
-    }
-    if (!extra.has(o)) {
-      extra.set(o, `n${extra.size + 1}`);
-    }
-    return extra.get(o);
-  };
+  const id = idNamer(items, extra);
   /** A value as the program prints it. */
   const v = (o) => {
     if (o == null) {
@@ -658,8 +648,7 @@ export function playScenario(page, commands, makePreferences) {
         c.getUndoableEditSupport().addUndoableEditListener({
           undoableEditHappened(ev) {
             const edit = ev.getEdit();
-            t.line(`U posted ${edit.getPresentationName()} undo=${untrail(edit.getUndoPresentationName())} redo=${untrail(edit.getRedoPresentationName())}`
-              + ` significant=${edit.isSignificant()}`);
+            t.line(postedLine(edit, true));
           },
         });
         break;

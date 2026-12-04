@@ -9,7 +9,9 @@
 //
 // The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "c" and "n<digits>" are the harness's own names and refused,
 // and so is an id used twice: a collision stops the scenario with an exception, it never shadows an item):
-//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f>   the preferences' setters (they fire)
+//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f>   the preferences' setters (they fire). A scenario starts with unit=CENTIMETER
+//                                             magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12 on both sides (planPreferences); the new wall pattern and the new room floor colour answer null on both sides and the default text style is UserPreferences' own
+//                                             (the scenario "the preferences the controller reads answer the same on both sides" prints them)
 //   level <id> <name> <elevation> <floorThickness> <height> [viewable=<b>]   makes a level and adds it to the home (newlevel: not added)
 //   wall <id> <xs> <ys> <xe> <ye> <thickness> <height> [arc=<f>] [start=<id>] [end=<id>] [level=<id>]
 //   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
@@ -27,7 +29,7 @@
 //                                             The gestures the verbs do not name go through it: zoom, moveSelection, toggleMagnetism, setAlignmentActivated,
 //                                             setDuplicationActivated, setEditionActivated, updateEditableProperty e:LENGTH 120, selectAll, deleteSelection,
 //                                             setSelectedLevel i:l1, addLevel, startDraggedItems list:a,b 10 20 ...
-//   undo | redo                               the undo manager (java.swing.undo.UndoManager) the posted edits go to; prints "U undo <name>" first
+//   undo | redo                               the undo manager (javax.swing.undo.UndoManager) the posted edits go to; prints "U undo <name>" first
 // What is printed:
 //   A <command>        each command; X <class>: <message> when it throws (the class and message compared as docs/TESTING.md says)
 //   F <create...>      each call of the view factory ("controller", "preferences", "home" for those arguments)
@@ -39,26 +41,31 @@
 //   state              LV levels, W walls, RM rooms, PL polylines, D dimension lines, LB labels, P furniture, then S: selection, selected level, lock,
 //                      all-levels flag, the mode and the scale. An item the scenario did not name prints as n1, n2, ... in the order it is first printed.
 // A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour), n:<int>
-// (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the Mode or enumeration constant of the method:
-// setMode, updateEditableProperty, pressMouse's pointer type), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items).
+// (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items).
 //
+// The feedback values print in full: the tool tip patterns carry their argument ("<key>=%s", both preferences doubles), so "V setToolTipFeedback" holds the formatted lengths and angles,
+// and a dimension line of "V setDimensionLinesFeedback" prints as DL(xs ys xe ye offset).
 // The plan view (both sides answer the controller's PlanView calls the same way; V4-C): getScale is the scale setScale last set (1 at first),
 // getPixelLength 1 / scale, convertXPixelToModel(px) = px / scale (a float), convertXModelToScreen(x) = round(x * scale), isFurnitureSizeInPlanSupported
 // true, getPieceOfFurnitureSizeInPlan [width, depth] (a "V" line), getTextBounds the rectangle [[x - w/2, y - 10], [x + w/2, y - 10], [x + w/2, y],
 // [x - w/2, y]] with w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
 // call a "V" line answering what Java's default for the return type is. A divergence that depends on a real font's bounds is out of reach (page code).
-// The numbers of a "M" line print as floats, except the integer properties of INT_PROPERTIES (the colours and the like): JavaScript has one number type.
+// The numbers of a "M" line print as floats, except the integer properties (`isIntegerProperty` of scenario-common.mjs: the colours and the like): JavaScript has one number type.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, untrail } from './scenario-common.mjs';
+import { idNamer, isIntegerProperty, listenSelection, readScenarios, undoRecorder, untrail, valuePrinter } from './scenario-common.mjs';
 
 export { readScenarios };
 
 /** The ids a scenario may not use: the harness's own names. */
 export const RESERVED_IDS = ['c', 'home', 'prefs', 'view', 'top', 'obs', 'env', 'compass'];
 
-/** The properties whose numbers are Java Integers: they print without a decimal point (the other numbers of a "M" line are floats). */
-const INT_PROPERTIES = new Set(['COLOR', 'LEFT_SIDE_COLOR', 'RIGHT_SIDE_COLOR', 'TOP_COLOR', 'FLOOR_COLOR', 'CEILING_COLOR', 'ELEVATION_INDEX', 'MODEL_FLAGS']);
+/** The methods of the PlanView interface (with TransferableView, ExportableView and View): the plan view stub answers these and nothing else, so that duck typing never finds a method it has not got. */
+const PLAN_VIEW_METHODS = new Set(['canImportDraggedItems', 'convertXModelToScreen', 'convertXPixelToModel', 'convertYModelToScreen', 'convertYPixelToModel', 'createTransferData', 'deleteFeedback',
+  'deleteToolTipFeedback', 'exportData', 'getHorizontalRuler', 'getPieceOfFurnitureSizeInPlan', 'getPixelLength', 'getPrintPreferredScale', 'getScale', 'getTextBounds', 'getVerticalRuler',
+  'isFormatTypeSupported', 'isFurnitureSizeInPlanSupported', 'makePointVisible', 'makeSelectionVisible', 'moveView', 'setAlignmentFeedback', 'setAngleFeedback', 'setCursor',
+  'setDimensionLinesFeedback', 'setDraggedItemsFeedback', 'setRectangleFeedback', 'setResizeIndicatorVisible', 'setScale', 'setToolTipEditedProperties', 'setToolTipEditedPropertyValue',
+  'setToolTipFeedback']);
 const HOME_PROPERTIES = ['SELECTED_LEVEL', 'BASE_PLAN_LOCKED', 'ALL_LEVELS_SELECTION', 'CAMERA'];
 const PLAN_PROPERTIES = ['MODE', 'MODIFICATION_STATE', 'BASE_PLAN_MODIFICATION_STATE', 'SCALE'];
 const NAMES = /^n[0-9]+$/;
@@ -76,42 +83,45 @@ const opt = (tk, key, fallback) => {
 };
 const flag = (tk, word) => tk.includes(word);
 
+/**
+ * The preferences of a scenario: a UserPreferences whose strings are their keys ("key:arg1,arg2" with arguments) except the tool tip patterns, which carry their argument ("key=%s",
+ * as the Java program's), set to the values the Java program sets: centimetres, magnetism on, a wall of 7.5 by 250 and a floor of 12. Every preference PlanController reads is one of those,
+ * or answers null on both sides (the new wall pattern, the new room floor colour).
+ */
+export function planPreferences(page) {
+  page.Locale.setDefault('en');
+  class PlanPreferences extends page.UserPreferences {
+    getLocalizedString(_resourceClass, resourceKey, ...args) {
+      if (resourceKey.endsWith('ToolTipFeedback')) {
+        return `${resourceKey}=%s`;
+      }
+      return args.length === 0 ? resourceKey : `${resourceKey}:${args.join(',')}`;
+    }
+  }
+  const prefs = new PlanPreferences();
+  prefs.setUnit(page.LengthUnit.CENTIMETER);
+  prefs.setMagnetismEnabled(true);
+  prefs.setNewWallThickness(7.5);
+  prefs.setNewWallHeight(250);
+  prefs.setNewFloorThickness(12);
+  return prefs;
+}
+
 /** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
-export function playScenario(page, commands, makePreferences) {
+export function playScenario(page, commands) {
   const t = tracer(page);
   const { PlanController, Home, Level, Wall, Room, Polyline, DimensionLine, Label, CatalogPieceOfFurniture, CatalogDoorOrWindow, HomePieceOfFurniture,
     HomeDoorOrWindow } = page;
   const home = new Home();
-  const prefs = makePreferences(t);
+  const prefs = planPreferences(page);
   const items = new Map([['top', home.getTopCamera()], ['obs', home.getObserverCamera()], ['home', home], ['env', home.getEnvironment()], ['prefs', prefs],
     ['compass', home.getCompass()]]);
   const extra = new Map();
   const manager = new page.javax.swing.undo.UndoManager();
-  const undo = new page.javax.swing.undo.UndoableEditSupport();
-  undo.addUndoableEditListener({
-    undoableEditHappened(ev) {
-      const edit = ev.getEdit();
-      manager.addEdit(edit);
-      t.line(`U posted ${edit.getPresentationName()} undo=${untrail(edit.getUndoPresentationName())} redo=${untrail(edit.getRedoPresentationName())}`
-        + ` significant=${edit.isSignificant()}`);
-    },
-  });
+  const { undo } = undoRecorder(page, t, { manager, untrailed: true });
   const views = { scale: 1, plan: null };
   let c = null;
-  const id = (o) => {
-    for (const [name, other] of items) {
-      if (other === o) {
-        return name;
-      }
-    }
-    if (o === views.plan) {
-      return 'plan-view';
-    }
-    if (!extra.has(o)) {
-      extra.set(o, `n${extra.size + 1}`);
-    }
-    return extra.get(o);
-  };
+  const id = idNamer(items, extra, (o) => (o === views.plan ? 'plan-view' : null));
   /** Names an item of the scenario; the harness's own names, the n<digits> it gives the objects it names itself and an id already used are refused. */
   const define = (name, o) => {
     if (RESERVED_IDS.includes(name) || NAMES.test(name) || items.has(name)) {
@@ -121,22 +131,7 @@ export function playScenario(page, commands, makePreferences) {
     return o;
   };
   /** A value as the program prints it; <code>property</code> names the property of an event, whose Integer numbers print without a decimal point. */
-  const v = (o, property = '') => {
-    if (o == null) {
-      return 'null';
-    } else if (typeof o === 'boolean') {
-      return String(o);
-    } else if (typeof o === 'number') {
-      return INT_PROPERTIES.has(property) ? String(o) : t.float(o);
-    } else if (typeof o === 'string') {
-      return `'${o}'`;
-    } else if (Array.isArray(o)) {
-      return `[${o.map((e) => v(e)).join(typeof o[0] === 'number' || Array.isArray(o[0]) ? ', ' : ',')}]`;
-    } else if (typeof o.name === 'function') {
-      return o.name();
-    }
-    return id(o);
-  };
+  const v = valuePrinter(t, id, (n, property = '') => (isIntegerProperty(property) ? String(n) : t.float(n)));
   /** A value in a "V" line: every number prints as a float, a class by its simple name, an array of values without spaces. */
   const vv = (o) => {
     if (typeof o === 'number') {
@@ -145,6 +140,8 @@ export function playScenario(page, commands, makePreferences) {
       return o.name;
     } else if (Array.isArray(o)) {
       return `[${o.map(vv).join(',')}]`;
+    } else if (o instanceof DimensionLine) {
+      return `DL(${t.float(o.getXStart())} ${t.float(o.getYStart())} ${t.float(o.getXEnd())} ${t.float(o.getYEnd())} ${t.float(o.getOffset())})`;
     } else if (o != null && typeof o.getFontSize === 'function') {
       return `TextStyle(${t.float(o.getFontSize())} ${o.isBold()} ${o.isItalic()})`;
     }
@@ -161,7 +158,7 @@ export function playScenario(page, commands, makePreferences) {
   };
   const planView = new Proxy({}, {
     get(object, method) {
-      if (typeof method !== 'string') {
+      if (typeof method !== 'string' || !PLAN_VIEW_METHODS.has(method)) {
         return undefined;
       }
       switch (method) {
@@ -227,7 +224,11 @@ export function playScenario(page, commands, makePreferences) {
     } else if (tk === 'true' || tk === 'false') {
       return tk === 'true';
     } else if (tk.startsWith('e:')) {
-      return method === 'setMode' ? modeNamed(page, tk.slice(2)) : method === 'pressMouse' ? page.View.PointerType[tk.slice(2)] : tk.slice(2);
+      const constants = { setMode: (name) => modeNamed(page, name), pressMouse: (name) => page.View.PointerType[name], updateEditableProperty: (name) => name };
+      if (!(method in constants)) {
+        throw new page.IllegalArgumentException(`no enumeration known for ${method}`);
+      }
+      return constants[method](tk.slice(2));
     } else if (tk.startsWith('n:')) {
       return Number(tk.slice(2));
     } else if (tk.startsWith('s:')) {
@@ -264,7 +265,7 @@ export function playScenario(page, commands, makePreferences) {
     home.addLabelsListener(collection('labels'));
     home.addFurnitureListener(collection('furniture'));
     home.addLevelsListener(collection('levels'));
-    home.addSelectionListener({ selectionChanged: (ev) => t.line(`M selection${ev.getSelectedItems().map((s) => ` ${id(s)}`).join('')}`) });
+    listenSelection(t, home, id);
     for (const name of HOME_PROPERTIES) {
       home.addPropertyChangeListener(name, (ev) => t.line(`M home ${ev.getPropertyName()} ${v(ev.getOldValue())} ${v(ev.getNewValue())}`));
     }

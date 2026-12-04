@@ -14,6 +14,8 @@
 # //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
 # //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // The same program prints java-divergences.txt from divergences.txt (the scenarios the core cannot pass yet), the command being the last of the four with divergences.txt for
+# // scenarios.txt and java-divergences.txt for java-output.txt, without the # lines.
 # // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
 # import java.beans.*;
 # import java.lang.reflect.*;
@@ -44,6 +46,8 @@
 #   static class Prefs extends UserPreferences {
 #     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
 #     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       // the tool tip patterns carry their argument (PlanController formats them with String.format), the other strings are their keys
+#       if (key.endsWith("ToolTipFeedback")) return key + "=%s";
 #       StringBuilder b = new StringBuilder(key);
 #       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
 #       return b.toString();
@@ -96,6 +100,12 @@
 #       items.put("env", home.getEnvironment());
 #       items.put("prefs", prefs);
 #       items.put("compass", home.getCompass());
+#       // the preferences the controller reads, set to the values tests/unit/support/plan-scenarios.mjs gives the core's preferences too
+#       prefs.setUnit(LengthUnit.CENTIMETER);
+#       prefs.setMagnetismEnabled(true);
+#       prefs.setNewWallThickness(7.5f);
+#       prefs.setNewWallHeight(250f);
+#       prefs.setNewFloorThickness(12f);
 #       undo.addUndoableEditListener(new UndoableEditListener() {
 #           public void undoableEditHappened(UndoableEditEvent ev) {
 #             UndoableEdit edit = ev.getEdit();
@@ -152,13 +162,17 @@
 #       return b.append("]").toString();
 #     }
 #     if (o instanceof Selectable || o instanceof Level || o instanceof Home || o instanceof Camera) return x.id(o);
-#     return o.getClass().getSimpleName();
+#     return x.id(o);
 #   }
 #
 #   /** A value in a "V" line: every number prints as a float (the view's JS side has one number type). */
 #   static String vv(Ctx x, Object o) {
 #     if (o instanceof Number) return f(((Number) o).floatValue());
 #     if (o instanceof Class) return ((Class<?>) o).getSimpleName();
+#     if (o instanceof DimensionLine) {
+#       DimensionLine d = (DimensionLine) o;
+#       return "DL(" + f(d.getXStart()) + " " + f(d.getYStart()) + " " + f(d.getXEnd()) + " " + f(d.getYEnd()) + " " + f(d.getOffset()) + ")";
+#     }
 #     if (o instanceof TextStyle) { TextStyle s = (TextStyle) o; return "TextStyle(" + f(s.getFontSize()) + " " + s.isBold() + " " + s.isItalic() + ")"; }
 #     if (o instanceof Object[]) {
 #       StringBuilder b = new StringBuilder("[");
@@ -281,8 +295,15 @@
 #   }
 #
 #   static Method find(Object o, String name, int n) {
-#     for (Method m : o.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterTypes().length == n) return m;
-#     throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#     Method found = null;
+#     for (Method m : o.getClass().getMethods()) {
+#       if (m.getName().equals(name) && m.getParameterTypes().length == n) {
+#         if (found != null) throw new IllegalArgumentException("ambiguous method " + name + "/" + n + " on " + o.getClass().getName());
+#         found = m;
+#       }
+#     }
+#     if (found == null) throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#     return found;
 #   }
 #
 #   static Object target(Ctx x, String t) {
@@ -579,7 +600,7 @@ M selection
 V setAlignmentFeedback Wall null 0.0 0.0 false
 A move 300 0
 M walls ADD n1 -1
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 300.0 0.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 300.0 0.0
 V setAlignmentFeedback Wall n1 300.0 0.0 false
 M selection
 V makePointVisible 300.0 0.0
@@ -590,7 +611,7 @@ A move 300 200
 M walls ADD n2 -1
 M n2 WALL_AT_START null n1
 M n1 WALL_AT_END null n2
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 300.0 200.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=200 cm<br>wallAngleToolTipFeedback=90<br>wallThicknessToolTipFeedback=7.5 cm' 300.0 200.0
 V setAlignmentFeedback Wall n2 300.0 200.0 false
 V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 200.0
 M selection
@@ -602,7 +623,7 @@ A move 0 200
 M walls ADD n3 -1
 M n3 WALL_AT_START null n2
 M n2 WALL_AT_END null n3
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 0.0 200.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300 cm<br>wallAngleToolTipFeedback=90<br>wallThicknessToolTipFeedback=7.5 cm' 0.0 200.0
 V setAlignmentFeedback Wall n3 0.0 200.0 false
 V setAngleFeedback 300.0 200.0 300.0 0.0 0.0 200.0
 M selection
@@ -669,7 +690,7 @@ A click 10.3 20.7
 V deleteFeedback
 V setAlignmentFeedback Wall null 10.3 20.7 false
 A move 133.37 47.91
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 133.37 47.91
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=126 cm<br>wallAngleToolTipFeedback=-12<br>wallThicknessToolTipFeedback=7.5 cm' 133.37 47.91
 V setAlignmentFeedback Wall n1 133.37 47.91 false
 V makePointVisible 133.37 47.91
 A dblclick 133.37 47.91
@@ -711,7 +732,7 @@ A move 400 300
 M walls ADD n1 -1
 M n1 WALL_AT_START null w1
 M w1 WALL_AT_END null n1
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 400.0 300.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300 cm<br>wallAngleToolTipFeedback=90<br>wallThicknessToolTipFeedback=7.5 cm' 400.0 300.0
 V setAlignmentFeedback Wall n1 400.0 300.0 false
 V setAngleFeedback 400.0 0.0 0.0 0.0 400.0 300.0
 M selection
@@ -758,13 +779,13 @@ M selection
 V setAlignmentFeedback Wall null 100.0 100.0 false
 A move 200 100
 M walls ADD n1 -1
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 200.0 100.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 200.0 100.0
 V setAlignmentFeedback Wall n1 200.0 100.0 false
 M selection
 V makePointVisible 200.0 100.0
 A move 250 100
 M n1 X_END 200.0 250.0
-V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 250.0 100.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=150 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 250.0 100.0
 V setAlignmentFeedback Wall n1 250.0 100.0 false
 M selection
 V makePointVisible 250.0 100.0
@@ -797,25 +818,25 @@ A move 300 0
 M rooms ADD n1 0
 M n1 CEILING_VISIBLE true false
 M selection n1
-V setToolTipFeedback '<html>roomSideLengthToolTipFeedback<br>roomSideAngleToolTipFeedback' 300.0 0.0
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomSideAngleToolTipFeedback=0' 300.0 0.0
 V setAlignmentFeedback Room n1 300.0 0.0 false
-V setDimensionLinesFeedback [n2]
+V setDimensionLinesFeedback [DL(0.0 0.0 300.0 0.0 20.0)]
 V makePointVisible 300.0 0.0
 A click 300 0
 A move 300 200
 M n1 POINTS [[0.0, 0.0], [300.0, 0.0]] [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0]]
-V setToolTipFeedback '<html>roomSideLengthToolTipFeedback<br>roomDiagonalLengthToolTipFeedback<br>roomSideAngleToolTipFeedback' 300.0 200.0
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=200 cm<br>roomDiagonalLengthToolTipFeedback=360.6 cm<br>roomSideAngleToolTipFeedback=90' 300.0 200.0
 V setAlignmentFeedback Room n1 300.0 200.0 false
 V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 200.0
-V setDimensionLinesFeedback [n3,n4,n5]
+V setDimensionLinesFeedback [DL(300.0 200.0 300.0 0.0 20.0),DL(0.0 0.0 300.0 200.0 20.0),DL(0.0 0.0 300.0 0.0 -20.0)]
 V makePointVisible 300.0 200.0
 A click 300 200
 A move 0 200
 M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0]] [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]]
-V setToolTipFeedback '<html>roomSideLengthToolTipFeedback<br>roomDiagonalLengthToolTipFeedback<br>roomSideAngleToolTipFeedback' 0.0 200.0
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomDiagonalLengthToolTipFeedback=360.6 cm<br>roomSideAngleToolTipFeedback=90' 0.0 200.0
 V setAlignmentFeedback Room n1 0.0 200.0 false
 V setAngleFeedback 300.0 200.0 300.0 0.0 0.0 200.0
-V setDimensionLinesFeedback [n6,n7,n8]
+V setDimensionLinesFeedback [DL(0.0 200.0 300.0 200.0 20.0),DL(0.0 200.0 0.0 0.0 -20.0),DL(0.0 200.0 300.0 0.0 0.0)]
 V makePointVisible 0.0 200.0
 A dblclick 0 200
 U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
@@ -858,13 +879,13 @@ A move 120 40
 M polylines ADD n1 -1
 M selection n1
 V setAlignmentFeedback Polyline null 120.0 40.0 false
-V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback<br>polylineSegmentAngleToolTipFeedback' 120.0 40.0
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=124 cm<br>polylineSegmentAngleToolTipFeedback=-15' 120.0 40.0
 V makePointVisible 120.0 40.0
 A click 120 40
 A move 200 130
 M n1 POINTS [[0.0, 0.0], [119.7748, 32.093563]] [[0.0, 0.0], [119.7748, 32.093563], [200.05186, 115.5]]
 V setAlignmentFeedback Polyline null 200.0 130.0 false
-V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback<br>polylineSegmentAngleToolTipFeedback' 200.0 130.0
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=115.8 cm<br>polylineSegmentAngleToolTipFeedback=149' 200.0 130.0
 V setAngleFeedback 119.7748 32.093563 0.0 0.0 200.05186 115.5
 V makePointVisible 200.0 130.0
 A dblclick 200 130
@@ -909,7 +930,7 @@ A move 250 0
 V deleteFeedback
 M dimensionLines ADD n1 -1
 V setDimensionLinesFeedback null
-V setAlignmentFeedback DimensionLine n1 250.0 0.0 false
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 250.0 0.0 0.0) 250.0 0.0 false
 V makePointVisible 250.0 0.0
 A click 250 0
 V setCursor HEIGHT
@@ -1245,6 +1266,588 @@ A call view.getScale
 R 1.5
 A state
 S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.5
+@ the preferences the controller reads answer the same on both sides
+A call prefs.getNewWallHeight
+R 250.0
+A call prefs.getNewWallThickness
+R 7.5
+A call prefs.getNewFloorThickness
+R 12.0
+A call prefs.getNewWallPattern
+R null
+A call prefs.getNewRoomFloorColor
+R null
+A call prefs.isMagnetismEnabled
+R true
+A prefs unit=INCH magnetism=false wallthickness=10 wallheight=200 floorthickness=15
+A call prefs.getNewWallHeight
+R 200.0
+A call prefs.getNewWallThickness
+R 10.0
+A call prefs.getNewFloorThickness
+R 15.0
+A call prefs.isMagnetismEnabled
+R false
+@ levels are added, selected and given the selection, with undo and redo
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250 viewable=false
+A newlevel nl Attic 524 12 250
+A wall w1 0 0 300 0 7.5 250 level=l1
+A wall w2 0 100 300 100 7.5 250 level=l2
+A piece p1 60 40 80 100 50 0 0 level=l1
+A room r1 0,0;100,0;100,50 level=l2
+A poly pl1 0,0;100,40 level=l1
+A dim d1 0 120 100 120 20 level=l2
+A label lb1 Hall 20 20 level=l1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l1
+M home SELECTED_LEVEL null l1
+A call c.selectAll
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 pl1 lb1 p1 compass
+A call c.setSelectedLevel i:l2
+M home SELECTED_LEVEL l1 l2
+A call c.selectAll
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection compass
+A call c.selectAllAtAllLevels
+V setResizeIndicatorVisible false
+M home SELECTED_LEVEL l2 l1
+V makeSelectionVisible
+M selection w1 pl1 lb1 p1 compass
+M home ALL_LEVELS_SELECTION false true
+A call c.setSelectedLevel null
+M home SELECTED_LEVEL l1 null
+A call c.addLevel
+M levels ADD n1 2
+M home SELECTED_LEVEL null n1
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call c.addLevelAtSameElevation
+M levels ADD n2 3
+M home SELECTED_LEVEL n1 n2
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n2 n1
+M levels DELETE n2 3
+V setResizeIndicatorVisible false
+M selection w1 pl1 lb1 p1 compass
+M home SELECTED_LEVEL n1 l1
+V makeSelectionVisible
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL l1 null
+M levels DELETE n1 2
+V setResizeIndicatorVisible false
+M selection w1 pl1 lb1 p1 compass
+M home SELECTED_LEVEL null l1
+V makeSelectionVisible
+A redo
+U redo Redo undoAddLevel
+M levels ADD n1 2
+M home SELECTED_LEVEL l1 n1
+A call home.addLevel i:nl
+M levels ADD nl 3
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=false
+LV n1 524.0 12.0 250.0 viewable=true
+LV nl 524.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=l2
+PL pl1 [[0.0, 0.0], [100.0, 40.0]] closed=false th=1.0 lvl=l1
+D d1 0.0 120.0 100.0 120.0 offset=20.0 lvl=l2
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=l1
+P p1 100.0 50.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=l1
+S SEL w1 pl1 lb1 p1 compass selLevel=n1 locked=false allLevels=true mode=SELECTION scale=1.0
+@ a base plan locked keeps its items out of the mouse's reach, then unlocked
+A wall w1 0 0 300 0 7.5 250
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 250 100 0 0 movable=false
+A lock true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A click 100 100
+V setResizeIndicatorVisible false
+M selection p1
+V setCursor MOVE
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A press 150 0
+V setResizeIndicatorVisible false
+M selection
+A move 180 30
+M selection
+V setRectangleFeedback 150.0 0.0 180.0 30.0
+V makePointVisible 180.0 30.0
+A release 180 30
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A press 250 100
+V setResizeIndicatorVisible false
+M selection
+A move 280 100
+M selection
+V setRectangleFeedback 250.0 100.0 280.0 100.0
+V makePointVisible 280.0 100.0
+A release 280 100
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 250.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=true allLevels=false mode=SELECTION scale=1.0
+@ a polyline and a dimension line selected by a rectangle and moved by the mouse
+A poly pl1 0,0;100,0;100,80 thickness=2 closed=true
+A dim d1 0 120 100 120 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A press -10 -10
+V setResizeIndicatorVisible false
+M selection
+A move 60 60
+M selection pl1
+V setRectangleFeedback -10.0 -10.0 60.0 60.0
+V makePointVisible 60.0 60.0
+A release 120 150
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A press 50 0
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 70 20
+M selection pl1
+M pl1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]] [[20.0, 20.0], [120.0, 20.0], [120.0, 100.0]]
+M selection pl1
+V makePointVisible 70.0 20.0
+A move 90 40
+M pl1 POINTS [[20.0, 20.0], [120.0, 20.0], [120.0, 100.0]] [[40.0, 40.0], [140.0, 40.0], [140.0, 120.0]]
+V makePointVisible 90.0 40.0
+A release 90 40
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+PL pl1 [[40.0, 40.0], [140.0, 40.0], [140.0, 120.0]] closed=true th=2.0 lvl=null
+D d1 0.0 120.0 100.0 120.0 offset=20.0 lvl=null
+S SEL pl1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoMoveSelectionName
+M pl1 POINTS [[40.0, 40.0], [140.0, 40.0], [140.0, 120.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]]
+M selection pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]] closed=true th=2.0 lvl=null
+D d1 0.0 120.0 100.0 120.0 offset=20.0 lvl=null
+S SEL pl1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a shift click adds an item to the selection and a second one removes it
+A wall w1 0 0 300 0 7.5 250
+A wall w2 0 100 300 100 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A click 100 0
+V setResizeIndicatorVisible false
+M selection w1
+V setCursor MOVE
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A click 100 100 shift
+V setResizeIndicatorVisible false
+M selection w1 w2
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A click 100 0 shift
+V setResizeIndicatorVisible false
+M selection w2
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a duplicated move copies the selection, then undo and redo
+A wall w1 0 0 300 0 7.5 250
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 p1
+A press 100 100 dup
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 130 140
+M walls ADD n1 -1
+M furniture ADD n2 1
+V setCursor DUPLICATION
+M selection n1 n2
+M n1 X_START 0.0 30.0
+M n1 Y_START 0.0 40.0
+M n1 X_END 300.0 330.0
+M n1 Y_END 0.0 40.0
+M n2 X 100.0 130.0
+M n2 Y 100.0 140.0
+M selection n1 n2
+V makePointVisible 130.0 140.0
+A move 160 170
+M n1 X_START 30.0 60.0
+M n1 Y_START 40.0 70.0
+M n1 X_END 330.0 360.0
+M n1 Y_END 40.0 70.0
+M n2 X 130.0 160.0
+M n2 Y 140.0 170.0
+V makePointVisible 160.0 170.0
+A release 160 170
+M selection n1
+V makeSelectionVisible
+M furniture DELETE n2 1
+M furniture ADD n2 1
+M selection n2
+V makeSelectionVisible
+U posted undoDuplicateSelectionName undo=Undo undoDuplicateSelectionName redo=Redo undoDuplicateSelectionName significant=true
+M selection n1 n2
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n1 60.0 70.0 360.0 70.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P n2 160.0 170.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL n1 n2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDuplicateSelectionName
+M selection n2
+V makeSelectionVisible
+V setResizeIndicatorVisible true
+M walls DELETE n1 -1
+M selection
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M furniture DELETE n2 1
+M selection n1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDuplicateSelectionName
+M furniture ADD n2 1
+M selection n2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M walls ADD n1 -1
+M selection n1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection n1 n2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n1 60.0 70.0 360.0 70.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P n2 160.0 170.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL n1 n2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a wall drawn with the alignment on and the magnetism toggled by the press
+A wall w1 0 0 300 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0 200 align
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 200.0 false
+A release 0 200
+A move 150 200
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=150 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 150.0 200.0
+V setAlignmentFeedback Wall n1 150.0 200.0 false
+M selection
+V makePointVisible 150.0 200.0
+A click 150 200 align
+V deleteToolTipFeedback
+M selection n1
+A move 150 80
+M walls ADD n2 -1
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_END null n2
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=120 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=7.5 cm' 150.0 80.0
+V setAlignmentFeedback Wall n2 150.0 80.0 false
+V setAngleFeedback 150.0 200.0 150.0 80.0 0.0 200.0
+M selection
+V makePointVisible 150.0 80.0
+A dblclick 150 80 magnet
+V deleteToolTipFeedback
+M selection n2
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+M selection n1 n2
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 150.0 80.0 false
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n1 0.0 200.0 150.0 200.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 150.0 200.0 150.0 80.0 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
+S SEL n1 n2 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a double click as a press of two clicks in selection mode opens the dialog of the item
+A label l1 Kitchen 50 50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A press 50 50 clicks=2
+A release 50 50
+@ a door that cannot move or resize is not moved by the mouse and its dialog opens
+A piece door1 90 10 210 100 0 0 0 kind=door movable=false resizable=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select door1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection door1
+A press 100 0
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 150 50
+M selection door1
+M door1 X 100.0 150.0
+M door1 Y 0.0 50.0
+V setDimensionLinesFeedback null
+M selection door1
+V makePointVisible 150.0 50.0
+A release 150 50
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A call c.modifySelectedItem
+F createHomeFurnitureView preferences controller
+V displayView HomeFurniture-view plan-view
+A state
+P door1 150.0 50.0 elev=0.0 angle=0.0 90.0x10.0x210.0 lvl=null
+S SEL door1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the dialogs of a wall, a room, a label, a polyline, a dimension line and the compass open on the plan view
+A wall w1 0 0 300 0 7.5 250
+A room r1 0,0;300,0;300,200
+A label l1 Kitchen 50 50
+A poly pl1 0,0;100,0
+A dim d1 0 120 100 120 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedWalls
+F createWallView preferences controller
+V displayView Wall-view plan-view
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedRooms
+F createRoomView preferences controller
+V displayView Room-view plan-view
+A select l1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedLabels
+F createLabelView true preferences controller
+V displayView Label-view plan-view
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedPolylines
+F createPolylineView preferences controller
+V displayView Polyline-view plan-view
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedDimensionLines
+F createDimensionLineView true preferences controller
+V displayView DimensionLine-view plan-view
+A call c.modifyCompass
+F createCompassView preferences controller
+V displayView Compass-view plan-view
+@ arced and joined walls are moved by the mouse as a pair
+A wall a 0 0 100 0 7.5 250 arc=0.5 end=b
+A wall b 100 0 100 100 7.5 250 start=a
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select a b
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection a b
+A press 50 0
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 60 20
+M selection a b
+M a X_START 0.0 10.0
+M a Y_START 0.0 20.0
+M a X_END 100.0 110.0
+M a Y_END 0.0 20.0
+M b X_START 100.0 110.0
+M b Y_START 0.0 20.0
+M b X_END 100.0 110.0
+M b Y_END 100.0 120.0
+M selection a b
+V makePointVisible 60.0 20.0
+A release 60 20
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A state
+W a 10.0 20.0 110.0 20.0 th=7.5 h=250.0 arc=0.5 start=null end=null lvl=null
+W b 110.0 20.0 110.0 120.0 th=7.5 h=250.0 arc=null start=a end=null lvl=null
+S SEL a b selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ tokens: a colour, a text and doubles given to the model and to the controller
+A wall w1 0 0 300 0 7.5 250
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call w1.setLeftSideColor c:ff8040
+M w1 LEFT_SIDE_COLOR null 16744512
+A call home.setName s:Plan_A
+A call home.getName
+R 'Plan A'
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call c.moveSelection d:12.5 d:3.25
+M p1 X 100.0 112.5
+M p1 Y 100.0 103.25
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V setCursor SELECTION
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 112.5 103.25 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a touch press and a dragged item dropped from outside the plan
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.pressMouse 10 10 1 false false false false e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A release 10 10
+M selection
+V deleteFeedback
+V setResizeIndicatorVisible false
+A call c.startDraggedItems list:p1 10 20
+V setResizeIndicatorVisible false
+V setDraggedItemsFeedback [p1]
+M p1 X 100.0 110.0
+M p1 Y 100.0 120.0
+M p1 X 110.0 100.0
+M p1 Y 120.0 100.0
+M p1 X 100.0 110.0
+M p1 Y 100.0 120.0
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A move 30 40
+M p1 X 110.0 130.0
+M p1 Y 120.0 140.0
+M p1 X 130.0 100.0
+M p1 Y 140.0 100.0
+M p1 X 100.0 130.0
+M p1 Y 100.0 140.0
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A call c.stopDraggedItems
+V deleteFeedback
+V setResizeIndicatorVisible false
+A state
+P p1 130.0 140.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the mode changed by a verb prints its event and the cursor
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen plan
+A mode PANNING
+V setResizeIndicatorVisible false
+V setCursor PANNING
+M plan MODE SELECTION PANNING
+M plan MODE SELECTION PANNING
+A mode LABEL_CREATION
+V setCursor DRAW
+M plan MODE PANNING LABEL_CREATION
+M plan MODE PANNING LABEL_CREATION
+A mode SELECTION
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+M plan MODE LABEL_CREATION SELECTION
+M plan MODE LABEL_CREATION SELECTION
+A call c.setMode e:ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+M plan MODE SELECTION ROOM_CREATION
+M plan MODE SELECTION ROOM_CREATION
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
 @ the harness refuses an id of its own and a second use of an id
 A new
 F createPlanView home preferences controller
@@ -1252,8 +1855,24 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A wall c 0 0 10 0 7.5 250
 X java.lang.IllegalArgumentException: id c is reserved or already used
+A wall home 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id home is reserved or already used
+A wall prefs 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id prefs is reserved or already used
+A wall view 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id view is reserved or already used
+A wall top 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id top is reserved or already used
+A wall obs 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id obs is reserved or already used
+A wall env 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id env is reserved or already used
+A wall compass 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id compass is reserved or already used
 A wall n1 0 0 10 0 7.5 250
 X java.lang.IllegalArgumentException: id n1 is reserved or already used
+A wall n12 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id n12 is reserved or already used
 A wall w1 0 0 10 0 7.5 250
 A wall w1 0 0 10 0 7.5 250
 X java.lang.IllegalArgumentException: id w1 is reserved or already used

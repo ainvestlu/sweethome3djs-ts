@@ -26,7 +26,7 @@
 // printed as n1, n2, ... in the order it is first printed.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, undoRecorder } from './scenario-common.mjs';
+import { idNamer, listenSelection, readScenarios, undoRecorder } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -53,17 +53,7 @@ export function playScenario(page, commands, makePreferences) {
       return !this.undeletable.has(piece);
     }
   }
-  const id = (o) => {
-    for (const [name, other] of items) {
-      if (other === o) {
-        return name;
-      }
-    }
-    if (!extra.has(o)) {
-      extra.set(o, `n${extra.size + 1}`);
-    }
-    return extra.get(o);
-  };
+  const id = idNamer(items, extra);
   /** A value as the program prints it. */
   const v = (o) => {
     if (o == null) {
@@ -232,7 +222,7 @@ export function playScenario(page, commands, makePreferences) {
         break;
       }
       case 'selectionlisten':
-        home.addSelectionListener({ selectionChanged: (ev) => t.line(`M selection${ev.getSelectedItems().map((s) => ` ${id(s)}`).join('')}`) });
+        listenSelection(t, home, id);
         break;
       case 'furniturelisten':
         home.addFurnitureListener((ev) => t.line(`M furniture ${ev.getType() === CollectionEvent.Type.ADD ? 'ADD' : 'DELETE'} ${id(ev.getItem())} ${ev.getIndex()}`));

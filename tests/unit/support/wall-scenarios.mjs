@@ -20,9 +20,8 @@
 // boxes (V1-T6-1): the core compares by value. An "A" line is printed for each command, an "X" line when it throws.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { BASEBOARD_PROPERTIES, baseboardPrinter, readScenarios, textureNamed, undoRecorder } from './scenario-common.mjs';
+import { BASEBOARD_PROPERTIES, baseboardPrinter, readScenarios, isIntegerProperty, textureNamed, undoRecorder } from './scenario-common.mjs';
 
-const INT_PROPERTIES = new Set(['LEFT_SIDE_COLOR', 'RIGHT_SIDE_COLOR', 'TOP_COLOR', 'COLOR']);
 
 export { readScenarios };
 
@@ -63,7 +62,7 @@ export function playScenario(page, commands, makePreferences) {
       } else if (kind === 'SHAPE') {
         return ENUMS.Shape[o];
       }
-      return INT_PROPERTIES.has(kind) || kind.endsWith('_COLOR') ? String(o) : t.float(o);
+      return isIntegerProperty(kind) ? String(o) : t.float(o);
     } else if (o instanceof Baseboard) {
       return bb(o);
     } else if (o instanceof Wall) {

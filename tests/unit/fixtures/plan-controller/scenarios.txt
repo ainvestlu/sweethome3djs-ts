@@ -179,9 +179,194 @@ call c.setScale 1.5
 call c.getScale
 call view.getScale
 state
+@ the preferences the controller reads answer the same on both sides
+call prefs.getNewWallHeight
+call prefs.getNewWallThickness
+call prefs.getNewFloorThickness
+call prefs.getNewWallPattern
+call prefs.getNewRoomFloorColor
+call prefs.isMagnetismEnabled
+prefs unit=INCH magnetism=false wallthickness=10 wallheight=200 floorthickness=15
+call prefs.getNewWallHeight
+call prefs.getNewWallThickness
+call prefs.getNewFloorThickness
+call prefs.isMagnetismEnabled
+@ levels are added, selected and given the selection, with undo and redo
+level l1 Ground 0 12 250
+level l2 First 262 12 250 viewable=false
+newlevel nl Attic 524 12 250
+wall w1 0 0 300 0 7.5 250 level=l1
+wall w2 0 100 300 100 7.5 250 level=l2
+piece p1 60 40 80 100 50 0 0 level=l1
+room r1 0,0;100,0;100,50 level=l2
+poly pl1 0,0;100,40 level=l1
+dim d1 0 120 100 120 20 level=l2
+label lb1 Hall 20 20 level=l1
+new
+listen home
+selectlevel l1
+call c.selectAll
+call c.setSelectedLevel i:l2
+call c.selectAll
+call c.selectAllAtAllLevels
+call c.setSelectedLevel null
+call c.addLevel
+call c.addLevelAtSameElevation
+undo
+undo
+redo
+call home.addLevel i:nl
+state
+@ a base plan locked keeps its items out of the mouse's reach, then unlocked
+wall w1 0 0 300 0 7.5 250
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 250 100 0 0 movable=false
+lock true
+new
+listen home
+click 100 100
+press 150 0
+move 180 30
+release 180 30
+press 250 100
+move 280 100
+release 280 100
+state
+@ a polyline and a dimension line selected by a rectangle and moved by the mouse
+poly pl1 0,0;100,0;100,80 thickness=2 closed=true
+dim d1 0 120 100 120 20
+new
+listen home
+press -10 -10
+move 60 60
+release 120 150
+press 50 0
+move 70 20
+move 90 40
+release 90 40
+state
+undo
+state
+@ a shift click adds an item to the selection and a second one removes it
+wall w1 0 0 300 0 7.5 250
+wall w2 0 100 300 100 7.5 250
+new
+listen home
+click 100 0
+click 100 100 shift
+click 100 0 shift
+state
+@ a duplicated move copies the selection, then undo and redo
+wall w1 0 0 300 0 7.5 250
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select w1 p1
+press 100 100 dup
+move 130 140
+move 160 170
+release 160 170
+state
+undo
+state
+redo
+state
+@ a wall drawn with the alignment on and the magnetism toggled by the press
+wall w1 0 0 300 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+press 0 200 align
+release 0 200
+move 150 200
+click 150 200 align
+move 150 80 
+dblclick 150 80 magnet
+state
+@ a double click as a press of two clicks in selection mode opens the dialog of the item
+label l1 Kitchen 50 50
+new
+listen home
+press 50 50 clicks=2
+release 50 50
+@ a door that cannot move or resize is not moved by the mouse and its dialog opens
+piece door1 90 10 210 100 0 0 0 kind=door movable=false resizable=false
+new
+listen home
+select door1
+press 100 0
+move 150 50
+release 150 50
+call c.modifySelectedItem
+state
+@ the dialogs of a wall, a room, a label, a polyline, a dimension line and the compass open on the plan view
+wall w1 0 0 300 0 7.5 250
+room r1 0,0;300,0;300,200
+label l1 Kitchen 50 50
+poly pl1 0,0;100,0
+dim d1 0 120 100 120 20
+new
+select w1
+call c.modifySelectedWalls
+select r1
+call c.modifySelectedRooms
+select l1
+call c.modifySelectedLabels
+select pl1
+call c.modifySelectedPolylines
+select d1
+call c.modifySelectedDimensionLines
+call c.modifyCompass
+@ arced and joined walls are moved by the mouse as a pair
+wall a 0 0 100 0 7.5 250 arc=0.5 end=b
+wall b 100 0 100 100 7.5 250 start=a
+new
+listen home
+select a b
+press 50 0
+move 60 20
+release 60 20
+state
+@ tokens: a colour, a text and doubles given to the model and to the controller
+wall w1 0 0 300 0 7.5 250
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+call w1.setLeftSideColor c:ff8040
+call home.setName s:Plan_A
+call home.getName
+select p1
+call c.moveSelection d:12.5 d:3.25
+state
+@ a touch press and a dragged item dropped from outside the plan
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+call c.pressMouse 10 10 1 false false false false e:TOUCH
+release 10 10
+call c.startDraggedItems list:p1 10 20
+move 30 40
+call c.stopDraggedItems
+state
+@ the mode changed by a verb prints its event and the cursor
+new
+listen plan
+mode PANNING
+mode LABEL_CREATION
+mode SELECTION
+call c.setMode e:ROOM_CREATION
+state
 @ the harness refuses an id of its own and a second use of an id
 new
 wall c 0 0 10 0 7.5 250
+wall home 0 0 10 0 7.5 250
+wall prefs 0 0 10 0 7.5 250
+wall view 0 0 10 0 7.5 250
+wall top 0 0 10 0 7.5 250
+wall obs 0 0 10 0 7.5 250
+wall env 0 0 10 0 7.5 250
+wall compass 0 0 10 0 7.5 250
 wall n1 0 0 10 0 7.5 250
+wall n12 0 0 10 0 7.5 250
 wall w1 0 0 10 0 7.5 250
 wall w1 0 0 10 0 7.5 250

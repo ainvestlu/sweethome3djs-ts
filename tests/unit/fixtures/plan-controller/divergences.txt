@@ -31,7 +31,7 @@ undo
 state
 redo
 state
-@ a wall lengthened by typing its length and its angle, then undo
+@ a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo
 prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
 new
 listen home
@@ -46,4 +46,28 @@ state
 call c.escape
 state
 undo
+state
+@ a wall drawn in inches
+prefs unit=INCH magnetism=true wallthickness=5 wallheight=96
+new
+mode WALL_CREATION
+click 0 0
+move 100 0
+dblclick 100 0
+state
+@ a wall lengthened by typing its length and its angle and committed by a click, then undo and redo
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 250
+call c.updateEditableProperty e:ANGLE n:30
+call c.setEditionActivated false
+state
+undo
+state
+redo
 state

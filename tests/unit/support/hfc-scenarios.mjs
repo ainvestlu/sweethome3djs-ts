@@ -27,7 +27,7 @@
 // "X" line when it throws. An object the scenario did not name is printed as n1, n2, ... in the order it is first printed.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, undoRecorder } from './scenario-common.mjs';
+import { idNamer, readScenarios, undoRecorder } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -64,17 +64,7 @@ export function playScenario(page, commands) {
   const listeners = new Map();
   const { undo, edits } = undoRecorder(page, t);
   let c = null;
-  const id = (o) => {
-    for (const [name, other] of items) {
-      if (other === o) {
-        return name;
-      }
-    }
-    if (!extra.has(o)) {
-      extra.set(o, `n${extra.size + 1}`);
-    }
-    return extra.get(o);
-  };
+  const id = idNamer(items, extra);
   const enumName = (enumeration, n) => (n == null ? 'null' : `'${HomeFurnitureController[enumeration][n]}'`);
   const floats = (rows) => `[${rows.map((row) => `[${row.map((n) => t.float(n)).join(', ')}]`).join(', ')}]`;
   /** A value as the program prints it; <code>kind</code> is the property or getter it comes from. */

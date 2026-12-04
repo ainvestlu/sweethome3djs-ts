@@ -27,7 +27,7 @@
 // it is first printed.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, undoRecorder } from './scenario-common.mjs';
+import { idNamer, listenSelection, readScenarios, undoRecorder, valuePrinter } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -50,34 +50,9 @@ export function playScenario(page, commands, makePreferences) {
   const { undo, edits } = undoRecorder(page, t);
   const views = { kind: '3d', closest: null, world: new Map() };
   let c = null;
-  const id = (o) => {
-    for (const [name, other] of items) {
-      if (other === o) {
-        return name;
-      }
-    }
-    if (!extra.has(o)) {
-      extra.set(o, `n${extra.size + 1}`);
-    }
-    return extra.get(o);
-  };
+  const id = idNamer(items, extra);
   /** A value as the program prints it; <code>kind</code> 'long' prints a number as an integer and 'lens' as a Camera.Lens constant. */
-  const v = (o, kind = 'float') => {
-    if (o == null) {
-      return 'null';
-    } else if (typeof o === 'boolean') {
-      return String(o);
-    } else if (typeof o === 'number') {
-      return kind === 'long' ? String(o) : kind === 'lens' ? Camera.Lens[o] : t.float(o);
-    } else if (typeof o === 'string') {
-      return `'${o}'`;
-    } else if (Array.isArray(o)) {
-      return `[${o.map((e) => v(e)).join(typeof o[0] === 'number' ? ', ' : ',')}]`;
-    } else if (typeof o.name === 'function') {
-      return o.name();
-    }
-    return id(o);
-  };
+  const v = valuePrinter(t, id, (n, kind) => (kind === 'long' ? String(n) : kind === 'lens' ? Camera.Lens[n] : t.float(n)));
   const cam = (camera) => {
     const time = camera.getTime();
     return `${camera instanceof ObserverCamera ? 'ObserverCamera' : 'Camera'}(${t.float(camera.getX())} ${t.float(camera.getY())} ${t.float(camera.getZ())}`
@@ -276,7 +251,7 @@ export function playScenario(page, commands, makePreferences) {
         break;
       }
       case 'selectionlisten':
-        home.addSelectionListener({ selectionChanged: (ev) => t.line(`M selection${ev.getSelectedItems().map((s) => ` ${id(s)}`).join('')}`) });
+        listenSelection(t, home, id);
         break;
       case 'view':
         views.kind = tk[1];

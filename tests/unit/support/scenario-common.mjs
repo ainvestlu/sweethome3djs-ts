@@ -37,19 +37,93 @@ export function textureNamed(page) {
   };
 }
 
-/** The undo support of a scenario: every edit it receives is kept in <code>edits</code> and printed as the "U posted ..." line of the tracer <code>t</code>. */
-export function undoRecorder(page, t) {
+/** The "U posted ..." line of an edit; <code>untrailed</code>: the undo and redo names without the trailing space of the vendored swingundo (<code>untrail</code>). */
+export function postedLine(edit, untrailed = false) {
+  const shown = untrailed ? untrail : (name) => name;
+  return `U posted ${edit.getPresentationName()} undo=${shown(edit.getUndoPresentationName())} redo=${shown(edit.getRedoPresentationName())}`
+    + ` significant=${edit.isSignificant()}`;
+}
+
+/**
+ * The undo support of a scenario: every edit it receives is kept in <code>edits</code>, printed as the "U posted ..." line of the tracer <code>t</code> and, with
+ * <code>options.manager</code>, added to that UndoManager; <code>options.untrailed</code> as <code>postedLine</code> says.
+ */
+export function undoRecorder(page, t, options = {}) {
   const edits = [];
   const undo = new page.javax.swing.undo.UndoableEditSupport();
   undo.addUndoableEditListener({
     undoableEditHappened(ev) {
       const edit = ev.getEdit();
       edits.push(edit);
-      t.line(`U posted ${edit.getPresentationName()} undo=${edit.getUndoPresentationName()} redo=${edit.getRedoPresentationName()}`
-        + ` significant=${edit.isSignificant()}`);
+      if (options.manager) {
+        options.manager.addEdit(edit);
+      }
+      t.line(postedLine(edit, options.untrailed));
     },
   });
   return { undo, edits };
+}
+
+/**
+ * The function that names the objects of a scenario: the name <code>items</code> (a Map of name to object) gives it, <code>own(o)</code> when that answers a name
+ * (the harness's own objects, such as a view), else n1, n2, ... in the order the objects are first named, kept in the Map <code>extra</code>.
+ */
+export function idNamer(items, extra, own = () => null) {
+  return (o) => {
+    for (const [name, other] of items) {
+      if (other === o) {
+        return name;
+      }
+    }
+    const named = own(o);
+    if (named !== null) {
+      return named;
+    }
+    if (!extra.has(o)) {
+      extra.set(o, `n${extra.size + 1}`);
+    }
+    return extra.get(o);
+  };
+}
+
+/** Whether the numbers of the property <code>name</code> are Java Integers, which print without a decimal point (JavaScript has one number type): the colours and the like. */
+export function isIntegerProperty(name) {
+  return name === 'COLOR' || name.endsWith('_COLOR') || name === 'ELEVATION_INDEX' || name === 'MODEL_FLAGS';
+}
+
+/**
+ * The value printer of the interpreters of Java's <code>v(...)</code>: null, a boolean, a string quoted, an array (numbers and arrays of arrays joined by ", ", other elements by ","),
+ * an enumeration or Mode by its <code>name()</code>, any other object by its <code>id</code>, and a number as <code>number(n, kind)</code> (a float by default). The second argument of the
+ * returned function (a kind, a property name) is given to <code>number</code> alone.
+ */
+export function valuePrinter(t, id, number = (n) => t.float(n)) {
+  const v = (o, kind) => {
+    if (o == null) {
+      return 'null';
+    } else if (typeof o === 'boolean') {
+      return String(o);
+    } else if (typeof o === 'number') {
+      return number(o, kind);
+    } else if (typeof o === 'string') {
+      return `'${o}'`;
+    } else if (Array.isArray(o)) {
+      return `[${o.map((e) => v(e)).join(typeof o[0] === 'number' || Array.isArray(o[0]) ? ', ' : ',')}]`;
+    } else if (typeof o.name === 'function') {
+      return o.name();
+    }
+    return id(o);
+  };
+  return v;
+}
+
+/** The "M selection ..." line of a selection change: the names of the selected items, by <code>id</code>. */
+export function selectionLine(id, selectedItems) {
+  return `M selection${selectedItems.map((s) => ` ${id(s)}`).join('')}`;
+}
+
+/** A listener of the selection of <code>home</code> that prints the "M selection ..." lines of the tracer <code>t</code>. */
+export function listenSelection(t, home, id) {
+  home.addSelectionListener({ selectionChanged: (ev) => t.line(selectionLine(id, ev.getSelectedItems())) });
 }
 
 /** The baseboard printer of a scenario: <code>value(kind, o)</code> is its value printer (a baseboard's texture is printed as <code>value('X', texture)</code>). */
