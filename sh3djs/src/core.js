@@ -157,6 +157,25 @@ EmptyStackException.prototype = Object.create(Error.prototype,
 
 
 /**
+ * Creates a ConcurrentModificationException instance, as the iterator of a <code>java.util.HashMap</code> key set throws it
+ * (<code>JavaHashMapKeys.keySet</code>): like IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose
+ * <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java exceptions in the core"). Java's message
+ * is null: the Error has none of its own (<code>message</code> is Error's empty one).
+ * Adapted from java.util.ConcurrentModificationException()
+ * @constructor
+ */
+function ConcurrentModificationException() {
+  var exception = Object.defineProperty(new Error(), "__classes",
+      { configurable: true, value: ["java.lang.Throwable", "java.util.ConcurrentModificationException", "java.lang.Object",
+                                    "java.lang.RuntimeException", "java.lang.Exception"] });
+  Object.setPrototypeOf(exception, ConcurrentModificationException.prototype);
+  return exception;
+}
+ConcurrentModificationException.prototype = Object.create(Error.prototype,
+    { constructor: { configurable: true, writable: true, value: ConcurrentModificationException } });
+
+
+/**
  * Creates a ClassCastException instance, as a Java cast of an object to a class it is not an instance of throws it: like
  * IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose <code>__classes</code> lists the Java class and its
  * superclasses (docs/TESTING.md, "Java exceptions in the core"). <code>ClassCastException.cannotCast(fromClass, toClass)</code> makes
@@ -2081,6 +2100,165 @@ PropertyChangeListenerProxy.prototype.propertyChange = function(event) {
 
 
 /**
+ * The keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> (OpenJDK 21), as far as they tell the order of its iterator: a null key is a key
+ * (bucket 0), the table is made by the first put (16 buckets, or the size the copy constructor gives it), a put of a new key goes at the end of
+ * its bucket, a bucket that already holds 8 keys in a table of fewer than 64 buckets doubles the table (<code>treeifyBin</code>), the table doubles
+ * when the keys outnumber three quarters of it, and a remove never shrinks it. The keys of a bucket are in the order they were put, which a
+ * doubling keeps. A bucket of 8 keys or more in a table of 64 buckets or more, which Java treeifies (and its root goes first in its bucket), is not reproduced:
+ * <code>treeified</code> says that one was met, and the order of that bucket may not be Java's.
+ * <code>modCount</code> counts the structural changes (a new key, a remove), as HashMap does, so that the key set of <code>keySet()</code> is fail-fast.
+ * @param {Array} [copiedKeys] the keys, in iteration order, of the map this one is a copy of (<code>new HashMap(map)</code>), which sizes the table
+ * @constructor
+ */
+function JavaHashMapKeys(copiedKeys) {
+  this.keys = [];
+  this.capacity = 0;
+  this.initialCapacity = 16;
+  this.modCount = 0;
+  this.treeified = false;
+  if (copiedKeys !== undefined && copiedKeys.length > 0) {
+    // HashMap.putMapEntries (OpenJDK 19 and later): the table of a copy is the power of two from ceil(size / 0.75) (tableSizeFor), then the keys are put one by one
+    var wanted = Math.ceil(copiedKeys.length / 0.75);
+    var capacity = 1;
+    while (capacity < wanted) {
+      capacity *= 2;
+    }
+    this.initialCapacity = capacity;
+    for (var i = 0; i < copiedKeys.length; i++) {
+      this.put(copiedKeys [i]);
+    }
+    this.modCount = 0;
+  }
+}
+
+/**
+ * Returns the bucket of <code>key</code> in a table of <code>capacity</code> buckets: <code>(capacity - 1) & hash(key)</code>, HashMap.hash
+ * spreading the String hash code (0 for null).
+ * @private
+ */
+JavaHashMapKeys.bucket = function(key, capacity) {
+  var hash = key === null ? 0 : JavaString.hashCode(key);
+  return (capacity - 1) & (hash ^ (hash >>> 16));
+}
+
+/**
+ * Returns <code>true</code> if the map holds <code>key</code>.
+ */
+JavaHashMapKeys.prototype.has = function(key) {
+  return this.keys.indexOf(key) >= 0;
+}
+
+/**
+ * Returns the number of keys.
+ */
+JavaHashMapKeys.prototype.size = function() {
+  return this.keys.length;
+}
+
+/**
+ * Puts <code>key</code>: nothing for a key that is already there, else it goes at the end of its bucket, with the two doublings of HashMap.putVal.
+ * @return {boolean} <code>true</code> if the key is new
+ */
+JavaHashMapKeys.prototype.put = function(key) {
+  if (this.has(key)) {
+    return false;
+  }
+  if (this.capacity === 0) {
+    this.capacity = this.initialCapacity;
+  }
+  var bucket = JavaHashMapKeys.bucket(key, this.capacity);
+  var bucketSize = 0;
+  for (var i = 0; i < this.keys.length; i++) {
+    if (JavaHashMapKeys.bucket(this.keys [i], this.capacity) === bucket) {
+      bucketSize++;
+    }
+  }
+  this.keys.push(key);
+  if (bucketSize >= 8) {
+    if (this.capacity < 64) {
+      this.capacity *= 2;
+    } else {
+      this.treeified = true;
+    }
+  }
+  this.modCount++;
+  if (this.keys.length > Math.floor(this.capacity * 0.75)) {
+    this.capacity *= 2;
+  }
+  return true;
+}
+
+/**
+ * Removes <code>key</code>; the table keeps its size.
+ * @return {boolean} <code>true</code> if the key was there
+ */
+JavaHashMapKeys.prototype.remove = function(key) {
+  var index = this.keys.indexOf(key);
+  if (index < 0) {
+    return false;
+  }
+  this.keys.splice(index, 1);
+  this.modCount++;
+  return true;
+}
+
+/**
+ * Returns the keys in the order the iterator of the map lists them: by bucket, a bucket in the order its keys were put.
+ * @return {Array}
+ */
+JavaHashMapKeys.prototype.order = function() {
+  var capacity = this.capacity;
+  var keys = this.keys;
+  var entries = keys.map(function(key, index) {
+      return { key: key, bucket: JavaHashMapKeys.bucket(key, capacity), index: index };
+    });
+  entries.sort(function(entry1, entry2) {
+      return entry1.bucket - entry2.bucket || entry1.index - entry2.index;
+    });
+  return entries.map(function(entry) {
+      return entry.key;
+    });
+}
+
+/**
+ * Returns the keys put one by one in a new HashMap, in the order its iterator lists them.
+ * @param {Array} keys
+ * @return {Array}
+ */
+JavaHashMapKeys.orderOf = function(keys) {
+  var map = new JavaHashMapKeys();
+  for (var i = 0; i < keys.length; i++) {
+    map.put(keys [i]);
+  }
+  return map.order();
+}
+
+/**
+ * Returns <code>map.keySet()</code> as a live view: an array of the keys in iteration order whose elements are read through a check, so that reading
+ * one after the map changed its structure throws a ConcurrentModificationException, as HashIterator.next does (the length is the keys the iterator had
+ * left to give when the view was made: <code>hasNext()</code> does not look again), and whose <code>contains(key)</code> asks the map as it is.
+ * @return {Array}
+ */
+JavaHashMapKeys.prototype.keySet = function() {
+  var map = this;
+  var expectedModCount = this.modCount;
+  var keys = this.order();
+  var view = keys.slice(0);
+  keys.forEach(function(key, index) {
+      Object.defineProperty(view, index, { enumerable: true, configurable: true, get: function() {
+          if (map.modCount !== expectedModCount) {
+            throw new ConcurrentModificationException();
+          }
+          return key;
+        } });
+    });
+  Object.defineProperty(view, "contains", { value: function(key) {
+      return map.has(key);
+    } });
+  return view;
+}
+
+/**
  * Creates a PropertyChangeSupport instance.
  * Adapted from java.beans.PropertyChangeSupport
  * @constructor
@@ -2088,8 +2266,8 @@ PropertyChangeListenerProxy.prototype.propertyChange = function(event) {
 function PropertyChangeSupport(source) {
   this.source = source;
   // Java's ChangeListenerMap.map: null while no listener is added, else its HashMap from a property name (null for the listeners
-  // of every property) to the listeners added for it, in the order added. Kept as the names in the order they came and the
-  // capacity of Java's table, from which getPropertyChangeListeners() lists the names in the order of Java's HashMap.
+  // of every property) to the listeners added for it, in the order added. Kept as the entries in the order they came and the keys
+  // of a JavaHashMapKeys, from which getPropertyChangeListeners() lists the names in the order of Java's HashMap.
   this.map = null;
 }
 
@@ -2221,26 +2399,14 @@ PropertyChangeSupport.prototype.getEntry = function(name) {
  */
 PropertyChangeSupport.prototype.addListener = function(name, listener) {
   if (this.map === null) {
-    this.map = { capacity: 16, entries: [] };
+    this.map = { keys: new JavaHashMapKeys(), entries: [] };
   }
   var entry = this.getEntry(name);
   if (entry !== null) {
     entry.listeners.push(listener);
   } else {
-    var bucket = PropertyChangeSupport.bucket(name, this.map.capacity);
-    var bucketSize = 0;
-    for (var i = 0; i < this.map.entries.length; i++) {
-      if (PropertyChangeSupport.bucket(this.map.entries [i].name, this.map.capacity) === bucket) {
-        bucketSize++;
-      }
-    }
+    this.map.keys.put(name);
     this.map.entries.push({ name: name, listeners: [listener] });
-    if (bucketSize >= 8 && this.map.capacity < 64) {
-      this.map.capacity *= 2;
-    }
-    if (this.map.entries.length > this.map.capacity * 0.75) {
-      this.map.capacity *= 2;
-    }
   }
 }
 
@@ -2256,6 +2422,7 @@ PropertyChangeSupport.prototype.removeListener = function(name, listener) {
     if (index >= 0) {
       entry.listeners.splice(index, 1);
       if (entry.listeners.length === 0) {
+        this.map.keys.remove(name);
         this.map.entries.splice(this.map.entries.indexOf(entry), 1);
         if (this.map.entries.length === 0) {
           this.map = null;
@@ -2274,26 +2441,12 @@ PropertyChangeSupport.prototype.getEntriesInHashMapOrder = function() {
   if (this.map === null) {
     return [];
   }
-  var capacity = this.map.capacity;
-  var entries = this.map.entries.map(function(entry, index) {
-      return { entry: entry, bucket: PropertyChangeSupport.bucket(entry.name, capacity), index: index };
+  var map = this.map;
+  return map.keys.order().map(function(name) {
+      return map.entries [map.entries.map(function(entry) {
+          return entry.name;
+        }).indexOf(name)];
     });
-  entries.sort(function(entry1, entry2) {
-      return entry1.bucket - entry2.bucket || entry1.index - entry2.index;
-    });
-  return entries.map(function(entry) {
-      return entry.entry;
-    });
-}
-
-/**
- * Returns the bucket of <code>name</code> in a HashMap table of <code>capacity</code>: <code>(capacity - 1) & hash(name)</code>,
- * Java's HashMap.hash spreading the String hash code (0 for null).
- * @private
- */
-PropertyChangeSupport.bucket = function(name, capacity) {
-  var hash = name === null ? 0 : JavaString.hashCode(name);
-  return (capacity - 1) & (hash ^ (hash >>> 16));
 }
 
 /**

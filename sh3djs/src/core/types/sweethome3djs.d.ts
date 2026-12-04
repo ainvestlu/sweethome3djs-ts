@@ -156,6 +156,47 @@ declare class EmptyStackException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.util.ConcurrentModificationException() (src/core.js), which the key set of a
+ * <code>JavaHashMapKeys</code> throws: <code>new</code> gives an Error with no message (Java's is null), an instance of this bridge, with the Java
+ * classes in <code>__classes</code>.
+ * @private
+ */
+declare class ConcurrentModificationException extends Error {
+    /** The Java class, then its superclasses: java.lang.Throwable, java.util.ConcurrentModificationException, java.lang.Object, ... */
+    public __classes: string[];
+    public constructor();
+}
+
+/**
+ * A bridge of src/core.js: the keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> as far as they tell the order of its iterator (bucket of the
+ * table, the order of the puts in a bucket, the doublings of the table, the table a copy gets) and its fail-fast key set. The values stay in a Map of the caller.
+ * @private
+ */
+declare class JavaHashMapKeys {
+    /** A new HashMap, or <code>new HashMap(map)</code> of a map whose keys, in iteration order, are <code>copiedKeys</code>. */
+    public constructor(copiedKeys?: Array<string | null>);
+    /** The number of structural changes (a new key, a remove). */
+    public modCount: number;
+    /** Whether a bucket of 8 keys or more met a table of 64 buckets or more, which Java treeifies and this bridge does not reproduce. */
+    public treeified: boolean;
+    public has(key: string | null): boolean;
+    public size(): number;
+    /** Puts the key: nothing for a key already there; returns whether it is new. */
+    public put(key: string | null): boolean;
+    /** Removes the key; returns whether it was there. */
+    public remove(key: string | null): boolean;
+    /** The keys in the order the iterator of the map lists them. */
+    public order(): Array<string | null>;
+    /** The keys put one by one in a new HashMap, in the order its iterator lists them. */
+    public static orderOf(keys: Array<string | null>): Array<string | null>;
+    /**
+     * <code>keySet()</code> as a live view: an array of the keys in iteration order whose elements throw a ConcurrentModificationException when read after the map
+     * changed its structure, and whose <code>contains</code> asks the map as it is.
+     */
+    public keySet(): Array<string | null> & { contains(key: string | null): boolean };
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.ClassCastException(String) (src/core.js): <code>new</code> gives an Error
  * with the message, an instance of this bridge, with the Java classes in <code>__classes</code>.
  * @private

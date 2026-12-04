@@ -875,24 +875,6 @@ class HomeFurnitureController implements Controller {
     }
 
     /**
-     * Returns the entries of <code>map</code> in the order Java's <code>HashMap&lt;String, ...&gt;</code> iterates them after the puts of the entries in the order of
-     * the map: by bucket of its table (16, doubled while the entries outnumber three quarters of it), a bucket in the order its entries came. A bucket of 8 names or more,
-     * which Java may treeify, is not reproduced (defect 436).
-     */
-    public static inJavaHashMapOrder<V>(map: Map<string | null, V>): Array<[string | null, V]> {
-        let capacity = 16;
-        while (map.size > capacity * 0.75) {
-            capacity *= 2;
-        }
-        const entries: Array<{ entry: [string | null, V], bucket: number, index: number }> = [];
-        map.forEach((value, name) => {
-            const hash: number = name === null ? 0 : JavaString.hashCode(name);
-            entries.push({ entry: [name, value], bucket: (capacity - 1) & (hash ^ (hash >>> 16)), index: entries.length });
-        });
-        return entries.sort((a, b) => a.bucket - b.bucket || a.index - b.index).map((e) => e.entry);
-    }
-
-    /**
      * Sets the edited price.
      * @since 4.0
      * @java setPrice(java.math.BigDecimal)
@@ -1614,15 +1596,20 @@ class HomeFurnitureController implements Controller {
         const selectedFurniture = Home.getFurnitureSubList(oldSelection);
         if (selectedFurniture.length > 0) {
             const editedProperties = this.getAdditionalProperties();
-            let additionalProperties: Map<string | null, string | Content | null> | null;
+            let additionalProperties: Array<[string | null, string | Content | null]> | null;
             if (editedProperties == null) {
                 additionalProperties = null;
             } else {
+                // a HashMap<String, Object>, whose iteration order the pieces' changes follow (defect 436)
                 const properties = new Map<string | null, string | Content | null>();
+                const names: Array<string | null> = [];
                 editedProperties.forEach((value, property) => {
+                    if (!properties.has(property.getName())) {
+                        names.push(property.getName());
+                    }
                     properties.set(property.getName(), value);
                 });
-                additionalProperties = properties;
+                additionalProperties = JavaHashMapKeys.orderOf(names).map((name): [string | null, string | Content | null] => [name, properties.get(name) as string | Content | null]);
             }
             const price = this.getPrice();
             const valueAddedTaxPercentage = this.getValueAddedTaxPercentage();
@@ -1732,7 +1719,7 @@ class HomeFurnitureController implements Controller {
                 piece.setNameVisible(modification.nameVisible);
             }
             if (modification.additionalProperties != null) {
-                for (const [name, value] of HomeFurnitureController.inJavaHashMapOrder(modification.additionalProperties)) {
+                for (const [name, value] of modification.additionalProperties) {
                     piece.setProperty(name, value);
                 }
             }
@@ -1933,7 +1920,8 @@ namespace HomeFurnitureController {
         readonly name: string | null;
         readonly nameVisible: boolean | null;
         readonly description: string | null;
-        readonly additionalProperties: Map<string | null, string | Content | null> | null;
+        /** The edited properties by name, in the order of Java's HashMap<String, Object> that holds them. */
+        readonly additionalProperties: Array<[string | null, string | Content | null]> | null;
         readonly price: Big | null;
         readonly removePrice: boolean;
         readonly valueAddedTaxPercentage: Big | null;
@@ -2051,6 +2039,9 @@ namespace HomeFurnitureController {
 
         private readonly properties: Map<string | null, string | Content | null>;
 
+        /** The keys of the HashMap Java captures the properties in, which tell the order its entries are read in. */
+        private readonly propertyKeys: JavaHashMapKeys;
+
         private readonly price: Big | null;
 
         private readonly valueAddedTaxPercentage: Big | null;
@@ -2104,8 +2095,10 @@ namespace HomeFurnitureController {
             this.description = piece.getDescription();
             // a Map, not an object read with its prototype: a property named toString or __proto__ is a property like another (item 7, defect 432)
             this.properties = new Map<string | null, string | Content | null>();
+            this.propertyKeys = new JavaHashMapKeys();
             for (const name of piece.getPropertyNames()) {
                 this.properties.set(name, piece.isContentProperty(name) ? piece.getContentProperty(name) : piece.getProperty(name));
+                this.propertyKeys.put(name);
             }
             this.price = piece.getPrice();
             this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
@@ -2145,9 +2138,9 @@ namespace HomeFurnitureController {
                 this.piece.setProperty(name, this.properties.get(name) ?? null);
             }
             // Reset removed properties
-            for (const [name, value] of HomeFurnitureController.inJavaHashMapOrder(this.properties)) {
+            for (const name of this.propertyKeys.order()) {
                 if (propertyNames.indexOf(name) < 0) {
-                    this.piece.setProperty(name, value);
+                    this.piece.setProperty(name, this.properties.get(name) as string | Content | null);
                 }
             }
             if (!(this.piece instanceof HomeFurnitureGroup)) {
