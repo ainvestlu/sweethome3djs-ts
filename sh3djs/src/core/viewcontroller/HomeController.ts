@@ -1281,7 +1281,7 @@ class HomeController implements Controller {
                     for(let index1 = 0; index1 < selectedItems.length; index1++) {
                         let selectedItem = selectedItems[index1];
                         {
-                            if (/* deepEquals */(JSON.stringify(pastedItemPoints) === JSON.stringify(selectedItem.getPoints()))){
+                            if (Arrays.deepEquals(pastedItemPoints, selectedItem.getPoints())){
                                 pastedItemOverlapSelectedItem = true;
                                 break;
                             }

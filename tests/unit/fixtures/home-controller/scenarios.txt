@@ -1504,3 +1504,27 @@ new app cm
 call c.getView
 prefs libexists=true
 ans confirmReplaceLanguageLibrary true
+# defect 444
+@ a pasted room at the same points as the selected one, but for the sign of a zero, is not shifted
+room r1 -0,0;100,0;100,100
+room r2 0,0;100,0;100,100 home=no
+room r3 -0,0;100,0;100,100 home=no
+new app
+quiet on
+call c.getView
+select r1
+call c.paste list:r2
+items
+select r1
+call c.paste list:r3
+items
+@ a pasted wall at the same points as the selected one is shifted by 20 only once
+wall w1 0 0 100 0
+wall w1c 0 0 100 0 home=no
+wall w1d -0 0 100 0 home=no
+new app
+quiet on
+call c.getView
+select w1
+call c.paste list:w1d
+items

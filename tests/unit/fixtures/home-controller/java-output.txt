@@ -645,6 +645,7 @@
 #       case "clip": {
 #         // clip <id>... | clip null: the clipboard of the home view
 #         if (tk[1].equals("null")) x.clipboard = null;
+#         else if (tk[1].equals("empty")) x.clipboard = new ArrayList<Selectable>();
 #         else {
 #           x.clipboard = new ArrayList<Selectable>();
 #           for (int i = 1; i < tk.length; i++) x.clipboard.add((Selectable) x.items.get(tk[i]));
@@ -8052,3 +8053,60 @@ V setTransferEnabled true
 R view:home
 A prefs libexists=true
 A ans confirmReplaceLanguageLibrary true
+@ a pasted room at the same points as the selected one, but for the sign of a zero, is not shifted
+A room r1 -0,0;100,0;100,100
+A room r2 0,0;100,0;100,100 home=no
+A room r3 -0,0;100,0;100,100 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A select r1
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+A call c.paste list:r2
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoPasteName undo=Undo undoPasteName redo=Redo undoPasteName significant=true
+V setUndoRedoName 'Undo undoPasteName' null
+A items
+R r1 '[[-0.0, 0.0], [100.0, 0.0], [100.0, 100.0]]' lvl=null floor=null ceiling=null ftex=null ctex=null fshin=0.0 cshin=0.0
+R r2 '[[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]]' lvl=null floor=null ceiling=null ftex=null ctex=null fshin=0.0 cshin=0.0
+A select r1
+V plan makeSelectionVisible
+A call c.paste list:r3
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoPasteName undo=Undo undoPasteName redo=Redo undoPasteName significant=true
+V setUndoRedoName 'Undo undoPasteName' null
+A items
+R r1 '[[-0.0, 0.0], [100.0, 0.0], [100.0, 100.0]]' lvl=null floor=null ceiling=null ftex=null ctex=null fshin=0.0 cshin=0.0
+R r2 '[[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]]' lvl=null floor=null ceiling=null ftex=null ctex=null fshin=0.0 cshin=0.0
+R r3 '[[20.0, 20.0], [120.0, 20.0], [120.0, 120.0]]' lvl=null floor=null ceiling=null ftex=null ctex=null fshin=0.0 cshin=0.0
+@ a pasted wall at the same points as the selected one is shifted by 20 only once
+A wall w1 0 0 100 0
+A wall w1c 0 0 100 0 home=no
+A wall w1d -0 0 100 0 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A select w1
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+A call c.paste list:w1d
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoPasteName undo=Undo undoPasteName redo=Redo undoPasteName significant=true
+V setUndoRedoName 'Undo undoPasteName' null
+A items
+W w1 0.0 0.0 100.0 0.0 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w1d -0.0 0.0 100.0 0.0 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
