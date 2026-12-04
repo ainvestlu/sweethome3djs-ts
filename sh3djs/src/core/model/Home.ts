@@ -164,6 +164,12 @@ class Home {
      */
     private nullNamedProperty?: string;
 
+    /**
+     * The keys of the HashMap Java keeps the properties in, which tell the order and the fail-fast key set of <code>getPropertyNames</code>; they hold no value. A side
+     * table, not a field: the recorders neither record nor copy them (docs/FORK.md, defect 438). Made on demand for a home whose properties were set without them.
+     */
+    private static readonly propertyKeys: WeakMap<Home, JavaHashMapKeys> = new WeakMap<Home, JavaHashMapKeys>();
+
     /** The value of the visual property named null, or <code>undefined</code> when none was set (docs/FORK.md, defect 203). */
     private nullNamedVisualProperty?: unknown;
 
@@ -1449,6 +1455,7 @@ class Home {
         const oldValue = this.getProperty(name);
         if (value == null) {
             if (oldValue != null) {
+                this.getPropertyKeys().remove(name);
                 if (name == null) {
                     this.nullNamedProperty = undefined;
                 } else {
@@ -1457,6 +1464,7 @@ class Home {
                 this.propertyChangeSupport.firePropertyChange(name, oldValue, null);
             }
         } else {
+            this.getPropertyKeys().put(name);
             if (name == null) {
                 this.nullNamedProperty = value;
             } else {
@@ -1468,16 +1476,26 @@ class Home {
     }
 
     /**
-     * Returns the property names, the name null first when it is one (a HashMap's order).
+     * Returns the keys of the HashMap of the properties, made from the properties when this home has none yet (a home read from a file: a HashMap made as a copy would be).
+     */
+    private getPropertyKeys(): JavaHashMapKeys {
+        if (!Home.propertyKeys.has(this)) {
+            const names: Array<string | null> = Object.keys(this.properties);
+            if (this.nullNamedProperty !== undefined) {
+                names.unshift(null);
+            }
+            Home.propertyKeys.set(this, new JavaHashMapKeys(names));
+        }
+        return Home.propertyKeys.get(this) as JavaHashMapKeys;
+    }
+
+    /**
+     * Returns the property names: the key set of the HashMap of the properties, a live and fail-fast view in the order of Java's HashMap (a modification of the properties
+     * while it is read throws a ConcurrentModificationException), <code>contains</code> asking the map as it is.
      * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
-    public getPropertyNames(): Array<string | null> {
-        const names: Array<string | null> = Object.keys(this.properties);
-        if (this.nullNamedProperty !== undefined) {
-            // A HashMap lists its null key first
-            names.unshift(null);
-        }
-        return names;
+    public getPropertyNames(): HomeObject.PropertyNames {
+        return this.getPropertyKeys().keySet();
     }
 
     /**
@@ -1644,6 +1662,8 @@ class Home {
         destination.furnitureVisiblePropertyNames = source.furnitureVisiblePropertyNames.slice(0);
         destination.visualProperties = Home.copyMap(source.visualProperties);
         destination.properties = Home.copyMap(source.properties);
+        // new HashMap(source.properties) (Home.java:2107)
+        Home.propertyKeys.set(destination, new JavaHashMapKeys(source.getPropertyKeys().order()));
         if (source.nullNamedVisualProperty !== undefined) {
             destination.nullNamedVisualProperty = source.nullNamedVisualProperty;
         }

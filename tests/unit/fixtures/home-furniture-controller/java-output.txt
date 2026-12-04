@@ -3494,3 +3494,58 @@ P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
 A show a b
 Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.5 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
 Q b name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.25 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ undoing a modification that added a second additional property stops half way as Java's fail-fast key set does
+A prefs cur=EUR
+A addprop color:STRING weight:STRING
+A piece a plain 40 50 90 100 200 5 0.5 prop:weight=heavy
+A select a
+A new
+A call c.setX 150
+A call c.setAdditionalProperties addl:color=red,weight=heavy
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=150.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={color='red',weight='heavy'}
+A undo 0
+X java.util.ConcurrentModificationException: null
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=150.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={weight='heavy'}
+A redo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=150.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={color='red',weight='heavy'}
+@ undoing a modification that added a property to a piece that has another one in the other order of their names completes
+A prefs cur=EUR
+A addprop zeta:STRING alpha:STRING
+A piece a plain 40 50 90 100 200 5 0.5 prop:zeta=z
+A select a
+A new
+A call c.setX 150
+A call c.setAdditionalProperties addl:alpha=1,zeta=z
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={zeta='z'}
+@ undoing a modification that added two properties to a piece that had none stops after the first removal
+A prefs cur=EUR
+A addprop zeta:STRING alpha:STRING mu:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen a
+A call c.setX 150
+A call c.setAdditionalProperties addl:zeta=1,alpha=2,mu=3
+A call c.modifyFurniture
+M a zeta null '1'
+M a alpha null '2'
+M a mu null '3'
+M a X 100.0 150.0
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A undo 0
+M a zeta '1' null
+X java.util.ConcurrentModificationException: null
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=150.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={alpha='2',mu='3'}

@@ -576,6 +576,20 @@ interface MapConstructor {
 
 declare var Map: MapConstructor;
 
+/** The ES2015 WeakMap, as far as the core uses it: a side table of an object that is not a field of it (neither recorded nor copied). @private */
+interface WeakMap<K extends object, V> {
+    get(key: K): V | undefined;
+    set(key: K, value: V): this;
+    has(key: K): boolean;
+}
+
+/** The constructor of the ES2015 WeakMap. @private */
+interface WeakMapConstructor {
+    new <K extends object, V>(): WeakMap<K, V>;
+}
+
+declare var WeakMap: WeakMapConstructor;
+
 /**
  * A bridge to the JavaScript implementation of java.util.TimeZone and of the wall time computation of a lenient
  * java.util.GregorianCalendar (src/core.js), on the browser's zone data (Intl.DateTimeFormat), never the browser's own zone.

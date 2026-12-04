@@ -2139,7 +2139,7 @@ namespace HomeFurnitureController {
             }
             // Reset removed properties
             for (const name of this.propertyKeys.order()) {
-                if (propertyNames.indexOf(name) < 0) {
+                if (!propertyNames.contains(name)) {
                     this.piece.setProperty(name, this.properties.get(name) as string | Content | null);
                 }
             }

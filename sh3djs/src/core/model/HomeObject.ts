@@ -45,6 +45,13 @@ abstract class HomeObject {
      */
     private nullNamedProperty: string | Content | undefined = undefined;
 
+    /**
+     * The keys of the map Java keeps the properties in (a singleton map for one property, a HashMap for more, null for none), which tell the order and the
+     * fail-fast key set of <code>getPropertyNames</code>; they hold no value. A side table, not a field: the incremental recorder neither records nor copies
+     * them (docs/FORK.md, defect 438). Made on demand for an object whose properties were set without them.
+     */
+    private static readonly propertyKeys: WeakMap<HomeObject, HomeObject.PropertyKeys | null> = new WeakMap<HomeObject, HomeObject.PropertyKeys | null>();
+
     /** The support of the property listeners, made with the first listener and dropped with the last one. */
     private propertyChangeSupport: PropertyChangeSupport | null = null;
 
@@ -209,6 +216,9 @@ abstract class HomeObject {
         }
         const oldValue = this.getPropertyValue(name);
         if (value == null) {
+            if (oldValue != null) {
+                this.removePropertyKey(name);
+            }
             if (name == null) {
                 this.nullNamedProperty = undefined;
             } else if (this.properties != null) {
@@ -221,6 +231,7 @@ abstract class HomeObject {
                 this.firePropertyChange(name, oldValue, null);
             }
         } else {
+            this.putPropertyKey(name, oldValue != null);
             if (name == null) {
                 this.nullNamedProperty = value;
             } else {
@@ -254,16 +265,90 @@ abstract class HomeObject {
         Object.defineProperty(properties, name, { value: value, enumerable: true, writable: true, configurable: true });
     }
 
-    /**
-     * Returns the property names, the name <code>null</code> first when it is one.
-     */
-    public getPropertyNames(): Array<string | null> {
+    /** Returns the number of properties, the one named <code>null</code> included. */
+    private getPropertyCount(): number {
+        return (this.properties != null ? Object.keys(this.properties).length : 0) + (this.nullNamedProperty !== undefined ? 1 : 0);
+    }
+
+    /** Returns the names of the properties, the one named <code>null</code> first, as they are in the object (not Java's order). */
+    private getStoredPropertyNames(): Array<string | null> {
         const names: Array<string | null> = this.properties != null ? Object.keys(this.properties) : [];
         if (this.nullNamedProperty !== undefined) {
-            // A HashMap lists its null key first
             names.unshift(null);
         }
         return names;
+    }
+
+    /**
+     * Returns the keys of the map of the properties: made from the properties when this object has none yet (an object read from a file: a map of one property is
+     * a singleton, a map of several is a HashMap made as a copy would be), null while it has no property.
+     */
+    private getPropertyKeys(): HomeObject.PropertyKeys | null {
+        if (!HomeObject.propertyKeys.has(this)) {
+            const names = this.getStoredPropertyNames();
+            HomeObject.propertyKeys.set(this, names.length === 0 ? null : names.length === 1 ? { singleton: names[0] } : { hash: new JavaHashMapKeys(names) });
+        }
+        return HomeObject.propertyKeys.get(this) as HomeObject.PropertyKeys | null;
+    }
+
+    /**
+     * Puts the name in the map as <code>setProperty</code> does (HomeObject.java:249-262): a singleton map when there is no property or when the only one is this name
+     * (a new singleton), else a HashMap, made as a copy of the singleton, or of a map of one property, when it needs a second one.
+     */
+    private putPropertyKey(name: string | null, existing: boolean): void {
+        const keys = this.getPropertyKeys();
+        if (keys == null || (this.getPropertyCount() === 1 && existing)) {
+            HomeObject.propertyKeys.set(this, { singleton: name });
+        } else {
+            let hash: JavaHashMapKeys;
+            if (this.getPropertyCount() === 1) {
+                hash = new JavaHashMapKeys([keys.singleton !== undefined ? keys.singleton : (keys.hash as JavaHashMapKeys).order()[0]]);
+                HomeObject.propertyKeys.set(this, { hash });
+            } else {
+                hash = keys.hash as JavaHashMapKeys;
+            }
+            hash.put(name);
+        }
+    }
+
+    /**
+     * Removes the name from the map as <code>setProperty(name, null)</code> does (HomeObject.java:237-248): a singleton map refuses and the map is dropped, a HashMap
+     * removes the key (a structural change) and is dropped when it is empty.
+     */
+    private removePropertyKey(name: string | null): void {
+        const keys = this.getPropertyKeys();
+        if (keys != null) {
+            if (keys.hash === undefined) {
+                HomeObject.propertyKeys.set(this, null);
+            } else {
+                keys.hash.remove(name);
+                if (keys.hash.size() === 0) {
+                    HomeObject.propertyKeys.set(this, null);
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the property names: the key set of the map of the properties, a live and fail-fast view in the order of Java's HashMap (a modification of the properties
+     * while it is read throws a ConcurrentModificationException, as HashMap's iterator does), <code>contains</code> asking the map as it is.
+     * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
+     */
+    public getPropertyNames(): HomeObject.PropertyNames {
+        const keys = this.getPropertyKeys();
+        if (keys == null) {
+            return HomeObject.staticNames([]);
+        } else if (keys.hash === undefined) {
+            return HomeObject.staticNames([keys.singleton as string | null]);
+        }
+        return keys.hash.keySet();
+    }
+
+    /** A key set that cannot change: the empty set, or the one of a singleton map. */
+    private static staticNames(names: Array<string | null>): HomeObject.PropertyNames {
+        const view = names.slice(0) as HomeObject.PropertyNames;
+        Object.defineProperty(view, "contains", { value: (name: string | null): boolean => names.indexOf(name) >= 0 });
+        return view;
     }
 
     /**
@@ -304,6 +389,10 @@ abstract class HomeObject {
             }
             clone.properties = properties;
         }
+        // clone.properties.size() == 1 ? Collections.singletonMap(...) : new HashMap(this.properties) (HomeObject.java:316-319)
+        const keys = this.getPropertyKeys();
+        HomeObject.propertyKeys.set(clone, keys == null ? null : this.getPropertyCount() === 1 ? { singleton: this.getStoredPropertyNames()[0] }
+            : { hash: new JavaHashMapKeys(this.getPropertyNames().slice(0)) });
         clone.propertyChangeSupport = null;
         return clone;
     }
@@ -312,6 +401,12 @@ abstract class HomeObject {
 namespace HomeObject {
     /** A property change listener: a function, or an object with a <code>propertyChange</code> method (page code). */
     export type Listener = PropertyChangeListener | ((event: PropertyChangeEvent) => void);
+
+    /** The keys of the map of the properties: the name of a singleton map, or the keys of a HashMap. */
+    export type PropertyKeys = { singleton: string | null; hash?: undefined } | { hash: JavaHashMapKeys; singleton?: undefined };
+
+    /** The key set <code>getPropertyNames</code> returns: the names in an array whose elements are read through the fail-fast check, and a live <code>contains</code>. */
+    export type PropertyNames = Array<string | null> & { contains(name: string | null): boolean };
 
     /** The properties with a name and their value. */
     export type Properties = { [name: string]: string | Content };

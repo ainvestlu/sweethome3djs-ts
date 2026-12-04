@@ -859,16 +859,16 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1915,
-      "total": 1915
+      "covered": 1935,
+      "total": 1935
     },
     "branches": {
-      "covered": 369,
-      "total": 369
+      "covered": 371,
+      "total": 371
     },
     "functions": {
-      "covered": 124,
-      "total": 124
+      "covered": 125,
+      "total": 125
     },
     "setAside": {
       "branches": {
@@ -1123,16 +1123,16 @@
   },
   "sh3djs/src/core/model/HomeObject.ts": {
     "lines": {
-      "covered": 321,
-      "total": 321
+      "covered": 416,
+      "total": 416
     },
     "branches": {
-      "covered": 77,
-      "total": 77
+      "covered": 115,
+      "total": 115
     },
     "functions": {
-      "covered": 20,
-      "total": 20
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {
@@ -2711,8 +2711,8 @@
       "total": 2324
     },
     "branches": {
-      "covered": 572,
-      "total": 574
+      "covered": 577,
+      "total": 579
     },
     "functions": {
       "covered": 107,

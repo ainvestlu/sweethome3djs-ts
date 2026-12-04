@@ -1966,3 +1966,43 @@ new
 call c.getHorizontalAxis
 call c.modifyFurniture
 show a b
+
+@ undoing a modification that added a second additional property stops half way as Java's fail-fast key set does
+prefs cur=EUR
+addprop color:STRING weight:STRING
+piece a plain 40 50 90 100 200 5 0.5 prop:weight=heavy
+select a
+new
+call c.setX 150
+call c.setAdditionalProperties addl:color=red,weight=heavy
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ undoing a modification that added a property to a piece that has another one in the other order of their names completes
+prefs cur=EUR
+addprop zeta:STRING alpha:STRING
+piece a plain 40 50 90 100 200 5 0.5 prop:zeta=z
+select a
+new
+call c.setX 150
+call c.setAdditionalProperties addl:alpha=1,zeta=z
+call c.modifyFurniture
+undo 0
+show a
+
+@ undoing a modification that added two properties to a piece that had none stops after the first removal
+prefs cur=EUR
+addprop zeta:STRING alpha:STRING mu:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen a
+call c.setX 150
+call c.setAdditionalProperties addl:zeta=1,alpha=2,mu=3
+call c.modifyFurniture
+undo 0
+show a

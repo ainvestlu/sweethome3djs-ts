@@ -402,7 +402,7 @@ for (const [name, prefix, build] of SUBCLASSES) {
 
 test('a property named "null" is not the property named null, which a HashMap keeps apart (defect 32)', () => {
   // HO:179-187, 235-285 on a HashMap / singletonMap: get(null) reads the null key only. Printed by OpenJDK 21: after
-  // setProperty("null", "v"), getProperty(null) is null; after setProperty(null, "n"), the names are [null, "null"]; removing "null"
+  // setProperty("null", "v"), getProperty(null) is null; after setProperty(null, "n"), the names are ["null", null] (both in bucket 0, "null" put first: tests/unit/fixtures/home-object/property-names.txt agrees; this test said [null, "null"] before defect 438); removing "null"
   // leaves the property named null; the events are "null": null -> v, null: null -> n, "null": v -> null, null: n -> null
   const object = label();
   const events = [];
@@ -414,7 +414,7 @@ test('a property named "null" is not the property named null, which a HashMap ke
   object.setProperty(null, 'n');
   assert.equal(object.getProperty(null), 'n');
   assert.equal(object.getProperty('null'), 'v');
-  assert.deepEqual(plain(object.getPropertyNames()), [null, 'null']); // HashMap: the null key first
+  assert.deepEqual(plain(object.getPropertyNames()), ['null', null]); // HashMap: both in bucket 0, in the order of the puts
   object.setProperty('null', null);
   assert.equal(object.getProperty(null), 'n');
   assert.deepEqual(plain(object.getPropertyNames()), [null]);

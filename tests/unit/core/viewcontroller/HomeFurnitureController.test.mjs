@@ -225,7 +225,6 @@ test('HomeFurnitureController.ModifiedPieceOfFurniture(HomePieceOfFurniture) rem
   piece.setNameVisible(true);
   piece.setDescription('second');
   piece.setProperty('finish', 'pine');
-  piece.setProperty('added', 'x');
   piece.setPrice(new Big('20'));
   piece.setX(100);
   piece.setY(110);
@@ -246,6 +245,19 @@ test('HomeFurnitureController.ModifiedPieceOfFurniture(HomePieceOfFurniture) rem
   assert.deepEqual([piece.getWidth(), piece.getDepth(), piece.getHeight()], [40, 50, 90]);
   assert.equal(piece.isVisible(), true);
   assert.equal(piece.isMovable(), true);
+});
+
+test('HomeFurnitureController.ModifiedPieceOfFurniture.reset stops with a ConcurrentModificationException when it removes a property that is not the last of the key set (HFC:2216-2219, defect 438)', () => {
+  // the names finish and added are in this order in a HashMap (OpenJDK 21: added, finish): removing the first while iterating the live key set makes the next read fail
+  const piece = chair();
+  piece.setProperty('finish', 'oak');
+  const modified = new HomeFurnitureController.ModifiedPieceOfFurniture(piece);
+  piece.setX(100);
+  piece.setProperty('added', 'x');
+  assert.deepEqual(plain(piece.getPropertyNames()), ['added', 'finish']);
+  assert.throws(() => modified.reset(), (ex) => ex.__classes[1] === 'java.util.ConcurrentModificationException');
+  assert.equal(piece.getProperty('added'), null);
+  assert.equal(piece.getX(), 100); // the undo stopped before the location
 });
 
 test('HomeFurnitureController.ModifiedDoorOrWindow(HomeDoorOrWindow) also remembers the wall cut-out and the sashes (HFC:2263-2300)', () => {
@@ -353,7 +365,7 @@ for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
     // the core's IllegalArgumentException and IllegalStateException are bridges without __classes: the tracer names them by their constructor
     const core = withUndoExceptions(playScenario(page, commands))
-      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
+      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: ').replace(/^(X java.util.ConcurrentModificationException): $/, '$1: null'));
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'home-furniture-controller'));
     } else {
