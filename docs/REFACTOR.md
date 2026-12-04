@@ -1294,6 +1294,73 @@ nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableE
   at coordinates near 100000) differ from Java in 3 scenes, all by item 72 (the area format), and 139 680 hit-test calls not at all; the 16 `post*` witnesses, `isRoomPointsComputableAt`'s `-0.0` and the rest of the region's
   public methods have each a scenario.
 
+## Rulings of viewcontroller plan 4, Task 5 (the fourth region, `PlanController.java:8642-10332`)
+
+Region: `ResizedPieceOfFurniture`, `JoinedWall`, the points magnetised with an angle (`PointWithAngleMagnetism`, `WallPointWithAngleMagnetism`, `RoomPointWithAngleMagnetism`), the point magnetised to
+the closest wall or room point, `ControllerState` and `ControllerStateDecorator`, and the mode-change, selection, selection-move, rectangle-selection, panning and drag-and-drop states
+(`PlanController.ts` `ResizedPieceOfFurniture` to `DragAndDropState`, and `SelectionState` with its namespace; the anonymous classes the region's Java owns are `SelectionState$0`, its selection listener,
+and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defects 478-491; `scenarios.txt` holds 667 scenarios at the task's close (483 at Task 4's close). The model's hit-test queries
+(item 24) are fixed here, in the model files (V4-D), one defect per class (484-491).
+
+- **V4-T5-1 (the two constructors of `PointWithAngleMagnetism` and of `PointMagnetizedToClosestWallOrRoomPoint` are one each, in stage 1).** JSweet ported each Java pair (the shorter calling the longer
+  with `CIRCLE_STEPS_15_DEG`, or with `null` and -1) as two copies of the longer body behind a type dispatch. Defects 479 and 482 change those bodies; fixed twice, every float step and its witness would
+  be doubled. `PointWithAngleMagnetism` takes `circleSteps` with a default; `PointMagnetizedToClosestWallOrRoomPoint` keeps its two call shapes as form-2 overload signatures over a chain on
+  `arguments.length` (the chain must be the body's first statement, docs/AUDIT.md) that hands both to `magnetize`, Java's four-parameter body. Commit c113c14, `--allow-drop` (the copy removed: lines
+  18117 of 19363 to 18037 of 19274; set aside: fieldDefault 6 to 0, dispatch 70 to 55, overloadThrow 17 to 15; `any` 710 to 695). Cost if wrong: none (every scenario and suite unchanged).
+- **V4-T5-2 (no entry round in the state classes' gesture methods).** The states' `pressMouse`, `moveMouse`, `releaseMouse`, `moveSelection` and `zoom` receive what the controller's public methods hand
+  them, rounded at their entry since Task 2 (`PlanController.ts` `pressMouse...PointerType`, `releaseMouse`, `moveMouse`, `moveSelection`, `zoom`), the stored last press and move (fields written from those
+  rounded values), and the touch decorator's and the selection-move state's own calls with those same values; `RectangleSelectionState.updateSelectedItems` hands its four values only to
+  `getSelectableItemsIntersectingRectangle`, which rounds them first. So a round there would be the identity, as for the nested edits of V4-T4-3. Cost if wrong: a state of a later region that calls
+  a sibling with a computed double would be seen by that state's own scenarios (Tasks 6-7 check their callers).
+- **V4-T5-3 (11 divergences pass and move to `scenarios.txt`).** With defect 479, Task 1's three divergences of magnetised walls and rooms ("escape in the middle of a wall drawn at an angle ...", "a room
+  drawn by points with the magnetism on", "a wall drawn in inches") and 8 of Task 4's 16 state gestures (the wall start, the room point and the dimension line start resized, and the dimension line
+  start dragged past its end, released and escaped) print Java's lines: they are in `scenarios.txt`, their `DIVERGENCES` entries and their sections of `core-state-gestures.txt` are gone, and
+  the test's state-difference kinds drop from five to three (`V setAlignmentFeedback` and the magnetised point left). The other 8 (the names, areas and piece names rotated, the elevation
+  dimension line pitched) stay for Tasks 6-7: their causes are in `RoomNameRotationState`, `RoomAreaRotationState`, `PieceOfFurnitureNameRotationState` and `DimensionLinePitchRotationState`. Cost: none.
+- **V4-T5-4 (item 61 stays page code; the scenarios avoid it).** `LengthUnit.js`'s magnetised length multiplies in doubles at the precision 0.1 (the scale 4 or more, and the 0.1 of
+  `startDraggedItems`): the magnetism scenarios use scales 1 to 3 (precision 1 or 0.5, exact in both), and the inner cast of `PointWithAngleMagnetism`'s straight cases is pinned at the scale 4 by
+  a length whose double and float products agree. Cost if wrong: a magnetised length item 61 hides, found when the page code is fixed.
+- **V4-T5-5 (item 24 settled: the model's hit-test queries round at entry, in the model).** `Room`, `Polyline`, `Label`, `HomePieceOfFurniture`, `DimensionLine`, `Wall`, `Compass` and
+  `ObserverCamera` round `x`, `y` and `margin` at the entry of each query (`containsPoint`, `getPointIndexAt`, the `is*PointAt` and `contains*At` tests): 87 rounds, defects 484-491, each pinned by a
+  `call` with one `d:` argument (90 scenarios, `gen24.mjs`, `witness-search-task5.txt`, search 12). `intersectsRectangle` keeps none (it hands its four values to `Path2DFloat.spanningRectangle`,
+  which rounds first: the model's convention since defects 210-217), nor does `HomeFurnitureGroup.containsPoint` (its children's `containsPoint` rounds first). `Wall.containsPoint` rounds in each
+  branch of its form-2 chain. `PlanController` keeps its own entry rounds before these calls (V4-T2-F1; Task 4's ledger names them). Cost if wrong: none for the controller; a page that passed doubles
+  now gets Java's answers.
+- **V4-T5-6 (item 64: the causes of HomeController3D's drag differences).** `fuzz3d.mjs` (`witness-search-task5.txt`, search 13) plays 800 random drags of the 3D view (one or two pieces, moved,
+  aligned, raised or turned, mouse or touch, magnetism on or off) on OpenJDK 21 and on the core, with a real `PlanController`: 53 differ, every one in the furniture (`P` lines), none in the
+  plan controller's calls. With the page's `getMagnetizedMeterLength` replaced by Java's float one, the aligned and moved drags all agree: their differences are item 61 (page code: the 3D view's
+  plan view magnetises at the precision 0.1); the 21 left are all raised (3) or turned (18) drags, the doubles of `PieceOfFurnitureElevationState` and `PieceOfFurnitureRotationState`
+  (Tasks 6-7's regions). Cost if wrong: a third cause hidden behind those two, found when they are fixed.
+- **V4-T5-7 (setter-to-setter list).** The region's calls that hand a getter's, a stored or a computed value to a setter: `ResizedPieceOfFurniture.reset` (`setX(this.x)`, `setY`, the sizes through
+  `setPieceOfFurnitureSize`, `setBoundToWall`, a group's children's positions and sizes: stored floats and booleans), `setPieceOfFurnitureSize` (`scale(scale)`, `setWidthInPlan(scale *
+  getWidthInPlan())`, `setWidth(width)`, `setWidthInPlan(widthInPlan)`, a child's `setWidthInPlan(childPiece.getWidth())`), the selection-move and drag-and-drop states' restores
+  (`setX(xMoved...)`, `setY`, `setAngle`, `setDepth`, `setDepthInPlan`, `setElevation`, `move(dx, dy)`, `setBoundToWall`) and `PanningState.zoom` (`setScale(getScale() * factor)`). Verdict: none
+  needs the private `fresh` parameter of defects 380 and 384 (no setter of the region compares a freshly boxed `Float` by identity: these are primitive floats compared by value); the events of the
+  moves, escapes, resizes and drags of `scenarios.txt` equal OpenJDK 21's. Cost if wrong: an event Java does not fire, found by a later scenario.
+- **V4-T5-8 (for Task 9).** Left in the region for stage 3: the `__parent: any` of the nested classes and their `<any>` casts; the JSweet idioms `/* disjoint */` (inline closures in
+  `SelectionMoveState.enter` and `releaseMouse`), `/* contains */`, `/* remove */`, `/* add */`, `/* size */`, `/* get */`, the `(s => { ... })(n)` array fills of `ResizedPieceOfFurniture` and `JoinedWall`,
+  the `/* signum */` arrow of `PointWithAngleMagnetism` (Java's `Math.signum(float)` is `Math.sign`; they differ for `-0.0`, where the length is 0 and the start's sign wins either way, and for
+  NaN, where the page's magnetised length is NaN as well, so the point is NaN either way: unobservable with the page's `LengthUnit`; stage 2 writes `Math.sign`), the literal `3.4028235E38` for `Float.MAX_VALUE` (its receiver rounds it to `Float.MAX_VALUE`), the `Mode.*_$LI$()` calls (V4-G), `PanningState`'s `Integer` fields typed
+  `number`, and `RectangleSelectionState`'s read of the controller's `planView` field (Java's `planView` outside its block is the field, non-null once a view was asked for). The drawing states of
+  Tasks 6-7 take a typed value with `/* floatValue */` and no round (`DimensionLineDrawingState`, `WallDrawingState`, `RoomDrawingState`, `PolylineDrawingState`), and `RoomResizeState`,
+  `WallResizeState` and `DimensionLineResizeState` compute their new points in doubles: their callers' doubles reach this region's helpers, which round at entry now.
+- **V4-T5-9 (witnesses and searches).** `float-steps.txt`, Task 5 block: the region's 93 `Math.fround` added by defects 478-483: 71 pinned, 22 unpinned (16 "the callers pass a float", 4 "a receiver that rounds again", 1 the harness view's float pixel length, 1 proved unobservable: the gap `yEnd1 - yEnd2`); item 24's 87 entry rounds in the model, all pinned; Task 4's `:6610-6612` unpinned since defect 478. The magnetism helpers' steps are pinned by points designed with emulators of the classes (`pwam-emu.mjs`, `wp-emu.mjs`:
+  each `Math.fround` a named step, Java's float length unit and the page's, a candidate kept only when the full emulator with both units agrees), checked on the core with each step reverted alone; random
+  pools pinned only the outer sums. Each unpinned step names its reason: the callers pass a float, a receiver rounds again (`super`), the harness's view answers a float (`getPixelLength`, where the
+  page's is the double `1 / scale`), or the proof of `yEnd1 - yEnd2` (Sterbenz at every tie of the comparison, or an operand below half an ulp). Programs and results: `witness-search-task5.txt`.
+- **V4-T5-10 (JSweet's two `List.remove` closures of `RectangleSelectionState` are `splice(indexOf(...), 1)`).** `releaseMouse` and `updateSelectedItems` removed an item with an inline closure whose
+  `return false` arm never ran: Java removes it right after `contains` found it (`PlanController.java:10075-10076`, `:10139-10140`; in the second the list is a copy of the one searched, and the
+  intersecting items are distinct). They are written as `FurnitureController.ts` writes the same (`splice(indexOf(x), 1)`): no behaviour changes, two functions and two dead branches go. Cost: none.
+- **V4-T5-11 (two arms of Java's own that no float angle reaches, for Tasks 7 and 8).** `WallPointWithAngleMagnetism` and `RoomPointWithAngleMagnetism` compute `beta = Math.abs(alpha) < 1E10 ? yWall -
+  alpha * xWall : Double.POSITIVE_INFINITY` with `alpha = -Math.tan(getAngle())` (`PlanController.java:9050-9052`, `:9142-9144`). The angle is `(float)magnetismAngle`, a multiple of 15 degrees
+  (`k * 2 * Math.PI / 24`, k in -12..13) or 0; the floats nearest to plus or minus pi/2 are `1.5707963705062866` and `1.5707962513`, whose tangents are about `2.29E7` and `8.4E6`, so `|alpha| < 1E10`
+  always and the `Infinity` arm never runs (node: the largest `|tan(fround(k * step))|` over those k is `22877332.43`; V8's tan is StrictMath's, item 49). They are not JSweet leftovers, so the
+  set-aside checker does not count them: Task 7's stage-1 count and Task 8's 100 % need a ruling on them (removed with this proof, as V4-T3-1 removed a dead loop). Cost if wrong: an arm a float
+  angle reaches, which would be a `beta` of `Infinity` and the projection skipped as Java skips it.
+- **V4-T5-N (no other mismatch).** After defects 478-483: `fuzz5.mjs` (2 000 random scenes of the region's gestures: selections, moves with the four keys and their changes, rectangles, touch presses,
+  panning, drags from outside, escapes, undo and redo, scales 1 to 3) differs from Java in 183 scenes, every one by item 61 (with Java's float length unit in place of the page's, 0 of the 2 000
+  differ); the coverage scenarios (21, "the cursor over ...", "a touch on ...", "a door moved ...", "a rectangle ...", "the panning mode ...", commit 888d970) run the region's remaining lines, functions and branches.
+
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -1421,7 +1488,7 @@ follows ruling V1-FR-2.
     defect 337 rounded `Compass`'s default latitude and longitude. The 35 non-float sizes of the bundled catalogue hold their floats, and
     `setWidth(piece.getWidth())` on a home copy fires nothing. Item 24 (the hit-test queries) stays with plan 4; the catalogue page code's
     own double arithmetic is item 39, `LightSource` and `BoxBounds` item 37.
-24. *(Plan 4; the controller's own calls of the region of Task 3 round their float arguments, defects 464-468: `getReferenceWall`, `getClosestPath`, `getResized*At`, `getWallStartAt`, `getRoomNameAt` ... at entry, T6-4; the model queries still take the rounded values.)* The furniture classes' hit-test queries (`containsPoint`, the `is*PointAt` methods, `isNameCenterPointAt`, `intersectsRectangle`)
+24. *Closed in viewcontroller plan 4, Task 5 (defects 484-491, ruling V4-T5-5: the hit-test queries of `Room`, `Polyline`, `Label`, `HomePieceOfFurniture`, `DimensionLine`, `Wall`, `Compass` and `ObserverCamera` round their float parameters at entry, in the model; `intersectsRectangle` and `HomeFurnitureGroup.containsPoint` hand theirs to receivers that round). The text below is what was carried.* (Plan 4; the controller's own calls of the region of Task 3 round their float arguments, defects 464-468: `getReferenceWall`, `getClosestPath`, `getResized*At`, `getWallStartAt`, `getRoomNameAt` ... at entry, T6-4; the model queries still take the rounded values.) The furniture classes' hit-test queries (`containsPoint`, the `is*PointAt` methods, `isNameCenterPointAt`, `intersectsRectangle`)
     take Java float parameters that `PlanController` passes as doubles, unrounded (defect 290 rounded the mutators only): round at
     entry as item 23, or in the controller's call, and settle which with the same witness search as defects 110-141.
 25. Speed of a saved home: after Java's floats, saving is about 5 times slower and opening about 1.35 times (about 7 µs per float
@@ -1671,7 +1738,9 @@ dialogs are stubs: item 15)
 64. *Region 2 done in plan 4, Task 3 (defects 463-468: `adjustMagnetizedPieceOfFurniture`'s float arithmetic, which the 3D drags reach; the other regions' steps stay).* `PlanController.ts`'s own arithmetic in doubles where Java's is floats, seen through `HomeController3D`'s drags (V3-T4-3; `docs/FORK.md`, "HomeController3D, the rest of Task 4"): after calls that `HomeController3D`
     makes exactly as Java does (the `PC` lines of both traces equal), 10 of the first 200 random drags end with a piece whose x, y, elevation or angle differs from Java's in the last bits (`-232.70001` against `-232.69998`; `7.2`
     against `7.2000003`; `5.759587` against `5.7595863`), and the top camera that follows differs the same way. The drag witnesses of defect 413 compare the `PC` lines, not the furniture; plan 4's search finds the causes (items 24 and 48 are
-    known doubles of `PlanController`'s). Region 3 done in plan 4, Task 4 (defects 471-476: the room point edits, the post methods, the text hit tests, `moveItems`, the camera, compass and label indicators); the drags themselves (the state classes, regions 4-6) stay.
+    known doubles of `PlanController`'s). Region 3 done in plan 4, Task 4 (defects 471-476: the room point edits, the post methods, the text hit tests, `moveItems`, the camera, compass and label indicators); the drags themselves (the state classes, regions 4-6) stay. Region 4 done in plan 4, Task 5 (defects 478-483), and the causes found (ruling V4-T5-6, `fuzz3d.mjs`, 800 random drags with Java's harness of `home-controller-3d`): every
+    difference is in the furniture, none in the plan controller's calls; the moved and aligned drags differ only by item 61 (the page's magnetised length at the precision 0.1: with Java's float one,
+    they agree), and the raised and turned drags by `PieceOfFurnitureElevationState` and `PieceOfFurnitureRotationState` (Tasks 6-7's regions).
 65. *(Page code; Steps 2 and 3.)* `sh3djs/src/viewHome.js:361` calls `new HomeController3D(home, previewComponent.preferences)` with two arguments, which no constructor of Java takes (the audit lists it as unverified, not live; no
     page loads the file). JSweet's dispatch threw `invalid overload` for it; the form-2 constructor now takes any arity other than six as the five-argument form and builds the controller with an undefined view factory, content manager
     and undo support (`docs/FORK.md`, "HomeController3D, the rest of Task 4"). Fix the call when the page is next edited.

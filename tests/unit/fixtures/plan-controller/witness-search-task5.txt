@@ -843,3 +843,116 @@
 # }
 # for (const [k, v] of Object.entries(counts)) console.error(`${k}: ${v}`);
 # console.log(out.join('\n'));
+#
+# 13. fuzz3d.mjs (node fuzz3d.mjs <seed> <count>, seeds 1 (200), 2 and 3 (300 each); item 64, ruling V4-T5-6): random drags of the 3D view with a real PlanController (the program of
+#    tests/unit/fixtures/home-controller-3d/java-output.txt, its "#" lines, as Java's side). 53 of the 800 drags differ from Java (12, 22, 19 by seed), every one in the furniture ("P" lines) and none
+#    in the plan controller's calls. With JAVA_LU=1 (the page's getMagnetizedMeterLength replaced by Java's float one, LengthUnit.java:1023-1044) 4, 11 and 6 differ: 3 raised and 18 turned drags
+#    (the duplication key, or the alignment and duplication keys: PieceOfFurnitureElevationState and PieceOfFurnitureRotationState, Tasks 6-7), no move and no aligned move: those are item 61.
+# // item 64: random drags of the 3D view (HomeController3D with a real PlanController): one or two pieces, moved, raised (duplication key) or turned (alignment and duplication keys),
+# // mouse or touch, magnetism on or off; played on OpenJDK 21 (h3d/Probe) and on the core, the lines compared by kind. usage: node fuzz3d.mjs <seed> <count> [show]
+# import fs from 'node:fs';
+# import { execFileSync } from 'node:child_process';
+# const R = '<repo>', S = '<scratch>/v4t5/';
+# const REPO = process.env.REPO || R;
+# const { loadCore } = await import(REPO + '/tests/unit/support/core.mjs');
+# const { playScenario, readScenarios } = await import(REPO + '/tests/unit/support/home3d-scenarios.mjs');
+# const { withUndoExceptions } = await import(REPO + '/tests/unit/support/wizard-trace.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# if (process.env.JAVA_LU) {
+#   // item 61 set aside: the page's getMagnetizedMeterLength replaced by Java's float one (LengthUnit.java:1023-1044), to tell its differences from the controller's
+#   const f = Math.fround;
+#   page.LengthUnit.getMagnetizedMeterLength = (length, maxDelta) => {
+#     maxDelta = f(maxDelta * 2); let precision = f(1 / 10);
+#     if (maxDelta > 100) precision = 100; else if (maxDelta > 10) precision = 10; else if (maxDelta > 5) precision = 5; else if (maxDelta > 1) precision = 1; else if (maxDelta > f(0.5)) precision = f(0.5);
+#     const m = f(Math.round(f(length / precision)) * precision);
+#     return m === 0 && length > 0 ? length : m;
+#   };
+# }
+# function prefs() { page.Locale.setDefault('en'); class P extends page.UserPreferences { constructor() { super(); this.max = 50; } getLocalizedString(_c, k, ...a) { return a.length === 0 ? k : `${k}:${a.join(',')}`; } getStoredCamerasMaxCount() { return this.max; } } return new P(); }
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround;
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const two = rnd() < 0.4;
+#   const L = [`@ drag ${process.argv[2]}-${n}`, 'prefs unit CENTIMETER', 'prefs editing3D true', `prefs magnetism ${rnd() < 0.7}`];
+#   const p = () => fr(rnd() * 600 - 100);
+#   L.push(`piece p1 ${fr(40 + rnd() * 80)} ${fr(30 + rnd() * 60)} ${fr(50 + rnd() * 100)} ${p()} ${p()} ${rnd() < 0.5 ? 0 : fr(rnd() * 80)} ${fr(rnd() * 6.28)}`);
+#   if (two) L.push(`piece p2 ${fr(40 + rnd() * 80)} ${fr(30 + rnd() * 60)} ${fr(50 + rnd() * 100)} ${p()} ${p()} 0 ${fr(rnd() * 6.28)}`);
+#   L.push(two && rnd() < 0.5 ? 'select p1 p2' : 'select p1');
+#   const w = () => `${fr(rnd() * 600 - 100)} ${fr(rnd() * 600 - 100)} ${fr(rnd() * 200)}`;
+#   L.push(`world 100 200 ${w()}`, `world 130 215 ${w()}`, `world 140 230 ${w()}`, 'closest p1', 'new plan');
+#   const al = rnd() < 0.3, du = rnd() < 0.4, mg = rnd() < 0.2, touch = rnd() < 0.2;
+#   L.push(`call c.pressMouse 100 200 1 false ${al} ${du} ${mg} e:${touch ? 'TOUCH' : 'MOUSE'}`, 'call c.moveMouse 130 215', 'call c.moveMouse 140 230');
+#   L.push(rnd() < 0.85 ? 'call c.releaseMouse 140 230' : 'call c.escape');
+#   L.push('pieces');
+#   out.push(...L);
+# }
+# const file = S + `w/f3d-${process.argv[2]}.txt`;
+# fs.writeFileSync(file, out.join('\n') + '\n');
+# const java = execFileSync('java', ['-cp', S + 'out:' + S + 'h3d/probe:' + S + 'src/sh3d/src', 'Probe', file], { env: { ...process.env, TZ: 'UTC', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }, maxBuffer: 1 << 28 }).toString();
+# const sections = new Map(); let cur = null;
+# for (const l of java.split('\n')) { if (l.startsWith('@ ')) { cur = []; sections.set(l.slice(2), cur); } else if (cur && l !== '' && !l.startsWith('#')) cur.push(l); }
+# let bad = 0; const kinds = {};
+# for (const { name, commands } of readScenarios(fs.readFileSync(file, 'utf8'))) {
+#   let core;
+#   try { core = withUndoExceptions(playScenario(page, commands, prefs)).map((l) => l.replace(/^X IllegalArgumentException: /, 'X java.lang.IllegalArgumentException: ')); } catch (e) { console.log('ERR', name, e.message); continue; }
+#   const j = sections.get(name) || [];
+#   let d = 0;
+#   for (let i = 0; i < Math.max(core.length, j.length); i++) if (core[i] !== j[i]) { d++; const k = (j[i] || core[i] || '').split(' ').slice(0, 2).join(' '); kinds[k] = (kinds[k] || 0) + 1; if (process.argv[4] && d < 4) console.log(`  ${name} [${i}]\n    java: ${j[i]}\n    core: ${core[i]}`); }
+#   if (d) bad++;
+# }
+# console.log(`${N} drags, ${bad} differ`, JSON.stringify(kinds));
+#
+# 14. fuzz5.mjs (node fuzz5.mjs <seed> 400, seeds 1-5; ruling V4-T5-N): random scenes and gestures of the region's states (selections, moves with the keys and their changes, rectangles, touch
+#    presses, panning, drags from outside, escapes, undo and redo, scales 1 to 3). 2 000 scenes on the core of defect 483: 183 differ from Java (43, 39, 31, 31, 39 by seed), all in the sizes and
+#    elevation that startDraggedItems magnetises at the precision 0.1 (item 61); with the page's LengthUnit replaced by Java's (playcmp.mjs, JAVA_LU=1) none differs.
+# // the fuzz of Task 5's region (ruling V4-T5-N): random scenes (walls, rooms, polylines, dimension lines, labels, pieces, doors, a group) and gestures of the selection, selection move,
+# // rectangle selection, panning and drag and drop states (mouse and touch presses with the shift, alignment, duplication and magnetism keys, the keys changed in the middle of a gesture,
+# // escape, undo and redo, the arrow keys, zoom), at scales 1, 1.5, 2 and 3. usage: node fuzz5.mjs <seed> <count> > file
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const c = () => fr(rnd() * 500 - 50);
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const L = [`@ fuzz5 ${process.argv[2]}-${n}`];
+#   if (rnd() < 0.3) L.push('prefs magnetism=false');
+#   const ids = [];
+#   const nw = Math.floor(rnd() * 3); for (let i = 0; i < nw; i++) { L.push(`wall w${i} ${c()} ${c()} ${c()} ${c()} ${fr(5 + rnd() * 10)} 250`); ids.push(`w${i}`); }
+#   if (rnd() < 0.5) { const x = c(), y = c(); L.push(`room r0 ${x},${y};${fr(x + 100 + rnd() * 50)},${y};${fr(x + 100)},${fr(y + 80 + rnd() * 40)};${x},${fr(y + 90)}`); ids.push('r0'); }
+#   if (rnd() < 0.3) { L.push(`poly pl0 ${c()},${c()};${c()},${c()};${c()},${c()}`); ids.push('pl0'); }
+#   if (rnd() < 0.3) { L.push(`dim dm0 ${c()} ${c()} ${c()} ${c()} ${fr(rnd() * 40 - 20)}`); ids.push('dm0'); }
+#   if (rnd() < 0.3) { L.push(`label lb0 L${n} ${c()} ${c()}`); ids.push('lb0'); }
+#   const np = 1 + Math.floor(rnd() * 3);
+#   for (let i = 0; i < np; i++) { const kind = rnd() < 0.25 ? ' kind=door' : ''; L.push(`piece p${i} ${fr(30 + rnd() * 80)} ${fr(20 + rnd() * 60)} ${fr(40 + rnd() * 100)} ${c()} ${c()} ${rnd() < 0.7 ? 0 : fr(rnd() * 50)} ${fr(rnd() * 6.28)}${kind}`); ids.push(`p${i}`); }
+#   if (np > 1 && rnd() < 0.2) { L.push('group g0 G p0 p1'); ids.splice(ids.indexOf('p0'), 1); ids.splice(ids.indexOf('p1'), 1); ids.push('g0'); }
+#   L.push('new', `call c.setScale ${pick([1, 1, 1.5, 2, 3])}`, 'listen home');
+#   if (rnd() < 0.6) L.push(`select ${[...new Set([pick(ids), pick(ids)])].slice(0, 1 + Math.floor(rnd() * 2)).join(' ')}`);
+#   for (let g = 0; g < 1 + Math.floor(rnd() * 3); g++) {
+#     const k = rnd();
+#     const flags = ['shift', 'align', 'dup', 'magnet'].filter(() => rnd() < 0.15).join(' ');
+#     if (k < 0.5) {
+#       const [x, y] = [c(), c()];
+#       if (rnd() < 0.15) L.push(`call c.pressMouse ${x} ${y} 1 ${rnd() < 0.2} false false false e:TOUCH`); else L.push(`press ${x} ${y} ${flags}`);
+#       for (let m = 0; m < 1 + Math.floor(rnd() * 3); m++) {
+#         L.push(`move ${fr(x + (rnd() - 0.5) * 120)} ${fr(y + (rnd() - 0.5) * 120)}`);
+#         if (rnd() < 0.15) L.push(pick(['call c.setDuplicationActivated true', 'call c.setDuplicationActivated false', 'call c.setAlignmentActivated true', 'call c.setAlignmentActivated false', 'call c.toggleMagnetism true', 'call c.toggleMagnetism false']));
+#       }
+#       L.push(rnd() < 0.75 ? `release ${c()} ${c()}` : 'escape');
+#     } else if (k < 0.65) {
+#       L.push(`click ${c()} ${c()} ${flags}`);
+#     } else if (k < 0.75) {
+#       L.push(`call c.moveSelection ${fr((rnd() - 0.5) * 10)} ${fr((rnd() - 0.5) * 10)}`);
+#     } else if (k < 0.85) {
+#       L.push('mode PANNING', `press ${c()} ${c()}`, `move ${c()} ${c()}`, `release ${c()} ${c()}`, `call c.moveSelection ${fr(rnd())} ${fr(rnd())}`, `call c.zoom ${pick([0.5, 1.5, 1.1])}`, 'mode SELECTION');
+#     } else {
+#       L.push(`call c.startDraggedItems list:${pick(ids.filter((i) => i.startsWith('p') || i === 'g0'))} ${c()} ${c()}`, `move ${c()} ${c()}`, `move ${c()} ${c()}`, rnd() < 0.7 ? 'call c.stopDraggedItems' : 'escape');
+#     }
+#     if (rnd() < 0.4) L.push('undo'); if (rnd() < 0.2) L.push('redo');
+#   }
+#   L.push('state');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));

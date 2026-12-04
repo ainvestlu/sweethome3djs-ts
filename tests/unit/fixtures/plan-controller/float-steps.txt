@@ -452,8 +452,8 @@
 # Task 5 (viewcontroller wave, plan 4, rulings V4-T5-*): the same measure for the region :8642-10332 (ResizedPieceOfFurniture to DragAndDropState, and SelectionState), each `Math.fround(` the task's defects
 # add replaced alone by a plain parenthesis (`mut.mjs`, witness-search-task5.txt), the scenarios of scenarios.txt played on the core and compared with OpenJDK 21's lines; the line numbers are those of the tree of the
 # defect's commit. The same two reasons as Task 4's for an unpinned step ("a receiver that rounds again", "the callers pass a float"), each tested against the classes of fix round 4 (operands near Float.MAX_VALUE,
-# subnormals, the origin, signed zeros and NaN, a receiver read in its source, the harness's fixed answers, the scale's extremes). Task 4's three entry rounds of setPieceOfFurnitureSize (:6610-6612) are
-# unpinned since defect 478 (their receiver now rounds): their lines above say so.
+# subnormals, the origin, signed zeros and NaN, a receiver read in its source, the harness's fixed answers, the scale's extremes). Since defect 478 (its receiver now rounds), Task 4's three entry
+# rounds of setPieceOfFurnitureSize (:6610-6612) are unpinned: their lines above say so.
 # unpinned task5 :10533 Math.fround(width); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6610) and ResizedPieceOfFurniture.reset (the width field, read from HomePieceOfFurniture.getWidth, a float field written only by rounding setters)
 # unpinned task5 :10534 Math.fround(depth); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6611) and ResizedPieceOfFurniture.reset (the depth field, read from getDepth)
 # unpinned task5 :10535 Math.fround(height); | the callers pass a float: PlanController.setPieceOfFurnitureSize (its entry, :6612) and ResizedPieceOfFurniture.reset (the height field, read from getHeight)
