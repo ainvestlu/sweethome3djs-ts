@@ -1362,8 +1362,17 @@ and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defe
 - **V4-T5-F1 (fix round 1: Java's ints on the panning path, defect 492).** Where Java computes with ints, the core reproduces them: `PanningState.moveMouse`'s pixel difference is an int
   subtraction (`| 0`, its 32-bit wrap) widened to a float before the float quotient, and the harness's view answers `convertXModelToScreen` and `convertYModelToScreen` as the Java proxy does
   (`Math.round(float)`, saturated: the `Math.roundToInt` bridge). The wrap and the saturation are pinned by OpenJDK 21 scenarios; no divergence is carried. The region's other states compute no int
-  (checked: the pixel conversions are called only by `PanningState` and `setScale`, Task 2's region, which hands the ints back to the view unchanged). The page's view answers doubles (page code).
-  Cost if wrong: none for the plan's values; a page whose view answers fractional pixels has its pixel differences truncated as Java's int fields would hold them.
+  (checked: the pixel conversions are called only by `PanningState` and `setScale`, Task 2's region, which hands the ints back to the view unchanged). Java rounds each screen coordinate to an int,
+  then subtracts. The page's view answered doubles (its canvas offset plus the pixel), so the truncated difference of two of them was a pixel short in some moves (the re-review's simulation:
+  249 of 126 000; `pansim.mjs`: 707 of 252 084): the page now answers ints (V4-T5-F5), and no move differs. Cost if wrong: none (the plan's values and the page's pixels are Java's).
+- **V4-T5-F5 (fix round 2: the page answers int screen pixels, as Java's `PlanComponent`).** `PlanComponent.convertXModelToScreen` and `convertYModelToScreen` (`sh3djs/src/PlanComponent.js`, page code)
+  answered `canvas.getBoundingClientRect().left + convertXModelToPixel(x)`, a double when the canvas offset or the scroll is fractional; Java's (`PlanComponent.java:5843-5856`) answer the int length in
+  pixels (`convertLengthToPixel`, `(int)Math.round(...)`, `:5836-5838`, plus the insets, `:5818-5822`) moved by the component's int location on screen (`SwingUtilities.convertPointToScreen`). The
+  page now answers `Math.round(offset + insets - scroll) + convertLengthToPixel(...)`: the offset, which has no counterpart in Java, rounded to a whole pixel, and the pixel as before (`Math.round` of a
+  double, as Java's `Math.round(double)`; Java's `(int)` of the long differs only beyond 2^31 pixels). The only callers are the plan controller's `setScale` and `PanningState` (core), which
+  take ints. Pinned by the e2e test "the plan view answers int screen pixels, as Java's PlanComponent" (1 200 points at three fractional offsets; red on the page before), and the simulation of
+  defect 492's moves (`pansim.mjs`, `witness-search-task5.txt`, search 15) gives 0 of 252 084 moves different from Java's, 707 before. A fix of page code, not a numbered defect: its commit is
+  tagged "(V4-T5, page: convertModelToScreen)". Cost if wrong: a page whose canvas sits between pixels pans by whole pixels, as Java's view does.
 - **V4-T5-F2 (fix round 1: two rounds that cover for each other).** `magnetize`'s entry rounds (`:10870-10871` at defect 482's commit) were unpinned for "the callers pass a float", which was false:
   `RoomResizeState` hands the double `x - deltaXToResizePoint`. Their true reason is that the receiver rounds again: `updateMagnetizedPoint`'s entry (`:10900-10901`), the only use that decides
   anything (`this.x = x` is read only when the point is magnetised, and then it is a point's coordinate). The pair is pinned: removed together, the review's resize (a room point moved to the double

@@ -30,6 +30,8 @@ interface UpstreamPlanComponent {
   getPlanBounds(): UpstreamRectangle;
   getPixelLength(): number;
   isScrolled(): boolean;
+  convertXModelToScreen(x: number): number;
+  convertYModelToScreen(y: number): number;
 }
 interface UpstreamApplication {
   getHomes(): UpstreamHome[];
@@ -189,6 +191,43 @@ test('editor loads', async () => {
     return canvas instanceof HTMLCanvasElement && canvas.getContext('webgl') !== null;
   });
   expect(webgl).toBe(true);
+});
+
+// Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
+// :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
+// panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel
+// (ruling V4-T5-F5), so that with a fractional offset two screen abscissas differ by Java's pixels exactly.
+test('the plan view answers int screen pixels, as Java\'s PlanComponent', async () => {
+  const rows = await page.evaluate(() => {
+    const plan = application.getHomeController(application.getHomes()[0]).getPlanController().getView();
+    const bounds = plan.getPlanBounds();
+    const insets = plan.getInsets();
+    const pixelLength = plan.getPixelLength();
+    const scrollLeft = plan.isScrolled() ? plan.scrollPane.scrollLeft : 0;
+    const scrollTop = plan.isScrolled() ? plan.scrollPane.scrollTop : 0;
+    const results: { got: number[]; want: number[] }[] = [];
+    for (const [left, top] of [[200 + 1 / 3, 8.5], [77.7, 250 + 2 / 3], [0.1, 123.456789]]) {
+      // the plan view itself, but for a canvas whose offset on screen is fractional
+      const view: UpstreamPlanComponent = Object.create(plan, { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } } });
+      for (let i = 0; i < 400; i++) {
+        const model = -300 + i * 7.3;
+        results.push({
+          got: [view.convertXModelToScreen(model), view.convertYModelToScreen(model)],
+          want: [Math.round(left + insets.left - scrollLeft) + Math.round((model - bounds.getMinX() + PlanComponent.MARGIN) / pixelLength),
+            Math.round(top + insets.top - scrollTop) + Math.round((model - bounds.getMinY() + PlanComponent.MARGIN) / pixelLength)],
+        });
+      }
+    }
+    return results;
+  });
+  for (const { got, want } of rows) {
+    expect(got).toEqual(want);
+    expect(got.every((n) => Number.isInteger(n))).toBe(true);
+  }
+  // the difference of two screen abscissas is the difference of their pixels, as Java's int subtraction
+  for (let i = 1; i < rows.length; i++) {
+    expect(rows[i].got[0] - rows[i - 1].got[0]).toBe(rows[i].want[0] - rows[i - 1].want[0]);
+  }
 });
 
 test('draw walls and a room', async () => {

@@ -956,3 +956,17 @@
 #   out.push(...L);
 # }
 # console.log(out.join('\n'));
+#
+# 15. pansim.mjs (node pansim.mjs; ruling V4-T5-F5): the screen pixels of the page's view at six fractional canvas offsets, for pixels 0..3000 and steps of -7..7: the core's int difference
+#    (a' - b') | 0 against Java's (two int screen coordinates subtracted). 252 084 moves: 707 differ with the page before the fix (offset plus pixel), 0 after (the offset rounded to a whole pixel).
+# // the re-review's simulation (I-R1): screen pixels of the page's view at a fractional canvas offset L, for pixels a and b = a + step; the core's int difference (a' - b') | 0
+# // against Java's (the difference of two int screen coordinates, PlanComponent.java:5843-5847): with the page before ruling V4-T5-F5 (L + pixel) and after (Math.round(L) + pixel)
+# const offsets = [8.5, 123.456789, 0.1, 1 / 3, 250 + 2 / 3, 77.7];
+# let n = 0, before = 0, after = 0;
+# for (const L of offsets) for (let a = 0; a <= 3000; a++) for (const step of [-7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7]) {
+#   const b = a + step; n++;
+#   const java = a - b;
+#   if ((((L + a) - (L + b)) | 0) !== java) before++;
+#   if ((((Math.round(L) + a) - (Math.round(L) + b)) | 0) !== java) after++;
+# }
+# console.log(`${n} moves: ${before} differ from Java with the page before, ${after} after`);

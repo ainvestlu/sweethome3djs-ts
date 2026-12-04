@@ -7135,8 +7135,9 @@ the hit-test queries, item 24, are out of scope).
   moves by `0.1`; the harness's JS view did not saturate its pixels (`Math.round` where the Java view's `Math.round(float)` saturates), so the core moved it by `-6.0E8`, and with the
   pixels saturated but no wrap it would move it by `-4.294967295E8`).
 - After: `Math.fround(Math.fround((a - b) | 0) / getScale())` for x and y (ruling V4-T5-F1: the core reproduces Java's ints on this path), and the harness's view answers
-  `convertXModelToScreen` and `convertYModelToScreen` through `Math.roundToInt`, as the Java proxy does. The page's `PlanComponent.convertXModelToScreen` answers a double (the canvas offset plus the
-  pixel, page code); its fractional differences are truncated toward zero like the int difference Java would hold.
+  `convertXModelToScreen` and `convertYModelToScreen` through `Math.roundToInt`, as the Java proxy does. Java rounds each screen coordinate to an int, then subtracts.
+  The page's `PlanComponent.convertXModelToScreen` answered a double (the canvas offset plus the pixel), so the truncated difference of two of them was a pixel short in some moves (fix round
+  2); since the page commit "(V4-T5, page: convertModelToScreen)" it answers ints, as Java's (ruling V4-T5-F5).
 - Reach: a pan by the mouse with a pixel difference beyond 2^24 or screen pixels beyond the int range.
 - Proof: four scenarios printed by OpenJDK 21 ("the plan view panned ... (defect 492)", the review's two and their y twins), red before the fix; each of the four `Math.fround` and the two `| 0` turn
   a scenario red when removed alone (`float-steps.txt`).
