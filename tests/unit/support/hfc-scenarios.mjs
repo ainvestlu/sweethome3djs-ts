@@ -11,6 +11,7 @@
 //   group <id> <piece id>...        removes the pieces from the home and adds a group of them
 //   select <id>... | sel            the selection of the home | prints "SEL <ids>"
 //   shared <piece> <shininess>      setShininess with the Float box shared by every use of that text (Java compares the boxes of two pieces' shininess by identity)
+//   unlisten <id>                   removes the listener of the controller that "listen <id>" added
 //   listen <id>                     prints "M <id> <property> <old> <new>" for each change of the controller (c), the texture controller (tc), the model
 //                                   materials controller (mm) or a piece
 //   addprop <name>[:<TYPE>]...      the additional properties of the home's furniture
@@ -59,6 +60,7 @@ export function playScenario(page, commands) {
   items.set('cm', manager);
   const extra = new Map();
   const boxes = new Map();
+  const listeners = new Map();
   const { undo, edits } = undoRecorder(page, t);
   let c = null;
   const id = (o) => {
@@ -204,7 +206,7 @@ export function playScenario(page, commands) {
       if (tk.length > 5) {
         for (const entry of tk.slice(5).split(',')) {
           const value = entry.slice(entry.indexOf('=') + 1);
-          map.set(new ObjectProperty(entry.slice(0, entry.indexOf('='))), value === 'null' ? null : text(value));
+          map.set(new ObjectProperty(entry.slice(0, entry.indexOf('='))), value === 'null' ? null : value.startsWith('content:') ? content(value.slice(8)) : text(value));
         }
       }
       return map;
@@ -255,6 +257,10 @@ export function playScenario(page, commands) {
           // defineProperty: a plain assignment of __proto__ would set the prototype and not the property
           Object.defineProperty(properties, word.slice(5, word.indexOf('=')), { value: text(word.slice(word.indexOf('=') + 1)), enumerable: true, writable: true, configurable: true });
         }
+        const contents = {};
+        for (const word of tk.slice(6).filter((s) => s.startsWith('cprop:'))) {
+          Object.defineProperty(contents, word.slice(6, word.indexOf('=')), { value: content(word.slice(word.indexOf('=') + 1)), enumerable: true, writable: true, configurable: true });
+        }
         let catalog;
         if (kind === 'door') {
           catalog = new CatalogDoorOrWindow(catalogId, 'Door', null, null, null, null, null, icon, null, model, w, d, h, 0, 1, movable, null, 1, 0, false,
@@ -267,8 +273,11 @@ export function playScenario(page, commands) {
           catalog = new CatalogShelfUnit(catalogId, 'Shelf', null, null, null, null, null, null, icon, null, model, w, d, h, 0, 1, [30], null, movable, null, null, 0, null,
             creator, flag('resizable'), flag('deformable'), flag('texturable'), flag('rotatable'), null, null, null, properties, null);
         } else {
-          catalog = new CatalogPieceOfFurniture(catalogId, 'Chair', null, null, null, null, null, icon, null, model, w, d, h, 0, 1, movable, staircase, null, false,
-            null, creator, flag('resizable'), flag('deformable'), flag('texturable'), flag('rotatable'), null, null, null, properties);
+          catalog = Object.keys(contents).length === 0
+            ? new CatalogPieceOfFurniture(catalogId, 'Chair', null, null, null, null, null, icon, null, model, w, d, h, 0, 1, movable, staircase, null, false,
+              null, creator, flag('resizable'), flag('deformable'), flag('texturable'), flag('rotatable'), null, null, null, properties)
+            : new CatalogPieceOfFurniture(catalogId, 'Chair', null, null, null, null, null, null, icon, null, model, w, d, h, 0, 1, movable, staircase, null, 0,
+              null, creator, flag('resizable'), flag('deformable'), flag('texturable'), flag('rotatable'), null, null, null, properties, contents);
         }
         if (tk[0] === 'catalog') {
           items.set(tk[1], catalog);
@@ -330,6 +339,7 @@ export function playScenario(page, commands) {
           const kind = o === c ? ev.getPropertyName() : o === target('tc') || o === target('mm') ? '' : ev.getPropertyName() === 'COLOR' ? 'COLOR' : '';
           t.line(`M ${tk[1]} ${ev.getPropertyName()} ${v(ev.getOldValue(), kind)} ${v(ev.getNewValue(), kind)}`);
         };
+        listeners.set(tk[1], listener);
         if (o === c) {
           PROPERTIES.forEach((name) => o.addPropertyChangeListener(name, listener));
         } else if (o === target('tc')) {
@@ -341,6 +351,9 @@ export function playScenario(page, commands) {
         }
         break;
       }
+      case 'unlisten':
+        PROPERTIES.forEach((name) => target(tk[1]).removePropertyChangeListener(name, listeners.get(tk[1])));
+        break;
       case 'addprop':
         home.setFurnitureAdditionalProperties(pageArray(page, tk.slice(1).map((word) => {
           const [name, type] = word.split(':');

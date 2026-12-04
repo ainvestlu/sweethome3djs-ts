@@ -123,6 +123,7 @@
 #     final UndoableEditSupport undo = undoSupport(edits);
 #     final FurnitureCategory category = new FurnitureCategory("c");
 #     final Map<String, Float> boxes = new HashMap<String, Float>();
+#     final Map<String, PropertyChangeListener> listeners = new HashMap<String, PropertyChangeListener>();
 #     final ContentManager manager = (ContentManager) proxy(ContentManager.class, (p, m, a) -> { Object o = objectMethod(p, m, a); return o != null ? o : defaultOf(m.getReturnType()); });
 #     HomeFurnitureController c;
 #     Ctx() {
@@ -241,7 +242,7 @@
 #       Map<ObjectProperty, Object> map = new LinkedHashMap<ObjectProperty, Object>();
 #       if (tk.length() > 5) for (String entry : tk.substring(5).split(",")) {
 #         String value = entry.substring(entry.indexOf('=') + 1);
-#         map.put(new ObjectProperty(entry.substring(0, entry.indexOf('='))), value.equals("null") ? null : text(value));
+#         map.put(new ObjectProperty(entry.substring(0, entry.indexOf('='))), value.equals("null") ? null : value.startsWith("content:") ? content(x, value.substring(8)) : text(value));
 #       }
 #       return map;
 #     } else if (type == HomeTexture.class) {
@@ -450,6 +451,8 @@
 #         Content model = opt(tk, "model", null) == null ? null : content(x, opt(tk, "model", null));
 #         String creator = opt(tk, "creator", null);
 #         String staircase = opt(tk, "staircase", null) == null ? null : text(opt(tk, "staircase", null));
+#         Map<String, Content> contents = new LinkedHashMap<String, Content>();
+#         for (int i = 6; i < tk.length; i++) if (tk[i].startsWith("cprop:")) contents.put(tk[i].substring(6, tk[i].indexOf('=')), content(x, tk[i].substring(tk[i].indexOf('=') + 1)));
 #         Map<String, String> properties = new LinkedHashMap<String, String>();
 #         for (int i = 6; i < tk.length; i++) if (tk[i].startsWith("prop:")) properties.put(tk[i].substring(5, tk[i].indexOf('=')), text(tk[i].substring(tk[i].indexOf('=') + 1)));
 #         CatalogPieceOfFurniture catalog;
@@ -464,8 +467,11 @@
 #               new float[] {30f}, (BoxBounds[]) null, movable, (String) null, (float[][]) null, 0, (Long) null, creator, resizable, deformable, texturable, rotatable, (BigDecimal) null,
 #               (BigDecimal) null, (String) null, properties, (Map<String, Content>) null);
 #         } else {
-#           catalog = new CatalogPieceOfFurniture(catalogId, "Chair", null, null, (String[]) null, (Long) null, (Float) null, icon, null, model, w, d, h, 0f, 1f,
-#               movable, staircase, (float[][]) null, false, (Long) null, creator, resizable, deformable, texturable, rotatable, (BigDecimal) null, (BigDecimal) null, (String) null, properties);
+#           catalog = contents.isEmpty()
+#               ? new CatalogPieceOfFurniture(catalogId, "Chair", null, null, (String[]) null, (Long) null, (Float) null, icon, null, model, w, d, h, 0f, 1f,
+#                   movable, staircase, (float[][]) null, false, (Long) null, creator, resizable, deformable, texturable, rotatable, (BigDecimal) null, (BigDecimal) null, (String) null, properties)
+#               : new CatalogPieceOfFurniture(catalogId, "Chair", null, null, (String) null, (String[]) null, (Long) null, (Float) null, icon, null, model, w, d, h, 0f, 1f,
+#                   movable, staircase, (float[][]) null, 0, (Long) null, creator, resizable, deformable, texturable, rotatable, (BigDecimal) null, (BigDecimal) null, (String) null, properties, contents);
 #         }
 #         if (tk[0].equals("catalog")) {
 #           x.items.put(tk[1], catalog);
@@ -534,6 +540,7 @@
 #             }
 #           };
 #         Object o = target(x, id);
+#         x.listeners.put(id, l);
 #         if (o instanceof HomeFurnitureController) {
 #           for (HomeFurnitureController.Property p : HomeFurnitureController.Property.values()) ((HomeFurnitureController) o).addPropertyChangeListener(p, l);
 #         } else if (o instanceof TextureChoiceController) {
@@ -545,7 +552,13 @@
 #         }
 #         break;
 #       }
-#       case "unlisten": throw new IllegalArgumentException("unlisten");
+#       case "unlisten": {
+#         // unlisten <id>: removes the listener of "listen <id>" from every property of the controller
+#         PropertyChangeListener l = x.listeners.get(tk[1]);
+#         Object o = target(x, tk[1]);
+#         for (HomeFurnitureController.Property p : HomeFurnitureController.Property.values()) ((HomeFurnitureController) o).removePropertyChangeListener(p, l);
+#         break;
+#       }
 #       case "addprop": {
 #         List<ObjectProperty> list = new ArrayList<ObjectProperty>();
 #         for (int i = 1; i < tk.length; i++) {
@@ -3267,3 +3280,32 @@ A redo 0
 A redo 1
 A show a
 Q a name='Two' nv=false desc=null price=null vat=null cur=null x=200.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ a door first in the selection keeps the base plan item enabled when a piece that is not a door follows
+A piece a plain 40 50 90 100 200 5 0.5
+A piece d door 90 15 200 300 200 0 0
+A select d a
+A new
+A state
+C name=null nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=null y=200.0 elev=null deg=null angle=null rpEd=false roll=null pitch=null axis=null basePlan=false bpEn=true bpEd=true w=null d=null h=null prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=null presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !ROLL !PITCH !MODEL_TRANSFORMATIONS !LIGHT_POWER
+@ a door that cannot change its width and depth separately follows the depth of a selection whose widths differ
+A piece d door 91.3 17.7 201.1 300 200 0 0 wdd=false
+A piece a plain 40 50 90 100 200 5 0.5
+A select d a
+A new
+A call c.setDepth 25.3
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+A show d a
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=130.50224 d=25.3 h=201.1 wip=91.3 dip=17.7 hip=201.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=1.0/0.0/1.0/0.0/1.0/0.0 bound=false sashes=[]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=25.3 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A undo 0
+A show d a
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=91.3 d=17.7 h=201.1 wip=91.3 dip=17.7 hip=201.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=1.0/0.0/1.0/0.0/1.0/0.0 bound=false sashes=[]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A call c.setDepth null
+A call c.setWidth 63.7
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+A show d a
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=63.7 d=12.349289 h=201.1 wip=91.3 dip=17.7 hip=201.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=1.0/0.0/1.0/0.0/1.0/0.0 bound=false sashes=[]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=63.7 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}

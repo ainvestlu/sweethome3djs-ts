@@ -2153,12 +2153,12 @@ class HomeFurnitureController implements Controller {
                         if (width != null){
                             piece.setWidth(width);
                         } else if (depth != null && !piece.isWidthDepthDeformable()){
-                            piece.setWidth(piece.getWidth() * depth / oldDepth);
+                            piece.setWidth(Math.fround(Math.fround(piece.getWidth() * depth) / oldDepth)); // float arithmetic (defect 437)
                         }
                         if (depth != null){
                             piece.setDepth(depth);
                         } else if (width != null && !piece.isWidthDepthDeformable()){
-                            piece.setDepth(piece.getDepth() * width / oldWidth);
+                            piece.setDepth(Math.fround(Math.fround(piece.getDepth() * width) / oldWidth));
                         }
                         if (height != null){
                             piece.setHeight(height);

@@ -1811,3 +1811,25 @@ show a
 redo 0
 redo 1
 show a
+
+@ a door first in the selection keeps the base plan item enabled when a piece that is not a door follows
+piece a plain 40 50 90 100 200 5 0.5
+piece d door 90 15 200 300 200 0 0
+select d a
+new
+state
+
+@ a door that cannot change its width and depth separately follows the depth of a selection whose widths differ
+piece d door 91.3 17.7 201.1 300 200 0 0 wdd=false
+piece a plain 40 50 90 100 200 5 0.5
+select d a
+new
+call c.setDepth 25.3
+call c.modifyFurniture
+show d a
+undo 0
+show d a
+call c.setDepth null
+call c.setWidth 63.7
+call c.modifyFurniture
+show d a
