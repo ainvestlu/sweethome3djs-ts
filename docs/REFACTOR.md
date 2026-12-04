@@ -1129,10 +1129,10 @@ Made by the implementers while it runs, with the prefix `V3-T<n>-` (the tasks' o
 
 The final review of plan 3 (3 Important, 7 Minor, none changing behaviour) was fixed in one wave of small commits; the commits `b471bd6` (I1, I2) and `045d535` (I3) name
 their finding group "V3-FR-1" in the subject, which is a slip: the rulings are numbered here. The body of `b471bd6` has one garbled sentence about the uncovered branches: they are
-unchanged (DimensionLineController 233 of 236 to 231 of 234, FurnitureController 389 of 406 to 388 of 405, HomeController3D 393 of 396 to 390 of 393: the removed helpers held only covered branches).
+unchanged (and `08adbdf` says 49 words where the list has 48; DimensionLineController 233 of 236 to 231 of 234, FurnitureController 389 of 406 to 388 of 405, HomeController3D 393 of 396 to 390 of 393: the removed helpers held only covered branches).
 
 - **V3-FR-1 (M6, the idiom gate follows JSweet's own words):** `idiomProblems` refuses a marker comment only when its word is one JSweet writes (`get`, `size`, `private`, `asList`, `add`, `name`, `toArray`, `isEmpty`,
-  `floatValue`, `Enum.name`, `erased method ...` and the other 40 harvested from the four converted controllers at cc04a91 and from `PlanController.ts`), spaces between the stars optional (`/*private*/`, 71 uses in
+  `floatValue`, `Enum.name` and the other 38 of the 48 harvested words, and `erased method ...`, harvested from the four converted controllers at cc04a91 and from `PlanController.ts`), spaces between the stars optional (`/*private*/`, 71 uses in
   `PlanController.ts`), and the mangled fields `__com_eteks_...` (throughout `PlanController.ts`). A one-word comment of ours (`/* empty */`) passes. Grepped over the 110 listed files first: none holds any of it.
   Tested both ways in `tests/unit/strict-check.test.mjs`. Cost if wrong: a JSweet word missing from the list slips through the gate (add it to `JSWEET_MARKER_WORDS`), and a comment of ours that is exactly one
   of those words (`/* set */`) is refused and must be reworded.
