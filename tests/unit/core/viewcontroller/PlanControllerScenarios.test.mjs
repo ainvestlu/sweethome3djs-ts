@@ -90,12 +90,21 @@ const storedCore = new Map();
 for (const [title, lines] of storedCore) {
   DIVERGENCES[title] = () => lines;
 }
+// The five kinds of difference the state classes still have (ruling V4-T4-4): a line where the core differs from Java must be of one of them, so that a regeneration of core-state-gestures.txt
+// after a partial fix cannot freeze a new wrong line.
+const STATE_DIFFERENCES = [/^V setAlignmentFeedback /, /^M \S+ [XY]_(START|END) /, /^M \S+ (NAME_ANGLE|AREA_ANGLE) /, /^V getTextBounds /, /^M \S+ PITCH /];
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
     const core = withUndoExceptions(playScenario(page, commands));
     const java = javaDivergence(name);
     assert.notDeepEqual(core, java);
     assert.deepEqual(core, DIVERGENCES[name](java));
+    if (storedCore.has(name)) {
+      assert.equal(core.length, java.length);
+      core.forEach((line, i) => {
+        assert.ok(line === java[i] || STATE_DIFFERENCES.some((kind) => kind.test(line)), `line ${i} differs from Java and is of none of the named kinds: ${line}`);
+      });
+    }
   });
 }
 

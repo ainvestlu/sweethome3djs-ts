@@ -248,8 +248,8 @@
 #          getDimensionLineBetweenPointsAt: Float.toFloatArray2D (no scenario separates it; not searched further)
 # Task 4 (viewcontroller wave, plan 4, rulings V4-T4-2, V4-T4-3, V4-T4-F2 and V4-T4-9): the same measure for the region :4605-8641, re-measured in the fix round on the tree of that round: each of the
 # 190 `Math.fround(` that defects 471-476 and the entry rounds (V4-T4-2) added since d1cf410, replaced alone by a plain parenthesis, the scenarios of scenarios.txt played on the core and compared with OpenJDK 21's
-# lines (109 pinned, 81 unpinned; the line numbers are those of the measured tree). "pinned": a scenario turned red. "unpinned": none did, with the reason: a receiver that rounds again (named, verified in its source),
-# a step proved unobservable (exact difference by Sterbenz, a quotient of at least 1, the bounds of the harness's view) or a search without a witness (witness-search-task4.txt).
+# lines (fix round 2: 123 pinned, 67 unpinned; 109 and 81 at fix round 1; the line numbers are those of the measured tree). "pinned": a scenario turned red. "unpinned": none did, with the reason: a receiver that rounds again (named, verified in its source),
+# a step proved unobservable (a quotient of at least 1, the x anchor of the harness's text bounds) or a search without a witness (witness-search-task4.txt).
 # pinned   task4 :4234 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :4235 Math.fround(y); | killed by 2 scenario(s)
 # pinned   task4 :4245 Math.fround(x); | killed by 2 scenario(s)
@@ -267,8 +267,8 @@
 # unpinned task4 :4336 Math.fround(offset); | the DimensionLine constructor rounds its float parameters at entry (DimensionLine.ts, verified)
 # pinned   task4 :4370 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :4371 Math.fround(y); | killed by 2 scenario(s)
-# unpinned task4 :4392 Math.fround(x); | searched, no witness: the end side shares DimensionLine.containsExtensionLineAt with getResizedDimensionLineStartAt, whose rounds are pinned; genWit.mjs (scales 1 and 3) finds no probe of the end side that separates
-# unpinned task4 :4393 Math.fround(y); | searched, no witness: the end side shares DimensionLine.containsExtensionLineAt with getResizedDimensionLineStartAt, whose rounds are pinned; genWit.mjs (scales 1 and 3) finds no probe of the end side that separates
+# pinned   task4 :4392 Math.fround(x); | killed by 1 scenario(s) (wend2 and the margin end probes)
+# pinned   task4 :4393 Math.fround(y); | killed by 1 scenario(s) (wend2 and the margin end probes)
 # pinned   task4 :4414 Math.fround(x); | killed by 3 scenario(s)
 # pinned   task4 :4415 Math.fround(y); | killed by 3 scenario(s)
 # pinned   task4 :4436 Math.fround(x); | killed by 2 scenario(s)
@@ -327,46 +327,46 @@
 # unpinned task4 :5127 Math.fround(margin); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the indicator margin)
 # unpinned task4 :5141 Math.fround(textBounds[0][0] + textBounds[1][0]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
 # unpinned task4 :5142 Math.fround(textBounds[0][1] + textBounds[1][1]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
-# unpinned task4 :5144 Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - an | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5144 Math.fround(y - anglePointY)) <= margin; | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5144 Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - an | unobservable with the harness: the text bounds of its stub put the x anchor on the float grid of the text position (x +/- w/2 rounded), so x - anchor is exact; the y anchor is pinned because `textbox` takes arbitrary floats; a real view answers arbitrary floats (page code), with which the difference is inexact near the origin (see the pinned y steps)
+# pinned   task4 :5144 Math.fround(y - anglePointY)) <= margin; | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # unpinned task4 :5155 Math.fround(x); | isTextAnglePointAt rounds x and y at entry (pinned)
 # unpinned task4 :5156 Math.fround(y); | isTextAnglePointAt rounds x and y at entry (pinned)
 # pinned   task4 :5176 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :5177 Math.fround(y); | killed by 2 scenario(s)
 # unpinned task4 :5198 Math.fround(textBounds[2][0] + textBounds[3][0]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
 # unpinned task4 :5199 Math.fround(textBounds[2][1] + textBounds[3][1]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
-# unpinned task4 :5201 Math.fround(x - pointX)) <= margin && Math.abs(Math.fround(y - pointY) | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5201 Math.fround(y - pointY)) <= margin){ | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5201 Math.fround(x - pointX)) <= margin && Math.abs(Math.fround(y - pointY) | unobservable with the harness: the text bounds of its stub put the x anchor on the float grid of the text position (x +/- w/2 rounded), so x - anchor is exact; the y anchor is pinned because `textbox` takes arbitrary floats; a real view answers arbitrary floats (page code), with which the difference is inexact near the origin (see the pinned y steps)
+# pinned   task4 :5201 Math.fround(y - pointY)) <= margin){ | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # pinned   task4 :5219 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :5220 Math.fround(y); | killed by 2 scenario(s)
 # pinned   task4 :5226 Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2; | killed by 4 scenario(s)
 # pinned   task4 :5227 Math.fround(cameraPoints[0][1] + cameraPoints[3][1]) / 2; | killed by 1 scenario(s)
-# unpinned task4 :5228 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5228 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5228 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
+# pinned   task4 :5228 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # pinned   task4 :5244 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :5245 Math.fround(y); | killed by 2 scenario(s)
 # pinned   task4 :5251 Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2; | killed by 1 scenario(s)
 # pinned   task4 :5252 Math.fround(cameraPoints[1][1] + cameraPoints[2][1]) / 2; | killed by 2 scenario(s)
-# unpinned task4 :5253 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5253 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5253 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
+# pinned   task4 :5253 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # pinned   task4 :5269 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :5270 Math.fround(y); | killed by 2 scenario(s)
 # pinned   task4 :5276 Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2; | killed by 2 scenario(s)
 # pinned   task4 :5277 Math.fround(cameraPoints[0][1] + cameraPoints[1][1]) / 2; | killed by 1 scenario(s)
-# unpinned task4 :5278 Math.fround(y - yMiddleFirstAndSecondPoint)) <= margin && !camera.cont | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5278 Math.fround(x - xMiddleFirstAndSecondPoint)) <= margin && Math.abs(Mat | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5278 Math.fround(y - yMiddleFirstAndSecondPoint)) <= margin && !camera.cont | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
+# pinned   task4 :5278 Math.fround(x - xMiddleFirstAndSecondPoint)) <= margin && Math.abs(Mat | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # pinned   task4 :5294 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :5295 Math.fround(y); | killed by 2 scenario(s)
 # pinned   task4 :5301 Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2; | killed by 2 scenario(s)
 # pinned   task4 :5302 Math.fround(compassPoints[2][1] + compassPoints[3][1]) / 2; | killed by 6 scenario(s)
-# unpinned task4 :5303 Math.fround(x - xMiddleThirdAndFourthPoint)) <= margin && Math.abs(Mat | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5303 Math.fround(y - yMiddleThirdAndFourthPoint)) <= margin && !compass.con | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5303 Math.fround(x - xMiddleThirdAndFourthPoint)) <= margin && Math.abs(Mat | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
+# pinned   task4 :5303 Math.fround(y - yMiddleThirdAndFourthPoint)) <= margin && !compass.con | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # pinned   task4 :5319 Math.fround(x); | killed by 2 scenario(s)
 # pinned   task4 :5320 Math.fround(y); | killed by 2 scenario(s)
 # pinned   task4 :5326 Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2; | killed by 4 scenario(s)
 # pinned   task4 :5327 Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2; | killed by 1 scenario(s)
-# unpinned task4 :5328 Math.fround(y - yMiddleSecondAndThirdPoint)) <= margin && !compass.con | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
-# unpinned task4 :5328 Math.fround(x - xMiddleSecondAndThirdPoint)) <= margin && Math.abs(Mat | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5328 Math.fround(y - yMiddleSecondAndThirdPoint)) <= margin && !compass.con | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
+# pinned   task4 :5328 Math.fround(x - xMiddleSecondAndThirdPoint)) <= margin && Math.abs(Mat | killed by 2 scenario(s) (near-origin probes, genSb.mjs and genSb2.mjs)
 # unpinned task4 :5462 Math.fround(dx); | moveItems and postItemsMove round dx and dy at entry (pinned)
 # unpinned task4 :5463 Math.fround(dy); | moveItems and postItemsMove round dx and dy at entry (pinned)
 # pinned   task4 :5490 Math.fround(dx); | killed by 1 scenario(s)

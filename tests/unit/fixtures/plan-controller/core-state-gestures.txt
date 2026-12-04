@@ -1,5 +1,6 @@
 # What the core prints for the 16 gestures of the state classes that it does not yet play as Java does (Task 4, ruling V4-T4-4): the lines the test asserts (the difference with java-divergences.txt: the doubles the state
-# classes give the plan view, the magnetised point and the angle of a name, an area and a piece name). Generated from the core by the program kept at the end of this file, never edited by hand. A task that fixes a state class moves its scenarios to scenarios.txt.
+# classes give the plan view (`V setAlignmentFeedback`), the magnetised point (`X_START` ...), the angle of a name and of an area (`NAME_ANGLE`, `AREA_ANGLE`) with the text bounds asked at it (`V getTextBounds`), and
+# the pitch angle of an elevation dimension line (`PITCH`): the five kinds the test names and checks every differing line against). Generated from the core by the program kept at the end of this file, never edited by hand. A task that fixes a state class moves its scenarios to scenarios.txt.
 @ a wall start resized by the mouse, released then undone and redone
 A wall w1 0 0 400 0 10 250
 A wall w2 400 0 400 300 10 250 start=w1
@@ -878,7 +879,8 @@ X javax.swing.undo.CannotUndoException: null
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
 # const names = new Set(fs.readFileSync(R + 'tests/unit/fixtures/plan-controller/divergences.txt', 'utf8').split('\n').filter((l) => l.startsWith('@ ')).map((l) => l.slice(2)));
 # const out = ['# What the core prints for the 16 gestures of the state classes that it does not yet play as Java does (Task 4, ruling V4-T4-4): the lines the test asserts (the difference with java-divergences.txt: the doubles the state',
-#   '# classes give the plan view, the magnetised point and the angle of a name, an area and a piece name). Generated from the core by the program kept at the end of this file, never edited by hand. A task that fixes a state class moves its scenarios to scenarios.txt.'];
+#   '# classes give the plan view (`V setAlignmentFeedback`), the magnetised point (`X_START` ...), the angle of a name and of an area (`NAME_ANGLE`, `AREA_ANGLE`) with the text bounds asked at it (`V getTextBounds`), and
+# the pitch angle of an elevation dimension line (`PITCH`): the five kinds the test names and checks every differing line against). Generated from the core by the program kept at the end of this file, never edited by hand. A task that fixes a state class moves its scenarios to scenarios.txt.'];
 # for (const { name, commands } of readScenarios(fs.readFileSync(R + 'tests/unit/fixtures/plan-controller/divergences.txt', 'utf8'))) {
 #   if (!/by the mouse|dragged past/.test(name)) continue;
 #   out.push('@ ' + name, ...withUndoExceptions(playScenario(page, commands)).map((l) => l.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: ')));

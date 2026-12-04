@@ -21222,3 +21222,217 @@ call c.deletePointFromSelectedRoom d:200 d:98.33332967758179
 undo
 call c.deletePointFromSelectedRoom d:200 d:98.33332872390747
 undo
+@ sb label box 336 (defect 476, fix round 2)
+label lb1 AB 3E-9 5E-10
+call lb1.setAngle 0.4
+call lb1.setPitch 0.3
+new
+call c.setScale 10
+textbox 6.51925802230835e-9 4.6566128730773926e-9
+select lb1
+call c.getRotatedLabelAt 0 0.5
+call c.getRotatedLabelAt 1.4901161193847656e-8 0.5
+@ sb label box 340 (defect 476, fix round 2)
+label lb1 AB 3E-9 5E-10
+call lb1.setAngle 0.4
+call lb1.setPitch 0.3
+new
+call c.setScale 10
+textbox 5.587935447692871e-9 3.725290298461914e-9
+select lb1
+call c.getRotatedLabelAt 0 0.5
+call c.getRotatedLabelAt 1.4901161193847656e-8 0.5
+@ sb label 42 (defect 476, fix round 2)
+label lb1 AB 1.4901161193847656e-8 -1.4901161193847656e-8
+call lb1.setAngle 0.4
+call lb1.setPitch 0.3
+new
+call c.setScale 10
+select lb1
+call c.getElevatedLabelAt 0 0.5
+call c.getElevatedLabelAt 1.4901161193847656e-8 0.5
+@ sb label 45 (defect 476, fix round 2)
+label lb1 AB -1.4901161193847656e-8 1.4901161193847656e-8
+call lb1.setAngle 0.4
+call lb1.setPitch 0.3
+new
+call c.setScale 10
+select lb1
+call c.getElevatedLabelAt 0 -0.5
+call c.getElevatedLabelAt 1.4901161193847656e-8 -0.5
+@ sb camera mid 192 (defect 476, fix round 2)
+call obs.setX -24.285715103149414
+call obs.setY -0.0000019850988337566378
+call obs.setYaw 3.1415927410125732
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getYawRotatedCameraAt 0.5 0
+call c.getYawRotatedCameraAt 0.5 1.4901161193847656e-8
+@ sb camera mid 193 (defect 476, fix round 2)
+call obs.setX -24.285715103149414
+call obs.setY -0.000002014901156144333
+call obs.setYaw 3.1415927410125732
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getYawRotatedCameraAt 0.5 0
+call c.getYawRotatedCameraAt 0.5 1.4901161193847656e-8
+@ sb camera mid 604 (defect 476, fix round 2)
+call obs.setX -19.45634651184082
+call obs.setY 14.534323692321777
+call obs.setYaw 2.5
+new
+call c.setScale 1
+call home.setCamera i:obs
+select obs
+call c.getYawRotatedCameraAt 2.5 5
+@ sb camera mid 605 (defect 476, fix round 2)
+call obs.setX -19.45634651184082
+call obs.setY 14.534323692321777
+call obs.setYaw 2.5
+new
+call c.setScale 1
+call home.setCamera i:obs
+select obs
+call c.getYawRotatedCameraAt 2.5 5
+@ sb camera mid 208 (defect 476, fix round 2)
+call obs.setX 24.285715103149414
+call obs.setY 0.000002014901156144333
+call obs.setYaw 3.1415927410125732
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getPitchRotatedCameraAt -0.5 0
+call c.getPitchRotatedCameraAt -0.5 1.4901161193847656e-8
+@ sb camera mid 209 (defect 476, fix round 2)
+call obs.setX 24.285715103149414
+call obs.setY 0.0000019850988337566378
+call obs.setYaw 3.1415927410125732
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getPitchRotatedCameraAt -0.5 0
+call c.getPitchRotatedCameraAt -0.5 1.4901161193847656e-8
+@ sb camera mid 616 (defect 476, fix round 2)
+call obs.setX 19.45634651184082
+call obs.setY -14.534323692321777
+call obs.setYaw 2.5
+new
+call c.setScale 1
+call home.setCamera i:obs
+select obs
+call c.getPitchRotatedCameraAt -2.5 -5
+@ sb camera mid 617 (defect 476, fix round 2)
+call obs.setX 19.45634651184082
+call obs.setY -14.534323692321777
+call obs.setYaw 2.5
+new
+call c.setScale 1
+call home.setCamera i:obs
+select obs
+call c.getPitchRotatedCameraAt -2.5 -5
+@ sb camera mid 177 (defect 476, fix round 2)
+call obs.setX -9.714285850524902
+call obs.setY -1.4901161193847656e-8
+call obs.setYaw 1.5707963705062866
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getElevatedCameraAt 0.5 0
+call c.getElevatedCameraAt 0.5 1.4901161193847656e-8
+@ sb camera mid 181 (defect 476, fix round 2)
+call obs.setX -9.714285850524902
+call obs.setY -1.4901161193847656e-8
+call obs.setYaw 1.5707963705062866
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getElevatedCameraAt 0.5 0
+call c.getElevatedCameraAt 0.5 1.4901161193847656e-8
+@ sb camera mid 236 (defect 476, fix round 2)
+call obs.setX -1.1920928955078125e-7
+call obs.setY -9.714285850524902
+call obs.setYaw 3.1415927410125732
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getElevatedCameraAt 0 0.5
+call c.getElevatedCameraAt 1.4901161193847656e-8 0.5
+@ sb camera mid 237 (defect 476, fix round 2)
+call obs.setX -1.1920928955078125e-7
+call obs.setY -9.714285850524902
+call obs.setYaw 3.1415927410125732
+new
+call c.setScale 10
+call home.setCamera i:obs
+select obs
+call c.getElevatedCameraAt 0 0.5
+call c.getElevatedCameraAt 1.4901161193847656e-8 0.5
+@ sb compass 13 (defect 476, fix round 2)
+call compass.setX 0
+call compass.setY 0
+call compass.setDiameter 0.5
+call compass.setNorthDirection 3.1415927410125732
+new
+call c.setScale 10
+select compass
+call c.getRotatedCompassAt -0.5 0
+call c.getRotatedCompassAt -0.5 1.4901161193847656e-8
+call c.getResizedCompassAt 0 0.5
+call c.getResizedCompassAt 1.4901161193847656e-8 0.5
+@ sb compass 15 (defect 476, fix round 2)
+call compass.setX 0
+call compass.setY 0
+call compass.setDiameter 1
+call compass.setNorthDirection 1.5707963705062866
+new
+call c.setScale 10
+select compass
+call c.getRotatedCompassAt 1.4901161193847656e-8 0.5
+call c.getRotatedCompassAt 1.4901161193847656e-8 -0.5
+call c.getRotatedCompassAt 0 0.5
+call c.getResizedCompassAt 0.5 0
+call c.getResizedCompassAt 0.5 1.4901161193847656e-8
+call c.getResizedCompassAt 0.5 -1.4901161193847656e-8
+call c.getResizedCompassAt -0.5 -1.4901161193847656e-8
+@ sb compass 12 (defect 476, fix round 2)
+call compass.setX 0
+call compass.setY 0
+call compass.setDiameter 0.5
+call compass.setNorthDirection 1.5707963705062866
+new
+call c.setScale 10
+select compass
+call c.getRotatedCompassAt 0 0.5
+call c.getRotatedCompassAt 1.4901161193847656e-8 0.5
+call c.getResizedCompassAt 0.5 0
+call c.getResizedCompassAt 0.5 1.4901161193847656e-8
+@ the end extension line of a dimension line is hit where the margin crosses a binade (fix round 2)
+dim d1 0 0 124 0 20
+new
+select d1
+call c.getResizedDimensionLineEndAt d:129.000005 d:10
+call c.getResizedDimensionLineEndAt d:129.000005 d:-4
+call c.getResizedDimensionLineEndAt d:129.0000045 d:10
+call c.getResizedDimensionLineEndAt d:129.0000045 d:-4
+call c.getResizedDimensionLineEndAt d:129.000006 d:10
+call c.getResizedDimensionLineEndAt d:129.000006 d:-4
+call c.getResizedDimensionLineEndAt d:129.0000070 d:10
+call c.getResizedDimensionLineEndAt d:129.0000070 d:-4
+call c.getResizedDimensionLineEndAt d:128.999995 d:10
+call c.getResizedDimensionLineEndAt d:128.999995 d:-4
+@ the end extension line of a dimension line is hit where its margin ends in y (fix round 2)
+dim d1 0 0 124 0 20
+new
+select d1
+call c.getResizedDimensionLineEndAt d:124 d:-5.000000551342964
+call c.getResizedDimensionLineEndAt d:124 d:-5.000000521540642
+call c.getResizedDimensionLineEndAt d:124 d:-5.000000491738319

@@ -58515,3 +58515,416 @@ X javax.swing.undo.CannotUndoException: null
 A call c.deletePointFromSelectedRoom d:200 d:98.33332872390747
 A undo
 X javax.swing.undo.CannotUndoException: null
+@ sb label box 336 (defect 476, fix round 2)
+A label lb1 AB 3E-9 5E-10
+A call lb1.setAngle 0.4
+A call lb1.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A textbox 6.51925802230835e-9 4.6566128730773926e-9
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedLabelAt 0 0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) 3.0E-9 5.0E-10 0.4
+R lb1
+A call c.getRotatedLabelAt 1.4901161193847656e-8 0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) 3.0E-9 5.0E-10 0.4
+R lb1
+@ sb label box 340 (defect 476, fix round 2)
+A label lb1 AB 3E-9 5E-10
+A call lb1.setAngle 0.4
+A call lb1.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A textbox 5.587935447692871e-9 3.725290298461914e-9
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedLabelAt 0 0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) 3.0E-9 5.0E-10 0.4
+R lb1
+A call c.getRotatedLabelAt 1.4901161193847656e-8 0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) 3.0E-9 5.0E-10 0.4
+R lb1
+@ sb label 42 (defect 476, fix round 2)
+A label lb1 AB 1.4901161193847656e-8 -1.4901161193847656e-8
+A call lb1.setAngle 0.4
+A call lb1.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedLabelAt 0 0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) 1.4901161E-8 -1.4901161E-8 0.4
+R lb1
+A call c.getElevatedLabelAt 1.4901161193847656e-8 0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) 1.4901161E-8 -1.4901161E-8 0.4
+R lb1
+@ sb label 45 (defect 476, fix round 2)
+A label lb1 AB -1.4901161193847656e-8 1.4901161193847656e-8
+A call lb1.setAngle 0.4
+A call lb1.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedLabelAt 0 -0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) -1.4901161E-8 1.4901161E-8 0.4
+R lb1
+A call c.getElevatedLabelAt 1.4901161193847656e-8 -0.5
+V getTextBounds 'AB' TextStyle(18.0 false false CENTER) -1.4901161E-8 1.4901161E-8 0.4
+R lb1
+@ sb camera mid 192 (defect 476, fix round 2)
+A call obs.setX -24.285715103149414
+A call obs.setY -0.0000019850988337566378
+A call obs.setYaw 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getYawRotatedCameraAt 0.5 0
+R obs
+A call c.getYawRotatedCameraAt 0.5 1.4901161193847656e-8
+R obs
+@ sb camera mid 193 (defect 476, fix round 2)
+A call obs.setX -24.285715103149414
+A call obs.setY -0.000002014901156144333
+A call obs.setYaw 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getYawRotatedCameraAt 0.5 0
+R obs
+A call c.getYawRotatedCameraAt 0.5 1.4901161193847656e-8
+R obs
+@ sb camera mid 604 (defect 476, fix round 2)
+A call obs.setX -19.45634651184082
+A call obs.setY 14.534323692321777
+A call obs.setYaw 2.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getYawRotatedCameraAt 2.5 5
+R obs
+@ sb camera mid 605 (defect 476, fix round 2)
+A call obs.setX -19.45634651184082
+A call obs.setY 14.534323692321777
+A call obs.setYaw 2.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getYawRotatedCameraAt 2.5 5
+R obs
+@ sb camera mid 208 (defect 476, fix round 2)
+A call obs.setX 24.285715103149414
+A call obs.setY 0.000002014901156144333
+A call obs.setYaw 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getPitchRotatedCameraAt -0.5 0
+R obs
+A call c.getPitchRotatedCameraAt -0.5 1.4901161193847656e-8
+R obs
+@ sb camera mid 209 (defect 476, fix round 2)
+A call obs.setX 24.285715103149414
+A call obs.setY 0.0000019850988337566378
+A call obs.setYaw 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getPitchRotatedCameraAt -0.5 0
+R obs
+A call c.getPitchRotatedCameraAt -0.5 1.4901161193847656e-8
+R obs
+@ sb camera mid 616 (defect 476, fix round 2)
+A call obs.setX 19.45634651184082
+A call obs.setY -14.534323692321777
+A call obs.setYaw 2.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getPitchRotatedCameraAt -2.5 -5
+R obs
+@ sb camera mid 617 (defect 476, fix round 2)
+A call obs.setX 19.45634651184082
+A call obs.setY -14.534323692321777
+A call obs.setYaw 2.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getPitchRotatedCameraAt -2.5 -5
+R obs
+@ sb camera mid 177 (defect 476, fix round 2)
+A call obs.setX -9.714285850524902
+A call obs.setY -1.4901161193847656e-8
+A call obs.setYaw 1.5707963705062866
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedCameraAt 0.5 0
+R obs
+A call c.getElevatedCameraAt 0.5 1.4901161193847656e-8
+R obs
+@ sb camera mid 181 (defect 476, fix round 2)
+A call obs.setX -9.714285850524902
+A call obs.setY -1.4901161193847656e-8
+A call obs.setYaw 1.5707963705062866
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedCameraAt 0.5 0
+R obs
+A call c.getElevatedCameraAt 0.5 1.4901161193847656e-8
+R obs
+@ sb camera mid 236 (defect 476, fix round 2)
+A call obs.setX -1.1920928955078125e-7
+A call obs.setY -9.714285850524902
+A call obs.setYaw 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedCameraAt 0 0.5
+R obs
+A call c.getElevatedCameraAt 1.4901161193847656e-8 0.5
+R obs
+@ sb camera mid 237 (defect 476, fix round 2)
+A call obs.setX -1.1920928955078125e-7
+A call obs.setY -9.714285850524902
+A call obs.setYaw 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedCameraAt 0 0.5
+R obs
+A call c.getElevatedCameraAt 1.4901161193847656e-8 0.5
+R obs
+@ sb compass 13 (defect 476, fix round 2)
+A call compass.setX 0
+A call compass.setY 0
+A call compass.setDiameter 0.5
+A call compass.setNorthDirection 3.1415927410125732
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedCompassAt -0.5 0
+R compass
+A call c.getRotatedCompassAt -0.5 1.4901161193847656e-8
+R compass
+A call c.getResizedCompassAt 0 0.5
+R compass
+A call c.getResizedCompassAt 1.4901161193847656e-8 0.5
+R compass
+@ sb compass 15 (defect 476, fix round 2)
+A call compass.setX 0
+A call compass.setY 0
+A call compass.setDiameter 1
+A call compass.setNorthDirection 1.5707963705062866
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedCompassAt 1.4901161193847656e-8 0.5
+R compass
+A call c.getRotatedCompassAt 1.4901161193847656e-8 -0.5
+R compass
+A call c.getRotatedCompassAt 0 0.5
+R compass
+A call c.getResizedCompassAt 0.5 0
+R compass
+A call c.getResizedCompassAt 0.5 1.4901161193847656e-8
+R compass
+A call c.getResizedCompassAt 0.5 -1.4901161193847656e-8
+R compass
+A call c.getResizedCompassAt -0.5 -1.4901161193847656e-8
+R compass
+@ sb compass 12 (defect 476, fix round 2)
+A call compass.setX 0
+A call compass.setY 0
+A call compass.setDiameter 0.5
+A call compass.setNorthDirection 1.5707963705062866
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedCompassAt 0 0.5
+R compass
+A call c.getRotatedCompassAt 1.4901161193847656e-8 0.5
+R compass
+A call c.getResizedCompassAt 0.5 0
+R compass
+A call c.getResizedCompassAt 0.5 1.4901161193847656e-8
+R compass
+@ the end extension line of a dimension line is hit where the margin crosses a binade (fix round 2)
+A dim d1 0 0 124 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getResizedDimensionLineEndAt d:129.000005 d:10
+R d1
+A call c.getResizedDimensionLineEndAt d:129.000005 d:-4
+R d1
+A call c.getResizedDimensionLineEndAt d:129.0000045 d:10
+R d1
+A call c.getResizedDimensionLineEndAt d:129.0000045 d:-4
+R d1
+A call c.getResizedDimensionLineEndAt d:129.000006 d:10
+R d1
+A call c.getResizedDimensionLineEndAt d:129.000006 d:-4
+R d1
+A call c.getResizedDimensionLineEndAt d:129.0000070 d:10
+R d1
+A call c.getResizedDimensionLineEndAt d:129.0000070 d:-4
+R d1
+A call c.getResizedDimensionLineEndAt d:128.999995 d:10
+R d1
+A call c.getResizedDimensionLineEndAt d:128.999995 d:-4
+R d1
+@ the end extension line of a dimension line is hit where its margin ends in y (fix round 2)
+A dim d1 0 0 124 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getResizedDimensionLineEndAt d:124 d:-5.000000551342964
+R d1
+A call c.getResizedDimensionLineEndAt d:124 d:-5.000000521540642
+R d1
+A call c.getResizedDimensionLineEndAt d:124 d:-5.000000491738319
+R d1

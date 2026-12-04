@@ -178,3 +178,110 @@
 #   out.push(...L);
 # }
 # console.log(out.join('\n'));
+#
+# 8. genSb.mjs and genSb2.mjs (fix round 2), the exact-difference steps of the indicator tests near the origin: cameras, compasses, labels and piece names whose anchors are within a margin of 0 (genSb2 puts a camera's
+#    side middle within an ulp of 0 by its own geometry and gives the text box tiny heights and descents, so that the stub's y anchors are arbitrary floats), probed on a grid of +/- 2^-26 .. 2 margins. Each of the
+#    14 steps was reverted alone (mutsb2.mjs) and the differing calls kept: 12 are pinned (19 scenarios of scenarios.txt, "sb ... (defect 476, fix round 2)"); the x steps of isTextAnglePointAt and of the label
+#    elevation point are not: the stub's x anchor is x +/- w/2 rounded to the float grid of x, so x - anchor is exact (a real view's bounds are arbitrary floats, page code).
+# // near-origin search for the exact-difference steps of the indicator tests (fix round 2): cameras, compasses, labels and piece names with their anchors within a margin of the origin
+# const out = [];
+# const T = 2 ** -26, P2 = Math.fround(Math.PI / 2), P1 = Math.fround(Math.PI);
+# const V = (m) => [0, T, -T, 2 ** -24, -(2 ** -24), 0.1, -0.1, m / 2, -m / 2, m, -m, 2 * m, -2 * m, 1, -1];
+# let n = 0;
+# const probes = (meth, m, extra = '') => { const v = V(m); const L = []; for (const x of v) for (const y of v) L.push(`call c.${meth} ${x} ${y}${extra}`); return L; };
+# for (const scale of [10, 1]) {
+#   const m = Math.fround(5 / scale);
+#   for (const [px, py] of [[0, 0], [T, -T], [0.001, 0]]) for (const yaw of [P2, P1, 0.3, 1.2]) {
+#     out.push(`@ sb camera ${n++}`, `call obs.setX ${px}`, `call obs.setY ${py}`, `call obs.setYaw ${yaw}`, 'new', `call c.setScale ${scale}`, 'call home.setCamera i:obs', 'select obs',
+#       ...['getYawRotatedCameraAt', 'getPitchRotatedCameraAt', 'getElevatedCameraAt'].flatMap((mm) => probes(mm, m)));
+#   }
+#   for (const [px, py] of [[0, 0], [T, -T], [0.001, 0]]) for (const d of [0.5, 1, 2]) for (const dir of [P2, P1, 0.3]) {
+#     out.push(`@ sb compass ${n++}`, `call compass.setX ${px}`, `call compass.setY ${py}`, `call compass.setDiameter ${d}`, `call compass.setNorthDirection ${dir}`, 'new', `call c.setScale ${scale}`, 'select compass',
+#       ...['getRotatedCompassAt', 'getResizedCompassAt'].flatMap((mm) => probes(mm, m)));
+#   }
+#   for (const [px, py] of [[0, 0], [T, -T], [-T, T], [0.001, 0.2]]) for (const al of ['', ' ts:18,LEFT', ' ts:18,RIGHT']) {
+#     out.push(`@ sb label ${n++}`, `label lb1 AB ${px} ${py}`, 'call lb1.setAngle 0.4', 'call lb1.setPitch 0.3', ...(al ? [`call lb1.setStyle${al}`] : []), 'new', `call c.setScale ${scale}`, 'select lb1',
+#       ...['getRotatedLabelAt', 'getElevatedLabelAt'].flatMap((mm) => probes(mm, m)));
+#   }
+#   for (const [px, py] of [[0, 0], [T, -T]]) for (const [ox, oy] of [[0, 0], [-T, T], [0.5, -0.25]]) {
+#     out.push(`@ sb piece name ${n++}`, `piece p1 60 40 80 ${px} ${py} 0 0`, 'call p1.setName s:Chair', 'call p1.setNameVisible true', `call p1.setNameXOffset ${ox}`, `call p1.setNameYOffset ${oy}`, 'new', `call c.setScale ${scale}`, 'select p1',
+#       ...probes('getPieceOfFurnitureRotatedNameAt', m));
+#   }
+# }
+# console.log(out.join('\n'));
+#
+# // fix round 2, second near-origin search: the anchors are put within a few ulps of zero by the item's own geometry (a camera's side middle, a left aligned text whose corner is at the origin)
+# const R = '';
+# const { loadCore } = await import(R + 'tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + 'tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround; const out = []; let n = 0;
+# const P2 = fr(Math.PI / 2), P1 = fr(Math.PI);
+# const parse = (r) => r.slice(2).replace(/[\[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+# const T = 2 ** -26;
+# const V = (m) => [0, T, -T, 2 ** -24, -(2 ** -24), 2 ** -20, -(2 ** -20), 0.1, -0.1, m / 2, -m / 2, m, -m, 2 * m, -2 * m];
+# const probes = (meth, m) => { const v = V(m); const L = []; for (const x of v) for (const y of v) L.push(`call c.${meth} ${x} ${y}`); return L; };
+# for (const scale of [10, 1]) {
+#   const m = fr(5 / scale);
+#   for (const yaw of [0, 0.3, 1.2, P2, P1, 2.5]) {
+#     const base = [`call obs.setX 0`, `call obs.setY 0`, `call obs.setYaw ${yaw}`, 'new', 'call home.setCamera i:obs', 'select obs'];
+#     const pts = parse(playScenario(page, [...base, 'call obs.getPoints']).find((l) => l.startsWith('R ')));
+#     const P = [[pts[0], pts[1]], [pts[2], pts[3]], [pts[4], pts[5]], [pts[6], pts[7]]];
+#     for (const [meth, i, j] of [['getYawRotatedCameraAt', 0, 3], ['getPitchRotatedCameraAt', 1, 2], ['getElevatedCameraAt', 0, 1]]) {
+#       const midx = (P[i][0] + P[j][0]) / 2, midy = (P[i][1] + P[j][1]) / 2;
+#       for (const dx of [T, -T, 2 ** -24, -(2 ** -23)]) for (const dy of [T, -T, 2 ** -24, -(2 ** -23)]) {
+#         out.push(`@ sb camera mid ${n++}`, `call obs.setX ${fr(-midx + dx)}`, `call obs.setY ${fr(-midy + dy)}`, `call obs.setYaw ${yaw}`, 'new', `call c.setScale ${scale}`, 'call home.setCamera i:obs', 'select obs', ...probes(meth, m));
+#       }
+#     }
+#   }
+#   for (const al of ['LEFT', 'RIGHT']) for (const sx of [10, -10]) for (const j of [-2, -1, 1, 2]) for (const m2 of ['getRotatedLabelAt', 'getElevatedLabelAt']) {
+#     const u = 2 ** -20; const x = fr(sx + j * u * (Math.abs(sx) > 8 ? 1 : 1)); const y = fr(10 + j * u);
+#     out.push(`@ sb label corner ${n++}`, `label lb1 AB ${x} ${y}`, 'call lb1.setAngle 0.4', 'call lb1.setPitch 0.3', `call lb1.setStyle ts:18,${al}`, 'new', `call c.setScale ${scale}`, 'select lb1', ...probes(m2, m));
+#   }
+#   for (const al of ['LEFT', 'RIGHT']) for (const sx of [25, -25]) for (const j of [-2, -1, 1, 2]) {
+#     const u = 2 ** -20; const x = fr(sx + j * u); const y = fr(10 + j * u);
+#     out.push(`@ sb piece name corner ${n++}`, `piece p1 60 40 80 ${x} ${y} 0 0`, 'call p1.setName s:Chair', 'call p1.setNameVisible true', `call p1.setNameStyle ts:18,${al}`, 'new', `call c.setScale ${scale}`, 'select p1', ...probes('getPieceOfFurnitureRotatedNameAt', m));
+#   }
+#   for (const [h, d] of [[7 * 2 ** -30, 5 * 2 ** -30], [3 * 2 ** -29, 2 ** -28], [2 ** -27 * 5, 2 ** -27 * 3]]) for (const al of ['', ' ts:18,LEFT']) for (const m2 of ['getRotatedLabelAt', 'getElevatedLabelAt']) {
+#     out.push(`@ sb label box ${n++}`, `label lb1 AB 3E-9 5E-10`, 'call lb1.setAngle 0.4', 'call lb1.setPitch 0.3', ...(al ? [`call lb1.setStyle${al}`] : []), 'new', `call c.setScale ${scale}`, `textbox ${h} ${d}`, 'select lb1', ...probes(m2, m));
+#   }
+#   for (const [h, d] of [[7 * 2 ** -30, 5 * 2 ** -30], [3 * 2 ** -29, 2 ** -28]]) for (const al of ['', ' ts:18,LEFT']) {
+#     out.push(`@ sb piece name box ${n++}`, 'piece p1 60 40 80 3E-9 5E-10 0 0', 'call p1.setName s:Chair', 'call p1.setNameVisible true', ...(al ? [`call p1.setNameStyle${al}`] : []), 'new', `call c.setScale ${scale}`, `textbox ${h} ${d}`, 'select p1', ...probes('getPieceOfFurnitureRotatedNameAt', m));
+#   }
+# }
+# console.log(out.join('\n'));
+#
+# import fs from 'node:fs';
+# import { spawnSync } from 'node:child_process';
+# const S = process.cwd() + '/'; const file = S + 'mrepoS/sh3djs/src/core/viewcontroller/PlanController.ts';
+# const base = fs.readFileSync('sh3djs/src/core/viewcontroller/PlanController.ts', 'utf8');
+# const steps = [[5144, 'y'], [5201, 'y'], [5228, 'x'], [5228, 'y'], [5253, 'x'], [5253, 'y'], [5278, 'x'], [5278, 'y'], [5303, 'x'], [5303, 'y'], [5328, 'x'], [5328, 'y']];
+# const src = fs.readFileSync(S + 'sball.txt', 'utf8').split('\n'); const setups = new Map(); let cur = null;
+# for (const l of src) { if (l.startsWith('@ ')) { cur = { title: l.slice(2), lines: [] }; setups.set(cur.title, cur); } else if (cur && l) cur.lines.push(l); }
+# const picked = new Map(); // title -> Set of call lines
+# const log = [];
+# for (const [ln, ax] of steps) {
+#   const L = base.split('\n'); L[ln - 1] = L[ln - 1].replace(new RegExp(`Math\\.fround\\(${ax} - `), `(${ax} - `);
+#   fs.writeFileSync(file, L.join('\n'));
+#   spawnSync('node', [S + 'mrepoS/tests/unit/support/core.mjs'], { cwd: S + 'mrepoS' });
+#   const r = spawnSync('node', [S + 'cmp3.mjs', S + 'sball.txt', '.', '0'], { env: { ...process.env, REPO: S + 'mrepoS', SHOWCALLS: '1' }, encoding: 'utf8', maxBuffer: 1 << 29, cwd: S });
+#   let cnt = 0; let title = null; const per = new Map();
+#   for (const l of r.stdout.split('\n')) {
+#     if (l.startsWith('  CALL ')) { if (title) { const c = l.slice(9); if (!per.has(title)) per.set(title, []); per.get(title).push(c); } }
+#     const m = /^(?:OK|DIFF) (.*) \(\d+ lines/.exec(l); if (m) title = null;
+#   }
+#   // SHOWCALLS prints CALL lines before the DIFF line of the scenario: recollect by scanning in order
+#   const lines = r.stdout.split('\n'); let pend = [];
+#   for (const l of lines) {
+#     if (l.startsWith('  CALL ')) pend.push(l.slice(9));
+#     else { const m = /^(?:OK|DIFF) (.*) \(\d+ lines/.exec(l); if (m) { if (pend.length) { if (!per.has(m[1])) per.set(m[1], []); per.get(m[1]).push(...pend); } pend = []; } }
+#   }
+#   const titles = [...per.keys()].slice(0, 2); // two scenarios per step
+#   for (const t of titles) { if (!picked.has(t)) picked.set(t, new Set()); for (const c of per.get(t).slice(0, 2)) picked.get(t).add(c); }
+#   log.push(`${ln} ${ax}: ${per.size} scenarios differ, kept ${titles.length}`);
+# }
+# fs.writeFileSync(file, base);
+# const out = [];
+# for (const [t, calls] of picked) { const sc = setups.get(t); out.push(`@ ${t} (defect 476, fix round 2)`, ...sc.lines.filter((l) => !l.startsWith('call c.get')), ...calls); }
+# fs.writeFileSync(S + 'd476sb.txt', out.join('\n') + '\n');
+# console.log(log.join('\n'));
