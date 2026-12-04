@@ -285,3 +285,214 @@
 # for (const [t, calls] of picked) { const sc = setups.get(t); out.push(`@ ${t} (defect 476, fix round 2)`, ...sc.lines.filter((l) => !l.startsWith('call c.get')), ...calls); }
 # fs.writeFileSync(S + 'd476sb.txt', out.join('\n') + '\n');
 # console.log(log.join('\n'));
+#
+# Fix round 4 (ruling V4-T4-F3, the ledger converged in one round): every step of the region still unpinned after fix round 3 (61) swept once against each class of failure the reviews found: operands near
+# Float.MAX_VALUE (the float sum overflows, the double does not), subnormals and half of Float.MIN_VALUE, the origin, receivers that do not round, the harness's fixed answers (an empty text, textbox), signed zeros
+# and NaN. Each step was reverted alone with mut.mjs (below: the function's `Math.fround(` stripped in the vm context, the scenarios of scenarios.txt played on it and compared with OpenJDK 21's lines). Result: 8 steps
+# pinned (searches 9-11), 57 kept with a reason that holds in every class (float-steps.txt header: "a receiver that rounds again" or "the callers pass a float"), cross-checked by search 12.
+# // usage: node mut.mjs <scenario file> [<function path> <snippet> [<occurrence>]]  (JAVA_HARNESS: the OpenJDK 21 harness of java-output.txt)
+# // Plays the scenarios on the core (the function's `Math.fround(` that starts the snippet's n-th occurrence stripped in the vm context, when given) and on
+# // OpenJDK 21 (the Probe of java-output.txt, cached per file), and prints per scenario how many lines differ.
+# import fs from 'node:fs';
+# import vm from 'node:vm';
+# import { execFileSync } from 'node:child_process';
+# const R = '<repo>';
+# const J = process.env.JAVA_HARNESS + '/'; // the OpenJDK 21 harness of java-output.txt: out/, probe/ and src/ (docs/TESTING.md)
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario, readScenarios } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { withUndoExceptions, withoutRuntimeNpeMessages } = await import(R + '/tests/unit/support/wizard-trace.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const [file, fpath, snippet, occ = '0'] = process.argv.slice(2);
+# if (fpath) {
+#   const src = vm.runInContext(fpath + '.toString()', page);
+#   let at = -1;
+#   for (let k = 0; k <= Number(occ); k++) { at = src.indexOf(snippet, at + 1); if (at < 0) throw new Error('snippet not found: ' + snippet); }
+#   const f = src.indexOf('Math.fround', at);
+#   if (f !== at) throw new Error('the snippet must start with Math.fround');
+#   const patched = src.slice(0, f) + src.slice(f + 'Math.fround'.length);
+#   const cls = fpath.includes('.prototype.') ? fpath.slice(0, fpath.indexOf('.prototype.')) : null;
+#   vm.runInContext(cls ? `${fpath} = (function (_super) { return (${patched}); })(Object.getPrototypeOf(${cls}.prototype).constructor);` : `${fpath} = (${patched});`, page);
+# }
+# const cache = file + '.java';
+# if (!fs.existsSync(cache) || fs.statSync(cache).mtimeMs < fs.statSync(file).mtimeMs) {
+#   fs.writeFileSync(cache, execFileSync('java', ['-cp', J + 'out:' + J + 'probe:' + J + 'src/sh3d/src', 'Probe', file],
+#     { env: { ...process.env, TZ: 'UTC', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }, maxBuffer: 1 << 29 }));
+# }
+# const sections = new Map(); let cur = null;
+# for (const l of fs.readFileSync(cache, 'utf8').split('\n')) { if (l.startsWith('@ ')) { cur = []; sections.set(l.slice(2), cur); } else if (cur && l !== '' && !l.startsWith('#')) cur.push(l); }
+# let bad = 0, n = 0; const max = Number(process.env.MAX || 0);
+# for (const { name, commands } of readScenarios(fs.readFileSync(file, 'utf8'))) {
+#   n++;
+#   let core0;
+#   try { core0 = withUndoExceptions(playScenario(page, commands)).map((l) => l.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: ')); }
+#   catch (e) { console.log(`ERR  ${name}: ${e.message}`); bad++; continue; }
+#   const [core, java] = withoutRuntimeNpeMessages(core0, sections.get(name) || []);
+#   let diffs = 0, shown = 0;
+#   for (let i = 0; i < Math.max(core.length, java.length); i++) if (core[i] !== java[i]) { diffs++; if (shown++ < max) console.log(`  [${i}] java: ${java[i]}\n       core: ${core[i]}`); }
+#   if (diffs) bad++;
+#   if (!process.env.QUIET || diffs) console.log(`${diffs ? 'DIFF' : 'OK  '} ${name} (${core.length} lines, ${diffs} differ)`);
+# }
+# console.log(`${n} scenarios, ${bad} differ`);
+#
+# 9. The four text-bound sums of isTextAnglePointAt (:5141-5142) and getElevatedLabelAt (:5198-5199), recorded until fix round 3 as unobservable ("x +/- w/2 of one float, whose sum is a float"): false at
+#    overflow. A label with an empty text (w = 0) at x or y 3.0E38: the float sum 6.0E38 is Infinity in Java and in the core, the double is not, so the anchor is Infinity and the probe at the label misses;
+#    with the round stripped it hits. The review's four scenarios, "... whose float sum overflows ... (fix round 4)": each turns 1 scenario red with its own step reverted, and no other.
+#
+# 10. ratio2.mjs, addFurniture's door ratio (:5761), recorded as unobservable ("the ratio is at least 1"). It is at least 1 in exact arithmetic only: the intersection's new vertices are rounded to floats, so far
+#    from the origin the computed intersection area can exceed the door's. Doors wholly inside a wall always gave exactly 1 (36 000 doors: their intersection is the same polygon); doors poking out of the wall's side
+#    by a sliver, turned by up to 0.2, with x near 1.6E6 or 6.4E6 (a 0.125 or 0.5 grid) gave ratios down to 0.998. The window is narrow: the double ratio must be in (0.99899998307, 0.999], whose float is
+#    0.99900001 > 0.999. Phase A (4 000 doors) kept the 115 within 2E-4 of 0.999; phase B moved each along y one float step at a time (6 001 steps): 4 hits (2 doors, each at 2 neighbouring y). The first is the
+#    scenario "a door whose area over its intersection with the walls is 0.99899998639 as a double and 0.999 as a float is bound to its wall (fix round 4)": Java binds the door, so does the core, the mutant does not.
+# // designed search for :5761 (addFurniture's door ratio): a horizontal wall far from the origin in x (a coarse float grid: 0.5 at 6.4E6) and near 0 in y
+# // (a fine grid), doors w x d turned by a small angle whose top corner pokes out of the wall's top side by a sliver; the intersection's two new vertices are
+# // rounded to the coarse x grid, so the computed intersection area can exceed the door's. Phase A finds doors whose ratio is near 0.999, phase B moves each
+# // such door along y by one float step at a time (the sliver changes by a few 1E-8 of the area per step) and keeps the doors whose double ratio is at most
+# // 0.999 while its float is above it. usage: node ratio2.mjs <seed> <phase A doors>
+# import vm from 'node:vm';
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fp = 'PlanController.prototype.addFurniture$java_util_List';
+# const src = vm.runInContext(fp + '.toString()', page);
+# const snip = 'Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIntersection))';
+# vm.runInContext(`var __R = []; ${fp} = (function (_super) { return (${src.replace(snip, '__rec(new Room(piecePoints).getArea(), this.getArea(pieceAreaIntersection))')}); })(Object.getPrototypeOf(PlanController.prototype).constructor); function __rec(a, b) { __R.push([a, b]); return Math.fround(a / b); }`, page);
+# let seed = Number(process.argv[2] || 1); const NA = Number(process.argv[3] || 20000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround;
+# const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+# const stepf = (v, k) => { f32[0] = v; u32[0] += (v >= 0 ? k : -k); return f32[0]; };
+# const X0 = fr(Number(process.env.XS || 6400000)), L = 4000, T = 60;
+# const wall = `wall w1 ${X0} ${1 - T / 2} ${X0 + L} ${1 - T / 2} ${T} 250`;
+# const run = (doors) => {
+#   const lines = [wall]; const ids = [];
+#   doors.forEach(([w, d, x, y, th], k) => { lines.push(`piece d${k} ${w} ${d} 200 ${x} ${y} 0 ${th} kind=door`); ids.push('d' + k); });
+#   lines.push('new', ...ids.map((i) => `call home.deletePieceOfFurniture i:${i}`), `call c.addFurniture list:${ids.join(',')}`);
+#   vm.runInContext('__R = []', page); playScenario(page, lines);
+#   return vm.runInContext('__R', page).map(([a, b]) => [a, b, a / b]);
+# };
+# const near = [];
+# for (let n = 0; n < NA; n += 200) {
+#   const doors = [];
+#   for (let k = 0; k < 200; k++) {
+#     const w = fr(40 + rnd() * 40), d = fr(10 + rnd() * 10), th = fr((rnd() - 0.5) * 0.4);
+#     const he = (w / 2) * Math.abs(Math.sin(th)) + (d / 2) * Math.abs(Math.cos(th));
+#     doors.push([w, d, fr(X0 + 200 + rnd() * (L - 400)), fr(1 - he + rnd() * 0.02), th]);
+#   }
+#   run(doors).forEach(([a, b, r], k) => { if (r < 0.9992 && r > 0.9988) near.push(doors[k]); });
+# }
+# console.log(`phase A: ${near.length} doors with a ratio within 2E-4 of 0.999`);
+# let hits = 0;
+# for (const base of near) {
+#   const doors = [];
+#   for (let k = -3000; k <= 3000; k += 1) doors.push([base[0], base[1], base[2], stepf(base[3], k), base[4]]);
+#   for (let i = 0; i < doors.length; i += 1000) {
+#     const part = doors.slice(i, i + 1000);
+#     run(part).forEach(([a, b, r], k) => {
+#       if (fr(r) > 0.999 && !(r > 0.999)) { hits++; const [w, d, x, y, th] = part[k]; console.log(`HIT piece ${w} ${d} 200 ${x} ${y} 0 ${th} a=${a} b=${b} r=${r}`); }
+#     });
+#   }
+#   if (hits >= Number(process.env.STOP || 3)) break;
+# }
+# console.log(`hits ${hits}`);
+#
+# 11. gensize.mjs, setPieceOfFurnitureSize's three entry rounds (:6610-6612), recorded as "the piece's setters round at entry": the receiver is ResizedPieceOfFurniture.setPieceOfFurnitureSize (PlanController.java:8731,
+#    Task 5's region), which takes no round and computes `piece.getWidthInPlan() * width / piece.getWidth()` (and `width / piece.getWidth()` for a piece turned about a horizontal axis) with the value it is given,
+#    and the resize states hand it doubles. Seed 1, 400 scenarios: 123 print Java's lines on the core (the others meet the state classes of Tasks 6-7); of those, the mutant without the width round differs in 6, without the
+#    depth round in 5, without the height round in 4. The three scenarios "... resized by the mouse to a width / a depth / a height that is not a float (fix round 4)" are seed 1's 143, 281 and 38, each red with its
+#    own step only.
+# // search for setPieceOfFurnitureSize's entry rounds (:6610-6612): its receiver, ResizedPieceOfFurniture.setPieceOfFurnitureSize (PlanController.java:8731),
+# // computes widthInPlan * width / width0 with the width it is given, and the resize states hand it doubles. Pieces whose sizes in the plan differ from their
+# // sizes (set before the controller is made), magnetism off, resized by the mouse in height (point 3) or in width and depth (point 2), the move at a point with
+# // fine bits so that the state's length is not a float. usage: node gensize.mjs <seed> <count> > file
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround; const out = [];
+# for (let n = 0; n < N; n++) {
+#   const w = fr(20 + rnd() * 100), d = fr(20 + rnd() * 100), h = fr(20 + rnd() * 200), x = fr(rnd() * 500), y = fr(rnd() * 500), a = fr(rnd() * 6.28);
+#   const setup = ['prefs magnetism=false', `piece p1 ${w} ${d} ${h} ${x} ${y} 0 ${a}`,
+#     `call p1.setWidthInPlan ${fr(w * (0.3 + rnd() * 1.4))}`, `call p1.setDepthInPlan ${fr(d * (0.3 + rnd() * 1.4))}`, `call p1.setHeightInPlan ${fr(h * (0.3 + rnd() * 1.4))}`];
+#   const pts = playScenario(page, [...setup, 'call p1.getPoints']).find((l) => l.startsWith('R ')).slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+#   const height = n % 2 === 0; const [px, py] = height ? [pts[6], pts[7]] : [pts[4], pts[5]];
+#   const fine = () => (rnd() - 0.5) * 40 + (rnd() - 0.5) * 2 ** -12;
+#   const L = [`@ size ${process.argv[2]}-${n} (${height ? 'height' : 'width and depth'})`, ...setup, 'new', 'listen home', 'select p1', `press ${px} ${py}`];
+#   for (let k = 0; k < 3; k++) L.push(`move ${fr(px + fine())} ${fr(py + fine())}`);
+#   const [ex, ey] = [fr(px + fine()), fr(py + fine())];
+#   L.push(`move ${ex} ${ey}`, `release ${ex} ${ey}`, 'state', 'undo', 'redo', 'state');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# 12. sweep.mjs, the cross-check of the 57 steps kept with a reason: each reverted alone and played, beside the core, on probe scenarios at the values of every class (3.0E38, Float.MAX_VALUE, the doubles just below
+#    and above the overflow threshold, 1E39 and -1E39, 1E-46, half of Float.MIN_VALUE, Float.MIN_VALUE and its negative, -0.0, 0, NaN, 2^-26 and -2^-25 at the origin, doubles between two floats), with items at
+#    3.0E38, a wall from -3.0E38 to 3.0E38, a label with an empty text, scales 10 and 0.01: no mutant prints a line other than the core's (21 groups, 5 078 calls). With the 483 scenarios of scenarios.txt, none of
+#    the 57 turns a scenario red.
+# // fix round 4 cross-check of the steps kept unpinned with a proof: each step reverted alone (its `Math.fround(` stripped in the vm context) and probe
+# // scenarios played on the core and on the mutant at the values of every class the reviews found (near Float.MAX_VALUE on both sides of the overflow
+# // threshold, beyond it, subnormal and half of Float.MIN_VALUE, signed zeros, NaN, near the origin, a double between two floats); the lines of the two
+# // are compared (no Java: a step whose mutant prints the core's lines at every probe is not observable there). usage: node sweep.mjs
+# import vm from 'node:vm';
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const load = () => loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const V = ['d:3.0E38', '3.4028235E38', 'd:3.40282356E38', 'd:3.4028236E38', 'd:1E39', 'd:-1E39', 'd:1E-46', 'd:7.006492321624085E-46', 'd:1.0E-45', 'd:-1.0E-45', '-0.0', '0',
+#   'NaN', 'd:1.4901161193847656E-8', 'd:-2.9802322387695312E-8', 'd:100.00000095367432', 'd:0.5000000074505806', '100'];
+# const pairs = (f) => V.flatMap((a) => V.map((b) => f(a, b)));
+# const ROOM = ['wall w1 0 0 400 0 10 250', 'wall w2 400 0 400 300 10 250 start=w1', 'wall w3 400 300 0 300 10 250 start=w2', 'wall w4 0 300 0 0 10 250 start=w3 end=w1'];
+# const ITEMS = ['room r1 0,0;100,0;100,100;0,100', 'call r1.setName s:Kitchen', 'label lb1 Note 3.0E38 10', 'call lb1.setText s:', 'label lb2 AB 0 0', 'call lb2.setPitch 0.3',
+#   'piece p1 60 40 80 3.0E38 0 0 0.4', 'call p1.setName s:Chair', 'call p1.setNameVisible true', 'piece p2 60 40 80 0 0 0 0', 'call p2.setName s:Chair', 'call p2.setNameVisible true',
+#   'dim d1 0 0 200 0 20', 'poly pl1 0,100;100,150 thickness=2 closed=false', 'wall w9 -3.0E38 0 3.0E38 0 10 250'];
+# const P = 'PlanController.prototype.'; const S = 'PlanController.';
+# const steps = [
+#   [':4286-4287', P + 'recomputeSelectedRoomPoints', 2, [...ROOM, 'room r1 5,5;395,5;395,295;5,295', 'new', 'select r1', ...pairs((a, b) => `call c.recomputeSelectedRoomPoints ${a} ${b}`), 'state']],
+#   [':4332-4336', P + 'createDimensionLine$float$float$float$float$float', 5, ['new', ...V.map((a, i) => `call c.createDimensionLine ${a} ${V[(i + 3) % V.length]} ${V[(i + 7) % V.length]} ${a} ${V[(i + 1) % V.length]}`), 'state']],
+#   [':4568-4569', P + 'getSelectableItemAt$float$float', 2, [...ITEMS, 'new', ...pairs((a, b) => `call c.getSelectableItemAt ${a} ${b}`)]],
+#   [':4574-4575', P + 'getSelectableItemAt$float$float$boolean', 2, [...ITEMS, 'new', ...pairs((a, b) => `call c.getSelectableItemAt ${a} ${b} false`)]],
+#   [':4601-4602', P + 'getSelectableItemsAt$float$float', 2, [...ITEMS, 'new', ...pairs((a, b) => `call c.getSelectableItemsAt ${a} ${b}`)]],
+#   [':4826-4829', P + 'isItemTextAt', 6, [...ITEMS, 'new', ...['10', '0.01'].flatMap((s) => [`call c.setScale ${s}`, ...pairs((a, b) => `call c.getSelectableItemsAt ${a} ${b}`)])]],
+#   [':4847-4850', P + 'getSelectableItemsIntersectingRectangle', 4, [...ITEMS, 'call compass.setX 3.0E38', 'call home.setCamera i:obs', 'new',
+#     ...pairs((a, b) => `call c.getSelectableItemsIntersectingRectangle ${a} ${b} ${b} ${a}`), ...V.map((a) => `call c.getSelectableItemsIntersectingRectangle -3.0E38 -3.0E38 ${a} ${a}`)]],
+#   [':5094-5095', P + 'getPieceOfFurnitureRotatedNameAt', 2, ['piece p1 60 40 80 3.0E38 0 0 0.4', 'call p1.setName s:Chair', 'call p1.setNameVisible true', 'new', 'select p1', ...pairs((a, b) => `call c.getPieceOfFurnitureRotatedNameAt ${a} ${b}`)]],
+#   [':5155-5156', P + 'getRotatedLabelAt', 2, ['label lb1 Note 3.0E38 10', 'call lb1.setText s:', 'new', 'select lb1', ...pairs((a, b) => `call c.getRotatedLabelAt ${a} ${b}`)]],
+#   [':5124-5127', P + 'isTextAnglePointAt', 6, ['label lb1 Note 0 0', 'call lb1.setText s:', 'room r1 0,0;100,0;100,100;0,100', 'call r1.setName s:Kitchen', 'new', 'select lb1',
+#     ...pairs((a, b) => `call c.getRotatedLabelAt ${a} ${b}`), 'select r1', ...pairs((a, b) => `call c.getRoomRotatedNameAt ${a} ${b}`), ...pairs((a, b) => `call c.getRoomRotatedAreaAt ${a} ${b}`)]],
+#   [':5462-5463', P + 'moveAndShowSelectedItems', 2, [...ROOM, 'room r1 5,5;395,5;395,295;5,295', 'piece p2 60 40 80 0 0 0 0', 'new', 'select w1 w2 r1 p2',
+#     ...V.flatMap((a) => [`call c.moveAndShowSelectedItems ${a} ${V[(V.indexOf(a) + 5) % V.length]}`, 'state', 'undo', 'redo', 'undo'])]],
+#   [':5528-5529', S + 'moveWallStartPoint', 2, [...ROOM, 'new', ...V.flatMap((a) => [`call c.moveItems list:w1,w3 ${a} ${V[(V.indexOf(a) + 5) % V.length]}`, 'state',
+#     `call c.moveWallStartPoint i:w2 ${a} ${a} true`, 'state'])]],
+#   [':5556-5557', S + 'moveWallEndPoint', 2, [...ROOM, 'new', ...V.flatMap((a) => [`call c.moveItems list:w1,w3 ${a} ${V[(V.indexOf(a) + 5) % V.length]}`, 'state',
+#     `call c.moveWallEndPoint i:w2 ${a} ${a} true`, 'state'])]],
+#   [':5585-5586', S + 'moveWallPoint', 2, [...ROOM, 'new', ...pairs((a, b) => `call c.moveWallPoint i:w2 ${a} ${b} ${a < b}`), 'state']],
+#   [':5603-5604', S + 'moveRoomPoint', 2, ['room r1 0,0;100,0;100,100;0,100', 'new', 'listen home', ...pairs((a, b) => `call c.moveRoomPoint i:r1 ${a} ${b} 1`), 'state']],
+#   [':5619-5620', S + 'moveDimensionLinePoint', 2, ['dim d1 0 0 200 0 20', 'new', 'listen home', ...pairs((a, b) => `call c.moveDimensionLinePoint i:d1 ${a} ${b} ${a < b}`), 'state']],
+#   [':6267-6268', P + 'doMoveAndShowItems', 2, [...ROOM, 'piece p2 60 40 80 0 0 0 0', 'new', ...V.flatMap((a) => [`call c.doMoveAndShowItems list:w1,p2 list:w1 ${a} ${V[(V.indexOf(a) + 5) % V.length]} false`, 'state'])]],
+#   [':6479-6481', P + 'postPieceOfFurniturePitchRotation', 4, ['piece p1 60 40 80 100 100 0 0.4', 'new', 'listen home', ...V.flatMap((a) => ['call p1.setPitch 0.3',
+#     `call c.postPieceOfFurniturePitchRotation i:p1 0 ${a} ${V[(V.indexOf(a) + 4) % V.length]} ${V[(V.indexOf(a) + 9) % V.length]}`, 'undo', 'state', 'redo', 'state'])]],
+#   [':6498-6501', P + 'setPieceOfFurniturePitch', 4, ['piece p1 60 40 80 100 100 0 0.4', 'new', 'listen home', ...V.map((a) => `call c.setPieceOfFurniturePitch i:p1 ${a} ${V[(V.indexOf(a) + 4) % V.length]} ${V[(V.indexOf(a) + 9) % V.length]} ${a}`), 'state']],
+#   [':6521-6523', P + 'postPieceOfFurnitureRollRotation', 4, ['piece p1 60 40 80 100 100 0 0.4', 'new', 'listen home', ...V.flatMap((a) => ['call p1.setRoll 0.3',
+#     `call c.postPieceOfFurnitureRollRotation i:p1 0 ${a} ${V[(V.indexOf(a) + 4) % V.length]} ${V[(V.indexOf(a) + 9) % V.length]}`, 'undo', 'state', 'redo', 'state'])]],
+#   [':6540-6543', P + 'setPieceOfFurnitureRoll', 4, ['piece p1 60 40 80 100 100 0 0.4', 'new', 'listen home', ...V.map((a) => `call c.setPieceOfFurnitureRoll i:p1 ${a} ${V[(V.indexOf(a) + 4) % V.length]} ${V[(V.indexOf(a) + 9) % V.length]} ${a}`), 'state']],
+# ];
+# const base = load();
+# for (const [label, fpath, count, lines] of steps) {
+#   const expected = playScenario(base, lines);
+#   const errors = expected.filter((l) => l.startsWith('X ')).length;
+#   const res = [];
+#   for (let k = 0; k < count; k++) {
+#     const page = load();
+#     const src = vm.runInContext(fpath + '.toString()', page);
+#     let at = -1; for (let j = 0; j <= k; j++) at = src.indexOf('Math.fround(', at + 1);
+#     const patched = src.slice(0, at) + src.slice(at + 'Math.fround'.length);
+#     const cls = fpath.includes('.prototype.') ? fpath.slice(0, fpath.indexOf('.prototype.')) : null;
+#     vm.runInContext(cls ? `${fpath} = (function (_super) { return (${patched}); })(Object.getPrototypeOf(${cls}.prototype).constructor);` : `${fpath} = (${patched});`, page);
+#     const got = playScenario(page, lines);
+#     let diff = 0; for (let i = 0; i < Math.max(got.length, expected.length); i++) if (got[i] !== expected[i]) diff++;
+#     res.push(`${src.slice(at, at + 40).split(';')[0]}: ${diff}`);
+#   }
+#   console.log(`${label} (${lines.filter((l) => l.startsWith('call c.')).length} calls, ${expected.length} lines, ${errors} X): ${res.join(', ')}`);
+# }

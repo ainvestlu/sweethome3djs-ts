@@ -58970,3 +58970,321 @@ R lb2
 A call c.getElevatedLabelAt -0.5 0
 V getTextBounds '' TextStyle(18.0 false false CENTER) -1.4901161E-8 0.0 0.0
 R lb2
+@ the angle point of a label whose float sum overflows (fix round 4)
+A label lb1 Note 3.0E38 10
+A call lb1.setText s:
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedLabelAt 3.0E38 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) 3.0E38 10.0 0.0
+R null
+@ the angle point of a label whose float sum overflows in y (fix round 4)
+A label lb3 Note 10 3.0E38
+A call lb3.setText s:
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select lb3
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRotatedLabelAt 10 3.0E38
+V getTextBounds '' TextStyle(18.0 false false CENTER) 10.0 3.0E38 0.0
+R null
+@ the elevation point of a label whose float sum overflows (fix round 4)
+A label lb2 Note 3.0E38 0
+A call lb2.setText s:
+A call lb2.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select lb2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedLabelAt 3.0E38 0
+V getTextBounds '' TextStyle(18.0 false false CENTER) 3.0E38 0.0 0.0
+R null
+@ the elevation point of a label whose float sum overflows in y (fix round 4)
+A label lb4 Note 0 3.0E38
+A call lb4.setText s:
+A call lb4.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select lb4
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getElevatedLabelAt 0 3.0E38
+V getTextBounds '' TextStyle(18.0 false false CENTER) 0.0 3.0E38 0.0
+R null
+@ a door whose area over its intersection with the walls is 0.99899998639 as a double and 0.999 as a float is bound to its wall (fix round 4)
+A wall w1 6400000 -29 6404000 -29 60 250
+A piece dr1 68.30287170410156 11.234578132629395 200 6400548 -10.312454223632812 0 0.17000269889831543 kind=door
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call home.deletePieceOfFurniture i:dr1
+M furniture DELETE dr1 0
+A call c.addFurniture list:dr1
+M furniture ADD dr1 0
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection dr1
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+M dr1 BOUND_TO_WALL false true
+A state
+W w1 6400000.0 -29.0 6404000.0 -29.0 th=60.0 h=250.0 arc=null start=null end=null lvl=null
+P dr1 6400548.0 -10.312454 elev=0.0 angle=0.1700027 68.30287x11.234578x200.0 lvl=null bound=true
+S SEL dr1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the height of a piece whose sizes in the plan differ from its sizes, resized by the mouse to a height that is not a float (fix round 4)
+A prefs magnetism=false
+A piece p1 23.77574920654297 71.64019775390625 56.68546676635742 310.2322692871094 485.5838928222656 0 1.9264792203903198
+A call p1.setWidthInPlan 37.6047477722168
+A call p1.setDepthInPlan 24.850894927978516
+A call p1.setHeightInPlan 75.71773529052734
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 305.1321 463.63147
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'heightResizeToolTipFeedback=56.7 cm' 305.1321 463.63147
+A move 286.3299560546875 449.44415283203125
+M p1 HEIGHT 56.685467 70.87279
+M p1 HEIGHT_IN_PLAN 75.717735 94.66848
+V makePointVisible 286.32996 449.44415
+V setToolTipFeedback 'heightResizeToolTipFeedback=70.9 cm' 286.32996 449.44415
+A move 286.23162841796875 461.51422119140625
+M p1 HEIGHT 70.87279 58.802715
+M p1 HEIGHT_IN_PLAN 94.66848 78.54585
+V makePointVisible 286.23163 461.51422
+V setToolTipFeedback 'heightResizeToolTipFeedback=58.8 cm' 286.23163 461.51422
+A move 320.621826171875 450.7327575683594
+M p1 HEIGHT 58.802715 69.58418
+M p1 HEIGHT_IN_PLAN 78.54585 92.94722
+V makePointVisible 320.62183 450.73276
+V setToolTipFeedback 'heightResizeToolTipFeedback=69.6 cm' 320.62183 450.73276
+A move 285.954833984375 455.99530029296875
+M p1 HEIGHT 69.58418 64.32164
+M p1 HEIGHT_IN_PLAN 92.94722 85.91777
+V makePointVisible 285.95483 455.9953
+V setToolTipFeedback 'heightResizeToolTipFeedback=64.3 cm' 285.95483 455.9953
+A release 285.954833984375 455.99530029296875
+U posted undoPieceOfFurnitureHeightResizeName undo=Undo undoPieceOfFurnitureHeightResizeName redo=Redo undoPieceOfFurnitureHeightResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 310.23227 485.5839 elev=0.0 angle=1.9264792 23.77575x71.6402x64.32164 lvl=null plan=37.604748x24.850895x85.91777
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureHeightResizeName
+M p1 HEIGHT 64.32164 56.685467
+M p1 HEIGHT_IN_PLAN 85.91777 75.717735
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A redo
+U redo Redo undoPieceOfFurnitureHeightResizeName
+M p1 HEIGHT 56.685467 64.32164
+M p1 HEIGHT_IN_PLAN 75.717735 85.91777
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 310.23227 485.5839 elev=0.0 angle=1.9264792 23.77575x71.6402x64.32164 lvl=null plan=37.604748x24.850895x85.91777
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the width and depth of a piece whose sizes in the plan differ from its sizes, resized by the mouse to a width that is not a float (fix round 4)
+A prefs magnetism=false
+A piece p1 52.599586486816406 72.11595916748047 105.55709838867188 452.145263671875 192.3087158203125 0 3.4080698490142822
+A call p1.setWidthInPlan 22.728063583374023
+A call p1.setDepthInPlan 37.07988739013672
+A call p1.setHeightInPlan 76.32794952392578
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 446.06454 171.4306
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=52.6 cm<br>depthResizeToolTipFeedback=72.1 cm' 446.06454 171.4306
+A move 428.87646484375 166.44143676757812
+M p1 WIDTH 52.599586 40.62332
+M p1 WIDTH_IN_PLAN 22.728064 17.55317
+M p1 DEPTH 72.11596 37.36674
+M p1 DEPTH_IN_PLAN 37.079887 19.21287
+M p1 X 452.14526 452.2889
+M p1 Y 192.30872 201.60828
+V makePointVisible 428.87646 166.44144
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=40.6 cm<br>depthResizeToolTipFeedback=37.4 cm' 428.87646 166.44144
+A move 445.27264404296875 190.9915771484375
+M p1 WIDTH 40.62332 18.340952
+M p1 WIDTH_IN_PLAN 17.55317 7.9250493
+M p1 DEPTH 37.36674 18.00079
+M p1 DEPTH_IN_PLAN 19.21287 9.255472
+M p1 X 452.2889 455.62198
+M p1 Y 201.60828 207.67896
+V makePointVisible 445.27264 190.99158
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=18.3 cm<br>depthResizeToolTipFeedback=18 cm' 445.27264 190.99158
+A move 440.8327331542969 162.140869140625
+M p1 WIDTH 18.340952 30.221544
+M p1 WIDTH_IN_PLAN 7.9250493 13.058604
+M p1 DEPTH 18.00079 44.664017
+M p1 DEPTH_IN_PLAN 9.255472 22.964912
+M p1 X 455.62198 454.9509
+M p1 Y 207.67896 200.39026
+V makePointVisible 440.83273 162.14087
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=30.2 cm<br>depthResizeToolTipFeedback=44.7 cm' 440.83273 162.14087
+A move 465.27728271484375 189.5988311767578
+M p1 WIDTH 30.221544 0.1
+M p1 WIDTH_IN_PLAN 13.058604 0.043209586
+M p1 DEPTH 44.664017 24.612291
+M p1 DEPTH_IN_PLAN 22.964912 12.65491
+M p1 X 454.9509 459.8714
+M p1 Y 200.39026 207.07701
+V makePointVisible 465.27728 189.59883
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=0.1 cm<br>depthResizeToolTipFeedback=24.6 cm' 465.27728 189.59883
+A release 465.27728271484375 189.5988311767578
+U posted undoPieceOfFurnitureWidthAndDepthResizeName undo=Undo undoPieceOfFurnitureWidthAndDepthResizeName redo=Redo undoPieceOfFurnitureWidthAndDepthResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 459.8714 207.07701 elev=0.0 angle=3.4080698 0.1x24.612291x105.5571 lvl=null plan=0.043209586x12.65491x76.32795
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureWidthAndDepthResizeName
+M p1 X 459.8714 452.14526
+M p1 Y 207.07701 192.30872
+M p1 WIDTH 0.1 52.599586
+M p1 WIDTH_IN_PLAN 0.043209586 22.728064
+M p1 DEPTH 24.612291 72.11596
+M p1 DEPTH_IN_PLAN 12.65491 37.079887
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A redo
+U redo Redo undoPieceOfFurnitureWidthAndDepthResizeName
+M p1 X 452.14526 459.8714
+M p1 Y 192.30872 207.07701
+M p1 WIDTH 52.599586 0.1
+M p1 WIDTH_IN_PLAN 22.728064 0.043209586
+M p1 DEPTH 72.11596 24.612291
+M p1 DEPTH_IN_PLAN 37.079887 12.65491
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 459.8714 207.07701 elev=0.0 angle=3.4080698 0.1x24.612291x105.5571 lvl=null plan=0.043209586x12.65491x76.32795
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the width and depth of a piece whose sizes in the plan differ from its sizes, resized by the mouse to a depth that is not a float (fix round 4)
+A prefs magnetism=false
+A piece p1 97.5417709350586 58.81058120727539 35.353450775146484 120.05086517333984 282.9232482910156 0 5.367626667022705
+A call p1.setWidthInPlan 42.26350021362305
+A call p1.setDepthInPlan 45.142669677734375
+A call p1.setHeightInPlan 55.21220397949219
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 150.82434 279.92163
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=97.5 cm<br>depthResizeToolTipFeedback=58.8 cm' 150.82434 279.92163
+A move 139.29054260253906 269.18585205078125
+M p1 WIDTH 97.54177 43.747826
+M p1 WIDTH_IN_PLAN 42.2635 18.955328
+M p1 DEPTH 58.81058 29.455667
+M p1 DEPTH_IN_PLAN 45.14267 22.610004
+M p1 X 120.050865 104.01638
+M p1 Y 282.92325 285.2987
+V makePointVisible 139.29054 269.18585
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=43.7 cm<br>depthResizeToolTipFeedback=29.5 cm' 139.29054 269.18585
+A move 141.73422241210938 261.849365234375
+M p1 WIDTH 43.747826 51.054
+M p1 WIDTH_IN_PLAN 18.955328 22.120993
+M p1 DEPTH 29.455667 26.922798
+M p1 DEPTH_IN_PLAN 22.610004 20.665789
+M p1 X 104.01638 104.21008
+M p1 Y 285.2987 283.45132
+V makePointVisible 141.73422 261.84937
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=51.1 cm<br>depthResizeToolTipFeedback=26.9 cm' 141.73422 261.84937
+A move 154.60621643066406 263.4250793457031
+M p1 WIDTH 51.054 57.648132
+M p1 WIDTH_IN_PLAN 22.120993 24.978138
+M p1 DEPTH 26.922798 38.0892
+M p1 DEPTH_IN_PLAN 20.665789 29.237055
+M p1 X 104.21008 108.478676
+M p1 Y 283.45132 284.93005
+V makePointVisible 154.60622 263.42508
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=57.6 cm<br>depthResizeToolTipFeedback=38.1 cm' 154.60622 263.42508
+A move 150.27984619140625 289.18621826171875
+M p1 WIDTH 57.648132 34.58578
+M p1 WIDTH_IN_PLAN 24.978138 14.98554
+M p1 DEPTH 38.0892 50.3563
+M p1 DEPTH_IN_PLAN 29.237055 38.653214
+M p1 X 108.478676 109.167244
+M p1 Y 284.93005 291.76047
+V makePointVisible 150.27985 289.18622
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=34.6 cm<br>depthResizeToolTipFeedback=50.4 cm' 150.27985 289.18622
+A release 150.27984619140625 289.18621826171875
+U posted undoPieceOfFurnitureWidthAndDepthResizeName undo=Undo undoPieceOfFurnitureWidthAndDepthResizeName redo=Redo undoPieceOfFurnitureWidthAndDepthResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 109.167244 291.76047 elev=0.0 angle=5.3676267 34.58578x50.3563x35.35345 lvl=null plan=14.98554x38.653214x55.212204
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureWidthAndDepthResizeName
+M p1 X 109.167244 120.050865
+M p1 Y 291.76047 282.92325
+M p1 WIDTH 34.58578 97.54177
+M p1 WIDTH_IN_PLAN 14.98554 42.2635
+M p1 DEPTH 50.3563 58.81058
+M p1 DEPTH_IN_PLAN 38.653214 45.142673
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A redo
+U redo Redo undoPieceOfFurnitureWidthAndDepthResizeName
+M p1 X 120.050865 109.167244
+M p1 Y 282.92325 291.76047
+M p1 WIDTH 97.54177 34.58578
+M p1 WIDTH_IN_PLAN 42.2635 14.98554
+M p1 DEPTH 58.81058 50.3563
+M p1 DEPTH_IN_PLAN 45.142673 38.653214
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 109.167244 291.76047 elev=0.0 angle=5.3676267 34.58578x50.3563x35.35345 lvl=null plan=14.98554x38.653214x55.212204
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

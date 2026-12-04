@@ -21454,3 +21454,94 @@ call c.setScale 10
 select lb2
 call c.getElevatedLabelAt 0.5 0
 call c.getElevatedLabelAt -0.5 0
+@ the angle point of a label whose float sum overflows (fix round 4)
+label lb1 Note 3.0E38 10
+call lb1.setText s:
+new
+select lb1
+call c.getRotatedLabelAt 3.0E38 0
+@ the angle point of a label whose float sum overflows in y (fix round 4)
+label lb3 Note 10 3.0E38
+call lb3.setText s:
+new
+select lb3
+call c.getRotatedLabelAt 10 3.0E38
+@ the elevation point of a label whose float sum overflows (fix round 4)
+label lb2 Note 3.0E38 0
+call lb2.setText s:
+call lb2.setPitch 0.3
+new
+select lb2
+call c.getElevatedLabelAt 3.0E38 0
+@ the elevation point of a label whose float sum overflows in y (fix round 4)
+label lb4 Note 0 3.0E38
+call lb4.setText s:
+call lb4.setPitch 0.3
+new
+select lb4
+call c.getElevatedLabelAt 0 3.0E38
+@ a door whose area over its intersection with the walls is 0.99899998639 as a double and 0.999 as a float is bound to its wall (fix round 4)
+wall w1 6400000 -29 6404000 -29 60 250
+piece dr1 68.30287170410156 11.234578132629395 200 6400548 -10.312454223632812 0 0.17000269889831543 kind=door
+new
+listen home
+call home.deletePieceOfFurniture i:dr1
+call c.addFurniture list:dr1
+state
+@ the height of a piece whose sizes in the plan differ from its sizes, resized by the mouse to a height that is not a float (fix round 4)
+prefs magnetism=false
+piece p1 23.77574920654297 71.64019775390625 56.68546676635742 310.2322692871094 485.5838928222656 0 1.9264792203903198
+call p1.setWidthInPlan 37.6047477722168
+call p1.setDepthInPlan 24.850894927978516
+call p1.setHeightInPlan 75.71773529052734
+new
+listen home
+select p1
+press 305.1321 463.63147
+move 286.3299560546875 449.44415283203125
+move 286.23162841796875 461.51422119140625
+move 320.621826171875 450.7327575683594
+move 285.954833984375 455.99530029296875
+release 285.954833984375 455.99530029296875
+state
+undo
+redo
+state
+@ the width and depth of a piece whose sizes in the plan differ from its sizes, resized by the mouse to a width that is not a float (fix round 4)
+prefs magnetism=false
+piece p1 52.599586486816406 72.11595916748047 105.55709838867188 452.145263671875 192.3087158203125 0 3.4080698490142822
+call p1.setWidthInPlan 22.728063583374023
+call p1.setDepthInPlan 37.07988739013672
+call p1.setHeightInPlan 76.32794952392578
+new
+listen home
+select p1
+press 446.06454 171.4306
+move 428.87646484375 166.44143676757812
+move 445.27264404296875 190.9915771484375
+move 440.8327331542969 162.140869140625
+move 465.27728271484375 189.5988311767578
+release 465.27728271484375 189.5988311767578
+state
+undo
+redo
+state
+@ the width and depth of a piece whose sizes in the plan differ from its sizes, resized by the mouse to a depth that is not a float (fix round 4)
+prefs magnetism=false
+piece p1 97.5417709350586 58.81058120727539 35.353450775146484 120.05086517333984 282.9232482910156 0 5.367626667022705
+call p1.setWidthInPlan 42.26350021362305
+call p1.setDepthInPlan 45.142669677734375
+call p1.setHeightInPlan 55.21220397949219
+new
+listen home
+select p1
+press 150.82434 279.92163
+move 139.29054260253906 269.18585205078125
+move 141.73422241210938 261.849365234375
+move 154.60621643066406 263.4250793457031
+move 150.27984619140625 289.18621826171875
+release 150.27984619140625 289.18621826171875
+state
+undo
+redo
+state
