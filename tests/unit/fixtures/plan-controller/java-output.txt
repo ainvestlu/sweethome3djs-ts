@@ -8534,3 +8534,193 @@ W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
 P d1 150.0 2.999625 elev=0.0 angle=0.0 90.0x20.0x200.0 lvl=null bound=true
 P d2 250.0 -2.9999247 elev=0.0 angle=3.1415927 90.0x20.00075x200.0 lvl=null bound=true
 S SEL selLevel=null locked=true allLevels=false mode=SELECTION scale=1.0
+@ defect 465, getDimensionLineBetweenPoints: a witness of the float steps (37)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A call c.getDimensionLineBetweenPoints fa:-179.782500,-52.192700 fa:-379.711424,-57.524245 16.4858 d:40000.000000 true
+R DL(-379.71143 -57.524246 -179.7825 -52.1927 -16.4858)
+A call c.getDimensionLineBetweenPoints fa:-179.782500,-52.192700 fa:-379.711424,-57.524245 d:3.371314234 true
+R DL(-379.71143 -57.524246 -179.7825 -52.1927 -3.3713143)
+A call c.getDimensionLineBetweenPoints fa:-99.819500,-31.048900 fa:49.375778,-15.532163 5.4414 d:22500.000000 true
+R DL(-99.8195 -31.0489 49.37578 -15.532163 5.4414)
+A call c.getDimensionLineBetweenPoints fa:-99.819500,-31.048900 fa:49.375778,-15.532163 d:20.216019549 true
+R DL(-99.8195 -31.0489 49.37578 -15.532163 20.216019)
+A call c.getDimensionLineBetweenPoints fa:144.354800,-69.249800 fa:181.806786,328.993026 10.9562 d:160000.000000 true
+R DL(144.3548 -69.2498 181.8068 328.99304 10.9562)
+A call c.getDimensionLineBetweenPoints fa:144.354800,-69.249800 fa:181.806786,328.993026 d:1.887546773 true
+R DL(144.3548 -69.2498 181.8068 328.99304 1.8875468)
+A call c.getDimensionLineBetweenPoints fa:-171.782000,-72.447700 fa:-165.411197,-43.131956 -22.2111 d:900.000000 true
+R DL(-171.782 -72.4477 -165.4112 -43.131958 -22.2111)
+A call c.getDimensionLineBetweenPoints fa:-171.782000,-72.447700 fa:-165.411197,-43.131956 d:12.434785184 true
+R DL(-171.782 -72.4477 -165.4112 -43.131958 12.434785)
+A call c.getDimensionLineBetweenPoints fa:-94.820800,100.361900 fa:-181.562763,50.604169 25.8421 d:10000.000000 true
+R DL(-181.56276 50.604168 -94.8208 100.3619 -25.8421)
+A call c.getDimensionLineBetweenPoints fa:-94.820800,100.361900 fa:-181.562763,50.604169 d:-19.363556639 true
+R DL(-181.56276 50.604168 -94.8208 100.3619 19.363556)
+A call c.getDimensionLineBetweenPoints fa:-44.566000,19.218900 fa:-246.344819,364.595952 -2.0326 d:160000.000000 true
+R DL(-246.34482 364.59595 -44.56601 19.218903 2.0326)
+A call c.getDimensionLineBetweenPoints fa:-44.566000,19.218900 fa:-246.344819,364.595952 d:29.660358564 true
+R DL(-246.34482 364.59595 -44.56601 19.218903 -29.660358)
+A call c.getDimensionLineBetweenPoints fa:183.092100,189.996900 fa:324.556960,48.619061 -20.7025 d:40000.000000 true
+R DL(183.0921 189.9969 324.55695 48.61905 -20.7025)
+A call c.getDimensionLineBetweenPoints fa:183.092100,189.996900 fa:324.556960,48.619061 d:-7.663485375 true
+R DL(183.0921 189.9969 324.55695 48.61905 -7.6634855)
+A call c.getDimensionLineBetweenPoints fa:-3.119800,-130.442300 fa:-22.640458,-176.474288 5.5269 d:2500.000000 true
+R DL(-22.640457 -176.47429 -3.1197987 -130.4423 -5.5269)
+A call c.getDimensionLineBetweenPoints fa:-3.119800,-130.442300 fa:-22.640458,-176.474288 d:22.309881602 true
+R DL(-22.640457 -176.47429 -3.1197987 -130.4423 -22.309881)
+@ defect 465, getDimensionLinesAlongWall: a witness of the float steps (38)
+A prefs unit=CENTIMETER magnetism=false wallthickness=10.539 wallheight=250
+A wall w0 27.476 5.619 -46.686 -248.962 8.198 250
+A wall w1 -46.686 -248.962 234.025 -330.736 8.198 250 start=w0
+A wall w2 234.025 -330.736 308.188 -76.155 8.198 250 start=w1
+A wall w3 308.188 -76.155 27.476 5.619 8.198 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 45.644 50.956 107.832 88.200 -44.537 0 2.85913
+A piece p1 66.732 25.777 207.486 256.937 -183.294 0 4.42892
+A piece p2 52.397 62.503 115.841 305.336 -219.967 0 4.42892
+A piece p3 42.072 62.31 117.579 -10.175 -119.997 0 4.42894 kind=door wallthickness=0.3847 walldistance=0.2495
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.37
+V setScale 0.37
+V setCursor SELECTION
+A call c.getDimensionLinesAlongWall i:p3 i:w0
+R [DL(0.6189357 -101.230896 30.26499 0.53715515 -53.067093),DL(-41.60416 -246.17302 -11.147947 -141.62389 -53.06778)]
+A call c.getMeasuringDimensionLineAt -53.740 -246.742 false
+R DL(-47.832428 -252.89742 232.87857 -334.67142 -0.0)
+A call c.getMeasuringDimensionLineAt 304.277 -79.910 false
+R DL(231.23602 -325.65414 303.1061 -78.943985 0.0)
+A call c.computeRoomPointsAt 238.946 182.160
+R null
+A call c.getDimensionLinesAlongWall i:p1 i:w2
+R [DL(280.80588 -155.49445 303.1061 -78.943985 55.05661),DL(231.23602 -325.65414 262.14178 -219.56311 55.056625)]
+A call c.getMeasuringDimensionLineAt -43.252 -239.657 false
+R DL(-41.60416 -246.17302 30.26499 0.53715515 -0.0)
+A call c.getMeasuringDimensionLineAt 92.995 -292.681 false
+R DL(-41.60416 -246.17302 231.23602 -325.65414 0.0)
+A call c.computeRoomPointsAt 213.645 165.542
+R null
+A call c.getDimensionLinesAlongWall i:p2 i:w2
+R [DL(280.61047 -185.47662 312.1234 -77.30144 -91.66383),DL(237.9604 -331.88245 265.95566 -235.78253 -91.66383)]
+A call c.getMeasuringDimensionLineAt 234.805 -339.691 false
+R DL(-47.832428 -252.89742 232.87857 -334.67142 -0.0)
+A call c.getMeasuringDimensionLineAt 97.241 -291.158 false
+R DL(-41.60416 -246.17302 231.23602 -325.65414 0.0)
+A call c.computeRoomPointsAt 180.518 27.319
+R null
+@ defect 465, getDimensionLinesAlongWall: a witness of the float steps (39)
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.271 wallheight=250
+A wall w0 31.877 -14.327 -92.457 -354.981 12.006 250
+A wall w1 -92.457 -354.981 222.045 -469.770 12.006 250 start=w0
+A wall w2 222.045 -469.770 346.379 -129.115 12.006 250 start=w1
+A wall w3 346.379 -129.115 31.877 -14.327 12.006 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 94.171 16.683 101.891 273.730 -370.688 0 1.22083
+A piece p1 73.476 40.77 65.986 138.329 -81.752 0 2.79163
+A piece p2 106.952 29.391 153.872 -9.470 -363.057 0 2.79163
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.37
+V setScale 0.37
+V setCursor SELECTION
+A call c.getDimensionLinesAlongWall i:p2 i:w1
+R [DL(35.66836 -395.35468 218.46407 -462.07266 56.586235),DL(-84.75967 -351.40005 -64.80077 -358.6848 56.586193)]
+A call c.getMeasuringDimensionLineAt 22.690 -16.771 false
+R DL(-98.09613 -352.9228 28.296068 -6.6296844 0.0)
+A call c.getMeasuringDimensionLineAt -28.300 -186.483 false
+R DL(-84.75967 -351.40005 35.457924 -22.024315 -0.0)
+A call c.computeRoomPointsAt -9.003 49.834
+R null
+A call c.getDimensionLinesAlongWall i:p0 i:w2
+R [DL(227.68413 -471.8282 249.52841 -411.9784 -43.94603),DL(281.81604 -323.51556 352.01813 -131.1732 -43.946457)]
+A call c.getMeasuringDimensionLineAt 347.346 -121.519 false
+R DL(28.296068 -6.6296844 348.4372 -123.47587 0.0)
+A call c.getMeasuringDimensionLineAt 61.729 -414.162 false
+R DL(-84.75967 -351.40005 218.46407 -462.07266 0.0)
+A call c.computeRoomPointsAt -18.588 179.618
+R null
+A call c.getDimensionLinesAlongWall i:p0 i:w2
+R [DL(227.68413 -471.8282 249.52841 -411.9784 -43.94603),DL(281.81604 -323.51556 352.01813 -131.1732 -43.946457)]
+A call c.getMeasuringDimensionLineAt 337.052 -121.961 false
+R DL(35.457924 -22.024315 338.68167 -132.69594 -0.0)
+A call c.getMeasuringDimensionLineAt 192.441 -75.655 false
+R DL(35.457924 -22.024315 338.68167 -132.69594 -0.0)
+A call c.computeRoomPointsAt 109.704 14.682
+R null
+@ a dimension line of 0.01 centimetre along a wall is kept
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w0 0 0 0.2 0 0.0078125 250
+A wall w1 0.2 0 0.2 0.2 0.0078125 250 start=w0
+A wall w2 0.2 0.2 0 0.2 0.0078125 250 start=w1
+A wall w3 0 0.2 0 0 0.0078125 250 start=w2
+A piece p1 0.03125 0.015625 80 0.02953125 0.01171875 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A call c.getDimensionLinesAlongWall i:p1 i:w0
+R [DL(0.00390625 0.00390625 0.01390625 0.00390625 10.015625),DL(0.045156248 0.00390625 0.19609375 0.00390625 10.015625)]
+A call c.getDimensionLinesAlongWall i:p1 i:w3
+R []
+@ defect 465, getDimensionLineBetweenPoints: a witness of the float steps (40)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A call c.getDimensionLineBetweenPoints fa:132.613300,-189.639800 fa:208.862020,-213.849979 -6.9684 d:6400.000000 true
+R DL(132.6133 -189.6398 208.86201 -213.84998 -6.9684)
+A call c.getDimensionLineBetweenPoints fa:132.613300,-189.639800 fa:208.862020,-213.849979 d:-27.195195886 true
+R DL(132.6133 -189.6398 208.86201 -213.84998 -27.195196)
+A call c.getDimensionLineBetweenPoints fa:123.853900,-36.849300 fa:95.613589,4.411879 -21.1613 d:2500.000000 true
+R DL(95.61359 4.411879 123.8539 -36.8493 21.1613)
+A call c.getDimensionLineBetweenPoints fa:123.853900,-36.849300 fa:95.613589,4.411879 d:6.658838703 true
+R DL(95.61359 4.411879 123.8539 -36.8493 -6.6588387)
+A call c.getDimensionLineBetweenPoints fa:-195.535800,-187.713800 fa:-85.678386,-572.332245 29.8504 d:160000.000000 true
+R DL(-195.5358 -187.7138 -85.67839 -572.3323 29.8504)
+A call c.getDimensionLineBetweenPoints fa:-195.535800,-187.713800 fa:-85.678386,-572.332245 d:18.228469477 true
+R DL(-195.5358 -187.7138 -85.67839 -572.3323 18.22847)
+A call c.getDimensionLineBetweenPoints fa:68.683000,186.099900 fa:-27.405762,213.793760 14.0184 d:10000.000000 true
+R DL(-27.405762 213.79376 68.683 186.0999 -14.0184)
+A call c.getDimensionLineBetweenPoints fa:68.683000,186.099900 fa:-27.405762,213.793760 d:-0.700860140 true
+R DL(-27.405762 213.79376 68.683 186.0999 0.70086014)
+A call c.getDimensionLineBetweenPoints fa:160.837200,98.788500 fa:117.694534,124.061220 8.1765 d:2500.000000 true
+R DL(117.694534 124.06122 160.8372 98.7885 -8.1765)
+A call c.getDimensionLineBetweenPoints fa:160.837200,98.788500 fa:117.694534,124.061220 d:4.689907436 true
+R DL(117.694534 124.06122 160.8372 98.7885 -4.6899076)
+A call c.getDimensionLineBetweenPoints fa:-31.424300,25.338200 fa:-60.528484,18.061768 26.7822 d:900.000000 true
+R DL(-60.528484 18.061768 -31.4243 25.3382 -26.7822)
+A call c.getDimensionLineBetweenPoints fa:-31.424300,25.338200 fa:-60.528484,18.061768 d:-9.817898520 true
+R DL(-60.528484 18.061768 -31.4243 25.3382 9.817899)
+A call c.getDimensionLineBetweenPoints fa:164.423900,176.505800 fa:178.010974,97.668046 -4.0767 d:6400.000000 true
+R DL(164.4239 176.5058 178.01097 97.668045 -4.0767)
+A call c.getDimensionLineBetweenPoints fa:164.423900,176.505800 fa:178.010974,97.668046 d:-4.097002423 true
+R DL(164.4239 176.5058 178.01097 97.668045 -4.0970025)
+A call c.getDimensionLineBetweenPoints fa:64.947500,99.586800 fa:46.796090,123.472493 -3.4851 d:900.000000 true
+R DL(46.79609 123.472496 64.947495 99.58681 3.4851)
+A call c.getDimensionLineBetweenPoints fa:64.947500,99.586800 fa:46.796090,123.472493 d:-0.018596132 true
+R DL(46.79609 123.472496 64.947495 99.58681 0.018596131)
+@ the intersection of the segments of item 48 is Java's float point
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.computeIntersection fa:192.28,155.42 fa:199.67001,-96.15 fa:39.320007,96.240005 fa:258.91,197.04001
+R [191.96017, 166.30762]
+A call c.computeIntersection 192.28 155.42 199.67001 -96.15 39.320007 96.240005 258.91 197.04001
+R [191.96017, 166.30762]

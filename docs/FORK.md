@@ -702,6 +702,7 @@ the 15 counted are, in order:
 | 462 | viewcontroller wave, plan 4, Task 2 fix round 1 (V4-T2-F1): `splitSelectedWall` took the middle of the wall as a double sum, where Java's float sum overflows to `Infinity` (3.0E38 and 3.2E38) | `git log --grep "(V4-T2, defect 462)"` |
 | 463 | viewcontroller wave, plan 4, Task 3 (V4-T3): `getRotatedRectangle` and the readers of area paths kept doubles where Java builds floats | `git log --grep "(V4-T3, defect 463)"` |
 | 464 | viewcontroller wave, plan 4, Task 3 (V4-T3): the magnetised furniture of `PlanController` (`adjustPieceOfFurniture*`, `getReferenceWall`, `isIntersectionEmpty`) computed its floats in doubles (items 10, 24, 64) | `git log --grep "(V4-T3, defect 464)"` |
+| 465 | viewcontroller wave, plan 4, Task 3 (V4-T3): the dimension lines along a wall and between points, and the selection margin, computed floats in doubles (items 10 and 11, one half each) | `git log --grep "(V4-T3, defect 465)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6774,6 +6775,13 @@ the hit-test queries, item 24, are out of scope).
 - Before: every one of those steps was a double, so a dropped piece, door or shelf item ended a few ulps from Java's (the 10 in 200 random drags of item 64, and item 24's float parameters at the call sites) and an area test could flip on a touching margin.
 - After: each step rounds as Java's expression does (`Math.fround` at each float operation or assignment, none where the value flows straight into a callee that rounds at entry, and none for an exact halving or doubling), the float parameters are rounded at entry (T6-4), the bounds of the adjusting block come from `Path2DFloat.createTransformedShape`, the shelf points are rounded after the transform, and the side cache is read as before. `adjustPieceOfFurnitureOnWallAt`'s second wall loop, a copy of the first one with the same condition (`:2694-2708`), is removed: it can never find a wall (ruling V4-T3-1).
 - Proof: 73 of the 122 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 49 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 38 scenarios are added by this commit, 37 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+
+### The dimension lines of PlanController computed their floats in doubles (2026-12-05, viewcontroller wave, plan 4, Task 3; defect 465)
+
+- Java: `getDimensionLinesAlongWall` (`PlanController.java:2991-3108`) takes float differences for the angle of a room side, float offsets (`-(float)distance - 10 / getView().getScale()`) and drops the lines shorter than the float `0.01f` (`:3100`, item 11's half); `getMeasuringDimensionLineAt` intersects the room path with the float square `x - margin ... 2 * margin` (`:3651`, item 10's second half) and `getDimensionLineBetweenPoints(At)` rounds `margin * margin`, the atan2 differences and the end point (`:3675-3742`); `getSelectionMargin` divides to a float (`:4983`).
+- Before: all doubles: a line whose float length is exactly `0.01f` was dropped, a margin square or an end point differed in the last bit.
+- After: the float steps, the float parameters at entry (the arrays through `Float.toFloatArray`), `Math.fround(0.01)` and the float margin.
+- Proof: 15 of the 29 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 14 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 6 scenarios are added by this commit, 5 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

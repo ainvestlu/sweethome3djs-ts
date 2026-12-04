@@ -2737,8 +2737,8 @@ class PlanController extends FurnitureController implements Controller {
             for(let j: number = 0; j < roomPoints.length; j++) {{
                 const startPoint: number[] = roomPoints[j];
                 const endPoint: number[] = roomPoints[(j + 1) % roomPoints.length];
-                const deltaX: number = endPoint[0] - startPoint[0];
-                const deltaY: number = endPoint[1] - startPoint[1];
+                const deltaX: number = Math.fround(endPoint[0] - startPoint[0]);
+                const deltaY: number = Math.fround(endPoint[1] - startPoint[1]);
                 const segmentAngle: number = Math.abs(deltaX) < 1.0E-5 ? Math.PI / 2 : (Math.abs(deltaY) < 1.0E-5 ? 0 : Math.atan2(deltaY, deltaX));
                 const angleDifference: number = (segmentAngle - angle + 2 * Math.PI) % Math.PI;
                 if (angleDifference < 1.0E-5 || Math.PI - angleDifference < 1.0E-5){
@@ -2772,23 +2772,23 @@ class PlanController extends FurnitureController implements Controller {
         if (wallEndPointJoinedToPieceLeftPoint != null){
             let offset: number;
             if (pieceFrontSideAlongWallSide){
-                offset = -<number>java.awt.geom.Point2D.distance(pieceLeftPoint[0], pieceLeftPoint[1], piecePoints[0][0], piecePoints[0][1]) - 10 / this.getView().getScale();
+                offset = -Math.fround(java.awt.geom.Point2D.distance(pieceLeftPoint[0], pieceLeftPoint[1], piecePoints[0][0], piecePoints[0][1])) - Math.fround(10 / this.getView().getScale());
             } else {
-                offset = <number>java.awt.geom.Point2D.distance(pieceLeftPoint[0], pieceLeftPoint[1], piecePoints[3][0], piecePoints[3][1]) + 10 / this.getView().getScale();
+                offset = Math.fround(java.awt.geom.Point2D.distance(pieceLeftPoint[0], pieceLeftPoint[1], piecePoints[3][0], piecePoints[3][1])) + Math.fround(10 / this.getView().getScale());
             }
             /* add */(dimensionLines.push(this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(wallEndPointJoinedToPieceLeftPoint, pieceLeftPoint, offset, 0, false))>0);
         }
         if (wallEndPointJoinedToPieceRightPoint != null){
             let offset: number;
             if (pieceFrontSideAlongWallSide){
-                offset = -<number>java.awt.geom.Point2D.distance(pieceRightPoint[0], pieceRightPoint[1], piecePoints[1][0], piecePoints[1][1]) - 10 / this.getView().getScale();
+                offset = -Math.fround(java.awt.geom.Point2D.distance(pieceRightPoint[0], pieceRightPoint[1], piecePoints[1][0], piecePoints[1][1])) - Math.fround(10 / this.getView().getScale());
             } else {
-                offset = <number>java.awt.geom.Point2D.distance(pieceRightPoint[0], pieceRightPoint[1], piecePoints[2][0], piecePoints[2][1]) + 10 / this.getView().getScale();
+                offset = Math.fround(java.awt.geom.Point2D.distance(pieceRightPoint[0], pieceRightPoint[1], piecePoints[2][0], piecePoints[2][1])) + Math.fround(10 / this.getView().getScale());
             }
             /* add */(dimensionLines.push(this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(pieceRightPoint, wallEndPointJoinedToPieceRightPoint, offset, 0, false))>0);
         }
         for(let i: number = /* size */(<number>dimensionLines.length) - 1; i >= 0; i--) {{
-            if (/* get */dimensionLines[i].getLength() < 0.01){
+            if (/* get */dimensionLines[i].getLength() < Math.fround(0.01)){
                 /* remove */dimensionLines.splice(i, 1)[0];
             }
         };}
@@ -3334,6 +3334,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getMeasuringDimensionLineAt(x: number, y: number, magnetismEnabled: boolean): DimensionLine {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const margin: number = this.getSelectionMargin();
         {
             let array = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getFurniture();
@@ -3354,7 +3356,7 @@ class PlanController extends FurnitureController implements Controller {
             for(let index = 0; index < array.length; index++) {
                 let roomPath = array[index];
                 {
-                    if (roomPath.intersects(x - margin, y - margin, 2 * margin, 2 * margin)){
+                    if (roomPath.intersects(Math.fround(x - margin), Math.fround(y - margin), (2 * margin), (2 * margin))){
                         const dimensionLine: DimensionLine = this.getDimensionLineBetweenPointsAt(this.getPathPoints(roomPath, true), x, y, margin, magnetismEnabled);
                         if (dimensionLine != null){
                             return dimensionLine;
@@ -3392,10 +3394,14 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getDimensionLineBetweenPointsAt(points: number[][], x: number, y: number, margin: number, magnetismEnabled: boolean): DimensionLine {
+        points = Float.toFloatArray2D(points);
+        x = Math.fround(x);
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         for(let i: number = 0; i < points.length; i++) {{
             const nextPointIndex: number = (i + 1) % points.length;
             const distanceBetweenPointsSq: number = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1]);
-            if (distanceBetweenPointsSq > 0.01 && java.awt.geom.Line2D.ptSegDistSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1], x, y) <= margin * margin){
+            if (distanceBetweenPointsSq > 0.01 && java.awt.geom.Line2D.ptSegDistSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1], x, y) <= Math.fround(margin * margin)){
                 return this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(points[i], points[nextPointIndex], 0, distanceBetweenPointsSq, magnetismEnabled);
             }
         };}
@@ -3403,11 +3409,17 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     getDimensionLineBetweenPoints$float_A$float_A$float$boolean(point1: number[], point2: number[], offset: number, magnetismEnabled: boolean): DimensionLine {
+        point1 = Float.toFloatArray(point1);
+        point2 = Float.toFloatArray(point2);
+        offset = Math.fround(offset);
         return this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(point1, point2, offset, java.awt.geom.Point2D.distanceSq(point1[0], point1[1], point2[0], point2[1]), magnetismEnabled);
     }
 
     public getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(point1: number[], point2: number[], offset: number, distanceBetweenPointsSq: number, magnetismEnabled: boolean): DimensionLine {
-        const angle: number = Math.atan2(point1[1] - point2[1], point2[0] - point1[0]);
+        point1 = Float.toFloatArray(point1);
+        point2 = Float.toFloatArray(point2);
+        offset = Math.fround(offset);
+        const angle: number = Math.atan2(Math.fround(point1[1] - point2[1]), Math.fround(point2[0] - point1[0]));
         const reverse: boolean = angle <= -Math.PI / 2 || angle > Math.PI / 2;
         let xStart: number;
         let yStart: number;
@@ -3426,13 +3438,13 @@ class PlanController extends FurnitureController implements Controller {
             yEnd = point2[1];
         }
         if (magnetismEnabled){
-            const magnetizedLength: number = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(<number>Math.sqrt(distanceBetweenPointsSq), this.getView().getPixelLength());
+            const magnetizedLength: number = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(Math.fround(Math.sqrt(distanceBetweenPointsSq)), this.getView().getPixelLength());
             if (reverse){
-                xEnd = point2[0] - <number>(magnetizedLength * Math.cos(angle));
-                yEnd = point2[1] + <number>(magnetizedLength * Math.sin(angle));
+                xEnd = point2[0] - Math.fround(magnetizedLength * Math.cos(angle));
+                yEnd = point2[1] + Math.fround(magnetizedLength * Math.sin(angle));
             } else {
-                xEnd = point1[0] + <number>(magnetizedLength * Math.cos(angle));
-                yEnd = point1[1] - <number>(magnetizedLength * Math.sin(angle));
+                xEnd = point1[0] + Math.fround(magnetizedLength * Math.cos(angle));
+                yEnd = point1[1] - Math.fround(magnetizedLength * Math.sin(angle));
             }
         }
         return new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
@@ -4463,7 +4475,7 @@ class PlanController extends FurnitureController implements Controller {
         if (this.getPointerTypeLastMousePress() === View.PointerType.TOUCH){
             indicatorPixelMagin *= 2;
         }
-        return indicatorPixelMagin / this.getScale();
+        return Math.fround(indicatorPixelMagin / this.getScale());
     }
 
     /**

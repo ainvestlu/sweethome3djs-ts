@@ -2435,3 +2435,111 @@ state
 lock true
 call c.adjustMagnetizedPieceOfFurniture i:d2 250.3 -2.7
 state
+@ defect 465, getDimensionLineBetweenPoints: a witness of the float steps (37)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+call c.setScale 1
+call c.getDimensionLineBetweenPoints fa:-179.782500,-52.192700 fa:-379.711424,-57.524245 16.4858 d:40000.000000 true
+call c.getDimensionLineBetweenPoints fa:-179.782500,-52.192700 fa:-379.711424,-57.524245 d:3.371314234 true
+call c.getDimensionLineBetweenPoints fa:-99.819500,-31.048900 fa:49.375778,-15.532163 5.4414 d:22500.000000 true
+call c.getDimensionLineBetweenPoints fa:-99.819500,-31.048900 fa:49.375778,-15.532163 d:20.216019549 true
+call c.getDimensionLineBetweenPoints fa:144.354800,-69.249800 fa:181.806786,328.993026 10.9562 d:160000.000000 true
+call c.getDimensionLineBetweenPoints fa:144.354800,-69.249800 fa:181.806786,328.993026 d:1.887546773 true
+call c.getDimensionLineBetweenPoints fa:-171.782000,-72.447700 fa:-165.411197,-43.131956 -22.2111 d:900.000000 true
+call c.getDimensionLineBetweenPoints fa:-171.782000,-72.447700 fa:-165.411197,-43.131956 d:12.434785184 true
+call c.getDimensionLineBetweenPoints fa:-94.820800,100.361900 fa:-181.562763,50.604169 25.8421 d:10000.000000 true
+call c.getDimensionLineBetweenPoints fa:-94.820800,100.361900 fa:-181.562763,50.604169 d:-19.363556639 true
+call c.getDimensionLineBetweenPoints fa:-44.566000,19.218900 fa:-246.344819,364.595952 -2.0326 d:160000.000000 true
+call c.getDimensionLineBetweenPoints fa:-44.566000,19.218900 fa:-246.344819,364.595952 d:29.660358564 true
+call c.getDimensionLineBetweenPoints fa:183.092100,189.996900 fa:324.556960,48.619061 -20.7025 d:40000.000000 true
+call c.getDimensionLineBetweenPoints fa:183.092100,189.996900 fa:324.556960,48.619061 d:-7.663485375 true
+call c.getDimensionLineBetweenPoints fa:-3.119800,-130.442300 fa:-22.640458,-176.474288 5.5269 d:2500.000000 true
+call c.getDimensionLineBetweenPoints fa:-3.119800,-130.442300 fa:-22.640458,-176.474288 d:22.309881602 true
+@ defect 465, getDimensionLinesAlongWall: a witness of the float steps (38)
+prefs unit=CENTIMETER magnetism=false wallthickness=10.539 wallheight=250
+wall w0 27.476 5.619 -46.686 -248.962 8.198 250
+wall w1 -46.686 -248.962 234.025 -330.736 8.198 250 start=w0
+wall w2 234.025 -330.736 308.188 -76.155 8.198 250 start=w1
+wall w3 308.188 -76.155 27.476 5.619 8.198 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 45.644 50.956 107.832 88.200 -44.537 0 2.85913
+piece p1 66.732 25.777 207.486 256.937 -183.294 0 4.42892
+piece p2 52.397 62.503 115.841 305.336 -219.967 0 4.42892
+piece p3 42.072 62.31 117.579 -10.175 -119.997 0 4.42894 kind=door wallthickness=0.3847 walldistance=0.2495
+new
+call c.setScale 0.37
+call c.getDimensionLinesAlongWall i:p3 i:w0
+call c.getMeasuringDimensionLineAt -53.740 -246.742 false
+call c.getMeasuringDimensionLineAt 304.277 -79.910 false
+call c.computeRoomPointsAt 238.946 182.160
+call c.getDimensionLinesAlongWall i:p1 i:w2
+call c.getMeasuringDimensionLineAt -43.252 -239.657 false
+call c.getMeasuringDimensionLineAt 92.995 -292.681 false
+call c.computeRoomPointsAt 213.645 165.542
+call c.getDimensionLinesAlongWall i:p2 i:w2
+call c.getMeasuringDimensionLineAt 234.805 -339.691 false
+call c.getMeasuringDimensionLineAt 97.241 -291.158 false
+call c.computeRoomPointsAt 180.518 27.319
+@ defect 465, getDimensionLinesAlongWall: a witness of the float steps (39)
+prefs unit=CENTIMETER magnetism=false wallthickness=7.271 wallheight=250
+wall w0 31.877 -14.327 -92.457 -354.981 12.006 250
+wall w1 -92.457 -354.981 222.045 -469.770 12.006 250 start=w0
+wall w2 222.045 -469.770 346.379 -129.115 12.006 250 start=w1
+wall w3 346.379 -129.115 31.877 -14.327 12.006 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 94.171 16.683 101.891 273.730 -370.688 0 1.22083
+piece p1 73.476 40.77 65.986 138.329 -81.752 0 2.79163
+piece p2 106.952 29.391 153.872 -9.470 -363.057 0 2.79163
+new
+call c.setScale 0.37
+call c.getDimensionLinesAlongWall i:p2 i:w1
+call c.getMeasuringDimensionLineAt 22.690 -16.771 false
+call c.getMeasuringDimensionLineAt -28.300 -186.483 false
+call c.computeRoomPointsAt -9.003 49.834
+call c.getDimensionLinesAlongWall i:p0 i:w2
+call c.getMeasuringDimensionLineAt 347.346 -121.519 false
+call c.getMeasuringDimensionLineAt 61.729 -414.162 false
+call c.computeRoomPointsAt -18.588 179.618
+call c.getDimensionLinesAlongWall i:p0 i:w2
+call c.getMeasuringDimensionLineAt 337.052 -121.961 false
+call c.getMeasuringDimensionLineAt 192.441 -75.655 false
+call c.computeRoomPointsAt 109.704 14.682
+@ a dimension line of 0.01 centimetre along a wall is kept
+prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+wall w0 0 0 0.2 0 0.0078125 250
+wall w1 0.2 0 0.2 0.2 0.0078125 250 start=w0
+wall w2 0.2 0.2 0 0.2 0.0078125 250 start=w1
+wall w3 0 0.2 0 0 0.0078125 250 start=w2
+piece p1 0.03125 0.015625 80 0.02953125 0.01171875 0 0
+new
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+call c.getDimensionLinesAlongWall i:p1 i:w0
+call c.getDimensionLinesAlongWall i:p1 i:w3
+@ defect 465, getDimensionLineBetweenPoints: a witness of the float steps (40)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+call c.setScale 1
+call c.getDimensionLineBetweenPoints fa:132.613300,-189.639800 fa:208.862020,-213.849979 -6.9684 d:6400.000000 true
+call c.getDimensionLineBetweenPoints fa:132.613300,-189.639800 fa:208.862020,-213.849979 d:-27.195195886 true
+call c.getDimensionLineBetweenPoints fa:123.853900,-36.849300 fa:95.613589,4.411879 -21.1613 d:2500.000000 true
+call c.getDimensionLineBetweenPoints fa:123.853900,-36.849300 fa:95.613589,4.411879 d:6.658838703 true
+call c.getDimensionLineBetweenPoints fa:-195.535800,-187.713800 fa:-85.678386,-572.332245 29.8504 d:160000.000000 true
+call c.getDimensionLineBetweenPoints fa:-195.535800,-187.713800 fa:-85.678386,-572.332245 d:18.228469477 true
+call c.getDimensionLineBetweenPoints fa:68.683000,186.099900 fa:-27.405762,213.793760 14.0184 d:10000.000000 true
+call c.getDimensionLineBetweenPoints fa:68.683000,186.099900 fa:-27.405762,213.793760 d:-0.700860140 true
+call c.getDimensionLineBetweenPoints fa:160.837200,98.788500 fa:117.694534,124.061220 8.1765 d:2500.000000 true
+call c.getDimensionLineBetweenPoints fa:160.837200,98.788500 fa:117.694534,124.061220 d:4.689907436 true
+call c.getDimensionLineBetweenPoints fa:-31.424300,25.338200 fa:-60.528484,18.061768 26.7822 d:900.000000 true
+call c.getDimensionLineBetweenPoints fa:-31.424300,25.338200 fa:-60.528484,18.061768 d:-9.817898520 true
+call c.getDimensionLineBetweenPoints fa:164.423900,176.505800 fa:178.010974,97.668046 -4.0767 d:6400.000000 true
+call c.getDimensionLineBetweenPoints fa:164.423900,176.505800 fa:178.010974,97.668046 d:-4.097002423 true
+call c.getDimensionLineBetweenPoints fa:64.947500,99.586800 fa:46.796090,123.472493 -3.4851 d:900.000000 true
+call c.getDimensionLineBetweenPoints fa:64.947500,99.586800 fa:46.796090,123.472493 d:-0.018596132 true
+@ the intersection of the segments of item 48 is Java's float point
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.computeIntersection fa:192.28,155.42 fa:199.67001,-96.15 fa:39.320007,96.240005 fa:258.91,197.04001
+call c.computeIntersection 192.28 155.42 199.67001 -96.15 39.320007 96.240005 258.91 197.04001
