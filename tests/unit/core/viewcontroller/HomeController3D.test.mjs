@@ -198,12 +198,15 @@ function scenarioPreferences() {
   }
   return new ScenarioPreferences();
 }
+// A camera made without a time is at midday of the day it is made (Camera.java's default), and the fixture holds the day of printing
+// (2026-12-03): the scenarios' 13-digit timestamps, a date of today or of that day, are compared as "midday"
+const dayless = (lines) => lines.map((line) => line.replace(/\b\d{13}\b/g, 'midday'));
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller-3d/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
     // the core's IllegalArgumentException is a bridge without __classes: the tracer names it by its constructor
     const core = withUndoExceptions(playScenario(page, commands, scenarioPreferences))
       .map((line) => line.replace(/^X IllegalArgumentException: /, 'X java.lang.IllegalArgumentException: '));
-    assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'home-controller-3d')));
+    assert.deepEqual(...withoutRuntimeNpeMessages(dayless(core), dayless(javaSection(name, 'home-controller-3d'))));
   });
 }
