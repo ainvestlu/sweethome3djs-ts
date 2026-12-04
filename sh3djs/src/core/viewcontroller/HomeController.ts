@@ -1304,11 +1304,11 @@ class HomeController implements Controller {
             if (items.length === 0){
                 throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
             }
-            const first: any = items[0];
-            if (first != null && !(first instanceof <any>HomePieceOfFurniture)){
-                throw ClassCastException.cannotCast(first.constructor.__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+            const first: unknown = items[0];
+            if (first != null && !(first instanceof HomePieceOfFurniture)){
+                throw ClassCastException.cannotCast((first.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
             }
-            const piece: HomePieceOfFurniture = first;
+            const piece: HomePieceOfFurniture = <HomePieceOfFurniture>first;
             if (dz == null){
                 throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "dz" is null');
             }
