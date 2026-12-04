@@ -1360,12 +1360,12 @@ class HomeFurnitureController implements Controller {
             this.width = adjustedWidth;
             this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, adjustedWidth);
             if (oldWidth != null && adjustedWidth != null){
-                const ratio: number = adjustedWidth / oldWidth;
+                const ratio: number = Math.fround(adjustedWidth / oldWidth); // a Java float (defect 426)
                 if (updateDepth && this.proportionalDepth != null){
-                    this.setDepth$java_lang_Float$boolean$boolean$boolean(this.proportionalDepth * ratio, true, false, false);
+                    this.setDepth$java_lang_Float$boolean$boolean$boolean(Math.fround(this.proportionalDepth * ratio), true, false, false);
                 }
                 if (updateHeight && this.proportionalHeight != null){
-                    this.setHeight$java_lang_Float$boolean$boolean(this.proportionalHeight * ratio, true, false);
+                    this.setHeight$java_lang_Float$boolean$boolean(Math.fround(this.proportionalHeight * ratio), true, false);
                 }
             } else {
                 if (updateDepth){
@@ -1411,12 +1411,12 @@ class HomeFurnitureController implements Controller {
             this.depth = adjustedDepth;
             this.propertyChangeSupport.firePropertyChange(/* name */"DEPTH", oldDepth, adjustedDepth);
             if (oldDepth != null && adjustedDepth != null){
-                const ratio: number = adjustedDepth / oldDepth;
+                const ratio: number = Math.fround(adjustedDepth / oldDepth); // a Java float (defect 426)
                 if (updateWidth && this.proportionalWidth != null){
-                    this.setWidth$java_lang_Float$boolean$boolean$boolean(this.proportionalWidth * ratio, true, false, false);
+                    this.setWidth$java_lang_Float$boolean$boolean$boolean(Math.fround(this.proportionalWidth * ratio), true, false, false);
                 }
                 if (updateHeight && this.proportionalHeight != null){
-                    this.setHeight$java_lang_Float$boolean$boolean(this.proportionalHeight * ratio, true, false);
+                    this.setHeight$java_lang_Float$boolean$boolean(Math.fround(this.proportionalHeight * ratio), true, false);
                 }
             } else {
                 if (updateWidth){
@@ -1463,12 +1463,12 @@ class HomeFurnitureController implements Controller {
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, adjustedHeight);
             if (updateWidthAndDepth){
                 if (oldHeight != null && adjustedHeight != null){
-                    const ratio: number = adjustedHeight / oldHeight;
+                    const ratio: number = Math.fround(adjustedHeight / oldHeight); // a Java float (defect 426)
                     if (this.proportionalWidth != null){
-                        this.setWidth$java_lang_Float$boolean$boolean$boolean(this.proportionalWidth * ratio, true, false, false);
+                        this.setWidth$java_lang_Float$boolean$boolean$boolean(Math.fround(this.proportionalWidth * ratio), true, false, false);
                     }
                     if (this.proportionalDepth != null){
-                        this.setDepth$java_lang_Float$boolean$boolean$boolean(this.proportionalDepth * ratio, true, false, false);
+                        this.setDepth$java_lang_Float$boolean$boolean$boolean(Math.fround(this.proportionalDepth * ratio), true, false, false);
                     }
                 } else {
                     this.setWidth$java_lang_Float$boolean$boolean$boolean(null, false, false, false);

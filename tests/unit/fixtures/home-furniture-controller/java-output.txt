@@ -1430,6 +1430,73 @@ A call c.setWidth 5
 M c WIDTH NaN 5.0
 A call c.setWidth -0.0
 M c WIDTH 5.0 0.001
+@ proportional sizes keep the ratio of the width, the depth and the height
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setProportional true
+M c PROPORTIONAL false true
+A call c.setWidth 80
+M c WIDTH 40.0 80.0
+M c DEPTH 50.0 100.0
+M c HEIGHT 90.0 180.0
+A call c.setDepth 25
+M c DEPTH 100.0 25.0
+M c WIDTH 80.0 20.0
+M c HEIGHT 180.0 45.0
+A call c.setHeight 45
+A call c.setWidth 33.3
+M c WIDTH 20.0 33.3
+M c DEPTH 25.0 41.625
+M c HEIGHT 45.0 74.924995
+A call c.setDepth 77.7
+M c DEPTH 41.625 77.7
+M c WIDTH 33.3 62.159996
+M c HEIGHT 74.924995 139.85999
+A call c.setHeight 12.3
+M c HEIGHT 139.85999 12.3
+M c WIDTH 62.159996 5.4666667
+M c DEPTH 77.7 6.8333335
+A call c.setWidth 0
+M c WIDTH 5.4666667 0.001
+M c DEPTH 6.8333335 0.0012500001
+M c HEIGHT 12.3 0.0022500001
+A call c.setWidth 10
+M c WIDTH 0.001 10.0
+M c DEPTH 0.0012500001 12.500001
+M c HEIGHT 0.0022500001 22.500002
+@ proportional sizes with the ratio of a double keep Java's floats
+A piece a plain 41.3 52.7 93.1 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setProportional true
+M c PROPORTIONAL false true
+A call c.setWidth d:63.7
+M c WIDTH 41.3 63.7
+M c DEPTH 52.7 81.28306
+M c HEIGHT 93.1 143.59492
+A call c.setDepth d:19.9
+M c DEPTH 81.28306 19.9
+M c WIDTH 63.7 15.595254
+M c HEIGHT 143.59492 35.155407
+A call c.setHeight d:44.4
+M c HEIGHT 35.155407 44.4
+M c WIDTH 15.595254 19.69624
+M c DEPTH 19.9 25.132977
+A call c.setHeight d:44.5
+M c HEIGHT 44.4 44.5
+M c WIDTH 19.69624 19.7406
+M c DEPTH 25.132977 25.18958
+A call c.setWidth d:12.34
+M c WIDTH 19.7406 12.34
+M c DEPTH 25.18958 15.7462
+M c HEIGHT 44.5 27.81729
+A call c.setDepth d:0.0001
+M c DEPTH 15.7462 0.001
+M c WIDTH 12.34 0.001
+M c HEIGHT 27.81729 0.0017666034
 @ proportional sizes cleared by a null width empty the depth and the height
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
@@ -1472,6 +1539,43 @@ M c DEPTH 30.0 7.5
 A call c.setDepth null
 M c DEPTH 7.5 null
 M c WIDTH 45.0 null
+@ the private shapes of the width, depth and height setters
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setWidth 80 true false false
+M c WIDTH 40.0 80.0
+A call c.setWidth 0.0005 true true true
+M c WIDTH 80.0 0.001
+M c DEPTH 50.0 0.001
+M c HEIGHT 90.0 0.0011250001
+A call c.setDepth 30 false true true
+M c DEPTH 0.001 30.0
+M c WIDTH 0.001 2399999.8
+M c HEIGHT 0.0011250001 33.75
+A call c.setDepth 0.0001 true true true
+M c DEPTH 30.0 0.001
+M c WIDTH 2399999.8 79.99999
+M c HEIGHT 33.75 0.0011250001
+A call c.setHeight 60 true true
+M c HEIGHT 0.0011250001 60.0
+M c WIDTH 79.99999 4266666.0
+M c DEPTH 0.001 1600000.0
+A call c.setHeight 0.0002 true true
+M c HEIGHT 60.0 0.001
+M c WIDTH 4266666.0 71.1111
+M c DEPTH 1600000.0 26.666666
+A call c.setHeight 70 false true
+M c HEIGHT 0.001 70.0
+M c WIDTH 71.1111 4977777.0
+M c DEPTH 26.666666 1866666.6
+A call c.setWidth null false true true
+M c WIDTH 4977777.0 null
+M c DEPTH 1866666.6 null
+M c HEIGHT 70.0 null
+A call c.setDepth null false true true
+A call c.setHeight null false true
 @ not deformable pieces make the sizes proportional
 A piece a plain 40 50 90 100 200 5 0.5 deformable=false
 A select a
@@ -2473,3 +2577,47 @@ M a beta null '4'
 M a omega null '5'
 U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
 P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+@ the angle in degrees of the radians whose degrees are close to a half
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAngle 0.008726646
+M c ANGLE 0.5 0.008726646
+M c ANGLE_IN_DEGREES 29 0
+A call c.setAngle 0.026179938
+M c ANGLE 0.008726646 0.026179938
+M c ANGLE_IN_DEGREES 0 1
+A call c.setAngle 0.061086524
+M c ANGLE 0.026179938 0.061086524
+M c ANGLE_IN_DEGREES 1 4
+A call c.setAngle 0.09599311
+M c ANGLE 0.061086524 0.09599311
+M c ANGLE_IN_DEGREES 4 6
+A call c.setAngle 0.16580628
+M c ANGLE 0.09599311 0.16580628
+M c ANGLE_IN_DEGREES 6 9
+A call c.setAngle 0.3577925
+M c ANGLE 0.16580628 0.3577925
+M c ANGLE_IN_DEGREES 9 21
+A call c.setAngle 0.37524578
+M c ANGLE 0.3577925 0.37524578
+A call c.setAngle 0.46251225
+M c ANGLE 0.37524578 0.46251225
+M c ANGLE_IN_DEGREES 21 27
+@ undoing or redoing an edit twice fails as an undoable edit does
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setX 150
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A redo 0
+X javax.swing.undo.CannotRedoException: null
+A undo 0
+A undo 0
+X javax.swing.undo.CannotUndoException: null
+A redo 0
+A redo 0
+X javax.swing.undo.CannotRedoException: null

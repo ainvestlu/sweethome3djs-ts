@@ -613,6 +613,34 @@ call c.setWidth NaN
 call c.setWidth 5
 call c.setWidth -0.0
 
+@ proportional sizes keep the ratio of the width, the depth and the height
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setProportional true
+call c.setWidth 80
+call c.setDepth 25
+call c.setHeight 45
+call c.setWidth 33.3
+call c.setDepth 77.7
+call c.setHeight 12.3
+call c.setWidth 0
+call c.setWidth 10
+
+@ proportional sizes with the ratio of a double keep Java's floats
+piece a plain 41.3 52.7 93.1 100 200 5 0.5
+select a
+new
+listen c
+call c.setProportional true
+call c.setWidth d:63.7
+call c.setDepth d:19.9
+call c.setHeight d:44.4
+call c.setHeight d:44.5
+call c.setWidth d:12.34
+call c.setDepth d:0.0001
+
 @ proportional sizes cleared by a null width empty the depth and the height
 piece a plain 40 50 90 100 200 5 0.5
 select a
@@ -638,6 +666,22 @@ call c.setHeight 100
 call c.setHeight null
 call c.setWidth 45
 call c.setDepth null
+
+@ the private shapes of the width, depth and height setters
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setWidth 80 true false false
+call c.setWidth 0.0005 true true true
+call c.setDepth 30 false true true
+call c.setDepth 0.0001 true true true
+call c.setHeight 60 true true
+call c.setHeight 0.0002 true true
+call c.setHeight 70 false true
+call c.setWidth null false true true
+call c.setDepth null false true true
+call c.setHeight null false true
 
 @ not deformable pieces make the sizes proportional
 piece a plain 40 50 90 100 200 5 0.5 deformable=false
@@ -1273,3 +1317,29 @@ new
 listen a
 call c.setAdditionalProperties addl:zeta=1,alpha=2,mu=3,beta=4,omega=5
 call c.modifyFurniture
+
+@ the angle in degrees of the radians whose degrees are close to a half
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAngle 0.008726646
+call c.setAngle 0.026179938
+call c.setAngle 0.061086524
+call c.setAngle 0.09599311
+call c.setAngle 0.16580628
+call c.setAngle 0.3577925
+call c.setAngle 0.37524578
+call c.setAngle 0.46251225
+
+@ undoing or redoing an edit twice fails as an undoable edit does
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setX 150
+call c.modifyFurniture
+redo 0
+undo 0
+undo 0
+redo 0
+redo 0
