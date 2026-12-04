@@ -1282,11 +1282,14 @@ nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableE
   `ResizedPieceOfFurniture.setPieceOfFurnitureSize`, does not round; a mouse resize of a piece whose size in the plan differs from its size). The 57 left keep one of two reasons that hold in every class: a receiver
   that rounds again as its first statement, the step's only use (`Math.fround` is idempotent for every double: beyond the overflow threshold, a subnormal, a signed zero and NaN alike; no receiver named is
   overridden), or callers that pass a float (each named: parameters rounded at the caller's entry, getters of fields that only rounding setters write, the controller's margins, normal floats because `setScale`
-  keeps the scale within [0.01, 10], so the selection margin halves exactly). Reverted one at a time, none of the 57 turns one of the 483 scenarios red, and a sweep of their mutants at the values of every class
+  keeps the scale within [0.01, 10], so the selection margin halves exactly; `setScale(NaN)` keeps NaN, which `Math.min` and `Math.max` pass on, and a NaN margin is kept as it is by `Math.fround`: unobservable
+  all the same, a correction of Task 5 to the first wording). Reverted one at a time, none of the 57 turns one of the 483 scenarios red, and a sweep of their mutants at the values of every class
   (`sweep.mjs`, 5 078 calls) prints the core's lines. Also checked: the angle point's `/ 2` (Java halves in floats, the core keeps the double) differs only for an odd subnormal sum, which moves the point by
   2^-150 against a float `x` and a normal margin: no comparison changes. `float-steps.txt`: 133 pinned, 57 unpinned; programs and results: `witness-search-task4.txt`, searches 9-12. Left to Task 5 (its region,
   `PlanController.java:8642-9246`): `ResizedPieceOfFurniture.setPieceOfFurnitureSize` takes no entry round and computes `width / piece.getWidth()` and `piece.getWidthInPlan() * width / piece.getWidth()` in doubles,
   where Java divides and multiplies in floats. Cost if wrong: a step kept unpinned for a reason another class breaks; each reason names its receiver's file and line.
+  The tag `V4-T4-F3` names two fix rounds: fix round 2's commits (7d2ae4e, a2f804f) were tagged with it before this ruling took the name, so `git log --grep V4-T4-F3` finds both rounds (fix round 4's are
+  db1bb73 and 1af3adb).
 - **V4-T4-N (no other mismatch).** After the six defects: 2 700 random scenes of 6 to 14 calls of the region (the fuzz of this task, seeds 3 and 6-13: selection, deletion, move, room points, hit tests, undo and redo at doubles and
   at coordinates near 100000) differ from Java in 3 scenes, all by item 72 (the area format), and 139 680 hit-test calls not at all; the 16 `post*` witnesses, `isRoomPointsComputableAt`'s `-0.0` and the rest of the region's
   public methods have each a scenario.

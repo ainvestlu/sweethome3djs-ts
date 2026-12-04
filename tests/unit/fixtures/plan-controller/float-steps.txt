@@ -254,7 +254,8 @@
 #                         no receiver is overridden (no subclass of PlanController, Wall, Room, DimensionLine; HomeFurnitureGroup, HomeDoorOrWindow, HomeLight and HomeShelfUnit override none of the piece setters named)
 #                         and none is a harness answer;
 #   the callers pass a float - every caller is named and hands a float: a parameter rounded at the caller's entry, a getter of a field written only through rounding setters, or the margin of the
-#                         controller (4, 5, 8 or 15 / a scale that setScale keeps within [0.01, 10], a normal float, whose halving is exact): the fround is the identity on a float in every class above.
+#                         controller (4, 5, 8 or 15 / a scale that setScale keeps within [0.01, 10], a normal float, whose halving is exact; setScale(NaN) keeps NaN, which Math.min and Math.max pass on, so a margin
+#                         can also be NaN, which fround keeps as it is): the fround is the identity on a float and on NaN in every class above.
 # Fix round 4 swept the 61 steps then unpinned against those classes (witness-search-task4.txt, searches 9-12): the four text-bound sums overflow (pinned, the review's witnesses), the door ratio of addFurniture
 # is not at least 1 in floats (pinned: a door whose computed intersection area is 0.1 % larger than its own, at x near 6.4E6), and setPieceOfFurnitureSize's receiver does not round (pinned: the resize states
 # hand it doubles); the 57 others are reasoned, and the sweep's mutants print the core's lines at every probe value.
