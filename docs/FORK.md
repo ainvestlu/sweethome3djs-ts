@@ -6826,6 +6826,7 @@ the hit-test queries, item 24, are out of scope).
 - Before: doubles (a door of 200.3 resized from 90.04 to 90 in a group had a height in plan of 200.21101, Java's is 200.21103).
 - After: `Math.fround` of the quotient and of each product; the divergence scenario of `home-controller` moves to its `scenarios.txt`.
 - Proof: of the 4 float steps of the defect's methods (each `Math.fround(` of them) 1 are pinned: reverting one alone turns a scenario red; the other 3 are listed one by one, with the reason, in `tests/unit/fixtures/plan-controller/float-steps.txt` and in ruling V4-T3-9. 2 scenarios are added by this commit, 2 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+- Fix round 2: the three products no longer carry a `Math.fround`: each goes straight into `setWidthInPlan`, `setDepthInPlan` or `setHeightInPlan`, which round at entry (the quotient's round stays and is pinned; ruling V4-T3-F2).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
