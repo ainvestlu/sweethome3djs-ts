@@ -8,6 +8,7 @@
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
+//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`; V3-T7-F3)
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -77,6 +78,26 @@ export function anyProblems(root, files) {
   return out;
 }
 
+/** The JSweet idioms a finished file no longer holds (V3-T7-F3), each a [pattern, label]. `<any>` and `getSubList<any>` are `any`s: anyProblems counts them. */
+const IDIOMS = [
+  [/\/\* [A-Za-z]+ \*\//g, 'JSweet method marker', (m) => m],      // JSweet's `/* contains */`, `/* floatValue */`: one word between the stars
+  [/for ?\(let index\d+/g, 'JSweet numbered loop index', (m) => m],  // `for(let index1 =`: JSweet numbers the nested ones; a plain `index` loop is ours
+  [/\$java_/g, 'JSweet $java_ name', () => ''],
+];
+
+/** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. */
+export function idiomProblems(root, files) {
+  const out = [];
+  for (const f of files) {
+    readFileSync(join(root, f), 'utf8').split('\n').forEach((line, i) => {
+      for (const [re, label, show] of IDIOMS) {
+        for (const m of line.matchAll(re)) out.push(`${f}:${i + 1}: ${label}${show(m[0]) ? ' ' + show(m[0]) : ''}`);
+      }
+    });
+  }
+  return out;
+}
+
 /**
  * Every path of any committed version of the list under git repository <repo> must be in <list>, unless it is no longer in
  * <core> (the file was deleted). Throws when the history cannot be read (no repository) or is cut (a shallow clone, whose
@@ -118,7 +139,7 @@ function main(argv) {
   let problems;
   if (mode === '--check') {
     problems = listProblems(list, core);
-    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list)];
+    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
     problems = historyProblems(root, list, core);

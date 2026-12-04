@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, anyProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, idiomProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -118,5 +118,43 @@ test('--check fails on a listed file with an any that compiles under --strict', 
     const r = spawnSync('node', [join(dirname(fileURLToPath(import.meta.url)), '../../bin/lib/strict-check.mjs'), '--check', root], { encoding: 'utf8' });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /Bad\.ts: 1 any/);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3); plain code and an indexed loop are none', () => {
+  const text = [
+    'var ok = 1;',                                             // 1
+    'for (let index = 0; index < a.length; index++) {}',       // 2: an indexed loop of our own is fine
+    'var b = a.indexOf(x) >= 0 /* contains */;',               // 3
+    'a.splice(0, 1 /* removeAll */);',                         // 4
+    'var c = /* floatValue */d;',                              // 5
+    'var e = f./* toArray */slice();',                         // 6
+    'for(let index12 = 0; index12 < a.length; index12++) {}',  // 7
+    'var g = $java_lang_Object;',                              // 8
+    '// a comment of several words /* not a marker */ is not a marker',  // 9
+    'var h = 1; /* two words */',                              // 10
+  ].join('\n') + '\n';
+  const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: text });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    assert.deepEqual(idiomProblems(root, []), []);
+    assert.deepEqual(idiomProblems(root, [BAD]), [
+      `${BAD}:3: JSweet method marker /* contains */`,
+      `${BAD}:4: JSweet method marker /* removeAll */`,
+      `${BAD}:5: JSweet method marker /* floatValue */`,
+      `${BAD}:6: JSweet method marker /* toArray */`,
+      `${BAD}:7: JSweet numbered loop index for(let index12`,
+      `${BAD}:8: JSweet $java_ name`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--check fails on a listed file with a JSweet idiom that compiles under --strict', () => {
+  const { root, put } = tree({ [BAD]: 'var a = 1; /* contains */\n' });
+  try {
+    put(LIST_PATH, JSON.stringify([BAD]));
+    const r = spawnSync('node', [join(dirname(fileURLToPath(import.meta.url)), '../../bin/lib/strict-check.mjs'), '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Bad\.ts:1: JSweet method marker/);
   } finally { rmSync(root, { recursive: true }); }
 });
