@@ -1054,6 +1054,18 @@ A call c.getModelPresetTransformations 0
 R [T(first [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]]),T(second [[0.5, 0.0, 0.0, 0.0], [0.0, 0.25, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])]
 A call c.getModelPresetTransformations 1
 R [T(a [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], [9.0, 10.0, 11.0, 12.0]])]
+@ the preset transformations of a catalog piece fail at the index after the valid ones
+A catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=Open prop:modelPresetTransformations_1=first_1_0_0_0_0_1_0_0_0_0_1_0_second_0.5_0_0_0_0_0.25_0_0_0_0_1_0 prop:modelPresetTransformationsName_2=Bad prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_zero prop:modelPresetTransformationsName_3=Odd prop:modelPresetTransformations_3=x_1_0 prop:modelPresetTransformationsName_4=Last prop:modelPresetTransformations_4=a_1_2_3_4_5_6_7_8_9_10_11_12
+A register k
+A piece a plain 40 50 90 100 200 5 0.5 id=k1
+A select a
+A new
+Invalid value in preset transformations matrices for k1
+java.lang.NumberFormatException: For input string: "zero"
+A call c.getModelPresetTransformations 2
+X java.lang.IndexOutOfBoundsException: Index 2 out of bounds for length 2
+A call c.getModelPresetTransformations 3
+X java.lang.IndexOutOfBoundsException: Index 3 out of bounds for length 2
 @ the preset transformations stop at the first missing name and need a matrix text
 A catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=One prop:modelPresetTransformationsName_2=Two prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_0 prop:modelPresetTransformationsName_4=Four prop:modelPresetTransformations_4=x_1_0_0_0_0_1_0_0_0_0_1_0
 A register k
@@ -2895,6 +2907,14 @@ A call c.setAngle NaN
 M c ANGLE -Infinity NaN
 A call c.setAngle 0
 M c ANGLE NaN 0.0
+@ the preset transformations at an index that does not exist fail as a list does
+A new
+A call c.getModelPresetTransformations 0
+X java.lang.IndexOutOfBoundsException: Index: 0
+A call c.getModelPresetTransformations -1
+X java.lang.IndexOutOfBoundsException: Index: -1
+A call c.getModelPresetTransformations 5
+X java.lang.IndexOutOfBoundsException: Index: 5
 @ undoing or redoing an edit twice fails as an undoable edit does
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
@@ -2967,6 +2987,16 @@ A new
 A call c.setModelMirrored null
 A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
 X java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()" is null
+@ the preset transformations at an index that does not exist of a piece without presets fail as an ArrayList does
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.getModelPresetTransformations 0
+X java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+A call c.getModelPresetTransformations -1
+X java.lang.IndexOutOfBoundsException: Index -1 out of bounds for length 0
+A call c.getModelPresetTransformations 5
+X java.lang.IndexOutOfBoundsException: Index 5 out of bounds for length 0
 @ the visibility of the pieces of a group is not editable and the group itself is
 A piece a plain 40 50 90 100 200 5 0.5
 A piece b plain 40 50 90 140 200 5 0.5

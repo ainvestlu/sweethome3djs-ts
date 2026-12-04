@@ -383,6 +383,15 @@ call c.getModelPresetTransformationsNames
 call c.getModelPresetTransformations 0
 call c.getModelPresetTransformations 1
 
+@ the preset transformations of a catalog piece fail at the index after the valid ones
+catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=Open prop:modelPresetTransformations_1=first_1_0_0_0_0_1_0_0_0_0_1_0_second_0.5_0_0_0_0_0.25_0_0_0_0_1_0 prop:modelPresetTransformationsName_2=Bad prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_zero prop:modelPresetTransformationsName_3=Odd prop:modelPresetTransformations_3=x_1_0 prop:modelPresetTransformationsName_4=Last prop:modelPresetTransformations_4=a_1_2_3_4_5_6_7_8_9_10_11_12
+register k
+piece a plain 40 50 90 100 200 5 0.5 id=k1
+select a
+new
+call c.getModelPresetTransformations 2
+call c.getModelPresetTransformations 3
+
 @ the preset transformations stop at the first missing name and need a matrix text
 catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=One prop:modelPresetTransformationsName_2=Two prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_0 prop:modelPresetTransformationsName_4=Four prop:modelPresetTransformations_4=x_1_0_0_0_0_1_0_0_0_0_1_0
 register k
@@ -1534,6 +1543,12 @@ call c.setAngle -Infinity
 call c.setAngle NaN
 call c.setAngle 0
 
+@ the preset transformations at an index that does not exist fail as a list does
+new
+call c.getModelPresetTransformations 0
+call c.getModelPresetTransformations -1
+call c.getModelPresetTransformations 5
+
 @ undoing or redoing an edit twice fails as an undoable edit does
 piece a plain 40 50 90 100 200 5 0.5
 select a
@@ -1601,6 +1616,14 @@ select d
 new
 call c.setModelMirrored null
 call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ the preset transformations at an index that does not exist of a piece without presets fail as an ArrayList does
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.getModelPresetTransformations 0
+call c.getModelPresetTransformations -1
+call c.getModelPresetTransformations 5
 
 @ the visibility of the pieces of a group is not editable and the group itself is
 piece a plain 40 50 90 100 200 5 0.5

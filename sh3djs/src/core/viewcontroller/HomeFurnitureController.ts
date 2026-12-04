@@ -146,6 +146,9 @@ class HomeFurnitureController implements Controller {
 
     /*private*/ sashes: Sash[];
 
+    /** Java's Collections.emptyList() of the presets of an empty selection, which tells another message from an ArrayList's when it is indexed. */
+    static readonly EMPTY_PRESETS: Array<Transformation[]> = [];
+
     public constructor(home?: any, preferences?: any, viewFactory?: any, contentManager?: any, undoSupport?: any) {
         if (((home != null && home instanceof <any>Home) || home === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null) && ((undoSupport != null && undoSupport instanceof <any>javax.swing.undo.UndoableEditSupport) || undoSupport === null)) {
             let __args = arguments;
@@ -471,7 +474,7 @@ class HomeFurnitureController implements Controller {
             this.setPaint(null);
             this.setModelTransformations$com_eteks_sweethome3d_model_Transformation_A(null);
             this.modelPresetTransformationsNames = /* emptyList */[];
-            this.modelPresetTransformations = /* emptyList */[];
+            this.modelPresetTransformations = HomeFurnitureController.EMPTY_PRESETS;
             this.doorOrWindow = false;
             this.wallThickness = 1;
             this.wallDistance = 0;
@@ -1707,7 +1710,11 @@ class HomeFurnitureController implements Controller {
      * @return {com.eteks.sweethome3d.model.Transformation[]}
      */
     public getModelPresetTransformations(index: number): Transformation[] {
-        return /* get */this.modelPresetTransformations[index];
+        // Collections.emptyList().get(index) of an empty selection (HFC:315-316) says "Index: <index>", an ArrayList's get its length (defect 434)
+        if (this.modelPresetTransformations === HomeFurnitureController.EMPTY_PRESETS) {
+            throw new IndexOutOfBoundsException("Index: " + index);
+        }
+        return this.modelPresetTransformations[Objects.checkIndex(index, this.modelPresetTransformations.length)];
     }
 
     /**
