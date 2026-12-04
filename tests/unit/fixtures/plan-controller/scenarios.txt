@@ -22275,3 +22275,10 @@ move 259.85003662109375 97.30510711669922
 move 93.55895233154297 -23.392879486083984
 escape
 state
+@ a room point at the margin's distance from the point of the room creation state is magnetised by the float square of the margin (defect 482)
+room q0 -182.23048400878906,-40.190067291259766;117.76951599121094,-29.190067291259766;-62.23048400878906,249.8099365234375
+new
+call c.setScale 3
+mode ROOM_CREATION
+move -183.5637969970703 -40.18269348144531
+state

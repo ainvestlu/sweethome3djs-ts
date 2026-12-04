@@ -540,3 +540,8 @@
 # pinned   task5 :11175 Math.fround(margin * margin)){ | killed by 1 scenario(s) (defect 481)
 # pinned   task5 :11182 Math.fround(alpha * xClosestObject + beta) | killed by 1 scenario(s) (defect 481)
 # pinned   task5 :11183 Math.fround(margin * margin)){ | killed by 1 scenario(s) (defect 481)
+# unpinned task5 :10870 Math.fround(x) | the callers pass a float: RoomCreationState and RoomDrawingState (the controller's x and y, the last move); RoomResizeState hands the double x - deltaXToResizePoint today (its own step, Tasks 6-7's region), and the designed resizes of search 11 found no witness through it (defect 482)
+# unpinned task5 :10871 Math.fround(y) | the callers pass a float: as x (:10870) (defect 482)
+# pinned   task5 :10892 Math.fround(margin * margin) | killed by 1 scenario(s) (defect 482)
+# unpinned task5 :10900 Math.fround(x) | the callers pass a float: its only caller, magnetize, hands it its own x rounded at entry (:10870) (defect 482)
+# unpinned task5 :10901 Math.fround(y) | the callers pass a float: its only caller, magnetize, hands it its own y rounded at entry (:10871) (defect 482)

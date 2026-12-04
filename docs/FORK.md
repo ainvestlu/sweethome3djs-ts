@@ -719,6 +719,7 @@ the 15 counted are, in order:
 | 479 | viewcontroller wave, plan 4, Task 5 (V4-T5): `PointWithAngleMagnetism` (the point a wall, room, polyline or dimension line end, or an aligned move, is magnetised to) computed in doubles where Java works in floats | `git log --grep "(V4-T5, defect 479)"` |
 | 480 | viewcontroller wave, plan 4, Task 5 (V4-T5): `WallPointWithAngleMagnetism` (a wall point magnetised to the ends of the other walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 480)"` |
 | 481 | viewcontroller wave, plan 4, Task 5 (V4-T5): `RoomPointWithAngleMagnetism` (a room point magnetised to the points of the rooms and the corners of the walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 481)"` |
+| 482 | viewcontroller wave, plan 4, Task 5 (V4-T5): `PointMagnetizedToClosestWallOrRoomPoint` compared the closest distance with a double square of the margin and took no float parameters | `git log --grep "(V4-T5, defect 482)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7007,6 +7008,19 @@ the hit-test queries, item 24, are out of scope).
 - Proof: 18 scenarios printed by OpenJDK 21 ("a room point magnetised to the points of other rooms and walls: ... (defect 481)"), 12 of the first 17 red before the fix, each step but the entry
   rounds red with its own revert (17 of 21 pinned). The points come from the emulator of defect 480 (`wp-emu.mjs`, `witness-search-task5.txt`, searches 8-10): room points and wall corners at the
   margin's float, ties of two gaps near the origin (two walls, so that the tied corners have different abscissas), and a room point scanned around the margin's distance along the drawn side.
+
+### PlanController's PointMagnetizedToClosestWallOrRoomPoint compared with a double square of the margin (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 482)
+
+- Java: `PointMagnetizedToClosestWallOrRoomPoint(Room editedRoom, int editedPointIndex, float x, float y)` (`PlanController.java:9188-9206`) magnetises the point when the closest distance is
+  `<= margin * margin`, a float product, and `updateMagnetizedPoint(int, float x, float y, double, float [][])` takes floats.
+- Before: the square of the margin was a double and the parameters were not rounded. A room point at the margin's distance from the point of the room creation state, at the scale 3, was not
+  magnetised by the core where Java's float square magnetises it.
+- After: `Math.fround` of the square, and of the parameters of `magnetize` (Java's four-parameter constructor, ruling V4-T5-1) and of `updateMagnetizedPoint`.
+- Reach: every room drawn, created or resized with the magnetism on.
+- Proof: the scenario "a room point at the margin's distance ... (defect 482)", printed by OpenJDK 21, red before the fix and with the square's round reverted (`witness-search-task5.txt`, search 11).
+  The entry rounds are unpinned: the room creation and drawing states hand floats; the room resize state hands the double `x - deltaXToResizePoint` today (its own step, Tasks 6-7), and the
+  designed search of resizes at the margin's distance (search 11) found no point where that double and its float decide differently once the state's other steps agree with Java;
+  `updateMagnetizedPoint`'s only caller hands it `magnetize`'s rounded point.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

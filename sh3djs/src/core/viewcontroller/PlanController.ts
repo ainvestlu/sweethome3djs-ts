@@ -10866,6 +10866,9 @@ namespace PlanController {
          * Java's four-parameter constructor, which the two-parameter one calls with <code>null</code> and -1.
          */
         magnetize(__parent: PlanController, editedRoom: Room, editedPointIndex: number, x: number, y: number) {
+            // Java's float parameters and the float square of the margin (PlanController.java:9188-9206, defect 482)
+            x = Math.fround(x);
+            y = Math.fround(y);
             const margin: number = __parent.getSelectionMargin();
             let smallestDistance: number = 1.7976931348623157E308;
             {
@@ -10886,7 +10889,7 @@ namespace PlanController {
                     }
                 }
             }
-            this.magnetized = smallestDistance <= margin * margin;
+            this.magnetized = smallestDistance <= Math.fround(margin * margin);
             if (!this.magnetized){
                 this.x = x;
                 this.y = y;
@@ -10894,6 +10897,8 @@ namespace PlanController {
         }
 
         updateMagnetizedPoint(editedPointIndex: number, x: number, y: number, smallestDistance: number, points: number[][]): number {
+            x = Math.fround(x);
+            y = Math.fround(y);
             for(let i: number = 0; i < points.length; i++) {{
                 if (i !== editedPointIndex){
                     const distance: number = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], x, y);

@@ -689,3 +689,65 @@
 # }
 # console.error(JSON.stringify(found));
 # console.log(out.join('\n'));
+#
+# 11. search482.mjs and search482b.mjs (node search482.mjs 1 4; node search482b.mjs 1 2; defect 482): the room creation state's point at the margin's distance from a room point, scanned until
+#    the float and the double squares of the margin decide differently (4 found, one kept); then room points resized to the margin's distance from another room's point, the resize state's
+#    double x - (press - point) kept only where it rounds to Java's float point: 4 candidates, none differs from Java on the core with the entry rounds removed (the resize state's own
+#    magnetisation at the press moves the point first, so the candidates do not land where the search aimed).
+# // designed search for PointMagnetizedToClosestWallOrRoomPoint's square of the margin (defect 482): the room creation state's point at the margin's distance from a room point, the room point
+# // scanned over the floats around that distance; kept when the float square (Java) and the double square decide differently. usage: node search482.mjs <seed> <count>
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 4);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const out = [];
+# let found = 0;
+# for (let n = 0; n < 100000 && found < N; n++) {
+#   const scale = fr([1.1, 1.3, 1.7, 3, 1.5][Math.floor(rnd() * 5)]);
+#   const m = fr(4 / scale);
+#   const px = fr((rnd() - 0.5) * 400), py = fr((rnd() - 0.5) * 400);
+#   const a = rnd() * 2 * Math.PI;
+#   for (let k = -80; k <= 80; k++) {
+#     const qx = fr(px + m * Math.cos(a) + k * Math.abs(px + m) * 2 ** -23), qy = fr(py + m * Math.sin(a));
+#     const d2 = (qx - px) ** 2 + (qy - py) ** 2;
+#     if ((d2 <= fr(m * m)) !== (d2 <= m * m)) {
+#       found++;
+#       out.push(`@ a room point at the margin's distance from the point of the room creation state, magnetised by the float square of the margin (${found})`,
+#         `room q0 ${qx},${qy};${fr(qx + 300)},${fr(qy + 11)};${fr(qx + 120)},${fr(qy + 290)}`, 'new', `call c.setScale ${scale}`, 'mode ROOM_CREATION', `move ${px} ${py}`, 'state');
+#       break;
+#     }
+#   }
+# }
+# console.log(out.join('\n'));
+# // designed search for PointMagnetizedToClosestWallOrRoomPoint's entry rounds (defect 482): a room point resized with the magnetism on to a point at the margin's distance from another room's
+# // point; the resize state hands the point as the double x - (press - point) today (RoomResizeState, Tasks 6-7), kept when that double rounds to Java's float point and the double and the
+# // float decide the magnetism differently. usage: node search482b.mjs <seed> <count>
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 4);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const out = []; const found = { x: 0, y: 0 };
+# for (let n = 0; n < 200000 && (found.x < N || found.y < N); n++) {
+#   const scale = fr([1.1, 1.3, 1.7, 3, 1.5, 1][Math.floor(rnd() * 6)]);
+#   const m = fr(4 / scale);
+#   const qx = fr((rnd() - 0.5) * 400), qy = fr((rnd() - 0.5) * 400);
+#   const ax = fr(qx + 100 + rnd() * 100), ay = fr(qy + 100 + rnd() * 100);
+#   const ox = fr((rnd() - 0.5) * 2 + (rnd() - 0.5) * 2 ** -14), oy = fr((rnd() - 0.5) * 2 + (rnd() - 0.5) * 2 ** -14);
+#   const px0 = fr(ax + ox), py0 = fr(ay + oy);
+#   const dxJ = fr(px0 - ax), dyJ = fr(py0 - ay), dxD = px0 - ax, dyD = py0 - ay;
+#   const a = rnd() * 2 * Math.PI;
+#   for (let k = -80; k <= 80; k++) {
+#     const tx = qx + m * Math.cos(a), ty = qy + m * Math.sin(a);
+#     const mx = fr(tx + dxJ + k * Math.max(Math.abs(tx), 1) * 2 ** -23), my = fr(ty + dyJ);
+#     const nxJ = fr(mx - dxJ), nyJ = fr(my - dyJ), nxD = mx - dxD, nyD = my - dyD;
+#     if (fr(nxD) !== nxJ || fr(nyD) !== nyJ) continue;
+#     const J = (nxJ - qx) ** 2 + (nyJ - qy) ** 2 <= fr(m * m);
+#     for (const [s, d2] of [['x', (nxD - qx) ** 2 + (nyJ - qy) ** 2], ['y', (nxJ - qx) ** 2 + (nyD - qy) ** 2]]) {
+#       if (found[s] < N && (d2 <= fr(m * m)) !== J) {
+#         found[s]++;
+#         out.push(`@ pmwr witness E${s} ${found[s] - 1}`, `room r0 ${ax},${ay};${fr(ax + 250)},${fr(ay + 13)};${fr(ax + 90)},${fr(ay + 270)}`,
+#           `room q1 ${qx},${qy};${fr(qx - 250)},${fr(qy - 9)};${fr(qx - 80)},${fr(qy - 260)}`, 'new', `call c.setScale ${scale}`, 'listen home', 'select r0', `press ${px0} ${py0}`, `move ${mx} ${my}`, 'escape', 'state');
+#       }
+#     }
+#   }
+# }
+# console.error(JSON.stringify(found));
+# console.log(out.join('\n'));

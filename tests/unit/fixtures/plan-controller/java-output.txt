@@ -61686,3 +61686,21 @@ V setAlignmentFeedback Room null 93.55895 -23.39288 false
 A state
 RM q0 [[153.87108, -3.039382], [453.8711, 3.960618], [303.8711, 276.96063]] lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.7
+@ a room point at the margin's distance from the point of the room creation state is magnetised by the float square of the margin (defect 482)
+A room q0 -182.23048400878906,-40.190067291259766;117.76951599121094,-29.190067291259766;-62.23048400878906,249.8099365234375
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move -183.5637969970703 -40.18269348144531
+V setAlignmentFeedback Room null -182.23048 -40.190067 true
+A state
+RM q0 [[-182.23048, -40.190067], [117.769516, -29.190067], [-62.230484, 249.80994]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=3.0

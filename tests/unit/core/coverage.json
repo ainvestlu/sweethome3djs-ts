@@ -3169,8 +3169,8 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 18091,
-      "total": 19292
+      "covered": 18096,
+      "total": 19297
     },
     "branches": {
       "covered": 2932,
