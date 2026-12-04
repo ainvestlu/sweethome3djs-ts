@@ -1725,7 +1725,10 @@ class HomeController implements Controller {
     /** Package-private in Java: the undoable edits of the background image call it. */
     static doToggleBackgroundImageVisibility(home: Home): void {
         const selectedLevel: Level | null = home.getSelectedLevel();
-        const oldImage: BackgroundImage = <BackgroundImage>(selectedLevel != null ? selectedLevel.getBackgroundImage() : home.getBackgroundImage());
+        const oldImage: BackgroundImage | null = selectedLevel != null ? selectedLevel.getBackgroundImage() : home.getBackgroundImage();
+        if (oldImage == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.BackgroundImage.getImage()" because "backgroundImage" is null');
+        }
         const backgroundImage: BackgroundImage = new BackgroundImage(oldImage.getImage(), oldImage.getScaleDistance(),
             oldImage.getScaleDistanceXStart(), oldImage.getScaleDistanceYStart(), oldImage.getScaleDistanceXEnd(), oldImage.getScaleDistanceYEnd(),
             oldImage.getXOrigin(), oldImage.getYOrigin(), !oldImage.isVisible());
