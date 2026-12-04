@@ -693,7 +693,7 @@ the 15 counted are, in order:
 | 453 | viewcontroller wave, plan 4, Task 2 (V4-T2): `joinSelectedWalls` gave `atan2` the exact differences of the coordinates, where Java's float differences are rounded (two walls near the 1 degree limit were judged parallel or not otherwise) | `git log --grep "(V4-T2, defect 453)"` |
 | 454 | viewcontroller wave, plan 4, Task 2 (V4-T2): `computeIntersection` (the join of two walls, the furniture magnetism) computed the slopes, intercepts and the intersection in doubles, where Java rounds every float operation | `git log --grep "(V4-T2, defect 454)"` |
 | 455 | viewcontroller wave, plan 4, Task 2 (V4-T2): `increaseTextSize` and `decreaseTextSize` used double factors and a double product, where Java's float factor and float product give another size after `Math.round` (8.25 shrank to 8, Java 7) | `git log --grep "(V4-T2, defect 455)"` |
-| 456 | viewcontroller wave, plan 4, Task 2 (V4-T2): `pressMouse`, `releaseMouse`, `moveMouse`, `moveSelection` and `zoom` kept the doubles they were given, where Java's `float` parameters take their float | `git log --grep "(V4-T2, defect 456)"` |
+| 456 | viewcontroller wave, plan 4, Task 2 (V4-T2): `pressMouse`, `moveMouse`, `moveSelection`, `zoom` and `setScale` kept the doubles they were given, where Java's `float` parameters take their float | `git log --grep "(V4-T2, defect 456)"` |
 | 457 | viewcontroller wave, plan 4, Task 2 (V4-T2): `getMinimumScale` returned the double 0.01, where Java's `0.01f` is a float (a scale below it became a double) | `git log --grep "(V4-T2, defect 457)"` |
 | 458 | viewcontroller wave, plan 4, Task 2 (V4-T2): `setScale` computed the plan scale of the observer camera as `0.4 / scale` in doubles, where Java divides the float `0.4f` (the camera's plan scale and size differed in the last digits) | `git log --grep "(V4-T2, defect 458)"` |
 | 459 | viewcontroller wave, plan 4, Task 2 (V4-T2): `setScale` stored the scale in the home as the text of a double (`0.3003000009179111`), where Java stores `String.valueOf(float)` (`0.3003`) | `git log --grep "(V4-T2, defect 459)"` |
@@ -6694,7 +6694,7 @@ the hit-test queries, item 24, are out of scope).
 - Java: `joinSelectedWalls` computes the angle of each wall as `Math.atan2(walls [i].getYEnd() - walls [i].getYStart(), walls [i].getXEnd() - walls [i].getXStart())` (`PlanController.java:1483-1486`): the differences are floats, rounded before they reach `atan2`.
 - Before: the differences were doubles, so two walls whose angles differ by about 1 degree (the parallelism limit `Math.PI / 360`) were judged parallel or not by exact differences: a wall from (0.1685, 0.2355) to (1.0000004E8, 872687.375) was joined to a horizontal wall by the core where Java finds them parallel and joins nothing, and a wall from (0.1274, 0.2142) to (1.0000002E8, 872687.125) was left alone where Java joins it (the same kind of difference as defects 377 and 385).
 - After: `Math.fround` of each difference.
-- Proof: the scenario "two walls are parallel or not by the float differences of their coordinates, as Java computes them" (two witnesses found by a search over 3000 start points and 800 end heights near the limit, one the wall Java joins, the other the wall it does not), red before.
+- Proof: the scenario "two walls are parallel or not by the float differences of their coordinates, as Java computes them" (two witnesses found by a scratch search near the limit, one the wall Java joins, the other the wall it does not), red before.
 
 ### PlanController.computeIntersection computed its floats in doubles (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 454)
 
@@ -6707,15 +6707,15 @@ the hit-test queries, item 24, are out of scope).
 
 - Java: `increaseTextSize` is `applyFactorToTextSize(1.1f)`, `decreaseTextSize` is `applyFactorToTextSize(1 / 1.1f)`, and each new size is `Math.round(oldStyle.getFontSize() * factor)` (`PlanController.java:2142-2200`): a float factor, a float product, then `Math.round(float)`.
 - Before: the factors were the doubles `1.1` and `1 / 1.1` and the product a double: a text of size 8.25 shrank to 8 where Java's float product 7.4999995 rounds to 7 (also 30.25, 63.25 and 68.75, which Java takes to 27, 57 and 62 and the core to 28, 58 and 63).
-- After: `Math.fround(1.1)`, `Math.fround(1 / Math.fround(1.1))` and `Math.roundToInt(Math.fround(size * factor))` (the bridge of `core.js` for `Math.round(float)`, which returns an int: a size of -0.183173 enlarged to -0.2 is 0.0 in Java and was -0.0 with JavaScript's `Math.round`, which a fuzz run of 750 random scenarios found).
-- Proof: the scenario "the text size is increased and decreased by a float factor and rounded as Java rounds a float" (a label, a piece, a room's name and area, a dimension line, a size that rounds to zero), red before; the witness sizes come from a search over the sizes 1 to 80 in steps of 0.25 (four sizes differ for the decrease, none for the increase).
+- After: `Math.fround(1.1)`, `Math.fround(1 / Math.fround(1.1))` and `Math.roundToInt(Math.fround(size * factor))` (the bridge of `core.js` for `Math.round(float)`, which returns an int: a size of -0.183173 enlarged to -0.2 is 0.0 in Java and was -0.0 with JavaScript's `Math.round`, which a scratch fuzz run found).
+- Proof: the scenario "the text size is increased and decreased by a float factor and rounded as Java rounds a float" (a label, a piece, a room's name and area, a dimension line, a size that rounds to zero), red before; the witness sizes come from a scratch search over sizes in steps of 0.25, replayed by the scenario.
 
-### PlanController's entry points kept the doubles given as float parameters (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 456)
+### PlanController's entry points kept the doubles given as float parameters (2026-12-04, viewcontroller wave, plan 4, Task 2, with fix round 1; defect 456)
 
-- Java: the entry points of the controller take float parameters: `pressMouse(float x, float y, ...)`, `releaseMouse`, `moveMouse`, `moveSelection(float dx, float dy)` and `zoom(float factor)` (`PlanController.java:386, 443-486`). Java's call converts a double argument to the float, and the controller keeps and passes on floats (`getXLastMousePress()` returns a float).
-- Before: the doubles were kept as they were: a press at (10.123456789, 20.987654321) was remembered, passed to the state and read back as `10.123456789`, where Java reads `10.123457`.
-- After: `Math.fround` at the entry of the 8-argument `pressMouse` (the shorter overloads call it), of `releaseMouse`, `moveMouse`, `moveSelection` and `zoom` (V1-T7-1, T6-4).
-- Proof: the scenario "the last mouse press and move are kept, with the keys held and the pointer" (`d:` tokens give Java's cast and the core the double), red before.
+- Java: the entry points of the controller take float parameters: `pressMouse(float x, float y, ...)`, `moveMouse`, `moveSelection(float dx, float dy)`, `zoom(float factor)` and `setScale(float scale)` (`PlanController.java:386, 434, 477, 487, 2298`). Java's call converts a double argument to the float, and the controller keeps and passes on floats (`getXLastMousePress()` returns a float).
+- Before: the doubles were kept as they were: a press at (10.123456789, 20.987654321) was remembered, passed to the state and read back as `10.123456789`, where Java reads `10.123457`; `setScale(0.1234567891)` set, fired and stored that double (fix round 1 found this entry round, added with the others and missing from the first version of this section).
+- After: `Math.fround` at the entry of the 8-argument `pressMouse` (the shorter overloads call it), of `moveMouse`, `moveSelection`, `zoom` and `setScale` (V1-T7-1, T6-4). `releaseMouse` is not rounded: no state of the controller reads its coordinates in a way a double changes (scenarios of scratch runs, with `d:` coordinates released in the selection, wall, room, polyline and dimension line modes and at an item's margin, printed the same without the round), so a round there would be dead; a state task that finds a witness adds it.
+- Proof, each red when its round is reverted alone: "the last mouse press and move are kept, with the keys held and the pointer" (`pressMouse`, `moveMouse`), "the scale is kept in the minimum and maximum, in floats, in the home and the observer camera" (`setScale d:0.1234567891`), "the entry points round the doubles they are given before the selection and the scale use them" (`moveSelection` of a wall by `d:4.033634323`, whose sum with 100 rounds to another float in doubles, and `zoom d:1.123456789`).
 
 ### PlanController.getMinimumScale returned a double (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 457)
 
@@ -6727,7 +6727,7 @@ the hit-test queries, item 24, are out of scope).
 
 - Java: `setScale(float scale)` gives the observer camera the plan scale `scale < 0.4 ? 0.4f / scale : 1f` (`PlanController.java:2307`): a float division by the float `0.4f`.
 - Before: `0.4 / scale` divided the double 0.4, and `setPlanScale` rounded the quotient, which is not the float quotient: at the scale 0.0102 the camera's plan scale was `39.215683` where Java gives `39.215687` (its width, depth and height, which `ObserverCamera` derives from it, differed in the last digits too).
-- After: `Math.fround(Math.fround(0.4) / scale)`. A search over the scales from 0.01 to 0.4 in steps of 0.000025 found the witnesses (0.01005, 0.0102, 0.01025 ...).
+- After: `Math.fround(Math.fround(0.4) / scale)`. A scratch search over the scales from 0.01 to 0.4 found the witnesses (0.01005, 0.0102, 0.01025 ...), of which the scenario replays 0.0102.
 - Proof: the scenario "the scale is kept in the minimum and maximum, in floats, in the home and the observer camera" (`setScale 0.0102`), red before.
 
 ### PlanController.setScale stored the scale as a double's text (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 459)

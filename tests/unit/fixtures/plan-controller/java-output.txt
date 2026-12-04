@@ -92,6 +92,8 @@
 #     final IdentityHashMap<Object, Boolean> hooked = new IdentityHashMap<Object, Boolean>();
 #     final Map<String, HomeTexture> textures = new HashMap<String, HomeTexture>();
 #     float scale = 1f;
+#     float textHeight = 10f;
+#     float textDescent = 0f;
 #     PlanView planView;
 #     PlanController c;
 #     PropertyChangeListener planListener;
@@ -227,7 +229,7 @@
 #         float px = ((Float) a[2]).floatValue();
 #         float py = ((Float) a[3]).floatValue();
 #         float w = text.length() * 10f;
-#         return new float[][] {{px - w / 2, py - 10}, {px + w / 2, py - 10}, {px + w / 2, py}, {px - w / 2, py}};
+#         return new float[][] {{px - w / 2, py - x.textHeight}, {px + w / 2, py - x.textHeight}, {px + w / 2, py + x.textDescent}, {px - w / 2, py + x.textDescent}};
 #       }
 #       return defaultOf(m.getReturnType());
 #     });
@@ -576,6 +578,7 @@
 #         if (opt(tk, "level", null) != null) g.setLevel(levelOf(x, tk));
 #         break;
 #       }
+#       case "textbox": x.textHeight = Float.parseFloat(tk[1]); x.textDescent = Float.parseFloat(tk[2]); break;
 #       case "lock": home.setBasePlanLocked(Boolean.parseBoolean(tk[1])); break;
 #       case "selectlevel": home.setSelectedLevel(tk[1].equals("null") ? null : (Level) x.items.get(tk[1])); break;
 #       case "select": {
@@ -5629,3 +5632,194 @@ M n4 WALL_AT_START null n3
 V setResizeIndicatorVisible true
 M selection n3
 V makeSelectionVisible
+@ the offset between the middle of a text and its base is a float half sum of the bounds the view gives
+A piece p1 50 30 80 100 50 0 0
+A call p1.setNameXOffset 3
+A call p1.setNameYOffset 2
+A call p1.setNameAngle 2.446
+A call p1.setNameXOffset 65.134
+A room r1 0,0;100,0;100,50
+A call r1.setName s:Kitchen
+A call r1.setNameYOffset 5
+A call r1.setAreaYOffset 7
+A textbox 0.1686 2.6622
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1 r1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection p1 r1
+A call c.flipVertically
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds '0.25 m²' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+M p1 Y 50.0 15.0
+M p1 ANGLE 0.0 3.1415927
+M p1 NAME_Y_OFFSET 2.0 -2.0
+M p1 NAME_X_OFFSET 65.134 64.33501
+M p1 NAME_Y_OFFSET -2.0 -1.042864
+M p1 NAME_ANGLE 2.446 3.8371851
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]]
+M r1 NAME_Y_OFFSET 5.0 -5.0
+M r1 NAME_Y_OFFSET -5.0 -6.2468
+M r1 AREA_Y_OFFSET 7.0 -7.0
+M r1 AREA_Y_OFFSET -7.0 -8.246799
+V setResizeIndicatorVisible false
+M selection p1 r1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+RM r1 [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]] lvl=null
+P p1 100.0 15.0 elev=0.0 angle=3.1415927 50.0x30.0x80.0 lvl=null
+S SEL p1 r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A textbox 3.3 0.2
+A undo
+U undo Undo undoFlipName
+M p1 Y 15.0 50.0
+M p1 ANGLE 3.1415927 0.0
+M p1 NAME_Y_OFFSET -1.042864 1.042864
+M p1 NAME_X_OFFSET 64.33501 65.134
+M p1 NAME_Y_OFFSET 1.042864 2.0
+M p1 NAME_ANGLE 3.8371851 2.446
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M r1 POINTS [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]]
+M r1 NAME_Y_OFFSET -6.2468 6.2468
+M r1 NAME_Y_OFFSET 6.2468 5.0
+M r1 AREA_Y_OFFSET -8.246799 8.246799
+M r1 AREA_Y_OFFSET 8.246799 6.9999995
+V setResizeIndicatorVisible false
+M selection p1 r1
+V makeSelectionVisible
+A call c.flipVertically
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds '0.25 m²' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+M p1 Y 50.0 15.0
+M p1 ANGLE 0.0 3.1415927
+M p1 NAME_Y_OFFSET 2.0 -2.0
+M p1 NAME_X_OFFSET 65.134 66.127304
+M p1 NAME_Y_OFFSET -2.0 -3.1898947
+M p1 NAME_ANGLE 2.446 3.8371851
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]]
+M r1 NAME_Y_OFFSET 5.0 -5.0
+M r1 NAME_Y_OFFSET -5.0 -3.45
+M r1 AREA_Y_OFFSET 6.9999995 -6.9999995
+M r1 AREA_Y_OFFSET -6.9999995 -5.45
+V setResizeIndicatorVisible false
+M selection p1 r1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+RM r1 [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]] lvl=null
+P p1 100.0 15.0 elev=0.0 angle=3.1415927 50.0x30.0x80.0 lvl=null
+S SEL p1 r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the entry points round the doubles they are given before the selection and the scale use them
+A wall w1 100 0 200 0 7.5 250
+A wall w2 100 100 200 100 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.moveSelection d:4.033634323 d:4.643497643
+M w1 X_START 100.0 104.03363
+M w1 Y_START 0.0 4.6434975
+M w1 X_END 200.0 204.03363
+M w1 Y_END 0.0 4.6434975
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V setCursor SELECTION
+A state
+W w1 104.03363 4.6434975 204.03363 4.6434975 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 100.0 100.0 200.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.setScale 1
+A call c.zoom d:1.123456789
+V setScale 1.1234568
+V setCursor SELECTION
+A call c.getScale
+R 1.1234568
+A call c.zoom d:0.777777777
+V setScale 0.8737998
+V setCursor SELECTION
+A call c.getScale
+R 0.8737998
+A piece p1 50 30 80 100 50 0 0
+M furniture ADD p1 0
+A select
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A press 0 0
+V setResizeIndicatorVisible false
+M selection
+A call c.releaseMouse d:71.00000001 d:50
+M selection p1
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 104.03363 4.6434975 204.03363 4.6434975 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 100.0 100.0 200.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.8737998
+A press 0 0
+V setResizeIndicatorVisible false
+M selection
+A call c.releaseMouse d:70.99999999 d:50
+M selection p1
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 104.03363 4.6434975 204.03363 4.6434975 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 100.0 100.0 200.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.8737998
+@ the height at the middle of a split wall overflows as a float sum does
+A wall w1 0 0 100 0 7.5 3.0E38
+A call w1.setHeightAtEnd 3.2E38
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.splitSelectedWall
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 X_END 100.0 50.0
+M n2 X_START 0.0 50.0
+M n1 HEIGHT_AT_END 3.2E38 Infinity
+M n2 HEIGHT 3.0E38 Infinity
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M walls DELETE w1 -1
+V setResizeIndicatorVisible true
+M selection n1
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+W n1 0.0 0.0 50.0 0.0 th=7.5 h=3.0E38 arc=null start=null end=n2 lvl=null
+W n2 50.0 0.0 100.0 0.0 th=7.5 h=Infinity arc=null start=n1 end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

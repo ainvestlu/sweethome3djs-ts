@@ -18,6 +18,7 @@
 //   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
 //   dim <id> <xs> <ys> <xe> <ye> <offset> [level=<id>]   label <id> <text> <x> <y> [level=<id>]
 //   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door] [movable=<b>] [resizable=<b>] [level=<id>]
+//   textbox <height> <descent>                the plan view's text bounds reach <height> above and <descent> below the baseline y (10 and 0 at first)
 //   lock <b>   selectlevel <id>|null   select <id>...      (a "level=" the command omits keeps the level the home gives the item: the selected one)
 //   elevdim <id> <x> <y> <elevationStart> <elevationEnd> <offset> [level=<id>]   an elevation dimension line (the same point at two elevations)
 //   group <id> <name> <pieceId>... [level=<id>]   a furniture group made of those pieces, which leave the home (the pieces keep their ids)
@@ -132,7 +133,7 @@ export function playScenario(page, commands) {
   const extra = new Map();
   const manager = new page.javax.swing.undo.UndoManager();
   const { undo } = undoRecorder(page, t, { manager, untrailed: true });
-  const views = { scale: 1, plan: null };
+  const views = { scale: 1, plan: null, height: 10, descent: 0 };
   let c = null;
   const id = idNamer(items, extra, (o) => (o === views.plan ? 'plan-view' : null));
   /** Names an item of the scenario; the harness's own names, the n<digits> it gives the objects it names itself and an id already used are refused. */
@@ -204,8 +205,8 @@ export function playScenario(page, commands) {
           case 'getTextBounds': {
             const [string, , px, py] = args;
             const w = Math.fround(string.length * 10);
-            return pageArray(page, [[Math.fround(px - w / 2), Math.fround(py - 10)], [Math.fround(px + w / 2), Math.fround(py - 10)],
-              [Math.fround(px + w / 2), py], [Math.fround(px - w / 2), py]].map((row) => pageArray(page, row)));
+            return pageArray(page, [[Math.fround(px - w / 2), Math.fround(py - views.height)], [Math.fround(px + w / 2), Math.fround(py - views.height)],
+              [Math.fround(px + w / 2), Math.fround(py + views.descent)], [Math.fround(px - w / 2), Math.fround(py + views.descent)]].map((row) => pageArray(page, row)));
           }
           case 'canImportDraggedItems':
             return false;
@@ -471,6 +472,9 @@ export function playScenario(page, commands) {
         }
         break;
       }
+      case 'textbox':
+        [views.height, views.descent] = tk.slice(1, 3).map(floatOf);
+        break;
       case 'lock':
         home.setBasePlanLocked(tk[1] === 'true');
         break;

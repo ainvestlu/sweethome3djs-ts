@@ -1386,3 +1386,52 @@ call c.splitSelectedWall
 state
 undo
 redo
+@ the offset between the middle of a text and its base is a float half sum of the bounds the view gives
+piece p1 50 30 80 100 50 0 0
+call p1.setNameXOffset 3
+call p1.setNameYOffset 2
+call p1.setNameAngle 2.446
+call p1.setNameXOffset 65.134
+room r1 0,0;100,0;100,50
+call r1.setName s:Kitchen
+call r1.setNameYOffset 5
+call r1.setAreaYOffset 7
+textbox 0.1686 2.6622
+new
+listen home
+select p1 r1
+call c.flipVertically
+state
+textbox 3.3 0.2
+undo
+call c.flipVertically
+state
+@ the entry points round the doubles they are given before the selection and the scale use them
+wall w1 100 0 200 0 7.5 250
+wall w2 100 100 200 100 7.5 250
+new
+listen home
+select w1
+call c.moveSelection d:4.033634323 d:4.643497643
+state
+call c.setScale 1
+call c.zoom d:1.123456789
+call c.getScale
+call c.zoom d:0.777777777
+call c.getScale
+piece p1 50 30 80 100 50 0 0
+select
+press 0 0
+call c.releaseMouse d:71.00000001 d:50
+state
+press 0 0
+call c.releaseMouse d:70.99999999 d:50
+state
+@ the height at the middle of a split wall overflows as a float sum does
+wall w1 0 0 100 0 7.5 3.0E38
+call w1.setHeightAtEnd 3.2E38
+new
+listen home
+select w1
+call c.splitSelectedWall
+state

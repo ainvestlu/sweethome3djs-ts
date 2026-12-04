@@ -525,7 +525,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public releaseMouse(x: number, y: number) {
-        this.state.releaseMouse(Math.fround(x), Math.fround(y));
+        this.state.releaseMouse(x, y);
     }
 
     /**
