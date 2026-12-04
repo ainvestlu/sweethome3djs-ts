@@ -55,7 +55,7 @@
 // A call may also name a method the controller does not make public (a protected or private one of Java, found by name and number of arguments: isItemMovable,
 // getDetectableRoomsAtSelectedLevel, getWallResizeState, createLabel ...).
 // A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour), n:<int>
-// (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
+// (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items, or an array of them where the parameter is one: Room [], Polyline []), ia:<n>,<n> (an int array), area:<x>,<y>;<x>,<y>... (the Area of the polygon through those points), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
 // bb:<thickness>,<height>[,<hex colour>] (a Baseboard), bg:<name> (a BackgroundImage, one per name), fa:<f>,<f>... (a float array) and fa2:<x>,<y>;<x>,<y>... (a float array of points); where the parameter is a double,
 // the number is the double (d:<n> or a decimal); a "\u<4 hex digits>" in a text (s:) is that character (s:\u00a0 is a non-breaking space). A TextStyle, a Baseboard and a texture print as TextStyle(<size> <bold> <italic> <alignment>), BB(<thickness>/<height>/<colour>/<texture>) and tex(<name>).
 //
@@ -297,6 +297,16 @@ export function playScenario(page, commands) {
       return pageArray(page, tk.slice(3).split(',').map(tk.startsWith('fa:') ? floatOf : Number));
     } else if (tk.startsWith('list:')) {
       return pageArray(page, tk.length > 5 ? tk.slice(5).split(',').map((name) => items.get(name)) : []);
+    } else if (tk.startsWith('ia:')) {
+      return pageArray(page, tk.slice(3).split(',').map(Number));
+    } else if (tk.startsWith('area:')) {
+      const path = new page.java.awt.geom.GeneralPath();
+      tk.slice(5).split(';').forEach((p, i) => {
+        const [px, py] = p.split(',').map(floatOf);
+        return i === 0 ? path.moveTo(px, py) : path.lineTo(px, py);
+      });
+      path.closePath();
+      return new page.java.awt.geom.Area(path);
     }
     return floatOf(tk);
   };

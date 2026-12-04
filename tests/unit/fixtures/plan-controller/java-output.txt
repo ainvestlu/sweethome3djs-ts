@@ -365,6 +365,28 @@
 #     } else if (tk.startsWith("i:")) {
 #       return x.items.get(tk.substring(2));
 #     }
+#     if (type.isArray() && tk.startsWith("list:")) {
+#       // list:<id>,<id> where the parameter is an array of items (Room [], Polyline []): the items in an array of the parameter's type
+#       String[] names = tk.length() > 5 ? tk.substring(5).split(",") : new String[0];
+#       Object array = Array.newInstance(type.getComponentType(), names.length);
+#       for (int i = 0; i < names.length; i++) Array.set(array, i, x.items.get(names[i]));
+#       return array;
+#     } else if (type == int[].class && tk.startsWith("ia:")) {
+#       String[] parts = tk.substring(3).split(",");
+#       int[] a = new int[parts.length];
+#       for (int i = 0; i < a.length; i++) a[i] = Integer.parseInt(parts[i]);
+#       return a;
+#     } else if (type == java.awt.geom.Area.class && tk.startsWith("area:")) {
+#       // area:<x>,<y>;<x>,<y>;... the Area of the polygon through those points
+#       java.awt.geom.GeneralPath path = new java.awt.geom.GeneralPath();
+#       String[] parts = tk.substring(5).split(";");
+#       for (int i = 0; i < parts.length; i++) {
+#         String[] q = parts[i].split(",");
+#         if (i == 0) path.moveTo(Float.parseFloat(q[0]), Float.parseFloat(q[1])); else path.lineTo(Float.parseFloat(q[0]), Float.parseFloat(q[1]));
+#       }
+#       path.closePath();
+#       return new java.awt.geom.Area(path);
+#     }
 #     throw new IllegalArgumentException("no parser for " + type + " " + tk);
 #   }
 #
@@ -388,6 +410,11 @@
 #         Class<?>[] types = it.next().getParameterTypes();
 #         for (int i = 0; i < n; i++) {
 #           if (tk[from + i].startsWith("i:") && !types[i].isInstance(x.items.get(tk[from + i].substring(2)))) {
+#             it.remove();
+#             break;
+#           }
+#           if (tk[from + i].startsWith("area:") && types[i] != java.awt.geom.Area.class
+#               || (tk[from + i].startsWith("fa2:") || tk[from + i].startsWith("da2:")) && types[i] != float[][].class) {
 #             it.remove();
 #             break;
 #           }
@@ -38774,3 +38801,55 @@ R true
 A call c.deletePointFromSelectedRoom 10 10
 A call c.addPointToSelectedRoom 50 5
 A call c.recomputeSelectedRoomPoints 50 50
+@ the private overloads of postCreateRooms, postCreatePolylines and getPath are called with arrays, a list and an area
+A room r1 0,0;100,0;100,100;0,100
+A room r2 200,0;300,0;300,100;200,100
+A poly pl1 0,200;100,250
+A poly pl2 200,200;300,250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.postCreateRooms list:r1,r2 ia:0,1 list: false false
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+A state
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 200.0], [100.0, 250.0]] closed=false th=1.0 lvl=null
+PL pl2 [[200.0, 200.0], [300.0, 250.0]] closed=false th=1.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCreateRoomsName
+M rooms DELETE r1 0
+M rooms DELETE r2 0
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call c.postCreateRooms list:r1 list: false false
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+A undo
+U undo Undo undoCreateRoomsName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call c.postCreatePolylines list:pl1,pl2 ia:0,1 list: false false
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+A undo
+U undo Undo undoCreatePolylinesName
+M polylines DELETE pl1 -1
+M polylines DELETE pl2 -1
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call c.postCreatePolylines list:pl2 list: false false
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+A undo
+U undo Undo undoCreatePolylinesName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call c.getPath fa2:0,0;10,0;10,10
+R n1
+A call c.getPath area:0,0;10,0;10,10
+R n2

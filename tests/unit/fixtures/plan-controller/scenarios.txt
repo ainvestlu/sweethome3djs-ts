@@ -12237,3 +12237,21 @@ call c.isRoomPointsComputableAt i:r2 50 50
 call c.deletePointFromSelectedRoom 10 10
 call c.addPointToSelectedRoom 50 5
 call c.recomputeSelectedRoomPoints 50 50
+@ the private overloads of postCreateRooms, postCreatePolylines and getPath are called with arrays, a list and an area
+room r1 0,0;100,0;100,100;0,100
+room r2 200,0;300,0;300,100;200,100
+poly pl1 0,200;100,250
+poly pl2 200,200;300,250
+new
+listen home
+call c.postCreateRooms list:r1,r2 ia:0,1 list: false false
+state
+undo
+call c.postCreateRooms list:r1 list: false false
+undo
+call c.postCreatePolylines list:pl1,pl2 ia:0,1 list: false false
+undo
+call c.postCreatePolylines list:pl2 list: false false
+undo
+call c.getPath fa2:0,0;10,0;10,10
+call c.getPath area:0,0;10,0;10,10
