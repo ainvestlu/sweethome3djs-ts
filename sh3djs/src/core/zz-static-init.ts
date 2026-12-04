@@ -30,5 +30,3 @@ PlanController.Mode.WALL_CREATION_$LI$();
 PlanController.Mode.PANNING_$LI$();
 
 PlanController.Mode.SELECTION_$LI$();
-
-HomeController.UserPreferencesChangeListener.writingPreferences_$LI$();

@@ -1257,14 +1257,24 @@ declare class UserPreferences {
      * @param {string} property
      * @param {PropertyChangeListener} listener
      */
-    public addPropertyChangeListener(property: string, listener: PropertyChangeListener);
+    public addPropertyChangeListener(listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void;
+    public addPropertyChangeListener(property: string, listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void;
 
     /**
      * Removes the <code>listener</code> in parameter from these preferences.
      * @param {string} property
      * @param {PropertyChangeListener} listener
      */
-    public removePropertyChangeListener(property: string, listener: PropertyChangeListener);
+    public removePropertyChangeListener(property: string, listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void;
+    /** Writes the preferences (UserPreferences.js; throws a <code>RecorderException</code> when it cannot). */
+    public write(): void;
+    /** The library methods of Java's abstract UserPreferences (RecordedUserPreferences implements them in UserPreferences.js). */
+    public languageLibraryExists(languageLibraryLocation: string | null): boolean;
+    public addLanguageLibrary(languageLibraryLocation: string | null): void;
+    public furnitureLibraryExists(furnitureLibraryLocation: string | null): boolean;
+    public addFurnitureLibrary(furnitureLibraryLocation: string | null): void;
+    public texturesLibraryExists(texturesLibraryLocation: string | null): boolean;
+    public addTexturesLibrary(texturesLibraryLocation: string | null): void;
 
     /**
      * Returns the length unit currently in use.

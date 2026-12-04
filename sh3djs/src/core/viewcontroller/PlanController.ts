@@ -179,7 +179,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /*private*/ feedbackDisplayed: boolean;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
         super(home, preferences, viewFactory, contentManager, undoSupport);
         if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_home === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_home = null; }
         if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences = null; }

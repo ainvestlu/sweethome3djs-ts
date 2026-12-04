@@ -863,8 +863,8 @@
       "total": 1935
     },
     "branches": {
-      "covered": 373,
-      "total": 373
+      "covered": 372,
+      "total": 372
     },
     "functions": {
       "covered": 125,
@@ -2641,23 +2641,23 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2760,
-      "total": 2866
+      "covered": 2120,
+      "total": 2120
     },
     "branches": {
-      "covered": 654,
-      "total": 776
+      "covered": 542,
+      "total": 548
     },
     "functions": {
-      "covered": 170,
-      "total": 174
+      "covered": 141,
+      "total": 141
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 64,
-        "dispatch": 3,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 5
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2667,9 +2667,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 5,
-      "lazyStatic": 1,
-      "fieldDefault": 162
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 34,
-      "total": 34
+      "covered": 32,
+      "total": 32
     },
     "branches": {
       "covered": 0,
