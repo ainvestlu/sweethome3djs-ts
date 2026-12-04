@@ -481,3 +481,211 @@
 # }
 # console.error(JSON.stringify(found));
 # console.log(out.join('\n'));
+#
+# 8. search481.mjs (node search481.mjs 1 300000; defect 481): rooms and walls whose points sit at the margin's float from the point's abscissa or ordinate, far from it in the other axis (so that
+#    PointMagnetizedToClosestWallOrRoomPoint does not magnetise it), on the emulator's RoomPointWithAngleMagnetism (wp-emu.mjs); the room creation state's point and the drawing state's second move.
+#    Witnesses for the margin, the room gaps to the margin and the two projections.
+# // designed search for RoomPointWithAngleMagnetism's steps (defect 481): rooms and walls whose points sit near the point's abscissa or ordinate at the margin 4 / scale, at mixed magnitudes,
+# // far from it in the other axis (so that PointMagnetizedToClosestWallOrRoomPoint does not magnetise it); the point of the room creation state's feedback (no edited room) and of the
+# // room drawing state's second move (the new room edited, its last point). Kept as search480.mjs keeps. usage: node search481.mjs <seed> <tries> > scenarios
+# import { roomPoint, ROOM_STEPS } from './wp-emu.mjs';
+# import { javaLength, pageLength } from './pwam-emu.mjs';
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const want = (process.env.STEPS || ROOM_STEPS.join(',')).split(',');
+# const found = new Map(want.map((s) => [s, 0]));
+# const same = (a, b) => a.every((v, i) => Object.is(v, b[i]));
+# const out = [];
+# const corners = (w) => { const p = new page.Wall(w.xs, w.ys, w.xe, w.ye, 10, 250).getPoints(); const n = p.length; return [p[0], p[n / 2 - 1], p[n / 2], p[n - 1]].map((q) => [q[0], q[1]]); };
+# const allPoints = (w) => [...new page.Wall(w.xs, w.ys, w.xe, w.ye, 10, 250).getPoints()].map((q) => [q[0], q[1]]);
+# for (let n = 0; n < N && [...found.values()].some((c) => c < 2); n++) {
+#   const scale = fr(pick([1.1, 1.3, 1.7, 1, 3, 1.5]));
+#   const m = 4 / scale;
+#   const mag = pick([10, 300, 3000, 1e5]);
+#   const base = () => fr((rnd() - 0.5) * mag);
+#   const px = base(), py = base();
+#   const nearX = () => fr(px + (rnd() < 0.4 ? (rnd() < 0.5 ? -1 : 1) * fr(m) * (1 + (rnd() - 0.5) * 2 ** -20) : (rnd() - 0.5) * 2 * m) + (rnd() < 0.3 ? (rnd() - 0.5) * 2 ** -(10 + Math.floor(rnd() * 15)) : 0));
+#   const nearY = () => fr(py + (rnd() < 0.4 ? (rnd() < 0.5 ? -1 : 1) * fr(m) * (1 + (rnd() - 0.5) * 2 ** -20) : (rnd() - 0.5) * 2 * m) + (rnd() < 0.3 ? (rnd() - 0.5) * 2 ** -(10 + Math.floor(rnd() * 15)) : 0));
+#   const far = (v) => fr(v + (rnd() < 0.5 ? -1 : 1) * (5 * m + rnd() * 50));
+#   const rooms = [], walls = [];
+#   if (rnd() < 0.7) rooms.push([[nearX(), far(py)], [far(px), nearY()], [far(px), far(py)]]);
+#   if (rnd() < 0.5) rooms.push([[nearX(), far(py)], [far(px), nearY()], [far(px), far(py)], [nearX(), far(py)]]);
+#   if (rnd() < 0.5) { const w = { xs: nearX(), ys: far(py), xe: fr(px + 20 * m), ye: fr(py + 20 * m) }; walls.push(w); }
+#   if (rooms.length + walls.length === 0) continue;
+#   const wc = walls.map(corners);
+#   const pts = [...rooms.flat(), ...walls.flatMap(allPoints)];
+#   const mode = rnd() < 0.5 ? 'create' : 'draw';
+#   let truthArgs;
+#   if (mode === 'create') {
+#     if (pts.some((p) => (p[0] - px) ** 2 + (p[1] - py) ** 2 <= fr(m) * fr(m) * 4)) continue;
+#     truthArgs = { rooms, edited: -1, ei: -1, args: [px, py, px, py] };
+#   } else {
+#     const x0 = fr(px + (rnd() - 0.5) * 300), y0 = fr(py + (rnd() - 0.5) * 300);
+#     const x1 = fr(px + (rnd() - 0.5) * 30), y1 = fr(py + (rnd() - 0.5) * 30);
+#     if ([[x0, y0], [x1, y1], [px, py]].some(([a, b]) => pts.some((p) => (p[0] - a) ** 2 + (p[1] - b) ** 2 <= fr(m) * fr(m) * 4))) continue;
+#     const [xs, ys] = roomPoint(rooms, wc, -1, -1, x0, y0, x0, y0, scale, null, javaLength);
+#     const [xe, ye] = roomPoint(rooms, wc, -1, -1, xs, ys, x1, y1, scale, null, javaLength);
+#     if ((xe - px) ** 2 + (ye - py) ** 2 <= fr(m) * fr(m) * 4 || (xs - px) ** 2 + (ys - py) ** 2 <= fr(m) * fr(m) * 4) continue;
+#     const all = [...rooms, [[xs, ys], [xe, ye]]];
+#     truthArgs = { rooms: all, edited: all.length - 1, ei: 1, args: [xs, ys, px, py], press: [x0, y0], first: [x1, y1] };
+#   }
+#   const T = truthArgs;
+#   const truth = roomPoint(T.rooms, wc, T.edited, T.ei, ...T.args, scale, null, javaLength);
+#   if (!same(truth, roomPoint(T.rooms, wc, T.edited, T.ei, ...T.args, scale, null, pageLength))) continue;
+#   for (const s of want) {
+#     if (found.get(s) < 2 && !same(truth, roomPoint(T.rooms, wc, T.edited, T.ei, ...T.args, scale, s, pageLength))) {
+#       found.set(s, found.get(s) + 1);
+#       const L = [`@ roompoint witness ${s} ${found.get(s) - 1} ${mode}`, ...rooms.map((r, i) => `room q${i} ${r.map((p) => p.join(',')).join(';')}`), ...walls.map((w, i) => `wall v${i} ${w.xs} ${w.ys} ${w.xe} ${w.ye} 10 250`),
+#         'new', `call c.setScale ${scale}`, 'mode ROOM_CREATION'];
+#       if (mode === 'create') L.push(`move ${px} ${py}`);
+#       else L.push(`move ${T.press[0]} ${T.press[1]}`, `press ${T.press[0]} ${T.press[1]}`, `release ${T.press[0]} ${T.press[1]}`, `move ${T.first[0]} ${T.first[1]}`, `move ${px} ${py}`, 'escape');
+#       L.push('state');
+#       out.push(...L);
+#     }
+#   }
+# }
+# console.error(JSON.stringify(Object.fromEntries(found)));
+# console.log(out.join('\n'));
+#
+# 9. search481b.mjs (node search481b.mjs 1 400000, then STEPS=WY1,WDY,WX1,WDX,WX,WY node search481b.mjs 3 400000; defect 481): ties of two gaps near the origin (two room points, or the corners of
+#    two walls so that the tied corners have different abscissas: one wall gives two corners of one abscissa, and then the closest one does not matter); witnesses for the eight compared and
+#    kept gaps of rooms and walls and the wall gaps to the margin.
+# // designed search, second part, for RoomPointWithAngleMagnetism (defect 481): (1) ties: two room points (or two wall corners: a vertical or a horizontal wall whose corners lie on the
+# // point's abscissa or ordinate) near the point in one axis, whose distances to it in the other axis are equal up to a few float steps, near the origin so that the differences are not floats
+# // (RY1, RDY, RX1, RDX and the wall twins); (2) the squares of the margin (MM1, MM2) as search480c.mjs, a room point instead of a wall end. usage: node search481b.mjs <seed> <tries>
+# import { roomPoint } from './wp-emu.mjs';
+# import { pwam, javaLength, pageLength } from './pwam-emu.mjs';
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const want = (process.env.STEPS || 'RY1,RDY,RX1,RDX,WY1,WDY,WX1,WDX,WX,WY,MM1,MM2').split(',');
+# const found = new Map(want.map((s) => [s, 0]));
+# const same = (a, b) => a.every((v, i) => Object.is(v, b[i]));
+# const out = [];
+# const wallPts = (w) => [...new page.Wall(w.xs, w.ys, w.xe, w.ye, 10, 250).getPoints()].map((q) => [q[0], q[1]]);
+# const corners = (w) => { const p = wallPts(w); const n = p.length; return [p[0], p[n / 2 - 1], p[n / 2], p[n - 1]]; };
+# const ulp = (v) => Math.max(Math.abs(fr(v)) * 2 ** -23, 2 ** -149);
+# for (let n = 0; n < N && [...found.values()].some((c) => c < 2); n++) {
+#   const scale = fr(pick([1.1, 1.3, 1.7, 1, 3, 1.5]));
+#   const m = fr(4 / scale);
+#   const px = fr((rnd() - 0.5) * 4), py = fr((rnd() - 0.5) * 4);
+#   const kind = pick(['tieY', 'tieX', 'mm']);
+#   const rooms = [], walls = [];
+#   let drawFirst = null;
+#   if (kind !== 'mm') {
+#     // the axis along which the points are near the point, and the other axis' distance d, the two points on either side at d and d (+ k float steps)
+#     const d = 1 + rnd() * 30, k = Math.round((rnd() - 0.5) * 6);
+#     const a1 = fr((kind === 'tieY' ? py : px) + d), a2 = fr((kind === 'tieY' ? py : px) - d);
+#     const a2k = fr(a2 + k * ulp(a2));
+#     const nx = () => fr((kind === 'tieY' ? px : py) + (rnd() - 0.5) * m + (rnd() - 0.5) * 2 ** -20);
+#     if (rnd() < 0.5) {
+#       const p1 = kind === 'tieY' ? [nx(), a1] : [a1, nx()], p2 = kind === 'tieY' ? [nx(), a2k] : [a2k, nx()];
+#       const far = [fr(px + 300 + rnd()), fr(py + 300 + rnd())];
+#       rooms.push([p1, p2, far]);
+#     } else {
+#       // a vertical wall (tieY) whose two corners x are near px: centre line at px +/- 5 (thickness 10); a horizontal one for tieX
+#       // two walls, so that the two corners that tie have different abscissas (ordinates): the first ends at a1, the second at a2k, both running away from the point
+#       const c1 = fr((kind === 'tieY' ? px : py) + (rnd() < 0.5 ? -5 : 5) + (rnd() < 0.3 ? (rnd() < 0.5 ? -1 : 1) * m * (1 + (rnd() - 0.5) * 2 ** -21) : (rnd() - 0.5) * m)), c2 = fr((kind === 'tieY' ? px : py) + (rnd() < 0.5 ? -5 : 5) + (rnd() - 0.5) * m);
+#       walls.push(kind === 'tieY' ? { xs: c1, ys: a1, xe: c1, ye: fr(a1 + 50) } : { xs: a1, ys: c1, xe: fr(a1 + 50), ye: c1 });
+#       walls.push(kind === 'tieY' ? { xs: c2, ys: a2k, xe: c2, ye: fr(a2k - 50) } : { xs: a2k, ys: c2, xe: fr(a2k - 50), ye: c2 });
+#     }
+#   } else {
+#     const x0 = fr((rnd() - 0.5) * 600), y0 = fr((rnd() - 0.5) * 600);
+#     const a = (Math.floor(rnd() * 24) + 0.3 + rnd() * 0.4) * Math.PI / 12, r = 50 + rnd() * 200;
+#     const qx = fr(x0 + r * Math.cos(a)), qy = fr(y0 - r * Math.sin(a));
+#     const [gx, gy, ang] = pwam(x0, y0, qx, qy, fr(1 / scale), 24, null, javaLength);
+#     const which = pick(['MM1', 'MM2']);
+#     const dd = m * (1 + (rnd() - 0.5) * 1e-3);
+#     const k = Math.round((rnd() - 0.5) * 120);
+#     let p;
+#     if (which === 'MM1') { const yc = fr(gy + (rnd() < 0.5 ? 1 : -1) * dd * Math.abs(Math.sin(ang))); p = [fr(gx + 60 + rnd() * 50), fr(yc + k * ulp(yc))]; }
+#     else { const xc = fr(gx + (rnd() < 0.5 ? 1 : -1) * dd * Math.abs(Math.cos(ang))); p = [fr(xc + k * ulp(xc)), fr(gy + 60 + rnd() * 50)]; }
+#     rooms.push([p, [fr(p[0] + 300), fr(p[1] + 7)], [fr(p[0] + 150), fr(p[1] + 280)]]);
+#     drawFirst = { x0, y0, x1: fr(x0 + (rnd() - 0.5) * 20), y1: fr(y0 + (rnd() - 0.5) * 20), qx, qy };
+#   }
+#   const wc = walls.map(corners);
+#   const pts = [...rooms.flat(), ...walls.flatMap(wallPts)];
+#   const farFrom = (a, b) => pts.every((p) => (p[0] - a) ** 2 + (p[1] - b) ** 2 > m * m * 4);
+#   let T;
+#   if (drawFirst === null) {
+#     if (!farFrom(px, py)) continue;
+#     T = { rooms, edited: -1, ei: -1, args: [px, py, px, py], mode: 'create' };
+#   } else {
+#     const { x0, y0, x1, y1, qx, qy } = drawFirst;
+#     if (!farFrom(x0, y0) || !farFrom(x1, y1) || !farFrom(qx, qy)) continue;
+#     const [xs, ys] = roomPoint(rooms, wc, -1, -1, x0, y0, x0, y0, scale, null, javaLength);
+#     const [xe, ye] = roomPoint(rooms, wc, -1, -1, xs, ys, x1, y1, scale, null, javaLength);
+#     const all = [...rooms, [[xs, ys], [xe, ye]]];
+#     T = { rooms: all, edited: all.length - 1, ei: 1, args: [xs, ys, qx, qy], mode: 'draw', first: drawFirst };
+#   }
+#   const truth = roomPoint(T.rooms, wc, T.edited, T.ei, ...T.args, scale, null, javaLength);
+#   if (!same(truth, roomPoint(T.rooms, wc, T.edited, T.ei, ...T.args, scale, null, pageLength))) continue;
+#   for (const s of want) {
+#     if (found.get(s) < 2 && !same(truth, roomPoint(T.rooms, wc, T.edited, T.ei, ...T.args, scale, s, pageLength))) {
+#       found.set(s, found.get(s) + 1);
+#       const L = [`@ roompoint witness ${s} ${found.get(s) - 1} ${T.mode}`, ...rooms.map((r, i) => `room q${i} ${r.map((p) => p.join(',')).join(';')}`), ...walls.map((w, i) => `wall v${i} ${w.xs} ${w.ys} ${w.xe} ${w.ye} 10 250`),
+#         'new', `call c.setScale ${scale}`, 'mode ROOM_CREATION'];
+#       if (T.mode === 'create') L.push(`move ${px} ${py}`);
+#       else { const f = T.first; L.push(`move ${f.x0} ${f.y0}`, `press ${f.x0} ${f.y0}`, `release ${f.x0} ${f.y0}`, `move ${f.x1} ${f.y1}`, `move ${f.qx} ${f.qy}`, 'escape'); }
+#       L.push('state');
+#       out.push(...L);
+#     }
+#   }
+# }
+# console.error(JSON.stringify(Object.fromEntries(found)));
+# console.log(out.join('\n'));
+#
+# 10. search481d.mjs (node search481d.mjs 1 40000; defect 481): the squares of the margin, a room point scanned around the margin's distance along the drawn side (search 7 with a room point).
+# // designed search for the squares of the margin of RoomPointWithAngleMagnetism (defect 481, MM1, MM2): a room drawn (the new room edited at its second move); its magnetised point and
+# // angle computed first, then a room point put at the margin's distance along the drawn side and scanned over the floats around it (search480c.mjs with a room point). usage: node search481d.mjs <seed> <tries>
+# import { roomPoint } from './wp-emu.mjs';
+# import { pwam, javaLength, pageLength } from './pwam-emu.mjs';
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 2000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const same = (a, b) => a.every((v, i) => Object.is(v, b[i]));
+# const found = { MM1: 0, MM2: 0 };
+# const out = [];
+# for (let n = 0; n < N && (found.MM1 < 2 || found.MM2 < 2); n++) {
+#   const scale = fr(pick([1.1, 1.3, 1.7, 1, 3, 1.5]));
+#   const m = fr(4 / scale);
+#   const x0 = fr((rnd() - 0.5) * 600), y0 = fr((rnd() - 0.5) * 600);
+#   const a = (Math.floor(rnd() * 24) + 0.3 + rnd() * 0.4) * Math.PI / 12, r = 50 + rnd() * 200;
+#   const qx = fr(x0 + r * Math.cos(a)), qy = fr(y0 - r * Math.sin(a));
+#   const x1 = fr(x0 + (rnd() - 0.5) * 20), y1 = fr(y0 + (rnd() - 0.5) * 20);
+#   const [gx, gy, ang] = pwam(x0, y0, qx, qy, fr(1 / scale), 24, null, javaLength);
+#   const s = pick(['MM1', 'MM2']);
+#   const d = m * (1 + (rnd() - 0.5) * 1e-3);
+#   const sg = rnd() < 0.5 ? 1 : -1;
+#   for (let k = -60; k <= 60; k++) {
+#     let p;
+#     if (s === 'MM1') { const yc = fr(gy + sg * d * Math.abs(Math.sin(ang))); p = [fr(gx + 60), fr(yc + k * Math.abs(yc) * 2 ** -23)]; }
+#     else { const xc = fr(gx + sg * d * Math.abs(Math.cos(ang))); p = [fr(xc + k * Math.abs(xc) * 2 ** -23), fr(gy + 60)]; }
+#     const room = [p, [fr(p[0] + 300), fr(p[1] + 7)], [fr(p[0] + 150), fr(p[1] + 280)]];
+#     const far = (a2, b2) => room.every((q) => (q[0] - a2) ** 2 + (q[1] - b2) ** 2 > m * m * 4);
+#     if (!far(x0, y0) || !far(x1, y1) || !far(qx, qy)) break;
+#     const [xs, ys] = roomPoint([room], [], -1, -1, x0, y0, x0, y0, scale, null, javaLength);
+#     const [xe, ye] = roomPoint([room], [], -1, -1, xs, ys, x1, y1, scale, null, javaLength);
+#     const all = [room, [[xs, ys], [xe, ye]]];
+#     const truth = roomPoint(all, [], 1, 1, xs, ys, qx, qy, scale, null, javaLength);
+#     if (!same(truth, roomPoint(all, [], 1, 1, xs, ys, qx, qy, scale, null, pageLength))) continue;
+#     if (!same(truth, roomPoint(all, [], 1, 1, xs, ys, qx, qy, scale, s, pageLength))) {
+#       found[s]++;
+#       out.push(`@ roompoint witness ${s} ${found[s] - 1} draw`, `room q0 ${room.map((q) => q.join(',')).join(';')}`, 'new', `call c.setScale ${scale}`,
+#         'mode ROOM_CREATION', `move ${x0} ${y0}`, `press ${x0} ${y0}`, `release ${x0} ${y0}`, `move ${x1} ${y1}`, `move ${qx} ${qy}`, 'escape', 'state');
+#       break;
+#     }
+#   }
+# }
+# console.error(JSON.stringify(found));
+# console.log(out.join('\n'));

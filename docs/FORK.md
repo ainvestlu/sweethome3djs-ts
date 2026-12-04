@@ -718,6 +718,7 @@ the 15 counted are, in order:
 | 478 | viewcontroller wave, plan 4, Task 5 (V4-T5): `ResizedPieceOfFurniture.setPieceOfFurnitureSize` took no float parameters and scaled the sizes in plan in doubles (item 62's `:8738-8739` half) | `git log --grep "(V4-T5, defect 478)"` |
 | 479 | viewcontroller wave, plan 4, Task 5 (V4-T5): `PointWithAngleMagnetism` (the point a wall, room, polyline or dimension line end, or an aligned move, is magnetised to) computed in doubles where Java works in floats | `git log --grep "(V4-T5, defect 479)"` |
 | 480 | viewcontroller wave, plan 4, Task 5 (V4-T5): `WallPointWithAngleMagnetism` (a wall point magnetised to the ends of the other walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 480)"` |
+| 481 | viewcontroller wave, plan 4, Task 5 (V4-T5): `RoomPointWithAngleMagnetism` (a room point magnetised to the points of the rooms and the corners of the walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 481)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6993,6 +6994,19 @@ the hit-test queries, item 24, are out of scope).
   steps pinned). The points were designed with an emulator of the class (`wp-emu.mjs`, `witness-search-task5.txt`, searches 5-7): wall ends at the margin's float from the point, at mixed
   magnitudes so that the gaps are not floats, two ends whose gaps tie, and, for the squares, a wall end scanned over the floats around the margin's distance along the drawn wall. Random walls
   (search 5, 300 scenarios) pinned none of them. Unpinned: the entry rounds (the callers hand floats, or `super` rounds again) and `equalsWallPoint`'s (its callers pass wall coordinates).
+
+### PlanController's RoomPointWithAngleMagnetism computed in doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 481)
+
+- Java: `RoomPointWithAngleMagnetism(Room editedRoom, int editedPointIndex, float xRoom, float yRoom, float x, float y)` (`PlanController.java:9093-9169`) takes floats; its margin
+  `PIXEL_MARGIN / planScale` is a float quotient; the gaps to every room point and to the start and end corners of every wall, and the gaps it keeps, are float differences; the point projected
+  on the edited side's line is cast and compared with `margin * margin`, a float product.
+- Before: all in doubles, as `WallPointWithAngleMagnetism` (defect 480): a room point at the float margin's distance in x was magnetised by the core and not by Java, two room points whose gaps tie
+  in floats were chosen by their double gaps, and so on for each step (`float-steps.txt`).
+- After: `Math.fround` of the four parameters at entry (`x` and `y` go only to `super`), of the margin, of the twelve gaps, of the two projections and of the two squares.
+- Reach: every room drawn, created or resized with the magnetism on near the points of other rooms or the corners of walls.
+- Proof: 18 scenarios printed by OpenJDK 21 ("a room point magnetised to the points of other rooms and walls: ... (defect 481)"), 12 of the first 17 red before the fix, each step but the entry
+  rounds red with its own revert (17 of 21 pinned). The points come from the emulator of defect 480 (`wp-emu.mjs`, `witness-search-task5.txt`, searches 8-10): room points and wall corners at the
+  margin's float, ties of two gaps near the origin (two walls, so that the tied corners have different abscissas), and a room point scanned around the margin's distance along the drawn side.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -61253,3 +61253,436 @@ V setAlignmentFeedback Wall null -113.4014 79.95006 false
 A state
 W v0 -113.4014 172.37265 89.74778 403.6085 th=10.0 h=250.0 arc=null start=null end=null lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.1
+@ a room point magnetised to the points of other rooms and walls: the margin is Java's float 4 / scale (defect 481)
+A room q0 3.2740869522094727,-27.239368438720703;-28.1197452545166,6.071254730224609;13.24387264251709,-57.92171859741211
+A wall v0 3.2740886211395264 -28.829465866088867 47.9799690246582 50.777137756347656 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null -1.0854924 0.0 false
+A move 0.9211465120315552 3.718313694000244
+V setAlignmentFeedback Room null -1.0854924 3.7183137 false
+A state
+W v0 3.2740886 -28.829466 47.97997 50.777138 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+RM q0 [[3.274087, -27.239368], [-28.119745, 6.0712547], [13.243873, -57.92172]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.7
+@ a room point magnetised to the points of other rooms and walls: the abscissa gap to a room point is a float difference (defect 481)
+A room q0 0.840567409992218,-60.432640075683594;-41.04183578491211,2.146775007247925;-43.448829650878906,22.371910095214844
+A room q1 6.173901557922363,-57.2401123046875;36.74754333496094,2.0751895904541016;-38.411380767822266,16.139196395874023;0.8405661582946777,36.61209487915039
+A wall v0 2.778059959411621 -39.802337646484375 56.84056854248047 54.631622314453125 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.84056616 2.0751896 false
+A move 3.5072340965270996 1.298290491104126
+V setAlignmentFeedback Room null 3.507234 2.0751896 false
+A state
+W v0 2.77806 -39.802338 56.84057 54.631622 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+RM q0 [[0.8405674, -60.43264], [-41.041836, 2.146775], [-43.44883, 22.37191]] lvl=null
+RM q1 [[6.1739016, -57.240112], [36.747543, 2.0751896], [-38.41138, 16.139196], [0.84056616, 36.612095]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.5
+@ a room point magnetised to the points of other rooms and walls: the ordinate gap to a room point compared with the closest is a float difference (defect 481)
+A room q0 0.7837808728218079,11.291674613952637;0.7807314991950989,-10.73714542388916;301.44683837890625,301.0064392089844
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.7807315 0.0 false
+A move 1.3779350519180298 0.2772645056247711
+V setAlignmentFeedback Room null 0.7837809 0.2772645 false
+A state
+RM q0 [[0.7837809, 11.291675], [0.7807315, -10.737145], [301.44684, 301.00644]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=3.0
+@ a room point magnetised to the points of other rooms and walls: the ordinate gap kept for a room point is a float difference (defect 481)
+A room q0 0.7837808728218079,11.291674613952637;0.7807314991950989,-10.73714542388916;301.44683837890625,301.0064392089844
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.7807315 0.0 false
+A move 1.3779350519180298 0.2772645056247711
+V setAlignmentFeedback Room null 0.7837809 0.2772645 false
+A state
+RM q0 [[0.7837809, 11.291675], [0.7807315, -10.737145], [301.44684, 301.00644]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=3.0
+@ a room point magnetised to the points of other rooms and walls: the ordinate gap to a room point is a float difference (defect 481)
+A room q0 -3.494196891784668,-17.290712356567383;-26.665348052978516,2.063819169998169;15.22177791595459,-44.76496505737305
+A wall v0 0.845279335975647 -48.94968032836914 51.51198196411133 52.73048400878906 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 2.0638192 false
+A move -1.8213502168655396 -0.6028475165367126
+V setAlignmentFeedback Room null -3.494197 -0.6028475 false
+A state
+W v0 0.84527934 -48.94968 51.511982 52.730484 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+RM q0 [[-3.494197, -17.290712], [-26.665348, 2.0638192], [15.221778, -44.764965]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.5
+@ a room point magnetised to the points of other rooms and walls: the abscissa gap to a room point compared with the closest is a float difference (defect 481)
+A room q0 9.017361640930176,2.1464648246765137;-8.749815940856934,2.3302855491638184;300.2906188964844,301.4088134765625
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 2.3302855 false
+A move 0.13377274572849274 1.031606674194336
+V setAlignmentFeedback Room null 0.13377275 2.1464648 false
+A state
+RM q0 [[9.017362, 2.1464648], [-8.749816, 2.3302855], [300.29062, 301.4088]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room point magnetised to the points of other rooms and walls: the abscissa gap kept for a room point is a float difference (defect 481)
+A room q0 9.017361640930176,2.1464648246765137;-8.749815940856934,2.3302855491638184;300.2906188964844,301.4088134765625
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 2.3302855 false
+A move 0.13377274572849274 1.031606674194336
+V setAlignmentFeedback Room null 0.13377275 2.1464648 false
+A state
+RM q0 [[9.017362, 2.1464648], [-8.749816, 2.3302855], [300.29062, 301.4088]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room point magnetised to the points of other rooms and walls: the abscissa gap to a wall corner is a float difference (defect 481)
+A wall v0 -7.179110050201416 18.682796478271484 -7.179110050201416 68.68280029296875 10 250
+A wall v1 5.307865142822266 -20.457782745361328 5.307865142822266 -70.45777893066406 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null -2.17911 0.0 false
+A move 0.4875566065311432 -0.8874908089637756
+V setAlignmentFeedback Room null 0.30786514 -0.8874908 false
+A state
+W v0 -7.17911 18.682796 -7.17911 68.6828 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 5.307865 -20.457783 5.307865 -70.45778 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.5
+@ a room point magnetised to the points of other rooms and walls: the ordinate gap to a wall corner compared with the closest is a float difference (defect 481)
+A wall v0 -5.567126750946045 18.851547241210938 -5.567126750946045 68.85154724121094 10 250
+A wall v1 -3.1749939918518066 -18.00478744506836 -3.1749939918518066 -68.00479125976562 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 1.825006 0.0 false
+A move 0.5504750609397888 0.4233797490596771
+V setAlignmentFeedback Room null -0.56712675 0.42337975 false
+A state
+W v0 -5.5671268 18.851547 -5.5671268 68.85155 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -3.174994 -18.004787 -3.174994 -68.00479 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.5
+@ a room point magnetised to the points of other rooms and walls: the ordinate gap kept for a wall corner is a float difference (defect 481)
+A wall v0 -5.567126750946045 18.851547241210938 -5.567126750946045 68.85154724121094 10 250
+A wall v1 -3.1749939918518066 -18.00478744506836 -3.1749939918518066 -68.00479125976562 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 1.825006 0.0 false
+A move 0.5504750609397888 0.4233797490596771
+V setAlignmentFeedback Room null -0.56712675 0.42337975 false
+A state
+W v0 -5.5671268 18.851547 -5.5671268 68.85155 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -3.174994 -18.004787 -3.174994 -68.00479 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.5
+@ a room point magnetised to the points of other rooms and walls: the ordinate gap to a wall corner is a float difference (defect 481)
+A wall v0 29.300506591796875 -0.5207473039627075 79.30050659179688 -0.5207473039627075 10 250
+A wall v1 -31.64327049255371 5.965668201446533 -81.64327239990234 5.965668201446533 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.9656682 false
+A move -1.1713781356811523 0.8428893685340881
+V setAlignmentFeedback Room null -1.1713781 0.9656682 false
+A state
+W v0 29.300507 -0.5207473 79.30051 -0.5207473 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -31.64327 5.965668 -81.64327 5.965668 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.1
+@ a room point magnetised to the points of other rooms and walls: the abscissa gap to a wall corner compared with the closest is a float difference (defect 481)
+A wall v0 12.302992820739746 -7.009973049163818 62.30299377441406 -7.009973049163818 10 250
+A wall v1 -9.586688041687012 -7.322541236877441 -59.58668899536133 -7.322541236877441 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 -2.3225412 false
+A move 1.3581522703170776 -0.5797693729400635
+V setAlignmentFeedback Room null 1.3581523 -2.009973 false
+A state
+W v0 12.302993 -7.009973 62.302994 -7.009973 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -9.586688 -7.322541 -59.58669 -7.322541 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.1
+@ a room point magnetised to the points of other rooms and walls: the abscissa gap kept for a wall corner is a float difference (defect 481)
+A wall v0 12.302992820739746 -7.009973049163818 62.30299377441406 -7.009973049163818 10 250
+A wall v1 -9.586688041687012 -7.322541236877441 -59.58668899536133 -7.322541236877441 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 -2.3225412 false
+A move 1.3581522703170776 -0.5797693729400635
+V setAlignmentFeedback Room null 1.3581523 -2.009973 false
+A state
+W v0 12.302993 -7.009973 62.302994 -7.009973 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -9.586688 -7.322541 -59.58669 -7.322541 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.1
+@ a room point magnetised to the points of other rooms and walls: the abscissa on the drawn side's line is cast to a float (defect 481)
+A room q0 -45998.19921875,15145.1923828125;-45938.80078125,15197.9765625;-45952.15234375,15133.6328125
+A room q1 -45998.19921875,15236.21484375;-46041.96875,15197.765625;-46049.49609375,15127.845703125;-46006.19921875,15230.4873046875
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move -45881.62890625 15260.2666015625
+V setAlignmentFeedback Room null -45881.63 15260.267 false
+A press -45881.62890625 15260.2666015625
+V deleteFeedback
+V setAlignmentFeedback Room null -45881.63 15260.267 false
+A release -45881.62890625 15260.2666015625
+A move -45989.61328125 15197.796875
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=124.9 cm<br>roomSideAngleToolTipFeedback=150' -45989.613 15197.797
+V setAlignmentFeedback Room n1 -45989.883 15197.977 false
+V setDimensionLinesFeedback [DL(-45989.883 15197.977 -45881.63 15260.267 -20.0)]
+V makePointVisible -45989.613 15197.797
+A move -46002.19921875 15195.5966796875
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=129 cm<br>roomSideAngleToolTipFeedback=150' -46002.2 15195.597
+V setAlignmentFeedback Room n1 -45993.348 15195.767 false
+V setDimensionLinesFeedback [DL(-45993.348 15195.767 -45881.63 15260.267 -20.0)]
+V makePointVisible -46002.2 15195.597
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -46002.2 15197.766 false
+A state
+RM q0 [[-45998.2, 15145.192], [-45938.8, 15197.977], [-45952.152, 15133.633]] lvl=null
+RM q1 [[-45998.2, 15236.215], [-46041.97, 15197.766], [-46049.496, 15127.846], [-46006.2, 15230.487]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room point magnetised to the points of other rooms and walls: the ordinate on the drawn side's line is cast to a float (defect 481)
+A room q0 -26186.8359375,-36920.26171875;-26206.458984375,-36971.82421875;-26204.4375,-37006.19140625;-26185.060546875,-36915.8125
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move -26282.458984375 -36847.3046875
+V setAlignmentFeedback Room null -26282.459 -36847.305 false
+A press -26282.458984375 -36847.3046875
+V deleteFeedback
+V setAlignmentFeedback Room null -26282.459 -36847.305 false
+A release -26282.458984375 -36847.3046875
+A move -26178.505859375 -36989.64453125
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=162 cm<br>roomSideAngleToolTipFeedback=61' -26178.506 -36989.645
+V setAlignmentFeedback Room n1 -26204.438 -36989.332 false
+V setDimensionLinesFeedback [DL(-26282.459 -36847.305 -26204.438 -36989.332 20.0)]
+V makePointVisible -26178.506 -36989.645
+A move -26183.2421875 -36975.82421875
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=148 cm<br>roomSideAngleToolTipFeedback=60' -26183.242 -36975.824
+V setAlignmentFeedback Room n1 -26208.459 -36975.477 false
+V setDimensionLinesFeedback [DL(-26282.459 -36847.305 -26208.459 -36975.477 20.0)]
+V makePointVisible -26183.242 -36975.824
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -26186.836 -36975.824 false
+A state
+RM q0 [[-26186.836, -36920.26], [-26206.459, -36971.824], [-26204.438, -37006.19], [-26185.06, -36915.812]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room point magnetised to the points of other rooms and walls: the square of the margin is a float product, at the abscissa on the drawn side's line (defect 481)
+A room q0 -254.7427978515625,0.8435828685760498;45.2572021484375,7.843583106994629;-104.7427978515625,280.8435974121094
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.84358287 false
+A move -220.6975860595703 93.22501373291016
+V setAlignmentFeedback Room null -220.69759 93.22501 false
+A press -220.6975860595703 93.22501373291016
+V deleteFeedback
+V setAlignmentFeedback Room null -220.69759 93.22501 false
+A release -220.6975860595703 93.22501373291016
+A move -213.91246032714844 94.20829010009766
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=7 cm<br>roomSideAngleToolTipFeedback=0' -213.91246 94.20829
+V setAlignmentFeedback Room n1 -213.69759 93.22501 false
+V setDimensionLinesFeedback [DL(-220.69759 93.22501 -213.69759 93.22501 11.764706)]
+V makePointVisible -213.91246 94.20829
+A move -314.4532775878906 -23.671064376831055
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=130.6 cm<br>roomSideAngleToolTipFeedback=135' -314.45328 -23.671064
+V setAlignmentFeedback Room n1 -313.079 0.84358287 false
+V setDimensionLinesFeedback [DL(-313.079 0.84358287 -220.69759 93.22501 -11.764706)]
+V makePointVisible -314.45328 -23.671064
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -314.45328 -23.671064 false
+A state
+RM q0 [[-254.7428, 0.84358287], [45.257202, 7.843583], [-104.7428, 280.8436]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.7
+@ a room point magnetised to the points of other rooms and walls: the square of the margin is a float product, at the ordinate on the drawn side's line (defect 481)
+A room q0 -81.6606216430664,222.94151306152344;218.33938598632812,229.94151306152344;68.3393783569336,502.9415283203125
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 94.69363403320312 62.9415168762207
+V setAlignmentFeedback Room null 94.693634 62.941517 false
+A press 94.69363403320312 62.9415168762207
+V deleteFeedback
+V setAlignmentFeedback Room null 94.693634 62.941517 false
+A release 94.69363403320312 62.9415168762207
+A move 85.24227142333984 60.9857063293457
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=9 cm<br>roomSideAngleToolTipFeedback=180' 85.24227 60.985706
+V setAlignmentFeedback Room n1 85.693634 62.941517 false
+V setDimensionLinesFeedback [DL(85.693634 62.941517 94.693634 62.941517 -18.181818)]
+V makePointVisible 85.24227 60.985706
+A move -78.50099182128906 190.1642608642578
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=203.6 cm<br>roomSideAngleToolTipFeedback=-150' -78.50099 190.16426
+V setAlignmentFeedback Room n1 -81.66062 164.7597 false
+V setDimensionLinesFeedback [DL(-81.66062 164.7597 94.693634 62.941517 -18.181818)]
+V makePointVisible -78.50099 190.16426
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -81.66062 190.16426 false
+A state
+RM q0 [[-81.66062, 222.94151], [218.33939, 229.94151], [68.33938, 502.94153]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.1
+@ a room point magnetised to the points of other rooms and walls: the abscissa on the drawn side's line is cast to a float, inside the square of the margin (defect 481)
+A room q0 153.87107849121094,-3.039381980895996;453.87109375,3.960618019104004;303.87109375,276.96063232421875
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 254.08578491210938 88.2841567993164
+V setAlignmentFeedback Room null 254.08578 88.28416 false
+A press 254.08578491210938 88.2841567993164
+V deleteFeedback
+V setAlignmentFeedback Room null 254.08578 88.28416 false
+A release 254.08578491210938 88.2841567993164
+A move 259.85003662109375 97.30510711669922
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=10 cm<br>roomSideAngleToolTipFeedback=-60' 259.85004 97.30511
+V setAlignmentFeedback Room n1 259.0858 96.94441 false
+V setDimensionLinesFeedback [DL(254.08578 88.28416 259.0858 96.94441 11.764706)]
+V makePointVisible 259.85004 97.30511
+A move 93.55895233154297 -23.392879486083984
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=182.6 cm<br>roomSideAngleToolTipFeedback=150' 93.55895 -23.39288
+V setAlignmentFeedback Room n1 95.90879 -3.039382 false
+V setDimensionLinesFeedback [DL(95.90879 -3.039382 254.08578 88.28416 -11.764706)]
+V makePointVisible 93.55895 -23.39288
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 93.55895 -23.39288 false
+A state
+RM q0 [[153.87108, -3.039382], [453.8711, 3.960618], [303.8711, 276.96063]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.7

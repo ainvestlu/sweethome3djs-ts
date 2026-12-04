@@ -11113,10 +11113,15 @@ namespace PlanController {
     export class RoomPointWithAngleMagnetism extends PlanController.PointWithAngleMagnetism {
         public __parent: any;
         public constructor(__parent: any, editedRoom: Room, editedPointIndex: number, xRoom: number, yRoom: number, x: number, y: number) {
+            // Java's float parameters, margin, differences and casts (PlanController.java:9093-9169, defect 481)
+            xRoom = Math.fround(xRoom);
+            yRoom = Math.fround(yRoom);
+            x = Math.fround(x);
+            y = Math.fround(y);
             super(xRoom, yRoom, x, y, __parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit(), __parent.getView().getPixelLength());
             this.__parent = __parent;
             const planScale: number = __parent.getScale();
-            const margin: number = PlanController.PIXEL_MARGIN / planScale;
+            const margin: number = Math.fround(PlanController.PIXEL_MARGIN / planScale);
             let deltaXToClosestObject: number = Infinity;
             let deltaYToClosestObject: number = Infinity;
             let xClosestObject: number = 0;
@@ -11129,13 +11134,13 @@ namespace PlanController {
                         const roomPoints: number[][] = room.getPoints();
                         for(let i: number = 0; i < roomPoints.length; i++) {{
                             if (editedPointIndex === -1 || (i !== editedPointIndex && roomPoints.length > 2)){
-                                if (Math.abs(this.getX() - roomPoints[i][0]) < margin && Math.abs(deltaYToClosestObject) > Math.abs(this.getY() - roomPoints[i][1])){
+                                if (Math.abs(Math.fround(this.getX() - roomPoints[i][0])) < margin && Math.abs(deltaYToClosestObject) > Math.abs(Math.fround(this.getY() - roomPoints[i][1]))){
                                     xClosestObject = roomPoints[i][0];
-                                    deltaYToClosestObject = this.getY() - roomPoints[i][1];
+                                    deltaYToClosestObject = Math.fround(this.getY() - roomPoints[i][1]);
                                 }
-                                if (Math.abs(this.getY() - roomPoints[i][1]) < margin && Math.abs(deltaXToClosestObject) > Math.abs(this.getX() - roomPoints[i][0])){
+                                if (Math.abs(Math.fround(this.getY() - roomPoints[i][1])) < margin && Math.abs(deltaXToClosestObject) > Math.abs(Math.fround(this.getX() - roomPoints[i][0]))){
                                     yClosestObject = roomPoints[i][1];
-                                    deltaXToClosestObject = this.getX() - roomPoints[i][0];
+                                    deltaXToClosestObject = Math.fround(this.getX() - roomPoints[i][0]);
                                 }
                             }
                         };}
@@ -11150,13 +11155,13 @@ namespace PlanController {
                         let wallPoints: number[][] = wall.getPoints();
                         wallPoints = [wallPoints[0], wallPoints[(wallPoints.length / 2|0) - 1], wallPoints[(wallPoints.length / 2|0)], wallPoints[wallPoints.length - 1]];
                         for(let i: number = 0; i < wallPoints.length; i++) {{
-                            if (Math.abs(this.getX() - wallPoints[i][0]) < margin && Math.abs(deltaYToClosestObject) > Math.abs(this.getY() - wallPoints[i][1])){
+                            if (Math.abs(Math.fround(this.getX() - wallPoints[i][0])) < margin && Math.abs(deltaYToClosestObject) > Math.abs(Math.fround(this.getY() - wallPoints[i][1]))){
                                 xClosestObject = wallPoints[i][0];
-                                deltaYToClosestObject = this.getY() - wallPoints[i][1];
+                                deltaYToClosestObject = Math.fround(this.getY() - wallPoints[i][1]);
                             }
-                            if (Math.abs(this.getY() - wallPoints[i][1]) < margin && Math.abs(deltaXToClosestObject) > Math.abs(this.getX() - wallPoints[i][0])){
+                            if (Math.abs(Math.fround(this.getY() - wallPoints[i][1])) < margin && Math.abs(deltaXToClosestObject) > Math.abs(Math.fround(this.getX() - wallPoints[i][0]))){
                                 yClosestObject = wallPoints[i][1];
-                                deltaXToClosestObject = this.getX() - wallPoints[i][0];
+                                deltaXToClosestObject = Math.fround(this.getX() - wallPoints[i][0]);
                             }
                         };}
                     }
@@ -11166,16 +11171,16 @@ namespace PlanController {
                 const alpha: number = -Math.tan(this.getAngle());
                 const beta: number = Math.abs(alpha) < 1.0E10 ? yRoom - alpha * xRoom : Infinity;
                 if (deltaXToClosestObject !== Infinity && Math.abs(alpha) > 1.0E-10){
-                    const newX: number = <number>((yClosestObject - beta) / alpha);
-                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), newX, yClosestObject) <= margin * margin){
+                    const newX: number = Math.fround((yClosestObject - beta) / alpha);
+                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), newX, yClosestObject) <= Math.fround(margin * margin)){
                         this.setX(newX);
                         this.setY(yClosestObject);
                         return;
                     }
                 }
                 if (deltaYToClosestObject !== Infinity && beta !== Infinity){
-                    const newY: number = <number>(alpha * xClosestObject + beta);
-                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), xClosestObject, newY) <= margin * margin){
+                    const newY: number = Math.fround(alpha * xClosestObject + beta);
+                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), xClosestObject, newY) <= Math.fround(margin * margin)){
                         this.setX(xClosestObject);
                         this.setY(newY);
                     }
