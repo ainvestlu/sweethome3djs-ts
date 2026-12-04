@@ -114,13 +114,13 @@ test('every verb, option, flag and token of the scenario language is played by a
     assert.ok(verbs.has(verb), `verb ${verb}`);
   }
   for (const word of ['unit=', 'magnetism=', 'wallthickness=', 'wallheight=', 'floorthickness=', 'wallpattern=', 'roomfloorcolor=', 'viewable=', 'arc=', 'start=', 'end=', 'level=',
-    'thickness=', 'closed=', 'kind=', 'movable=', 'resizable=', 'clicks=']) {
+    'thickness=', 'closed=', 'kind=', 'movable=', 'resizable=', 'clicks=', 'wallthickness=', 'walldistance=', 'deformable=', 'shelves=', 'boxes=', 'mirrored=', 'pitch=']) {
     assert.ok(words.some((w) => w.startsWith(word)), `option ${word}`);
   }
   for (const word of ['shift', 'align', 'dup', 'magnet', 'home', 'plan', 'null', 'true', 'false', 'add', 'remove']) {
     assert.ok(words.includes(word), `word ${word}`);
   }
-  for (const token of [/^d:/, /^c:/, /^n:/, /^e:/, /^s:/, /^i:/, /^list:/, /^ts:/, /^tex:/, /^tex2:/, /^bb:/]) {
+  for (const token of [/^d:/, /^c:/, /^n:/, /^e:/, /^s:/, /^i:/, /^list:/, /^ts:/, /^tex:/, /^tex2:/, /^bb:/, /^bg:/, /^fa:/, /^fa2:/, /^da:/, /^da2:/]) {
     assert.ok(words.some((w) => token.test(w)), `token ${token}`);
   }
   for (const target of ['c.', 'home.', 'prefs.', 'view.', 'w1.']) {

@@ -1433,3 +1433,494 @@ listen home
 select w1
 call c.splitSelectedWall
 state
+@ the first level moves the home items to level 0, then undo and redo
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+room r1 0,0;400,0;400,300;0,300
+poly pl1 0,0;100,100
+dim d1 0 0 100 0 20
+label l1 Kitchen 50 50
+piece p1 60 40 80 200 100 0 0
+new
+listen home
+select w1 p1
+call c.addLevel
+state
+undo
+state
+redo
+state
+@ a second level at the same elevation and a third above
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+call c.addLevel
+call c.addLevelAtSameElevation
+call c.addLevel
+state
+undo
+undo
+state
+redo
+redo
+state
+@ viewability of levels
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+level l2 Level_2 524 12 250 viewable=false
+new
+listen home
+selectlevel l1
+call c.toggleSelectedLevelViewability
+undo
+redo
+call c.setSelectedLevelOnlyViewable
+undo
+redo
+call c.setSelectedLevelOnlyViewable
+call c.setAllLevelsViewable
+undo
+redo
+call c.setAllLevelsViewable
+state
+@ deleting the selected level
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+wall w1 0 0 400 0 7.5 250 level=l1
+room r1 0,0;400,0;400,300;0,300 level=l1
+poly pl1 0,0;100,100 level=l1
+dim d1 0 0 100 0 20 level=l1
+label lb1 Upstairs 50 50 level=l1
+piece p1 60 40 80 200 100 0 0 level=l1
+piece p0 60 40 80 20 10 0 0 level=l0
+new
+listen home
+selectlevel l1
+call c.deleteSelectedLevel
+state
+undo
+state
+redo
+state
+@ deleting a level among three
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+level l2 Level_2 524 12 250
+new
+listen home
+selectlevel l1
+call c.deleteSelectedLevel
+undo
+redo
+state
+@ modifying the selected level
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+new
+listen home
+call c.modifySelectedLevel
+selectlevel null
+call c.modifySelectedLevel
+@ the observer camera moved while it is selected is made visible
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+listen home
+call home.setSelectedItems list:
+select obs
+call obs.setX 300
+call home.setSelectedItems list:
+call obs.setX 320
+@ a wall moved to another level leaves the selection and resets the area caches
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+wall w1 0 0 400 0 7.5 250 level=l0
+wall w2 0 100 400 100 7.5 250 level=l0
+selectlevel l0
+new
+listen home
+select w1 w2
+call w1.setLevel i:l1
+call w2.setThickness 9
+call w2.setHeight 240
+@ the size of a piece in the plan, the view answering
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p2 50 50 50 200 100 0 0
+new
+listen home
+call p2.setWidth 33.33
+call p2.setModelMirrored true
+call p2.setRoll 0.3
+state
+@ the observer camera of a home with two levels has a fixed size
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+listen home
+call c.addLevel
+call c.addLevel
+call obs.isFixedSize
+undo
+call obs.isFixedSize
+undo
+call obs.isFixedSize
+@ walls added and deleted are listened to
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+selectlevel l0
+wall w1 0 0 400 0 7.5 250 level=l0
+new
+listen home
+select w1
+call home.deleteWall i:w1
+call w1.setLevel i:l1
+call home.addWall i:w1
+select w1
+call w1.setLevel i:l1
+@ walls and rooms hit by their indicators
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250 arc=0.5
+wall w2 0 100 400 100 7.5 250
+room r1 0,200;400,200;400,500;0,500
+new
+call c.setScale 0.37
+select w1
+call c.getResizedWallStartAt 0.5 0.5
+call c.getResizedWallStartAt 30 0
+call c.getResizedWallEndAt 400 3
+call c.getResizedWallEndAt 100 100
+call c.getArcExtentWallAt 200 -100
+call c.getArcExtentWallAt 200 -20
+call c.getWallStartAt 0 0 null
+call c.getWallStartAt 0 0 i:w1
+call c.getWallStartAt 400 100 null
+call c.getWallEndAt 400 0 null
+call c.getWallEndAt 400 100 i:w2
+call c.getWallEndAt 399 101 null
+select r1
+call c.getResizedRoomAt 0 200
+call c.getResizedRoomAt 100 200
+select w2 r1
+call c.getResizedRoomAt 0 200
+@ walls picked at another level or not viewable are ignored
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250 viewable=false
+wall w1 0 0 400 0 7.5 250 level=l1
+wall w2 0 50 400 50 7.5 250 level=l0
+new
+selectlevel l0
+call c.getWallStartAt 0 0 null
+call c.getWallEndAt 400 0 null
+selectlevel l1
+call c.getWallStartAt 0 0 null
+call c.getWallEndAt 400 0 null
+select w1
+call c.getResizedWallStartAt 0 0
+selectlevel l0
+call c.getResizedWallStartAt 0 0
+@ walls joined at their ends are not offered for joining
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 400 0 400 300 7.5 250 start=w1
+new
+call c.getWallStartAt 400 0 null
+call c.getWallEndAt 400 0 null
+call c.getWallStartAt 400 0 null
+@ room indicators of a locked or fixed room, at another level, with several items selected
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+room r1 0,0;400,0;400,300;0,300 level=l1
+room r2 0,0;40,0;40,30;0,30 level=l0
+new
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+selectlevel l0
+select r1
+call c.getRoomNameAt 200 150
+call c.getRoomRotatedNameAt 200 125
+call c.getRoomAreaAt 200 150
+call c.getRoomRotatedAreaAt 200 175
+selectlevel l1
+select r1
+call c.getRoomNameAt 200 150
+lock true
+call c.getRoomNameAt 200 150
+call c.getResizedRoomAt 0 0
+call c.getRoomRotatedAreaAt 200 175
+lock false
+call r1.setAreaVisible false
+call c.getRoomRotatedAreaAt 200 175
+call c.getRoomAreaAt 200 150
+call r1.setAreaVisible true
+select r1 r2
+call c.getRoomNameAt 200 150
+@ a chair dropped beside a wall aligns on the wall side, with baseboards and without
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+piece p1 60 40 80 100 60 0 0.3
+piece p2 60 40 80 250 -60 0 5.9
+new
+listen home
+call w1.setLeftSideBaseboard bb:2,10
+call w1.setRightSideBaseboard bb:3.5,12
+call c.adjustPieceOfFurnitureOnWallAt i:p1 120 12 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p2 250 -12 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 120 -12 false
+call c.adjustPieceOfFurnitureOnWallAt i:p2 250 12 false
+state
+call w1.setLeftSideBaseboard null
+call c.adjustPieceOfFurnitureOnWallAt i:p1 120 12 false
+call c.adjustPieceOfFurnitureOnWallAt i:p2 250 -12 false
+state
+@ a chair that would end inside the walls is not moved
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 100 250
+wall w2 0 20 400 20 100 250
+piece p1 60 40 80 100 10 0 0
+new
+listen home
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 10 true
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 -45 true
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 10 false
+state
+@ elevation on a piece turned flat, on a piece of another level, on shelves
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250
+piece s1 100 40 80 0 0 0 0 kind=shelf shelves=0,0.5 pitch=1.5708 level=l0
+piece s2 100 40 80 300 0 0 0 kind=shelf shelves=0.3,0.6 boxes=0.05,0.1,0.1,0.95,0.9,0.4 level=l0
+piece s3 100 40 80 600 0 0 0 kind=shelf shelves=0.3,0.6 level=l1
+piece p1 40 30 20 0 0 80 0 level=l0
+piece p2 40 30 20 300 0 20 0 level=l0
+piece p3 40 30 20 600 0 100 0 level=l0
+piece p4 40 30 20 300 0 0 0 level=l0
+piece p5 40 30 20 600 0 0 0
+new
+listen home
+selectlevel l0
+call c.adjustPieceOfFurnitureElevation i:p1 false 3.4028235E38
+call c.adjustPieceOfFurnitureElevation i:p2 false 50
+call c.adjustPieceOfFurnitureElevation i:p3 false 3.4028235E38
+call c.adjustPieceOfFurnitureElevation i:p4 true 3.4028235E38
+call c.adjustPieceOfFurnitureElevation i:p5 false 3.4028235E38
+state
+@ a shelf box keeps a piece inside it
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece s1 100 40 80 0 0 0 0 kind=shelf shelves=0 boxes=0.1,0.1,0,0.9,0.9,0.4
+piece s2 100 40 80 300 0 0 0.5 kind=shelf shelves=0 boxes=0.1,0.1,0,0.9,0.9,0.4 mirrored=true
+piece p1 30 20 20 -45 0 0 0
+piece p2 30 20 20 45 0 0 0
+piece p3 30 20 20 0 -17 0 0
+piece p4 30 20 20 0 17 0 0
+piece p5 30 20 20 300 0 0 0
+new
+listen home
+call c.adjustPieceOfFurnitureInShelfBox i:p1 true
+call c.adjustPieceOfFurnitureInShelfBox i:p2 false
+call c.adjustPieceOfFurnitureInShelfBox i:p3 false
+call c.adjustPieceOfFurnitureInShelfBox i:p4 false
+call c.adjustPieceOfFurnitureInShelfBox i:p5 true
+state
+@ walls and rooms measured by a dimension line
+prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 400 0 400 300 7.5 250 start=w1
+wall w3 400 300 0 300 7.5 250 start=w2
+wall w4 0 300 0 0 7.5 250 start=w3
+room r1 1000,1000;1200,1000;1200,1100;1000,1100
+piece p1 60 40 80 200 150 0 0
+new
+call w1.setWallAtStart i:w4
+call w4.setWallAtEnd i:w1
+call c.getMeasuringDimensionLineAt 200 150 false
+call c.getMeasuringDimensionLineAt 200 180 false
+call c.getMeasuringDimensionLineAt 100 -3 false
+call c.getMeasuringDimensionLineAt 403 150 false
+call c.getMeasuringDimensionLineAt 1100 1000 false
+call c.getMeasuringDimensionLineAt 1200 1050 false
+call c.getMeasuringDimensionLineAt 5000 5000 false
+@ a dimension line between points, magnetised or not
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.getDimensionLineBetweenPoints fa:0,0 fa:100,0 20 false
+call c.getDimensionLineBetweenPoints fa:100,0 fa:0,0 20 false
+call c.getDimensionLineBetweenPoints fa:0,0 fa:100,0 20 d:10000 true
+call c.getDimensionLineBetweenPoints fa:0,0 fa:0,100 20 d:10000 true
+call c.getDimensionLineBetweenPoints fa:100,100 fa:0,0 -20 d:20000 true
+call c.getDimensionLineBetweenPoints fa:0,0 fa:30,40 5 d:2500 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 50 3 5 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 103 50 5 true
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 50 50 5 true
+call c.getDimensionLineBetweenPointsAt fa2:0,0;0.05,0;0.05,0.05 0.02 0 5 true
+@ the pointer of a touch widens the margin of the indicators
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+new
+select w1
+call c.pressMouse 500 500 1 false false false false e:TOUCH
+call c.getResizedWallStartAt 0 8
+call c.releaseMouse 500 500
+call c.pressMouse 500 500 1 false false false false e:MOUSE
+call c.getResizedWallStartAt 0 8
+call c.releaseMouse 500 500
+@ the first level of a home is selected before its viewability is toggled
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+new
+selectlevel l0
+listen home
+call c.modifySelectedLevel
+call c.addLevel true
+call c.addLevel false
+@ a chair dropped across a wall is moved to the side of the point, outside the wall, with baseboards
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+piece p1 60 40 80 120 12 0 0
+piece p2 60 40 80 220 -12 0 0
+new
+listen home
+call w1.setLeftSideBaseboard bb:2,10
+call w1.setRightSideBaseboard bb:3.5,12
+call c.adjustPieceOfFurnitureOnWallAt i:p1 120 -30 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p2 220 30 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p2 220 -30 false
+call c.adjustPieceOfFurnitureOnWallAt i:p1 120 30 false
+state
+call w1.setLeftSideBaseboard null
+call w1.setRightSideBaseboard null
+call c.adjustPieceOfFurnitureOnWallAt i:p1 120 -30 false
+call c.adjustPieceOfFurnitureOnWallAt i:p2 220 30 false
+state
+@ a door that cannot be resized keeps its depth against the wall
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+piece d1 90 20 200 150 40 0 0 kind=door wallthickness=0.5 walldistance=0.1 deformable=false
+new
+listen home
+call c.adjustMagnetizedPieceOfFurniture i:d1 150.3 2.7
+state
+@ a chair put between two walls cannot be placed
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+wall w2 0 20 400 20 10 250
+piece p1 60 10 80 100 10 0 0
+new
+listen home
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 -4 true
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 6 true
+state
+@ walls made by the controller join the walls they start from or end at
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 400 300 400 600 7.5 250
+new
+listen home
+call c.createWall 10.123456 20.5 100 100 null null
+call c.createWall 400 0 500 0 null i:w1
+call c.createWall 0 0 5.5 5.5 i:w1 null
+call c.createWall 1 1 2 2 i:w1 i:w2
+call c.joinNewWallEndToWall i:w2 i:w1 null
+call c.joinNewWallEndToWall i:w1 null i:w2
+call c.joinNewWallEndToWall i:w1 null null
+state
+@ walls made with a wall pattern and rooms with a floor colour from the preferences
+prefs unit=CENTIMETER magnetism=true wallthickness=9.3 wallheight=240 floorthickness=12 wallpattern=brick roomfloorcolor=ff8000
+new
+listen home
+call c.createWall 0 0 100 0 null null
+call c.createRoom fa2:0,0;100,0;100,100
+state
+@ dragged pieces are resized to magnetised lengths
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60.33 40.04 80.049 0 0 7.77 0
+piece p2 61.37 41.72 82.91 0 0 3.04 0 resizable=false
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+call c.startDraggedItems list:p1,p2 150.3 2.7
+state
+call c.stopDraggedItems
+state
+@ dragged pieces with the magnetism off
+prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60.33 40.04 80.049 0 0 7.77 0
+new
+call c.startDraggedItems list:p1 10 20
+call c.stopDraggedItems
+state
+@ stopping dragged items outside a drag state fails
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.stopDraggedItems
+@ drag in inches
+prefs unit=INCH magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60.33 40.04 80.049 0 0 7.77 0
+new
+call c.startDraggedItems list:p1 10 20
+state
+@ dragging while another gesture is in progress
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60.33 40.04 80.049 0 0 7.77 0
+new
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.startDraggedItems list:p1 10 20
+state
+call c.stopDraggedItems
+state
+@ the background image of the home goes to level 0 and comes back
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+call home.setBackgroundImage bg:plan
+call c.addLevel
+undo
+redo
+call c.addLevel
+undo
+undo
+redo
+redo
+state
+@ a chair dropped on a wall
+wall w1 0 0 400 0 7.5 250
+piece p1 60 50 80 150 40 0 0
+new
+call c.adjustMagnetizedPieceOfFurniture i:p1 150.3 2.7
+state
+@ a chair dropped on a round wall
+wall w1 0 0 400 0 7.5 250 arc=1.2
+piece p1 60 50 80 150 40 0 0
+new
+call c.adjustMagnetizedPieceOfFurniture i:p1 150.3 30.7
+state
+@ the points given to a dimension line or a room are rounded to floats at entry
+prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+new
+listen home
+call c.getDimensionLineBetweenPoints da:0.123456789,0.987654321 da:100.123456789,50.987654321 7.123456789 false
+call c.getDimensionLineBetweenPoints da:100.123456789,50.987654321 da:0.123456789,0.987654321 d:7.123456789 false
+call c.getDimensionLineBetweenPointsAt da2:0.123456789,0.987654321;100.123456789,0.987654321;100.123456789,50.987654321 50.1 1 d:5.123456789 false
+call c.createRoom da2:0.123456789,0.987654321;100.123456789,0.987654321;100.123456789,50.987654321
+state
+@ the size of a piece in the plan is kept when the view cannot give it and only its height changes
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 50 50 50 200 100 0 0
+new
+sizeinplan false
+listen home
+call p1.setHeight 66
+call p1.setDepth 40
+state

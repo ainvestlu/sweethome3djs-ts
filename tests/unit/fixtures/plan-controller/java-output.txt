@@ -12,7 +12,7 @@
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
 # //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/PlanController.java
 # //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
-# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out -sourcepath src/sh3d/src:stubs Probe.java
 # //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
 # // The same program prints java-divergences.txt from divergences.txt (the scenarios the core cannot pass yet): the last command above with divergences.txt for scenarios.txt, its output
 # // preceded by the one pointer line "# Printed by OpenJDK 21: ..." that file starts with (and not by the # lines of this one) in place of java-output.txt.
@@ -91,6 +91,9 @@
 #     final UndoableEditSupport undo = new UndoableEditSupport();
 #     final IdentityHashMap<Object, Boolean> hooked = new IdentityHashMap<Object, Boolean>();
 #     final Map<String, HomeTexture> textures = new HashMap<String, HomeTexture>();
+#     final Map<String, BackgroundImage> backgrounds = new HashMap<String, BackgroundImage>();
+#     boolean loose;
+#     boolean sizeInPlan = true;
 #     float scale = 1f;
 #     float textHeight = 10f;
 #     float textDescent = 0f;
@@ -127,6 +130,15 @@
 #     String id(Object o) {
 #       for (Map.Entry<String, Object> e : items.entrySet()) if (e.getValue() == o) return e.getKey();
 #       if (o == planView) return "plan-view";
+#       // a dimension line or a wall a called method returns, not in the home, prints by its points
+#       if (loose && o instanceof DimensionLine && !home.getDimensionLines().contains(o)) {
+#         DimensionLine d = (DimensionLine) o;
+#         return "DL(" + f(d.getXStart()) + " " + f(d.getYStart()) + " " + f(d.getXEnd()) + " " + f(d.getYEnd()) + " " + f(d.getOffset()) + ")";
+#       }
+#       if (loose && o instanceof Wall && !home.getWalls().contains(o)) {
+#         Wall w = (Wall) o;
+#         return "Wall(" + f(w.getXStart()) + " " + f(w.getYStart()) + " " + f(w.getXEnd()) + " " + f(w.getYEnd()) + " " + f(w.getThickness()) + ")";
+#       }
 #       String s = extra.get(o);
 #       if (s == null) {
 #         s = "n" + (extra.size() + 1);
@@ -222,7 +234,7 @@
 #       if (n.equals("setScale")) x.scale = ((Float) a[0]).floatValue();
 #       if (n.equals("getPieceOfFurnitureSizeInPlan")) {
 #         HomePieceOfFurniture piece = (HomePieceOfFurniture) a[0];
-#         return new float[] {piece.getWidth(), piece.getDepth(), piece.getHeight()};
+#         return x.sizeInPlan ? new float[] {piece.getWidth(), piece.getDepth(), piece.getHeight()} : null;
 #       }
 #       if (n.equals("getTextBounds")) {
 #         String text = (String) a[0];
@@ -253,7 +265,13 @@
 #     });
 #   }
 #
-#   static String text(String word) { return word.replace('_', ' '); }
+#   static String text(String word) {
+#     String spaced = word.replace('_', ' ');
+#     java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\\\u([0-9a-f]{4})").matcher(spaced);
+#     StringBuffer b = new StringBuffer();
+#     while (m.find()) m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(String.valueOf((char) Integer.parseInt(m.group(1), 16))));
+#     return m.appendTail(b).toString();
+#   }
 #
 #   static String opt(String[] tk, String key, String def) {
 #     for (String t : tk) if (t.startsWith(key + "=")) return t.substring(key.length() + 1);
@@ -280,6 +298,12 @@
 #       if (type.isPrimitive()) throw new IllegalArgumentException("null for " + type);
 #       return null;
 #     }
+#     if (type == BackgroundImage.class) {
+#       // bg:<name> (one background image per name)
+#       String name = tk.substring(3);
+#       if (!x.backgrounds.containsKey(name)) x.backgrounds.put(name, new BackgroundImage(new com.eteks.sweethome3d.tools.URLContent(new java.net.URL("file:/" + name + ".png")), 10f, 0f, 0f, 10f, 0f, 1f, 2f));
+#       return x.backgrounds.get(name);
+#     }
 #     if (type == TextStyle.class) {
 #       // ts:<size>[,b][,i][,LEFT|CENTER|RIGHT]
 #       String[] parts = tk.substring(3).split(",");
@@ -293,6 +317,29 @@
 #       // bb:<thickness>,<height>[,<hex colour>]
 #       String[] parts = tk.substring(3).split(",");
 #       return Baseboard.getInstance(Float.parseFloat(parts[0]), Float.parseFloat(parts[1]), parts.length > 2 ? Integer.valueOf((int) Long.parseLong(parts[2], 16)) : null, null);
+#     }
+#     if (type == float[][].class) {
+#       // fa2:<x>,<y>;<x>,<y>;... or da2:<x>,<y>;... (a float array of points: da2 gives the doubles, which Java's call converts to floats)
+#       if (tk.startsWith("da2:")) {
+#         String[] parts = tk.substring(4).split(";");
+#         float[][] pts = new float[parts.length][];
+#         for (int i = 0; i < parts.length; i++) {
+#           String[] q = parts[i].split(",");
+#           pts[i] = new float[] {(float) Double.parseDouble(q[0]), (float) Double.parseDouble(q[1])};
+#         }
+#         return pts;
+#       }
+#       return points(tk.substring(4));
+#     }
+#     if (type == float[].class) {
+#       // fa:<f>,<f>,... or da:<d>,<d>,... (a float array: da gives the doubles, which Java's call converts to floats)
+#       String[] parts = tk.substring(3).split(",");
+#       float[] a = new float[parts.length];
+#       for (int i = 0; i < a.length; i++) a[i] = tk.startsWith("da:") ? (float) Double.parseDouble(parts[i]) : Float.parseFloat(parts[i]);
+#       return a;
+#     }
+#     if (type == Double.class || type == double.class) {
+#       return Double.valueOf(Double.parseDouble(tk.startsWith("d:") ? tk.substring(2) : tk));
 #     }
 #     if (type == Float.class || type == float.class) {
 #       return Float.valueOf(tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
@@ -321,25 +368,34 @@
 #     throw new IllegalArgumentException("no parser for " + type + " " + tk);
 #   }
 #
-#   static Method find(Object o, String name, int n) {
-#     Method found = null;
+#   /** A method of <code>o</code> called <code>name</code> with <code>n</code> parameters; an overload is told by the items the "i:" arguments name. */
+#   static Method find(Ctx x, Object o, String name, String[] tk, int from) {
+#     int n = tk.length - from;
+#     List<Method> found = new ArrayList<Method>();
 #     for (Method m : o.getClass().getMethods()) {
-#       if (m.getName().equals(name) && m.getParameterTypes().length == n) {
-#         if (found != null) throw new IllegalArgumentException("ambiguous method " + name + "/" + n + " on " + o.getClass().getName());
-#         found = m;
-#       }
+#       if (m.getName().equals(name) && m.getParameterTypes().length == n) found.add(m);
 #     }
-#     for (Class<?> k = o.getClass(); found == null && k != null; k = k.getSuperclass()) {
+#     for (Class<?> k = o.getClass(); found.isEmpty() && k != null; k = k.getSuperclass()) {
 #       for (Method m : k.getDeclaredMethods()) {
 #         if (m.getName().equals(name) && m.getParameterTypes().length == n && !m.isSynthetic() && !Modifier.isPublic(m.getModifiers())) {
-#           if (found != null) throw new IllegalArgumentException("ambiguous method " + name + "/" + n + " on " + o.getClass().getName());
 #           m.setAccessible(true);
-#           found = m;
+#           found.add(m);
 #         }
 #       }
 #     }
-#     if (found == null) throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
-#     return found;
+#     if (found.size() > 1) {
+#       for (java.util.Iterator<Method> it = found.iterator(); it.hasNext();) {
+#         Class<?>[] types = it.next().getParameterTypes();
+#         for (int i = 0; i < n; i++) {
+#           if (tk[from + i].startsWith("i:") && !types[i].isInstance(x.items.get(tk[from + i].substring(2)))) {
+#             it.remove();
+#             break;
+#           }
+#         }
+#       }
+#     }
+#     if (found.size() != 1) throw new IllegalArgumentException((found.isEmpty() ? "no method " : "ambiguous method ") + name + "/" + n + " on " + o.getClass().getName());
+#     return found.get(0);
 #   }
 #
 #   static Object target(Ctx x, String t) {
@@ -347,13 +403,17 @@
 #   }
 #
 #   static void invoke(Ctx x, Object obj, String name, String[] tk, int from) throws Exception {
-#     Method m = find(obj, name, tk.length - from);
+#     Method m = find(x, obj, name, tk, from);
 #     Class<?>[] types = m.getParameterTypes();
 #     Object[] args = new Object[types.length];
 #     for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[from + i], types[i]);
 #     try {
 #       Object result = m.invoke(obj, args);
-#       if (m.getReturnType() != void.class) line("R " + v(x, result));
+#       if (m.getReturnType() != void.class) {
+#         x.loose = true;
+#         line("R " + v(x, result));
+#         x.loose = false;
+#       }
 #     } catch (InvocationTargetException ex) {
 #       throw ex.getCause() instanceof Exception ? (Exception) ex.getCause() : new RuntimeException(ex.getCause());
 #     }
@@ -386,8 +446,10 @@
 #     }
 #     for (Label l : home.getLabels()) line("LB " + x.id(l) + " " + v(x, l.getText()) + " " + f(l.getX()) + " " + f(l.getY()) + " " + f(l.getAngle()) + " lvl=" + v(x, l.getLevel()));
 #     for (HomePieceOfFurniture p : home.getFurniture()) {
+#       String plan = p.getWidthInPlan() != p.getWidth() || p.getDepthInPlan() != p.getDepth() || p.getHeightInPlan() != p.getHeight()
+#           ? " plan=" + f(p.getWidthInPlan()) + "x" + f(p.getDepthInPlan()) + "x" + f(p.getHeightInPlan()) : "";
 #       line("P " + x.id(p) + " " + f(p.getX()) + " " + f(p.getY()) + " elev=" + f(p.getElevation()) + " angle=" + f(p.getAngle()) + " " + f(p.getWidth()) + "x" + f(p.getDepth()) + "x" + f(p.getHeight())
-#           + " lvl=" + v(x, p.getLevel()));
+#           + " lvl=" + v(x, p.getLevel()) + plan + (p instanceof HomeDoorOrWindow && ((HomeDoorOrWindow) p).isBoundToWall() ? " bound=true" : ""));
 #     }
 #     line("S " + sel(x) + " selLevel=" + v(x, home.getSelectedLevel()) + " locked=" + home.isBasePlanLocked() + " allLevels=" + home.isAllLevelsSelection()
 #         + " mode=" + (x.c == null ? "null" : x.c.getMode().name()) + " scale=" + (x.c == null ? "null" : f(x.c.getScale())));
@@ -546,15 +608,41 @@
 #         float w = Float.parseFloat(tk[2]), d = Float.parseFloat(tk[3]), h = Float.parseFloat(tk[4]);
 #         boolean movable = Boolean.parseBoolean(opt(tk, "movable", "true"));
 #         boolean resizable = Boolean.parseBoolean(opt(tk, "resizable", "true"));
-#         CatalogPieceOfFurniture catalog = opt(tk, "kind", "plain").equals("door")
-#             ? new CatalogDoorOrWindow("Door", (Content) null, (Content) null, w, d, h, 0f, movable, 1f, 0f, new Sash[0], (Integer) null, (float[][]) null, 0, (Long) null, (String) null, 0f, 0f, 1f, false)
-#             : new CatalogPieceOfFurniture(null, "Chair", null, null, (String[]) null, (Long) null, (Float) null, null, null, null, w, d, h, 0f, 1f,
-#                 movable, (String) null, (float[][]) null, false, (Long) null, null, resizable, true, true, true, (java.math.BigDecimal) null, (java.math.BigDecimal) null, (String) null, null);
-#         HomePieceOfFurniture p = opt(tk, "kind", "plain").equals("door") ? new HomeDoorOrWindow((DoorOrWindow) catalog) : new HomePieceOfFurniture(catalog);
+#         String kind = opt(tk, "kind", "plain");
+#         float drop = Float.parseFloat(opt(tk, "drop", "1"));
+#         CatalogPieceOfFurniture catalog;
+#         if (kind.equals("door")) {
+#           catalog = new CatalogDoorOrWindow(null, "Door", null, null, (String[]) null, (Long) null, (Float) null, (Content) null, (Content) null, (Content) null, w, d, h, 0f, drop, movable, (String) null,
+#               Float.parseFloat(opt(tk, "wallthickness", "1")), Float.parseFloat(opt(tk, "walldistance", "0")), true, Boolean.parseBoolean(opt(tk, "deformable", "true")), new Sash[0], (float[][]) null, false, (Long) null,
+#               (String) null, resizable, true, true, (java.math.BigDecimal) null, (java.math.BigDecimal) null, (String) null, null);
+#         } else if (kind.equals("shelf")) {
+#           String shelves = opt(tk, "shelves", "30");
+#           float[] shelfElevations = new float[shelves.isEmpty() ? 0 : shelves.split(",").length];
+#           for (int i = 0; i < shelfElevations.length; i++) shelfElevations[i] = Float.parseFloat(shelves.split(",")[i]);
+#           String boxText = opt(tk, "boxes", "");
+#           BoxBounds[] boxes = null;
+#           if (!boxText.isEmpty()) {
+#             String[] parts = boxText.split(";");
+#             boxes = new BoxBounds[parts.length];
+#             for (int i = 0; i < parts.length; i++) {
+#               String[] n = parts[i].split(",");
+#               boxes[i] = new BoxBounds(Float.parseFloat(n[0]), Float.parseFloat(n[1]), Float.parseFloat(n[2]), Float.parseFloat(n[3]), Float.parseFloat(n[4]), Float.parseFloat(n[5]));
+#             }
+#           }
+#           catalog = new CatalogShelfUnit(null, "Shelf", null, null, null, (String[]) null, (Long) null, (Float) null, (Content) null, (Content) null, (Content) null, w, d, h, 0f, drop,
+#               shelfElevations, boxes, movable, (String) null, (float[][]) null, 0, (Long) null, (String) null, resizable, true, true, true, (java.math.BigDecimal) null, (java.math.BigDecimal) null, (String) null,
+#               (Map<String, String>) null, (Map<String, Content>) null);
+#         } else {
+#           catalog = new CatalogPieceOfFurniture(null, "Chair", null, null, (String[]) null, (Long) null, (Float) null, null, null, null, w, d, h, 0f, drop,
+#               movable, (String) null, (float[][]) null, false, (Long) null, null, resizable, true, true, true, (java.math.BigDecimal) null, (java.math.BigDecimal) null, (String) null, null);
+#         }
+#         HomePieceOfFurniture p = kind.equals("door") ? new HomeDoorOrWindow((DoorOrWindow) catalog) : kind.equals("shelf") ? new HomeShelfUnit((ShelfUnit) catalog) : new HomePieceOfFurniture(catalog);
 #         p.setX(Float.parseFloat(tk[5]));
 #         p.setY(Float.parseFloat(tk[6]));
 #         p.setElevation(Float.parseFloat(tk[7]));
 #         p.setAngle(Float.parseFloat(tk[8]));
+#         if (!opt(tk, "pitch", "").isEmpty()) p.setPitch(Float.parseFloat(opt(tk, "pitch", "")));
+#         if (opt(tk, "mirrored", "false").equals("true")) p.setModelMirrored(true);
 #         x.define(tk[1], p);
 #         home.addPieceOfFurniture(p);
 #         if (opt(tk, "level", null) != null) p.setLevel(levelOf(x, tk));
@@ -578,6 +666,7 @@
 #         if (opt(tk, "level", null) != null) g.setLevel(levelOf(x, tk));
 #         break;
 #       }
+#       case "sizeinplan": x.sizeInPlan = Boolean.parseBoolean(tk[1]); break;
 #       case "textbox": x.textHeight = Float.parseFloat(tk[1]); x.textDescent = Float.parseFloat(tk[2]); break;
 #       case "lock": home.setBasePlanLocked(Boolean.parseBoolean(tk[1])); break;
 #       case "selectlevel": home.setSelectedLevel(tk[1].equals("null") ? null : (Level) x.items.get(tk[1])); break;
@@ -5809,3 +5898,1359 @@ A state
 W n1 0.0 0.0 50.0 0.0 th=7.5 h=3.0E38 arc=null start=null end=n2 lvl=null
 W n2 50.0 0.0 100.0 0.0 th=7.5 h=Infinity arc=null start=n1 end=null lvl=null
 S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the first level moves the home items to level 0, then undo and redo
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A room r1 0,0;400,0;400,300;0,300
+A poly pl1 0,0;100,100
+A dim d1 0 0 100 0 20
+A label l1 Kitchen 50 50
+A piece p1 60 40 80 200 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 p1
+A call c.addLevel
+M levels ADD n1 0
+M p1 LEVEL null n1
+V setResizeIndicatorVisible true
+M selection p1
+M w1 LEVEL null n1
+M r1 LEVEL null n1
+M pl1 LEVEL null n1
+M d1 LEVEL null n1
+M l1 LEVEL null n1
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n2 1
+M home SELECTED_LEVEL null n2
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A state
+LV n1 0.0 12.0 250.0 viewable=true
+LV n2 262.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=n1
+PL pl1 [[0.0, 0.0], [100.0, 100.0]] closed=false th=1.0 lvl=n1
+D d1 0.0 0.0 100.0 0.0 offset=20.0 lvl=n1
+LB l1 'Kitchen' 50.0 50.0 0.0 lvl=n1
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=n1
+S SEL p1 selLevel=n2 locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n2 null
+M obs WIDTH 46.6 48.57143
+M obs DEPTH 18.6 19.428572
+M obs HEIGHT 175.0 182.14285
+M levels DELETE n2 1
+M p1 LEVEL n1 null
+M w1 LEVEL n1 null
+M r1 LEVEL n1 null
+M pl1 LEVEL n1 null
+M d1 LEVEL n1 null
+M l1 LEVEL n1 null
+M levels DELETE n1 0
+V setResizeIndicatorVisible false
+M selection w1 p1
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 100.0]] closed=false th=1.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=20.0 lvl=null
+LB l1 'Kitchen' 50.0 50.0 0.0 lvl=null
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoAddLevel
+M levels ADD n1 0
+M p1 LEVEL null n1
+V setResizeIndicatorVisible true
+M selection p1
+M w1 LEVEL null n1
+M r1 LEVEL null n1
+M pl1 LEVEL null n1
+M d1 LEVEL null n1
+M l1 LEVEL null n1
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n2 1
+M home SELECTED_LEVEL null n2
+A state
+LV n1 0.0 12.0 250.0 viewable=true
+LV n2 262.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=n1
+PL pl1 [[0.0, 0.0], [100.0, 100.0]] closed=false th=1.0 lvl=n1
+D d1 0.0 0.0 100.0 0.0 offset=20.0 lvl=n1
+LB l1 'Kitchen' 50.0 50.0 0.0 lvl=n1
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=n1
+S SEL p1 selLevel=n2 locked=false allLevels=false mode=SELECTION scale=1.0
+@ a second level at the same elevation and a third above
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.addLevel
+M levels ADD n1 0
+M w1 LEVEL null n1
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n2 1
+M home SELECTED_LEVEL null n2
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call c.addLevelAtSameElevation
+M levels ADD n3 2
+M home SELECTED_LEVEL n2 n3
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call c.addLevel
+M levels ADD n4 3
+M home SELECTED_LEVEL n3 n4
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A state
+LV n1 0.0 12.0 250.0 viewable=true
+LV n2 262.0 12.0 250.0 viewable=true
+LV n3 262.0 12.0 250.0 viewable=true
+LV n4 524.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+S SEL selLevel=n4 locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n4 n3
+M levels DELETE n4 3
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n3 n2
+M levels DELETE n3 2
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A state
+LV n1 0.0 12.0 250.0 viewable=true
+LV n2 262.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+S SEL selLevel=n2 locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoAddLevel
+M levels ADD n3 2
+M home SELECTED_LEVEL n2 n3
+A redo
+U redo Redo undoAddLevel
+M levels ADD n4 3
+M home SELECTED_LEVEL n3 n4
+A state
+LV n1 0.0 12.0 250.0 viewable=true
+LV n2 262.0 12.0 250.0 viewable=true
+LV n3 262.0 12.0 250.0 viewable=true
+LV n4 524.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+S SEL selLevel=n4 locked=false allLevels=false mode=SELECTION scale=1.0
+@ viewability of levels
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A level l2 Level_2 524 12 250 viewable=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l1
+M home SELECTED_LEVEL null l1
+A call c.toggleSelectedLevelViewability
+M l1 VIEWABLE true false
+U posted undoModifyLevelViewabilityName undo=Undo undoModifyLevelViewabilityName redo=Redo undoModifyLevelViewabilityName significant=true
+A undo
+U undo Undo undoModifyLevelViewabilityName
+M l1 VIEWABLE false true
+A redo
+U redo Redo undoModifyLevelViewabilityName
+M l1 VIEWABLE true false
+A call c.setSelectedLevelOnlyViewable
+M l0 VIEWABLE true false
+M l1 VIEWABLE false true
+U posted undoModifyLevelViewabilityName undo=Undo undoModifyLevelViewabilityName redo=Redo undoModifyLevelViewabilityName significant=true
+A undo
+U undo Undo undoModifyLevelViewabilityName
+M l0 VIEWABLE false true
+M l1 VIEWABLE true false
+A redo
+U redo Redo undoModifyLevelViewabilityName
+M l0 VIEWABLE true false
+M l1 VIEWABLE false true
+A call c.setSelectedLevelOnlyViewable
+A call c.setAllLevelsViewable
+M l0 VIEWABLE false true
+M l2 VIEWABLE false true
+U posted undoModifyLevelViewabilityName undo=Undo undoModifyLevelViewabilityName redo=Redo undoModifyLevelViewabilityName significant=true
+A undo
+U undo Undo undoModifyLevelViewabilityName
+M l0 VIEWABLE true false
+M l2 VIEWABLE true false
+A redo
+U redo Redo undoModifyLevelViewabilityName
+M l0 VIEWABLE false true
+M l2 VIEWABLE false true
+A call c.setAllLevelsViewable
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 262.0 12.0 250.0 viewable=true
+LV l2 524.0 12.0 250.0 viewable=true
+S SEL selLevel=l1 locked=false allLevels=false mode=SELECTION scale=1.0
+@ deleting the selected level
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A wall w1 0 0 400 0 7.5 250 level=l1
+A room r1 0,0;400,0;400,300;0,300 level=l1
+A poly pl1 0,0;100,100 level=l1
+A dim d1 0 0 100 0 20 level=l1
+A label lb1 Upstairs 50 50 level=l1
+A piece p1 60 40 80 200 100 0 0 level=l1
+A piece p0 60 40 80 20 10 0 0 level=l0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l1
+M home SELECTED_LEVEL null l1
+A call c.deleteSelectedLevel
+M p1 LEVEL l1 null
+M furniture DELETE p1 0
+M w1 LEVEL l1 null
+M walls DELETE w1 -1
+M r1 LEVEL l1 null
+M rooms DELETE r1 0
+M d1 LEVEL l1 null
+M dimensionLines DELETE d1 -1
+M lb1 LEVEL l1 null
+M labels DELETE lb1 -1
+M pl1 LEVEL l1 null
+M polylines DELETE pl1 -1
+M home SELECTED_LEVEL l1 l0
+M obs WIDTH 46.6 48.57143
+M obs DEPTH 18.6 19.428572
+M obs HEIGHT 175.0 182.14285
+M levels DELETE l1 1
+U posted undoDeleteSelectedLevel undo=Undo undoDeleteSelectedLevel redo=Redo undoDeleteSelectedLevel significant=true
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+P p0 20.0 10.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=l0
+S SEL selLevel=l0 locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDeleteSelectedLevel
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD l1 1
+M home SELECTED_LEVEL l0 l1
+M w1 LEVEL null l1
+M walls ADD w1 -1
+M r1 LEVEL null l1
+M rooms ADD r1 0
+M d1 LEVEL null l1
+M dimensionLines ADD d1 -1
+M lb1 LEVEL null l1
+M labels ADD lb1 -1
+V setResizeIndicatorVisible false
+M selection w1 r1 d1 lb1
+V makeSelectionVisible
+M p1 LEVEL null l1
+M furniture ADD p1 0
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 262.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=l1
+D d1 0.0 0.0 100.0 0.0 offset=20.0 lvl=l1
+LB lb1 'Upstairs' 50.0 50.0 0.0 lvl=l1
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=l1
+P p0 20.0 10.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=l0
+S SEL selLevel=l1 locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDeleteSelectedLevel
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M p1 LEVEL l1 null
+M furniture DELETE p1 0
+V setResizeIndicatorVisible false
+M selection w1 r1 d1 lb1
+V setResizeIndicatorVisible false
+M selection r1 d1 lb1
+V makeSelectionVisible
+M w1 LEVEL l1 null
+M walls DELETE w1 -1
+V setResizeIndicatorVisible false
+M selection d1 lb1
+V makeSelectionVisible
+M r1 LEVEL l1 null
+M rooms DELETE r1 0
+V setResizeIndicatorVisible true
+M selection lb1
+V makeSelectionVisible
+M d1 LEVEL l1 null
+M dimensionLines DELETE d1 -1
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M lb1 LEVEL l1 null
+M labels DELETE lb1 -1
+M home SELECTED_LEVEL l1 l0
+M obs WIDTH 46.6 48.57143
+M obs DEPTH 18.6 19.428572
+M obs HEIGHT 175.0 182.14285
+M levels DELETE l1 1
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+P p0 20.0 10.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=l0
+S SEL selLevel=l0 locked=false allLevels=false mode=SELECTION scale=1.0
+@ deleting a level among three
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A level l2 Level_2 524 12 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l1
+M home SELECTED_LEVEL null l1
+A call c.deleteSelectedLevel
+M home SELECTED_LEVEL l1 l0
+M levels DELETE l1 1
+U posted undoDeleteSelectedLevel undo=Undo undoDeleteSelectedLevel redo=Redo undoDeleteSelectedLevel significant=true
+A undo
+U undo Undo undoDeleteSelectedLevel
+M levels ADD l1 1
+M home SELECTED_LEVEL l0 l1
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A redo
+U redo Redo undoDeleteSelectedLevel
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection
+M home SELECTED_LEVEL l1 l0
+M levels DELETE l1 1
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l2 524.0 12.0 250.0 viewable=true
+S SEL selLevel=l0 locked=false allLevels=false mode=SELECTION scale=1.0
+@ modifying the selected level
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.modifySelectedLevel
+A selectlevel null
+A call c.modifySelectedLevel
+@ the observer camera moved while it is selected is made visible
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call home.setSelectedItems list:
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A call obs.setX 300
+V makeSelectionVisible
+M obs X 50.0 300.0
+A call home.setSelectedItems list:
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+A call obs.setX 320
+M obs X 300.0 320.0
+@ a wall moved to another level leaves the selection and resets the area caches
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A wall w1 0 0 400 0 7.5 250 level=l0
+A wall w2 0 100 400 100 7.5 250 level=l0
+A selectlevel l0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call w1.setLevel i:l1
+V setResizeIndicatorVisible true
+M selection w2
+M w1 LEVEL l0 l1
+A call w2.setThickness 9
+M w2 THICKNESS 7.5 9.0
+A call w2.setHeight 240
+M w2 HEIGHT 250.0 240.0
+@ the size of a piece in the plan, the view answering
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p2 50 50 50 200 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call p2.setWidth 33.33
+V getPieceOfFurnitureSizeInPlan p2
+M p2 WIDTH_IN_PLAN 50.0 33.33
+M p2 WIDTH 50.0 33.33
+A call p2.setModelMirrored true
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED false true
+A call p2.setRoll 0.3
+V getPieceOfFurnitureSizeInPlan p2
+M p2 ROLL 0.0 0.3
+A state
+P p2 200.0 100.0 elev=0.0 angle=0.0 33.33x50.0x50.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the observer camera of a home with two levels has a fixed size
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.addLevel
+M levels ADD n1 0
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n2 1
+M home SELECTED_LEVEL null n2
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call c.addLevel
+M levels ADD n3 2
+M home SELECTED_LEVEL n2 n3
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call obs.isFixedSize
+R true
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n3 n2
+M levels DELETE n3 2
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call obs.isFixedSize
+R true
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n2 null
+M obs WIDTH 46.6 48.57143
+M obs DEPTH 18.6 19.428572
+M obs HEIGHT 175.0 182.14285
+M levels DELETE n2 1
+M levels DELETE n1 0
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call obs.isFixedSize
+R false
+@ walls added and deleted are listened to
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A selectlevel l0
+A wall w1 0 0 400 0 7.5 250 level=l0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call home.deleteWall i:w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M w1 LEVEL l0 null
+M walls DELETE w1 -1
+A call w1.setLevel i:l1
+M w1 LEVEL null l1
+A call home.addWall i:w1
+M w1 LEVEL l1 l0
+M walls ADD w1 -1
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call w1.setLevel i:l1
+M w1 LEVEL l0 l1
+V setResizeIndicatorVisible false
+M selection
+@ walls and rooms hit by their indicators
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250 arc=0.5
+A wall w2 0 100 400 100 7.5 250
+A room r1 0,200;400,200;400,500;0,500
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.37
+V setScale 0.37
+V setCursor SELECTION
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getResizedWallStartAt 0.5 0.5
+R w1
+A call c.getResizedWallStartAt 30 0
+R null
+A call c.getResizedWallEndAt 400 3
+R w1
+A call c.getResizedWallEndAt 100 100
+R null
+A call c.getArcExtentWallAt 200 -100
+R null
+A call c.getArcExtentWallAt 200 -20
+R w1
+A call c.getWallStartAt 0 0 null
+R w1
+A call c.getWallStartAt 0 0 i:w1
+R null
+A call c.getWallStartAt 400 100 null
+R null
+A call c.getWallEndAt 400 0 null
+R w1
+A call c.getWallEndAt 400 100 i:w2
+R null
+A call c.getWallEndAt 399 101 null
+R w2
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getResizedRoomAt 0 200
+R r1
+A call c.getResizedRoomAt 100 200
+R null
+A select w2 r1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A call c.getResizedRoomAt 0 200
+R null
+@ walls picked at another level or not viewable are ignored
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250 viewable=false
+A wall w1 0 0 400 0 7.5 250 level=l1
+A wall w2 0 50 400 50 7.5 250 level=l0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A selectlevel l0
+A call c.getWallStartAt 0 0 null
+R null
+A call c.getWallEndAt 400 0 null
+R null
+A selectlevel l1
+A call c.getWallStartAt 0 0 null
+R null
+A call c.getWallEndAt 400 0 null
+R null
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getResizedWallStartAt 0 0
+R w1
+A selectlevel l0
+A call c.getResizedWallStartAt 0 0
+R null
+@ walls joined at their ends are not offered for joining
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A wall w2 400 0 400 300 7.5 250 start=w1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getWallStartAt 400 0 null
+R null
+A call c.getWallEndAt 400 0 null
+R w1
+A call c.getWallStartAt 400 0 null
+R null
+@ room indicators of a locked or fixed room, at another level, with several items selected
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A room r1 0,0;400,0;400,300;0,300 level=l1
+A room r2 0,0;40,0;40,30;0,30 level=l0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A selectlevel l0
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRoomNameAt 200 150
+R null
+A call c.getRoomRotatedNameAt 200 125
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+R null
+A call c.getRoomAreaAt 200 150
+R r1
+A call c.getRoomRotatedAreaAt 200 175
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+R null
+A selectlevel l1
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRoomNameAt 200 150
+R null
+A lock true
+A call c.getRoomNameAt 200 150
+R null
+A call c.getResizedRoomAt 0 0
+R r1
+A call c.getRoomRotatedAreaAt 200 175
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+R null
+A lock false
+A call r1.setAreaVisible false
+A call c.getRoomRotatedAreaAt 200 175
+R null
+A call c.getRoomAreaAt 200 150
+R null
+A call r1.setAreaVisible true
+A select r1 r2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A call c.getRoomNameAt 200 150
+R null
+@ a chair dropped beside a wall aligns on the wall side, with baseboards and without
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A piece p1 60 40 80 100 60 0 0.3
+A piece p2 60 40 80 250 -60 0 5.9
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call w1.setLeftSideBaseboard bb:2,10
+M w1 LEFT_SIDE_BASEBOARD null BB(2.0/10.0/null/null)
+A call w1.setRightSideBaseboard bb:3.5,12
+M w1 RIGHT_SIDE_BASEBOARD null BB(3.5/12.0/null/null)
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 120 12 false
+R null
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 60.0 elev=0.0 angle=0.3 60.0x40.0x80.0 lvl=null
+P p2 250.0 -60.0 elev=0.0 angle=5.9 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 250 -12 false
+R null
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 60.0 elev=0.0 angle=0.3 60.0x40.0x80.0 lvl=null
+P p2 250.0 -60.0 elev=0.0 angle=5.9 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 120 -12 false
+R null
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 250 12 false
+R null
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 60.0 elev=0.0 angle=0.3 60.0x40.0x80.0 lvl=null
+P p2 250.0 -60.0 elev=0.0 angle=5.9 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call w1.setLeftSideBaseboard null
+M w1 LEFT_SIDE_BASEBOARD BB(2.0/10.0/null/null) null
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 120 12 false
+R null
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 250 -12 false
+R null
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 60.0 elev=0.0 angle=0.3 60.0x40.0x80.0 lvl=null
+P p2 250.0 -60.0 elev=0.0 angle=5.9 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a chair that would end inside the walls is not moved
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 100 250
+A wall w2 0 20 400 20 100 250
+A piece p1 60 40 80 100 10 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 100 10 true
+M p1 Y 10.0 70.0
+R w1
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 100 -45 true
+M p1 ANGLE 0.0 3.1415927
+M p1 Y 70.0 -70.0
+R w1
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 100 10 false
+M p1 ANGLE 3.1415927 0.0
+M p1 Y -70.0 70.0
+R w1
+A state
+W w1 0.0 0.0 400.0 0.0 th=100.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 20.0 400.0 20.0 th=100.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 70.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ elevation on a piece turned flat, on a piece of another level, on shelves
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250
+A piece s1 100 40 80 0 0 0 0 kind=shelf shelves=0,0.5 pitch=1.5708 level=l0
+A piece s2 100 40 80 300 0 0 0 kind=shelf shelves=0.3,0.6 boxes=0.05,0.1,0.1,0.95,0.9,0.4 level=l0
+A piece s3 100 40 80 600 0 0 0 kind=shelf shelves=0.3,0.6 level=l1
+A piece p1 40 30 20 0 0 80 0 level=l0
+A piece p2 40 30 20 300 0 20 0 level=l0
+A piece p3 40 30 20 600 0 100 0 level=l0
+A piece p4 40 30 20 300 0 0 0 level=l0
+A piece p5 40 30 20 600 0 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l0
+M home SELECTED_LEVEL null l0
+A call c.adjustPieceOfFurnitureElevation i:p1 false 3.4028235E38
+R null
+A call c.adjustPieceOfFurnitureElevation i:p2 false 50
+R null
+A call c.adjustPieceOfFurnitureElevation i:p3 false 3.4028235E38
+R null
+A call c.adjustPieceOfFurnitureElevation i:p4 true 3.4028235E38
+M p4 ELEVATION 0.0 80.0
+R p4
+A call c.adjustPieceOfFurnitureElevation i:p5 false 3.4028235E38
+M p5 ELEVATION 0.0 120.0
+R p5
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 262.0 12.0 250.0 viewable=true
+P s1 0.0 0.0 elev=0.0 angle=0.0 100.0x40.0x80.0 lvl=l0
+P s2 300.0 0.0 elev=0.0 angle=0.0 100.0x40.0x80.0 lvl=l0
+P s3 600.0 0.0 elev=0.0 angle=0.0 100.0x40.0x80.0 lvl=l1
+P p1 0.0 0.0 elev=80.0 angle=0.0 40.0x30.0x20.0 lvl=l0
+P p2 300.0 0.0 elev=20.0 angle=0.0 40.0x30.0x20.0 lvl=l0
+P p3 600.0 0.0 elev=100.0 angle=0.0 40.0x30.0x20.0 lvl=l0
+P p4 300.0 0.0 elev=80.0 angle=0.0 40.0x30.0x20.0 lvl=l0
+P p5 600.0 0.0 elev=120.0 angle=0.0 40.0x30.0x20.0 lvl=null
+S SEL selLevel=l0 locked=false allLevels=false mode=SELECTION scale=1.0
+@ a shelf box keeps a piece inside it
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece s1 100 40 80 0 0 0 0 kind=shelf shelves=0 boxes=0.1,0.1,0,0.9,0.9,0.4
+A piece s2 100 40 80 300 0 0 0.5 kind=shelf shelves=0 boxes=0.1,0.1,0,0.9,0.9,0.4 mirrored=true
+A piece p1 30 20 20 -45 0 0 0
+A piece p2 30 20 20 45 0 0 0
+A piece p3 30 20 20 0 -17 0 0
+A piece p4 30 20 20 0 17 0 0
+A piece p5 30 20 20 300 0 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureInShelfBox i:p1 true
+R null
+A call c.adjustPieceOfFurnitureInShelfBox i:p2 false
+R null
+A call c.adjustPieceOfFurnitureInShelfBox i:p3 false
+R null
+A call c.adjustPieceOfFurnitureInShelfBox i:p4 false
+R null
+A call c.adjustPieceOfFurnitureInShelfBox i:p5 true
+M p5 ANGLE 0.0 0.5
+R null
+A state
+P s1 0.0 0.0 elev=0.0 angle=0.0 100.0x40.0x80.0 lvl=null
+P s2 300.0 0.0 elev=0.0 angle=0.5 100.0x40.0x80.0 lvl=null
+P p1 -45.0 0.0 elev=0.0 angle=0.0 30.0x20.0x20.0 lvl=null
+P p2 45.0 0.0 elev=0.0 angle=0.0 30.0x20.0x20.0 lvl=null
+P p3 0.0 -17.0 elev=0.0 angle=0.0 30.0x20.0x20.0 lvl=null
+P p4 0.0 17.0 elev=0.0 angle=0.0 30.0x20.0x20.0 lvl=null
+P p5 300.0 0.0 elev=0.0 angle=0.5 30.0x20.0x20.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ walls and rooms measured by a dimension line
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A wall w2 400 0 400 300 7.5 250 start=w1
+A wall w3 400 300 0 300 7.5 250 start=w2
+A wall w4 0 300 0 0 7.5 250 start=w3
+A room r1 1000,1000;1200,1000;1200,1100;1000,1100
+A piece p1 60 40 80 200 150 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.setWallAtStart i:w4
+A call w4.setWallAtEnd i:w1
+A call c.getMeasuringDimensionLineAt 200 150 false
+R null
+A call c.getMeasuringDimensionLineAt 200 180 false
+R null
+A call c.getMeasuringDimensionLineAt 100 -3 false
+R DL(-3.75 -3.75 400.0 -3.75 -0.0)
+A call c.getMeasuringDimensionLineAt 403 150 false
+R DL(403.75 300.0 403.75 -2.296213E-16 0.0)
+A call c.getMeasuringDimensionLineAt 1100 1000 false
+R DL(1000.0 1000.0 1200.0 1000.0 0.0)
+A call c.getMeasuringDimensionLineAt 1200 1050 false
+R DL(1200.0 1100.0 1200.0 1000.0 -0.0)
+A call c.getMeasuringDimensionLineAt 5000 5000 false
+R null
+@ a dimension line between points, magnetised or not
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLineBetweenPoints fa:0,0 fa:100,0 20 false
+R DL(0.0 0.0 100.0 0.0 20.0)
+A call c.getDimensionLineBetweenPoints fa:100,0 fa:0,0 20 false
+R DL(0.0 0.0 100.0 0.0 -20.0)
+A call c.getDimensionLineBetweenPoints fa:0,0 fa:100,0 20 d:10000 true
+R DL(0.0 0.0 100.0 0.0 20.0)
+A call c.getDimensionLineBetweenPoints fa:0,0 fa:0,100 20 d:10000 true
+R DL(0.0 100.0 -6.1232338E-15 0.0 -20.0)
+A call c.getDimensionLineBetweenPoints fa:100,100 fa:0,0 -20 d:20000 true
+R DL(0.0 0.0 99.70206 99.70206 20.0)
+A call c.getDimensionLineBetweenPoints fa:0,0 fa:30,40 5 d:2500 false
+R DL(0.0 0.0 30.0 40.0 5.0)
+A call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 50 3 5 false
+R DL(0.0 0.0 100.0 0.0 0.0)
+A call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 103 50 5 true
+R DL(100.0 100.0 100.0 0.0 -0.0)
+A call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 50 50 5 true
+R null
+A call c.getDimensionLineBetweenPointsAt fa2:0,0;0.05,0;0.05,0.05 0.02 0 5 true
+R null
+@ the pointer of a touch widens the margin of the indicators
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.pressMouse 500 500 1 false false false false e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getResizedWallStartAt 0 8
+R w1
+A call c.releaseMouse 500 500
+V deleteFeedback
+V setResizeIndicatorVisible false
+A call c.pressMouse 500 500 1 false false false false e:MOUSE
+V setResizeIndicatorVisible false
+A call c.getResizedWallStartAt 0 8
+R null
+A call c.releaseMouse 500 500
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+@ the first level of a home is selected before its viewability is toggled
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A selectlevel l0
+A listen home
+A call c.modifySelectedLevel
+F createLevelView preferences controller
+V displayView Level-view plan-view
+A call c.addLevel true
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n1 1
+M home SELECTED_LEVEL l0 n1
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call c.addLevel false
+M levels ADD n2 2
+M home SELECTED_LEVEL n1 n2
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+@ a chair dropped across a wall is moved to the side of the point, outside the wall, with baseboards
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A piece p1 60 40 80 120 12 0 0
+A piece p2 60 40 80 220 -12 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call w1.setLeftSideBaseboard bb:2,10
+M w1 LEFT_SIDE_BASEBOARD null BB(2.0/10.0/null/null)
+A call w1.setRightSideBaseboard bb:3.5,12
+M w1 RIGHT_SIDE_BASEBOARD null BB(3.5/12.0/null/null)
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 120 -30 false
+M p1 Y 12.0 -27.0
+R w1
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 120.0 -27.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 220.0 -12.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 220 30 false
+M p2 Y -12.0 28.5
+R w1
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 120.0 -27.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 220.0 28.5 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 220 -30 false
+M p2 Y 28.5 -27.0
+R w1
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 120 30 false
+M p1 Y -27.0 28.5
+R w1
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 120.0 28.5 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 220.0 -27.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call w1.setLeftSideBaseboard null
+M w1 LEFT_SIDE_BASEBOARD BB(2.0/10.0/null/null) null
+A call w1.setRightSideBaseboard null
+M w1 RIGHT_SIDE_BASEBOARD BB(3.5/12.0/null/null) null
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 120 -30 false
+M p1 Y 28.5 -25.0
+R w1
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 220 30 false
+M p2 Y -27.0 25.0
+R w1
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 120.0 -25.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 220.0 25.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a door that cannot be resized keeps its depth against the wall
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A piece d1 90 20 200 150 40 0 0 kind=door wallthickness=0.5 walldistance=0.1 deformable=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustMagnetizedPieceOfFurniture i:d1 150.3 2.7
+M d1 Y 40.0 2.999625
+M d1 BOUND_TO_WALL false true
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P d1 150.0 2.999625 elev=0.0 angle=0.0 90.0x20.0x200.0 lvl=null bound=true
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a chair put between two walls cannot be placed
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A wall w2 0 20 400 20 10 250
+A piece p1 60 10 80 100 10 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 100 -4 true
+M p1 ANGLE 0.0 3.1415927
+M p1 Y 10.0 -10.0
+R w1
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 100 6 true
+M p1 ANGLE 3.1415927 0.0
+M p1 Y -10.0 10.0
+R w1
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 20.0 400.0 20.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 10.0 elev=0.0 angle=0.0 60.0x10.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ walls made by the controller join the walls they start from or end at
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A wall w2 400 300 400 600 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.createWall 10.123456 20.5 100 100 null null
+M walls ADD n1 -1
+R n1
+A call c.createWall 400 0 500 0 null i:w1
+M walls ADD n2 -1
+M n2 WALL_AT_START null w1
+M w1 WALL_AT_END null n2
+R n2
+A call c.createWall 0 0 5.5 5.5 i:w1 null
+M walls ADD n3 -1
+M n3 WALL_AT_START null w1
+M w1 WALL_AT_START null n3
+R n3
+A call c.createWall 1 1 2 2 i:w1 i:w2
+M walls ADD n4 -1
+M n4 WALL_AT_START null w1
+M w1 WALL_AT_START n3 n4
+M n3 WALL_AT_START w1 null
+R n4
+A call c.joinNewWallEndToWall i:w2 i:w1 null
+M w2 WALL_AT_END null w1
+M w1 WALL_AT_START n4 w2
+M n4 WALL_AT_START w1 null
+M w2 X_END 400.0 0.0
+M w2 Y_END 600.0 0.0
+A call c.joinNewWallEndToWall i:w1 null i:w2
+M w1 WALL_AT_END n2 w2
+M n2 WALL_AT_START w1 null
+M w1 X_END 400.0 0.0
+A call c.joinNewWallEndToWall i:w1 null null
+A state
+W w1 0.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=w2 lvl=null
+W w2 400.0 300.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W n1 10.123456 20.5 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n2 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n3 0.0 0.0 5.5 5.5 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n4 1.0 1.0 2.0 2.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ walls made with a wall pattern and rooms with a floor colour from the preferences
+A prefs unit=CENTIMETER magnetism=true wallthickness=9.3 wallheight=240 floorthickness=12 wallpattern=brick roomfloorcolor=ff8000
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.createWall 0 0 100 0 null null
+M walls ADD n1 -1
+R n1
+A call c.createRoom fa2:0,0;100,0;100,100
+M rooms ADD n2 0
+R n2
+A state
+W n1 0.0 0.0 100.0 0.0 th=9.3 h=240.0 arc=null start=null end=null lvl=null
+RM n2 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ dragged pieces are resized to magnetised lengths
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60.33 40.04 80.049 0 0 7.77 0
+A piece p2 61.37 41.72 82.91 0 0 3.04 0 resizable=false
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.startDraggedItems list:p1,p2 150.3 2.7
+V getPieceOfFurnitureSizeInPlan p1
+M p1 WIDTH_IN_PLAN 60.33 60.3
+M p1 WIDTH 60.33 60.3
+V getPieceOfFurnitureSizeInPlan p1
+M p1 DEPTH_IN_PLAN 40.04 40.0
+M p1 DEPTH 40.04 40.0
+V getPieceOfFurnitureSizeInPlan p1
+M p1 HEIGHT_IN_PLAN 80.049 80.0
+M p1 HEIGHT 80.049 80.0
+M p1 ELEVATION 7.77 7.8
+M p2 ELEVATION 3.04 3.0
+V setResizeIndicatorVisible false
+V setDraggedItemsFeedback [p1,p2]
+M p1 X 0.0 150.3
+M p1 Y 0.0 2.7
+M p2 X 0.0 150.3
+M p2 Y 0.0 2.7
+V setDraggedItemsFeedback [p1,p2]
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 150.3 2.7 elev=7.8 angle=0.0 60.3x40.0x80.0 lvl=null
+P p2 150.3 2.7 elev=3.0 angle=0.0 61.37x41.72x82.91 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.stopDraggedItems
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 150.3 2.7 elev=7.8 angle=0.0 60.3x40.0x80.0 lvl=null
+P p2 150.3 2.7 elev=3.0 angle=0.0 61.37x41.72x82.91 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ dragged pieces with the magnetism off
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60.33 40.04 80.049 0 0 7.77 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.startDraggedItems list:p1 10 20
+V setResizeIndicatorVisible false
+V setDraggedItemsFeedback [p1]
+V setDraggedItemsFeedback [p1]
+A call c.stopDraggedItems
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+P p1 10.0 20.0 elev=7.77 angle=0.0 60.33x40.04x80.049 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ stopping dragged items outside a drag state fails
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.stopDraggedItems
+X java.lang.IllegalStateException: Controller isn't in a drag and drop state
+@ drag in inches
+A prefs unit=INCH magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60.33 40.04 80.049 0 0 7.77 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.startDraggedItems list:p1 10 20
+V getPieceOfFurnitureSizeInPlan p1
+V getPieceOfFurnitureSizeInPlan p1
+V getPieceOfFurnitureSizeInPlan p1
+V setResizeIndicatorVisible false
+V setDraggedItemsFeedback [p1]
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A state
+P p1 10.0 20.0 elev=7.62 angle=0.0 60.325x40.005x80.01 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ dragging while another gesture is in progress
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60.33 40.04 80.049 0 0 7.77 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 100 0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V makePointVisible 100.0 0.0
+A call c.startDraggedItems list:p1 10 20
+V getPieceOfFurnitureSizeInPlan p1
+V getPieceOfFurnitureSizeInPlan p1
+V getPieceOfFurnitureSizeInPlan p1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.0 0.0 false
+V deleteFeedback
+V setDraggedItemsFeedback [p1]
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A state
+P p1 10.0 20.0 elev=7.8 angle=0.0 60.3x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.stopDraggedItems
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 10.0 20.0 false
+A state
+P p1 10.0 20.0 elev=7.8 angle=0.0 60.3x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ the background image of the home goes to level 0 and comes back
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call home.setBackgroundImage bg:plan
+A call c.addLevel
+M levels ADD n1 0
+M w1 LEVEL null n1
+M n1 BACKGROUND_IMAGE null n2
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n3 1
+M home SELECTED_LEVEL null n3
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n3 null
+M obs WIDTH 46.6 48.57143
+M obs DEPTH 18.6 19.428572
+M obs HEIGHT 175.0 182.14285
+M levels DELETE n3 1
+M w1 LEVEL n1 null
+M levels DELETE n1 0
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A redo
+U redo Redo undoAddLevel
+M levels ADD n1 0
+M w1 LEVEL null n1
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n3 1
+M home SELECTED_LEVEL null n3
+A call c.addLevel
+M levels ADD n4 2
+M home SELECTED_LEVEL n3 n4
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n4 n3
+M levels DELETE n4 2
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A undo
+U undo Undo undoAddLevel
+M home SELECTED_LEVEL n3 null
+M obs WIDTH 46.6 48.57143
+M obs DEPTH 18.6 19.428572
+M obs HEIGHT 175.0 182.14285
+M levels DELETE n3 1
+M w1 LEVEL n1 null
+M levels DELETE n1 0
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A redo
+U redo Redo undoAddLevel
+M levels ADD n1 0
+M w1 LEVEL null n1
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n3 1
+M home SELECTED_LEVEL null n3
+A redo
+U redo Redo undoAddLevel
+M levels ADD n4 2
+M home SELECTED_LEVEL n3 n4
+A state
+LV n1 0.0 12.0 250.0 viewable=true
+LV n3 262.0 12.0 250.0 viewable=true
+LV n4 524.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+S SEL selLevel=n4 locked=false allLevels=false mode=SELECTION scale=1.0
+@ a chair dropped on a wall
+A wall w1 0 0 400 0 7.5 250
+A piece p1 60 50 80 150 40 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.adjustMagnetizedPieceOfFurniture i:p1 150.3 2.7
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 150.0 28.75 elev=0.0 angle=0.0 60.0x50.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a chair dropped on a round wall
+A wall w1 0 0 400 0 7.5 250 arc=1.2
+A piece p1 60 50 80 150 40 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.adjustMagnetizedPieceOfFurniture i:p1 150.3 30.7
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=1.2 start=null end=null lvl=null
+P p1 150.0 40.0 elev=0.0 angle=0.0 60.0x50.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the points given to a dimension line or a room are rounded to floats at entry
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.getDimensionLineBetweenPoints da:0.123456789,0.987654321 da:100.123456789,50.987654321 7.123456789 false
+R DL(0.12345679 0.9876543 100.12346 50.987656 7.123457)
+A call c.getDimensionLineBetweenPoints da:100.123456789,50.987654321 da:0.123456789,0.987654321 d:7.123456789 false
+R DL(0.12345679 0.9876543 100.12346 50.987656 -7.123457)
+A call c.getDimensionLineBetweenPointsAt da2:0.123456789,0.987654321;100.123456789,0.987654321;100.123456789,50.987654321 50.1 1 d:5.123456789 false
+R DL(0.12345679 0.9876543 100.12346 0.9876543 0.0)
+A call c.createRoom da2:0.123456789,0.987654321;100.123456789,0.987654321;100.123456789,50.987654321
+M rooms ADD n1 0
+R n1
+A state
+RM n1 [[0.12345679, 0.9876543], [100.12346, 0.9876543], [100.12346, 50.987656]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the size of a piece in the plan is kept when the view cannot give it and only its height changes
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 50 50 50 200 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A sizeinplan false
+A listen home
+A call p1.setHeight 66
+V getPieceOfFurnitureSizeInPlan p1
+M p1 HEIGHT 50.0 66.0
+A call p1.setDepth 40
+V getPieceOfFurnitureSizeInPlan p1
+M p1 DEPTH 50.0 40.0
+A state
+P p1 200.0 100.0 elev=0.0 angle=0.0 50.0x40.0x66.0 lvl=null plan=50.0x50.0x50.0
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

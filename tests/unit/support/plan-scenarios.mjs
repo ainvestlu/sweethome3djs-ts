@@ -17,7 +17,10 @@
 //   wall <id> <xs> <ys> <xe> <ye> <thickness> <height> [arc=<f>] [start=<id>] [end=<id>] [level=<id>]
 //   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
 //   dim <id> <xs> <ys> <xe> <ye> <offset> [level=<id>]   label <id> <text> <x> <y> [level=<id>]
-//   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door] [movable=<b>] [resizable=<b>] [level=<id>]
+//   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door|shelf] [movable=<b>] [resizable=<b>] [drop=<f>] [pitch=<f>] [mirrored=<b>] [level=<id>]
+//                                             a door also takes [wallthickness=<f>] [walldistance=<f>] (fractions of its depth, 1 and 0 at first) and [deformable=<b>] (its width and depth are deformable, true at first);
+//                                             a shelf unit takes [shelves=<f>,<f>...] (its shelf elevations, 30 at first) and [boxes=<xl,yl,zl,xu,yu,zu>;...] (its shelf boxes, none at first)
+//   sizeinplan <b>                            whether the plan view can give the size of a piece in the plan (true at first; false: getPieceOfFurnitureSizeInPlan answers null)
 //   textbox <height> <descent>                the plan view's text bounds reach <height> above and <descent> below the baseline y (10 and 0 at first)
 //   lock <b>   selectlevel <id>|null   select <id>...      (a "level=" the command omits keeps the level the home gives the item: the selected one)
 //   elevdim <id> <x> <y> <elevationStart> <elevationEnd> <offset> [level=<id>]   an elevation dimension line (the same point at two elevations)
@@ -46,11 +49,14 @@
 //   U posted <name> undo=<name> redo=<name> significant=<b>   an edit posted to the undo support; U undo|redo <name>
 //   state              LV levels, W walls, RM rooms, PL polylines, D dimension lines, LB labels, P furniture, then S: selection, selected level, lock,
 //                      all-levels flag, the mode and the scale. An item the scenario did not name prints as n1, n2, ... in the order it is first printed.
+//                      A piece whose size in the plan is not its size prints ` plan=<w>x<d>x<h>`, and a door bound to its wall ` bound=true`.
+// A dimension line or a wall that a called method returns and the home does not hold prints in its "R" line by its points, DL(xs ys xe ye offset) and Wall(xs ys xe ye thickness).
 // A call may also name a method the controller does not make public (a protected or private one of Java, found by name and number of arguments: isItemMovable,
 // getDetectableRoomsAtSelectedLevel, getWallResizeState, createLabel ...).
 // A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour), n:<int>
 // (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
-// and bb:<thickness>,<height>[,<hex colour>] (a Baseboard). A TextStyle, a Baseboard and a texture print as TextStyle(<size> <bold> <italic> <alignment>), BB(<thickness>/<height>/<colour>/<texture>) and tex(<name>).
+// bb:<thickness>,<height>[,<hex colour>] (a Baseboard), bg:<name> (a BackgroundImage, one per name), fa:<f>,<f>... (a float array) and fa2:<x>,<y>;<x>,<y>... (a float array of points); where the parameter is a double,
+// the number is the double (d:<n> or a decimal); a "\u<4 hex digits>" in a text (s:) is that character (s:\u00a0 is a non-breaking space). A TextStyle, a Baseboard and a texture print as TextStyle(<size> <bold> <italic> <alignment>), BB(<thickness>/<height>/<colour>/<texture>) and tex(<name>).
 //
 // The feedback values print in full: the tool tip patterns carry their argument ("<key>=%s", both preferences doubles), so "V setToolTipFeedback" holds the formatted lengths and angles,
 // and a dimension line of "V setDimensionLinesFeedback" prints as DL(xs ys xe ye offset).
@@ -87,7 +93,7 @@ function modeNamed(page, name) {
   return typeof Mode[`${name}_$LI$`] === 'function' ? Mode[`${name}_$LI$`]() : Mode[name];
 }
 
-const text = (word) => word.replace(/_/g, ' ');
+const text = (word) => word.replace(/_/g, ' ').replace(/\\u([0-9a-f]{4})/g, (match, hex) => String.fromCharCode(parseInt(hex, 16)));
 const opt = (tk, key, fallback) => {
   const found = tk.find((word) => word.startsWith(`${key}=`));
   return found === undefined ? fallback : found.slice(key.length + 1);
@@ -130,9 +136,20 @@ export function playScenario(page, commands) {
   const extra = new Map();
   const manager = new page.javax.swing.undo.UndoManager();
   const { undo } = undoRecorder(page, t, { manager, untrailed: true });
-  const views = { scale: 1, plan: null, height: 10, descent: 0 };
+  const views = { scale: 1, plan: null, height: 10, descent: 0, sizeInPlan: true };
   let c = null;
-  const id = idNamer(items, extra, (o) => (o === views.plan ? 'plan-view' : null));
+  // a dimension line or a wall a called method returns, not in the home, prints by its points (in the "R" line of the call)
+  let loose = false;
+  const id = idNamer(items, extra, (o) => {
+    if (o === views.plan) {
+      return 'plan-view';
+    } else if (loose && o instanceof DimensionLine && !home.getDimensionLines().includes(o)) {
+      return `DL(${[o.getXStart(), o.getYStart(), o.getXEnd(), o.getYEnd(), o.getOffset()].map((n) => t.float(n)).join(' ')})`;
+    } else if (loose && o instanceof Wall && !home.getWalls().includes(o)) {
+      return `Wall(${[o.getXStart(), o.getYStart(), o.getXEnd(), o.getYEnd(), o.getThickness()].map((n) => t.float(n)).join(' ')})`;
+    }
+    return null;
+  });
   /** Names an item of the scenario; the harness's own names, the n<digits> it gives the objects it names itself and an id already used are refused. */
   const define = (name, o) => {
     if (RESERVED_IDS.includes(name) || NAMES.test(name) || items.has(name)) {
@@ -143,6 +160,7 @@ export function playScenario(page, commands) {
   };
   /** A value as the program prints it; <code>property</code> names the property of an event, whose Integer numbers print without a decimal point. */
   const textures = textureNamed(page);
+  const backgrounds = new Map();
   const plainValue = valuePrinter(t, id, (n, property = '') => (isIntegerProperty(property) ? String(n) : t.float(n)));
   /** A value of an "M", "R" or state line: the printer of scenario-common.mjs, and a text style, a baseboard and a texture as the Java program prints them. */
   const v = (o, kind) => {
@@ -198,7 +216,7 @@ export function playScenario(page, commands) {
             views.scale = args[0];
             return undefined;
           case 'getPieceOfFurnitureSizeInPlan':
-            return pageArray(page, [args[0].getWidth(), args[0].getDepth(), args[0].getHeight()]);
+            return views.sizeInPlan ? pageArray(page, [args[0].getWidth(), args[0].getDepth(), args[0].getHeight()]) : null;
           case 'getTextBounds': {
             const [string, , px, py] = args;
             const w = Math.fround(string.length * 10);
@@ -266,6 +284,16 @@ export function playScenario(page, commands) {
     } else if (tk.startsWith('bb:')) {
       const parts = tk.slice(3).split(',');
       return page.Baseboard.getInstance(floatOf(parts[0]), floatOf(parts[1]), parts.length > 2 ? parseInt(parts[2], 16) | 0 : null, null);
+    } else if (tk.startsWith('bg:')) {
+      const name = tk.slice(3);
+      if (!backgrounds.has(name)) {
+        backgrounds.set(name, new page.BackgroundImage(new page.URLContent(`file:/${name}.png`), 10, 0, 0, 10, 0, 1, 2));
+      }
+      return backgrounds.get(name);
+    } else if (tk.startsWith('fa2:') || tk.startsWith('da2:')) {
+      return tk.startsWith('fa2:') ? points(tk.slice(4)) : pageArray(page, tk.slice(4).split(';').map((p) => pageArray(page, p.split(',').map(Number))));
+    } else if (tk.startsWith('fa:') || tk.startsWith('da:')) {
+      return pageArray(page, tk.slice(3).split(',').map(tk.startsWith('fa:') ? floatOf : Number));
     } else if (tk.startsWith('list:')) {
       return pageArray(page, tk.length > 5 ? tk.slice(5).split(',').map((name) => items.get(name)) : []);
     }
@@ -325,8 +353,10 @@ export function playScenario(page, commands) {
       t.line(`LB ${id(l)} ${v(l.getText())} ${t.float(l.getX())} ${t.float(l.getY())} ${t.float(l.getAngle())} lvl=${v(l.getLevel())}`);
     }
     for (const p of home.getFurniture()) {
+      const plan = p.getWidthInPlan() !== p.getWidth() || p.getDepthInPlan() !== p.getDepth() || p.getHeightInPlan() !== p.getHeight()
+        ? ` plan=${t.float(p.getWidthInPlan())}x${t.float(p.getDepthInPlan())}x${t.float(p.getHeightInPlan())}` : '';
       t.line(`P ${id(p)} ${t.float(p.getX())} ${t.float(p.getY())} elev=${t.float(p.getElevation())} angle=${t.float(p.getAngle())}`
-        + ` ${t.float(p.getWidth())}x${t.float(p.getDepth())}x${t.float(p.getHeight())} lvl=${v(p.getLevel())}`);
+        + ` ${t.float(p.getWidth())}x${t.float(p.getDepth())}x${t.float(p.getHeight())} lvl=${v(p.getLevel())}${plan}${p instanceof HomeDoorOrWindow && p.isBoundToWall() ? ' bound=true' : ''}`);
     }
     t.line(`S SEL${home.getSelectedItems().map((s) => ` ${id(s)}`).join('')} selLevel=${v(home.getSelectedLevel())} locked=${home.isBasePlanLocked()}`
       + ` allLevels=${home.isAllLevelsSelection()} mode=${c === null ? 'null' : c.getMode().name()} scale=${c === null ? 'null' : t.float(c.getScale())}`);
@@ -434,16 +464,33 @@ export function playScenario(page, commands) {
         const [w, d, h] = tk.slice(2, 5).map(floatOf);
         const movable = opt(tk, 'movable', 'true') === 'true';
         const resizable = opt(tk, 'resizable', 'true') === 'true';
-        const door = opt(tk, 'kind', 'plain') === 'door';
-        const catalog = door
-          ? new CatalogDoorOrWindow('Door', null, null, w, d, h, 0, movable, 1, 0, pageArray(page, []), null, null, 0, null, null, 0, 0, 1, false)
-          : new CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, w, d, h, 0, 1, movable, null, null, false, null, null,
+        const kind = opt(tk, 'kind', 'plain');
+        const drop = floatOf(opt(tk, 'drop', '1'));
+        let catalog;
+        if (kind === 'door') {
+          catalog = new CatalogDoorOrWindow(null, 'Door', null, null, null, null, null, null, null, null, w, d, h, 0, drop, movable, null, floatOf(opt(tk, 'wallthickness', '1')), floatOf(opt(tk, 'walldistance', '0')),
+            true, opt(tk, 'deformable', 'true') === 'true', pageArray(page, []), null, false, null, null, resizable, true, true, null, null, null, null);
+        } else if (kind === 'shelf') {
+          const shelves = opt(tk, 'shelves', '30');
+          const boxText = opt(tk, 'boxes', '');
+          const boxes = boxText === '' ? null : pageArray(page, boxText.split(';').map((box) => new page.BoxBounds(...box.split(',').map(floatOf))));
+          catalog = new page.CatalogShelfUnit(null, 'Shelf', null, null, null, null, null, null, null, null, null, w, d, h, 0, drop,
+            pageArray(page, shelves === '' ? [] : shelves.split(',').map(floatOf)), boxes, movable, null, null, 0, null, null, resizable, true, true, true, null, null, null, null, null);
+        } else {
+          catalog = new CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, w, d, h, 0, drop, movable, null, null, false, null, null,
             resizable, true, true, true, null, null, null, null);
-        const p = define(tk[1], door ? new HomeDoorOrWindow(catalog) : new HomePieceOfFurniture(catalog));
+        }
+        const p = define(tk[1], kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'shelf' ? new page.HomeShelfUnit(catalog) : new HomePieceOfFurniture(catalog));
         p.setX(floatOf(tk[5]));
         p.setY(floatOf(tk[6]));
         p.setElevation(floatOf(tk[7]));
         p.setAngle(floatOf(tk[8]));
+        if (opt(tk, 'pitch', '') !== '') {
+          p.setPitch(floatOf(opt(tk, 'pitch', '')));
+        }
+        if (opt(tk, 'mirrored', 'false') === 'true') {
+          p.setModelMirrored(true);
+        }
         home.addPieceOfFurniture(p);
         if (opt(tk, 'level', null) !== null) {
           p.setLevel(levelOf(tk));
@@ -469,6 +516,9 @@ export function playScenario(page, commands) {
         }
         break;
       }
+      case 'sizeinplan':
+        views.sizeInPlan = tk[1] === 'true';
+        break;
       case 'textbox':
         [views.height, views.descent] = tk.slice(1, 3).map(floatOf);
         break;
@@ -521,9 +571,14 @@ export function playScenario(page, commands) {
         const name = tk[1].slice(0, dot);
         const method = tk[1].slice(dot + 1);
         const target = name === 'c' ? c : name === 'view' ? c.getView() : items.get(name);
-        const result = target[method](...tk.slice(2).map((s) => parse(s, method)));
+        const args = tk.slice(2).map((s) => parse(s, method));
+        // a static method of the controller's class (computeIntersection) is found on the class
+        const result = typeof target[method] === 'function' ? target[method](...args) : target.constructor[method](...args);
         if (result !== undefined) {
-          t.line(`R ${method === 'getPointerTypeLastMousePress' && result !== null ? page.View.PointerType[result] : v(result, method.replace(/^get/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase())}`);
+          loose = true;
+          const shown = method === 'getPointerTypeLastMousePress' && result !== null ? page.View.PointerType[result] : v(result, method.replace(/^get/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase());
+          loose = false;
+          t.line(`R ${shown}`);
         }
         break;
       }
