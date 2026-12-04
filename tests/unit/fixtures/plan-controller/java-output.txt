@@ -62498,3 +62498,772 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call obs.containsPoint 32.834197998046875 62.57482147216797 d:-8.758115402030107e-47
 R true
+@ the cursor over each indicator of the selection: the camera's yaw, pitch and elevation, then a press on each starts its state and an escape ends it
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 30 62.5
+V setCursor ROTATION
+A move 62.5 30
+V setCursor ROTATION
+A move 40 40
+V setCursor ELEVATION
+A press 30 62.5
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=315' 30.0 62.5
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ROTATION
+V setResizeIndicatorVisible true
+A press 62.5 30
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=11' 62.5 30.0
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ROTATION
+V setResizeIndicatorVisible true
+A press 40 40
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=170 cm<br>observerHeightToolTipFeedback=182.1 cm' 40.0 40.0
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ELEVATION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the cursor over the rotation indicator of a room's name, then a press on the name starts its offset state and an escape ends it
+A room r1 0,0;400,0;400,300;0,300
+A call r1.setName s:Kitchen
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 200 102
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+V setCursor ROTATION
+A move 200 110
+V setCursor RESIZE
+A press 200 110
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 210 120
+V makePointVisible 210.0 120.0
+A escape
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the cursor over the power indicator of a light and over the elevation indicator of a piece
+A piece p1 60 40 80 100 100 0 0.4 kind=light
+A piece p2 60 40 80 300 100 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 62.5 105
+V setCursor POWER
+A select p2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 335 95
+V setCursor ELEVATION
+A move 280 70
+V setCursor ROTATION
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+P p2 300.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the cursor over the rotation indicator of a piece's name, the pitch indicator of a pitched piece, pressed and escaped
+A piece p1 60 40 80 100 100 0 0.4 pitch=0.3
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameYOffset -50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 95 40
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
+V setCursor ROTATION
+A move 62.5 105
+V setCursor ROTATION
+A press 62.5 105
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'pitchRotationToolTipFeedback=17' 62.5 105.0
+A move 70 110
+V getPieceOfFurnitureSizeInPlan p1
+V setToolTipFeedback 'pitchRotationToolTipFeedback=16' 70.0 110.0
+A escape
+V getPieceOfFurnitureSizeInPlan p1
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the cursor over the rotation and resize indicators of the compass
+A call compass.setX 100
+A call compass.setY 100
+A call compass.setDiameter 80
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 100 142
+V setCursor ROTATION
+A move 142 100
+V setCursor RESIZE
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the elevation indicator of a dimension line with an elevated start and of an elevation dimension line, pressed and escaped
+A dim d1 0 0 200 0 20
+A call d1.setElevationStart 30
+A elevdim d2 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move -9 18
+V setCursor ELEVATION
+A press -9 18
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=30 cm' -9.0 18.0
+A move -4 25
+V makePointVisible -4.0 25.0
+V setToolTipFeedback 'elevationToolTipFeedback=-0.1 cm' -4.0 25.0
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A select d2
+V makeSelectionVisible
+V setResizeIndicatorVisible true
+A move 291 53
+V setCursor ELEVATION
+A press 291 53
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 291.0 53.0
+A move 296 60
+V makePointVisible 296.0 60.0
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 296.0 60.0
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ROTATION
+V setResizeIndicatorVisible true
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a touch on an unselected piece then a move pans the view once, and the release returns to the selection mode
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 300 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.pressMouse 100 100 1 false false false false e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A move 110 120
+V deleteFeedback
+V setCursor PANNING
+V moveView -10.0 -20.0
+A move 130 140
+V moveView -20.0 -20.0
+A release 130 140
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 300.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.pressMouse 100 100 1 false false false false e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A move 110 120
+V deleteFeedback
+V setCursor PANNING
+V moveView -10.0 -20.0
+A escape
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 300.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a touch on an unselected piece then the alignment key acts as a shift click
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 300 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.pressMouse 100 100 1 false false false false e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setAlignmentActivated true
+V deleteFeedback
+V setResizeIndicatorVisible true
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p2 300.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a touch on a piece released without a move selects it, a touch on nothing deselects all
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.pressMouse 100 100 1 false false false false e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A release 100 100
+M selection p1
+V deleteFeedback
+V setResizeIndicatorVisible true
+A select p1
+M selection p1
+V makeSelectionVisible
+V setResizeIndicatorVisible true
+A call c.pressMouse 100 100 1 false false false false e:TOUCH
+V setCursor MOVE
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A release 500 500
+M selection
+V deleteFeedback
+V setResizeIndicatorVisible false
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a door moved by the mouse near a wall with the magnetism, its depth restored at each move and at escape
+A wall w1 0 0 400 0 10 250
+A piece d1 80 30 200 200 100 0 0 kind=door
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 200 100
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 200 60
+M selection d1
+M d1 Y 100.0 60.0
+V setDimensionLinesFeedback null
+M selection d1
+V makePointVisible 200.0 60.0
+A move 200 20
+M d1 Y 60.0 100.0
+M d1 Y 100.0 20.0
+V getPieceOfFurnitureSizeInPlan d1
+M d1 DEPTH_IN_PLAN 30.0 10.00075
+M d1 DEPTH 30.0 10.00075
+M d1 Y 20.0 -2.0599691E-7
+M d1 BOUND_TO_WALL false true
+V setDimensionLinesFeedback [DL(0.0 5.0 160.0 5.0 10.000375),DL(240.0 5.0 400.0 5.0 10.000375)]
+V makePointVisible 200.0 20.0
+A move 210 5
+M d1 Y -2.0599691E-7 100.0
+V getPieceOfFurnitureSizeInPlan d1
+M d1 DEPTH_IN_PLAN 10.00075 30.0
+M d1 DEPTH 10.00075 30.0
+M d1 X 200.0 210.0
+M d1 Y 100.0 5.0
+V getPieceOfFurnitureSizeInPlan d1
+M d1 DEPTH_IN_PLAN 30.0 10.00075
+M d1 DEPTH 30.0 10.00075
+M d1 Y 5.0 -2.0599691E-7
+M d1 BOUND_TO_WALL false true
+V setDimensionLinesFeedback [DL(0.0 5.0 170.0 5.0 10.000375),DL(250.0 5.0 400.0 5.0 10.000375)]
+V makePointVisible 210.0 5.0
+A escape
+M d1 X 210.0 200.0
+M d1 Y -2.0599691E-7 100.0
+V getPieceOfFurnitureSizeInPlan d1
+M d1 DEPTH_IN_PLAN 10.00075 30.0
+M d1 DEPTH 10.00075 30.0
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P d1 200.0 100.0 elev=0.0 angle=0.0 80.0x30.0x200.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A press 200 100
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 200 20
+M selection d1
+M d1 Y 100.0 20.0
+V getPieceOfFurnitureSizeInPlan d1
+M d1 DEPTH_IN_PLAN 30.0 10.00075
+M d1 DEPTH 30.0 10.00075
+M d1 Y 20.0 -2.0599691E-7
+M d1 BOUND_TO_WALL false true
+V setDimensionLinesFeedback [DL(0.0 5.0 160.0 5.0 10.000375),DL(240.0 5.0 400.0 5.0 10.000375)]
+M selection d1
+V makePointVisible 200.0 20.0
+A release 200 20
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P d1 200.0 -2.0599691E-7 elev=0.0 angle=0.0 80.0x10.00075x200.0 lvl=null bound=true
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a door moved by the mouse, duplicated with the key, then the key released
+A wall w1 0 0 400 0 10 250
+A piece d1 80 30 200 200 100 0 0 kind=door
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A press 200 100 dup
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 200 60
+V setCursor DUPLICATION
+V setDimensionLinesFeedback null
+V makePointVisible 200.0 60.0
+A move 200 20
+V getPieceOfFurnitureSizeInPlan n1
+V setDimensionLinesFeedback [DL(0.0 5.0 160.0 5.0 10.000375),DL(240.0 5.0 400.0 5.0 10.000375)]
+V makePointVisible 200.0 20.0
+A call c.setDuplicationActivated false
+V makeSelectionVisible
+V setCursor MOVE
+A move 210 30
+V setDimensionLinesFeedback null
+V makePointVisible 210.0 30.0
+A call c.setDuplicationActivated true
+V setCursor DUPLICATION
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P d1 200.0 100.0 elev=0.0 angle=0.0 80.0x30.0x200.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a room, a polyline, a dimension line, a label and the compass moved with the duplication key: the compass is not duplicated
+A room r1 0,0;100,0;100,100;0,100
+A poly pl1 200,0;300,50;200,100
+A dim dm1 0 200 100 200 20
+A label lb1 Hi 50 50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1 pl1 dm1 lb1 compass
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection r1 pl1 dm1 lb1 compass
+A press 50 50 dup
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 70 80
+M rooms ADD n1 1
+M polylines ADD n2 -1
+M dimensionLines ADD n3 -1
+M labels ADD n4 -1
+V setCursor DUPLICATION
+M selection n1 n2 n3 n4
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] [[20.0, 30.0], [120.0, 30.0], [120.0, 130.0], [20.0, 130.0]]
+M n2 POINTS [[200.0, 0.0], [300.0, 50.0], [200.0, 100.0]] [[220.0, 30.0], [320.0, 80.0], [220.0, 130.0]]
+M n3 X_START 0.0 20.0
+M n3 Y_START 200.0 230.0
+M n3 X_END 100.0 120.0
+M n3 Y_END 200.0 230.0
+M n4 X 50.0 70.0
+M n4 Y 50.0 80.0
+M selection n1 n2 n3 n4
+V makePointVisible 70.0 80.0
+A release 70 80
+M selection
+V makeSelectionVisible
+U posted undoDuplicateSelectionName undo=Undo undoDuplicateSelectionName redo=Redo undoDuplicateSelectionName significant=true
+M selection n1 n2 n3 n4
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A state
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM n1 [[20.0, 30.0], [120.0, 30.0], [120.0, 130.0], [20.0, 130.0]] lvl=null
+PL pl1 [[200.0, 0.0], [300.0, 50.0], [200.0, 100.0]] closed=false th=1.0 lvl=null
+PL n2 [[220.0, 30.0], [320.0, 80.0], [220.0, 130.0]] closed=false th=1.0 lvl=null
+D dm1 0.0 200.0 100.0 200.0 offset=20.0 lvl=null
+D n3 20.0 230.0 120.0 230.0 offset=20.0 lvl=null
+LB lb1 'Hi' 50.0 50.0 0.0 lvl=null
+LB n4 'Hi' 70.0 80.0 0.0 lvl=null
+S SEL n1 n2 n3 n4 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a rectangle drawn with the shift key from a child of a group is ignored, a rectangle escaped
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 200 100 0 0
+A group g1 G p1 p2
+A piece p3 60 40 80 400 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A press 500 300 shift
+V setResizeIndicatorVisible false
+A move 50 50
+A release 50 50
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A press 500 300
+V setResizeIndicatorVisible false
+A move 50 50
+V setRectangleFeedback 500.0 300.0 50.0 50.0
+V makePointVisible 50.0 50.0
+A escape
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL g1 p3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a shift click on a piece removes the camera and the group of the selection, a shift rectangle toggles the items it meets
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 200 100 0 0
+A group g1 G p1 p2
+A piece p3 60 40 80 400 100 0 0
+A piece p4 60 40 80 400 300 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A click 400 100 shift
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p4 400.0 300.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A select g1
+V makeSelectionVisible
+V setResizeIndicatorVisible true
+A click 400 300 shift
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p4 400.0 300.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL g1 p4 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A select p3
+V makeSelectionVisible
+V setResizeIndicatorVisible true
+A press 600 500 shift
+V setResizeIndicatorVisible false
+A move 350 50
+V setRectangleFeedback 600.0 500.0 350.0 50.0
+V makePointVisible 350.0 50.0
+A release 350 50
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+P p4 400.0 300.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p4 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the panning mode changes to the drawing modes
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode PANNING
+V setResizeIndicatorVisible false
+V setCursor PANNING
+A mode WALL_CREATION
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A mode PANNING
+V deleteFeedback
+V setCursor PANNING
+A mode POLYLINE_CREATION
+V setCursor DRAW
+A mode PANNING
+V setCursor PANNING
+A mode DIMENSION_LINE_CREATION
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A mode PANNING
+V deleteFeedback
+V setCursor PANNING
+A mode ROOM_CREATION
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A mode PANNING
+V deleteFeedback
+V setCursor PANNING
+A mode LABEL_CREATION
+V setCursor DRAW
+A mode PANNING
+V setCursor PANNING
+A mode SELECTION
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a piece dragged from outside the plan near a wall with the magnetism: its dimension lines along the wall are shown
+A wall w1 0 0 400 0 10 250
+A piece p1 60 40 80 0 0 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.startDraggedItems list:p1 200 100
+V setResizeIndicatorVisible false
+V setDraggedItemsFeedback [p1]
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A move 200 30
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A move 210 26
+V setDimensionLinesFeedback [DL(0.0 5.0 180.0 5.0 50.0),DL(240.0 5.0 400.0 5.0 50.0)]
+V setDraggedItemsFeedback [p1]
+A call c.stopDraggedItems
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 210.0 25.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a wall drawn with the alignment on to a point whose abscissa is NaN keeps NaN
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A press 100 100 align
+V deleteFeedback
+A release 100 100
+A move NaN 100
+V makePointVisible NaN 100.0
+A escape
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a shift click on a child of a selected group selects the child, a shift click on a group whose child is selected with another piece selects the group
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 200 100 0 0
+A group g1 G p1 p2
+A piece p3 60 40 80 400 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select g1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A click 100 100 shift
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A select p1 p3
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+A click 200 100 shift
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A state
+P g1 150.0 100.0 elev=0.0 angle=0.0 160.0x40.0x80.0 lvl=null
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p3 g1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a shift click on the observer camera keeps it out of a selection that is not empty, and a shift rectangle in the all levels selection
+A piece p3 60 40 80 400 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A select p3
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A click 50 50 shift
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call home.setAllLevelsSelection true
+A press 600 500 shift
+V setResizeIndicatorVisible false
+A move 350 50
+V setRectangleFeedback 600.0 500.0 350.0 50.0
+V makePointVisible 350.0 50.0
+A release 350 50
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+P p3 400.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=true mode=SELECTION scale=1.0
+@ a wall drawn beside the ends of other walls with the magnetism, one end on the abscissa of the drawn wall's start, one drawn on the vertical radius
+A wall v0 300.5 -200 0 50 10 250
+A wall v1 0 -150 250 -300 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 0 0
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A release 0 0
+A move 10 10
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=14 cm<br>wallAngleToolTipFeedback=-45<br>wallThicknessToolTipFeedback=7.5 cm' 10.0 10.0
+V setAlignmentFeedback Wall n1 9.899495 9.899495 false
+V makePointVisible 10.0 10.0
+A move 1.5 50
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=50 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=7.5 cm' 1.5 50.0
+V setAlignmentFeedback Wall n1 -2.1855694E-6 50.0 false
+V makePointVisible 1.5 50.0
+A move 0.3 100
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=7.5 cm' 0.3 100.0
+V setAlignmentFeedback Wall n1 6.1232338E-15 100.0 false
+V makePointVisible 0.3 100.0
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 100.0 false
+A state
+W v0 300.5 -200.0 0.0 50.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 0.0 -150.0 250.0 -300.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a room drawn on the vertical radius with the magnetism, beside the points of another room
+A room q0 3,200;300,200;300,400;3,400
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 3.0 0.0 false
+A move 0 0
+V setAlignmentFeedback Room null 3.0 0.0 false
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 3.0 0.0 false
+A release 0 0
+A move 10 10
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=12 cm<br>roomSideAngleToolTipFeedback=-60' 10.0 10.0
+V setAlignmentFeedback Room n1 9.0 10.392304 false
+V setDimensionLinesFeedback [DL(3.0 0.0 9.0 10.392304 20.0)]
+V makePointVisible 10.0 10.0
+A move 0.3 100
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=100 cm<br>roomSideAngleToolTipFeedback=-90' 0.3 100.0
+V setAlignmentFeedback Room n1 3.0 100.0 false
+V setDimensionLinesFeedback [DL(3.0 100.0 3.0 0.0 -20.0)]
+V makePointVisible 0.3 100.0
+A move 1.2 197
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=200 cm<br>roomSideAngleToolTipFeedback=-90' 1.2 197.0
+V setAlignmentFeedback Room n1 3.0 200.0 true
+V setDimensionLinesFeedback [DL(3.0 200.0 3.0 0.0 -20.0)]
+V makePointVisible 1.2 197.0
+A escape
+V makeSelectionVisible
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 3.0 200.0 true
+A state
+RM q0 [[3.0, 200.0], [300.0, 200.0], [300.0, 400.0], [3.0, 400.0]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0

@@ -22696,3 +22696,265 @@ call obs.containsPoint 66.44631958007812 d:52.83781719207764 3.3333332538604736
 @ ObserverCamera.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 491)
 new
 call obs.containsPoint 32.834197998046875 62.57482147216797 d:-8.758115402030107e-47
+@ the cursor over each indicator of the selection: the camera's yaw, pitch and elevation, then a press on each starts its state and an escape ends it
+new
+call home.setCamera i:obs
+select obs
+move 30 62.5
+move 62.5 30
+move 40 40
+press 30 62.5
+escape
+press 62.5 30
+escape
+press 40 40
+escape
+state
+@ the cursor over the rotation indicator of a room's name, then a press on the name starts its offset state and an escape ends it
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+new
+select r1
+move 200 102
+move 200 110
+press 200 110
+move 210 120
+escape
+state
+@ the cursor over the power indicator of a light and over the elevation indicator of a piece
+piece p1 60 40 80 100 100 0 0.4 kind=light
+piece p2 60 40 80 300 100 0 0.4
+new
+select p1
+move 62.5 105
+select p2
+move 335 95
+move 280 70
+state
+@ the cursor over the rotation indicator of a piece's name, the pitch indicator of a pitched piece, pressed and escaped
+piece p1 60 40 80 100 100 0 0.4 pitch=0.3
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameYOffset -50
+new
+select p1
+move 95 40
+move 62.5 105
+press 62.5 105
+move 70 110
+escape
+state
+@ the cursor over the rotation and resize indicators of the compass
+call compass.setX 100
+call compass.setY 100
+call compass.setDiameter 80
+new
+select compass
+move 100 142
+move 142 100
+state
+@ the elevation indicator of a dimension line with an elevated start and of an elevation dimension line, pressed and escaped
+dim d1 0 0 200 0 20
+call d1.setElevationStart 30
+elevdim d2 300 40 0 250 15
+new
+select d1
+move -9 18
+press -9 18
+move -4 25
+escape
+select d2
+move 291 53
+press 291 53
+move 296 60
+escape
+state
+@ a touch on an unselected piece then a move pans the view once, and the release returns to the selection mode
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 300 100 0 0
+new
+select p2
+call c.pressMouse 100 100 1 false false false false e:TOUCH
+move 110 120
+move 130 140
+release 130 140
+state
+call c.pressMouse 100 100 1 false false false false e:TOUCH
+move 110 120
+escape
+state
+@ a touch on an unselected piece then the alignment key acts as a shift click
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 300 100 0 0
+new
+select p2
+call c.pressMouse 100 100 1 false false false false e:TOUCH
+call c.setAlignmentActivated true
+state
+@ a touch on a piece released without a move selects it, a touch on nothing deselects all
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+call c.pressMouse 100 100 1 false false false false e:TOUCH
+release 100 100
+select p1
+call c.pressMouse 100 100 1 false false false false e:TOUCH
+release 500 500
+state
+@ a door moved by the mouse near a wall with the magnetism, its depth restored at each move and at escape
+wall w1 0 0 400 0 10 250
+piece d1 80 30 200 200 100 0 0 kind=door
+new
+listen home
+select d1
+press 200 100
+move 200 60
+move 200 20
+move 210 5
+escape
+state
+press 200 100
+move 200 20
+release 200 20
+state
+@ a door moved by the mouse, duplicated with the key, then the key released
+wall w1 0 0 400 0 10 250
+piece d1 80 30 200 200 100 0 0 kind=door
+new
+select d1
+press 200 100 dup
+move 200 60
+move 200 20
+call c.setDuplicationActivated false
+move 210 30
+call c.setDuplicationActivated true
+escape
+state
+@ a room, a polyline, a dimension line, a label and the compass moved with the duplication key: the compass is not duplicated
+room r1 0,0;100,0;100,100;0,100
+poly pl1 200,0;300,50;200,100
+dim dm1 0 200 100 200 20
+label lb1 Hi 50 50
+new
+listen home
+select r1 pl1 dm1 lb1 compass
+press 50 50 dup
+move 70 80
+release 70 80
+state
+@ a rectangle drawn with the shift key from a child of a group is ignored, a rectangle escaped
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 200 100 0 0
+group g1 G p1 p2
+piece p3 60 40 80 400 100 0 0
+new
+select p1
+press 500 300 shift
+move 50 50
+release 50 50
+state
+press 500 300
+move 50 50
+escape
+state
+@ a shift click on a piece removes the camera and the group of the selection, a shift rectangle toggles the items it meets
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 200 100 0 0
+group g1 G p1 p2
+piece p3 60 40 80 400 100 0 0
+piece p4 60 40 80 400 300 0 0
+new
+call home.setCamera i:obs
+select obs
+click 400 100 shift
+state
+select g1
+click 400 300 shift
+state
+select p3
+press 600 500 shift
+move 350 50
+release 350 50
+state
+@ the panning mode changes to the drawing modes
+new
+mode PANNING
+mode WALL_CREATION
+mode PANNING
+mode POLYLINE_CREATION
+mode PANNING
+mode DIMENSION_LINE_CREATION
+mode PANNING
+mode ROOM_CREATION
+mode PANNING
+mode LABEL_CREATION
+mode PANNING
+mode SELECTION
+state
+@ a piece dragged from outside the plan near a wall with the magnetism: its dimension lines along the wall are shown
+wall w1 0 0 400 0 10 250
+piece p1 60 40 80 0 0 0 0
+new
+call c.startDraggedItems list:p1 200 100
+move 200 30
+move 210 26
+call c.stopDraggedItems
+state
+@ a wall drawn with the alignment on to a point whose abscissa is NaN keeps NaN
+new
+call c.setFeedbackDisplayed false
+mode WALL_CREATION
+press 100 100 align
+release 100 100
+move NaN 100
+escape
+state
+@ a shift click on a child of a selected group selects the child, a shift click on a group whose child is selected with another piece selects the group
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 200 100 0 0
+group g1 G p1 p2
+piece p3 60 40 80 400 100 0 0
+new
+select g1
+click 100 100 shift
+state
+select p1 p3
+click 200 100 shift
+state
+@ a shift click on the observer camera keeps it out of a selection that is not empty, and a shift rectangle in the all levels selection
+piece p3 60 40 80 400 100 0 0
+new
+call home.setCamera i:obs
+select p3
+click 50 50 shift
+state
+call home.setAllLevelsSelection true
+press 600 500 shift
+move 350 50
+release 350 50
+state
+@ a wall drawn beside the ends of other walls with the magnetism, one end on the abscissa of the drawn wall's start, one drawn on the vertical radius
+wall v0 300.5 -200 0 50 10 250
+wall v1 0 -150 250 -300 10 250
+new
+mode WALL_CREATION
+move 0 0
+press 0 0
+release 0 0
+move 10 10
+move 1.5 50
+move 0.3 100
+escape
+state
+@ a room drawn on the vertical radius with the magnetism, beside the points of another room
+room q0 3,200;300,200;300,400;3,400
+new
+mode ROOM_CREATION
+move 0 0
+press 0 0
+release 0 0
+move 10 10
+move 0.3 100
+move 1.2 197
+escape
+state
