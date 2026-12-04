@@ -5394,6 +5394,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     moveAndShowSelectedItems(dx: number, dy: number) {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         const movedItems: Array<Selectable> = <any>([]);
         for(let index = 0; index < selectedItems.length; index++) {
@@ -5420,6 +5422,8 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} dy
      */
     public moveItems(items: Array<any>, dx: number, dy: number) {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
         for(let index = 0; index < items.length; index++) {
             let item = items[index];
             {
@@ -5456,6 +5460,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     static moveWallStartPoint(wall: Wall, xStart: number, yStart: number, moveWallAtStart: boolean) {
+        xStart = Math.fround(xStart);
+        yStart = Math.fround(yStart);
         const oldXStart: number = wall.getXStart();
         const oldYStart: number = wall.getYStart();
         wall.setXStart(xStart);
@@ -5482,6 +5488,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     static moveWallEndPoint(wall: Wall, xEnd: number, yEnd: number, moveWallAtEnd: boolean) {
+        xEnd = Math.fround(xEnd);
+        yEnd = Math.fround(yEnd);
         const oldXEnd: number = wall.getXEnd();
         const oldYEnd: number = wall.getYEnd();
         wall.setXEnd(xEnd);
@@ -6185,6 +6193,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     doMoveAndShowItems(movedItems: Selectable[], selectedItems: Selectable[], dx: number, dy: number, allLevelsSelection: boolean) {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setAllLevelsSelection(allLevelsSelection);
         this.moveItems(/* asList */movedItems.slice(0), dx, dy);
         this.selectAndShowItems$java_util_List$boolean(/* asList */selectedItems.slice(0), allLevelsSelection);

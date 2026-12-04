@@ -712,6 +712,7 @@ the 15 counted are, in order:
 | 472 | viewcontroller wave, plan 4, Task 4 (V4-T4): `isRoomPointsComputableAt` compared the room points with `JSON.stringify` where Java's `Arrays.deepEquals` compares float bits | `git log --grep "(V4-T4, defect 472)"` |
 | 473 | viewcontroller wave, plan 4, Task 4 (V4-T4): the `post*` methods of the edits kept the old values they were given as doubles, and `postWallArcExtent` compared Floats with `===` | `git log --grep "(V4-T4, defect 473)"` |
 | 474 | viewcontroller wave, plan 4, Task 4 (V4-T4): the text hit tests of `PlanController` (`isItemTextAt`, `isTextAnglePointAt`) kept doubles where Java works in floats (item 71, the `:5273` and `:5511` halves) | `git log --grep "(V4-T4, defect 474)"` |
+| 475 | viewcontroller wave, plan 4, Task 4 (V4-T4): `moveItems` and its helpers moved the items by the doubles they were given where Java adds floats | `git log --grep "(V4-T4, defect 475)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6886,6 +6887,18 @@ the hit-test queries, item 24, are out of scope).
   with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt`: the angles and margins the callers pass are floats already, the bounds of the harness's view are x +/- w/2 of one
   float (their sum is a float) and the two differences of the angle test are exact (Sterbenz). 3 scenarios are added (the edges of a room's name given as floats and as doubles, the angle point
   of a label given as doubles, the sums of a piece's name position), each red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21.
+
+### PlanController moved items by doubles where Java adds floats (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 475)
+
+- Java: `moveItems(List, float dx, float dy)` moves a wall by `moveWallStartPoint(wall, wall.getXStart() + dx, wall.getYStart() + dy, ...)` and every other item by `item.move(dx, dy)`
+  (`PlanController.java:6008-6040`); the sums are float additions and the wall's new point a `float` parameter (`:6045-6103`).
+- Before: `dx` and `dy` stayed the doubles they were given, so `wall.getXStart() + dx` added the double (a wall at x = 355.37 moved by 8.468551561236382 ended at 363.83853 where Java's float
+  addition gives 363.83856), and so did the walls joined to it.
+- After: `Math.fround` of `dx` and `dy` at the entry of `moveItems`, `moveAndShowSelectedItems` and `doMoveAndShowItems`, and of the new point at the entry of `moveWallStartPoint` and
+  `moveWallEndPoint` (the double sum of two floats rounds once to Java's float sum).
+- Proof: of the 10 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (`dx` and `dy` of `moveItems`: reverting one alone turns a scenario red); the other 8
+  are listed one by one with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt`: their receivers round again. 2 scenarios are added, red before the fix (seen: run on the
+  previous commit's core), printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

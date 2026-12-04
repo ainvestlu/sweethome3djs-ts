@@ -12702,3 +12702,34 @@ select p2
 call c.getPieceOfFurnitureRotatedNameAt 300 50
 call c.getPieceOfFurnitureNameAt 300 50
 call c.getPieceOfFurnitureRotatedNameAt 300.5 50
+@ items moved by a distance that is not a float are moved by its float: a wall, its joined walls, a room, a piece (moveItems, moveSelection)
+wall w0 355.37 184.98 562.37 162.98 7.5 250
+wall w1 562.37 162.98 600.37 262.98 7.5 250 start=w0
+call w0.setWallAtEnd i:w1
+room r1 355.37,184.98;562.37,162.98;562.37,262.98
+piece p1 60 40 80 100.3 100.1 0 0
+new
+listen home
+select w0
+call c.moveItems list:w0 d:8.468551561236382 d:-15.36917706951499
+state
+undo
+call c.moveSelection d:8.468551561236382 d:-15.36917706951499
+state
+call c.moveItems list:w0,w1 d:21.231 d:0.7
+call c.moveItems list:r1,p1 d:-10.688774371519685 d:12.418191909790039
+state
+@ walls, rooms and pieces moved down by a distance that is not a float are moved by its float (moveItems dy)
+wall w0 10.5 417.43 300.5 396.34 7.5 250
+room r1 0,226.24;100,226.24;100,300
+piece p1 60 40 80 100.3 396.34 0 0
+new
+listen home
+call c.moveItems list:w0,r1,p1 d:0 d:22.082718428597808
+state
+undo
+call c.moveItems list:w0,r1,p1 d:0 d:-10.798476855119606
+state
+undo
+call c.moveItems list:w0,r1,p1 d:0 d:21.69988298758002
+state

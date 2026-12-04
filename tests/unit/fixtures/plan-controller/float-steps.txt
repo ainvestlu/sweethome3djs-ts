@@ -318,3 +318,13 @@
 # unpinned 474 :5091 Math.fround(textBounds[0][1] + textBounds[1][1]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
 # unpinned 474 :5093 Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - an | Sterbenz: x and the anchor are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
 # unpinned 474 :5093 Math.fround(y - anglePointY)) <= margin; | entry round (V4-T2-F1): the receiver rounds the value again; no scenario can tell
+# unpinned 475 :5397 Math.fround(dx); | entry round (V4-T2-F1): moveAndShowSelectedItems hands dx to moveItems and postItemsMove, which round at entry again; no scenario can tell
+# unpinned 475 :5398 Math.fround(dy); | entry round (V4-T2-F1): moveAndShowSelectedItems hands dy to moveItems and postItemsMove, which round at entry again; no scenario can tell
+# pinned   475 :5425 Math.fround(dx); | killed by 1 scenario(s)
+# pinned   475 :5426 Math.fround(dy); | killed by 1 scenario(s)
+# unpinned 475 :5463 Math.fround(xStart); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
+# unpinned 475 :5464 Math.fround(yStart); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
+# unpinned 475 :5491 Math.fround(xEnd); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
+# unpinned 475 :5492 Math.fround(yEnd); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
+# unpinned 475 :6196 Math.fround(dx); | entry round (V4-T2-F1): doMoveAndShowItems hands dx to moveItems, which rounds at entry again; no scenario can tell
+# unpinned 475 :6197 Math.fround(dy); | entry round (V4-T2-F1): doMoveAndShowItems hands dy to moveItems, which rounds at entry again; no scenario can tell

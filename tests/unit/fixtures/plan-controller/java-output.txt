@@ -39954,3 +39954,113 @@ R null
 A call c.getPieceOfFurnitureRotatedNameAt 300.5 50
 V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 300.80002 100.4 0.0
 R null
+@ items moved by a distance that is not a float are moved by its float: a wall, its joined walls, a room, a piece (moveItems, moveSelection)
+A wall w0 355.37 184.98 562.37 162.98 7.5 250
+A wall w1 562.37 162.98 600.37 262.98 7.5 250 start=w0
+A call w0.setWallAtEnd i:w1
+A room r1 355.37,184.98;562.37,162.98;562.37,262.98
+A piece p1 60 40 80 100.3 100.1 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w0
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w0
+A call c.moveItems list:w0 d:8.468551561236382 d:-15.36917706951499
+M w0 X_START 355.37 363.83856
+M w0 Y_START 184.98 169.61082
+M w0 X_END 562.37 570.83856
+M w0 Y_END 162.98 147.61082
+M w1 X_START 562.37 570.83856
+M w1 Y_START 162.98 147.61082
+A state
+W w0 363.83856 169.61082 570.83856 147.61082 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w1 570.83856 147.61082 600.37 262.98 th=7.5 h=250.0 arc=null start=w0 end=null lvl=null
+RM r1 [[355.37, 184.98], [562.37, 162.98], [562.37, 262.98]] lvl=null
+P p1 100.3 100.1 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w0 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A call c.moveSelection d:8.468551561236382 d:-15.36917706951499
+M w0 X_START 363.83856 372.30713
+M w0 Y_START 169.61082 154.24165
+M w0 X_END 570.83856 579.3071
+M w0 Y_END 147.61082 132.24165
+M w1 X_START 570.83856 579.3071
+M w1 Y_START 147.61082 132.24165
+V setResizeIndicatorVisible true
+M selection w0
+V makeSelectionVisible
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V setCursor SELECTION
+A state
+W w0 372.30713 154.24165 579.3071 132.24165 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w1 579.3071 132.24165 600.37 262.98 th=7.5 h=250.0 arc=null start=w0 end=null lvl=null
+RM r1 [[355.37, 184.98], [562.37, 162.98], [562.37, 262.98]] lvl=null
+P p1 100.3 100.1 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w0 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.moveItems list:w0,w1 d:21.231 d:0.7
+M w0 X_START 372.30713 393.53812
+M w0 Y_START 154.24165 154.94165
+M w0 X_END 579.3071 600.53815
+M w0 Y_END 132.24165 132.94165
+M w1 X_START 579.3071 600.53815
+M w1 Y_START 132.24165 132.94165
+M w1 X_END 600.37 621.601
+M w1 Y_END 262.98 263.68002
+A call c.moveItems list:r1,p1 d:-10.688774371519685 d:12.418191909790039
+M r1 POINTS [[355.37, 184.98], [562.37, 162.98], [562.37, 262.98]] [[344.6812, 197.3982], [551.6812, 175.3982], [551.6812, 275.3982]]
+M p1 X 100.3 89.61123
+M p1 Y 100.1 112.51819
+A state
+W w0 393.53812 154.94165 600.53815 132.94165 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w1 600.53815 132.94165 621.601 263.68002 th=7.5 h=250.0 arc=null start=w0 end=null lvl=null
+RM r1 [[344.6812, 197.3982], [551.6812, 175.3982], [551.6812, 275.3982]] lvl=null
+P p1 89.61123 112.51819 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w0 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ walls, rooms and pieces moved down by a distance that is not a float are moved by its float (moveItems dy)
+A wall w0 10.5 417.43 300.5 396.34 7.5 250
+A room r1 0,226.24;100,226.24;100,300
+A piece p1 60 40 80 100.3 396.34 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.moveItems list:w0,r1,p1 d:0 d:22.082718428597808
+M w0 Y_START 417.43 439.5127
+M w0 Y_END 396.34 418.42273
+M r1 POINTS [[0.0, 226.24], [100.0, 226.24], [100.0, 300.0]] [[0.0, 248.32272], [100.0, 248.32272], [100.0, 322.0827]]
+M p1 Y 396.34 418.42273
+A state
+W w0 10.5 439.5127 300.5 418.42273 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 248.32272], [100.0, 248.32272], [100.0, 322.0827]] lvl=null
+P p1 100.3 418.42273 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A call c.moveItems list:w0,r1,p1 d:0 d:-10.798476855119606
+M w0 Y_START 439.5127 428.71423
+M w0 Y_END 418.42273 407.62427
+M r1 POINTS [[0.0, 248.32272], [100.0, 248.32272], [100.0, 322.0827]] [[0.0, 237.52425], [100.0, 237.52425], [100.0, 311.28424]]
+M p1 Y 418.42273 407.62427
+A state
+W w0 10.5 428.71423 300.5 407.62427 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 237.52425], [100.0, 237.52425], [100.0, 311.28424]] lvl=null
+P p1 100.3 407.62427 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A call c.moveItems list:w0,r1,p1 d:0 d:21.69988298758002
+M w0 Y_START 428.71423 450.41412
+M w0 Y_END 407.62427 429.32416
+M r1 POINTS [[0.0, 237.52425], [100.0, 237.52425], [100.0, 311.28424]] [[0.0, 259.22412], [100.0, 259.22412], [100.0, 332.98413]]
+M p1 Y 407.62427 429.32416
+A state
+W w0 10.5 450.41412 300.5 429.32416 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 259.22412], [100.0, 259.22412], [100.0, 332.98413]] lvl=null
+P p1 100.3 429.32416 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
