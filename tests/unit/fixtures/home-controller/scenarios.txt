@@ -1457,3 +1457,12 @@ call c.zoomOut
 call c.zoomOut
 call c.zoomOut
 state
+# defect 441
+@ drop with a level and no elevation of a piece fails unboxing the elevation
+level l1 Ground 0 12 250
+piece p1 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:p1 v:plan i:l1 1 2 null
+state

@@ -7741,3 +7741,16 @@ V plan setScale 0.5852766
 V plan makeSelectionVisible
 A state
 S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=0.5852766 recent=[] magnetism=false homes=[] SEL
+@ drop with a level and no elevation of a piece fails unboxing the elevation
+A level l1 Ground 0 12 250
+A piece p1 plain 40 50 90 10 10 0 0 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.drop list:p1 v:plan i:l1 1 2 null
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "dz" is null
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=1.0 recent=[] magnetism=false homes=[] SEL

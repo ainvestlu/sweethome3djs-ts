@@ -1302,6 +1302,9 @@ class HomeController implements Controller {
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             const piece: HomePieceOfFurniture = <any>/* get */items[0];
+            if (dz == null){
+                throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "dz" is null');
+            }
             piece.setElevation(<number>Math.max(0, dz));
             if (level !== oldSelectedLevel){
                 const selection: Array<Selectable> = this.home.getSelectedItems();
