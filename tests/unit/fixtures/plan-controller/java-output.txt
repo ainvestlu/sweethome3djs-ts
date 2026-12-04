@@ -61880,3 +61880,51 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call r1.isAreaCenterPointAt 207.51719665527344 6.778314113616943 d:107.26719284057617
 R true
+@ Polyline.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 485)
+A poly pl1 0,0;100.5,50.25;200,0 thickness=3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call pl1.containsPoint d:23.771706581115723 5.208801746368408 3.3333332538604736
+R true
+@ Polyline.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 485)
+A poly pl1 0,0;100.5,50.25;200,0 thickness=3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call pl1.containsPoint 182.64039611816406 d:25.49772322177887 10
+R true
+@ Polyline.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 485)
+A poly pl1 0,0;100.5,50.25;200,0 thickness=3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call pl1.containsPoint 98.97748565673828 49.292293548583984 d:-8.758115402030107e-47
+R true
+@ Polyline.getPointIndexAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 485)
+A poly pl1 0,0;100.5,50.25;200,0 thickness=3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call pl1.getPointIndexAt d:194.99999904632568 -0.1673659384250641 5
+R 2
+@ Polyline.getPointIndexAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 485)
+A poly pl1 0,0;100.5,50.25;200,0 thickness=3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call pl1.getPointIndexAt 104.35428619384766 d:60.25000071525574 10
+R 1
+@ Polyline.getPointIndexAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 485)
+A poly pl1 0,0;100.5,50.25;200,0 thickness=3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call pl1.getPointIndexAt 195.62002563476562 3.4746334552764893 d:4.379974335432053
+R 2

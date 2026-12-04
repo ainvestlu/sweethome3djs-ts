@@ -645,6 +645,9 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code> around it, computed in floats as Java's (defect 101).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Polyline.java:664, defect 485)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const shape = this.getShape();
         if (margin === 0) {
             return shape.contains(x, y);
@@ -660,6 +663,9 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * @throws Error (Java's ArrayIndexOutOfBoundsException) at a point read with fewer than two coordinates (defect 75)
      */
     public getPointIndexAt(x: number, y: number, margin: number): number {
+        x = Math.fround(x); // Java's float parameters (Polyline.java:673, defect 485)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         for (let i = 0; i < this.points.length; i++) {
             // a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 75)
             if (Math.abs(Math.fround(x - Polyline.coordinate(this.points[i], 0))) <= margin
