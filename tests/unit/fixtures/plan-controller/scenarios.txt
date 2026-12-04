@@ -12311,3 +12311,297 @@ undo
 state
 redo
 state
+@ postLabelRotation posts nothing when the old value is the new one, whether exactly or as a float
+label l1 Note 50 50
+new
+listen home
+select l1
+call l1.setAngle 0.5
+call c.postLabelRotation i:l1 0.5
+call c.postLabelRotation i:l1 d:0.5000000001
+undo
+@ postLabelElevation posts nothing when the old value is the new one, whether exactly or as a float
+label l1 Note 50 50
+new
+listen home
+select l1
+call l1.setElevation 30
+call c.postLabelElevation i:l1 30
+call c.postLabelElevation i:l1 d:30.000000001
+undo
+@ postWallResize start posts nothing when the old value is the new one, whether exactly or as a float
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+select w1
+call w1.setXStart 20
+call w1.setYStart 5
+call c.postWallResize i:w1 20 5 true
+call c.postWallResize i:w1 d:20.0000001 d:5.0000001 true
+undo
+@ postWallResize end posts nothing when the old value is the new one, whether exactly or as a float
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+select w1
+call w1.setXEnd 420
+call w1.setYEnd 15
+call c.postWallResize i:w1 420 15 false
+call c.postWallResize i:w1 d:420.0000001 d:15.0000001 false
+undo
+@ postWallArcExtent posts nothing when the old value is the new one, whether exactly or as a float
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+select w1
+call w1.setArcExtent 0.7
+call c.postWallArcExtent i:w1 0.7
+call c.postWallArcExtent i:w1 d:0.7000000001
+undo
+@ postRoomResize posts nothing when the old value is the new one, whether exactly or as a float
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+call r1.setPoint 450 5 1
+call c.postRoomResize i:r1 450 5 1
+call c.postRoomResize i:r1 d:450.0000001 d:5.0000001 1
+undo
+@ postRoomNameOffset posts nothing when the old value is the new one, whether exactly or as a float
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+call r1.setNameXOffset 12
+call r1.setNameYOffset -9
+call c.postRoomNameOffset i:r1 12 -9
+call c.postRoomNameOffset i:r1 d:12.0000001 d:-9.0000001
+undo
+@ postRoomNameRotation posts nothing when the old value is the new one, whether exactly or as a float
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+call r1.setNameAngle 0.4
+call c.postRoomNameRotation i:r1 0.4
+call c.postRoomNameRotation i:r1 d:0.4000000001
+undo
+@ postRoomAreaOffset posts nothing when the old value is the new one, whether exactly or as a float
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+call r1.setAreaXOffset 12
+call r1.setAreaYOffset -9
+call c.postRoomAreaOffset i:r1 12 -9
+call c.postRoomAreaOffset i:r1 d:12.0000001 d:-9.0000001
+undo
+@ postRoomAreaRotation posts nothing when the old value is the new one, whether exactly or as a float
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+call r1.setAreaAngle 0.4
+call c.postRoomAreaRotation i:r1 0.4
+call c.postRoomAreaRotation i:r1 d:0.4000000001
+undo
+@ postPieceOfFurnitureRotation posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select p1
+call p1.setAngle 0.5
+call c.postPieceOfFurnitureRotation i:p1 0.5 false
+call c.postPieceOfFurnitureRotation i:p1 d:0.5000000001 false
+undo
+@ postPieceOfFurnitureRotation door bound posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 90 10 200 100 100 0 0 kind=door
+new
+listen home
+select p1
+call p1.setAngle 0.5
+call p1.setBoundToWall false
+call c.postPieceOfFurnitureRotation i:p1 0.5 false
+call c.postPieceOfFurnitureRotation i:p1 0.5 true
+undo
+@ postPieceOfFurniturePitchRotation posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select p1
+call p1.setPitch 0.5
+call c.postPieceOfFurniturePitchRotation i:p1 0.5 60 40 80
+call c.postPieceOfFurniturePitchRotation i:p1 d:0.5000000001 d:60.0000001 d:40.0000001 d:80.0000001
+undo
+@ postPieceOfFurnitureRollRotation posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select p1
+call p1.setRoll 0.5
+call c.postPieceOfFurnitureRollRotation i:p1 0.5 60 40 80
+call c.postPieceOfFurnitureRollRotation i:p1 d:0.5000000001 d:60.0000001 d:40.0000001 d:80.0000001
+undo
+@ postPieceOfFurnitureElevation posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select p1
+call p1.setElevation 25
+call c.postPieceOfFurnitureElevation i:p1 25
+call c.postPieceOfFurnitureElevation i:p1 d:25.0000001
+undo
+@ postPieceOfFurnitureNameOffset posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select p1
+call p1.setNameXOffset 12
+call p1.setNameYOffset -9
+call c.postPieceOfFurnitureNameOffset i:p1 12 -9
+call c.postPieceOfFurnitureNameOffset i:p1 d:12.0000001 d:-9.0000001
+undo
+@ postPieceOfFurnitureNameRotation posts nothing when the old value is the new one, whether exactly or as a float
+piece p1 60 40 80 100 100 0 0
+new
+listen home
+select p1
+call p1.setNameAngle 0.4
+call c.postPieceOfFurnitureNameRotation i:p1 0.4
+call c.postPieceOfFurnitureNameRotation i:p1 d:0.4000000001
+undo
+@ postDimensionLineResize start posts nothing when the old value is the new one, whether exactly or as a float
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+call d1.setXStart 20
+call d1.setYStart 5
+call c.postDimensionLineResize i:d1 20 5 true false
+call c.postDimensionLineResize i:d1 d:20.0000001 d:5.0000001 true false
+undo
+@ postDimensionLineResize end posts nothing when the old value is the new one, whether exactly or as a float
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+call d1.setXEnd 220
+call d1.setYEnd 15
+call c.postDimensionLineResize i:d1 220 15 false false
+call c.postDimensionLineResize i:d1 d:220.0000001 d:15.0000001 false false
+undo
+@ postDimensionLineResize reversed posts nothing when the old value is the new one, whether exactly or as a float
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+call d1.setXStart 220
+call d1.setXEnd 20
+call d1.setOffset -20
+call c.postDimensionLineResize i:d1 0 0 true true
+call c.postDimensionLineResize i:d1 220 0 true true
+undo
+@ postDimensionLineOffset posts nothing when the old value is the new one, whether exactly or as a float
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+call d1.setOffset 33
+call c.postDimensionLineOffset i:d1 33
+call c.postDimensionLineOffset i:d1 d:33.0000001
+undo
+@ postDimensionLinePitchRotation posts nothing when the old value is the new one, whether exactly or as a float
+elevdim d1 300 40 0 250 15
+new
+listen home
+select d1
+call d1.setPitch 0.5
+call c.postDimensionLinePitchRotation i:d1 0.5
+call c.postDimensionLinePitchRotation i:d1 d:0.5000000001
+undo
+@ postDimensionLineHeight posts nothing when the old value is the new one, whether exactly or as a float
+elevdim d1 300 40 0 250 15
+new
+listen home
+select d1
+call d1.setElevationEnd 300
+call c.postDimensionLineHeight i:d1 300
+call c.postDimensionLineHeight i:d1 d:300.0000001
+undo
+@ postDimensionLineElevation posts nothing when the old value is the new one, whether exactly or as a float
+elevdim d1 300 40 0 250 15
+new
+listen home
+select d1
+call d1.setElevationStart 20
+call d1.setElevationEnd 270
+call c.postDimensionLineElevation i:d1 20
+call c.postDimensionLineElevation i:d1 d:20.0000001
+undo
+@ postPolylineResize posts nothing when the old value is the new one, whether exactly or as a float
+poly pl1 0,100;100,150;200,100 thickness=2 closed=false
+new
+listen home
+select pl1
+call pl1.setPoint 120 160 1
+call c.postPolylineResize i:pl1 120 160 1
+call c.postPolylineResize i:pl1 d:120.0000001 d:160.0000001 1
+undo
+@ postLightPowerModification posts nothing when the old value is the new one, whether exactly or as a float
+piece lt1 60 40 80 100 100 0 0 kind=light power=0.5
+new
+listen home
+select lt1
+call lt1.setPower 0.8
+call c.postLightPowerModification i:lt1 0.8
+call c.postLightPowerModification i:lt1 d:0.8000000001
+undo
+@ postCompassRotation posts nothing when the old value is the new one, whether exactly or as a float
+new
+listen home
+select compass
+call compass.setNorthDirection 0.5
+call c.postCompassRotation i:compass 0.5
+call c.postCompassRotation i:compass d:0.5000000001
+undo
+@ postCompassResize posts nothing when the old value is the new one, whether exactly or as a float
+new
+listen home
+select compass
+call compass.setDiameter 90
+call c.postCompassResize i:compass 90
+call c.postCompassResize i:compass d:90.0000001
+undo
+@ postWallArcExtent compares the old and new arc extents as Java's Float.equals does: a zero and its negative differ, NaN equals NaN
+wall w1 0 0 400 0 7.5 250
+wall w2 0 100 400 100 7.5 250
+wall w3 0 200 400 200 7.5 250
+new
+listen home
+call w1.setArcExtent 0
+call c.postWallArcExtent i:w1 -0.0
+undo
+call w2.setArcExtent -0.0
+call c.postWallArcExtent i:w2 0
+undo
+call w3.setArcExtent NaN
+call c.postWallArcExtent i:w3 NaN
+call c.postWallArcExtent i:w3 null
+undo
+state
+@ postItemsMove and postPieceOfFurnitureMove post nothing for a move, an angle, a depth or an elevation that is the float one
+piece p1 60 40 80 100.3 100.1 20 0.4
+new
+listen home
+select p1
+call c.postItemsMove list:p1 list:p1 d:1e-50 d:-1e-50
+call c.postItemsMove list:p1 list:p1 0 d:1e-50
+call c.postPieceOfFurnitureMove i:p1 0 d:-1e-50 0.4 40 20 false
+call c.postPieceOfFurnitureMove i:p1 d:1e-50 d:0 d:0.4000000001 40 20 false
+call c.postPieceOfFurnitureMove i:p1 0 0 d:0.4 d:40.0000001 20 false
+call c.postPieceOfFurnitureMove i:p1 0 0 0.4 40 d:20.00000001 false
+call c.postItemsMove list:p1 list:p1 d:1e-9 0
+undo
+call c.postPieceOfFurnitureMove i:p1 0 0 0.5 40 20 false
+undo
+state

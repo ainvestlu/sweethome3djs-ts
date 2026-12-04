@@ -6121,6 +6121,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postLabelRotation(label: Label, oldAngle: number) {
+        oldAngle = Math.fround(oldAngle);
         const newAngle: number = label.getAngle();
         if (newAngle !== oldAngle){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.LabelRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldAngle, label, newAngle));
@@ -6134,6 +6135,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postLabelElevation(label: Label, oldElevation: number) {
+        oldElevation = Math.fround(oldElevation);
         const newElevation: number = label.getElevation();
         if (newElevation !== oldElevation){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.LabelElevationModificationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldElevation, label, newElevation));
@@ -6150,6 +6152,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postItemsMove(movedItems: Array<any>, oldSelectedItems: Array<any>, dx: number, dy: number) {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
         if (dx !== 0 || dy !== 0){
             const itemsArray: Selectable[] = /* toArray */movedItems.slice(0);
             const allLevelsSelection: boolean = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection();
@@ -6187,6 +6191,11 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurnitureMove(piece: HomePieceOfFurniture, dx: number, dy: number, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean) {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
+        oldAngle = Math.fround(oldAngle);
+        oldDepth = Math.fround(oldDepth);
+        oldElevation = Math.fround(oldElevation);
         const newAngle: number = piece.getAngle();
         const newDepth: number = piece.getDepth();
         const newElevation: number = piece.getElevation();
@@ -6234,6 +6243,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postWallResize(wall: Wall, oldX: number, oldY: number, startPoint: boolean) {
+        oldX = Math.fround(oldX);
+        oldY = Math.fround(oldY);
         let newX: number;
         let newY: number;
         if (startPoint){
@@ -6256,7 +6267,10 @@ class PlanController extends FurnitureController implements Controller {
      */
     postWallArcExtent(wall: Wall, oldArcExtent: number) {
         const newArcExtent: number = wall.getArcExtent();
-        if (newArcExtent !== oldArcExtent && (newArcExtent == null || !(newArcExtent === oldArcExtent))){
+        if (oldArcExtent != null) {
+            oldArcExtent = Math.fround(oldArcExtent);
+        }
+        if (newArcExtent == null ? oldArcExtent != null : !Object.is(newArcExtent, oldArcExtent)){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.WallArcExtentModificationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldArcExtent, wall, newArcExtent));
         }
     }
@@ -6270,6 +6284,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postRoomResize(room: Room, oldX: number, oldY: number, pointIndex: number) {
+        oldX = Math.fround(oldX);
+        oldY = Math.fround(oldY);
         const roomPoint: number[] = room.getPoints()[pointIndex];
         const newX: number = roomPoint[0];
         const newY: number = roomPoint[1];
@@ -6287,6 +6303,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postRoomNameOffset(room: Room, oldNameXOffset: number, oldNameYOffset: number) {
+        oldNameXOffset = Math.fround(oldNameXOffset);
+        oldNameYOffset = Math.fround(oldNameYOffset);
         const newNameXOffset: number = room.getNameXOffset();
         const newNameYOffset: number = room.getNameYOffset();
         if (newNameXOffset !== oldNameXOffset || newNameYOffset !== oldNameYOffset){
@@ -6301,6 +6319,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postRoomNameRotation(room: Room, oldNameAngle: number) {
+        oldNameAngle = Math.fround(oldNameAngle);
         const newNameAngle: number = room.getNameAngle();
         if (newNameAngle !== oldNameAngle){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.RoomNameRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldNameAngle, room, newNameAngle));
@@ -6315,6 +6334,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postRoomAreaOffset(room: Room, oldAreaXOffset: number, oldAreaYOffset: number) {
+        oldAreaXOffset = Math.fround(oldAreaXOffset);
+        oldAreaYOffset = Math.fround(oldAreaYOffset);
         const newAreaXOffset: number = room.getAreaXOffset();
         const newAreaYOffset: number = room.getAreaYOffset();
         if (newAreaXOffset !== oldAreaXOffset || newAreaYOffset !== oldAreaYOffset){
@@ -6329,6 +6350,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postRoomAreaRotation(room: Room, oldAreaAngle: number) {
+        oldAreaAngle = Math.fround(oldAreaAngle);
         const newAreaAngle: number = room.getAreaAngle();
         if (newAreaAngle !== oldAreaAngle){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.RoomAreaRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldAreaAngle, room, newAreaAngle));
@@ -6343,6 +6365,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurnitureRotation(piece: HomePieceOfFurniture, oldAngle: number, oldDoorOrWindowBoundToWall: boolean) {
+        oldAngle = Math.fround(oldAngle);
         const newAngle: number = piece.getAngle();
         if (newAngle !== oldAngle){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.PieceOfFurnitureRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldAngle, oldDoorOrWindowBoundToWall, piece, newAngle));
@@ -6359,6 +6382,10 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurniturePitchRotation(piece: HomePieceOfFurniture, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number) {
+        oldPitch = Math.fround(oldPitch);
+        oldWidthInPlan = Math.fround(oldWidthInPlan);
+        oldDepthInPlan = Math.fround(oldDepthInPlan);
+        oldHeightInPlan = Math.fround(oldHeightInPlan);
         const newPitch: number = piece.getPitch();
         if (newPitch !== oldPitch){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.PieceOfFurniturePitchRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldPitch, oldWidthInPlan, oldDepthInPlan, oldHeightInPlan, piece, newPitch, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan()));
@@ -6393,6 +6420,10 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurnitureRollRotation(piece: HomePieceOfFurniture, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number) {
+        oldRoll = Math.fround(oldRoll);
+        oldWidthInPlan = Math.fround(oldWidthInPlan);
+        oldDepthInPlan = Math.fround(oldDepthInPlan);
+        oldHeightInPlan = Math.fround(oldHeightInPlan);
         const newRoll: number = piece.getRoll();
         if (newRoll !== oldRoll){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.PieceOfFurnitureRollRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldRoll, oldWidthInPlan, oldDepthInPlan, oldHeightInPlan, piece, newRoll, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan()));
@@ -6424,6 +6455,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurnitureElevation(piece: HomePieceOfFurniture, oldElevation: number) {
+        oldElevation = Math.fround(oldElevation);
         const newElevation: number = piece.getElevation();
         if (newElevation !== oldElevation){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.PieceOfFurnitureElevationModificationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldElevation, piece, newElevation));
@@ -6543,6 +6575,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postLightPowerModification(light: HomeLight, oldPower: number) {
+        oldPower = Math.fround(oldPower);
         const newPower: number = light.getPower();
         if (newPower !== oldPower){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.LightPowerModificationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldPower, light, newPower));
@@ -6557,6 +6590,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurnitureNameOffset(piece: HomePieceOfFurniture, oldNameXOffset: number, oldNameYOffset: number) {
+        oldNameXOffset = Math.fround(oldNameXOffset);
+        oldNameYOffset = Math.fround(oldNameYOffset);
         const newNameXOffset: number = piece.getNameXOffset();
         const newNameYOffset: number = piece.getNameYOffset();
         if (newNameXOffset !== oldNameXOffset || newNameYOffset !== oldNameYOffset){
@@ -6571,6 +6606,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPieceOfFurnitureNameRotation(piece: HomePieceOfFurniture, oldNameAngle: number) {
+        oldNameAngle = Math.fround(oldNameAngle);
         const newNameAngle: number = piece.getNameAngle();
         if (newNameAngle !== oldNameAngle){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.PieceOfFurnitureNameRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldNameAngle, piece, newNameAngle));
@@ -6587,6 +6623,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postDimensionLineResize(dimensionLine: DimensionLine, oldX: number, oldY: number, startPoint: boolean, reversed: boolean) {
+        oldX = Math.fround(oldX);
+        oldY = Math.fround(oldY);
         let newX: number;
         let newY: number;
         if (startPoint){
@@ -6608,6 +6646,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postDimensionLineOffset(dimensionLine: DimensionLine, oldOffset: number) {
+        oldOffset = Math.fround(oldOffset);
         const newOffset: number = dimensionLine.getOffset();
         if (newOffset !== oldOffset){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DimensionLineOffsetModificationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldOffset, dimensionLine, newOffset));
@@ -6621,6 +6660,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postDimensionLinePitchRotation(dimensionLine: DimensionLine, oldPitch: number) {
+        oldPitch = Math.fround(oldPitch);
         const newPitch: number = dimensionLine.getPitch();
         if (newPitch !== oldPitch){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DimensionLinePitchRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldPitch, dimensionLine, newPitch));
@@ -6634,6 +6674,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postDimensionLineHeight(dimensionLine: DimensionLine, oldHeight: number) {
+        oldHeight = Math.fround(oldHeight);
         const newHeight: number = dimensionLine.getElevationEnd() - dimensionLine.getElevationStart();
         if (newHeight !== oldHeight){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DimensionLineHeightResizingUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldHeight, dimensionLine, newHeight));
@@ -6647,6 +6688,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postDimensionLineElevation(dimensionLine: DimensionLine, oldElevation: number) {
+        oldElevation = Math.fround(oldElevation);
         const newElevation: number = dimensionLine.getElevationStart();
         if (newElevation !== oldElevation){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DimensionLineElevationModificationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldElevation, dimensionLine, newElevation));
@@ -6662,6 +6704,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postPolylineResize(polyline: Polyline, oldX: number, oldY: number, pointIndex: number) {
+        oldX = Math.fround(oldX);
+        oldY = Math.fround(oldY);
         const polylinePoint: number[] = polyline.getPoints()[pointIndex];
         const newX: number = polylinePoint[0];
         const newY: number = polylinePoint[1];
@@ -6677,6 +6721,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postCompassRotation(compass: Compass, oldNorthDirection: number) {
+        oldNorthDirection = Math.fround(oldNorthDirection);
         const newNorthDirection: number = compass.getNorthDirection();
         if (newNorthDirection !== oldNorthDirection){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.CompassRotationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldNorthDirection, compass, newNorthDirection));
@@ -6690,6 +6735,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     postCompassResize(compass: Compass, oldDiameter: number) {
+        oldDiameter = Math.fround(oldDiameter);
         const newDiameter: number = compass.getDiameter();
         if (newDiameter !== oldDiameter){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.CompassResizingUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldDiameter, compass, newDiameter));

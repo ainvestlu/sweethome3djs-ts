@@ -710,6 +710,7 @@ the 15 counted are, in order:
 | 470 | viewcontroller wave, plan 4, Task 3 (V4-T3): the size-in-plan listener scaled the size of a resized piece in doubles (item 62) | `git log --grep "(V4-T3, defect 470)"` |
 | 471 | viewcontroller wave, plan 4, Task 4 (V4-T4): the room point edits of `PlanController` (`addPointToSelectedRoom` and its four neighbours) kept the doubles they were given | `git log --grep "(V4-T4, defect 471)"` |
 | 472 | viewcontroller wave, plan 4, Task 4 (V4-T4): `isRoomPointsComputableAt` compared the room points with `JSON.stringify` where Java's `Arrays.deepEquals` compares float bits | `git log --grep "(V4-T4, defect 472)"` |
+| 473 | viewcontroller wave, plan 4, Task 4 (V4-T4): the `post*` methods of the edits kept the old values they were given as doubles, and `postWallArcExtent` compared Floats with `===` | `git log --grep "(V4-T4, defect 473)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6852,6 +6853,22 @@ the hit-test queries, item 24, are out of scope).
 - After: `Arrays.deepEquals(room.getPoints(), roomPoints)`, the core's bridge that `Room.setPoints` already uses (defect 78).
 - Proof: the scenario "a room whose points equal the computed ones but for the sign of a zero is still computable and recomputed", printed by OpenJDK 21 (the answer is `true`), red before.
   No `Math.fround` is added or removed.
+
+### PlanController's post methods compared old values that were not floats (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 473)
+
+- Java: the `post*` methods of the edits (`PlanController.java:6877`, `:6921`, `:6969`, `:7037`, `:7204`, `:7263`, `:7308`, `:7362`, `:7416`, `:7460`, `:7514`, `:7558`, `:7610`, `:7682`, `:7754`, `:7923`,
+  `:7967`, `:8022`, `:8067`, `:8139`, `:8183`, `:8227`, `:8271`, `:8318`, `:8371`, `:8416`) take the old value as a `float` (or `Float`), read the new one from the item (a float) and post an edit when
+  `newValue != oldValue`. `postWallArcExtent` compares two `Float` boxes: `newArcExtent != oldArcExtent && (newArcExtent == null || !newArcExtent.equals(oldArcExtent))`, so a `Float.equals`
+  (floatToIntBits: `-0.0f` differs from `0.0f`, NaN equals NaN) decides when the boxes are two objects.
+- Before: the old value stayed the double the caller gave, so `0.5000000001` (the float 0.5) differed from the item's 0.5 and an edit was posted for no change; and `postWallArcExtent` used `===`
+  (a zero and its negative were equal, NaN was never equal to itself).
+- After: `Math.fround` of each float parameter at the entry of the 26 `post*` methods (`oldArcExtent` unless null), and `postWallArcExtent` posts unless both are null or `Object.is` holds (the
+  core's `Float.equals`, ruling of plan 3).
+- Proof: of the 44 float steps of the defect's methods (each `Math.fround(` added by this commit), 38 are pinned (reverting one alone turns a scenario red); the other 6 are the three plan
+  dimensions of the pitch edit and of the roll edit, handed to `setWidthInPlan`, `setDepthInPlan` and `setHeightInPlan`, which round at entry again (listed one by one in
+  `tests/unit/fixtures/plan-controller/float-steps.txt`). 30 scenarios are added (28 generated, two per method: a changed value, undone and redone, and a value equal to the float one, which
+  posts nothing; one for `postWallArcExtent` with a zero and its negative and NaN; one for `postItemsMove` and `postPieceOfFurnitureMove` with moves of 1e-50, the float 0), 28 of them red
+  before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

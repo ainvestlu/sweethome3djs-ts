@@ -39073,3 +39073,588 @@ W w4 -5.0 305.0 -5.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
 RM r1 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
 RM r2 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ postLabelRotation posts nothing when the old value is the new one, whether exactly or as a float
+A label l1 Note 50 50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select l1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection l1
+A call l1.setAngle 0.5
+M l1 ANGLE 0.0 0.5
+A call c.postLabelRotation i:l1 0.5
+A call c.postLabelRotation i:l1 d:0.5000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postLabelElevation posts nothing when the old value is the new one, whether exactly or as a float
+A label l1 Note 50 50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select l1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection l1
+A call l1.setElevation 30
+M l1 ELEVATION 0.0 30.0
+A call c.postLabelElevation i:l1 30
+A call c.postLabelElevation i:l1 d:30.000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postWallResize start posts nothing when the old value is the new one, whether exactly or as a float
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call w1.setXStart 20
+M w1 X_START 0.0 20.0
+A call w1.setYStart 5
+M w1 Y_START 0.0 5.0
+A call c.postWallResize i:w1 20 5 true
+A call c.postWallResize i:w1 d:20.0000001 d:5.0000001 true
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postWallResize end posts nothing when the old value is the new one, whether exactly or as a float
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call w1.setXEnd 420
+M w1 X_END 400.0 420.0
+A call w1.setYEnd 15
+M w1 Y_END 0.0 15.0
+A call c.postWallResize i:w1 420 15 false
+A call c.postWallResize i:w1 d:420.0000001 d:15.0000001 false
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postWallArcExtent posts nothing when the old value is the new one, whether exactly or as a float
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call w1.setArcExtent 0.7
+M w1 ARC_EXTENT null 0.7
+A call c.postWallArcExtent i:w1 0.7
+A call c.postWallArcExtent i:w1 d:0.7000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postRoomResize posts nothing when the old value is the new one, whether exactly or as a float
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A call r1.setPoint 450 5 1
+M r1 POINTS [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[0.0, 0.0], [450.0, 5.0], [400.0, 300.0], [0.0, 300.0]]
+A call c.postRoomResize i:r1 450 5 1
+A call c.postRoomResize i:r1 d:450.0000001 d:5.0000001 1
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postRoomNameOffset posts nothing when the old value is the new one, whether exactly or as a float
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A call r1.setNameXOffset 12
+M r1 NAME_X_OFFSET 0.0 12.0
+A call r1.setNameYOffset -9
+M r1 NAME_Y_OFFSET -40.0 -9.0
+A call c.postRoomNameOffset i:r1 12 -9
+A call c.postRoomNameOffset i:r1 d:12.0000001 d:-9.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postRoomNameRotation posts nothing when the old value is the new one, whether exactly or as a float
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A call r1.setNameAngle 0.4
+M r1 NAME_ANGLE 0.0 0.4
+A call c.postRoomNameRotation i:r1 0.4
+A call c.postRoomNameRotation i:r1 d:0.4000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postRoomAreaOffset posts nothing when the old value is the new one, whether exactly or as a float
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A call r1.setAreaXOffset 12
+M r1 AREA_X_OFFSET 0.0 12.0
+A call r1.setAreaYOffset -9
+M r1 AREA_Y_OFFSET 0.0 -9.0
+A call c.postRoomAreaOffset i:r1 12 -9
+A call c.postRoomAreaOffset i:r1 d:12.0000001 d:-9.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postRoomAreaRotation posts nothing when the old value is the new one, whether exactly or as a float
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A call r1.setAreaAngle 0.4
+M r1 AREA_ANGLE 0.0 0.4
+A call c.postRoomAreaRotation i:r1 0.4
+A call c.postRoomAreaRotation i:r1 d:0.4000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurnitureRotation posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setAngle 0.5
+M p1 ANGLE 0.0 0.5
+A call c.postPieceOfFurnitureRotation i:p1 0.5 false
+A call c.postPieceOfFurnitureRotation i:p1 d:0.5000000001 false
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurnitureRotation door bound posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 90 10 200 100 100 0 0 kind=door
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setAngle 0.5
+M p1 ANGLE 0.0 0.5
+A call p1.setBoundToWall false
+A call c.postPieceOfFurnitureRotation i:p1 0.5 false
+A call c.postPieceOfFurnitureRotation i:p1 0.5 true
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurniturePitchRotation posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setPitch 0.5
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.0 0.5
+A call c.postPieceOfFurniturePitchRotation i:p1 0.5 60 40 80
+A call c.postPieceOfFurniturePitchRotation i:p1 d:0.5000000001 d:60.0000001 d:40.0000001 d:80.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurnitureRollRotation posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setRoll 0.5
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 0.0 0.5
+A call c.postPieceOfFurnitureRollRotation i:p1 0.5 60 40 80
+A call c.postPieceOfFurnitureRollRotation i:p1 d:0.5000000001 d:60.0000001 d:40.0000001 d:80.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurnitureElevation posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setElevation 25
+M p1 ELEVATION 0.0 25.0
+A call c.postPieceOfFurnitureElevation i:p1 25
+A call c.postPieceOfFurnitureElevation i:p1 d:25.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurnitureNameOffset posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setNameXOffset 12
+M p1 NAME_X_OFFSET 0.0 12.0
+A call p1.setNameYOffset -9
+M p1 NAME_Y_OFFSET 0.0 -9.0
+A call c.postPieceOfFurnitureNameOffset i:p1 12 -9
+A call c.postPieceOfFurnitureNameOffset i:p1 d:12.0000001 d:-9.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPieceOfFurnitureNameRotation posts nothing when the old value is the new one, whether exactly or as a float
+A piece p1 60 40 80 100 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call p1.setNameAngle 0.4
+M p1 NAME_ANGLE 0.0 0.4
+A call c.postPieceOfFurnitureNameRotation i:p1 0.4
+A call c.postPieceOfFurnitureNameRotation i:p1 d:0.4000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postDimensionLineResize start posts nothing when the old value is the new one, whether exactly or as a float
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setXStart 20
+M d1 X_START 0.0 20.0
+A call d1.setYStart 5
+M d1 Y_START 0.0 5.0
+A call c.postDimensionLineResize i:d1 20 5 true false
+A call c.postDimensionLineResize i:d1 d:20.0000001 d:5.0000001 true false
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postDimensionLineResize end posts nothing when the old value is the new one, whether exactly or as a float
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setXEnd 220
+M d1 X_END 200.0 220.0
+A call d1.setYEnd 15
+M d1 Y_END 0.0 15.0
+A call c.postDimensionLineResize i:d1 220 15 false false
+A call c.postDimensionLineResize i:d1 d:220.0000001 d:15.0000001 false false
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postDimensionLineResize reversed posts nothing when the old value is the new one, whether exactly or as a float
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setXStart 220
+M d1 X_START 0.0 220.0
+A call d1.setXEnd 20
+M d1 X_END 200.0 20.0
+A call d1.setOffset -20
+M d1 OFFSET 20.0 -20.0
+A call c.postDimensionLineResize i:d1 0 0 true true
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+A call c.postDimensionLineResize i:d1 220 0 true true
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 220.0 20.0
+M d1 X_END 20.0 220.0
+M d1 OFFSET -20.0 20.0
+V setResizeIndicatorVisible true
+M selection d1
+V makeSelectionVisible
+@ postDimensionLineOffset posts nothing when the old value is the new one, whether exactly or as a float
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setOffset 33
+M d1 OFFSET 20.0 33.0
+A call c.postDimensionLineOffset i:d1 33
+A call c.postDimensionLineOffset i:d1 d:33.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postDimensionLinePitchRotation posts nothing when the old value is the new one, whether exactly or as a float
+A elevdim d1 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setPitch 0.5
+M d1 PITCH 0.0 0.5
+A call c.postDimensionLinePitchRotation i:d1 0.5
+A call c.postDimensionLinePitchRotation i:d1 d:0.5000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postDimensionLineHeight posts nothing when the old value is the new one, whether exactly or as a float
+A elevdim d1 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setElevationEnd 300
+M d1 ELEVATION_END 250.0 300.0
+A call c.postDimensionLineHeight i:d1 300
+A call c.postDimensionLineHeight i:d1 d:300.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postDimensionLineElevation posts nothing when the old value is the new one, whether exactly or as a float
+A elevdim d1 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call d1.setElevationStart 20
+M d1 ELEVATION_START 0.0 20.0
+A call d1.setElevationEnd 270
+M d1 ELEVATION_END 250.0 270.0
+A call c.postDimensionLineElevation i:d1 20
+A call c.postDimensionLineElevation i:d1 d:20.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postPolylineResize posts nothing when the old value is the new one, whether exactly or as a float
+A poly pl1 0,100;100,150;200,100 thickness=2 closed=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection pl1
+A call pl1.setPoint 120 160 1
+M pl1 POINTS [[0.0, 100.0], [100.0, 150.0], [200.0, 100.0]] [[0.0, 100.0], [120.0, 160.0], [200.0, 100.0]]
+A call c.postPolylineResize i:pl1 120 160 1
+A call c.postPolylineResize i:pl1 d:120.0000001 d:160.0000001 1
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postLightPowerModification posts nothing when the old value is the new one, whether exactly or as a float
+A piece lt1 60 40 80 100 100 0 0 kind=light power=0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select lt1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lt1
+A call lt1.setPower 0.8
+M lt1 POWER 0.5 0.8
+A call c.postLightPowerModification i:lt1 0.8
+A call c.postLightPowerModification i:lt1 d:0.8000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postCompassRotation posts nothing when the old value is the new one, whether exactly or as a float
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection compass
+A call compass.setNorthDirection 0.5
+M compass NORTH_DIRECTION 0.0 0.5
+A call c.postCompassRotation i:compass 0.5
+A call c.postCompassRotation i:compass d:0.5000000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postCompassResize posts nothing when the old value is the new one, whether exactly or as a float
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection compass
+A call compass.setDiameter 90
+M compass DIAMETER 100.0 90.0
+A call c.postCompassResize i:compass 90
+A call c.postCompassResize i:compass d:90.0000001
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ postWallArcExtent compares the old and new arc extents as Java's Float.equals does: a zero and its negative differ, NaN equals NaN
+A wall w1 0 0 400 0 7.5 250
+A wall w2 0 100 400 100 7.5 250
+A wall w3 0 200 400 200 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call w1.setArcExtent 0
+M w1 ARC_EXTENT null 0.0
+A call c.postWallArcExtent i:w1 -0.0
+U posted undoWallArcExtentName undo=Undo undoWallArcExtentName redo=Redo undoWallArcExtentName significant=true
+A undo
+U undo Undo undoWallArcExtentName
+M w1 ARC_EXTENT 0.0 -0.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call w2.setArcExtent -0.0
+M w2 ARC_EXTENT null -0.0
+A call c.postWallArcExtent i:w2 0
+U posted undoWallArcExtentName undo=Undo undoWallArcExtentName redo=Redo undoWallArcExtentName significant=true
+A undo
+U undo Undo undoWallArcExtentName
+M w2 ARC_EXTENT -0.0 0.0
+V setResizeIndicatorVisible true
+M selection w2
+V makeSelectionVisible
+A call w3.setArcExtent NaN
+M w3 ARC_EXTENT null NaN
+A call c.postWallArcExtent i:w3 NaN
+A call c.postWallArcExtent i:w3 null
+U posted undoWallArcExtentName undo=Undo undoWallArcExtentName redo=Redo undoWallArcExtentName significant=true
+A undo
+U undo Undo undoWallArcExtentName
+M w3 ARC_EXTENT NaN null
+V setResizeIndicatorVisible true
+M selection w3
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=-0.0 start=null end=null lvl=null
+W w2 0.0 100.0 400.0 100.0 th=7.5 h=250.0 arc=0.0 start=null end=null lvl=null
+W w3 0.0 200.0 400.0 200.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ postItemsMove and postPieceOfFurnitureMove post nothing for a move, an angle, a depth or an elevation that is the float one
+A piece p1 60 40 80 100.3 100.1 20 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call c.postItemsMove list:p1 list:p1 d:1e-50 d:-1e-50
+A call c.postItemsMove list:p1 list:p1 0 d:1e-50
+A call c.postPieceOfFurnitureMove i:p1 0 d:-1e-50 0.4 40 20 false
+A call c.postPieceOfFurnitureMove i:p1 d:1e-50 d:0 d:0.4000000001 40 20 false
+A call c.postPieceOfFurnitureMove i:p1 0 0 d:0.4 d:40.0000001 20 false
+A call c.postPieceOfFurnitureMove i:p1 0 0 0.4 40 d:20.00000001 false
+A call c.postItemsMove list:p1 list:p1 d:1e-9 0
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+A undo
+U undo Undo undoMoveSelectionName
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+A call c.postPieceOfFurnitureMove i:p1 0 0 0.5 40 20 false
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+A undo
+U undo Undo undoMoveSelectionName
+M p1 ANGLE 0.4 0.5
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+A state
+P p1 100.3 100.1 elev=20.0 angle=0.5 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
