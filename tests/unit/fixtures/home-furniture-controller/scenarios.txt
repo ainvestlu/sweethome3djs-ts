@@ -756,6 +756,22 @@ call c.setLightPower 0.31
 call c.setLightPower null
 state
 
+@ the property change listeners can be removed and a null property fails
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.addPropertyChangeListener null null
+call c.removePropertyChangeListener null null
+call c.isPropertyEditable null
+call c.isPropertyEditable e:Property.X
+call c.isPropertyEditable e:Property.ROLL
+call c.isPropertyEditable e:Property.PITCH
+call c.isPropertyEditable e:Property.PRICE
+call c.isPropertyEditable e:Property.VALUE_ADDED_TAX_PERCENTAGE
+call c.isPropertyEditable e:Property.LIGHT_POWER
+call c.isPropertyEditable e:Property.MODEL_TRANSFORMATIONS
+call c.isPropertyEditable e:Property.RESIZABLE
+
 @ modifying one piece sets every edited value and undo and redo restore them
 prefs cur=EUR vat=true vatpct=0.2
 piece a plain 40 50 90 100 200 5 0.5
@@ -1585,3 +1601,93 @@ select d
 new
 call c.setModelMirrored null
 call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ the visibility of the pieces of a group is not editable and the group itself is
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 140 200 5 0.5
+piece c plain 40 50 90 180 200 5 0.5
+group g a b
+select g
+new
+call c.getVisible
+call c.isPropertyEditable e:Property.VISIBLE
+select c g
+new
+call c.isPropertyEditable e:Property.VISIBLE
+select a b
+new
+call c.getVisible
+call c.isPropertyEditable e:Property.VISIBLE
+
+@ a group inside a group is resized and painted and undo restores the pieces of both
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 140 200 5 0.5
+piece c plain 40 50 90 180 200 5 0.5
+call c.setColor 255
+group g1 a b
+group g2 g1 c
+select g2
+new
+call c.setWidth 240
+call c.setDepth 100
+call c.setColor 65280
+call c.setPaint e:FurniturePaint.COLORED
+call c.setShininess e:FurnitureShininess.SHINY
+call c.modifyFurniture
+show g2 g1 a b c
+undo 0
+show g2 g1 a b c
+redo 0
+show g2 g1 a b c
+
+@ a group with a door and a light is edited without its light power and its roll
+piece a plain 40 50 90 100 200 5 0.5
+piece d door 90 15 200 300 200 0 0
+piece l light 20 21 60 100 300 5 0.5
+group g a d l
+select g
+new
+state
+call c.setHeight 100
+call c.modifyFurniture
+show g a d l
+undo 0
+show g a d l
+
+@ a default value added tax percentage that is null is not set on a single piece with a price
+prefs cur=EUR vat=true vatpct=null
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setPrice b:12
+state
+
+@ the values typed in a unit other than centimeters are the controller's floats
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setWidth 25.4
+call c.setDepth 12.7
+call c.setHeight d:2.54
+call c.setX d:0.254
+call c.setElevation d:7.62
+
+@ modifying twice posts two edits that undo and redo in order
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setX 150
+call c.modifyFurniture
+call c.setX 200
+call c.setName s:Two
+call c.modifyFurniture
+show a
+undo 1
+show a
+undo 0
+show a
+redo 0
+redo 1
+show a

@@ -1677,6 +1677,32 @@ A call c.setLightPower null
 M c LIGHT_POWER 0.31 null
 A state
 C name='Lamp' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=20.0 d=21.0 h=60.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=true light=null resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE
+@ the property change listeners can be removed and a null property fails
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.addPropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()" because "property" is null
+A call c.removePropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()" because "property" is null
+A call c.isPropertyEditable null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.ordinal()" because "property" is null
+A call c.isPropertyEditable e:Property.X
+R true
+A call c.isPropertyEditable e:Property.ROLL
+R true
+A call c.isPropertyEditable e:Property.PITCH
+R true
+A call c.isPropertyEditable e:Property.PRICE
+R false
+A call c.isPropertyEditable e:Property.VALUE_ADDED_TAX_PERCENTAGE
+R false
+A call c.isPropertyEditable e:Property.LIGHT_POWER
+R false
+A call c.isPropertyEditable e:Property.MODEL_TRANSFORMATIONS
+R true
+A call c.isPropertyEditable e:Property.RESIZABLE
+R true
 @ modifying one piece sets every edited value and undo and redo restore them
 A prefs cur=EUR vat=true vatpct=0.2
 A piece a plain 40 50 90 100 200 5 0.5
@@ -2941,3 +2967,136 @@ A new
 A call c.setModelMirrored null
 A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
 X java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()" is null
+@ the visibility of the pieces of a group is not editable and the group itself is
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 140 200 5 0.5
+A piece c plain 40 50 90 180 200 5 0.5
+A group g a b
+A select g
+A new
+A call c.getVisible
+R true
+A call c.isPropertyEditable e:Property.VISIBLE
+R true
+A select c g
+A new
+A call c.isPropertyEditable e:Property.VISIBLE
+R true
+A select a b
+A new
+A call c.getVisible
+R null
+A call c.isPropertyEditable e:Property.VISIBLE
+R false
+@ a group inside a group is resized and painted and undo restores the pieces of both
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 140 200 5 0.5
+A piece c plain 40 50 90 180 200 5 0.5
+A call c.setColor 255
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A group g1 a b
+A group g2 g1 c
+A select g2
+A new
+A call c.setWidth 240
+A call c.setDepth 100
+A call c.setColor 65280
+A call c.setPaint e:FurniturePaint.COLORED
+A call c.setShininess e:FurnitureShininess.SHINY
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'G'
+A show g2 g1 a b c
+Q g2 name='G' nv=false desc=null price=null vat=null cur=null x=140.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=240.0 d=100.0 h=90.0 wip=240.0 dip=100.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[g1,c]
+Q g1 name='G' nv=false desc=null price=null vat=null cur=null x=101.253525 y=191.1989 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=163.55457 d=78.295265 h=90.0 wip=163.55457 dip=78.295265 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[a,b]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=62.50701 y=182.3978 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=87.109116 d=56.590504 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=65280 tex=null mats=null shin=0.5 vis=true mir=false props={}
+Q b name='Chair' nv=false desc=null price=null vat=null cur=null x=140.0 y=200.00002 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=87.109116 d=56.590504 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=65280 tex=null mats=null shin=0.5 vis=true mir=false props={}
+Q c name='Chair' nv=false desc=null price=null vat=null cur=null x=217.49298 y=217.60219 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=87.109116 d=56.590504 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=65280 tex=null mats=null shin=0.5 vis=true mir=false props={}
+A undo 0
+A show g2 g1 a b c
+Q g2 name='G' nv=false desc=null price=null vat=null cur=null x=140.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=110.206604 d=88.35405 h=90.0 wip=110.206604 dip=88.35405 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[g1,c]
+Q g1 name='G' nv=false desc=null price=null vat=null cur=null x=120.00001 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=75.1033 d=69.17703 h=90.0 wip=75.1033 dip=69.17703 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[a,b]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+Q b name='Chair' nv=false desc=null price=null vat=null cur=null x=140.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+Q c name='Chair' nv=false desc=null price=null vat=null cur=null x=180.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A redo 0
+A show g2 g1 a b c
+Q g2 name='G' nv=false desc=null price=null vat=null cur=null x=140.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=240.0 d=100.0 h=90.0 wip=240.0 dip=100.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[g1,c]
+Q g1 name='G' nv=false desc=null price=null vat=null cur=null x=101.253525 y=191.1989 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=163.55457 d=78.295265 h=90.0 wip=163.55457 dip=78.295265 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[a,b]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=62.50701 y=182.3978 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=87.109116 d=56.590504 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=65280 tex=null mats=null shin=0.5 vis=true mir=false props={}
+Q b name='Chair' nv=false desc=null price=null vat=null cur=null x=140.0 y=200.00002 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=87.109116 d=56.590504 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=65280 tex=null mats=null shin=0.5 vis=true mir=false props={}
+Q c name='Chair' nv=false desc=null price=null vat=null cur=null x=217.49298 y=217.60219 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=87.109116 d=56.590504 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=65280 tex=null mats=null shin=0.5 vis=true mir=false props={}
+@ a group with a door and a light is edited without its light power and its roll
+A piece a plain 40 50 90 100 200 5 0.5
+A piece d door 90 15 200 300 200 0 0
+A piece l light 20 21 60 100 300 5 0.5
+A group g a d l
+A select g
+A new
+A state
+C name='G' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=193.32593 y=236.29448 elev=0.0 deg=29 angle=0.5 rpEd=false roll=null pitch=null axis=null basePlan=false bpEn=true bpEd=true w=238.60342 d=222.29938 h=200.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=null presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !ROLL !PITCH !MODEL_TRANSFORMATIONS !LIGHT_POWER
+A call c.setHeight 100
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'G'
+A show g a d l
+Q g name='G' nv=false desc=null price=null vat=null cur=null x=193.32593 y=236.29448 elev=0.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=238.60342 d=222.29938 h=100.0 wip=238.60342 dip=222.29938 hip=100.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[a,d,l]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=2.5 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=45.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=90.0 d=15.0 h=100.0 wip=90.0 dip=15.0 hip=200.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=1.0/0.0/1.0/0.0/1.0/0.0 bound=false sashes=[]
+Q l name='Lamp' nv=false desc=null price=null vat=null cur=null x=100.0 y=300.0 elev=2.5 angle=0.5 roll=0.0 pitch=0.0 mov=true w=20.0 d=21.0 h=30.0 wip=20.0 dip=21.0 hip=60.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} power=0.5
+A undo 0
+A show g a d l
+Q g name='G' nv=false desc=null price=null vat=null cur=null x=193.32593 y=236.29448 elev=0.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=238.60342 d=222.29938 h=200.0 wip=238.60342 dip=222.29938 hip=200.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} children=[a,d,l]
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=90.0 d=15.0 h=200.0 wip=90.0 dip=15.0 hip=200.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=1.0/0.0/1.0/0.0/1.0/0.0 bound=false sashes=[]
+Q l name='Lamp' nv=false desc=null price=null vat=null cur=null x=100.0 y=300.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=20.0 d=21.0 h=60.0 wip=20.0 dip=21.0 hip=60.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} power=0.5
+@ a default value added tax percentage that is null is not set on a single piece with a price
+A prefs cur=EUR vat=true vatpct=null
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setPrice b:12
+M c PRICE null 12
+A state
+C name='Chair' nameVisible=false desc=null addl=null price=12 priceEd=true vat=null vatEd=true icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !LIGHT_POWER
+@ the values typed in a unit other than centimeters are the controller's floats
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setWidth 25.4
+M c WIDTH 40.0 25.4
+A call c.setDepth 12.7
+M c DEPTH 50.0 12.7
+A call c.setHeight d:2.54
+M c HEIGHT 90.0 2.54
+A call c.setX d:0.254
+M c X 100.0 0.254
+A call c.setElevation d:7.62
+M c ELEVATION 5.0 7.62
+@ modifying twice posts two edits that undo and redo in order
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setX 150
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A call c.setX 200
+A call c.setName s:Two
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Two'
+A show a
+Q a name='Two' nv=false desc=null price=null vat=null cur=null x=200.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A undo 1
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=150.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A redo 0
+A redo 1
+A show a
+Q a name='Two' nv=false desc=null price=null vat=null cur=null x=200.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}

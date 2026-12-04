@@ -412,6 +412,9 @@ class HomeFurnitureController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()" because "property" is null'); // defect 433
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -421,6 +424,9 @@ class HomeFurnitureController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()" because "property" is null'); // defect 433
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 
@@ -939,6 +945,10 @@ class HomeFurnitureController implements Controller {
      * @return {boolean}
      */
     public isPropertyEditable(property: any): boolean {
+        if (property == null) {
+            // the switch on an enum reads its ordinal (defect 433)
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.ordinal()" because "property" is null');
+        }
         switch((property)) {
         case "ADDITIONAL_PROPERTIES":
             return this.getAdditionalProperties() != null;
