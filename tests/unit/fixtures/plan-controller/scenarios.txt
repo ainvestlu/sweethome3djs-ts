@@ -1964,3 +1964,474 @@ call c.getDimensionLinesAlongWall i:p2 i:w2
 call c.getMeasuringDimensionLineAt 360.858 203.830 false
 call c.getMeasuringDimensionLineAt 14.023 196.533 false
 call c.computeRoomPointsAt 240.591 100.786
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (3)
+prefs unit=CENTIMETER magnetism=true wallthickness=16.142 wallheight=250
+piece s0 155.924 55.445 117.51 3.6214 -19.4587 10.837 3.82003 kind=shelf shelves=0.3 boxes=0.05,0.1,0.3,0.95,0.9,0.6 mirrored=true
+piece p0 48.232 22.028 28.335 43.8000 -6.8937 46.09 3.82003
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+@ defect 464, adjustMagnetizedPieceOfFurniture: a witness of the float steps (4)
+prefs unit=INCH magnetism=true wallthickness=19.325 wallheight=250
+wall w0 -18.4750 88.6278 -433.4874 126.9364 8.090 250 arc=0.2973
+piece p0 145.943 69.386 160.491 -32.4280 13.4122 6.608 1.5708
+piece p1 52.759 35.427 53.463 -39.6196 58.9544 0 0.86122
+piece p2 127.04 69.168 139.852 -99.0355 76.6821 69.926 2.24135 kind=shelf shelves=0.2,0.6 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 pitch=1.5708
+piece p3 108.638 27.96 113.995 -44.4822 64.9452 56.998 2.24135 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+new
+call c.setScale 0.37
+call c.adjustMagnetizedPieceOfFurniture i:p1 d:-56.575313439 d:19.420272164
+state
+call c.adjustMagnetizedPieceOfFurniture i:p0 d:-11.368192192 7.316
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 d:-62.851875364 41.811 false
+state
+call c.adjustPieceOfFurnitureElevation i:p1 false d:25.052677108
+state
+@ defect 464, adjustMagnetizedPieceOfFurniture: a witness of the float steps (5)
+prefs unit=CENTIMETER magnetism=true wallthickness=15.151 wallheight=250
+wall w0 -46.9809 -62.5411 152.2377 202.3570 7.934 250
+piece p0 109.273 64.231 138.598 86.3483 -64.7451 0 5.52305 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 mirrored=true
+piece p1 116.067 27.35 156.437 87.0393 8.7619 0 5.52305
+piece p2 91.094 20.029 155.348 42.0661 29.0109 33.245 3.1416 kind=door wallthickness=0.6630 walldistance=0.2245 deformable=false
+new
+call c.setScale 3.55248
+call c.adjustMagnetizedPieceOfFurniture i:p2 42.817 -31.658
+state
+@ defect 464, adjustMagnetizedPieceOfFurniture: a witness of the float steps (6)
+prefs unit=INCH magnetism=true wallthickness=17.87 wallheight=250
+wall w0 90.21 87.81 257.50 -252.55 9.83 250
+wall w1 19.25 -74.36 158.64 -337.41 16.72 250
+piece p0 50.27 32.31 87.45 29.56 -1.43 44.74 0.1073
+piece p1 90.07 38.75 173.14 129.49 60.21 0 2.24 kind=shelf shelves=0,0.55 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p2 104.32 58.06 40.51 64.32 33.74 0 0.6684 kind=shelf shelves=0,0.27 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 mirrored=true
+piece p3 111.66 56.14 64.44 33.54 -27.02 40.31 1.4479 kind=shelf shelves=0,0.31 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+new
+listen home
+call c.adjustMagnetizedPieceOfFurniture i:p2 101.62 72.14
+state
+call c.adjustMagnetizedPieceOfFurniture i:p0 80.13 5.88
+state
+@ defect 464, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (7)
+prefs unit=CENTIMETER magnetism=true wallthickness=15.219 wallheight=250
+wall w0 30.3217 -27.8819 138.1978 236.7501 9.249 250 arc=-0.916
+wall w1 29.2259 -23.0747 -108.9574 222.2800 9.249 250
+wall w2 34.0446 -23.7465 -165.3474 7.9970 9.249 250
+piece p0 61.185 50.464 72.862 61.6811 -5.8065 0 1.20728
+new
+call c.adjustPieceOfFurnitureOnWallAt i:p0 39.5569 -43.7016 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 57.2491 -27.3757 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 25.7212 -28.8464 false
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (8)
+prefs unit=METER magnetism=true wallthickness=17.880 wallheight=250
+wall w0 -38.3480 79.5218 123.2067 57.1533 19.548 250
+wall w1 -163.9993 -78.9796 -582.9560 -47.1489 22.892 250
+wall w2 -31.2753 -26.6800 266.2051 -102.1161 5.310 250 start=w1
+piece p0 143.562 68.756 88.477 -55.0815 -16.5070 0 0 kind=shelf shelves=0
+piece p1 134.533 42.054 141.224 -67.9824 -42.2718 38.874 0 kind=door wallthickness=0.5429 walldistance=0.2595 deformable=false
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p1 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 d:-120.408041588 -8.685 true
+state
+call c.adjustPieceOfFurnitureElevation i:p1 true 44.841
+state
+@ defect 464, adjustPieceOfFurnitureElevation: a witness of the float steps (9)
+prefs unit=CENTIMETER magnetism=true wallthickness=8.547 wallheight=250
+level l0 Level_0 0 12 250
+level l1 Level_1 250.424 12 250
+piece s0 121.981 46.686 152.781 0 0 3.033 0 kind=shelf shelves=0.3,0.7  level=l0
+piece p0 32.671 31.814 35.108 -5.2985 9.6169 48.3479 0 level=l1
+new
+selectlevel l0
+call c.adjustPieceOfFurnitureElevation i:p0 true 3.4028235E38
+state
+call c.adjustPieceOfFurnitureElevation i:p0 false 3.4028235E38
+state
+call c.adjustPieceOfFurnitureElevation i:p0 false 27.956
+state
+@ defect 464, getReferenceWall: a witness of the float steps (10)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.588 wallheight=250
+wall w0 -176.3252 -74.8311 -26.9008 41.4430 24.503 250 arc=1.9323
+wall w1 -130.9234 -98.1681 -354.0048 -337.4677 8.150 250
+wall w2 9.9375 -76.9541 -38.6446 208.1978 8.770 250 start=w1
+piece p0 111.292 53.587 71.265 -102.3485 -10.8869 0 1.68017
+piece p1 140.349 48.804 82.806 -64.5864 6.5438 41.403 1.68017
+piece p2 137.489 56.316 49.549 -115.2665 -34.4582 0 1.68017 kind=shelf shelves=0.2,0.6 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 pitch=1.5708
+piece p3 49.426 25.58 118.961 -100.6862 -58.6861 46.006 1.68017 kind=door wallthickness=0.9242 walldistance=0.0150 deformable=false
+new
+call c.setScale 0.14056
+call c.getReferenceWall i:w2 -112.628 d:-18.343455023
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p2 -99.312 -40.509 false
+state
+@ defect 464, adjustPieceOfFurnitureElevation: a witness of the float steps (11)
+prefs unit=METER magnetism=true wallthickness=18.997 wallheight=250
+wall w0 57.9063 -115.2493 71.1288 92.0225 18.247 250 arc=2.0926
+wall w1 49.1397 -115.5059 5.3214 292.0682 12.618 250 start=w0
+wall w2 33.1090 -34.0058 -32.8221 -178.4497 11.322 250 arc=1.4567
+piece p0 85.256 24.308 43.732 -7.9485 -95.7541 4.373 1.5708
+piece p1 73.263 68.899 163.421 24.8381 -51.5013 0 1.5708
+piece p2 74.048 51.819 83.931 -0.6619 -68.3374 0 3.1416 kind=door wallthickness=0.5562 walldistance=0.2813
+piece p3 80.504 57.476 97.666 -68.2443 -91.6811 17.335 3.1416
+new
+call c.adjustPieceOfFurnitureElevation i:p3 false d:72.371966931
+state
+call c.adjustMagnetizedPieceOfFurniture i:p2 d:-26.409894348 -135.038
+state
+call c.adjustMagnetizedPieceOfFurniture i:p3 1.411 -104.646
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (12)
+prefs unit=CENTIMETER magnetism=true wallthickness=12.406 wallheight=250
+piece s0 90.617 48.852 132.189 13.5610 -4.7243 12.109 0 kind=shelf shelves=0 boxes=0.05,0.1,0,0.95,0.9,0.3 mirrored=true
+piece p0 46.249 34.197 25.812 13.2734 -14.6278 12.109 0
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (13)
+prefs unit=CENTIMETER magnetism=true wallthickness=11.560 wallheight=250
+piece s0 116.202 57.135 147.937 -17.1381 4.6791 0 2.3795 kind=shelf shelves=0.3 boxes=0.05,0.1,0.3,0.95,0.9,0.6
+piece p0 33.350 33.456 11.100 4.2848 3.2168 44.3811 2.3795
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (14)
+prefs unit=CENTIMETER magnetism=true wallthickness=10.457 wallheight=250
+piece s0 96.433 57.821 156.495 8.0177 14.3709 0 5.03247 kind=shelf shelves=0 boxes=0.05,0.1,0,0.95,0.9,0.3 mirrored=true
+piece p0 34.035 34.247 35.744 22.9275 -6.2341 0.0999 1.01772
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+state
+@ defect 464, adjustMagnetizedPieceOfFurniture: a witness of the float steps (15)
+prefs unit=CENTIMETER magnetism=true wallthickness=12.385 wallheight=250
+wall w0 171.8495 -15.0985 267.0086 405.5683 5.076 250
+wall w1 117.5540 -152.7570 429.7697 -316.4049 19.715 250 arc=2.1010 start=w0
+piece p0 125.386 41.693 155.256 123.2828 -26.3766 0 2.49576 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p1 77.768 57.102 137.246 95.5016 -121.7679 13.725 5.88194
+new
+call c.setScale 0.99992
+call c.adjustMagnetizedPieceOfFurniture i:p1 d:102.293904731 -54.573
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (16)
+prefs unit=CENTIMETER magnetism=true wallthickness=17.164 wallheight=250
+piece p0 137.002 31.602 198.53 -45.8849 -8.8226 99.265 1.94533
+piece p1 70.244 62.284 97.335 -91.0476 38.4622 0 0.96858 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 pitch=1.5708
+piece p2 133.504 65.671 168.721 -103.3935 8.2905 84.361 0.96858 kind=door wallthickness=0.2451 walldistance=0.1605
+piece p3 127.02 59.483 137.193 -24.9773 -17.4165 0 1.5708 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+new
+call c.setScale 0.37
+state
+state
+call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null
+state
+@ defect 464, adjustPieceOfFurnitureElevation: a witness of the float steps (17)
+prefs unit=CENTIMETER magnetism=true wallthickness=16.973 wallheight=250
+wall w0 -84.8633 -9.2548 124.3144 307.2060 16.454 250
+wall w1 -142.5382 1.8237 -5.6639 -154.4372 13.237 250
+wall w2 -96.6523 -96.0096 -520.9099 -3.0377 8.751 250
+piece p0 146.178 63.085 126.831 -99.1684 21.6482 0 3.1416 kind=door wallthickness=0.3190 walldistance=0.1209
+piece p1 138.057 58.347 123.033 -98.7542 -69.0925 0 3.1416 kind=shelf shelves=0.2,0.6
+piece p2 121.966 34.611 184.736 -49.4883 -50.8101 0 3.1416
+new
+call c.setScale 1.16368
+call c.adjustPieceOfFurnitureElevation i:p1 false 67.151
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p1 true
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 -118.765 -47.491 false
+state
+@ a door dropped on a wall
+wall w1 0 0 400 0 7.5 250
+piece d1 90 20 200 150 40 0 0 kind=door wallthickness=0.5 walldistance=0.1
+new
+listen home
+call c.adjustMagnetizedPieceOfFurniture i:d1 150.3 2.7
+state
+@ the elevation of a piece moved by a margin that is a double is the elevation of a float margin
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece s0 100 40 80 0 0 0 0 kind=shelf shelves=0.25
+piece p0 40 30 20 0 0 7.5 0
+new
+call c.adjustPieceOfFurnitureElevation i:p0 false d:12.5000000001
+call c.adjustPieceOfFurnitureElevation i:p0 false d:12.499999999
+state
+@ defect 464, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (18)
+prefs unit=METER magnetism=true wallthickness=18.265 wallheight=250
+wall w0 36.5289 -78.2410 415.3036 -67.1538 12.911 250 arc=-1.9590
+wall w1 36.9484 -18.5222 464.2405 -20.5228 15.443 250
+piece p0 121.227 33.545 153.784 33.9579 -105.3927 18.473 2.03932 kind=door wallthickness=0.5821 walldistance=0.0536 deformable=false
+piece p1 41.857 60.682 170.973 0.2149 -26.3062 85.487 0
+new
+call c.adjustPieceOfFurnitureOnWallAt i:p0 d:25.327741363 d:-56.770874700 false
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (19)
+prefs unit=CENTIMETER magnetism=true wallthickness=13.105 wallheight=250
+piece s0 112.685 58.599 144.353 15.6557 12.7682 0 1.1562 kind=shelf shelves=0.55 boxes=0.05,0.1,0.55,0.95,0.9,0.8500000000000001
+piece p0 50.542 37.374 19.406 18.2149 32.4324 79.39415 1.1562
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (20)
+prefs unit=CENTIMETER magnetism=true wallthickness=5.452 wallheight=250
+piece s0 136.327 55.68 126.48 0.7567 11.0570 13.613 1.5708 kind=shelf shelves=0.55 boxes=0.05,0.1,0.55,0.95,0.9,0.8500000000000001
+piece p0 26.874 32.689 26.452 12.8556 -17.7493 83.177 5.57487
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (21)
+prefs unit=CENTIMETER magnetism=true wallthickness=6.762 wallheight=250
+piece s0 87.558 43.362 101.106 10.8997 18.0302 0 5.41499 kind=shelf shelves=0.1 boxes=0.05,0.1,0.1,0.95,0.9,0.4
+piece p0 42.365 18.337 21.103 20.1435 24.7333 10.2105 5.41499
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (22)
+prefs unit=CENTIMETER magnetism=true wallthickness=8.577 wallheight=250
+piece p1 59.970 30.168 73.401 0 0 18.824 0
+piece p0 43.066 38.496 57.575 -20.3171 19.7758 92.2249984741211 0.3
+new
+call c.setScale 0.24405
+call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null
+state
+call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null
+state
+@ a door bound to a wall is placed beside another door
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+piece d1 90 10 200 100 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+piece d2 90 10 200 190 40 0 0 kind=door wallthickness=0.5 walldistance=0.1
+piece d3 90 10 200 300 40 0 0 kind=door wallthickness=0.5 walldistance=0.1
+new
+listen home
+call c.adjustMagnetizedPieceOfFurniture i:d2 150.3 2.7
+call c.adjustMagnetizedPieceOfFurniture i:d3 280 2
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (23)
+prefs unit=METER magnetism=true wallthickness=5.777 wallheight=250
+wall w0 23.7745 -59.1300 64.9325 -353.4907 14.998 250
+piece p0 97.924 51.024 88.37 79.2814 38.2923 44.185 1.19078
+piece p1 104.503 66.183 159.621 43.4085 16.6530 15.962 1.5708
+piece p2 107.821 64.915 116.239 112.0958 -69.9758 0 1.5708 kind=door wallthickness=0.4440 walldistance=0.1071
+new
+call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p1 true
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (24)
+prefs unit=INCH magnetism=true wallthickness=11.697 wallheight=250
+piece p0 119.368 30.878 48.086 60.1684 2.0475 59.051 2.45663 kind=door wallthickness=0.7140 walldistance=0.0969
+piece p1 105.876 23.792 146.803 128.3995 26.6829 0 3.1416 kind=shelf shelves=0,0.5 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 mirrored=true
+new
+call c.setScale 0.37
+call c.adjustPieceOfFurnitureSideBySideAt i:p0 false null
+state
+state
+state
+call c.adjustPieceOfFurnitureSideBySideAt i:p0 false null
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (25)
+prefs unit=CENTIMETER magnetism=true wallthickness=15.491 wallheight=250
+wall w0 69.6310 19.8249 -271.4297 -63.1232 10.628 250
+wall w1 -91.4877 -49.4617 -262.3312 -387.5705 18.168 250
+wall w2 -36.2641 -150.3842 115.8857 191.0432 14.313 250
+piece p0 107.465 34.968 44.866 -35.5793 -39.0208 0 4.02823 kind=shelf shelves=0,0.5 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p1 107.379 55.039 121.978 21.0569 -12.5297 12.198 3.1416
+piece p2 111.475 41.765 94.729 -42.7184 -96.9936 47.364 1.14154
+piece p3 44.067 24.701 123.528 54.2798 -95.0412 61.764 0.80815
+new
+call c.setScale 4.90278
+call c.adjustPieceOfFurnitureSideBySideAt i:p1 false i:w0
+state
+@ defect 464, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (26)
+prefs unit=CENTIMETER magnetism=true wallthickness=8.688 wallheight=250
+wall w0 -15.6198 -16.6792 -117.4201 265.0634 15.080 250
+wall w1 -18.7347 -15.3500 -134.7648 -186.8334 15.080 250 arc=-0.424
+wall w2 -18.7808 -14.8982 188.2496 -7.7864 15.080 250
+piece p0 41.026 37.700 53.481 20.8802 1.6719 0 0 kind=door wallthickness=0.5984 walldistance=0.1403
+new
+call c.setScale 0.54468
+call c.adjustPieceOfFurnitureOnWallAt i:p0 -38.6687 -43.6858 true
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 -40.0824 13.1541 true
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 -10.0189 -20.2164 false
+state
+@ defect 464, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (27)
+prefs unit=CENTIMETER magnetism=true wallthickness=16.961 wallheight=250
+wall w0 8.9812 -36.1641 -211.9870 -149.7892 9.975 250
+wall w1 10.3703 -36.1511 195.9560 -129.6387 9.975 250 arc=-0.504
+wall w2 8.0125 -39.0554 -33.7482 215.5628 9.975 250
+piece p0 43.829 44.899 119.718 34.6963 -53.1788 0 1.87053
+new
+call c.setScale 2.89708
+call c.adjustPieceOfFurnitureOnWallAt i:p0 21.5984 -40.7930 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 10.6347 -61.7946 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 -16.3091 -9.7709 true
+state
+@ defect 464, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (28)
+prefs unit=CENTIMETER magnetism=true wallthickness=8.671 wallheight=250
+wall w0 103.2028 119.3410 -87.6607 10.6771 8.043 250
+wall w1 187.7385 155.8256 389.6497 201.3062 7.451 250 start=w0
+wall w2 90.1313 132.1192 -38.7647 -166.3078 11.978 250 arc=1.4605 start=w1
+piece p0 120.557 41.384 128.369 134.0167 38.3701 64.184 1.90271
+piece p1 122.436 41.453 86.471 54.7178 138.2052 0 1.90271 kind=door wallthickness=0.5446 walldistance=0.1209 deformable=false
+piece p2 121.459 49.418 100.735 62.4192 72.5249 0 1.5708 kind=door wallthickness=0.4327 walldistance=0.0778 deformable=false
+piece p3 119.219 51.421 153.663 124.2382 123.0451 0 4.40219 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 mirrored=true
+new
+call c.adjustPieceOfFurnitureOnWallAt i:p2 103.649 111.267 true
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 60.014 64.708 false
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (29)
+prefs unit=INCH magnetism=true wallthickness=12.055 wallheight=250
+wall w0 -127.2170 36.9943 39.3832 56.5431 9.157 250 arc=1.0357
+piece p0 96.937 38.95 199.313 -17.1099 -7.3441 99.656 1.5708
+piece p1 144.899 43.292 53.79 -48.0139 39.2454 26.895 1.5708
+piece p2 135.956 37.413 88.503 -18.8791 50.5961 8.85 0.12153
+new
+call c.setScale 0.37
+call c.adjustPieceOfFurnitureSideBySideAt i:p2 true null
+state
+call c.getReferenceWall i:w0 -13.867 -31.048
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 -67.090 9.463 false
+state
+@ defect 464, adjustPieceOfFurnitureElevation: a witness of the float steps (30)
+prefs unit=CENTIMETER magnetism=true wallthickness=18.597 wallheight=250
+level l0 Level_0 0 12 250
+level l1 Level_1 253.147 12 250
+piece s0 80.697 46.355 99.357 0 0 48.918 0 kind=shelf shelves=0.5 pitch=1.5708 level=l0
+piece p0 23.768 21.476 37.116 -3.7888 -9.4167 41.437 0 level=l1
+new
+selectlevel l0
+call c.adjustPieceOfFurnitureElevation i:p0 false d:15.544535538
+state
+call c.adjustPieceOfFurnitureElevation i:p0 true d:25.830233700
+state
+call c.adjustPieceOfFurnitureElevation i:p0 false 3.4028235E38
+state
+@ defect 464, adjustPieceOfFurnitureSideBySideAt: a witness of the float steps (31)
+prefs unit=INCH magnetism=true wallthickness=7.508 wallheight=250
+wall w0 23.3652 -4.0686 28.5131 158.9393 24.280 250 arc=2.2549
+wall w1 -56.0838 -133.6136 289.0189 -170.9943 15.644 250
+wall w2 -56.1007 -37.6754 -170.8771 110.7151 24.804 250
+piece p0 45.432 50.755 48.709 30.1769 -98.4093 0 1.5708 kind=door wallthickness=0.2716 walldistance=0.1551
+piece p1 121.716 36.782 157.964 63.3498 12.5204 0 4.35649 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p2 65.392 54.997 134.095 12.0279 -83.3680 13.41 5.25608
+new
+call c.adjustPieceOfFurnitureSideBySideAt i:p1 true null
+state
+call c.adjustMagnetizedPieceOfFurniture i:p1 49.029 d:4.177494122
+state
+call c.adjustPieceOfFurnitureElevation i:p2 false 41.289
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (32)
+prefs unit=INCH magnetism=true wallthickness=11.670 wallheight=250
+wall w0 -29.3628 -41.2021 56.4488 -217.3696 11.104 250
+wall w1 76.6901 -100.6811 281.6256 299.9385 10.309 250
+wall w2 66.5218 72.2292 371.0183 375.6700 8.745 250
+piece p0 105.704 67.686 125.61 11.1593 -31.9491 46.978 0.42205 kind=door wallthickness=0.7362 walldistance=0.2258
+piece p1 75.855 58.028 116.471 -49.2409 -59.5147 0 3.1416
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 d:-49.994075506 d:29.653513384 true
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p0 -60.583 d:-19.793457399 true
+state
+call c.isIntersectionEmpty i:p1 i:w0 d:-1.773634530 d:-23.788339631
+state
+@ defect 464, adjustPieceOfFurnitureOnWallAt: a witness of the float steps (33)
+prefs unit=INCH magnetism=true wallthickness=10.563 wallheight=250
+wall w0 184.0916 -52.6266 234.5056 -289.0128 22.616 250
+wall w1 105.7165 21.4585 248.0501 -58.9486 18.135 250 arc=1.5404
+wall w2 166.8439 -105.1829 345.9188 -54.8881 13.181 250
+piece p0 114.429 52.892 140.818 113.2746 -85.5545 5.39 1.38181
+piece p1 105.598 57.088 184.969 52.4537 -80.7613 0 3.1416
+new
+call c.setScale 0.37
+call c.adjustPieceOfFurnitureOnWallAt i:p0 129.326 -57.590 false
+state
+call c.adjustMagnetizedPieceOfFurniture i:p0 118.445 d:-77.776785566
+state
+call c.adjustMagnetizedPieceOfFurniture i:p1 85.112 -97.712
+state
+call c.isIntersectionEmpty i:p1 i:w0 d:-16.101819109 -23.6093
+state
+@ defect 464, getReferenceWall: a witness of the float steps (34)
+prefs unit=INCH magnetism=true wallthickness=12.465 wallheight=250
+wall w0 63.5831 110.5185 437.8061 107.7278 13.956 250
+wall w1 47.7112 -30.1796 -240.0279 -295.4876 11.829 250 start=w0
+piece p0 131.99 48.492 141.086 -67.1977 2.6970 14.109 4.70497 kind=shelf shelves=0,0.5 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 mirrored=true
+piece p1 47.079 43.164 89.093 -73.9561 35.2771 44.547 4.70497 kind=shelf shelves=0 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+piece p2 66.026 21.236 52.792 -59.7818 -23.6536 5.897 4.70497 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9 mirrored=true
+new
+call c.setScale 0.37
+call c.getReferenceWall i:w0 d:12.284520746 -11.691
+state
+call c.adjustPieceOfFurnitureSideBySideAt i:p1 false null
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p2 -68.899 19.571 false
+state
+call c.getReferenceWall i:w1 -44.593 51.656
+state
+@ defect 464, adjustMagnetizedPieceOfFurniture: a witness of the float steps (35)
+prefs unit=CENTIMETER magnetism=true wallthickness=18.081 wallheight=250
+wall w0 32.2325 -119.9302 -248.6393 -100.8633 5.198 250
+wall w1 21.6193 -61.6574 59.2066 -209.5996 12.622 250
+piece p0 118.498 28.023 197.76 -64.3523 -118.5439 0 0
+piece p1 42.391 35.384 195.221 8.1157 -147.9642 0 3.1416 kind=door wallthickness=0.5067 walldistance=0.1255
+piece p2 87.627 23.755 70.549 -51.1017 -41.2119 15.692 0 kind=door wallthickness=0.6564 walldistance=0.2473 deformable=false
+new
+call c.setScale 0.5
+call c.adjustMagnetizedPieceOfFurniture i:p1 d:-56.440394155 d:-78.094861795
+state
+call c.adjustPieceOfFurnitureElevation i:p0 true 3.4028235E38
+state
+call c.adjustPieceOfFurnitureSideBySideAt i:p0 true i:w0
+state
+call c.adjustPieceOfFurnitureElevation i:p2 false d:20.167060438
+state
+@ defect 464, adjustPieceOfFurnitureInShelfBox: a witness of the float steps (36)
+prefs unit=CENTIMETER magnetism=true wallthickness=13.144 wallheight=250
+piece s0 83.982 36.35 113.654 3.0829 -15.5976 0 2.39194 kind=shelf shelves=0.1 boxes=0.05,0.1,0.1,0.95,0.9,0.4
+piece p0 48.181 21.607 31.792 16.9179 -22.0431 11.4154 2.39194
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+@ a door that cannot be resized is placed along the wall at its own depth
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+piece d1 90 20 200 150 40 0 0 kind=door wallthickness=0.5 walldistance=0.1 deformable=false
+piece d2 90 20 200 250 40 0 0 kind=door wallthickness=0.5 walldistance=0.1
+new
+listen home
+call c.adjustMagnetizedPieceOfFurniture i:d1 150.3 2.7
+call c.adjustMagnetizedPieceOfFurniture i:d2 250.3 -2.7
+state
+lock true
+call c.adjustMagnetizedPieceOfFurniture i:d2 250.3 -2.7
+state

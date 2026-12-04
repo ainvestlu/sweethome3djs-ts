@@ -1,0 +1,23 @@
+# The second wall loop of PlanController.adjustPieceOfFurnitureOnWallAt (PlanController.java:2693-2708, "If not found search ... with a margin") repeats the
+# first loop's condition, wall.containsPoint(x, y, includeBaseboards, 0), so it never finds a wall once the first found none (ruling V4-T3-1, which removes it).
+# Measured with OpenJDK 21 on the bb90e71 PlanController, instrumented by this patch (three lines, nothing else changed), played over scenario files with the Java program
+# of java-output.txt (its "#" lines; the patched class first on the class path: java -cp <patched classes>:out:probe:src/sh3d/src Probe <file>):
+#   @@ -2695,6 +2695,7 @@
+#            }
+#          }
+#          if (referenceWall == null) {
+#   +        System.out.println("DBG second loop entered");
+#            // If not found search if point (x, y) is contained in home walls with a margin
+#            for (Wall wall : walls) {
+#              if (wall.isAtLevel(selectedLevel)
+#   @@ -2702,6 +2703,7 @@
+#                  && wall.containsPoint(x, y, includeBaseboards, 0)
+#                  && wall.getStartPointToEndPointDistance() > 0) {
+#                referenceWall = getReferenceWall(wall, x, y);
+#   +            System.out.println("DBG second loop found a wall");
+#                referenceWallArcExtent = wall.getArcExtent();
+#                break;
+#              }
+# Counts of the "DBG" lines:
+#   the scenarios of scenarios.txt at the end of Task 3 (183 scenarios): the second loop entered 44 times, found a wall 0 times;
+#   the random scenarios of the task (walls, round walls, doors, shelves, rooms with doors, levels; 11 514 times entered over the files played): found a wall 0 times.

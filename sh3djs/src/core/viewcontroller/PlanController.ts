@@ -2442,7 +2442,9 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     adjustPieceOfFurnitureOnWallAt(piece: HomePieceOfFurniture, x: number, y: number, forceOrientation: boolean): Wall {
-        const margin: number = PlanController.PIXEL_MARGIN / this.getScale();
+        x = Math.fround(x);
+        y = Math.fround(y);
+        const margin: number = Math.fround(PlanController.PIXEL_MARGIN / this.getScale());
         const selectedLevel: Level = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel();
         const piecePoints: number[][] = piece.getPoints();
         const includeBaseboards: boolean = !piece.isDoorOrWindow() && piece.getElevation() === 0;
@@ -2461,21 +2463,9 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
             }
-            if (referenceWall == null){
-                for(let index = 0; index < walls.length; index++) {
-                    let wall = walls[index];
-                    {
-                        if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.containsPoint(x, y, includeBaseboards, 0) && wall.getStartPointToEndPointDistance() > 0){
-                            referenceWall = this.getReferenceWall(wall, x, y);
-                            referenceWallArcExtent = wall.getArcExtent();
-                            break;
-                        }
-                    }
-                }
-            }
         }
         if (referenceWall == null){
-            const pieceAreaWithMargin: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(piece.getX() - piece.getWidthInPlan() / 2 - margin, piece.getY() - piece.getDepthInPlan() / 2 - margin, piece.getWidthInPlan() + 2 * margin, piece.getDepthInPlan() + 2 * margin, piece.getAngle()));
+            const pieceAreaWithMargin: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) - margin, Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) - margin, piece.getWidthInPlan() + (2 * margin), piece.getDepthInPlan() + (2 * margin), piece.getAngle()));
             let intersectionWithReferenceWallSurface: number = 0;
             for(let index = 0; index < walls.length; index++) {
                 let wall = walls[index];
@@ -2493,7 +2483,7 @@ class PlanController extends FurnitureController implements Controller {
                                     referenceWallArcExtent = wall.getArcExtent();
                                 } else {
                                     const intersectionBounds: java.awt.geom.Rectangle2D = wallAreaIntersection.getBounds2D();
-                                    referenceWall = this.getReferenceWall(wall, <number>intersectionBounds.getCenterX(), <number>intersectionBounds.getCenterY());
+                                    referenceWall = this.getReferenceWall(wall, intersectionBounds.getCenterX(), intersectionBounds.getCenterY());
                                     referenceWallArcExtent = wall.getArcExtent();
                                 }
                             }
@@ -2506,9 +2496,9 @@ class PlanController extends FurnitureController implements Controller {
             let xPiece: number = x;
             let yPiece: number = y;
             let pieceAngle: number = piece.getAngle();
-            const halfWidth: number = piece.getWidthInPlan() / 2;
-            let halfDepth: number = piece.getDepthInPlan() / 2;
-            const wallAngle: number = Math.atan2(referenceWall.getYEnd() - referenceWall.getYStart(), referenceWall.getXEnd() - referenceWall.getXStart());
+            const halfWidth: number = (piece.getWidthInPlan() / 2);
+            let halfDepth: number = (piece.getDepthInPlan() / 2);
+            const wallAngle: number = Math.atan2(Math.fround(referenceWall.getYEnd() - referenceWall.getYStart()), Math.fround(referenceWall.getXEnd() - referenceWall.getXStart()));
             const wallPoints: number[][] = referenceWall.getPoints(includeBaseboards);
             const magnetizedAtRight: boolean = wallAngle > -Math.PI / 2 && wallAngle <= Math.PI / 2;
             const cosWallAngle: number = Math.cos(wallAngle);
@@ -2520,65 +2510,65 @@ class PlanController extends FurnitureController implements Controller {
                 const distanceToPieceLeftSide: number = java.awt.geom.Line2D.ptLineDist(piecePoints[0][0], piecePoints[0][1], piecePoints[3][0], piecePoints[3][1], x, y);
                 const distanceToPieceRightSide: number = java.awt.geom.Line2D.ptLineDist(piecePoints[1][0], piecePoints[1][1], piecePoints[2][0], piecePoints[2][1], x, y);
                 const distanceToPieceSide: number = pieceAngle > (3 * Math.PI / 2 + 1.0E-6) || pieceAngle < (Math.PI / 2 + 1.0E-6) ? distanceToPieceLeftSide : distanceToPieceRightSide;
-                pieceAngle = <number>(distanceToRightSide < distanceToLeftSide ? wallAngle : wallAngle + Math.PI);
+                pieceAngle = Math.fround(distanceToRightSide < distanceToLeftSide ? wallAngle : wallAngle + Math.PI);
                 if (piece.isDoorOrWindow()){
-                    const thicknessEpsilon: number = 7.5E-4;
+                    const thicknessEpsilon: number = Math.fround(0.00075);
                     let wallDistance: number;
                     if (referenceWallArcExtent == null || /* floatValue */referenceWallArcExtent === 0){
-                        wallDistance = thicknessEpsilon / 2;
+                        wallDistance = (thicknessEpsilon / 2);
                         if (piece != null && piece instanceof <any>HomeDoorOrWindow){
                             const doorOrWindow: HomeDoorOrWindow = <HomeDoorOrWindow>piece;
                             if (piece.isResizable() && this.isItemResizable(piece) && doorOrWindow.isWidthDepthDeformable() && doorOrWindow.getModelTransformations() == null){
-                                piece.setDepth(thicknessEpsilon + referenceWall.getThickness() / doorOrWindow.getWallThickness());
+                                piece.setDepth(thicknessEpsilon + Math.fround(referenceWall.getThickness() / doorOrWindow.getWallThickness()));
                                 piece.setDepthInPlan(piece.getDepth());
-                                halfDepth = piece.getDepth() / 2;
-                                wallDistance += piece.getDepth() * doorOrWindow.getWallDistance();
+                                halfDepth = (piece.getDepth() / 2);
+                                wallDistance = Math.fround(wallDistance + Math.fround(piece.getDepth() * doorOrWindow.getWallDistance()));
                             } else {
-                                wallDistance += piece.getDepth() * (doorOrWindow.getWallDistance() + doorOrWindow.getWallThickness()) - referenceWall.getThickness();
+                                wallDistance = Math.fround(wallDistance + Math.fround(Math.fround(piece.getDepth() * Math.fround(doorOrWindow.getWallDistance() + doorOrWindow.getWallThickness())) - referenceWall.getThickness()));
                             }
                         }
                     } else {
-                        wallDistance = -referenceWall.getThickness() / 2;
+                        wallDistance = (-referenceWall.getThickness() / 2);
                         if (piece != null && piece instanceof <any>HomeDoorOrWindow){
                             const doorOrWindow: HomeDoorOrWindow = <HomeDoorOrWindow>piece;
-                            wallDistance += piece.getDepth() * (doorOrWindow.getWallDistance() + doorOrWindow.getWallThickness() / 2);
+                            wallDistance = Math.fround(wallDistance + Math.fround(piece.getDepth() * Math.fround(doorOrWindow.getWallDistance() + (doorOrWindow.getWallThickness() / 2))));
                         }
                     }
                     if (distanceToRightSide < distanceToLeftSide){
-                        xPiece += sinWallAngle * ((distanceToLeftSide + wallDistance) - halfDepth);
-                        yPiece += cosWallAngle * (-(distanceToLeftSide + wallDistance) + halfDepth);
+                        xPiece = Math.fround(xPiece + sinWallAngle * ((distanceToLeftSide + wallDistance) - halfDepth));
+                        yPiece = Math.fround(yPiece + cosWallAngle * (-(distanceToLeftSide + wallDistance) + halfDepth));
                     } else {
-                        xPiece += sinWallAngle * (-(distanceToRightSide + wallDistance) + halfDepth);
-                        yPiece += cosWallAngle * ((distanceToRightSide + wallDistance) - halfDepth);
+                        xPiece = Math.fround(xPiece + sinWallAngle * (-(distanceToRightSide + wallDistance) + halfDepth));
+                        yPiece = Math.fround(yPiece + cosWallAngle * ((distanceToRightSide + wallDistance) - halfDepth));
                     }
                     if (magnetizedAtRight){
-                        xPiece += cosWallAngle * (halfWidth - distanceToPieceSide);
-                        yPiece += sinWallAngle * (halfWidth - distanceToPieceSide);
+                        xPiece = Math.fround(xPiece + cosWallAngle * (halfWidth - distanceToPieceSide));
+                        yPiece = Math.fround(yPiece + sinWallAngle * (halfWidth - distanceToPieceSide));
                     } else {
-                        xPiece += -cosWallAngle * (halfWidth - distanceToPieceSide);
-                        yPiece += -sinWallAngle * (halfWidth - distanceToPieceSide);
+                        xPiece = Math.fround(xPiece + -cosWallAngle * (halfWidth - distanceToPieceSide));
+                        yPiece = Math.fround(yPiece + -sinWallAngle * (halfWidth - distanceToPieceSide));
                     }
                 } else {
                     if (distanceToRightSide < distanceToLeftSide){
                         const pointIndicator: number = java.awt.geom.Line2D.relativeCCW(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], x, y);
-                        xPiece += pointIndicator * sinWallAngle * distanceToRightSide - sinWallAngle * halfDepth;
-                        yPiece += -pointIndicator * cosWallAngle * distanceToRightSide + cosWallAngle * halfDepth;
+                        xPiece = Math.fround(xPiece + (pointIndicator * sinWallAngle * distanceToRightSide - sinWallAngle * halfDepth));
+                        yPiece = Math.fround(yPiece + (-pointIndicator * cosWallAngle * distanceToRightSide + cosWallAngle * halfDepth));
                     } else {
                         const pointIndicator: number = java.awt.geom.Line2D.relativeCCW(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], x, y);
-                        xPiece += -pointIndicator * sinWallAngle * distanceToLeftSide + sinWallAngle * halfDepth;
-                        yPiece += pointIndicator * cosWallAngle * distanceToLeftSide - cosWallAngle * halfDepth;
+                        xPiece = Math.fround(xPiece + (-pointIndicator * sinWallAngle * distanceToLeftSide + sinWallAngle * halfDepth));
+                        yPiece = Math.fround(yPiece + (pointIndicator * cosWallAngle * distanceToLeftSide - cosWallAngle * halfDepth));
                     }
                     if (magnetizedAtRight){
-                        xPiece += cosWallAngle * (halfWidth - distanceToPieceSide);
-                        yPiece += sinWallAngle * (halfWidth - distanceToPieceSide);
+                        xPiece = Math.fround(xPiece + cosWallAngle * (halfWidth - distanceToPieceSide));
+                        yPiece = Math.fround(yPiece + sinWallAngle * (halfWidth - distanceToPieceSide));
                     } else {
-                        xPiece += -cosWallAngle * (halfWidth - distanceToPieceSide);
-                        yPiece += -sinWallAngle * (halfWidth - distanceToPieceSide);
+                        xPiece = Math.fround(xPiece + -cosWallAngle * (halfWidth - distanceToPieceSide));
+                        yPiece = Math.fround(yPiece + -sinWallAngle * (halfWidth - distanceToPieceSide));
                     }
                 }
             } else {
                 const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd());
-                const pieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, piece.getWidthInPlan(), piece.getDepthInPlan(), <number>(pieceAngle - wallAngle));
+                const pieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle - wallAngle);
                 const rotatedBoundingBoxDepth: number = pieceBoundingBox.getBounds2D().getHeight();
                 const relativeCCWToPieceCenterSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(centerLine.relativeCCW(piece.getX(), piece.getY()));
                 const relativeCCWToPointSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(centerLine.relativeCCW(x, y));
@@ -2599,8 +2589,8 @@ class PlanController extends FurnitureController implements Controller {
                         distance -= relativeCCWToPointSignum * referenceWall.getRightSideBaseboard().getThickness();
                     }
                 }
-                xPiece = piece.getX() + <number>(-distance * sinWallAngle);
-                yPiece = piece.getY() + <number>(distance * cosWallAngle);
+                xPiece = Math.fround(piece.getX() + Math.fround(-distance * sinWallAngle));
+                yPiece = Math.fround(piece.getY() + Math.fround(distance * cosWallAngle));
             }
             if (!piece.isDoorOrWindow() && (referenceWall.getArcExtent() == null || !adjustOrientation || java.awt.geom.Line2D.relativeCCW(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd(), x, y) > 0)){
                 const wallsAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(wallsArea);
@@ -2629,7 +2619,7 @@ class PlanController extends FurnitureController implements Controller {
                                 }
                                 const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(-wallAngle);
                                 const adjustingAreaBounds: java.awt.geom.Rectangle2D = adjustingArea.createTransformedArea(rotation).getBounds2D();
-                                const adjustedPiecePathInAreaBounds: java.awt.geom.Rectangle2D = adjustedPiecePathInArea.createTransformedShape(rotation).getBounds2D();
+                                const adjustedPiecePathInAreaBounds: java.awt.geom.Rectangle2D = Path2DFloat.createTransformedShape(adjustedPiecePathInArea, rotation).getBounds2D();
                                 if (!adjustingAreaBounds.contains(adjustedPiecePathInAreaBounds)){
                                     const adjustLeftBorder: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
                                     xPiece += adjustingAreaBounds.getWidth() * cosWallAngle * adjustLeftBorder;
@@ -2671,13 +2661,15 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getReferenceWall(wall: Wall, x: number, y: number): Wall {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const arcExtent: number = wall.getArcExtent();
         if (arcExtent == null || /* floatValue */arcExtent === 0){
             return wall;
         } else {
-            const angle: number = Math.atan2(wall.getYArcCircleCenter() - y, x - wall.getXArcCircleCenter());
+            const angle: number = Math.atan2(Math.fround(wall.getYArcCircleCenter() - y), Math.fround(x - wall.getXArcCircleCenter()));
             const radius: number = java.awt.geom.Point2D.distance(wall.getXArcCircleCenter(), wall.getYArcCircleCenter(), wall.getXStart(), wall.getYStart());
-            const epsilonAngle: number = 0.001;
+            const epsilonAngle: number = Math.fround(0.001);
             const wallPart: Wall = new Wall(<number>(wall.getXArcCircleCenter() + Math.cos(angle + epsilonAngle) * radius), <number>(wall.getYArcCircleCenter() - Math.sin(angle + epsilonAngle) * radius), <number>(wall.getXArcCircleCenter() + Math.cos(angle - epsilonAngle) * radius), <number>(wall.getYArcCircleCenter() - Math.sin(angle - epsilonAngle) * radius), wall.getThickness(), 0);
             wallPart.setLeftSideBaseboard(wall.getLeftSideBaseboard());
             wallPart.setRightSideBaseboard(wall.getRightSideBaseboard());
@@ -2694,6 +2686,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getClosestPath(paths: Array<java.awt.geom.GeneralPath>, x: number, y: number): java.awt.geom.GeneralPath {
+        x = Math.fround(x);
+        y = Math.fround(y);
         let closestPath: java.awt.geom.GeneralPath = null;
         let closestPathDistance: number = 1.7976931348623157E308;
         for(let index = 0; index < paths.length; index++) {
@@ -2869,6 +2863,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     adjustPieceOfFurnitureElevation(piece: HomePieceOfFurniture, adjustOnlyNullElevation: boolean, margin: number): HomePieceOfFurniture {
+        margin = Math.fround(margin);
         if (!adjustOnlyNullElevation || !piece.isDoorOrWindow() && piece.getElevation() === 0){
             let distanceToClosestShelf: number = 3.4028235E38;
             const pieceElevation: number = piece.getElevation();
@@ -2921,14 +2916,14 @@ class PlanController extends FurnitureController implements Controller {
                             {
                                 let elevation: number = surroundingPiece.getElevation();
                                 if (surroundingPiece.isHorizontallyRotated()){
-                                    elevation += surroundingPiece.getHeightInPlan();
+                                    elevation = Math.fround(elevation + surroundingPiece.getHeightInPlan());
                                 } else {
-                                    elevation += surroundingPiece.getHeight() * shelfElevation;
+                                    elevation = Math.fround(elevation + Math.fround(surroundingPiece.getHeight() * shelfElevation));
                                 }
                                 if (surroundingPiece.getLevel() != null){
-                                    elevation += surroundingPiece.getLevel().getElevation() - (piece.getLevel() != null ? piece.getLevel().getElevation() : this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel().getElevation());
+                                    elevation = Math.fround(elevation + Math.fround(surroundingPiece.getLevel().getElevation() - (piece.getLevel() != null ? piece.getLevel().getElevation() : this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel().getElevation())));
                                 }
-                                const distanceToShelf: number = Math.abs(pieceElevation - elevation);
+                                const distanceToShelf: number = Math.abs(Math.fround(pieceElevation - elevation));
                                 if (distanceToClosestShelf > distanceToShelf){
                                     distanceToClosestShelf = distanceToShelf;
                                     closestShelfElevation = elevation;
@@ -2938,7 +2933,7 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
             }
-            if (closestShelfElevation !== pieceElevation && Math.abs(closestShelfElevation - pieceElevation) < margin){
+            if (closestShelfElevation !== pieceElevation && Math.abs(Math.fround(closestShelfElevation - pieceElevation)) < margin){
                 piece.setElevation(closestShelfElevation);
                 return piece;
             }
@@ -2961,7 +2956,7 @@ class PlanController extends FurnitureController implements Controller {
         const pieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(piecePoints));
         const doorOrWindowBoundToWall: boolean = (piece != null && piece instanceof <any>HomeDoorOrWindow) && (<HomeDoorOrWindow>piece).isBoundToWall();
         const pieceElevation: number = piece.getGroundElevation();
-        const margin: number = 2 * PlanController.PIXEL_MARGIN / this.getScale();
+        const margin: number = Math.fround(2 * PlanController.PIXEL_MARGIN / this.getScale());
         let referencePiece: HomePieceOfFurniture = null;
         let intersectionWithReferencePieceArea: java.awt.geom.Area = null;
         let intersectionWithReferencePieceSurface: number = 0;
@@ -2972,7 +2967,7 @@ class PlanController extends FurnitureController implements Controller {
                 let homePiece = array[index];
                 {
                     const homePieceElevation: number = homePiece.getGroundElevation();
-                    if (homePiece !== piece && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < homePieceElevation + homePiece.getHeightInPlan() && pieceElevation + piece.getHeightInPlan() > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())){
+                    if (homePiece !== piece && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < Math.fround(homePieceElevation + homePiece.getHeightInPlan()) && Math.fround(pieceElevation + piece.getHeightInPlan()) > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())){
                         const points: number[][] = homePiece.getPoints();
                         let marginArea: java.awt.geom.Area;
                         if (doorOrWindowBoundToWall && homePiece.isDoorOrWindow()){
@@ -3031,7 +3026,7 @@ class PlanController extends FurnitureController implements Controller {
             if (doorOrWindowBoundToWall && referencePiece.isDoorOrWindow()){
                 alignedOnReferencePieceFrontOrBackSide = false;
             } else {
-                const referencePieceLargerBoundingBox: java.awt.geom.GeneralPath = this.getRotatedRectangle(referencePiece.getX() - referencePiece.getWidthInPlan(), referencePiece.getY() - referencePiece.getDepthInPlan(), referencePiece.getWidthInPlan() * 2, referencePiece.getDepthInPlan() * 2, referencePiece.getAngle());
+                const referencePieceLargerBoundingBox: java.awt.geom.GeneralPath = this.getRotatedRectangle(referencePiece.getX() - referencePiece.getWidthInPlan(), referencePiece.getY() - referencePiece.getDepthInPlan(), (referencePiece.getWidthInPlan() * 2), (referencePiece.getDepthInPlan() * 2), referencePiece.getAngle());
                 const pathPoints: number[][] = this.getPathPoints(referencePieceLargerBoundingBox, false);
                 alignedOnReferencePieceFrontOrBackSide = this.isAreaLargerOnFrontOrBackSide(intersectionWithReferencePieceArea, pathPoints);
             }
@@ -3042,17 +3037,17 @@ class PlanController extends FurnitureController implements Controller {
             let deltaX: number = 0;
             let deltaY: number = 0;
             if (!alignedOnReferencePieceFrontOrBackSide){
-                const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referencePiece.getX(), referencePiece.getY(), (referencePiecePoints[0][0] + referencePiecePoints[1][0]) / 2, (referencePiecePoints[0][1] + referencePiecePoints[1][1]) / 2);
+                const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referencePiece.getX(), referencePiece.getY(), (Math.fround(referencePiecePoints[0][0] + referencePiecePoints[1][0]) / 2), (Math.fround(referencePiecePoints[0][1] + referencePiecePoints[1][1]) / 2));
                 const rotatedBoundingBoxWidth: number = pieceBoundingBox.getBounds2D().getWidth();
-                const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * (-referencePiece.getWidthInPlan() / 2 + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxWidth / 2);
-                deltaX = <number>(distance * Math.cos(referencePiece.getAngle()));
-                deltaY = <number>(distance * Math.sin(referencePiece.getAngle()));
+                const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getWidthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxWidth / 2);
+                deltaX = distance * Math.cos(referencePiece.getAngle());
+                deltaY = distance * Math.sin(referencePiece.getAngle());
             } else {
-                const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referencePiece.getX(), referencePiece.getY(), (referencePiecePoints[2][0] + referencePiecePoints[1][0]) / 2, (referencePiecePoints[2][1] + referencePiecePoints[1][1]) / 2);
+                const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referencePiece.getX(), referencePiece.getY(), (Math.fround(referencePiecePoints[2][0] + referencePiecePoints[1][0]) / 2), (Math.fround(referencePiecePoints[2][1] + referencePiecePoints[1][1]) / 2));
                 const rotatedBoundingBoxDepth: number = pieceBoundingBox.getBounds2D().getHeight();
-                const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * (-referencePiece.getDepthInPlan() / 2 + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
-                deltaX = <number>(-distance * Math.sin(referencePiece.getAngle()));
-                deltaY = <number>(distance * Math.cos(referencePiece.getAngle()));
+                const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getDepthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
+                deltaX = -distance * Math.sin(referencePiece.getAngle());
+                deltaY = distance * Math.cos(referencePiece.getAngle());
                 if (!this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece, magnetWall, deltaX, deltaY)){
                     deltaX = deltaY = 0;
                 }
@@ -3067,17 +3062,17 @@ class PlanController extends FurnitureController implements Controller {
                 const alignedOnPieceFrontOrBackSide: boolean = this.isAreaLargerOnFrontOrBackSide(intersectionWithReferencePieceArea, piecePoints);
                 const referencePieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, referencePiece.getWidthInPlan(), referencePiece.getDepthInPlan(), referencePiece.getAngle() - piece.getAngle());
                 if (!alignedOnPieceFrontOrBackSide){
-                    const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(piece.getX(), piece.getY(), (piecePoints[0][0] + piecePoints[1][0]) / 2, (piecePoints[0][1] + piecePoints[1][1]) / 2);
+                    const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(piece.getX(), piece.getY(), (Math.fround(piecePoints[0][0] + piecePoints[1][0]) / 2), (Math.fround(piecePoints[0][1] + piecePoints[1][1]) / 2));
                     const rotatedBoundingBoxWidth: number = referencePieceBoundingBox.getBounds2D().getWidth();
-                    const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * (-piece.getWidthInPlan() / 2 + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxWidth / 2);
-                    deltaX = -<number>(distance * Math.cos(piece.getAngle()));
-                    deltaY = -<number>(distance * Math.sin(piece.getAngle()));
+                    const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getWidthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxWidth / 2);
+                    deltaX = -(distance * Math.cos(piece.getAngle()));
+                    deltaY = -(distance * Math.sin(piece.getAngle()));
                 } else {
-                    const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(piece.getX(), piece.getY(), (piecePoints[2][0] + piecePoints[1][0]) / 2, (piecePoints[2][1] + piecePoints[1][1]) / 2);
+                    const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(piece.getX(), piece.getY(), (Math.fround(piecePoints[2][0] + piecePoints[1][0]) / 2), (Math.fround(piecePoints[2][1] + piecePoints[1][1]) / 2));
                     const rotatedBoundingBoxDepth: number = referencePieceBoundingBox.getBounds2D().getHeight();
-                    const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * (-piece.getDepthInPlan() / 2 + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxDepth / 2);
-                    deltaX = -<number>(-distance * Math.sin(piece.getAngle()));
-                    deltaY = -<number>(distance * Math.cos(piece.getAngle()));
+                    const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getDepthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxDepth / 2);
+                    deltaX = -(-distance * Math.sin(piece.getAngle()));
+                    deltaY = -(distance * Math.cos(piece.getAngle()));
                     if (!this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece, magnetWall, deltaX, deltaY)){
                         deltaX = deltaY = 0;
                     }
@@ -3120,21 +3115,22 @@ class PlanController extends FurnitureController implements Controller {
                         for(let index1 = 0; index1 < array.length; index1++) {
                             let shelfBox = array[index1];
                             {
-                                if (Math.abs(shelfUnitElevation + shelfBox.getZLower() * shelfUnit.getHeight() - pieceElevation) < 0.1){
-                                    const shelfPoints: java.awt.geom.Point2D[] = [new java.awt.geom.Point2D.Float(shelfBox.getXLower() * shelfUnit.getWidth(), (1 - shelfBox.getYUpper()) * shelfUnit.getDepth()), new java.awt.geom.Point2D.Float(shelfBox.getXUpper() * shelfUnit.getWidth(), (1 - shelfBox.getYUpper()) * shelfUnit.getDepth()), new java.awt.geom.Point2D.Float(shelfBox.getXUpper() * shelfUnit.getWidth(), (1 - shelfBox.getYLower()) * shelfUnit.getDepth()), new java.awt.geom.Point2D.Float(shelfBox.getXLower() * shelfUnit.getWidth(), (1 - shelfBox.getYLower()) * shelfUnit.getDepth())];
-                                    const transform: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getTranslateInstance(shelfUnit.getX() - shelfUnit.getWidth() / 2, shelfUnit.getY() - shelfUnit.getDepth() / 2);
-                                    transform.concatenate(java.awt.geom.AffineTransform.getRotateInstance(shelfUnit.getAngle(), shelfUnit.getWidth() / 2, shelfUnit.getDepth() / 2));
+                                if (Math.abs(Math.fround(Math.fround(shelfUnitElevation + Math.fround(shelfBox.getZLower() * shelfUnit.getHeight())) - pieceElevation)) < 0.1){
+                                    const shelfPoints: java.awt.geom.Point2D[] = [new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXLower() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth())), new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXUpper() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth())), new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXUpper() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYLower()) * shelfUnit.getDepth())), new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXLower() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYLower()) * shelfUnit.getDepth()))];
+                                    const transform: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getTranslateInstance(Math.fround(shelfUnit.getX() - (shelfUnit.getWidth() / 2)), Math.fround(shelfUnit.getY() - (shelfUnit.getDepth() / 2)));
+                                    transform.concatenate(java.awt.geom.AffineTransform.getRotateInstance(shelfUnit.getAngle(), (shelfUnit.getWidth() / 2), (shelfUnit.getDepth() / 2)));
                                     if (shelfUnit.isModelMirrored()){
                                         transform.concatenate(new java.awt.geom.AffineTransform(-1, 0, 0, 1, shelfUnit.getWidth(), 0));
                                     }
                                     for(let i: number = 0; i < shelfPoints.length; i++) {{
                                         transform.transform(shelfPoints[i], shelfPoints[i]);
+                                        shelfPoints[i].setLocation(Math.fround(shelfPoints[i].getX()), Math.fround(shelfPoints[i].getY()));
                                     };}
                                     const shelfPath: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-                                    shelfPath.moveTo(<number>shelfPoints[0].getX(), <number>shelfPoints[0].getY());
-                                    shelfPath.lineTo(<number>shelfPoints[1].getX(), <number>shelfPoints[1].getY());
-                                    shelfPath.lineTo(<number>shelfPoints[2].getX(), <number>shelfPoints[2].getY());
-                                    shelfPath.lineTo(<number>shelfPoints[3].getX(), <number>shelfPoints[3].getY());
+                                    shelfPath.moveTo(Math.fround(shelfPoints[0].getX()), Math.fround(shelfPoints[0].getY()));
+                                    shelfPath.lineTo(Math.fround(shelfPoints[1].getX()), Math.fround(shelfPoints[1].getY()));
+                                    shelfPath.lineTo(Math.fround(shelfPoints[2].getX()), Math.fround(shelfPoints[2].getY()));
+                                    shelfPath.lineTo(Math.fround(shelfPoints[3].getX()), Math.fround(shelfPoints[3].getY()));
                                     shelfPath.closePath();
                                     const intersectionWithShelf: java.awt.geom.Area = new java.awt.geom.Area(shelfPath);
                                     if (pieceArea == null){
@@ -3145,9 +3141,9 @@ class PlanController extends FurnitureController implements Controller {
                                         if (pieceSurface === 0){
                                             pieceSurface = this.getArea(pieceArea);
                                         }
-                                        const intersectionSurface: number = pieceSurface - this.getArea(intersectionWithShelf);
+                                        const intersectionSurface: number = Math.fround(pieceSurface - this.getArea(intersectionWithShelf));
                                         intersectedShelfUnit = shelfUnit;
-                                        if (Math.abs(intersectionSurface) > 0.01 && intersectionSurface < pieceSurface / 4 && largestIntersectionSurface < intersectionSurface){
+                                        if (Math.abs(intersectionSurface) > 0.01 && intersectionSurface < Math.fround(pieceSurface / 4) && largestIntersectionSurface < intersectionSurface){
                                             largestIntersectionSurface = intersectionSurface;
                                             largestShelfPoints = shelfPoints;
                                         }
@@ -3167,53 +3163,53 @@ class PlanController extends FurnitureController implements Controller {
             let widthDelta: number = 0;
             for(let i: number = 0; i < piecePoints.length; i++) {{
                 if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), piecePoints[i][0], piecePoints[i][1]) === (intersectedShelfUnit.isModelMirrored() ? 1 : -1)){
-                    const distance: number = <number>java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), piecePoints[i][0], piecePoints[i][1]);
+                    const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), piecePoints[i][0], piecePoints[i][1]));
                     if (distance > widthDelta){
                         widthDelta = distance;
                     }
                 }
             };}
             if (widthDelta > 0){
-                widthDelta = <number>Math.sqrt(widthDelta) * (intersectedShelfUnit.isModelMirrored() ? -1 : 1);
-                piece.move(widthDelta * <number>Math.cos(intersectedShelfUnit.getAngle()), widthDelta * <number>Math.sin(intersectedShelfUnit.getAngle()));
+                widthDelta = Math.fround(Math.sqrt(widthDelta)) * (intersectedShelfUnit.isModelMirrored() ? -1 : 1);
+                piece.move(widthDelta * Math.fround(Math.cos(intersectedShelfUnit.getAngle())), widthDelta * Math.fround(Math.sin(intersectedShelfUnit.getAngle())));
             } else {
                 for(let i: number = 0; i < piecePoints.length; i++) {{
                     if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]) === (intersectedShelfUnit.isModelMirrored() ? -1 : 1)){
-                        const distance: number = <number>java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]);
+                        const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]));
                         if (distance > widthDelta){
                             widthDelta = distance;
                         }
                     }
                 };}
                 if (widthDelta > 0){
-                    widthDelta = <number>Math.sqrt(widthDelta) * (intersectedShelfUnit.isModelMirrored() ? 1 : -1);
-                    piece.move(widthDelta * <number>Math.cos(intersectedShelfUnit.getAngle()), widthDelta * <number>Math.sin(intersectedShelfUnit.getAngle()));
+                    widthDelta = Math.fround(Math.sqrt(widthDelta)) * (intersectedShelfUnit.isModelMirrored() ? 1 : -1);
+                    piece.move(widthDelta * Math.fround(Math.cos(intersectedShelfUnit.getAngle())), widthDelta * Math.fround(Math.sin(intersectedShelfUnit.getAngle())));
                 }
             }
             let depthDelta: number = 0;
             for(let i: number = 0; i < piecePoints.length; i++) {{
                 if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), piecePoints[i][0], piecePoints[i][1]) === (intersectedShelfUnit.isModelMirrored() ? -1 : 1)){
-                    const distance: number = <number>java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), piecePoints[i][0], piecePoints[i][1]);
+                    const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), piecePoints[i][0], piecePoints[i][1]));
                     if (distance > depthDelta){
                         depthDelta = distance;
                     }
                 }
             };}
             if (depthDelta > 0){
-                depthDelta = <number>Math.sqrt(depthDelta);
-                piece.move(depthDelta * -<number>Math.sin(intersectedShelfUnit.getAngle()), depthDelta * <number>Math.cos(intersectedShelfUnit.getAngle()));
+                depthDelta = Math.fround(Math.sqrt(depthDelta));
+                piece.move(depthDelta * -Math.fround(Math.sin(intersectedShelfUnit.getAngle())), depthDelta * Math.fround(Math.cos(intersectedShelfUnit.getAngle())));
             } else {
                 for(let i: number = 0; i < piecePoints.length; i++) {{
                     if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]) === (intersectedShelfUnit.isModelMirrored() ? 1 : -1)){
-                        const distance: number = <number>java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]);
+                        const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]));
                         if (distance > depthDelta){
                             depthDelta = distance;
                         }
                     }
                 };}
                 if (depthDelta > 0){
-                    depthDelta = -<number>Math.sqrt(depthDelta);
-                    piece.move(depthDelta * -<number>Math.sin(intersectedShelfUnit.getAngle()), depthDelta * <number>Math.cos(intersectedShelfUnit.getAngle()));
+                    depthDelta = -Math.fround(Math.sqrt(depthDelta));
+                    piece.move(depthDelta * -Math.fround(Math.sin(intersectedShelfUnit.getAngle())), depthDelta * Math.fround(Math.cos(intersectedShelfUnit.getAngle())));
                 }
             }
             return intersectedShelfUnit;
@@ -3270,9 +3266,11 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$float$float(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture, deltaX: number, deltaY: number): boolean {
-        const intersection: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(piece1.getX() - piece1.getWidthInPlan() / 2 + deltaX, piece1.getY() - piece1.getDepthInPlan() / 2 + deltaY, piece1.getWidthInPlan(), piece1.getDepth(), piece1.getAngle()));
-        const epsilon: number = 0.01;
-        intersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(piece2.getX() - piece2.getWidthInPlan() / 2 - epsilon, piece2.getY() - piece2.getDepthInPlan() / 2 - epsilon, piece2.getWidthInPlan() + 2 * epsilon, piece2.getDepthInPlan() + 2 * epsilon, piece2.getAngle())));
+        deltaX = Math.fround(deltaX);
+        deltaY = Math.fround(deltaY);
+        const intersection: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + deltaX, Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + deltaY, piece1.getWidthInPlan(), piece1.getDepth(), piece1.getAngle()));
+        const epsilon: number = Math.fround(0.01);
+        intersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece2.getX() - (piece2.getWidthInPlan() / 2)) - epsilon, Math.fround(piece2.getY() - (piece2.getDepthInPlan() / 2)) - epsilon, piece2.getWidthInPlan() + (2 * epsilon), piece2.getDepthInPlan() + (2 * epsilon), piece2.getAngle())));
         return intersection.isEmpty();
     }
 
@@ -3295,10 +3293,12 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece: HomePieceOfFurniture, wall: Wall, deltaX: number, deltaY: number): boolean {
+        deltaX = Math.fround(deltaX);
+        deltaY = Math.fround(deltaY);
         if (wall != null){
             const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints()));
-            wallAreaIntersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(piece.getX() - piece.getWidthInPlan() / 2 + deltaX, piece.getY() - piece.getDepthInPlan() / 2 + deltaY, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getAngle())));
-            return this.getArea(wallAreaIntersection) < 1.0E-4;
+            wallAreaIntersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) + deltaX, Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) + deltaY, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getAngle())));
+            return this.getArea(wallAreaIntersection) < Math.fround(1.0E-4);
         }
         return true;
     }
