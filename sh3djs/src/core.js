@@ -856,6 +856,53 @@ Double.compare = function(value1, value2) {
 }
 
 /**
+ * The bridge of java.util.Currency: <code>getInstance(code)</code> gives an object whose <code>getDefaultFractionDigits()</code> is Java's, or throws the
+ * exceptions Java throws: a NullPointerException (as a TypeError, the JDK's message) for null, an IllegalArgumentException, with the JDK's messages, for a code
+ * that is not three characters, one whose first two characters are not upper case letters (the country code), and one that is not in the table.
+ * Adapted from java.util.Currency.getInstance(String) (OpenJDK 21)
+ */
+var Currency = {}
+
+/**
+ * The currency codes of java.util.Currency (OpenJDK 21) with their default fraction digits: the 233 three-letter codes its
+ * <code>getInstance(String)</code> accepts, written by the program of tests/unit/fixtures/currency/fraction-digits.txt (-1 for the pseudo-currencies:
+ * XAU, XXX, ...).
+ * @private
+ */
+Currency.fractionDigits = [
+      "-1:XAG XAU XBA XBB XBC XBD XDR XFO XFU XPD XPT XSU XTS XUA XXX",
+      "0:ADP BEF BIF BYB BYR CLP DJF ESP GNF GRD ISK ITL JPY KMF KRW LUF MGF PTE PYG ROL RWF TPE TRL UGX UYI VND VUV XAF XOF XPF",
+      "2:AED AFA AFN ALL AMD ANG AOA ARS ATS AUD AWG AYM AZM AZN BAM BBD BDT BGL BGN BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CNY COP COU CRC CSD CUC CUP CVE CYP CZK DEM DKK DOP DZD EEK EGP ERN ETB EUR FIM FJD FKP FRF GBP GEL GHC GHS GIP GMD GTQ GWP GYD HKD HNL HRK HTG HUF IDR IEP ILS INR IRR JMD KES KGS KHR KPW KYD KZT LAK LBP LKR LRD LSL LTL LVL MAD MDL MGA MKD MMK MNT MOP MRO MRU MTL MUR MVR MWK MXN MXV MYR MZM MZN NAD NGN NIO NLG NOK NPR NZD PAB PEN PGK PHP PKR PLN QAR RON RSD RUB RUR SAR SBD SCR SDD SDG SEK SGD SHP SIT SKK SLE SLL SOS SRD SRG SSP STD STN SVC SYP SZL THB TJS TMM TMT TOP TRY TTD TWD TZS UAH USD USN USS UYU UZS VEB VED VEF VES WST XAD XCD XCG YER YUM ZAR ZMK ZMW ZWD ZWG ZWL ZWN ZWR",
+      "3:BHD IQD JOD KWD LYD OMR TND",
+      "4:CLF"
+    ];
+
+/**
+ * @param {string} currencyCode
+ * @return {{getDefaultFractionDigits: function(): number}}
+ */
+Currency.getInstance = function(currencyCode) {
+  if (currencyCode === null) {
+    throw new TypeError('Cannot invoke "Object.hashCode()" because "key" is null');
+  }
+  if (currencyCode.length !== 3) {
+    throw new IllegalArgumentException('The input currency code: "' + currencyCode + '" must have a length of 3 characters');
+  }
+  if (!/^[A-Z][A-Z]/.test(currencyCode)) {
+    throw new IllegalArgumentException('The country code: "' + currencyCode.substring(0, 2) + '" is not a valid ISO 3166 code');
+  }
+  for (var i = 0; i < Currency.fractionDigits.length; i++) {
+    var entry = Currency.fractionDigits [i];
+    var colon = entry.indexOf(":");
+    if ((" " + entry.substring(colon + 1) + " ").indexOf(" " + currencyCode + " ") >= 0) {
+      var fractionDigits = parseInt(entry.substring(0, colon), 10);
+      return { getDefaultFractionDigits: function() { return fractionDigits; } };
+    }
+  }
+  throw new IllegalArgumentException('The input currency code: "' + currencyCode + '" is not a valid ISO 4217 code');
+}
+
+/**
  * Returns the exact arithmetic of <code>Float.toString</code> and <code>Float.parseFloat</code>, on BigInts (called as functions, so
  * the script stays ES5 syntax): the powers of ten and of two, and the rounding of a positive fraction to the nearest float. Built at
  * its first call, so that an engine without BigInt (before ES2020) still loads the core and fails only there (docs/TYPING.md).

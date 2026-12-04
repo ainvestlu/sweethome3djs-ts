@@ -2020,8 +2020,16 @@ class HomeFurnitureController implements Controller {
                         }
                         if (price != null){
                             try {
-                                price = /* setScale */price.round(/* getDefaultFractionDigits */(['JPY','VND'].indexOf(currency) >= 0 ? 0 : 2));
+                                // price.setScale(Currency.getInstance(currency).getDefaultFractionDigits(), RoundingMode.HALF_UP): big.js's mode 1 (defect 429)
+                                const fractionDigits: number = Currency.getInstance(currency).getDefaultFractionDigits();
+                                // big.js rounds to a number of decimals that is not negative: a pseudo-currency (XAU, XXX: -1) has a scale that rounds to tens
+                                price = fractionDigits >= 0 ? price.round(fractionDigits, 1)
+                                    : price.times(new Big(10).pow(fractionDigits)).round(0, 1).times(new Big(10).pow(-fractionDigits));
                             } catch(ex) {
+                                // Unknown currency: Java catches an IllegalArgumentException only, a null currency is its NullPointerException
+                                if (!(ex instanceof IllegalArgumentException)) {
+                                    throw ex;
+                                }
                             }
                         }
                         piece.setPrice(price);

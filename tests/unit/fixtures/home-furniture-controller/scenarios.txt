@@ -836,6 +836,88 @@ call c.setPrice b:1234567890123.455
 call c.modifyFurniture
 show a
 
+@ the price of a currency without fraction digits is rounded to units
+prefs cur=JPY
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setPrice b:12.5
+call c.modifyFurniture
+show a
+prefs cur=KRW
+call c.setPrice b:13.5
+call c.modifyFurniture
+show a
+prefs cur=CLP
+call c.setPrice b:14.5
+call c.modifyFurniture
+show a
+prefs cur=ISK
+call c.setPrice b:15.5
+call c.modifyFurniture
+show a
+prefs cur=XOF
+call c.setPrice b:16.5
+call c.modifyFurniture
+show a
+
+@ the price of a currency with three fraction digits keeps them
+prefs cur=KWD
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setPrice b:12.3456
+call c.modifyFurniture
+show a
+prefs cur=BHD
+call c.setPrice b:12.3455
+call c.modifyFurniture
+show a
+prefs cur=TND
+call c.setPrice b:12.3465
+call c.modifyFurniture
+show a
+
+@ the price of a currency with four fraction digits and of one without minor unit
+prefs cur=CLF
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setPrice b:12.34565
+call c.modifyFurniture
+show a
+prefs cur=XXX
+call c.setPrice b:12.345
+call c.modifyFurniture
+show a
+prefs cur=XAU
+call c.setPrice b:1234.5
+call c.modifyFurniture
+show a
+
+@ the price of an unknown currency is kept as typed
+prefs cur=ZZZ
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setPrice b:12.345
+call c.modifyFurniture
+show a
+prefs cur=eur
+call c.setPrice b:7.777
+call c.modifyFurniture
+show a
+
+@ a price without a currency fails where Java reads the currency
+prefs cur=EUR
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setPrice b:12.345
+prefs cur=null
+call c.modifyFurniture
+show a
+
 @ modifying a price changes the currency of the piece only when the price changes
 prefs cur=EUR
 piece a plain 40 50 90 100 200 5 0.5

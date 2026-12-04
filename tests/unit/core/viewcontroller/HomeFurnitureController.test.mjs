@@ -328,6 +328,7 @@ test('HomeFurnitureController.setModelTransformations(Transformation[]) fires MO
 // The scenarios of tests/unit/fixtures/home-furniture-controller/scenarios.txt, played by OpenJDK 21 on the bb90e71 controller (java-output.txt) and here on the core.
 // The scenarios of the null paths the core throws on itself are compared with OpenJDK's message too, not only its class (V3-T6-F, docs/TESTING.md:160-162).
 const exactMessages = new Set([
+  'a price without a currency fails where Java reads the currency',
   'a door transformed while the edited x is null fails unboxing it',
   'a door transformed while the edited y is null fails unboxing it',
   'a door transformed while the edited elevation is null fails unboxing it',

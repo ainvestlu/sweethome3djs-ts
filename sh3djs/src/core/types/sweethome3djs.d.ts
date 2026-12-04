@@ -433,6 +433,18 @@ declare namespace Double {
 }
 
 /**
+ * A bridge of src/core.js: <code>java.util.Currency</code>, as far as the default fraction digits of a currency code (OpenJDK 21's table of ISO 4217 codes).
+ * @private
+ */
+declare namespace Currency {
+    /**
+     * Returns the currency of <code>currencyCode</code>, or throws what Java's <code>getInstance</code> throws: a NullPointerException (as a TypeError) for null,
+     * an IllegalArgumentException for a code of another length than 3, one whose first two characters are not upper case letters, or one the table does not hold.
+     */
+    function getInstance(currencyCode: string | null): { getDefaultFractionDigits(): number };
+}
+
+/**
  * A bridge of src/core.js: the paths Java builds by appending a Rectangle2D.Float or an Ellipse2D.Float through its path iterator,
  * transformed or not (null), to a GeneralPath, each point a float as java.awt.geom's iterators and Path2D.Float give it, the
  * Rectangle2D.Float Java builds from two corners, and a float path turned as Path2D.Float.createTransformedShape turns it.

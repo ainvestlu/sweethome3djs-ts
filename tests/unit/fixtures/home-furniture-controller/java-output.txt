@@ -1872,6 +1872,124 @@ P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
 P setDefaultValueAddedTaxPercentage 0.2
 A show a
 Q a name='Chair' nv=false desc=null price=1234567890123.46 vat=0.2 cur='EUR' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ the price of a currency without fraction digits is rounded to units
+A prefs cur=JPY
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setPrice b:12.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=13 vat=null cur='JPY' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=KRW
+A call c.setPrice b:13.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=14 vat=null cur='KRW' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=CLP
+A call c.setPrice b:14.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=15 vat=null cur='CLP' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=ISK
+A call c.setPrice b:15.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=16 vat=null cur='ISK' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=XOF
+A call c.setPrice b:16.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=17 vat=null cur='XOF' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ the price of a currency with three fraction digits keeps them
+A prefs cur=KWD
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setPrice b:12.3456
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=12.346 vat=null cur='KWD' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=BHD
+A call c.setPrice b:12.3455
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=12.346 vat=null cur='BHD' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=TND
+A call c.setPrice b:12.3465
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=12.347 vat=null cur='TND' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ the price of a currency with four fraction digits and of one without minor unit
+A prefs cur=CLF
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setPrice b:12.34565
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=12.3457 vat=null cur='CLF' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=XXX
+A call c.setPrice b:12.345
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=10 vat=null cur='XXX' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=XAU
+A call c.setPrice b:1234.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=1230 vat=null cur='XAU' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ the price of an unknown currency is kept as typed
+A prefs cur=ZZZ
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setPrice b:12.345
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=12.345 vat=null cur='ZZZ' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A prefs cur=eur
+A call c.setPrice b:7.777
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=7.777 vat=null cur='eur' x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ a price without a currency fails where Java reads the currency
+A prefs cur=EUR
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setPrice b:12.345
+A prefs cur=null
+A call c.modifyFurniture
+X java.lang.NullPointerException: Cannot invoke "Object.hashCode()" because "key" is null
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
 @ modifying a price changes the currency of the piece only when the price changes
 A prefs cur=EUR
 A piece a plain 40 50 90 100 200 5 0.5
