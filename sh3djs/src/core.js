@@ -1565,8 +1565,11 @@ var Path2DFloat = {}
 
 /**
  * Returns the float points <code>coordinates</code> (x, y pairs, already floats) through <code>transform</code> (or as they are when it
- * is null), each rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> gives them.
- * @private
+ * is null), each rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> gives them. The array is
+ * changed in place and returned.
+ * @param {number[]} coordinates
+ * @param {java.awt.geom.AffineTransform} transform  or null
+ * @return {number[]}
  */
 Path2DFloat.transformed = function(coordinates, transform) {
   if (transform != null) {

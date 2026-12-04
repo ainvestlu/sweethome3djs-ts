@@ -703,6 +703,7 @@ the 15 counted are, in order:
 | 463 | viewcontroller wave, plan 4, Task 3 (V4-T3): `getRotatedRectangle` and the readers of area paths kept doubles where Java builds floats | `git log --grep "(V4-T3, defect 463)"` |
 | 464 | viewcontroller wave, plan 4, Task 3 (V4-T3): the magnetised furniture of `PlanController` (`adjustPieceOfFurniture*`, `getReferenceWall`, `isIntersectionEmpty`) computed its floats in doubles (items 10, 24, 64) | `git log --grep "(V4-T3, defect 464)"` |
 | 465 | viewcontroller wave, plan 4, Task 3 (V4-T3): the dimension lines along a wall and between points, and the selection margin, computed floats in doubles (items 10 and 11, one half each) | `git log --grep "(V4-T3, defect 465)"` |
+| 466 | viewcontroller wave, plan 4, Task 3 (V4-T3): `computeRoomPointsAt` computed the door steps of a room in doubles | `git log --grep "(V4-T3, defect 466)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6782,6 +6783,13 @@ the hit-test queries, item 24, are out of scope).
 - Before: all doubles: a line whose float length is exactly `0.01f` was dropped, a margin square or an end point differed in the last bit.
 - After: the float steps, the float parameters at entry (the arrays through `Float.toFloatArray`), `Math.fround(0.01)` and the float margin.
 - Proof: 15 of the 29 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 14 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 6 scenarios are added by this commit, 5 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+
+### PlanController.computeRoomPointsAt computed its door steps in doubles (2026-12-05, viewcontroller wave, plan 4, Task 3; defect 466)
+
+- Java: `computeRoomPointsAt` (`PlanController.java:4318-4478`) works in floats: `epsilon = 0.05f`, `deeperDoor.setDepthInPlan(depth + 4 * thickness)`, `doorMiddleY = door.getY() + door.getDepth() * (-0.5f + wallDistance + wallThickness / 2)`, the `float[]` of the door middle points turned by `AffineTransform.transform(float[], ...)`, the float square `roomPath.intersects(x - epsilon / 2, ...)`, the halves `(a + b) / 2` stored in the float points, and the door step path `Path2D.Float.createTransformedShape`.
+- Before: all doubles (the points of a room made by a click between walls with doors ended a few ulps from Java's).
+- After: the float steps, `Path2DFloat.transformed` for the float array (the bridge is now declared in `sweethome3djs.d.ts`) and `Path2DFloat.createTransformedShape`.
+- Proof: 10 of the 25 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 15 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 8 scenarios are added by this commit, 8 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

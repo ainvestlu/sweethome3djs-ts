@@ -3924,6 +3924,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     computeRoomPointsAt(x: number, y: number): number[][] {
+        x = Math.fround(x);
+        y = Math.fround(y);
         {
             let array = this.getRoomPathsFromWalls();
             for(let index = 0; index < array.length; index++) {
@@ -3943,7 +3945,7 @@ class PlanController extends FurnitureController implements Controller {
                                         }
                                     };}
                                     if (doorPoints.length === 4){
-                                        const epsilon: number = 0.05;
+                                        const epsilon: number = Math.fround(0.05);
                                         let doorStepPoints: number[][] = null;
                                         if ((piece != null && piece instanceof <any>HomeDoorOrWindow) && (<HomeDoorOrWindow>piece).isWallCutOutOnBothSides()){
                                             const door: HomeDoorOrWindow = <HomeDoorOrWindow>piece;
@@ -3961,7 +3963,7 @@ class PlanController extends FurnitureController implements Controller {
                                                             intersectionArea.intersect(doorArea);
                                                             if (!intersectionArea.isEmpty()){
                                                                 const deeperDoor: HomePieceOfFurniture = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(door);
-                                                                deeperDoor.setDepthInPlan(deeperDoor.getDepth() + 4 * wall.getThickness());
+                                                                deeperDoor.setDepthInPlan(Math.fround(deeperDoor.getDepth() + (4 * wall.getThickness())));
                                                                 intersectionArea = new java.awt.geom.Area(wallPath);
                                                                 intersectionArea.intersect(new java.awt.geom.Area(this.getPath$float_A_A(deeperDoor.getPoints())));
                                                                 wallsDoorIntersection.add(intersectionArea);
@@ -3973,20 +3975,20 @@ class PlanController extends FurnitureController implements Controller {
                                             if (!wallsDoorIntersection.isEmpty() && wallsDoorIntersection.isSingular()){
                                                 const intersectionPoints: number[][] = this.getPathPoints(this.getPath$java_awt_geom_Area(wallsDoorIntersection), true);
                                                 if (intersectionPoints.length === 4){
-                                                    const doorMiddleY: number = door.getY() + door.getDepth() * (-0.5 + door.getWallDistance() + door.getWallThickness() / 2);
-                                                    const halfWidth: number = door.getWidth() / 2;
-                                                    const doorMiddlePoints: number[] = [door.getX() - halfWidth, doorMiddleY, door.getX() + halfWidth, doorMiddleY];
+                                                    const doorMiddleY: number = Math.fround(door.getY() + Math.fround(door.getDepth() * Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDistance()) + (door.getWallThickness() / 2))));
+                                                    const halfWidth: number = (door.getWidth() / 2);
+                                                    const doorMiddlePoints: number[] = [Math.fround(door.getX() - halfWidth), doorMiddleY, Math.fround(door.getX() + halfWidth), doorMiddleY];
                                                     const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(door.getAngle(), door.getX(), door.getY());
-                                                    rotation.transform(doorMiddlePoints, 0, doorMiddlePoints, 0, 2);
+                                                    Path2DFloat.transformed(doorMiddlePoints, rotation);
                                                     for(let i: number = 0; i < intersectionPoints.length - 1; i++) {{
-                                                        if (roomPath.intersects(intersectionPoints[i][0] - epsilon / 2, intersectionPoints[i][1] - epsilon / 2, epsilon, epsilon)){
+                                                        if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)){
                                                             const inPoint1: number = i;
                                                             let outPoint1: number;
                                                             let outPoint2: number;
-                                                            if (roomPath.intersects(intersectionPoints[i + 1][0] - epsilon / 2, intersectionPoints[i + 1][1] - epsilon / 2, epsilon, epsilon)){
+                                                            if (roomPath.intersects(Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), epsilon, epsilon)){
                                                                 outPoint2 = (i + 2) % 4;
                                                                 outPoint1 = (i + 3) % 4;
-                                                            } else if (roomPath.intersects(intersectionPoints[(i + 3) % 4][0] - epsilon / 2, intersectionPoints[(i + 3) % 4][1] - epsilon / 2, epsilon, epsilon)){
+                                                            } else if (roomPath.intersects(Math.fround(intersectionPoints[(i + 3) % 4][0] - (epsilon / 2)), Math.fround(intersectionPoints[(i + 3) % 4][1] - (epsilon / 2)), epsilon, epsilon)){
                                                                 outPoint1 = (i + 1) % 4;
                                                                 outPoint2 = (i + 2) % 4;
                                                             } else {
@@ -4016,12 +4018,12 @@ class PlanController extends FurnitureController implements Controller {
                                             const intersectionPoints: number[][] = this.getPathPoints(this.getPath$java_awt_geom_Area(wallsDoorIntersection), false);
                                             if (intersectionPoints.length === 4){
                                                 for(let i: number = 0; i < intersectionPoints.length; i++) {{
-                                                    if (roomPath.intersects(intersectionPoints[i][0] - epsilon / 2, intersectionPoints[i][1] - epsilon / 2, epsilon, epsilon)){
+                                                    if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)){
                                                         const inPoint1: number = i;
                                                         let inPoint2: number;
                                                         let outPoint1: number;
                                                         let outPoint2: number;
-                                                        if (roomPath.intersects(intersectionPoints[i + 1][0] - epsilon / 2, intersectionPoints[i + 1][1] - epsilon / 2, epsilon, epsilon)){
+                                                        if (roomPath.intersects(Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), epsilon, epsilon)){
                                                             inPoint2 = i + 1;
                                                             outPoint2 = (i + 2) % 4;
                                                             outPoint1 = (i + 3) % 4;
@@ -4030,10 +4032,10 @@ class PlanController extends FurnitureController implements Controller {
                                                             outPoint2 = (i + 2) % 4;
                                                             inPoint2 = (i + 3) % 4;
                                                         }
-                                                        intersectionPoints[outPoint1][0] = (intersectionPoints[outPoint1][0] + intersectionPoints[inPoint1][0]) / 2;
-                                                        intersectionPoints[outPoint1][1] = (intersectionPoints[outPoint1][1] + intersectionPoints[inPoint1][1]) / 2;
-                                                        intersectionPoints[outPoint2][0] = (intersectionPoints[outPoint2][0] + intersectionPoints[inPoint2][0]) / 2;
-                                                        intersectionPoints[outPoint2][1] = (intersectionPoints[outPoint2][1] + intersectionPoints[inPoint2][1]) / 2;
+                                                        intersectionPoints[outPoint1][0] = (Math.fround(intersectionPoints[outPoint1][0] + intersectionPoints[inPoint1][0]) / 2);
+                                                        intersectionPoints[outPoint1][1] = (Math.fround(intersectionPoints[outPoint1][1] + intersectionPoints[inPoint1][1]) / 2);
+                                                        intersectionPoints[outPoint2][0] = (Math.fround(intersectionPoints[outPoint2][0] + intersectionPoints[inPoint2][0]) / 2);
+                                                        intersectionPoints[outPoint2][1] = (Math.fround(intersectionPoints[outPoint2][1] + intersectionPoints[inPoint2][1]) / 2);
                                                         doorStepPoints = intersectionPoints;
                                                         break;
                                                     }
@@ -4048,7 +4050,7 @@ class PlanController extends FurnitureController implements Controller {
                                             const scale: number = (min + epsilon) / min;
                                             transform.scale(scale, scale);
                                             transform.translate(-bounds2D.getCenterX(), -bounds2D.getCenterY());
-                                            const doorStepPath: java.awt.Shape = path.createTransformedShape(transform);
+                                            const doorStepPath: java.awt.Shape = Path2DFloat.createTransformedShape(path, transform);
                                             const halfDoorRoomUnion: java.awt.geom.Area = new java.awt.geom.Area(doorStepPath);
                                             halfDoorRoomUnion.add(new java.awt.geom.Area(roomPath));
                                             roomPath = this.getPath$java_awt_geom_Area(halfDoorRoomUnion);

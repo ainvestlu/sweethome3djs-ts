@@ -8724,3 +8724,261 @@ A call c.computeIntersection fa:192.28,155.42 fa:199.67001,-96.15 fa:39.320007,9
 R [191.96017, 166.30762]
 A call c.computeIntersection 192.28 155.42 199.67001 -96.15 39.320007 96.240005 258.91 197.04001
 R [191.96017, 166.30762]
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (41)
+A prefs unit=METER magnetism=false wallthickness=19.975 wallheight=250
+A wall w0 -41.331 20.068 355.063 20.068 14.427 250
+A wall w1 355.063 20.068 355.063 367.860 14.427 250 start=w0
+A wall w2 355.063 367.860 -41.331 367.860 14.427 250 start=w1
+A wall w3 -41.331 367.860 -41.331 20.068 14.427 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 49.284 11.073 114.361 67.294 5.162 0 3.14159 kind=door wallthickness=0.6387 walldistance=0.2094
+A piece p1 66.499 32.405 98.078 259.142 22.248 0 3.14159 kind=door wallthickness=0.3618 walldistance=0.1745
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p1 i:w0
+R [DL(292.39154 12.854501 355.063 12.854501 -16.809088),DL(-48.544502 12.854501 225.89253 12.854501 -16.808918)]
+A call c.getMeasuringDimensionLineAt 358.309 24.805 false
+R DL(362.2765 367.86 362.2765 20.068 0.0)
+A call c.getMeasuringDimensionLineAt 154.314 371.111 false
+R DL(-41.331 375.0735 355.063 375.0735 0.0)
+A call c.computeRoomPointsAt 149.004 201.557
+R [[297.17114, 26.908678], [221.11285, 26.908869], [221.11285, 27.281502], [-34.1175, 27.281502], [-34.1175, 360.64648], [347.8495, 360.64648], [347.8495, 27.281502], [297.17114, 27.281502]]
+A call c.getDimensionLinesAlongWall i:p0 i:w0
+R [DL(91.93601 12.854501 355.063 12.854501 -23.229063),DL(-48.544502 12.854501 42.652008 12.854501 -23.22894)]
+A call c.getMeasuringDimensionLineAt 361.256 376.562 false
+R null
+A call c.getMeasuringDimensionLineAt -45.057 366.509 false
+R DL(-48.544502 367.86 -48.544502 12.854501 -0.0)
+A call c.computeRoomPointsAt 19.877 58.731
+R [[297.17114, 26.908678], [221.11285, 26.908869], [221.11285, 27.281502], [-34.1175, 27.281502], [-34.1175, 360.64648], [347.8495, 360.64648], [347.8495, 27.281502], [297.17114, 27.281502]]
+A call c.getDimensionLinesAlongWall i:p1 i:w0
+R [DL(292.39154 12.854501 355.063 12.854501 -16.809088),DL(-48.544502 12.854501 225.89253 12.854501 -16.808918)]
+A call c.getMeasuringDimensionLineAt 353.035 15.964 false
+R DL(355.063 20.068 355.063 12.854501 0.0)
+A call c.getMeasuringDimensionLineAt -39.199 193.721 false
+R null
+A call c.computeRoomPointsAt 174.586 233.023
+R [[297.17114, 26.908678], [221.11285, 26.908869], [221.11285, 27.281502], [-34.1175, 27.281502], [-34.1175, 360.64648], [347.8495, 360.64648], [347.8495, 27.281502], [297.17114, 27.281502]]
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (42)
+A prefs unit=METER magnetism=false wallthickness=14.678 wallheight=250
+A wall w0 9.735 23.577 294.230 23.577 9.998 250 arc=0.254
+A wall w1 294.230 23.577 294.230 453.628 9.998 250 start=w0
+A wall w2 294.230 453.628 9.735 453.628 9.998 250 start=w1
+A wall w3 9.735 453.628 9.735 23.577 9.998 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 58.446 53.121 111.502 9.158 275.238 0 4.71240 kind=door wallthickness=0.8318 walldistance=0.2988
+A piece p1 58.339 12.294 196.365 246.414 440.807 0 3.14159 kind=door wallthickness=0.6536 walldistance=0.0576
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A call c.getDimensionLinesAlongWall i:p0 i:w3
+R []
+A call c.getMeasuringDimensionLineAt 16.219 458.925 false
+R DL(9.735 458.62698 294.23 458.62698 0.0)
+A call c.getMeasuringDimensionLineAt 11.528 237.711 false
+R null
+A call c.computeRoomPointsAt 149.685 162.201
+R [[160.33508, 19.562326], [143.62982, 19.562328], [126.926544, 19.811914], [110.22873, 20.311031], [93.540245, 21.05957], [76.86493, 22.057354], [60.206257, 23.304176], [43.56807, 24.79975], [26.954218, 26.543728], [14.733999, 28.011398], [14.733999, 245.7228], [9.71, 245.72273], [9.71, 304.7533], [14.733999, 304.75336], [14.733999, 448.629], [289.23102, 448.629], [289.23102, 28.0114], [277.0108, 26.543732], [260.39682, 24.79974], [243.75877, 23.304178], [227.1001, 22.057358], [210.42465, 21.059566], [193.73616, 20.311028], [177.03848, 19.811914]]
+A call c.getDimensionLinesAlongWall i:p1 i:w2
+R [DL(275.58353 448.629 289.23102 448.629 -18.969055),DL(14.733999 448.629 217.24452 448.629 -18.968933)]
+A call c.getMeasuringDimensionLineAt 5.482 24.782 false
+R DL(4.7359996 453.628 4.7359996 19.142563 -0.0)
+A call c.getMeasuringDimensionLineAt 290.854 20.516 false
+R null
+A call c.computeRoomPointsAt 21.744 -45.464
+R null
+A call c.getDimensionLinesAlongWall i:p0 i:w3
+R []
+A call c.getMeasuringDimensionLineAt 18.170 16.560 false
+R DL(4.7359996 19.142563 25.836191 16.608389 -0.0)
+A call c.getMeasuringDimensionLineAt 9.934 235.323 false
+R null
+A call c.computeRoomPointsAt 137.546 50.689
+R [[160.33508, 19.562326], [143.62982, 19.562328], [126.926544, 19.811914], [110.22873, 20.311031], [93.540245, 21.05957], [76.86493, 22.057354], [60.206257, 23.304176], [43.56807, 24.79975], [26.954218, 26.543728], [14.733999, 28.011398], [14.733999, 245.7228], [9.71, 245.72273], [9.71, 304.7533], [14.733999, 304.75336], [14.733999, 448.629], [289.23102, 448.629], [289.23102, 28.0114], [277.0108, 26.543732], [260.39682, 24.79974], [243.75877, 23.304178], [227.1001, 22.057358], [210.42465, 21.059566], [193.73616, 20.311028], [177.03848, 19.811914]]
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (43)
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.146 wallheight=250
+A wall w0 11.542 7.705 43.250 327.160 11.943 250 arc=0.100
+A wall w1 43.250 327.160 -274.617 358.711 11.943 250 start=w0 arc=-0.484
+A wall w2 -274.617 358.711 -306.325 39.256 11.943 250 start=w1
+A wall w3 -306.325 39.256 11.542 7.705 11.943 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 97.947 39.444 101.689 2.301 187.062 0 4.61345
+A piece p1 116.105 63.439 114.021 26.804 178.498 0 1.47186 kind=door wallthickness=0.9572 walldistance=0.0251
+A piece p2 57.802 23.544 175.411 -228.043 30.052 0 3.04266 kind=door wallthickness=0.2376 walldistance=0.2091
+A piece p3 95.504 58.654 140.479 -281.360 307.664 0 4.61347 kind=door wallthickness=0.4118 walldistance=0.2614
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p2 i:w3
+R [DL(-199.73221 22.674915 16.62033 1.2000872 -17.227282),DL(-306.91483 33.3137 -257.25156 28.3842 -17.227385)]
+A call c.getMeasuringDimensionLineAt 46.718 324.796 false
+R DL(43.250153 327.1606 49.21443 326.86853 0.0)
+A call c.getMeasuringDimensionLineAt -291.777 199.538 false
+R null
+A call c.computeRoomPointsAt 262.849 -51.666
+R null
+A call c.getDimensionLinesAlongWall i:p3 i:w2
+R [DL(-299.7929 44.60848 -278.47433 259.39087 -31.688097)]
+A call c.getMeasuringDimensionLineAt 15.516 16.878 false
+R DL(16.62033 1.2000872 20.0508 24.504244 -0.0)
+A call c.getMeasuringDimensionLineAt 30.298 165.126 false
+R null
+A call c.computeRoomPointsAt 105.389 244.901
+R null
+A call c.getDimensionLinesAlongWall i:p0 i:w0
+R []
+A call c.getMeasuringDimensionLineAt -280.325 367.464 false
+R null
+A call c.getMeasuringDimensionLineAt -304.410 35.471 false
+R DL(-306.91483 33.3137 16.62033 1.2000872 -0.0)
+A call c.computeRoomPointsAt -51.451 238.713
+R [[6.463902, 14.209891], [-198.39351, 34.543728], [-198.72493, 31.204517], [-256.56247, 36.94528], [-256.23102, 40.28459], [-299.7929, 44.60848], [-269.41797, 350.633], [-260.39865, 347.5618], [-244.04866, 342.45532], [-227.57391, 337.76697], [-210.98509, 333.49976], [-194.29295, 329.65643], [-177.50804, 326.23947], [-160.64185, 323.25122], [-143.70502, 320.6935], [-126.70853, 318.56805], [-109.663414, 316.8762], [-92.58042, 315.619], [-75.47127, 314.79736], [-58.346737, 314.41177], [-41.21794, 314.4625], [-24.095995, 314.94946], [-6.9920073, 315.8724], [10.083242, 317.2307], [27.118036, 319.0235], [36.916058, 320.30774], [36.365364, 309.66754], [35.34608, 291.8878], [34.228035, 274.11398], [33.01127, 256.34665], [31.69581, 238.58636], [30.281706, 220.83365], [28.768995, 203.08904], [27.157728, 185.35313], [25.447956, 167.62646], [23.639727, 149.90955], [21.7331, 132.20296], [19.728134, 114.50724], [17.62489, 96.82293], [15.423431, 79.15057], [13.123828, 61.490726], [10.7261505, 43.84392], [8.230473, 26.210712]]
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (44)
+A prefs unit=MILLIMETER magnetism=false wallthickness=10.145 wallheight=250
+A wall w0 1.852 -12.151 256.018 -12.151 15.474 250
+A wall w1 256.018 -12.151 256.018 193.946 15.474 250 start=w0
+A wall w2 256.018 193.946 1.852 193.946 15.474 250 start=w1 arc=-0.123
+A wall w3 1.852 193.946 1.852 -12.151 15.474 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 40.284 64.238 131.076 -38.028 119.262 0 4.71240
+A piece p1 78.724 49.62 182.565 105.635 -12.029 0 0.00000 kind=door wallthickness=0.5774 walldistance=0.0638
+A piece p2 99.545 68.737 172.628 121.338 237.340 0 3.14159
+A piece p3 119.423 10.821 70.352 240.459 38.208 0 1.57080 kind=door wallthickness=0.4327 walldistance=0.0270
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p3 i:w1
+R [DL(248.281 185.74944 248.281 97.91954 -23.232727)]
+A call c.getMeasuringDimensionLineAt 2.457 184.330 false
+R null
+A call c.getMeasuringDimensionLineAt 128.091 93.187 false
+R null
+A call c.computeRoomPointsAt 201.599 79.862
+R [[66.14121, -19.37295], [66.14121, -4.414], [9.589, -4.414], [9.589, 185.74944], [17.30506, 185.30406], [33.24012, 184.50716], [49.18084, 183.83276], [65.12627, 183.28093], [81.07547, 182.8517], [97.02651, 182.5451], [112.98043, 182.36113], [128.93529, 182.2998], [144.89015, 182.36113], [160.84406, 182.54512], [176.7961, 182.85173], [192.74529, 183.28098], [208.68973, 183.83278], [224.63045, 184.50717], [240.5655, 185.3041], [248.281, 185.74944], [248.281, -4.414], [245.90462, -4.414], [245.90465, -12.176], [235.01373, -12.176], [235.0137, -4.414], [145.1288, -4.414], [145.1288, -19.37295]]
+A call c.getDimensionLinesAlongWall i:p2 i:w2
+R []
+A call c.getMeasuringDimensionLineAt 7.085 189.300 false
+R null
+A call c.getMeasuringDimensionLineAt 131.984 93.917 false
+R null
+A call c.computeRoomPointsAt -30.385 82.893
+R null
+A call c.getDimensionLinesAlongWall i:p3 i:w1
+R [DL(248.281 185.74944 248.281 97.91954 -23.232727)]
+A call c.getMeasuringDimensionLineAt 261.084 202.293 false
+R null
+A call c.getMeasuringDimensionLineAt -1.477 94.232 false
+R null
+A call c.computeRoomPointsAt 164.878 40.591
+R [[66.14121, -19.37295], [66.14121, -4.414], [9.589, -4.414], [9.589, 185.74944], [17.30506, 185.30406], [33.24012, 184.50716], [49.18084, 183.83276], [65.12627, 183.28093], [81.07547, 182.8517], [97.02651, 182.5451], [112.98043, 182.36113], [128.93529, 182.2998], [144.89015, 182.36113], [160.84406, 182.54512], [176.7961, 182.85173], [192.74529, 183.28098], [208.68973, 183.83278], [224.63045, 184.50717], [240.5655, 185.3041], [248.281, 185.74944], [248.281, -4.414], [245.90462, -4.414], [245.90465, -12.176], [235.01373, -12.176], [235.0137, -4.414], [145.1288, -4.414], [145.1288, -19.37295]]
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (45)
+A prefs unit=CENTIMETER magnetism=false wallthickness=13.356 wallheight=250
+A wall w0 -7.836 9.780 310.040 9.780 19.658 250
+A wall w1 310.040 9.780 310.040 431.090 19.658 250 start=w0
+A wall w2 310.040 431.090 -7.836 431.090 19.658 250 start=w1
+A wall w3 -7.836 431.090 -7.836 9.780 19.658 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 116.552 39.278 208.456 95.924 40.745 0 3.14259
+A piece p1 91.614 45.493 146.144 -5.078 94.986 0 4.71240 kind=door wallthickness=0.6533 walldistance=0.2856
+A piece p2 83.908 17.1 71.094 173.796 450.626 0 6.28319
+A piece p3 95.242 25.982 159.720 256.235 -13.125 0 3.14159
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p2 i:w2
+R [DL(-7.836 440.919 131.84206 440.919 28.256836),DL(215.75005 440.919 310.04 440.919 28.257202)]
+A call c.getMeasuringDimensionLineAt -8.525 6.754 false
+R null
+A call c.getMeasuringDimensionLineAt 148.944 9.396 false
+R null
+A call c.computeRoomPointsAt 245.463 228.605
+R [[1.9930005, 19.609001], [1.9930005, 48.013454], [0.0041187205, 48.01343], [0.0030872785, 141.95868], [1.9930005, 141.9587], [1.9930005, 421.261], [300.211, 421.261], [300.211, 19.609001]]
+A call c.getDimensionLinesAlongWall i:p0 i:w0
+R []
+A call c.getMeasuringDimensionLineAt -4.366 439.405 false
+R DL(-7.836 440.919 -7.836 431.09 -0.0)
+A call c.getMeasuringDimensionLineAt 148.129 218.827 false
+R null
+A call c.computeRoomPointsAt -63.184 135.553
+R null
+A call c.getDimensionLinesAlongWall i:p2 i:w2
+R [DL(-7.836 440.919 131.84206 440.919 28.256836),DL(215.75005 440.919 310.04 440.919 28.257202)]
+A call c.getMeasuringDimensionLineAt 313.802 11.722 false
+R DL(310.04 9.78 319.86902 9.78 -0.0)
+A call c.getMeasuringDimensionLineAt 149.563 218.389 false
+R null
+A call c.computeRoomPointsAt 217.109 290.052
+R [[1.9930005, 19.609001], [1.9930005, 48.013454], [0.0041187205, 48.01343], [0.0030872785, 141.95868], [1.9930005, 141.9587], [1.9930005, 421.261], [300.211, 421.261], [300.211, 19.609001]]
+@ furniture groups of doors are doors for the room points
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A wall w2 400 0 400 300 10 250 start=w1
+A wall w3 400 300 0 300 10 250 start=w2
+A wall w4 0 300 0 0 10 250 start=w3
+A piece d1 90 10 200 100 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+A piece d2 90 10 200 300 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+A piece p1 40 40 40 200 150 0 0
+A group g1 Doors d1 d2
+A group g2 Things p1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.setWallAtStart i:w4
+A call w4.setWallAtEnd i:w1
+A call c.computeRoomPointsAt 200 150
+R [[54.653847, -1.525], [54.653847, 5.0], [5.0, 5.0], [5.0, 295.0], [395.0, 295.0], [395.0, 5.0], [345.34616, 5.0], [345.34616, -1.525], [254.65384, -1.525], [254.65384, 5.0], [145.34616, 5.0], [145.34616, -1.525]]
+A call c.computeRoomPointsAt 10 10
+R [[54.653847, -1.525], [54.653847, 5.0], [5.0, 5.0], [5.0, 295.0], [395.0, 295.0], [395.0, 5.0], [345.34616, 5.0], [345.34616, -1.525], [254.65384, -1.525], [254.65384, 5.0], [145.34616, 5.0], [145.34616, -1.525]]
+A call c.computeRoomPointsAt 1000 1000
+R null
+@ doors in the walls of a room make a door step in its points
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A wall w2 400 0 400 300 10 250 start=w1
+A wall w3 400 300 0 300 10 250 start=w2
+A wall w4 0 300 0 0 10 250 start=w3
+A piece d1 90 20 200 100 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+A piece d2 90 20 200 400 150 0 1.5708 kind=door wallthickness=0.5 walldistance=0.1
+A piece d3 90 20 200 250 300 0 3.1416 kind=door wallthickness=0.5 walldistance=0.1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.setWallAtStart i:w4
+A call w4.setWallAtEnd i:w1
+A call c.computeRoomPointsAt 200 150
+R [[54.71875, -3.025], [54.71875, 5.0], [5.0, 5.0], [5.0, 295.0], [204.7188, 295.0], [204.71875, 303.02466], [295.28122, 303.02533], [295.28128, 295.0], [395.0, 295.0], [395.0, 195.28123], [403.02484, 195.28127], [403.02515, 104.718765], [395.0, 104.71874], [395.0, 5.0], [145.28125, 5.0], [145.28125, -3.025]]
+A call c.computeRoomPointsAt 20 20
+R [[54.71875, -3.025], [54.71875, 5.0], [5.0, 5.0], [5.0, 295.0], [204.7188, 295.0], [204.71875, 303.02466], [295.28122, 303.02533], [295.28128, 295.0], [395.0, 295.0], [395.0, 195.28123], [403.02484, 195.28127], [403.02515, 104.718765], [395.0, 104.71874], [395.0, 5.0], [145.28125, 5.0], [145.28125, -3.025]]
+@ doors that do not cut the wall on both sides use the intersection of the door with the walls
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A wall w2 400 0 400 300 10 250 start=w1
+A wall w3 400 300 0 300 10 250 start=w2
+A wall w4 0 300 0 0 10 250 start=w3
+A piece p1 90 20 200 100 0 0 0
+A piece d1 90 20 200 300 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+A piece d2 90 8 200 100 300 0 0 kind=door wallthickness=0.5 walldistance=0.1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w1.setWallAtStart i:w4
+A call w4.setWallAtEnd i:w1
+A call c.computeRoomPointsAt 200 150
+R [[254.71875, -3.025], [254.71875, 5.0], [5.0, 5.0], [5.0, 295.0], [54.407894, 295.0], [54.407894, 298.82498], [145.5921, 298.82498], [145.5921, 295.0], [395.0, 295.0], [395.0, 5.0], [345.28125, 5.0], [345.28125, -3.025]]

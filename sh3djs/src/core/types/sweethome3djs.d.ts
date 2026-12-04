@@ -526,6 +526,11 @@ declare namespace Currency {
  * @private
  */
 declare namespace Path2DFloat {
+    /**
+     * Returns the x, y pairs of the float array <code>coordinates</code> turned in place by <code>transform</code> (left as they are when it is
+     * null), each rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> stores them; the array is returned.
+     */
+    function transformed(coordinates: number[], transform: java.awt.geom.AffineTransform | null): number[];
     /** Returns the path of <code>new Rectangle2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */
     function rectangle(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
     /** Returns the path of <code>new Ellipse2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */

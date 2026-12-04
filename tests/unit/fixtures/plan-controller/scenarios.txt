@@ -2543,3 +2543,169 @@ prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthick
 new
 call c.computeIntersection fa:192.28,155.42 fa:199.67001,-96.15 fa:39.320007,96.240005 fa:258.91,197.04001
 call c.computeIntersection 192.28 155.42 199.67001 -96.15 39.320007 96.240005 258.91 197.04001
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (41)
+prefs unit=METER magnetism=false wallthickness=19.975 wallheight=250
+wall w0 -41.331 20.068 355.063 20.068 14.427 250
+wall w1 355.063 20.068 355.063 367.860 14.427 250 start=w0
+wall w2 355.063 367.860 -41.331 367.860 14.427 250 start=w1
+wall w3 -41.331 367.860 -41.331 20.068 14.427 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 49.284 11.073 114.361 67.294 5.162 0 3.14159 kind=door wallthickness=0.6387 walldistance=0.2094
+piece p1 66.499 32.405 98.078 259.142 22.248 0 3.14159 kind=door wallthickness=0.3618 walldistance=0.1745
+new
+call c.getDimensionLinesAlongWall i:p1 i:w0
+call c.getMeasuringDimensionLineAt 358.309 24.805 false
+call c.getMeasuringDimensionLineAt 154.314 371.111 false
+call c.computeRoomPointsAt 149.004 201.557
+call c.getDimensionLinesAlongWall i:p0 i:w0
+call c.getMeasuringDimensionLineAt 361.256 376.562 false
+call c.getMeasuringDimensionLineAt -45.057 366.509 false
+call c.computeRoomPointsAt 19.877 58.731
+call c.getDimensionLinesAlongWall i:p1 i:w0
+call c.getMeasuringDimensionLineAt 353.035 15.964 false
+call c.getMeasuringDimensionLineAt -39.199 193.721 false
+call c.computeRoomPointsAt 174.586 233.023
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (42)
+prefs unit=METER magnetism=false wallthickness=14.678 wallheight=250
+wall w0 9.735 23.577 294.230 23.577 9.998 250 arc=0.254
+wall w1 294.230 23.577 294.230 453.628 9.998 250 start=w0
+wall w2 294.230 453.628 9.735 453.628 9.998 250 start=w1
+wall w3 9.735 453.628 9.735 23.577 9.998 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 58.446 53.121 111.502 9.158 275.238 0 4.71240 kind=door wallthickness=0.8318 walldistance=0.2988
+piece p1 58.339 12.294 196.365 246.414 440.807 0 3.14159 kind=door wallthickness=0.6536 walldistance=0.0576
+new
+call c.setScale 2
+call c.getDimensionLinesAlongWall i:p0 i:w3
+call c.getMeasuringDimensionLineAt 16.219 458.925 false
+call c.getMeasuringDimensionLineAt 11.528 237.711 false
+call c.computeRoomPointsAt 149.685 162.201
+call c.getDimensionLinesAlongWall i:p1 i:w2
+call c.getMeasuringDimensionLineAt 5.482 24.782 false
+call c.getMeasuringDimensionLineAt 290.854 20.516 false
+call c.computeRoomPointsAt 21.744 -45.464
+call c.getDimensionLinesAlongWall i:p0 i:w3
+call c.getMeasuringDimensionLineAt 18.170 16.560 false
+call c.getMeasuringDimensionLineAt 9.934 235.323 false
+call c.computeRoomPointsAt 137.546 50.689
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (43)
+prefs unit=CENTIMETER magnetism=false wallthickness=7.146 wallheight=250
+wall w0 11.542 7.705 43.250 327.160 11.943 250 arc=0.100
+wall w1 43.250 327.160 -274.617 358.711 11.943 250 start=w0 arc=-0.484
+wall w2 -274.617 358.711 -306.325 39.256 11.943 250 start=w1
+wall w3 -306.325 39.256 11.542 7.705 11.943 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 97.947 39.444 101.689 2.301 187.062 0 4.61345
+piece p1 116.105 63.439 114.021 26.804 178.498 0 1.47186 kind=door wallthickness=0.9572 walldistance=0.0251
+piece p2 57.802 23.544 175.411 -228.043 30.052 0 3.04266 kind=door wallthickness=0.2376 walldistance=0.2091
+piece p3 95.504 58.654 140.479 -281.360 307.664 0 4.61347 kind=door wallthickness=0.4118 walldistance=0.2614
+new
+call c.getDimensionLinesAlongWall i:p2 i:w3
+call c.getMeasuringDimensionLineAt 46.718 324.796 false
+call c.getMeasuringDimensionLineAt -291.777 199.538 false
+call c.computeRoomPointsAt 262.849 -51.666
+call c.getDimensionLinesAlongWall i:p3 i:w2
+call c.getMeasuringDimensionLineAt 15.516 16.878 false
+call c.getMeasuringDimensionLineAt 30.298 165.126 false
+call c.computeRoomPointsAt 105.389 244.901
+call c.getDimensionLinesAlongWall i:p0 i:w0
+call c.getMeasuringDimensionLineAt -280.325 367.464 false
+call c.getMeasuringDimensionLineAt -304.410 35.471 false
+call c.computeRoomPointsAt -51.451 238.713
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (44)
+prefs unit=MILLIMETER magnetism=false wallthickness=10.145 wallheight=250
+wall w0 1.852 -12.151 256.018 -12.151 15.474 250
+wall w1 256.018 -12.151 256.018 193.946 15.474 250 start=w0
+wall w2 256.018 193.946 1.852 193.946 15.474 250 start=w1 arc=-0.123
+wall w3 1.852 193.946 1.852 -12.151 15.474 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 40.284 64.238 131.076 -38.028 119.262 0 4.71240
+piece p1 78.724 49.62 182.565 105.635 -12.029 0 0.00000 kind=door wallthickness=0.5774 walldistance=0.0638
+piece p2 99.545 68.737 172.628 121.338 237.340 0 3.14159
+piece p3 119.423 10.821 70.352 240.459 38.208 0 1.57080 kind=door wallthickness=0.4327 walldistance=0.0270
+new
+call c.getDimensionLinesAlongWall i:p3 i:w1
+call c.getMeasuringDimensionLineAt 2.457 184.330 false
+call c.getMeasuringDimensionLineAt 128.091 93.187 false
+call c.computeRoomPointsAt 201.599 79.862
+call c.getDimensionLinesAlongWall i:p2 i:w2
+call c.getMeasuringDimensionLineAt 7.085 189.300 false
+call c.getMeasuringDimensionLineAt 131.984 93.917 false
+call c.computeRoomPointsAt -30.385 82.893
+call c.getDimensionLinesAlongWall i:p3 i:w1
+call c.getMeasuringDimensionLineAt 261.084 202.293 false
+call c.getMeasuringDimensionLineAt -1.477 94.232 false
+call c.computeRoomPointsAt 164.878 40.591
+@ defect 466, getDimensionLinesAlongWall: a witness of the float steps (45)
+prefs unit=CENTIMETER magnetism=false wallthickness=13.356 wallheight=250
+wall w0 -7.836 9.780 310.040 9.780 19.658 250
+wall w1 310.040 9.780 310.040 431.090 19.658 250 start=w0
+wall w2 310.040 431.090 -7.836 431.090 19.658 250 start=w1
+wall w3 -7.836 431.090 -7.836 9.780 19.658 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 116.552 39.278 208.456 95.924 40.745 0 3.14259
+piece p1 91.614 45.493 146.144 -5.078 94.986 0 4.71240 kind=door wallthickness=0.6533 walldistance=0.2856
+piece p2 83.908 17.1 71.094 173.796 450.626 0 6.28319
+piece p3 95.242 25.982 159.720 256.235 -13.125 0 3.14159
+new
+call c.getDimensionLinesAlongWall i:p2 i:w2
+call c.getMeasuringDimensionLineAt -8.525 6.754 false
+call c.getMeasuringDimensionLineAt 148.944 9.396 false
+call c.computeRoomPointsAt 245.463 228.605
+call c.getDimensionLinesAlongWall i:p0 i:w0
+call c.getMeasuringDimensionLineAt -4.366 439.405 false
+call c.getMeasuringDimensionLineAt 148.129 218.827 false
+call c.computeRoomPointsAt -63.184 135.553
+call c.getDimensionLinesAlongWall i:p2 i:w2
+call c.getMeasuringDimensionLineAt 313.802 11.722 false
+call c.getMeasuringDimensionLineAt 149.563 218.389 false
+call c.computeRoomPointsAt 217.109 290.052
+@ furniture groups of doors are doors for the room points
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+wall w3 400 300 0 300 10 250 start=w2
+wall w4 0 300 0 0 10 250 start=w3
+piece d1 90 10 200 100 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+piece d2 90 10 200 300 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+piece p1 40 40 40 200 150 0 0
+group g1 Doors d1 d2
+group g2 Things p1
+new
+call w1.setWallAtStart i:w4
+call w4.setWallAtEnd i:w1
+call c.computeRoomPointsAt 200 150
+call c.computeRoomPointsAt 10 10
+call c.computeRoomPointsAt 1000 1000
+@ doors in the walls of a room make a door step in its points
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+wall w3 400 300 0 300 10 250 start=w2
+wall w4 0 300 0 0 10 250 start=w3
+piece d1 90 20 200 100 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+piece d2 90 20 200 400 150 0 1.5708 kind=door wallthickness=0.5 walldistance=0.1
+piece d3 90 20 200 250 300 0 3.1416 kind=door wallthickness=0.5 walldistance=0.1
+new
+call w1.setWallAtStart i:w4
+call w4.setWallAtEnd i:w1
+call c.computeRoomPointsAt 200 150
+call c.computeRoomPointsAt 20 20
+@ doors that do not cut the wall on both sides use the intersection of the door with the walls
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+wall w3 400 300 0 300 10 250 start=w2
+wall w4 0 300 0 0 10 250 start=w3
+piece p1 90 20 200 100 0 0 0
+piece d1 90 20 200 300 0 0 0 kind=door wallthickness=0.5 walldistance=0.1
+piece d2 90 8 200 100 300 0 0 kind=door wallthickness=0.5 walldistance=0.1
+new
+call w1.setWallAtStart i:w4
+call w4.setWallAtEnd i:w1
+call c.computeRoomPointsAt 200 150
