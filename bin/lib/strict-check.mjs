@@ -78,9 +78,21 @@ export function anyProblems(root, files) {
   return out;
 }
 
+// The words JSweet writes between the stars of a marker comment (V3-FR-1): the Java method it erased (get, asList), the access it
+// kept (private), the enum's Enum.name. Harvested from the converted HomeController, HomeController3D, FurnitureController,
+// HomeFurnitureController (at cc04a91) and PlanController, the file of the next plan. A listed word only: a one-word comment of
+// ours (a comment saying empty) is not a marker.
+const JSWEET_MARKER_WORDS = ['get', 'size', 'private', 'asList', 'add', 'name', 'toArray', 'isEmpty', 'floatValue', 'remove', 'contains',
+  'toDegrees', 'equals', 'put', 'signum', 'addAll', 'parseFloat', 'toRadians', 'entrySet', 'emptyList', 'currentTimeMillis', 'clone',
+  'booleanValue', 'Enum.name', 'sort', 'compare', 'valueOf', 'deepEquals', 'values', 'unmodifiableList', 'startsWith', 'removeAll',
+  'lastKey', 'keySet', 'isInfinite', 'doubleValue', 'intValue', 'longValue', 'disjoint', 'containsAll', 'singletonMap', 'setScale',
+  'set', 'reverse', 'iterator', 'getDefaultFractionDigits', 'emptyMap', 'clear'];
+
 /** The JSweet idioms a finished file no longer holds (V3-T7-F3), each a [pattern, label]. `<any>` and `getSubList<any>` are `any`s: anyProblems counts them. */
 const IDIOMS = [
-  [/\/\* [A-Za-z]+ \*\//g, 'JSweet method marker', (m) => m],      // JSweet's `/* contains */`, `/* floatValue */`: one word between the stars
+  // `/* contains */`, `/*private*/`, `/* Enum.name */`, `/* erased method exists(java.lang.String) */`: JSweet's own words, spaces optional
+  [new RegExp(`/\\* ?(?:${JSWEET_MARKER_WORDS.map((w) => w.replace('.', '\\.')).join('|')}|erased method [^*]*?) ?\\*/`, 'g'), 'JSweet method marker', (m) => m],
+  [/__com_eteks_\w+/g, 'JSweet mangled field', (m) => m],            // `__com_eteks_sweethome3d_viewcontroller_PlanController_home`
   [/for ?\(let index\d+/g, 'JSweet numbered loop index', (m) => m],  // `for(let index1 =`: JSweet numbers the nested ones; a plain `index` loop is ours
   [/\$java_/g, 'JSweet $java_ name', () => ''],
 ];

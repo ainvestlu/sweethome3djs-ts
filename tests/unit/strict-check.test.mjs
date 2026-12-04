@@ -121,7 +121,7 @@ test('--check fails on a listed file with an any that compiles under --strict', 
   } finally { rmSync(root, { recursive: true }); }
 });
 
-test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3); plain code and an indexed loop are none', () => {
+test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, V3-FR-1: spaces optional, dotted markers, mangled fields, no plain one-word comment); plain code and an indexed loop are none', () => {
   const text = [
     'var ok = 1;',                                             // 1
     'for (let index = 0; index < a.length; index++) {}',       // 2: an indexed loop of our own is fine
@@ -133,6 +133,10 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3);
     'var g = $java_lang_Object;',                              // 8
     '// a comment of several words /* not a marker */ is not a marker',  // 9
     'var h = 1; /* two words */',                              // 10
+    'var i = a./*private*/b; var j = /* Enum.name */k;',       // 11: spaces optional; a dotted marker
+    'var l = this.__com_eteks_sweethome3d_X_home;',            // 12: a mangled field
+    'var m = 1; /* empty */ var n = /*empty*/ 2;',             // 13: a one-word comment of ours is no marker
+    'var o = p /* erased method exists(java.lang.String) */;', // 14
   ].join('\n') + '\n';
   const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: text });
   try {
@@ -145,6 +149,10 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3);
       `${BAD}:6: JSweet method marker /* toArray */`,
       `${BAD}:7: JSweet numbered loop index for(let index12`,
       `${BAD}:8: JSweet $java_ name`,
+      `${BAD}:11: JSweet method marker /*private*/`,
+      `${BAD}:11: JSweet method marker /* Enum.name */`,
+      `${BAD}:12: JSweet mangled field __com_eteks_sweethome3d_X_home`,
+      `${BAD}:14: JSweet method marker /* erased method exists(java.lang.String) */`,
     ]);
   } finally { rmSync(root, { recursive: true }); }
 });
