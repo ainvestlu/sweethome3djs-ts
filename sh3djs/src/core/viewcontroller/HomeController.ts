@@ -2201,6 +2201,9 @@ namespace HomeController {
                         controller.preferences.write();
                         /* remove */(a => { let index = a.indexOf(controller.preferences); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(UserPreferencesChangeListener.writingPreferences_$LI$());
                     } catch(ex) {
+                        if (!(ex instanceof RecorderException)){
+                            throw ex;
+                        }
                         controller.getView().showError(controller.preferences.getLocalizedString(HomeController, "savePreferencesError"));
                     }
                 });

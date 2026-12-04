@@ -1585,3 +1585,10 @@ call c.getView
 select w1
 call c.paste list:w1d
 items
+# defect 445
+@ a write of the preferences that fails with another exception than a RecorderException is not caught
+prefs failwrite=runtime
+new app
+call c.getView
+prefs magnetism=true
+prefs magnetism=false

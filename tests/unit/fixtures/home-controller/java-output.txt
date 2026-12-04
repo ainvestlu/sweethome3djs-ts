@@ -8456,3 +8456,128 @@ V setUndoRedoName 'Undo undoPasteName' null
 A items
 W w1 0.0 0.0 100.0 0.0 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
 W w1d -0.0 0.0 100.0 0.0 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+@ a write of the preferences that fails with another exception than a RecorderException is not caught
+A prefs failwrite=runtime
+A new app
+A call c.getView
+F createHomeView home preferences controller
+V setEnabled NEW_HOME true
+V setEnabled NEW_HOME_FROM_EXAMPLE true
+V setEnabled OPEN true
+V setEnabled DELETE_RECENT_HOMES false
+V setEnabled CLOSE true
+V setEnabled SAVE true
+V setEnabled SAVE_AS true
+V setEnabled SAVE_AND_COMPRESS true
+V setEnabled PAGE_SETUP true
+V setEnabled PRINT_PREVIEW true
+V setEnabled PRINT true
+V setEnabled PRINT_TO_PDF true
+V setEnabled PREFERENCES true
+V setEnabled EXIT true
+V setEnabled IMPORT_FURNITURE true
+V setEnabled IMPORT_FURNITURE_LIBRARY true
+V setEnabled IMPORT_TEXTURE true
+V setEnabled IMPORT_TEXTURES_LIBRARY true
+V setEnabled SORT_HOME_FURNITURE_BY_CATALOG_ID true
+V setEnabled SORT_HOME_FURNITURE_BY_NAME true
+V setEnabled SORT_HOME_FURNITURE_BY_DESCRIPTION true
+V setEnabled SORT_HOME_FURNITURE_BY_CREATOR true
+V setEnabled SORT_HOME_FURNITURE_BY_LICENSE true
+V setEnabled SORT_HOME_FURNITURE_BY_WIDTH true
+V setEnabled SORT_HOME_FURNITURE_BY_HEIGHT true
+V setEnabled SORT_HOME_FURNITURE_BY_DEPTH true
+V setEnabled SORT_HOME_FURNITURE_BY_X true
+V setEnabled SORT_HOME_FURNITURE_BY_Y true
+V setEnabled SORT_HOME_FURNITURE_BY_ELEVATION true
+V setEnabled SORT_HOME_FURNITURE_BY_ANGLE true
+V setEnabled SORT_HOME_FURNITURE_BY_LEVEL true
+V setEnabled SORT_HOME_FURNITURE_BY_MODEL_SIZE true
+V setEnabled SORT_HOME_FURNITURE_BY_COLOR true
+V setEnabled SORT_HOME_FURNITURE_BY_TEXTURE true
+V setEnabled SORT_HOME_FURNITURE_BY_MOVABILITY true
+V setEnabled SORT_HOME_FURNITURE_BY_TYPE true
+V setEnabled SORT_HOME_FURNITURE_BY_VISIBILITY true
+V setEnabled SORT_HOME_FURNITURE_BY_PRICE true
+V setEnabled SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX_PERCENTAGE true
+V setEnabled SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX true
+V setEnabled SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED true
+V setEnabled SORT_HOME_FURNITURE_BY_DESCENDING_ORDER false
+V setEnabled DISPLAY_HOME_FURNITURE_CATALOG_ID true
+V setEnabled DISPLAY_HOME_FURNITURE_NAME true
+V setEnabled DISPLAY_HOME_FURNITURE_DESCRIPTION true
+V setEnabled DISPLAY_HOME_FURNITURE_CREATOR true
+V setEnabled DISPLAY_HOME_FURNITURE_LICENSE true
+V setEnabled DISPLAY_HOME_FURNITURE_WIDTH true
+V setEnabled DISPLAY_HOME_FURNITURE_DEPTH true
+V setEnabled DISPLAY_HOME_FURNITURE_HEIGHT true
+V setEnabled DISPLAY_HOME_FURNITURE_X true
+V setEnabled DISPLAY_HOME_FURNITURE_Y true
+V setEnabled DISPLAY_HOME_FURNITURE_ELEVATION true
+V setEnabled DISPLAY_HOME_FURNITURE_ANGLE true
+V setEnabled DISPLAY_HOME_FURNITURE_LEVEL true
+V setEnabled DISPLAY_HOME_FURNITURE_MODEL_SIZE true
+V setEnabled DISPLAY_HOME_FURNITURE_COLOR true
+V setEnabled DISPLAY_HOME_FURNITURE_TEXTURE true
+V setEnabled DISPLAY_HOME_FURNITURE_MOVABLE true
+V setEnabled DISPLAY_HOME_FURNITURE_DOOR_OR_WINDOW true
+V setEnabled DISPLAY_HOME_FURNITURE_VISIBLE true
+V setEnabled DISPLAY_HOME_FURNITURE_PRICE true
+V setEnabled DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE true
+V setEnabled DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX true
+V setEnabled DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED true
+V setEnabled EXPORT_TO_CSV true
+V setEnabled SELECT true
+V setEnabled PAN true
+V setEnabled LOCK_BASE_PLAN true
+V setEnabled UNLOCK_BASE_PLAN true
+V setEnabled ENABLE_MAGNETISM true
+V setEnabled DISABLE_MAGNETISM true
+V setEnabled MODIFY_COMPASS true
+V setEnabled IMPORT_BACKGROUND_IMAGE true
+V setEnabled MODIFY_BACKGROUND_IMAGE false
+V setEnabled HIDE_BACKGROUND_IMAGE false
+V setEnabled SHOW_BACKGROUND_IMAGE false
+V setEnabled DELETE_BACKGROUND_IMAGE false
+F createPlanView home preferences controller
+V setEnabled ADD_LEVEL true
+V setEnabled ADD_LEVEL_AT_SAME_ELEVATION true
+V setEnabled SELECT_ALL_AT_ALL_LEVELS false
+V setEnabled MAKE_LEVEL_VIEWABLE false
+V setEnabled MAKE_LEVEL_UNVIEWABLE false
+V setEnabled MAKE_LEVEL_ONLY_VIEWABLE_ONE false
+V setEnabled MAKE_ALL_LEVELS_VIEWABLE false
+V setEnabled MODIFY_LEVEL false
+V setEnabled DELETE_LEVEL false
+V setEnabled DISPLAY_ALL_LEVELS false
+V setEnabled DISPLAY_SELECTED_LEVEL false
+V setEnabled ZOOM_IN true
+V setEnabled ZOOM_OUT true
+V setEnabled EXPORT_TO_SVG true
+V setEnabled VIEW_FROM_TOP true
+V setEnabled VIEW_FROM_OBSERVER true
+V setEnabled MODIFY_OBSERVER false
+V setEnabled STORE_POINT_OF_VIEW true
+V setEnabled DELETE_POINTS_OF_VIEW false
+V setEnabled CREATE_PHOTOS_AT_POINTS_OF_VIEW false
+V setEnabled DETACH_3D_VIEW true
+V setEnabled ATTACH_3D_VIEW true
+V setEnabled VIEW_FROM_OBSERVER true
+V setEnabled MODIFY_3D_ATTRIBUTES true
+V setEnabled CREATE_PHOTO true
+V setEnabled CREATE_VIDEO true
+V setEnabled EXPORT_TO_OBJ true
+V setEnabled HELP true
+V setEnabled ABOUT true
+V setEnabled CREATE_WALLS true
+V setEnabled CREATE_ROOMS true
+V setEnabled CREATE_POLYLINES true
+V setEnabled CREATE_DIMENSION_LINES true
+V setEnabled CREATE_LABELS true
+V setTransferEnabled true
+R view:home
+A prefs magnetism=true
+V invokeLater
+P write
+X java.lang.IllegalStateException: boom
+A prefs magnetism=false
