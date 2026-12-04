@@ -26,8 +26,6 @@ interface TransferableView extends View {
     /**
      * Returns data at given types for transfer purpose.
      * Caution : this method can be called from a separate thread.
-     * @param {TransferableView.DataType} dataType
-     * @return {Object}
      */
     createTransferData(dataType: TransferableView.DataType): unknown;
 }
@@ -57,7 +55,6 @@ namespace TransferableView {
 
         /**
          * 
-         * @return {string}
          */
         public toString(): string {
             return this.__name;

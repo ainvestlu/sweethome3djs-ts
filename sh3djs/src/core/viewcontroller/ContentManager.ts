@@ -25,34 +25,23 @@
 interface ContentManager {
     /**
      * Returns a {@link Content} object that references a given content location.
-     * @param {string} contentLocation
-     * @return {Object}
      */
     getContent(contentLocation: string): Content;
 
     /**
      * Returns a human readable string for a given content location.
-     * @param {string} contentLocation
-     * @param {ContentManager.ContentType} contentType
-     * @return {string}
      */
     getPresentationName(contentLocation: string, contentType: ContentManager.ContentType): string;
 
     /**
      * Returns <code>true</code> if the content location in parameter is accepted
      * for <code>contentType</code>.
-     * @param {string} contentLocation
-     * @param {ContentManager.ContentType} contentType
-     * @return {boolean}
      */
     isAcceptable(contentLocation: string, contentType: ContentManager.ContentType): boolean;
 
     /**
      * Returns the content location chosen by user with an open content dialog.
-     * @return {string} the chosen content location or <code>null</code> if user canceled its choice.
-     * @param {Object} parentView
-     * @param {string} dialogTitle
-     * @param {ContentManager.ContentType} contentType
+     * @return the chosen content location or <code>null</code> if user canceled its choice.
      */
     showOpenDialog(parentView: View, dialogTitle: string, contentType: ContentManager.ContentType): string | null;
 
@@ -60,11 +49,7 @@ interface ContentManager {
      * Returns the content location chosen by user with a save content dialog.
      * If the returned location already exists, this method should have confirmed
      * if the user wants to overwrite it before return.
-     * @return {string} the chosen content location or <code>null</code> if user canceled its choice.
-     * @param {Object} parentView
-     * @param {string} dialogTitle
-     * @param {ContentManager.ContentType} contentType
-     * @param {string} location
+     * @return the chosen content location or <code>null</code> if user canceled its choice.
      */
     showSaveDialog(parentView: View, dialogTitle: string, contentType: ContentManager.ContentType, location: string): string | null;
 }

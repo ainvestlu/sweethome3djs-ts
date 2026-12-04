@@ -25,172 +25,138 @@
 interface HomeView extends View {
     /**
      * Enables or disables the action matching <code>actionType</code>.
-     * @param {HomeView.ActionType} actionType
-     * @param {boolean} enabled
      */
     setEnabled(actionType: HomeView.ActionType, enabled: boolean): void;
 
     /**
      * Enables or disables the action matching <code>actionKey</code>.
-     * @param {string} actionKey
-     * @param {boolean} enabled
      */
     setActionEnabled(actionKey: string, enabled: boolean): void;
 
     /**
      * Sets the name and tool tip of undo and redo actions. If a parameter is <code>null</code>,
      * the properties will be reset to their initial values.
-     * @param {string} undoText
-     * @param {string} redoText
      */
     setUndoRedoName(undoText: string | null, redoText: string | null): void;
 
     /**
      * Enables or disables transfer between components.
-     * @param {boolean} enabled
      */
     setTransferEnabled(enabled: boolean): void;
 
     /**
      * Detaches the given <code>view</code> from home view.
-     * @param {Object} view
      */
     detachView(view: View): void;
 
     /**
      * Attaches the given <code>view</code> to home view.
-     * @param {Object} view
      */
     attachView(view: View): void;
 
     /**
      * Displays a content chooser open dialog to choose the name of a home.
-     * @return {string}
      */
     showOpenDialog(): string;
 
     /**
      * Displays a dialog that lets user choose what he wants
      * to do with a damaged home he tries to open it.
-     * @param {string} homeName
-     * @param {Home} damagedHome
-     * @param {*[]} invalidContent
-     * @return {HomeView.OpenDamagedHomeAnswer}
      */
     confirmOpenDamagedHome(homeName: string, damagedHome: Home, invalidContent: Array<Content>): HomeView.OpenDamagedHomeAnswer;
 
     /**
      * Displays a dialog to let the user choose a home example.
-     * @return {string}
      */
     showNewHomeFromExampleDialog(): string;
 
     /**
      * Displays a content chooser open dialog to choose a language library.
-     * @return {string}
      */
     showImportLanguageLibraryDialog(): string;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
      * an existing language library or not.
-     * @param {string} languageLibraryName
-     * @return {boolean}
      */
     confirmReplaceLanguageLibrary(languageLibraryName: string): boolean;
 
     /**
      * Displays a content chooser open dialog to choose a furniture library.
-     * @return {string}
      */
     showImportFurnitureLibraryDialog(): string;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
      * an existing furniture library or not.
-     * @param {string} furnitureLibraryName
-     * @return {boolean}
      */
     confirmReplaceFurnitureLibrary(furnitureLibraryName: string): boolean;
 
     /**
      * Displays a content chooser open dialog to choose a textures library.
-     * @return {string}
      */
     showImportTexturesLibraryDialog(): string;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
      * an existing textures library or not.
-     * @param {string} texturesLibraryName
-     * @return {boolean}
      */
     confirmReplaceTexturesLibrary(texturesLibraryName: string): boolean;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
      * an existing plug-in or not.
-     * @param {string} pluginName
-     * @return {boolean}
      */
     confirmReplacePlugin(pluginName: string): boolean;
 
     /**
      * Displays a content chooser save dialog to choose the name of a home.
-     * @param {string} homeName
-     * @return {string}
      */
     showSaveDialog(homeName: string): string;
 
     /**
      * Displays a dialog that lets user choose whether he wants to save
      * the current home or not.
-     * @return {HomeView.SaveAnswer} {@link SaveAnswer#SAVE} if user chose to save home,
+     * @return {@link SaveAnswer#SAVE} if user chose to save home,
      * {@link SaveAnswer#DO_NOT_SAVE} if user don't want to save home,
      * or {@link SaveAnswer#CANCEL} if doesn't want to continue current operation.
-     * @param {string} homeName
      */
     confirmSave(homeName: string): HomeView.SaveAnswer;
 
     /**
      * Displays a dialog that let user choose whether he wants to save
      * a home that was created with a newer version of Sweet Home 3D.
-     * @return {boolean} <code>true</code> if user confirmed to save.
-     * @param {string} homeName
+     * @return <code>true</code> if user confirmed to save.
      */
     confirmSaveNewerHome(homeName: string): boolean;
 
     /**
      * Displays a dialog that let user choose whether he wants to delete
      * the selected furniture from catalog or not.
-     * @return {boolean} <code>true</code> if user confirmed to delete.
+     * @return <code>true</code> if user confirmed to delete.
      */
     confirmDeleteCatalogSelection(): boolean;
 
     /**
      * Displays a dialog that let user choose whether he wants to exit
      * application or not.
-     * @return {boolean} <code>true</code> if user confirmed to exit.
+     * @return <code>true</code> if user confirmed to exit.
      */
     confirmExit(): boolean;
 
     /**
      * Displays <code>message</code> in an error message box.
-     * @param {string} message
      */
     showError(message: string): void;
 
     /**
      * Displays <code>message</code> in a message box.
-     * @param {string} message
      */
     showMessage(message: string): void;
 
     /**
      * Displays the tip matching <code>actionTipKey</code> and
      * returns <code>true</code> if the user chose not to display again the tip.
-     * @param {string} actionTipKey
-     * @return {boolean}
      */
     showActionTipMessage(actionTipKey: string): boolean;
 
@@ -201,7 +167,7 @@ interface HomeView extends View {
 
     /**
      * Shows a print dialog to print the home displayed by this pane.
-     * @return {() => void} a print task to execute or <code>null</code> if the user canceled print.
+     * @return a print task to execute or <code>null</code> if the user canceled print.
      * The <code>call</code> method of the returned task may throw a
      * {@link RecorderException} exception if print failed
      * or an {@link InterruptedRecorderException}
@@ -211,8 +177,6 @@ interface HomeView extends View {
 
     /**
      * Shows a content chooser save dialog to print a home in a PDF file.
-     * @param {string} homeName
-     * @return {string}
      */
     showPrintToPDFDialog(homeName: string): string;
 
@@ -220,93 +184,74 @@ interface HomeView extends View {
      * Prints a home to a given PDF file. This method may be overridden
      * to write to another kind of output stream.
      * Caution !!! This method may be called from a threaded task.
-     * @param {string} pdfFile
      */
     printToPDF(pdfFile: string): void;
 
     /**
      * Shows a content chooser save dialog to export furniture list in a CSV file.
-     * @param {string} name
-     * @return {string}
      */
     showExportToCSVDialog(name: string): string;
 
     /**
      * Exports furniture list to a given SVG file.
      * Caution !!! This method may be called from a threaded task.
-     * @param {string} csvName
      */
     exportToCSV(csvName: string): void;
 
     /**
      * Shows a content chooser save dialog to export a home plan in a SVG file.
-     * @param {string} name
-     * @return {string}
      */
     showExportToSVGDialog(name: string): string;
 
     /**
      * Exports the plan objects to a given SVG file.
      * Caution !!! This method may be called from a threaded task.
-     * @param {string} svgName
      */
     exportToSVG(svgName: string): void;
 
     /**
      * Shows a content chooser save dialog to export a 3D home in a OBJ file.
-     * @param {string} homeName
-     * @return {string}
      */
     showExportToOBJDialog(homeName: string): string;
 
     /**
      * Exports the 3D home objects to a given OBJ file.
      * Caution !!! This method may be called from a threaded task.
-     * @param {string} objFile
      */
     exportToOBJ(objFile: string): void;
 
     /**
      * Displays a dialog that lets the user choose a name for the current camera.
-     * @param {string} cameraName
-     * @return {string}
      */
     showStoreCameraDialog(cameraName: string): string;
 
     /**
      * Displays a dialog showing the list of cameras stored in home
      * and returns the ones selected by the user to be deleted.
-     * @return {Camera[]}
      */
     showDeletedCamerasDialog(): Array<Camera>;
 
     /**
      * Returns <code>true</code> if clipboard contains data that
      * components are able to handle.
-     * @return {boolean}
      */
     isClipboardEmpty(): boolean;
 
     /**
      * Returns the list of selectable items that are currently in clipboard
      * or <code>null</code> if clipboard doesn't contain any selectable item.
-     * @return {*[]}
      */
     getClipboardItems(): Array<Selectable> | null;
 
     /**
      * Displays the given message and returns <code>false</code> if the user
      * doesn't want to be informed of the displayed updates and <code>showOnlyMessage</code> is <code>false</code>.
-     * @param {string} updatesMessage
-     * @param {boolean} showOnlyMessage
-     * @return {boolean}
      */
     showUpdatesMessage(updatesMessage: string, showOnlyMessage: boolean): boolean;
 
     /**
      * Execute <code>runnable</code> asynchronously in the thread
      * that manages toolkit events.
-     * @param {() => void} runnable
      */
     invokeLater(runnable: () => void): void;
 }

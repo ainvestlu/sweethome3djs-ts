@@ -1707,7 +1707,6 @@ class HomeFurnitureController implements Controller {
 
     /**
      * Modifies furniture properties with the values in parameter.
-     * @private
      */
     public static doModifyFurniture(modifiedFurniture: HomeFurnitureController.ModifiedPieceOfFurniture[], modification: HomeFurnitureController.FurnitureModification): void {
         let price = modification.price;

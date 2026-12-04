@@ -25,13 +25,11 @@
 interface FurnitureView extends TransferableView, ExportableView {
     /**
      * Sets the filter applied to the furniture.
-     * @param {Object} furnitureFilter
      */
     setFurnitureFilter(furnitureFilter: FurnitureView.FurnitureFilter): void;
 
     /**
      * Returns the filter applied to the furniture.
-     * @return {Object}
      */
     getFurnitureFilter(): FurnitureView.FurnitureFilter;
 }
@@ -46,9 +44,6 @@ namespace FurnitureView {
         /**
          * Returns <code>true</code> if the given <code>piece</code> should be shown,
          * otherwise returns <code>false</code> if the <code>piece</code> should be hidden.
-         * @param {Home} home
-         * @param {HomePieceOfFurniture} piece
-         * @return {boolean}
          */
         include(home: Home, piece: HomePieceOfFurniture): boolean;
     }

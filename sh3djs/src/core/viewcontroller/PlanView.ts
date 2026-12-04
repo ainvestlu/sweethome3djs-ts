@@ -25,10 +25,6 @@
 interface PlanView extends TransferableView, ExportableView {
     /**
      * Sets rectangle selection feedback coordinates.
-     * @param {number} x0
-     * @param {number} y0
-     * @param {number} x1
-     * @param {number} y1
      */
     setRectangleFeedback(x0: number, y0: number, x1: number, y1: number): void;
 
@@ -41,112 +37,81 @@ interface PlanView extends TransferableView, ExportableView {
     /**
      * Ensures the point at (<code>x</code>, <code>y</code>) is visible,
      * moving scroll bars if needed.
-     * @param {number} x
-     * @param {number} y
      */
     makePointVisible(x: number, y: number): void;
 
     /**
      * Returns the scale used to display the plan.
-     * @return {number}
      */
     getScale(): number;
 
     /**
      * Sets the scale used to display the plan.
-     * @param {number} scale
      */
     setScale(scale: number): void;
 
     /**
      * Returns the preferred scale to ensure it can be fully printed on the given print zone.
-     * @param {number} preferredWidth  width of the zone in cm
-     * @param {number} preferredHeight height of the zone in cm
-     * @return {number}
+     * @param preferredWidth  width of the zone in cm
+     * @param preferredHeight height of the zone in cm
      */
     getPrintPreferredScale(preferredWidth: number, preferredHeight: number): number;
 
     /**
      * Moves the view from (dx, dy) unit in the scrolling zone it belongs to.
-     * @param {number} dx
-     * @param {number} dy
      */
     moveView(dx: number, dy: number): void;
 
     /**
      * Returns <code>x</code> converted in model coordinates space.
-     * @param {number} x
-     * @return {number}
      */
     convertXPixelToModel(x: number): number;
 
     /**
      * Returns <code>y</code> converted in model coordinates space.
-     * @param {number} y
-     * @return {number}
      */
     convertYPixelToModel(y: number): number;
 
     /**
      * Returns <code>x</code> converted in screen coordinates space.
-     * @param {number} x
-     * @return {number}
      */
     convertXModelToScreen(x: number): number;
 
     /**
      * Returns <code>y</code> converted in screen coordinates space.
-     * @param {number} y
-     * @return {number}
      */
     convertYModelToScreen(y: number): number;
 
     /**
      * Returns the length in centimeters of a pixel with the current scale.
-     * @return {number}
      */
     getPixelLength(): number;
 
     /**
      * Returns the coordinates of the bounding rectangle of the <code>text</code> displayed at
      * the point (<code>x</code>,<code>y</code>).
-     * @param {string} text
-     * @param {TextStyle} style
-     * @param {number} x
-     * @param {number} y
-     * @param {number} angle
-     * @return {float[][]}
      */
     getTextBounds(text: string, style: TextStyle, x: number, y: number, angle: number): number[][];
 
     /**
      * Sets the cursor of this component as rotation cursor.
-     * @param {PlanView.CursorType} cursorType
      */
     setCursor(cursorType: PlanView.CursorType): void;
 
     /**
      * Sets tool tip text displayed as feedback.
-     * @param {string} toolTipFeedback the text displayed in the tool tip
+     * @param toolTipFeedback the text displayed in the tool tip
      * or <code>null</code> to make tool tip disappear.
-     * @param {number} x
-     * @param {number} y
      */
     setToolTipFeedback(toolTipFeedback: string | null, x: number, y: number): void;
 
     /**
      * Sets properties edited in tool tip.
-     * @param {com.eteks.sweethome3d.viewcontroller.PlanController.EditableProperty[]} toolTipEditedProperties
-     * @param {java.lang.Object[]} toolTipPropertyValues
-     * @param {number} x
-     * @param {number} y
      */
     setToolTipEditedProperties(toolTipEditedProperties: string[], toolTipPropertyValues: unknown[], x: number, y: number): void;
 
     /**
      * Sets the value of a property edited in tool tip.
-     * @param {string} toolTipEditedProperty
-     * @param {Object} toolTipPropertyValue
      */
     setToolTipEditedPropertyValue(toolTipEditedProperty: string, toolTipPropertyValue: unknown): void;
 
@@ -158,41 +123,27 @@ interface PlanView extends TransferableView, ExportableView {
     /**
      * Sets whether the resize indicator of selected wall or piece of furniture
      * should be visible or not.
-     * @param {boolean} resizeIndicatorVisible
      */
     setResizeIndicatorVisible(resizeIndicatorVisible: boolean): void;
 
     /**
      * Sets the location point for alignment feedback.
-     * @param {Object} alignedObjectClass
-     * @param {Object} alignedObject
-     * @param {number} x
-     * @param {number} y
-     * @param {boolean} showPoint
      */
     setAlignmentFeedback(alignedObjectClass: ClassOf<Selectable>, alignedObject: Selectable | null, x: number, y: number, showPoint: boolean): void;
 
     /**
      * Sets the points used to draw an angle in plan view.
-     * @param {number} xCenter
-     * @param {number} yCenter
-     * @param {number} x1
-     * @param {number} y1
-     * @param {number} x2
-     * @param {number} y2
      */
     setAngleFeedback(xCenter: number, yCenter: number, x1: number, y1: number, x2: number, y2: number): void;
 
     /**
      * Sets the feedback of dragged items drawn during a drag and drop operation,
      * initiated from outside of plan view.
-     * @param {*[]} draggedItems
      */
     setDraggedItemsFeedback(draggedItems: Array<Selectable>): void;
 
     /**
      * Sets the given dimension lines to be drawn as feedback.
-     * @param {DimensionLine[]} dimensionLines
      */
     setDimensionLinesFeedback(dimensionLines: Array<DimensionLine>): void;
 
@@ -203,35 +154,26 @@ interface PlanView extends TransferableView, ExportableView {
 
     /**
      * Returns the component used as an horizontal ruler for this plan.
-     * @return {Object}
      */
     getHorizontalRuler(): View;
 
     /**
      * Returns the component used as a vertical ruler for this plan.
-     * @return {Object}
      */
     getVerticalRuler(): View;
 
     /**
      * Returns <code>true</code> if this plan accepts to import dragged items at the given coordinates.
-     * @param {*[]} items
-     * @param {number} x
-     * @param {number} y
-     * @return {boolean}
      */
     canImportDraggedItems(items: Array<Selectable>, x: number, y: number): boolean;
 
     /**
      * Returns the size of the given piece of furniture in the horizontal plan.
-     * @param {HomePieceOfFurniture} piece
-     * @return {float[]}
      */
     getPieceOfFurnitureSizeInPlan(piece: HomePieceOfFurniture): number[];
 
     /**
      * Returns <code>true</code> if the view is able to compute the size of horizontally rotated furniture.
-     * @return {boolean}
      */
     isFurnitureSizeInPlanSupported(): boolean;
 }

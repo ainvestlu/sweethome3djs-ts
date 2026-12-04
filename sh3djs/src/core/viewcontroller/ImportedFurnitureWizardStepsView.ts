@@ -25,7 +25,6 @@
 interface ImportedFurnitureWizardStepsView extends View {
     /**
      * Returns the icon content of the chosen piece.
-     * @return {Object}
      */
     getIcon(): Content;
 }

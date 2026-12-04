@@ -26,27 +26,17 @@ interface View3D extends View {
     /**
      * Returns the closest {@link Selectable} object at component coordinates (x, y),
      * or <code>null</code> if not found.
-     * @param {number} x
-     * @param {number} y
-     * @return {Object}
      */
     getClosestSelectableItemAt(x: number, y: number): Selectable | null;
 
     /**
      * Returns the coordinates of the 3D point matching the point (x, y) in component coordinates space.
-     * @param {number} x
-     * @param {number} y
-     * @return {float[]}
      */
     convertPixelLocationToVirtualWorld(x: number, y: number): number[];
 
     /**
      * Returns the coordinates of the 3D point intersecting the plane at the given <code>elevation</code>
      * in the direction joining camera location and component coordinates (x, y).
-     * @param {number} x
-     * @param {number} y
-     * @param {number} elevation
-     * @return {float[]}
      */
     getVirtualWorldPointAt(x: number, y: number, elevation: number): number[];
 }

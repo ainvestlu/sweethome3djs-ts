@@ -25,15 +25,12 @@
 interface ThreadedTaskView extends View {
     /**
      * Executes <code>runnable</code> asynchronously in the toolkit event thread.
-     * @param {() => void} runnable
      */
     invokeLater(runnable: () => void): void;
 
     /**
      * Sets the running status of the threaded task.
      * If <code>taskRunning</code> is <code>true</code>, a waiting dialog will be shown.
-     * @param {boolean} taskRunning
-     * @param {Object} executingView
      */
     setTaskRunning(taskRunning: boolean, executingView: View): void;
 }

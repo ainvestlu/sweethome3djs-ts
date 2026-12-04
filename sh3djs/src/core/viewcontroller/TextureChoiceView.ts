@@ -26,7 +26,7 @@ interface TextureChoiceView extends View {
     /**
      * Displays a dialog that let user choose whether he wants to delete
      * the selected texture from catalog or not.
-     * @return {boolean} <code>true</code> if user confirmed to delete.
+     * @return <code>true</code> if user confirmed to delete.
      */
     confirmDeleteSelectedCatalogTexture(): boolean;
 }

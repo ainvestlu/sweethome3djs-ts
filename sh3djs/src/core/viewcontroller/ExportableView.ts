@@ -25,8 +25,6 @@
 interface ExportableView extends View {
     /**
      * Returns <code>true</code> if this view is able to export at the given format.
-     * @param {ExportableView.FormatType} formatType
-     * @return {boolean}
      */
     isFormatTypeSupported(formatType: ExportableView.FormatType): boolean;
 }
@@ -56,7 +54,6 @@ namespace ExportableView {
 
         /**
          * 
-         * @return {string}
          */
         public toString(): string {
             return this.__name;

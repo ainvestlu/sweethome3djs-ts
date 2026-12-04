@@ -25,21 +25,19 @@
 interface Object3DFactory {
     /**
      * Returns the 3D object matching a given <code>item</code>.
-     * @param {Home} home           the home of an item, or <code>null</code>
-     * @param {Selectable} item           a selectable item of a home
-     * @param {boolean} waitForLoading if <code>true</code> all resources used by the returned object should be available
-     * @return {Object}
+     * @param home           the home of an item, or <code>null</code>
+     * @param item           a selectable item of a home
+     * @param waitForLoading if <code>true</code> all resources used by the returned object should be available
      */
     createObject3D(home: Home | null, item: Selectable, waitForLoading: boolean): unknown;
 
     /**
      * Returns the 3D object matching a given <code>item</code>.
-     * @param {Home} home           the home of an item, or <code>null</code>
-     * @param {Selectable} item           a selectable item of a home
-     * @param {UserPreferences} preferences    preferences of the application
-     * @param {Object} context        context used to distinguish the creation of a 3D object from an other one.
-     * @param {boolean} waitForLoading if <code>true</code> all resources used by the returned object should be available
-     * @return {Object}
+     * @param home           the home of an item, or <code>null</code>
+     * @param item           a selectable item of a home
+     * @param preferences    preferences of the application
+     * @param context        context used to distinguish the creation of a 3D object from an other one.
+     * @param waitForLoading if <code>true</code> all resources used by the returned object should be available
      */
     createObject3D(home: Home | null, item: Selectable, preferences: UserPreferences, context: unknown, waitForLoading: boolean): unknown;
 }
