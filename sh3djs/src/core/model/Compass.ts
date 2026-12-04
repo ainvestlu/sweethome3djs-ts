@@ -292,6 +292,9 @@ class Compass extends HomeObject implements Selectable {
      * square of <code>margin</code> around it, computed in floats as Java's (defect 102).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Compass.java:296, defect 490)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const disc = this.getDisc();
         if (margin === 0) {
             return disc.contains(x, y);

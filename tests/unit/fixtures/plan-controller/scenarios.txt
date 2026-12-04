@@ -22678,3 +22678,12 @@ call w1.containsWallEndAt 300.38775634765625 d:92.67562246322632 3.3333332538604
 wall w1 0.5 0.25 300.5 100.75 10 250
 new
 call w1.containsWallEndAt 306.9728088378906 97.11604309082031 d:4.88453671336174
+@ Compass.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 490)
+new
+call compass.containsPoint d:-54.88377785682678 4.407150745391846 10
+@ Compass.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 490)
+new
+call compass.containsPoint -104.38594818115234 d:-3.3222516775131226 3.3333332538604736
+@ Compass.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 490)
+new
+call compass.containsPoint -112.2413101196289 39.427791595458984 d:-8.758115402030107e-47

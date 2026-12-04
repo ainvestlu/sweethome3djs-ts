@@ -632,3 +632,6 @@
 # pinned   item24 model/Wall.ts:951 Math.fround(x), Math.fround(y), Math.fro | killed by 1 scenario(s) (defect 489)
 # pinned   item24 model/Wall.ts:951 Math.fround(y), Math.fround(margin as nu | killed by 1 scenario(s) (defect 489)
 # pinned   item24 model/Wall.ts:951 Math.fround(margin as number)) | killed by 1 scenario(s) (defect 489)
+# pinned   item24 model/Compass.ts:295 Math.fround(x) | killed by 1 scenario(s) (defect 490)
+# pinned   item24 model/Compass.ts:296 Math.fround(y) | killed by 1 scenario(s) (defect 490)
+# pinned   item24 model/Compass.ts:297 Math.fround(margin) | killed by 1 scenario(s) (defect 490)
