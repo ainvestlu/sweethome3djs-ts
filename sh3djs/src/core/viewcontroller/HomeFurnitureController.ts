@@ -1409,10 +1409,7 @@ class HomeFurnitureController implements Controller {
             const currentWallLeft = f(this.wallLeft * currentWidth);
             // wallWidth and xWallLeft don't change
             const wallWidth = f(this.wallWidth * currentWidth);
-            const modelMirrored = this.getModelMirrored();
-            if (modelMirrored == null) {
-                throw new TypeError('Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()" is null');
-            }
+            const modelMirrored = Boolean.unbox(this.getModelMirrored(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()"');
             let newWallLeft: number;
             if (modelMirrored) {
                 const xWallLeft = f(f(currentWallLeft - currentXAlongWidth) - f(currentWidth / 2));

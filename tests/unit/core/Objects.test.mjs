@@ -40,3 +40,19 @@ test('Objects.checkIndex and checkArrayIndex list the Java classes of their exce
   first.pop();
   assert.equal(classesOf(() => Objects.checkArrayIndex(1, 1)).length, 6);
 });
+
+test('Objects.implementsInterface is true when the value\'s class lists the interface: a null value, a class without a list and another interface are false', () => {
+  // Java's `value instanceof Interface` (JLS 15.20.2: false for null); the list is JSweet's __interfaces marker of the class
+  function WithList() {}
+  WithList.__interfaces = ['a.B', 'a.C'];
+  function WithoutList() {}
+  assert.equal(Objects.implementsInterface(new WithList(), 'a.B'), true);
+  assert.equal(Objects.implementsInterface(new WithList(), 'a.C'), true);
+  assert.equal(Objects.implementsInterface(new WithList(), 'a.D'), false);
+  assert.equal(Objects.implementsInterface(new WithoutList(), 'a.B'), false);
+  assert.equal(Objects.implementsInterface('text', 'a.B'), false);
+  assert.equal(Objects.implementsInterface(null, 'a.B'), false);
+  assert.equal(Objects.implementsInterface(undefined, 'a.B'), false);
+  // an object with no constructor
+  assert.equal(Objects.implementsInterface(Object.create(null), 'a.B'), false);
+});

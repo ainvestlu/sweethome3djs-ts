@@ -438,21 +438,15 @@ class FurnitureController implements Controller {
             }
         }
 
-        if (FurnitureController.implementsInterface(piece, "com.eteks.sweethome3d.model.DoorOrWindow")) {
+        if (Objects.implementsInterface<DoorOrWindow>(piece, "com.eteks.sweethome3d.model.DoorOrWindow")) {
             return new HomeDoorOrWindow(piece as DoorOrWindow, copiedProperties);
-        } else if (FurnitureController.implementsInterface(piece, "com.eteks.sweethome3d.model.Light")) {
+        } else if (Objects.implementsInterface<Light>(piece, "com.eteks.sweethome3d.model.Light")) {
             return new HomeLight(piece as Light, copiedProperties);
-        } else if (FurnitureController.implementsInterface(piece, "com.eteks.sweethome3d.model.ShelfUnit")) {
+        } else if (Objects.implementsInterface<ShelfUnit>(piece, "com.eteks.sweethome3d.model.ShelfUnit")) {
             return new HomeShelfUnit(piece as ShelfUnit, copiedProperties);
         } else {
             return new HomePieceOfFurniture(piece, copiedProperties);
         }
-    }
-
-    /** Whether <code>piece</code> is an instance of the Java interface named <code>name</code>, as JSweet marks the classes that implement it. */
-    private static implementsInterface(piece: PieceOfFurniture, name: string): boolean {
-        const interfaces = (piece.constructor as { __interfaces?: string[] }).__interfaces;
-        return interfaces != null && interfaces.indexOf(name) >= 0;
     }
 
     /** Returns the furniture among the given list that are not part of the base plan. */

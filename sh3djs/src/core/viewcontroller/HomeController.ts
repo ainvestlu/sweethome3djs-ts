@@ -785,7 +785,7 @@ class HomeController implements Controller {
             if (!this.home.isAllLevelsSelection()) {
                 const selectedItemsAtLevel: Array<Selectable> = [];
                 for (const item of this.home.getSelectedItems()) {
-                    if (!HomeController.isElevatable(item) || item.isAtLevel(selectedLevel)) {
+                    if (!Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") || item.isAtLevel(selectedLevel)) {
                         selectedItemsAtLevel.push(item);
                     }
                 }
@@ -871,14 +871,6 @@ class HomeController implements Controller {
                 this.enableZoomActions();
             },
         });
-    }
-
-    /**
-     * Returns <code>true</code> if the class of <code>item</code> lists the interface Elevatable, as Java's <code>item instanceof Elevatable</code> does.
-     */
-    private static isElevatable(item: Selectable): item is Selectable & Elevatable {
-        const type = item.constructor as HomeObject.JavaClass;
-        return type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0;
     }
 
     /**
@@ -1166,13 +1158,11 @@ class HomeController implements Controller {
                 throw ClassCastException.cannotCast((first.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
             }
             const piece: HomePieceOfFurniture | null = <HomePieceOfFurniture | null>first;
-            if (dz == null) {
-                throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "dz" is null');
-            }
+            const elevation = Float.unbox(dz, '"dz"');
             if (piece == null) {
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)" because "piece" is null');
             }
-            piece.setElevation(Math.max(0, dz));
+            piece.setElevation(Math.max(0, elevation));
             if (level !== oldSelectedLevel) {
                 const selectedItems: Selectable[] = this.home.getSelectedItems().slice(0);
                 const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
@@ -1439,23 +1429,12 @@ class HomeController implements Controller {
             }
             for (const childController of this.childControllers) {
                 const childView: View | null = childController.getView();
-                if (HomeController.isTransferableView(childView)) {
+                if (Objects.implementsInterface<TransferableView>(childView, "com.eteks.sweethome3d.viewcontroller.TransferableView")) {
                     data.push(childView.createTransferData(dataType));
                 }
             }
         }
         observer.dataReady(data);
-    }
-
-    /**
-     * Returns <code>true</code> if the class of <code>view</code> lists the interface TransferableView, as Java's <code>view instanceof TransferableView</code> does.
-     */
-    private static isTransferableView(view: View | null): view is View & TransferableView {
-        if (view == null) {
-            return false;
-        }
-        const type = view.constructor as HomeObject.JavaClass;
-        return type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.viewcontroller.TransferableView") >= 0;
     }
 
     /**

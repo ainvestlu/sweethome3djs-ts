@@ -249,6 +249,24 @@ declare namespace Objects {
      * Java array access (not a method of java.util.Objects).
      */
     function checkArrayIndex(index: number, length: number): number;
+    /**
+     * Returns <code>true</code> when <code>value</code> is not null and its class lists the Java interface named
+     * <code>interfaceName</code>: Java's <code>value instanceof T</code>, for the interface <code>T</code> (not a method of
+     * java.util.Objects). A type guard: name the type with <code>implementsInterface&lt;T&gt;(value, name)</code>.
+     */
+    function implementsInterface<T>(value: unknown, interfaceName: string): value is T;
+}
+
+/**
+ * The java.lang.Boolean bridge of src/core.js added to the browser's Boolean.
+ * @private
+ */
+interface BooleanConstructor {
+    /**
+     * Returns <code>value</code> as Java unboxes a <code>Boolean</code>: a null one throws OpenJDK 21's NullPointerException,
+     * <code>because</code> being what its message names (<code>the return value of "C.m()"</code>).
+     */
+    unbox(value: boolean | null, because: string): boolean;
 }
 
 /**

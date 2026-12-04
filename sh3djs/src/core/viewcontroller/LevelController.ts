@@ -426,7 +426,7 @@ class LevelController implements Controller {
     private static getViewableSublist(items: ReadonlyArray<Selectable>): Selectable[] {
         const viewableItems: Selectable[] = [];
         for (const item of items) {
-            if (!LevelController.isElevatable(item)) {
+            if (!Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable")) {
                 viewableItems.push(item);
             } else {
                 const itemLevel = item.getLevel();
@@ -439,12 +439,6 @@ class LevelController implements Controller {
             }
         }
         return viewableItems;
-    }
-
-    /** Returns <code>true</code> if the class of <code>item</code> lists the interface Elevatable, as Java's <code>item instanceof Elevatable</code> does. */
-    private static isElevatable(item: Selectable): item is Selectable & Elevatable {
-        const type = item != null ? item.constructor as HomeObject.JavaClass : null;
-        return type != null && type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0;
     }
 
     /** Restores level properties from the values stored in <code>modifiedLevel</code>. Java's private static method, the nested classes' use. */

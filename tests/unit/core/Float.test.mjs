@@ -214,3 +214,15 @@ test('Float.unbox and Integer.unbox return a value and throw Java\'s unboxing Nu
   assert.throws(() => page.Integer.unbox(null, 'the return value of "A.m()"'), (e) => e instanceof PageTypeErrorF
     && e.message === 'Cannot invoke "java.lang.Integer.intValue()" because the return value of "A.m()" is null');
 });
+
+test('Boolean.unbox returns a value and throws Java\'s unboxing NullPointerException for null (OpenJDK 21 message)', () => {
+  const PageBoolean = vm.runInContext('Boolean', page);
+  assert.equal(PageBoolean.unbox(true, '"this.b"'), true);
+  assert.equal(PageBoolean.unbox(false, '"this.b"'), false);
+  // the message is printed by OpenJDK 21 in tests/unit/fixtures/home-furniture-controller/java-output.txt:3127 (the return value of
+  // HomeFurnitureController.getModelMirrored()); a field is named as `"this.b"`, as Float.unbox's `"this.x"`
+  assert.throws(() => PageBoolean.unbox(null, 'the return value of "A.m()"'), (e) => e instanceof PageTypeErrorF
+    && e.message === 'Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "A.m()" is null');
+  assert.throws(() => PageBoolean.unbox(undefined, '"this.b"'), (e) => e.message
+    === 'Cannot invoke "java.lang.Boolean.booleanValue()" because "this.b" is null');
+});

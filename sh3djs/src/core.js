@@ -299,6 +299,23 @@ Objects.checkArrayIndex = function(index, length) {
   return index;
 }
 
+/**
+ * Returns <code>true</code> when <code>value</code> is not null and its class lists the Java interface named <code>interfaceName</code>
+ * (JSweet's <code>__interfaces</code> marker): Java's <code>value instanceof Interface</code>. Not a method of java.util.Objects: the
+ * run time test of an interface, for the code that reads what a class implements.
+ * Adapted from java.lang.Class.isInstance
+ * @param {*} value
+ * @param {string} interfaceName
+ * @return {boolean}
+ */
+Objects.implementsInterface = function(value, interfaceName) {
+  if (value == null) {
+    return false;
+  }
+  var type = value.constructor;
+  return type != null && type.__interfaces != null && type.__interfaces.indexOf(interfaceName) >= 0;
+}
+
 
 /**
  * Arrays class.
@@ -1253,6 +1270,20 @@ Float.toFloatArray2D = function(values) {
 Float.unbox = function(value, because) {
   if (value == null) {
     throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
+  }
+  return value;
+}
+
+/**
+ * Returns <code>value</code> as Java unboxes a <code>Boolean</code> (<code>booleanValue()</code>): a null one throws the
+ * NullPointerException OpenJDK 21 gives, <code>because</code> being what its helpful message names.
+ * @param {boolean|null} value
+ * @param {string} because
+ * @return {boolean}
+ */
+Boolean.unbox = function(value, because) {
+  if (value == null) {
+    throw new TypeError('Cannot invoke "java.lang.Boolean.booleanValue()" because ' + because + ' is null');
   }
   return value;
 }

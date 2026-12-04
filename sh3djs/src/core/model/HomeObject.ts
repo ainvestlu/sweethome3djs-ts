@@ -169,14 +169,6 @@ abstract class HomeObject {
     }
 
     /**
-     * Returns <code>true</code> if <code>value</code> is a content (its class lists the Content interface).
-     */
-    private static isContent(value: Object): value is Content {
-        const type = value.constructor as HomeObject.JavaClass | undefined;
-        return type != null && type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.model.Content") >= 0;
-    }
-
-    /**
      * Returns the value of the property <code>name</code>, or <code>null</code> if it doesn't exist or isn't a string.
      */
     public getProperty(name: string | null): string | null {
@@ -189,7 +181,7 @@ abstract class HomeObject {
      */
     public getContentProperty(name: string | null): Content | null {
         const propertyValue = this.getPropertyValue(name);
-        return propertyValue != null && HomeObject.isContent(propertyValue) ? propertyValue : null;
+        return propertyValue != null && Objects.implementsInterface<Content>(propertyValue, "com.eteks.sweethome3d.model.Content") ? propertyValue : null;
     }
 
     /**
@@ -197,7 +189,7 @@ abstract class HomeObject {
      */
     public isContentProperty(name: string | null): boolean {
         const propertyValue = this.getPropertyValue(name);
-        return propertyValue != null && HomeObject.isContent(propertyValue);
+        return propertyValue != null && Objects.implementsInterface<Content>(propertyValue, "com.eteks.sweethome3d.model.Content");
     }
 
     /**
@@ -210,7 +202,7 @@ abstract class HomeObject {
      * @java setProperty(java.lang.String,java.lang.Object)
      */
     public setProperty(name: string | null, value: Object | null): void {
-        if (value != null && typeof value !== 'string' && !HomeObject.isContent(value)) {
+        if (value != null && typeof value !== 'string' && !Objects.implementsInterface<Content>(value, "com.eteks.sweethome3d.model.Content")) {
             throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of class "
                 + HomeObject.getClassName(value));
         }

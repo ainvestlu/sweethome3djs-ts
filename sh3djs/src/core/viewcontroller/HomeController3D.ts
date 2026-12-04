@@ -462,12 +462,6 @@ namespace HomeController3D {
         }
     }
 
-    /** Returns <code>true</code> if <code>view</code> lists the interface View3D, as Java's <code>view instanceof View3D</code>. */
-    function isView3D(view: View): view is View3D {
-        const type = view.constructor as HomeObject.JavaClass;
-        return type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.viewcontroller.View3D") >= 0;
-    }
-
     /** Controller state handling mouse events to edit home items. */
     export abstract class EditingCameraState extends HomeController3D.CameraControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.EditingCameraState";
@@ -517,7 +511,7 @@ namespace HomeController3D {
         /** Returns the 3D view, when it is a View3D (creating it if need be, as Java's <code>getView() instanceof View3D</code> does), else <code>null</code>. */
         private getView3D(): View3D | null {
             const view = this.controller.getView();
-            return isView3D(view) ? view : null;
+            return Objects.implementsInterface<View3D>(view, "com.eteks.sweethome3d.viewcontroller.View3D") ? view : null;
         }
 
         /** Returns <code>true</code> if this controller is moving items. */
@@ -800,10 +794,7 @@ namespace HomeController3D {
                         if (this.movedItemsStartPoint == null) {
                             throw new TypeError('Cannot load from float array because "this.movedItemsStartPoint" is null');
                         }
-                        if (this.movedItemsDeltaX == null) {
-                            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.movedItemsDeltaX" is null');
-                        }
-                        this.movedItemsStartPoint[0] = Math.fround(this.movedItemsStartPoint[0] + this.movedItemsDeltaX);
+                        this.movedItemsStartPoint[0] = Math.fround(this.movedItemsStartPoint[0] + Float.unbox(this.movedItemsDeltaX, '"this.movedItemsDeltaX"'));
                         // the delta of y is set with the delta of x
                         this.movedItemsStartPoint[1] = Math.fround(this.movedItemsStartPoint[1] + (this.movedItemsDeltaY as number));
                         this.angleMousePress = null;

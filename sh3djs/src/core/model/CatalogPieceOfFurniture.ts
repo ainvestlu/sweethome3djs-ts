@@ -736,32 +736,17 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     }
 
     /**
-     * Returns <code>true</code> if a value of the properties is a content (Java's <code>instanceof Content</code>): a value is a String
-     * or a Content (the maps of CPF:612-628), and only a content's class lists the Content interface.
-     */
-    private static isContent(value: string | Content | null): value is Content {
-        if (value == null) {
-            return false;
-        }
-        // No null check of constructor nor of __interfaces (the converted test had both): a String's constructor is String, and every
-        // Content of the core and the page is made by a constructor function, whose __interfaces is a list or absent, never null
-        const type: Function & { __interfaces?: string[] } = value.constructor;
-        const interfaces = type.__interfaces;
-        return interfaces !== undefined && interfaces.indexOf("com.eteks.sweethome3d.model.Content") >= 0;
-    }
-
-    /**
      * Returns the value of an additional content <code>name</code> associated to this piece: the value of the content or
      * <code>null</code> if it doesn't exist or if it's not a content.
      */
     public getContentProperty(name: string | null): Content | null {
         const propertyValue = this.getPropertyValue(name);
-        return CatalogPieceOfFurniture.isContent(propertyValue) ? propertyValue : null;
+        return Objects.implementsInterface<Content>(propertyValue, "com.eteks.sweethome3d.model.Content") ? propertyValue : null;
     }
 
     /** Returns <code>true</code> if the type of given additional property is a content. */
     public isContentProperty(name: string | null): boolean {
-        return CatalogPieceOfFurniture.isContent(this.getPropertyValue(name));
+        return Objects.implementsInterface<Content>(this.getPropertyValue(name), "com.eteks.sweethome3d.model.Content");
     }
 
     /** Returns the category of this piece of furniture. */

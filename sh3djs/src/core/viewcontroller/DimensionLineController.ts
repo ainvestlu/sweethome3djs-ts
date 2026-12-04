@@ -672,12 +672,9 @@ class DimensionLineController implements Controller {
                 dimensionLine.setLengthStyle(style);
             }
             dimensionLine.setColor(this.getColor());
-            const visibleIn3D = this.isVisibleIn3D();
-            if (visibleIn3D == null) {
-                throw new TypeError('Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of '
-                    + '"com.eteks.sweethome3d.viewcontroller.DimensionLineController.isVisibleIn3D()" is null'); // Java unboxes the Boolean (defect 378)
-            }
-            dimensionLine.setVisibleIn3D(visibleIn3D);
+            // Java unboxes the Boolean (defect 378)
+            dimensionLine.setVisibleIn3D(Boolean.unbox(this.isVisibleIn3D(),
+                'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.isVisibleIn3D()"'));
             dimensionLine.setPitch(DimensionLineController.unboxedGetter(this.getPitch(), "getPitch"));
             DimensionLineController.doAddAndSelectDimensionLine(this.home, dimensionLine, false);
             if (this.undoSupport != null) {

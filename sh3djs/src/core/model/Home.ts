@@ -1800,7 +1800,7 @@ class Home {
         const subList: T[] = [];
         for (const item of items) {
             if (typeof subListClass === 'string') {
-                if (Home.implementsInterface<T>(item, subListClass)) {
+                if (Objects.implementsInterface<T>(item, subListClass)) {
                     subList.push(item);
                 }
             } else if (item instanceof subListClass) {
@@ -1808,16 +1808,6 @@ class Home {
             }
         }
         return subList;
-    }
-
-    /**
-     * Returns <code>true</code> if the class of <code>item</code> lists the interface named <code>interfaceName</code>, the interface
-     * of the type <code>T</code> (a null item: <code>false</code>, as <code>Class.isInstance(null)</code>).
-     */
-    private static implementsInterface<T>(item: Selectable, interfaceName: string): item is Selectable & T {
-        // a typed view of the markers JSweet gives the classes of the core, as HomeObject.isContent reads them
-        const type = item != null ? item.constructor as HomeObject.JavaClass : null;
-        return type != null && type.__interfaces != null && type.__interfaces.indexOf(interfaceName) >= 0;
     }
 
     /**
