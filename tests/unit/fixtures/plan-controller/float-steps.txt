@@ -153,14 +153,14 @@
 # unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(shelfUnitElevation + Math.fround(shelfBox.getZLo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3121 Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth() | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3121 Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth() | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getX()), Math.fround(shelfPoints[ | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getY()));  | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getX()), Math.fround(shelfPoints[ | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getY()));  | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getX()), Math.fround(shelfPoints[ | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getY()));  | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getX()), Math.fround(shelfPoints[ | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
+# removed  defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getY()));  | removed in the carried commit (V4-T3-F2): identity, shelfPoints[i] were rounded by the setLocation of :3129
 # unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3146 Math.fround(pieceSurface - this.getArea(intersectionWithShel | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3148 Math.fround(pieceSurface / 4) && largestIntersectionSurface  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3168 Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
@@ -199,8 +199,8 @@
 # unpinned defect 465 getMeasuringDimensionLineAt:3340 Math.fround(y); const margin: number = this.getSelec | entry round (T6-4)
 # unpinned defect 466 computeRoomPointsAt:3947 Math.fround(x); y = Math.fround(y); {  | entry round (T6-4)
 # unpinned defect 466 computeRoomPointsAt:3948 Math.fround(y); { let array = this.getRo | entry round (T6-4)
-# unpinned defect 466 computeRoomPointsAt:3986 Math.fround(deeperDoor.getDepth() + (4 * wall.getThickness() | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
-# unpinned defect 466 computeRoomPointsAt:3998 Math.fround(-0.5) + door.getWallDistance()) + (door.getWallT | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# removed  defect 466 computeRoomPointsAt:3986 Math.fround(deeperDoor.getDepth() + (4 * wall.getThickness() | removed in the carried commit (V4-T3-F2): setDepthInPlan rounds at entry
+# unpinned defect 466 computeRoomPointsAt:3998 Math.fround(-0.5) + door.getWallDistance()) + (door.getWallT | unobservable: -0.5 is a float, Math.fround(-0.5) is the identity
 # unpinned defect 466 computeRoomPointsAt:3998 Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDist | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 466 computeRoomPointsAt:4004 Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math. | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 466 computeRoomPointsAt:4004 Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsil | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
@@ -233,7 +233,7 @@
 # unpinned defect 468 startDraggedItems:2380 Math.fround(0.1))); piece.setDep | float literal
 # unpinned defect 468 startDraggedItems:2382 Math.fround(0.1))); piece.setHei | float literal
 # unpinned defect 468 startDraggedItems:2385 Math.fround(0.1))); } }  | float literal
-# unpinned defect 469 addLevel:3510 Math.fround(Math.fround(/* get */levels[/* size */(<number>l | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# removed  defect 469 addLevel:3510 Math.fround(Math.fround(/* get */levels[/* size */(<number>l | removed in the carried commit (V4-T3-F2): createLevel rounds elevation at entry
 # unpinned defect 469 createLevel:3539 Math.fround(elevation); floorThickness = Math.fround | entry round (T6-4)
 # unpinned defect 469 createLevel:3540 Math.fround(floorThickness); height = Math.fround(he | entry round (T6-4)
 # unpinned defect 469 createLevel:3541 Math.fround(height); const newLevel: Level = new Lev | entry round (T6-4)

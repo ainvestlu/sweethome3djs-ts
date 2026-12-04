@@ -3129,10 +3129,10 @@ class PlanController extends FurnitureController implements Controller {
                                         shelfPoints[i].setLocation(Math.fround(shelfPoints[i].getX()), Math.fround(shelfPoints[i].getY()));
                                     };}
                                     const shelfPath: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-                                    shelfPath.moveTo(Math.fround(shelfPoints[0].getX()), Math.fround(shelfPoints[0].getY()));
-                                    shelfPath.lineTo(Math.fround(shelfPoints[1].getX()), Math.fround(shelfPoints[1].getY()));
-                                    shelfPath.lineTo(Math.fround(shelfPoints[2].getX()), Math.fround(shelfPoints[2].getY()));
-                                    shelfPath.lineTo(Math.fround(shelfPoints[3].getX()), Math.fround(shelfPoints[3].getY()));
+                                    shelfPath.moveTo(shelfPoints[0].getX(), shelfPoints[0].getY());
+                                    shelfPath.lineTo(shelfPoints[1].getX(), shelfPoints[1].getY());
+                                    shelfPath.lineTo(shelfPoints[2].getX(), shelfPoints[2].getY());
+                                    shelfPath.lineTo(shelfPoints[3].getX(), shelfPoints[3].getY());
                                     shelfPath.closePath();
                                     const intersectionWithShelf: java.awt.geom.Area = new java.awt.geom.Area(shelfPath);
                                     if (pieceArea == null){
@@ -3507,7 +3507,7 @@ class PlanController extends FurnitureController implements Controller {
             const referencedLevel: Level = level0 != null ? level0 : this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel();
             newLevel = this.createLevel(newLevelName, referencedLevel.getElevation(), referencedLevel.getFloorThickness(), referencedLevel.getHeight());
         } else {
-            const newLevelElevation: number = Math.fround(Math.fround(/* get */levels[/* size */(<number>levels.length) - 1].getElevation() + newWallHeight) + newFloorThickness);
+            const newLevelElevation: number = Math.fround(/* get */levels[/* size */(<number>levels.length) - 1].getElevation() + newWallHeight) + newFloorThickness;
             newLevel = this.createLevel(newLevelName, newLevelElevation, newFloorThickness, newWallHeight);
         }
         this.setSelectedLevel(newLevel);
@@ -3983,7 +3983,7 @@ class PlanController extends FurnitureController implements Controller {
                                                             intersectionArea.intersect(doorArea);
                                                             if (!intersectionArea.isEmpty()){
                                                                 const deeperDoor: HomePieceOfFurniture = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(door);
-                                                                deeperDoor.setDepthInPlan(Math.fround(deeperDoor.getDepth() + (4 * wall.getThickness())));
+                                                                deeperDoor.setDepthInPlan(deeperDoor.getDepth() + (4 * wall.getThickness()));
                                                                 intersectionArea = new java.awt.geom.Area(wallPath);
                                                                 intersectionArea.intersect(new java.awt.geom.Area(this.getPath$float_A_A(deeperDoor.getPoints())));
                                                                 wallsDoorIntersection.add(intersectionArea);
