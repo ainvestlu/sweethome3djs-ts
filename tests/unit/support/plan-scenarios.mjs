@@ -17,8 +17,9 @@
 //   wall <id> <xs> <ys> <xe> <ye> <thickness> <height> [arc=<f>] [start=<id>] [end=<id>] [level=<id>]
 //   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
 //   dim <id> <xs> <ys> <xe> <ye> <offset> [level=<id>]   label <id> <text> <x> <y> [level=<id>]
-//   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door|shelf] [movable=<b>] [resizable=<b>] [drop=<f>] [pitch=<f>] [mirrored=<b>] [level=<id>]
+//   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door|shelf|light] [movable=<b>] [resizable=<b>] [drop=<f>] [pitch=<f>] [mirrored=<b>] [level=<id>]
 //                                             a door also takes [wallthickness=<f>] [walldistance=<f>] (fractions of its depth, 1 and 0 at first) and [deformable=<b>] (its width and depth are deformable, true at first);
+//                                             a light (kind=light, one light source) takes [power=<f>] (its power, 0.5 at first)
 //                                             a shelf unit takes [shelves=<f>,<f>...] (its shelf elevations, 30 at first) and [boxes=<xl,yl,zl,xu,yu,zu>;...] (its shelf boxes, none at first)
 //   sizeinplan <b>                            whether the plan view can give the size of a piece in the plan (true at first; false: getPieceOfFurnitureSizeInPlan answers null)
 //   textbox <height> <descent>                the plan view's text bounds reach <height> above and <descent> below the baseline y (10 and 0 at first)
@@ -476,11 +477,14 @@ export function playScenario(page, commands) {
           const boxes = boxText === '' ? null : pageArray(page, boxText.split(';').map((box) => new page.BoxBounds(...box.split(',').map(floatOf))));
           catalog = new page.CatalogShelfUnit(null, 'Shelf', null, null, null, null, null, null, null, null, null, w, d, h, 0, drop,
             pageArray(page, shelves === '' ? [] : shelves.split(',').map(floatOf)), boxes, movable, null, null, 0, null, null, resizable, true, true, true, null, null, null, null, null);
+        } else if (kind === 'light') {
+          catalog = new page.CatalogLight(null, 'Light', null, null, null, null, null, null, null, null, w, d, h, 0, drop, movable, pageArray(page, [new page.LightSource(0.5, 0.5, 0.5, 0xFFFFFF)]), null, null, false, null, null, resizable, true, true, true,
+            null, null, null);
         } else {
           catalog = new CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, w, d, h, 0, drop, movable, null, null, false, null, null,
             resizable, true, true, true, null, null, null, null);
         }
-        const p = define(tk[1], kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'shelf' ? new page.HomeShelfUnit(catalog) : new HomePieceOfFurniture(catalog));
+        const p = define(tk[1], kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'shelf' ? new page.HomeShelfUnit(catalog) : kind === 'light' ? new page.HomeLight(catalog) : new HomePieceOfFurniture(catalog));
         p.setX(floatOf(tk[5]));
         p.setY(floatOf(tk[6]));
         p.setElevation(floatOf(tk[7]));
@@ -490,6 +494,9 @@ export function playScenario(page, commands) {
         }
         if (opt(tk, 'mirrored', 'false') === 'true') {
           p.setModelMirrored(true);
+        }
+        if (opt(tk, 'power', '') !== '') {
+          p.setPower(floatOf(opt(tk, 'power', '')));
         }
         home.addPieceOfFurniture(p);
         if (opt(tk, 'level', null) !== null) {
