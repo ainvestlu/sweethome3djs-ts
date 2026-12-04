@@ -198,9 +198,10 @@ function scenarioPreferences() {
   }
   return new ScenarioPreferences();
 }
-// A camera made without a time is at midday of the day it is made (Camera.java's default), and the fixture holds the day of printing
-// (2026-12-03): the scenarios' 13-digit timestamps, a date of today or of that day, are compared as "midday"
-const dayless = (lines) => lines.map((line) => line.replace(/\b\d{13}\b/g, 'midday'));
+// A camera made without a time is at midday UTC of the day it is made (Camera.java's default, pinned by Camera.test.mjs), and the fixture holds the day of printing
+// (2026-12-03, 1796299200000): that timestamp and today's are compared as "midday", and no other number (a 13-digit decimal fraction is not one)
+const todayMidday = String(new Date().setUTCHours(12, 0, 0, 0));
+const dayless = (lines) => lines.map((line) => line.split('1796299200000').join('midday').split(todayMidday).join('midday'));
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller-3d/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
