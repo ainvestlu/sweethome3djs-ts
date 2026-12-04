@@ -1617,6 +1617,14 @@ new
 call c.setModelMirrored null
 call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
 
+@ a light power set on a selection that holds another piece fails casting it to a light
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setLightPower 0.5
+call c.modifyFurniture
+show a
+
 @ the preset transformations at an index that does not exist of a piece without presets fail as an ArrayList does
 piece a plain 40 50 90 100 200 5 0.5
 select a

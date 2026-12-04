@@ -2169,7 +2169,11 @@ class HomeFurnitureController implements Controller {
                     piece.setVisible(visible);
                 }
                 if (lightPower != null){
-                    (<HomeLight>piece).setPower(lightPower);
+                    // (HomeLight)piece (HFC:2118): a piece that is not a light is a ClassCastException (defect 435)
+                    if (!(piece instanceof HomeLight)) {
+                        throw ClassCastException.cannotCast((<{ __class: string }><unknown>piece.constructor).__class, "com.eteks.sweethome3d.model.HomeLight");
+                    }
+                    piece.setPower(lightPower);
                 }
             }
         }

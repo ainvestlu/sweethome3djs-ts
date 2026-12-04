@@ -2987,6 +2987,15 @@ A new
 A call c.setModelMirrored null
 A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
 X java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()" is null
+@ a light power set on a selection that holds another piece fails casting it to a light
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setLightPower 0.5
+A call c.modifyFurniture
+X java.lang.ClassCastException: class com.eteks.sweethome3d.model.HomePieceOfFurniture cannot be cast to class com.eteks.sweethome3d.model.HomeLight (com.eteks.sweethome3d.model.HomePieceOfFurniture and com.eteks.sweethome3d.model.HomeLight are in unnamed module of loader 'app')
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
 @ the preset transformations at an index that does not exist of a piece without presets fail as an ArrayList does
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
