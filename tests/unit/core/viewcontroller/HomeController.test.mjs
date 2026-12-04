@@ -355,15 +355,17 @@ test('getVersion() adds the deployment information of the JS edition to the vers
 });
 
 test('storeCamera() proposes the date of the day in the language of the user (HC:3114-3120; adapter 546)', () => {
-  const { home, application, factory } = context();
+  const { home, application } = context();
   const views = [];
   const view = recordingView({ showStoreCameraDialog: (proposal) => { views.push(proposal); return 'first view'; } });
   const controller = new HomeController(home, application, recordingViewFactory({ createHomeView: () => view, createPlanView: () => view }));
+  const before = new Date().toLocaleDateString('en');
   controller.storeCamera();
-  // Java proposes a short date and time (DateFormat.getDateTimeInstance(SHORT, MEDIUM)); the adapter proposes the locale date of the day
-  assert.deepEqual(views, [new Date().toLocaleDateString('en')]);
+  const after = new Date().toLocaleDateString('en');
+  // Java proposes a short date and time (DateFormat.getDateTimeInstance(SHORT, MEDIUM)); the adapter proposes the locale date of the day (the call may straddle midnight)
+  assert.equal(views.length, 1);
+  assert.ok(views[0] === before || views[0] === after, `${views[0]} is neither ${before} nor ${after}`);
   assert.deepEqual(plain(home.getStoredCameras()).map((camera) => camera.getName()), ['first view']);
-  void factory;
 });
 
 test('the vendored AbstractUndoableEdit returns "Undo " and "Redo " followed by the presentation name even when it is empty, where Java returns the text alone (page code, carried: docs/REFACTOR.md, V3-T7-5)', () => {

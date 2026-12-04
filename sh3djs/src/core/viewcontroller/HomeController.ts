@@ -1152,6 +1152,10 @@ class HomeController implements Controller {
      * Adds items to home, moves them of (dx, dy, dz) delta vector, and posts a drop operation to undo support, at the given level.
      */
     private dropAtLevel(items: Array<Selectable>, destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void {
+        // Java's float and Float parameters hold floats
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
+        dz = dz == null ? null : Math.fround(dz);
         const oldSelectedLevel: Level | null = this.home.getSelectedLevel();
         if (level !== oldSelectedLevel || dz != null && items.length === 1 && items[0] instanceof HomePieceOfFurniture && this.getApplicationPreferences().isMagnetismEnabled()) {
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
@@ -1206,6 +1210,8 @@ class HomeController implements Controller {
      * @private
      */
     private addPastedItems(items: Array<Selectable>, destinationView: View | null, dx: number, dy: number, beforeItem: Selectable | null, presentationNameKey: string): void {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
         if (items.length > 1 || (items.length === 1 && !(items[0] instanceof Compass))){
             // The compass is not pasted nor dropped with other items (Java: items.removeAll(the compass items of the copy of items))
             items = items.filter((item: Selectable): boolean => !(item instanceof Compass));
@@ -1265,6 +1271,8 @@ class HomeController implements Controller {
      * Adds imported furniture to home and moves it of (dx, dy) delta vector.
      */
     public dropFiles(importableModels: Array<string>, dx: number, dy: number): void {
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
         this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
         const importedFurniture: Array<HomePieceOfFurniture> = [];
         const addedFurnitureListener: CollectionListener<HomePieceOfFurniture> = (ev: CollectionEvent<HomePieceOfFurniture>): void => {

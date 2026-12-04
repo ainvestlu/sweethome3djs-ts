@@ -8820,3 +8820,313 @@ A call c.drop list:p3 v:furniture i:compass
 X java.lang.ClassCastException: class com.eteks.sweethome3d.model.Compass cannot be cast to class com.eteks.sweethome3d.model.HomePieceOfFurniture (com.eteks.sweethome3d.model.Compass and com.eteks.sweethome3d.model.HomePieceOfFurniture are in unnamed module of loader 'app')
 A pieces
 P p1 name='Chair' 10.0 10.0 0.0 w=40.0 d=50.0 h=90.0 angle=0.0 lvl=null color=null tex=null shin=null mats=null
+@ walls dropped with double offsets are moved by the floats of the offsets
+A wall w0 -176.1672 -349.1508 150.9345 -427.5637 home=no
+A wall w1 35.8820 -134.3111 -442.0011 7.4357 home=no
+A wall w2 -462.5043 -66.3543 -430.1446 -409.2870 home=no
+A wall w3 -75.4808 326.8521 -376.1980 -276.7610 home=no
+A wall w4 127.4332 447.7089 77.1029 -103.3195 home=no
+A wall w5 476.2551 -453.4173 358.4685 -210.3907 home=no
+A wall w6 -355.7449 -382.2078 -191.5182 316.1264 home=no
+A wall w7 -319.2736 81.6002 138.9135 -127.6025 home=no
+A wall w8 47.7445 -437.2110 -440.3988 -294.0413 home=no
+A wall w9 180.4000 -72.4077 -185.8528 85.5619 home=no
+A wall w10 -46.8156 -200.2330 294.3795 198.9944 home=no
+A wall w11 -255.9035 74.4237 25.1965 375.1375 home=no
+A wall w12 229.4453 -212.0622 480.1748 -381.9342 home=no
+A wall w13 -81.8772 257.1409 -348.0155 -11.0369 home=no
+A wall w14 -460.7927 168.2159 264.5709 73.0259 home=no
+A wall w15 375.4778 -186.2525 195.2954 94.3699 home=no
+A wall w16 79.8952 -43.7947 339.9678 444.6811 home=no
+A wall w17 -25.9017 164.1522 -439.3306 201.4920 home=no
+A wall w18 147.1289 493.0959 321.9248 -215.4045 home=no
+A wall w19 -114.2086 168.6527 -477.4371 -38.3047 home=no
+A wall w20 -331.9516 -382.9042 -441.0456 268.2330 home=no
+A wall w21 -370.6598 -252.3852 -109.0503 371.4220 home=no
+A wall w22 -419.4187 -50.8126 49.4399 383.3838 home=no
+A wall w23 319.2798 363.9845 -221.5789 -84.7035 home=no
+A wall w24 -141.2288 384.1928 457.7312 -349.0791 home=no
+A wall w25 -323.7823 -268.0431 -266.6639 -15.0373 home=no
+A wall w26 89.1235 -237.2534 -495.9064 -81.0535 home=no
+A wall w27 -130.7464 66.3412 453.0979 190.4937 home=no
+A wall w28 15.4914 117.5927 176.2001 -446.0071 home=no
+A wall w29 399.5330 279.9695 374.5132 297.8731 home=no
+A wall w30 -107.6211 -101.0212 -396.4629 134.2896 home=no
+A wall w31 -437.7522 -432.6524 -291.2368 -337.6968 home=no
+A wall w32 -159.9463 -447.4244 -499.7667 -348.7351 home=no
+A wall w33 -398.5356 -136.3901 -474.4991 374.3324 home=no
+A wall w34 114.0690 -351.4495 -247.7422 -152.6105 home=no
+A wall w35 -135.8366 -377.1578 348.9369 493.1027 home=no
+A wall w36 -34.0105 -16.1653 -414.1153 -397.8124 home=no
+A wall w37 -157.3642 -235.2431 328.8554 -338.5614 home=no
+A wall w38 -476.9043 450.9856 28.2574 -353.3975 home=no
+A wall w39 43.1724 -472.9575 28.1094 478.5012 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.drop list:w0 v:plan d:72.66500605793377 d:39.239357181560365
+F createFurnitureView home preferences controller
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+F createView3D home preferences controller
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w1 v:plan d:-47.77696055412761 d:-26.66004164776423
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w2 v:plan d:-66.59159309313273 d:54.38758168040624
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w3 v:plan d:6.5184794985758 d:55.81097826763545
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w4 v:plan d:-34.067000990447525 d:-55.391665379362976
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w5 v:plan d:62.30224935471901 d:96.98521011817814
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w6 v:plan d:70.52575974933211 d:61.21571695713351
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w7 v:plan d:63.66658866507464 d:47.97460407514282
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w8 v:plan d:-54.65210199368302 d:3.5277448487011043
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w9 v:plan d:-28.88749132900837 d:-94.20396985172692
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w10 v:plan d:-94.4125849155871 d:-44.11629219019404
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w11 v:plan d:-48.165127346448685 d:38.50438834002466
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w12 v:plan d:91.30301526826756 d:-10.554464446655317
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w13 v:plan d:87.40424025524845 d:97.60761164057203
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w14 v:plan d:91.00012626426664 d:-27.072822927626788
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w15 v:plan d:-55.90753540075251 d:-54.63083465385441
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w16 v:plan d:-60.658767316136554 d:-59.1253273447554
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w17 v:plan d:24.813279487563648 d:80.06166757682286
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w18 v:plan d:68.08710545585797 d:-4.105314747692361
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w19 v:plan d:30.59560856820181 d:59.92874896993203
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w20 v:plan d:-83.04430270992398 d:32.11713004097882
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w21 v:plan d:81.95542751034458 d:56.46057681961801
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w22 v:plan d:50.028091966091694 d:-4.393451081199956
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w23 v:plan d:-64.2956563324853 d:57.82708620405529
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w24 v:plan d:-33.49656002707802 d:60.1647137793382
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w25 v:plan d:94.33145779643166 d:-20.83230098611037
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w26 v:plan d:-19.7226364264597 d:89.35940129297859
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w27 v:plan d:44.95973312684305 d:-65.9992680056209
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w28 v:plan d:-74.59232654042714 d:-69.76985992370203
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w29 v:plan d:80.97041914664786 d:61.30039640643923
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w30 v:plan d:-70.76513825122517 d:65.30209570507742
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w31 v:plan d:96.0611886894061 d:31.453658547203986
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w32 v:plan d:-29.91849756849942 d:9.732008797355832
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w33 v:plan d:-73.80322959810992 d:-97.15141236877889
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w34 v:plan d:94.17803544755287 d:29.93493393476612
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w35 v:plan d:5.316209419811102 d:86.72496101148533
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w36 v:plan d:-13.238112648502877 d:74.34858559788083
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w37 v:plan d:65.23105036304423 d:-57.79153253437024
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w38 v:plan d:-49.63303772690924 d:-41.40666946595621
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A call c.drop list:w39 v:plan d:-51.89212148833309 d:17.287433633192336
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A items
+W w0 -103.5022 -309.91144 223.5995 -388.32434 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w1 -11.894962 -160.97113 -489.77808 -19.224342 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w2 -529.0959 -11.966721 -496.73618 -354.8994 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w3 -68.96232 382.6631 -369.6795 -220.95001 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w4 93.366196 392.31723 43.035896 -158.71117 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w5 538.5574 -356.4321 420.77075 -113.405495 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w6 -285.21915 -320.99207 -120.99245 377.34213 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w7 -255.607 129.5748 202.58008 -79.6279 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w8 -6.907604 -433.68326 -495.0509 -290.51355 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w9 151.5125 -166.61166 -214.7403 -8.642075 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w10 -141.22818 -244.34929 199.9669 154.87811 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w11 -304.06863 112.928085 -22.968626 413.6419 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w12 320.74832 -222.61665 571.47784 -392.48868 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w13 5.527046 354.7485 -260.61127 86.57071 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w14 -369.79257 141.14307 355.571 45.95308 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w15 319.57028 -240.88333 139.38786 39.739067 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w16 19.236435 -102.92003 279.30902 385.55576 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w17 -1.088419 244.21387 -414.5173 281.55368 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w18 215.216 488.99057 390.0119 -219.50981 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w19 -83.61299 228.58145 -446.8415 21.62405 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w20 -414.9959 -350.78708 -524.0899 300.35013 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w21 -288.70435 -195.92462 -27.094872 427.88257 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w22 -369.39062 -55.20605 99.46799 378.99033 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w23 254.98413 421.81158 -285.87457 -26.876411 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w24 -174.72537 444.3575 424.23465 -288.9144 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w25 -229.45084 -288.8754 -172.33246 -35.8696 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w26 69.40086 -147.89401 -515.629 8.305901 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w27 -85.78667 0.3419342 498.05762 124.49443 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w28 -59.10092 47.822838 101.60778 -515.777 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w29 480.50342 341.2699 455.48364 359.1735 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w30 -178.38623 -35.71911 -467.22803 199.59169 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w31 -341.691 -401.19873 -195.1756 -306.24316 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w32 -189.8648 -437.6924 -529.6852 -339.0031 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w33 -472.33884 -233.54152 -548.30237 277.18097 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w34 208.24704 -321.51456 -153.56418 -122.67557 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w35 -130.52039 -290.43286 354.2531 579.82764 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w36 -47.248615 58.18329 -427.3534 -323.4638 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w37 -92.13315 -293.03464 394.08646 -396.35294 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w38 -526.53735 409.57892 -21.375637 -394.80417 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+W w39 -8.719719 -455.67004 -23.78272 495.78864 lvl=null left=null right=null top=null lshin=0.0 rshin=0.0 ltex=null rtex=null pattern=null
+@ an offset that is a float zero keeps the depth of a dropped door
+A prefs magnetism=true
+A piece p1 door 90.04 10.02 200 0 0 0 0 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.drop list:p1 d:1e-50 d:1e-50
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+V plan makeSelectionVisible
+U posted undoDropName undo=Undo undoDropName redo=Redo undoDropName significant=true
+V setUndoRedoName 'Undo undoDropName' null
+A pieces
+P p1 name='Door' 0.0 0.0 0.0 w=90.0 d=10.02 h=200.0 angle=0.0 lvl=null color=null tex=null shin=null mats=null

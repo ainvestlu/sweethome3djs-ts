@@ -62,3 +62,16 @@ for (const { name, commands } of divergences) {
     assert.deepEqual(core, DIVERGENCES[name](java));
   });
 }
+
+// The sweeps (random states and drops, seeded in scratch; sweeps.txt is their data): java-sweeps.txt is what OpenJDK 21 prints for sweeps.txt, compared line by line.
+const sweepLines = fs.readFileSync(new URL('../../fixtures/home-controller/java-sweeps.txt', import.meta.url), 'utf8').split('\n');
+const javaSweep = (title) => {
+  const start = sweepLines.indexOf(`@ ${title}`);
+  const end = sweepLines.findIndex((line, i) => i > start && line.startsWith('@ '));
+  return sweepLines.slice(start + 1, end < 0 ? undefined : end).filter((line) => line !== '');
+};
+for (const { name, commands } of readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/sweeps.txt', import.meta.url), 'utf8'))) {
+  test(`${name} (printed by OpenJDK 21)`, () => {
+    assert.deepEqual(withUndoExceptions(playScenario(page, commands, () => testPreferences(page))), javaSweep(name));
+  });
+}

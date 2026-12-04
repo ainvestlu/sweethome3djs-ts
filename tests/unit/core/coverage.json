@@ -2150,8 +2150,8 @@
       "total": 1092
     },
     "branches": {
-      "covered": 243,
-      "total": 243
+      "covered": 244,
+      "total": 244
     },
     "functions": {
       "covered": 77,
@@ -2641,12 +2641,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2081,
-      "total": 2081
+      "covered": 2089,
+      "total": 2089
     },
     "branches": {
-      "covered": 544,
-      "total": 550
+      "covered": 547,
+      "total": 553
     },
     "functions": {
       "covered": 141,
