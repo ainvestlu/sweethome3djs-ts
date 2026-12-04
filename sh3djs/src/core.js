@@ -2983,7 +2983,13 @@ CurrencyFormat.prototype.format = function(number) {
         currency: this.currency});
     return priceFormat.format(number);
   } catch(ex) {
-    var fractionDigits = this.currency.match(/(JPY|VND)/) ? 0 : 2;
+    // the fraction digits of Java's Currency (a pseudo-currency has none to show, an unknown code the usual two)
+    var fractionDigits;
+    try {
+      fractionDigits = Math.max(0, Currency.getInstance(this.currency).getDefaultFractionDigits());
+    } catch (ex) {
+      fractionDigits = 2;
+    }
     this.setMinimumFractionDigits(fractionDigits);
     this.setMaximumFractionDigits(fractionDigits);
     var price = DecimalFormat.prototype.format.call(this, number);

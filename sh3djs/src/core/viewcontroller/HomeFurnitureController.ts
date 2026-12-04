@@ -591,8 +591,11 @@ class HomeFurnitureController implements Controller {
                                     this.modelPresetTransformationsNames.push(presetTransformationsName);
                                     this.modelPresetTransformations.push(transformations);
                                 } catch (ex) {
-                                    // Only Float.parseFloat throws in the try: a NumberFormatException, which Java prints with System.out (its toString: the class and the message)
-                                    console.info("Invalid value in preset transformations matrices for " + catalogId + "\n" + "java.lang.NumberFormatException: " + (ex as NumberFormatException).message);
+                                    // Java catches a NumberFormatException only, and prints it with System.out (its toString: the class and the message)
+                                    if (!(ex instanceof NumberFormatException)) {
+                                        throw ex;
+                                    }
+                                    console.info("Invalid value in preset transformations matrices for " + catalogId + "\n" + "java.lang.NumberFormatException: " + ex.message);
                                 }
                             }
                         }
@@ -840,10 +843,11 @@ class HomeFurnitureController implements Controller {
     }
 
     /** Returns a copy of <code>map</code>, as <code>new LinkedHashMap(map)</code> is. */
-    private static copyOf<K, V>(map: Map<K, V>): Map<K, V> {
-        const copy = new Map<K, V>();
+    private static copyOf(map: Map<ObjectProperty, string | Content | null>): Map<ObjectProperty, string | Content | null> {
+        // new LinkedHashMap(map) puts the entries one by one: a key equal to one already put (the same name) replaces its value and keeps its place
+        const copy = new Map<ObjectProperty, string | Content | null>();
         map.forEach((value, key) => {
-            copy.set(key, value);
+            HomeFurnitureController.putAdditionalProperty(copy, key, value);
         });
         return copy;
     }

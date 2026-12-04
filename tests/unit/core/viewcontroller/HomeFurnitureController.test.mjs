@@ -15,7 +15,7 @@ import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../.
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeFurnitureController, Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture,
-  CatalogDoorOrWindow, CatalogLight, Sash, LightSource, Transformation, URLContent, Big } = page;
+  CatalogDoorOrWindow, CatalogLight, Sash, LightSource, Transformation, URLContent, Big, ObjectProperty } = page;
 
 const manager = contentManager();
 const preferences = testPreferences(page);
@@ -344,6 +344,34 @@ test('HomeFurnitureController shows the icon of selected pieces whose content ha
   const [a, b, c] = [withIcon(shared), withIcon(shared), withIcon({})];
   assert.equal(setUp([a, b]).controller.getIcon(), shared);
   assert.equal(setUp([a, c]).controller.getIcon(), null);
+});
+
+test('HomeFurnitureController catches only a NumberFormatException when it reads the presets: any other exception goes on (HFC:690-694)', () => {
+  // a page whose engine has no BigInt: Float.parseFloat fails with a TypeError, which Java's catch would not take
+  const other = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+  other.BigInt = undefined;
+  const otherPreferences = testPreferences(other);
+  otherPreferences.setFurnitureCatalog(new other.FurnitureCatalog());
+  otherPreferences.getFurnitureCatalog().add(new other.FurnitureCategory('c'), new other.CatalogPieceOfFurniture('k1', 'Chair', null, null, null, null, null, null, null, null,
+    40, 50, 90, 0, 1, true, null, null, false, null, null, true, true, true, true, null, null, null,
+    { modelPresetTransformationsName_1: 'One', modelPresetTransformations_1: 'x 1 0 0 0 0 1 0 0 0 0 1 0' }));
+  const home = new other.Home();
+  const piece = new other.HomePieceOfFurniture(otherPreferences.getFurnitureCatalog().getPieceOfFurnitureWithId('k1'), null);
+  home.addPieceOfFurniture(piece);
+  home.setSelectedItems(pageArray(other, [piece]));
+  assert.throws(() => new other.HomeFurnitureController(home, otherPreferences, recordingViewFactory(), undoRecorder(other)), (ex) => ex.message === 'BigInt is not a function');
+});
+
+test('HomeFurnitureController.setAdditionalProperties keeps one entry for two keys that are equal, as new LinkedHashMap(map) does (HFC:938-946)', () => {
+  const { controller } = setUp();
+  const map = new Map();
+  map.set(new ObjectProperty('color'), 'red');
+  map.set(new ObjectProperty('weight'), 'heavy');
+  map.set(new ObjectProperty('color'), 'blue');
+  controller.setAdditionalProperties(map);
+  const entries = [];
+  controller.getAdditionalProperties().forEach((value, key) => entries.push([key.getName(), value]));
+  assert.deepEqual(entries, [['color', 'blue'], ['weight', 'heavy']]);
 });
 
 // The scenarios of tests/unit/fixtures/home-furniture-controller/scenarios.txt, played by OpenJDK 21 on the bb90e71 controller (java-output.txt) and here on the core.
