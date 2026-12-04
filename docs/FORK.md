@@ -662,6 +662,19 @@ the 15 counted are, in order:
 | 422 | viewcontroller wave, plan 3, Task 5 (V3-T5): the distribution of furniture took the vertical axis angle as a double and grew its position in doubles, where Java's are floats | `git log --grep "(V3-T5, defect 422)"` |
 | 423 | viewcontroller wave, plan 3, Task 5 (V3-T5): the elevation reset and the surrounding furniture added elevations, products and margins in doubles, and started the highest elevation below `Float.MIN_VALUE` | `git log --grep "(V3-T5, defect 423)"` |
 | 424 | viewcontroller wave, plan 3, Task 5 (V3-T5): `deleteFurniture` removed one occurrence of a group's pieces from its list where Java's `removeAll` removes every one | `git log --grep "(V3-T5, defect 424)"` |
+| 425 | viewcontroller wave, plan 3, Task 6 (V3-T6): `HomeFurnitureController`'s setters of a Java `Float` (x, y, elevation, angle, roll, pitch, light power, width, depth, height) kept the double they were given and compared with `===`, where Java's boxes hold floats compared with `Float.equals` | `git log --grep "(V3-T6, defect 425)"` |
+| 426 | viewcontroller wave, plan 3, Task 6 (V3-T6): the proportional resize computed its ratio and the sizes it gives the other two in doubles, where Java's are floats | `git log --grep "(V3-T6, defect 426)"` |
+| 427 | viewcontroller wave, plan 3, Task 6 (V3-T6): the angle in degrees of a huge, infinite or not a number radian angle: Java's `Math.round(double)` is a saturated long and its int cast keeps the low 32 bits of the sum | `git log --grep "(V3-T6, defect 427)"` |
+| 428 | viewcontroller wave, plan 3, Task 6 (V3-T6): the wall cut-out of a door moved by `setModelTransformations(..., x, y, elevation, width, depth, height)` was computed in doubles, and the values it unboxes were not unboxed | `git log --grep "(V3-T6, defect 428)"` |
+| 429 | viewcontroller wave, plan 3, Task 6 (V3-T6): a modified price was rounded to 0 digits for JPY and VND and to 2 for every other currency, where Java uses the currency's fraction digits, keeps the price of an unknown code and fails for a null one (new `Currency` bridge) | `git log --grep "(V3-T6, defect 429)"` |
+| 430 | viewcontroller wave, plan 3, Task 6 (V3-T6): the preset transformations of a catalog piece were read with JavaScript's `parseFloat`, `trim` and `\s`, where Java's `Float.parseFloat`, `String.trim` and `\s` refuse or split differently (items 42 and 46) | `git log --grep "(V3-T6, defect 430)"` |
+| 431 | viewcontroller wave, plan 3, Task 6 (V3-T6): `setAdditionalProperties` compared the two maps by identity, where Java's `Map.equals` compares their entries | `git log --grep "(V3-T6, defects 431-432)"` |
+| 432 | viewcontroller wave, plan 3, Task 6 (V3-T6): the additional properties a modification sets and an undo restores were plain objects read with prototype lookup, so a property named `toString`, `constructor` or `__proto__` failed or was lost (item 7) | `git log --grep "(V3-T6, defects 431-432)"` |
+| 433 | viewcontroller wave, plan 3, Task 6 (V3-T6): a null property given to `addPropertyChangeListener`, `removePropertyChangeListener` or `isPropertyEditable` was ignored or answered, where Java throws a `NullPointerException` (item 38) | `git log --grep "(V3-T6, defect 433)"` |
+| 434 | viewcontroller wave, plan 3, Task 6 (V3-T6): `getModelPresetTransformations(index)` answered undefined for a missing index, where Java's lists throw an `IndexOutOfBoundsException` | `git log --grep "(V3-T6, defect 434)"` |
+| 435 | viewcontroller wave, plan 3, Task 6 (V3-T6): a light power set on a selection with a piece that is not a light failed with a `TypeError`, where Java throws a `ClassCastException` | `git log --grep "(V3-T6, defect 435)"` |
+| 436 | viewcontroller wave, plan 3, Task 6 (V3-T6): the additional properties of a modification were set in the order they were put, where Java's `HashMap` iterates them by bucket | `git log --grep "(V3-T6, defect 436)"` |
+| 437 | viewcontroller wave, plan 3, Task 6 (V3-T6): the width or depth that follows the other for a piece whose two are not free was scaled with double arithmetic, where Java multiplies and divides floats | `git log --grep "(V3-T6, defect 437)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6431,6 +6444,114 @@ the hit-test queries, item 24, are out of scope).
 - Carried, unfixed: nothing in `FurnitureController`; `PlanController`'s own mismatches stay with plan 4 (items 10, 11, and the drift of Task 4's report). Page code: none found.
 - Java quirks kept on purpose: the arrays of the group, ungroup and delete edits have one slot per piece counted and a `TreeMap` entry per index, so two pieces that share an index (two pieces not in the home)
   leave an empty slot and fail later as Java does (`new Array<T>(n)` holes, no cast).
+
+### HomeFurnitureController's Float setters kept doubles and compared with === (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 425)
+
+- Java: `setX`, `setY`, `setElevation`, `setAngle`, `setRoll`, `setPitch`, `setLightPower` and the private `setWidth`, `setDepth`, `setHeight` take a `Float` (`HomeFurnitureController.java:1031`, `:1049`, `:1067`, `:1119`, `:1154`, `:1174`, `:1622`,
+  `:1251`, `:1299`, `:1347`) and compare `!=` (a reference) or `Float.equals` (`:1255-1261` and its siblings: the value, -0 unlike 0, NaN like itself). The minimum size is `Math.max(width, 0.001f)` (`:1253`), a float.
+- Before: a double held as given (`setX(0.1)` held 0.1, Java's float is `0.1f`), `!==` (-0 and 0 are one), and the double `0.001` as the minimum. After: `Math.fround` at entry and `Object.is`, the convention of defects 304, 311, 316, 381; the minimum is `Math.fround(0.001)`.
+- Proof: "the Float setters take the float of a double as Java's boxes do" (`M c X 100.0 0.1`, the core `double(0.1)`), "tell a negative zero from zero and keep a not a number" (`M c X 0.0 -0.0`), "the width, depth and height are floats and not smaller than
+  0.001" and five more: 8 scenarios red before. The old test of the size setters expected the double `0.001`; it expects `Math.fround(0.001)`.
+
+### HomeFurnitureController's proportional resize computed in doubles (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 426)
+
+- Java: `float ratio = adjustedWidth / oldWidth` (`HomeFurnitureController.java:1266`, `:1314`, `:1363`) and `setDepth(this.proportionalDepth * ratio, ...)` (`:1268`, `:1271`, `:1316`, `:1319`, `:1365`, `:1368`): a float quotient, then a float product given as a `Float`.
+- Before: both in doubles (the scenario's depth became `41.624999046325684` where Java's is `41.625`). After: `Math.fround` on each.
+- Proof: "proportional sizes keep the ratio of the width, the depth and the height", "... with the ratio of a double keep Java's floats" and "the private shapes of the width, depth and height setters": 3 scenarios red before.
+
+### HomeFurnitureController's angle in degrees for a huge radian angle (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 427; item 6)
+
+- Java: `(int)(Math.round(Math.toDegrees(angle)) + 360) % 360` (`HomeFurnitureController.java:1128`): `Math.round(double)` is a long, NaN is 0 and a value out of the long range saturates (`Long.MAX_VALUE`, `Long.MIN_VALUE`); the sum is a long (it wraps), the cast
+  keeps its low 32 bits, and `%` keeps the sign (a negative angle in degrees is possible).
+- Before: `(Math.round(...) + 360)|0` on a double, right up to 2^53 and wrong beyond: 1e17 radians, 1e20, Infinity. After: `degreesOf` computes the low 32 bits exactly (OpenJDK 21: 1e17 gives 72, -1e17 gives -72, 1e20 and Infinity 359, -Infinity 0, NaN 0).
+- Proof: "the angle in degrees of huge, infinite and not a number radians", red before.
+- Item 6, the two arrows (`:1098` and `:1128`): no defect, V3-F: two OpenJDK 21 sweeps found no witness. The float of `Math.toRadians(n)` and of `n * Math.PI / 180` agree for the 800001 whole degrees from -400000 to 400000;
+  `Math.round` of `Math.toDegrees(f)` and of `(double)f * 180 / Math.PI` agree for the 4808601 floats within 300 ulps of a half degree, k from -4000 to 4000. The doubles themselves differ (528361 of 2000000 inputs of `toDegrees(x)` and
+  `x * 180 / Math.PI`), which no rounding to a whole degree shows. A first sweep that wrote `f * 180` with a float `f` compared float arithmetic with the JS arrow's double and found 1584 differences: it measured the wrong program (the
+  commit message of 557a090 states the right sweeps). Both arrows are on the bridge.
+
+### HomeFurnitureController's door cut-out moved in doubles (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 428)
+
+- Java: `setModelTransformations(transformations, x, y, elevation, width, depth, height)` (`HomeFurnitureController.java:1458-1525`): the sums, products and quotients of the new wall cut-out and of the sashes are floats, the sine and cosine terms are cast to float,
+  and the six values read from the controller (`getX()`, ..., `getAngle()`) and the mirrored state are unboxed: a null one is a `NullPointerException` naming the getter.
+- Before: doubles (a wall left of `-0.027703889` in Java was `-0.0277038`, a sash at `-0.0512641` was `-0.051264007`), and `-null` was -0 and a null mirrored state was false. After: `Math.fround` at each step, `Float.unbox` for the six, an explicit
+  NullPointerException for the Boolean.
+- Proof: "the door's wall cut-out moves with the transformed model", "... of a mirrored model moves the other way", "... with sizes in doubles", and eight scenarios "a door transformed while the edited <x|y|elevation|width|depth|height|angle|mirrored state>
+  is null fails unboxing it" (compared with the message): 11 red before.
+
+### HomeFurnitureController rounded a price as if the currency were JPY, VND or 2 digits (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 429)
+
+- Java: `price.setScale(Currency.getInstance(currency).getDefaultFractionDigits(), RoundingMode.HALF_UP)` in a `try` that catches an `IllegalArgumentException` (`HomeFurnitureController.java:1985-1992`). OpenJDK 21's table (`tests/unit/fixtures/currency/fraction-digits.txt`, every
+  code from AAA to ZZZ): 233 codes, 180 with 2 digits, 30 with 0 (JPY, VND, KRW, CLP, ISK, XOF, ...), 7 with 3 (KWD, BHD, TND, ...), 1 with 4 (CLF), 15 with -1 (XAU, XXX, ...: a negative scale rounds to tens). A code not in the table, a lower case one, or one whose first two
+  characters are not upper case letters is an `IllegalArgumentException` (the price is kept as typed); a null currency is a `NullPointerException` out of `Currency.getInstance` (`Cannot invoke "Object.hashCode()" because "key" is null`), which the catch does not take.
+- Before: `['JPY','VND'].indexOf(currency) >= 0 ? 0 : 2` and an empty catch. After: the new `Currency.getInstance(code).getDefaultFractionDigits()` bridge of `core.js` (declared in `sweethome3djs.d.ts`, tested by `Currency.test.mjs`), big.js's mode 1
+  (half up, away from zero on ties as `HALF_UP`), a negative scale through a power of ten, and only an IllegalArgumentException is caught.
+- Proof: "the price of a currency without fraction digits is rounded to units", "... with three fraction digits keeps them", "... with four fraction digits and of one without minor unit", "... of an unknown currency is kept as typed", and "a price without a
+  currency fails where Java reads the currency" (compared with the message): 5 red before. The commit message of b9f1299 says 26 other currencies without fraction digits stayed at 2: there are 28 besides JPY and VND (24 beyond the four it names).
+
+### HomeFurnitureController read the preset transformations with JavaScript's parse, trim and \s (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 430; items 42 and 46)
+
+- Java: `presetTransformations.trim().split("\\s+")` and `Float.parseFloat` of the twelve matrix values in a `try` that catches a `NumberFormatException` and prints `"Invalid value in preset transformations matrices for <id>"` and the exception with `System.out` (`HomeFurnitureController.java:673-693`).
+- Before: `trim()` (every Unicode space: U+00A0 and U+2003 vanished), `split(/\s+/)` (the same wider class) and `parseFloat` (`"zero"` is NaN, `"1.5abc"` is 1.5): a preset Java refuses was kept. After: `JavaString.trim`, Java's class `[ \t\n\x0B\f\r]`,
+  `Float.parseFloat`; the exception's text goes to `console.info`, which the scenarios capture (`page.console`), as Java's standard output (`java.lang.NumberFormatException: For input string: "zero"`, and `"0 "` with its U+2003).
+- Proof: "the preset transformations of a piece of the catalog" and "a preset whose text has spaces other than Java's is split as Java splits it": 2 red before. Item 42's `Transformation` built from `Float.parseFloat` (`:790`) and item 46's `:783` close with it.
+
+### HomeFurnitureController compared two additional-property maps by identity (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 431)
+
+- Java: `additionalProperties != this.additionalProperties && (additionalProperties == null || !additionalProperties.equals(this.additionalProperties))` (`HomeFurnitureController.java:939-940`): `Map.equals` compares the entries, in any order, the keys (`ObjectProperty`) by name.
+- Before: JSweet's `o1.equals ? ... : o1 === o2` on a plain object, which is identity: a map with the same entries fired `ADDITIONAL_PROPERTIES` again. After: `Map`s and `additionalPropertiesEqual`. The map of two home properties with one name keeps the first key and the last value, as
+  `LinkedHashMap.put` does.
+- Proof: "the additional properties of a piece are edited, compared by content, modified and restored" (red before), with "an edited map of the same size with other keys or other values is another map" and "additional properties of the home that have the same name are one key of the edited map".
+
+### HomeFurnitureController's additional properties were plain objects read with prototype lookup (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 432; item 7)
+
+- Java: the properties of a modification are a `HashMap<String, Object>` (`HomeFurnitureController.java:1699-1703`), the ones `ModifiedPieceOfFurniture` captures an empty map, a singleton map or a `HashMap` (`:2170-2182`), read back with `get` and `entrySet` (`:2218`, `:2221`).
+- Before: `{}` objects. A property named `toString`, `constructor` or `hasOwnProperty` that the captured object lacked read `Object.prototype`'s function, and undo failed with `IllegalArgumentException: Property value can be only a string or a content, not an instance of class Function`;
+  `__proto__` was lost when captured and when set, so the piece never received it. After: `Map`s (also for the edited properties, `getAdditionalProperties()` returning a `Map`).
+- Proof: "an additional property named like a member of Object is stored and restored by undo", "... constructor or hasOwnProperty ...", "... __proto__ ..." (two), red before, with defect 431's scenario: 5 in all.
+- Not reproduced (V3-T6-4): `reset()` loops over `this.piece.getPropertyNames()`, a live key set in Java; the removals of `setProperty(name, null)` inside the loop throw a `ConcurrentModificationException` when the removed name is not the last of a `HashMap`'s order
+  (undoing a modification that added a property to a piece that had one: OpenJDK 21 prints `X java.util.ConcurrentModificationException: null` for `color` and `weight` and stops the undo half way). The JS model's `getPropertyNames()` is a snapshot in insertion order.
+
+### HomeFurnitureController accepted a null property (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 433; item 38)
+
+- Java: `property.name()` in `addPropertyChangeListener` and `removePropertyChangeListener` (`HomeFurnitureController.java:264`, `:271`) and the `switch (property)` of `isPropertyEditable` (`:839`) throw a `NullPointerException` (OpenJDK 21: `Cannot invoke "...HomeFurnitureController$Property.name()" because "property" is null`,
+  and `.ordinal()` for the switch). Before: the null went to the `PropertyChangeSupport`, which ignored it, and `isPropertyEditable(null)` answered true. After: the same two messages. Proof: "the property change listeners can be removed and a null property fails" (compared with the messages), red before.
+
+### HomeFurnitureController.getModelPresetTransformations did not check its index (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 434)
+
+- Java: `this.modelPresetTransformations.get(index)` (`HomeFurnitureController.java:1548`) on `Collections.emptyList()` of an empty selection (`:316`), whose message is `Index: <index>`, and on the `ArrayList` of a selected piece (`:660`),
+  `Index <index> out of bounds for length <n>`. Before: `undefined`. After: both, the empty selection's list being one constant. Proof: three scenarios, red before.
+
+### HomeFurnitureController cast a piece that is not a light to a light without failing (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 435)
+
+- Java: `((HomeLight)piece).setPower(lightPower)` (`HomeFurnitureController.java:2118`) throws a `ClassCastException` for a piece that is not a light (the message is the bridge's, `class ...HomePieceOfFurniture cannot be cast to class ...HomeLight (... are in unnamed module of loader 'app')`);
+  the pieces before it were modified. Before: a `TypeError` (`setPower is not a function`). Proof: "a light power set on a selection that holds another piece fails casting it to a light", red before.
+
+### HomeFurnitureController set the additional properties in the order they were put (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 436)
+
+- Java: `HashMap<String, Object>` (`HomeFurnitureController.java:1699`, `:2178`) iterated by `doModifyFurniture` (`:1970`) and `reset` (`:2221`): by bucket of the table (16 buckets, doubled while the entries outnumber three quarters of it), a bucket in the order of the puts; the
+  pieces' events follow. For `c, b, a, weight, color, height` the order is `a, b, c, color, weight, height`.
+- Before: the order of the puts. After: `inJavaHashMapOrder` computes it from `String.hashCode` (a bucket of 8 names or more, which Java may treeify, is not reproduced; the `PropertyChangeSupport` bridge does the same for its listeners). Proof: "the additional properties of a piece are set in the order
+  Java's HashMap lists their names" and "fourteen additional properties ... of 32 buckets", the first red before.
+
+### HomeFurnitureController scaled a following width or depth in doubles (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 437)
+
+- Java: `piece.setWidth(piece.getWidth() * depth / oldDepth)` and `piece.setDepth(piece.getDepth() * width / oldWidth)` (`HomeFurnitureController.java:2039`, `:2046`): a float product, then a float quotient.
+- Before: doubles (a door 91.3 wide and 17.7 deep, made 25.3 deep: Java `130.50224`, the core `130.50226`). After: `Math.fround` twice. Proof: "a door that cannot change its width and depth separately follows the depth of a selection whose widths differ", red before.
+
+### HomeFurnitureController, the rest of Task 6 (2026-12-04, viewcontroller wave, plan 3)
+
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-furniture-controller/java-output.txt`, `scenarios.txt`; the commands are described in `tests/unit/support/hfc-scenarios.mjs`): 135 scenarios, plus 18 hand tests, apart from the cases of
+  V3-T6-2 to V3-T6-4. The scenarios are in the Java program's `#` lines: a reflection driver over the bb90e71 `HomeFurnitureController`, compiled with `-g`.
+- `HomeController3D.test.mjs` failed from 2026-12-04 00:00 UTC on, the day after its fixture was printed: a camera made without a time is at midday of the day it is made, and two M lines print that timestamp. Found by `bin/check-build` at the start of
+  the task; the test compares a 13-digit timestamp as `midday` on both sides (1eacfef; the fixture is unchanged).
+- Wrong on some points of the commit messages (commits are never amended): 61135d7 (stage 1) says "152 scenarios": the fixture holds 135 scenarios (152 was the number of tests of the file, with 17 hand tests); b9f1299 (defect 429) says
+  26 other currencies without fraction digits stayed at 2 (28 besides JPY and VND); 11d7e86 (defect 426) says "a width 25 to 41.625 in Java gave 41.624999046325684": the depth of the scenario, 25, became `41.625` in Java (`41.624999046325684`
+  in the core) after the width was set to 33.3; af3f12f (stage 2) says "2802 lines before and 2331 lines of code after": 2331 is the file's length; a5f1c2e and a few other messages show a doubled backslash where a regular expression is quoted.
+- Left as Java's identities cannot be, on purpose (`docs/REFACTOR.md`, V3-T6-2 to V3-T6-4): two pieces with equal shininess in two boxes (Java shows an unknown shininess: OpenJDK 21's `R null` for pieces with `setShininess 0.5` twice, `R 'SHINY'` in the core), an angle in degrees above 127 typed twice, a price of another scale,
+  and the `ConcurrentModificationException` of an undo that removes a property from a piece that has several.
+- Carried, unfixed: the model's `HomeObject.getPropertyNames()` is a snapshot in insertion order where Java's is a live `HashMap` key set in hash order (V3-T6-4); page code: `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` compares the percentages
+  with `eq` where Java's `BigDecimal.equals` also compares the scale (V3-T6-3).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -956,6 +956,34 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
 - **V3-T5-N (no other mismatch):** besides defects 417-424 and the order of two groups (V3-T5-3), the 116 scenarios, the random corpora (align 1200, distribute 1200, reset 3000+900+900+150, margin cases, mixes 1100) found none. The setter-to-setter list: `FurnitureController` calls
   no setter of its own with a computed box (`setElevation`, `setX`, `setY`, `setLevel`, `setVisible` are the model's, called with floats or rounded at entry); `move` rounds its arguments.
 
+- **V3-T6-1 (item 6, the two arrows: no defect):** `setAngleInDegrees` (`HomeFurnitureController.java:1098`) and `setAngle` (`:1128`) went to the `Math.toRadians` and `Math.toDegrees` bridges as dead idioms (V3-F, V2-T3-1, V2-T6-1). OpenJDK 21 found no witness: the float of `Math.toRadians(n)`
+  and of `n * Math.PI / 180` agree for the 800001 whole degrees from -400000 to 400000, and `Math.round` of `Math.toDegrees(f)` and of `(double)f * 180 / Math.PI` agree for the 4808601 floats within 300 ulps of a half degree (k from -4000 to 4000), though the doubles differ for 528361 of
+  2000000 inputs. A first sweep wrote `f * 180` with a float `f`, which is float arithmetic, not the arrow's: its 1584 differences measured the wrong program and were discarded (`docs/FORK.md`, defect 427). The long saturation and the int wrap of the same line are defect 427. Cost if wrong: an angle of one degree
+  at a rounding edge a sweep did not reach.
+- **V3-T6-2 (Java's box identities, which a number has not):** Java compares boxes with `!=` where the controller means to compare values, and a JavaScript number has no identity. (a) `firstPieceShininess != piece.getShininess()` (`HomeFurnitureController.java:708`): for two pieces with a shininess it is true unless
+  both hold the same `Float` object, so two pieces loaded from a file with the same shininess show an unknown one, while pieces made from one catalog piece (one box) or edited together (one box) show it. The core compares by value (`Object.is`: the second operand of Java's test, `equals`). OpenJDK 21 prints
+  `R null` for the fixture's two boxes of 0.5 (`call c.getShininess` on pieces with `setShininess 0.5` twice); that scenario is kept in the scratch only, since the core cannot pass it. (b) `setAngleInDegrees(Integer)` compares `Integer` boxes: above 127 two boxes of one value differ, so Java sets the angle again from the degrees
+  at each call of the view; the core compares by value, as the external setters always did (V1-T6-1). Cost if wrong: (a) the shininess of a selection read from two loaded pieces is a choice where Java shows none; (b) an angle typed in degrees above 127 does not replace the radian angle with the rounded one.
+- **V3-T6-3 (BigDecimal scale):** a price or a VAT percentage compares by value (`Big` keeps no scale: `docs/REFACTOR.md`, T5-7 and the `getValueAddedTax` ruling), where Java's `BigDecimal.equals` also compares the scale. `setPrice(12.5)` after `12.50` is a change in Java (`M c PRICE 12.5 12.5`) and the scale of the price a modification sets is
+  the currency's, which no `Big` shows. Cost if wrong: a property change with an equal value, and the currency of a piece whose price differs from the typed one by its scale only. Carried: `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` (page code) compares with `eq` too.
+- **V3-T6-4 (the live key set of `getPropertyNames`):** `ModifiedPieceOfFurniture.reset` loops over `piece.getPropertyNames()`, the live `keySet` of the piece's property map, and its removals (`setProperty(name, null)`) throw a `ConcurrentModificationException` when the removed name is not the last of a `HashMap`'s order: OpenJDK 21 stops the undo
+  of a modification that added a property to a piece that had one (`color`, then `weight`). The model's `getPropertyNames()` is a snapshot in insertion order (not Java's hash order either), so the core's undo completes. Not reproduced: it needs the model's map to be Java's (a model change, with the singleton map and `Collections.emptySet()` the model uses), for
+  an undo that fails. The scenarios avoid the sequences that throw. Carried to the model's owner. Cost if wrong: an undo that succeeds where Java's fails half way, and the order of the events of an undo over two or more properties.
+- **V3-T6-5 (shapes, names and the record):** the two constructors and the two `setModelTransformations` are TypeScript overloads with a chain on `arguments.length` (form 2); `setPrice`, `setAngle` and `setAngleInDegrees` take a default parameter (form 1); the private four- and three-parameter shapes of `setWidth`, `setDepth` and `setHeight` are
+  `setWidthWithUpdateDepth`, `setDepthWithUpdateWidth` and `setHeightWithUpdateWidthAndDepth` (form 3, as V3-T5-6; the interpreter names them by arity). Java's private static `doModifyFurniture` takes 41 parameters and so does the undoable edit's constructor: they take one `FurnitureModification` record (the values `modifyFurniture` read), a private shape with no inventory
+  entry. `doModifyFurniture`, `undoModifyFurniture` and `inJavaHashMapOrder` are public statics because the nested classes call them (as V3-T5-6). `getAdditionalProperties()` and the argument of `setAdditionalProperties` are `Map<ObjectProperty, string | Content | null>`: the JSweet shape (`{ entries: [...] }`) had no caller outside the controller.
+  `Property` is a union of strings (as `WallController`), the enums keep their numbers (the page's view indexes by them). Cost if wrong: a name; a caller of the old map shape (none).
+- **V3-T6-6 (a new bridge, `Currency`, defect 429):** `core.js` and `sweethome3djs.d.ts` gain `Currency.getInstance(code).getDefaultFractionDigits()` with OpenJDK 21's 233 codes, tested by `Currency.test.mjs` against `tests/unit/fixtures/currency/fraction-digits.txt` (every code from AAA to ZZZ and 19 probes). Cost if wrong: a global `Currency` in the page and a table that a newer JDK changes
+  (the page's `CurrencyFormat` keeps its own JPY and VND, the view's). 
+- **V3-T6-7 (`System.out`):** the exception text Java prints for a preset it cannot parse goes to `console.info`; the scenario interpreter gives the page a console that prints those lines into the trace, as the Java program's standard output. Cost if wrong: none (a log line).
+- **V3-T6-8 (stages 2 and 3 share one rewrite):** as V3-T5-7: the stage-2 commit (af3f12f) holds the rewrite (lines 2331/2331, branches 579/581 with the 2 emitted, functions 108/108, nothing set aside, no leftover, the typing ratchet 1027 to 937, `--allow-drop` for the dead code: 2930 to 2331 lines, 774/853 to 579/581 branches, 116 to 108 functions) and the stage-3 commit (e298283) adds it to the strict list.
+- **V3-T6-9 (order of the commits):** the 74 scenarios the core already matched first (2fedbc2), then defects 425 to 437, each with its section (red before, green after; a defect's scenarios are only in the fixture from its commit on), then stage 1 (135 scenarios), stage 2 and stage 3. Before them, 1eacfef: `HomeController3D.test.mjs`
+  failed from 2026-12-04 00:00 UTC on (`docs/FORK.md`, "the rest of Task 6"). Cost if wrong: none.
+- **V3-T6-10 (units):** Review Focus 3: the controller takes centimetres and floats; the conversion from inches or millimetres is the view's `LengthUnit` (page code). The scenario "the values typed in a unit other than centimeters are the controller's floats" passes the conversions' doubles (10 in = 25.4, 5 in = 12.7, 1 in = `d:2.54`, `d:0.254`, `d:7.62`) to the width,
+  depth, height, x and elevation, and defects 425 and 426 pin the float of each and the float ratio of a proportional resize. Cost if wrong: a unit conversion's own rounding, which is the page's.
+- **V3-T6-N (no other mismatch):** besides defects 425-437 and V3-T6-2 to V3-T6-4, the 135 scenarios and the 18 hand tests found none. The setter-to-setter list: `updateProperties` gives its setters boxes of the pieces' floats (Java's `Float x = firstPiece.getX()` is a fresh box: the body runs for an equal value, assigns it and fires nothing, since `Float.equals` is `Object.is`);
+  `setAngle` gives `setAngleInDegrees(int, false)` an `Integer` (above 127 a fresh box: the same, `updateAngle` being false); `setAngleInDegrees` gives `setAngle(new Float(...), false)` (fresh: the same); `setModelTransformations(..., x, y, ...)` gives `setX`, `setY` and the private size shapes boxes of its floats (fresh; the size shapes compare with `equals`).
+  None of them needs a `fresh` parameter: the difference would show only in an event Java suppresses, and `-0`, NaN and the values agree with `Object.is`. The `modelPresetTransformations` list of an empty selection and an ArrayList tell their messages apart (defect 434).
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
 
@@ -1004,10 +1032,10 @@ follows ruling V1-FR-2.
    it (PR-6): the model files stay at stage 3, 100 / 100 / 100.
 6. *Closed for plan 2's files: `CompassController` (6 arrows), `ObserverCameraController` (6, defect 350) and `WallController` (4) are on the bridge
    (ruling V2-T3-1 for the compass, defect 350, V2-T6-1); `RoomController` has no degree or radian (V2-T7-2).* JSweet's inline `toRadians` / `toDegrees`
-   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; 24 arrows left in 2 files, `HomeFurnitureController.ts` 2 (plan 3),
+   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; *`HomeFurnitureController.ts` closed in plan 3, Task 6 (V3-T6-1, no defect)*; 22 arrows left in 1 file,
    `PlanController.ts` 22 (plan 4) (`git grep -c -E 'x \* Math.PI / 180|x \* 180 / Math.PI' -- sh3djs/src/core`, 2026-12-03); each to the bridge at its
    file's stage 2 (batch-4 item 6).
-7. *(Plan 3.)* `HomeFurnitureController.ModifiedPieceOfFurniture` captures the properties into a plain `{}` read with prototype lookup, the `m[k]`
+7. *Closed in plan 3, Task 6 (defect 432).* `HomeFurnitureController.ModifiedPieceOfFurniture` captured the properties into a plain `{}` read with prototype lookup, the `m[k]`
    idiom defects 144-146 and 197-204 removed from the model (batch-4 item 19, its controller part).
 8. *(Plan 3.)* `HomeController.ts:2489` removes a texture listener through a fresh `funcInst` wrapper, so the listener added at `:562` is never
    removed (batch-4 item 20).
@@ -1169,13 +1197,12 @@ dialogs are stubs: item 15)
     `BoxBounds.java:42-43`: `float xLower, yLower, zLower, xUpper, yUpper, zUpper`) hold the doubles their constructors are given
     (ruling V1-T7-R2: stage-3 model files outside item 23's list, carried beside `Baseboard`); the page's reader builds both
     (`DefaultFurnitureCatalog.js:558-563`, `:611-613`).
-38. *Closed for plan 2's ten controllers (below); `HomeFurnitureController` (plan 3) and `PlanController` (plan 4) stay.* `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
+38. *Closed for plan 2's ten controllers (below) and, in plan 3, Task 6, for `HomeFurnitureController` (defect 433); `PlanController` (plan 4) stays.* `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
     `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354; Task 4: `LevelController` 358,
     `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376; Task 6: `WallController` 383; Task 7: `RoomController` 388.* Still carried, one number per class when its plan
-    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `HomeFurnitureController` (plan 3);
-    `PlanController` (plan 4). `Home` and
+    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `PlanController` (plan 4) (`HomeFurnitureController` closed in plan 3, Task 6: defect 433). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
 39. `sh3djs/src/DefaultFurnitureCatalog.js` computes in doubles where Java's `DefaultFurnitureCatalog` works in floats (page code, found by
@@ -1221,7 +1248,7 @@ dialogs are stubs: item 15)
       it floats (defect 306), the page's `DefaultTexturesCatalog.js` `parseFloat` doubles.
     - *Done in plan 3, Task 3 (defect 402).* `HomePrint`: the constructors (`HomePrint.java:56`, `:77`: the paper sizes and margins and `Float planScale`); built by the page's
       page-setup view and reached by `PageSetupController` (plan 1, which passes it as given) and `HomeController` (plan 3).
-    - *Done in plan 3, Task 3 (defect 397).* `Transformation(String, float [][])` (`Transformation.java:40`, the matrix kept as given): `HomeFurnitureController.ts:790` builds the
+    - *Done in plan 3, Task 3 (defect 397); the controller's parse (`:790`) done in plan 3, Task 6 (defect 430).* `Transformation(String, float [][])` (`Transformation.java:40`, the matrix kept as given): `HomeFurnitureController.ts:790` builds the
       preset matrices with `parseFloat` (Java parses floats), so they differ from a loaded piece's float matrices under `Arrays.deepEquals`;
       the page's `ModelPreviewComponent.js:367` also builds them from three.js doubles.
     - *Done in plan 3, Task 3 (defects 398 and 399).* `HomeShelfUnit.setShelfElevations(float [])` (`HomeShelfUnit.java:99`, a copy) and `HomePieceOfFurniture.setModelRotation(float [][])`
@@ -1263,7 +1290,7 @@ dialogs are stubs: item 15)
     fires `SUPPORTED_LANGUAGES` and reruns `initSupportedLanguages`; Java's `Arrays.deepEquals` (`UserPreferences.java:366`) does neither. Page code outside item 14's three lines: carried.
 
 **Found by plan 2, Task 5** (viewcontroller wave)
-46. *Bridge part done in viewcontroller plan 3, Task 2 (V3-T2-1, V3-T2-2): `JavaString.trim` in `core.js`, used by `Float.parseFloat`, `LabelController` and `Home.parseDouble`; the `HomeFurnitureController.ts:783` and `PlanController` lines stay for their tasks (plan 3's `HomeFurnitureController`, plan 4's `PlanController`).* JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
+46. *Bridge part done in viewcontroller plan 3, Task 2 (V3-T2-1, V3-T2-2): `JavaString.trim` in `core.js`, used by `Float.parseFloat`, `LabelController` and `Home.parseDouble`; the `HomeFurnitureController.ts:783` line closed in plan 3, Task 6 (defect 430); the `PlanController` lines stay for plan 4.* JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
     characters up to U+0020 and no other. Fixed in `LabelController` (defect 370, a private `javaTrim`). Still in `PlanController.ts:4079`, `:4099` (`room.getName().trim().length > 0`) and `:4938`, `:4957`
     (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The expression
     `/^[\x00-\x20]+|[\x00-\x20]+$/g` already has three copies: `core.js:1017` (`Float.parseFloat`), `LabelController.ts:436` (`javaTrim`) and `Home.ts:1848` (`Home.parseDouble`); the trigger "a second class needs
@@ -1539,7 +1566,7 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
    controllers wait for their wave (P4-B).
    *The 41 in the controllers carried* (ruling P4-B): next wave, item 6. *Done in plan 2, Task 3 for `CompassController` (6, no defect number:
    V2-T3-1) and `ObserverCameraController` (6, defect 350); Task 6: `WallController`'s 4 (no defect number: V2-T6-1); Task 7: `RoomController` has none (it converts no angle: checked with `grep "Math.PI\|toRadians\|toDegrees"` on the Java and the core); `PlanController` 22, `HomeController3D` 1 and
-   `HomeFurnitureController` 2 stay.*
+   `HomeFurnitureController`'s 2 closed in plan 3, Task 6 (V3-T6-1).*
 7. `CatalogPieceOfFurniture.compareTo`: Java's collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`), the converted one
    `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents
    sort apart in a furniture category. A PRIMARY `Collator` bridge with collation keys, shared with `CatalogTexture` (whose
@@ -1633,8 +1660,8 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
     JSweet's fallback for an object without `clone`, which no Java-legal object reaches. The arrays a clone shares and owns are
     Java's, pinned by Task 5's white-box tests. `Home`'s clone is Task 8's.
 19. The `m[k]` property-map idiom: `CatalogPieceOfFurniture.ts:2422`, `:2444`, `:2458` and `Home.ts:2017` read a null name as the key
-    `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captures
-    properties into a plain `{}` read with prototype lookup.
+    `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captured
+    properties into a plain `{}` read with prototype lookup (*closed in plan 3, Task 6, defect 432*).
     *`CatalogPieceOfFurniture`'s three done in plan 4, Task 3* (defects 144-146); `Home.ts:2017` is Task 8's, the controller's the next wave's.
     *`Home.ts:2017` done in plan 4, Task 8* (defect 197, with the same idiom in `setProperty`, `getPropertyNames`, `getNumericProperty`,
     `getVisualProperty`, `setVisualProperty` and the copies of `copyHomeData`: defects 198-200 and 202-204).
