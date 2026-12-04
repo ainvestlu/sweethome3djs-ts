@@ -62120,3 +62120,219 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call p1.isNameCenterPointAt 257.9854736328125 287.7920837402344 d:42.51452445983887
 R true
+@ DimensionLine.containsPoint of a dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsPoint d:11.447729587554932 52.872859954833984 10
+R false
+@ DimensionLine.containsPoint of a dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsPoint 191.3291778564453 d:65.24885177612305 10
+R true
+@ DimensionLine.containsPoint of a dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsPoint 217.46131896972656 75.66435241699219 d:8.300605297088623
+R true
+@ DimensionLine.isMiddlePointAt of a dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.isMiddlePointAt d:96.53056764602661 51.93998336791992 10
+R true
+@ DimensionLine.isMiddlePointAt of a dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.isMiddlePointAt 109.21832275390625 d:56.76880121231079 3.3333332538604736
+R true
+@ DimensionLine.isMiddlePointAt of a dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.isMiddlePointAt 183.23854064941406 45.81182098388672 d:76.70796632766724
+R true
+@ DimensionLine.containsStartExtensionLinetAt of a dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsStartExtensionLinetAt d:17.180333256721497 46.64341735839844 10
+R false
+@ DimensionLine.containsStartExtensionLinetAt of a dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsStartExtensionLinetAt 4.226466655731201 d:31.436175227165222 3.3333332538604736
+R false
+@ DimensionLine.containsStartExtensionLinetAt of a dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsStartExtensionLinetAt 104.12913513183594 59.30986785888672 d:93.62913131713867
+R true
+@ DimensionLine.containsEndExtensionLineAt of a dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsEndExtensionLineAt d:213.83334064483643 63.806583404541016 3.3333332538604736
+R false
+@ DimensionLine.containsEndExtensionLineAt of a dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsEndExtensionLineAt 203.98849487304688 d:73.11129903793335 3.3333332538604736
+R false
+@ DimensionLine.containsEndExtensionLineAt of a dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A dim d1 10.5 20.25 210.5 60.75 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d1.containsEndExtensionLineAt 212.40728759765625 91.89688110351562 d:11.54474264383316
+R false
+@ DimensionLine.containsPoint of an elevation dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.containsPoint d:308.8333282470703 54.0973014831543 3.3333332538604736
+R true
+@ DimensionLine.containsPoint of an elevation dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.containsPoint 301.69598388671875 d:35.25000190734863 5
+R false
+@ DimensionLine.containsPoint of an elevation dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.containsPoint 301.021728515625 40.31817626953125 d:0.5217438042163849
+R false
+@ DimensionLine.isTopPointAt of an elevation dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isTopPointAt d:296.2288360595703 47.65054702758789 5
+R false
+@ DimensionLine.isTopPointAt of an elevation dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isTopPointAt 304.4060363769531 d:41.04440879821777 10
+R true
+@ DimensionLine.isTopPointAt of an elevation dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isTopPointAt 305.7096252441406 30.71572494506836 d:20.21702480316162
+R true
+@ DimensionLine.isRightPointAt of an elevation dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isRightPointAt d:309.75621032714844 52.626155853271484 5
+R false
+@ DimensionLine.isRightPointAt of an elevation dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isRightPointAt 312.80926513671875 d:48.42543840408325 10
+R false
+@ DimensionLine.isRightPointAt of an elevation dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isRightPointAt 295.033935546875 59.19845199584961 d:11.186097621917725
+R true
+@ DimensionLine.isBottomPointAt of an elevation dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isBottomPointAt d:297.03141593933105 56.648773193359375 5
+R false
+@ DimensionLine.isBottomPointAt of an elevation dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isBottomPointAt 301.07696533203125 d:56.96697807312012 3.3333332538604736
+R true
+@ DimensionLine.isBottomPointAt of an elevation dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isBottomPointAt 309.5848388671875 50.03078842163086 d:13.673572063446045
+R true
+@ DimensionLine.isLeftPointAt of an elevation dimension line rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isLeftPointAt d:296.4492950439453 58.44530487060547 3.3333332538604736
+R true
+@ DimensionLine.isLeftPointAt of an elevation dimension line rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isLeftPointAt 304.92034912109375 d:51.89484977722168 10
+R true
+@ DimensionLine.isLeftPointAt of an elevation dimension line rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 488)
+A elevdim d2 300.5 40.25 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call d2.isLeftPointAt 313.8526611328125 41.9157829284668 d:22.68527042865753
+R false

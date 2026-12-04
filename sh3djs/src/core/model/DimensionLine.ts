@@ -419,6 +419,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code>.
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:460, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         return DimensionLine.containsShapeAtWithMargin(this.getShape(), x, y, margin);
     }
 
@@ -427,6 +430,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * given <code>margin</code>; always <code>false</code> for a line between two elevations. Computed in floats as Java's (defect 125).
      */
     public isMiddlePointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:469, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (this.elevationStart === this.elevationEnd) {
             const angle = this.getAngleInPlan();
             const xMiddle = Math.fround(Math.fround(Math.fround(this.xStart + this.xEnd) / 2) + DimensionLine.offsetX(angle, this.offset));
@@ -443,6 +449,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * elevations. (The Java name, with its typo.) The extension line ends at a float sum as Java's (defect 126).
      */
     public containsStartExtensionLinetAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:487, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         return this.containsExtensionLineAt(this.xStart, this.yStart, x, y, margin);
     }
 
@@ -452,6 +461,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * elevations. The extension line ends at a float sum as Java's (defect 127).
      */
     public containsEndExtensionLineAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:504, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         return this.containsExtensionLineAt(this.xEnd, this.yEnd, x, y, margin);
     }
 
@@ -476,6 +488,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Java's (defect 128).
      */
     public isTopPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:521, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
             const distance = Math.fround(this.offset - Math.fround(Math.fround(this.endMarkSize / 2) * this.getOffsetSide()));
@@ -491,6 +506,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Java's (defect 129).
      */
     public isRightPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:540, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
             const sin = Math.fround(Math.sin(angle));
@@ -508,6 +526,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Java's (defect 130).
      */
     public isBottomPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:561, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
             const distance = Math.fround(this.offset + Math.fround(Math.fround(this.endMarkSize / 2) * this.getOffsetSide()));
@@ -523,6 +544,9 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Java's (defect 131).
      */
     public isLeftPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (DimensionLine.java:580, defect 488)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
             const sin = Math.fround(Math.sin(angle));
