@@ -677,6 +677,14 @@ the 15 counted are, in order:
 | 437 | viewcontroller wave, plan 3, Task 6 (V3-T6): the width or depth that follows the other for a piece whose two are not free was scaled with double arithmetic, where Java multiplies and divides floats | `git log --grep "(V3-T6, defect 437)"` |
 | 438 | viewcontroller wave, plan 3, Task 6 fix round 1 (V3-T6-F1): `HomeObject.getPropertyNames` and `Home.getPropertyNames` returned a snapshot in insertion order, where Java's is the live, fail-fast key set of a singleton map or a HashMap in bucket order, so `ModifiedPieceOfFurniture.reset` completed an undo that Java stops with a `ConcurrentModificationException` | `git log --grep "(V3-T6, defect 438)"` |
 | 439 | viewcontroller wave, plan 3, Task 6 fix round 3 (V3-T6-F8): `CatalogPieceOfFurniture.getPropertyNames` listed the names in the order of the puts, where Java's map is an empty map, a singleton map or `new HashMap(properties)` then `putAll(contents)`, in HashMap order, so a catalogue piece copied into a home (`HomePieceOfFurniture.copyProperties`, `FurnitureController.createHomePieceOfFurniture`) put its properties in another order | `git log --grep "(V3-T6, defect 439)"` |
+| 440 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.zoomIn` and `zoomOut` multiplied and divided the plan's scale with doubles, where Java's `float newScale = planController.getScale() * 1.5f` and `/ 1.5f` are floats | `git log --grep "(V3-T7, defect 440)"` |
+| 441 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.drop(..., level, dx, dy, Float dz)` took `Math.max(0, null)` as 0 where Java's `(float)Math.max(0, dz)` unboxes the null elevation (NullPointerException) | `git log --grep "(V3-T7, defect 441)"` |
+| 442 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.drop` at a level did not cast `items.get(0)` to a piece as Java does (IndexOutOfBoundsException for an empty list, ClassCastException for a wall or the compass, NullPointerException for a null item) | `git log --grep "(V3-T7, defect 442)"` |
+| 443 | viewcontroller wave, plan 3, Task 7 (V3-T7): the three `import...Library(String)` of `HomeController` caught every exception, where Java catches only `RecorderException` | `git log --grep "(V3-T7, defect 443)"` |
+| 444 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.paste` compared the points of the pasted and selected items with `JSON.stringify`, where Java's `Arrays.deepEquals` tells 0 from -0 | `git log --grep "(V3-T7, defect 444)"` |
+| 445 | viewcontroller wave, plan 3, Task 7 (V3-T7): the write of the preferences that `HomeController`'s listeners schedule caught every exception, where Java catches only `RecorderException` | `git log --grep "(V3-T7, defect 445)"` |
+| 446 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.pasteStyle` read an undefined first clipboard item (a null or empty clipboard) and posted an empty edit, where Java's `getClipboardItems().get(0)` throws | `git log --grep "(V3-T7, defect 446)"` |
+| 447 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.addFurnitureToGroup` and `pasteToGroup` cast the first selected item to a group without Java's IndexOutOfBoundsException (no selection) or ClassCastException (not a group) | `git log --grep "(V3-T7, defect 447)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6573,6 +6581,64 @@ the hit-test queries, item 24, are out of scope).
   a price of another scale (Java fires `PRICE 12.5 12.5`). The `ConcurrentModificationException` of an undo is no longer one of them (defect 438).
 - Carried, unfixed: page code only: `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` compares the percentages with `eq` where Java's `BigDecimal.equals` also compares the scale (V3-T6-3; item 60 of `docs/REFACTOR.md`).
 - Fix round 2 (the re-review of 6a7ad63, `docs/REFACTOR.md`, V3-T6-F4 to V3-T6-F6, no defect number: each item corrects code this task wrote): N1 removed the rebuild of `HomeObject`'s and `Home`'s keys from the stored names and its test (an object with names and no keys never exists: the file readers go through `setProperty`, `clone` and `copyHomeData` set the keys, so the earlier claim that "the recorder rebuilt" objects was wrong); N2 made `getPropertyNames` a `JavaKeySet` (size, isEmpty, contains and toArray live, a fail-fast iterator); N3 made `JavaHashMapKeys` reproduce HashMap's trees (`treeified` removed; 1300 sequences, 476 of them treeify a bin, every line asserted); N4 gave XAU and XXX two digits in `CurrencyFormat`'s fallback (OpenJDK 21: `XAU1,234.57`); N5 corrected V3-T6-F1's citation. The `treeified` limit of defect 436's bridge, listed above, is gone.
+
+### HomeController's zoom computed doubles (2026-12-04, viewcontroller wave, plan 3, Task 7; defect 440)
+
+- Java: `zoomOut` and `zoomIn` are `float newScale = planController.getScale() / 1.5f` and `* 1.5f` (`HomeController.java:3094-3109`), float arithmetic given to `setScale(float)`.
+- Before: doubles (1 / 1.5 was 0.6666666666666666 where Java gives 0.6666667), given to the plan controller, whose view then holds a value that is no float. After: `Math.fround` of the quotient and of the product.
+- Proof: the scenario "zoomIn and zoomOut multiply and divide the scale in floats" of `tests/unit/fixtures/home-controller/scenarios.txt` (printed by OpenJDK 21), red before.
+
+### HomeController's drop at a level did not unbox the elevation (2026-12-04, viewcontroller wave, plan 3, Task 7; defect 441)
+
+- Java: `drop(items, view, level, dx, dy, Float dz)` sets the elevation of the dropped piece with `piece.setElevation((float)Math.max(0, dz))` (`HomeController.java:1569`) as soon as `level != oldSelectedLevel`: a null `dz` is a
+  NullPointerException (`Cannot invoke "java.lang.Float.floatValue()" because "dz" is null`), after `undoSupport.beginUpdate()`, which Java never ends.
+- Before: `Math.max(0, null)` is 0, the piece was dropped at the new level and the edit posted. After: the NullPointerException with Java's message; the begun update stays begun, as in Java.
+- Proof: the scenario "drop with a level and no elevation of a piece fails unboxing the elevation", red before.
+
+### HomeController's drop at a level did not cast the first item (2026-12-04, viewcontroller wave, plan 3, Task 7; defect 442)
+
+- Java: the same branch takes the piece with `(HomePieceOfFurniture)items.get(0)` (`HomeController.java:1568`): an empty list is an IndexOutOfBoundsException (`Index 0 out of bounds for length 0`), a first item that is not a piece (a wall, the
+  compass) a ClassCastException naming both classes, a null first item a NullPointerException at `setElevation` (after the unboxing of `dz`, whose NullPointerException comes first, as the argument is evaluated before the call).
+- Before: `piece.setElevation is not a function` (a TypeError of the core) for a wall, a TypeError for an empty list, and a null item went on. After: Java's three exceptions, in Java's order. 0d85f22's `any` for the first item was refused by the typing ratchet (its own gate failed and the commit was made all the same);
+  63b6534 removes it and lowers the record from 937 to 936.
+- Proof: the scenarios "drop with a level of an empty list or of a wall fails at the first item" and "... of a list that is not a piece fails the cast whatever follows", red before.
+
+### HomeController's library imports caught every exception (2026-12-04, viewcontroller wave, plan 3, Task 7; defect 443)
+
+- Java: `importLanguageLibrary(String)`, `importFurnitureLibrary(String)` and `importTexturesLibrary(String)` catch `RecorderException` only (`HomeController.java:1358`, `:1405`, `:1448`) and show the localized import error.
+- Before: `catch(ex)` shown as the import error, so any other exception of the preferences or of the view's confirmation was reported to the user as a failed import. After: the three rethrow what is not a `RecorderException`.
+- Proof: the scenarios "a library import that fails with another exception than a RecorderException is not caught" and "a library confirmation that fails with ...", red before.
+
+### HomeController's paste compared the points with JSON.stringify (2026-12-04, viewcontroller wave, plan 3, Task 7; defect 444)
+
+- Java: `paste(items)` shifts the pasted items by 20 when each has the same points as a selected item, `Arrays.deepEquals(pastedItemPoints, selectedItem.getPoints())` (`HomeController.java:1522`), whose floats compare as `Float.equals` does: 0 and -0 differ, NaN equals NaN.
+- Before: `JSON.stringify(a) === JSON.stringify(b)`, which prints 0 and -0 alike (and NaN and the infinities as null). After: the `Arrays.deepEquals` bridge of `core.js`.
+- Proof: the scenarios "a pasted room at the same points as the selected one, but for the sign of a zero, is not shifted" and "a pasted wall at the same points as the selected one is shifted by 20 only once", red before.
+
+### HomeController's write of the preferences caught every exception (2026-12-04, viewcontroller wave, plan 3, Task 7; defect 445)
+
+- Java: `UserPreferencesChangeListener.writePreferences` runs `controller.preferences.write()` in the view's `invokeLater` and catches `RecorderException` only (`HomeController.java:499`): another exception goes out of the runnable, with the preferences left in the set of the preferences being written (no write is tried again).
+- Before: `catch(ex)` showed the "savePreferencesError" message for any exception. After: it rethrows what is not a `RecorderException`.
+- Proof: the scenario "a write of the preferences that fails with another exception than a RecorderException is not caught", red before.
+
+### HomeController's pasteStyle and the group casts (2026-12-04, viewcontroller wave, plan 3, Task 7; defects 446 and 447)
+
+- Java: `pasteStyle()` reads `getView().getClipboardItems().get(0)` (`HomeController.java:1791`): a null clipboard is a NullPointerException (`Cannot invoke "java.util.List.get(int)" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeView.getClipboardItems()" is null`),
+  an empty one an IndexOutOfBoundsException. `addFurnitureToGroup()` and `pasteToGroup()` cast `home.getSelectedItems().get(0)` to a `HomeFurnitureGroup` (`:1299`, `:1776`): no selected item is an IndexOutOfBoundsException, another item a ClassCastException; `pasteToGroup()` takes the furniture of the clipboard first
+  (a null clipboard is the NullPointerException of `getSubList`, `Cannot invoke "java.util.List.iterator()" because "items" is null`).
+- Before: the core went on with an undefined item (it posted an empty paste-style edit, and added the catalogue furniture to the home instead of the group). After: Java's exceptions, in Java's order.
+- Proof: the scenarios "paste style without a clipboard item fails at the first item", "paste to group without a clipboard fails ..." (446) and "addFurnitureToGroup and pasteToGroup cast the first selected item to a group" (447), red before.
+
+### HomeController, the rest of Task 7 (2026-12-04, viewcontroller wave, plan 3)
+
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-controller/java-output.txt`, `scenarios.txt`; the commands are described in `tests/unit/support/hc-scenarios.mjs`, the program is the `#` lines of the fixture): 108 scenarios and 2 divergences, plus the hand tests of the adapter's replacements (`HomeController.test.mjs`). 400 random states of selection, focus, clipboard, level and preferences, 1500 drops with double offsets and
+  1500 at a level (scratch sweeps) agreed apart from the divergences below. Defects 440-447 (440 `c713fae`, 441 `f63c578`, 442 `0d85f22` and `63b6534`, 443 `2b972f4`, 444 `4db407e`, 445 `682b3aa`, 446 `686b566`, 447 `bb00326`).
+- Three mismatches this task reached are not HomeController's and are carried, each pinned by a test (docs/REFACTOR.md, items 61-63, V3-T7-3 to V3-T7-5): `LengthUnit.js` magnetizes lengths with doubles (page code); `PlanController.ts` scales the size in plan of a resized piece with doubles (plan 4's file); the vendored `swingundo.js` returns `"Undo "` with a space for an empty name (page code).
+- The adapter's replacements are tested as written (V3-T7-1): the 18 I/O methods replaced with empty bodies, `getVersion` (`" JS"`), `storeCamera` (the date of the day in the user's language), the recent homes (`HomeRecorder.exists` is erased: no home exists).
+- Wrong on some points of the commit messages (commits are never amended): c3793e7 explains the rise of HomeController's branch total (482 to 730) by "the sweep of dispatch and listener wrappers now counts": V8 reports the branches of a function only once it has run, so the total grows with the coverage; c713fae cites `HC:2210-2231` for the zoom, which is `HomeController.java:3094-3109`;
+  2b972f4 gives "5 failing lines" for the red run of defect 443 (not counted; 2 scenarios failed); 8d9a882 says 107 scenarios (the fixture holds 108); 686b566 says the model's `getSubList` already answers the null clipboard of pasteToGroup as Java does (not checked: the scenario passed before and after, which only says its output, stripped of the runtime's message, was Java's);
+  3b58258 gives a cause for the one branch Home.ts lost in its coverage ("the removed code was the only caller that took one branch of getSubList"): it was not looked for. 0d85f22 was committed although its gate had failed on the typing ratchet (an `any` for the first item of defect 442), fixed by 63b6534.
+- Fix of the harness found while writing the scenarios: the program printed `Undo ` with a space only for the core (item 63); `UserPreferences.isActionTipIgnored` answers true in Java and in the page's preferences, so no scenario reached the tip of `setMode` until the double of both programs showed the tips until they are ignored (5444217).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
