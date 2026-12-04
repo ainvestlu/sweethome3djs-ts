@@ -3169,23 +3169,23 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 14141,
+      "covered": 14680,
       "total": 19136
     },
     "branches": {
-      "covered": 1429,
-      "total": 1987
+      "covered": 1568,
+      "total": 2223
     },
     "functions": {
-      "covered": 607,
+      "covered": 667,
       "total": 1074
     },
     "setAside": {
       "branches": {
         "fieldDefault": 6,
-        "dispatch": 59,
+        "dispatch": 67,
         "lazyStatic": 0,
-        "overloadThrow": 12
+        "overloadThrow": 14
       },
       "lines": 0,
       "functions": 0

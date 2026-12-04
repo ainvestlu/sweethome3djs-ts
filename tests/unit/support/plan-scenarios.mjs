@@ -1,0 +1,486 @@
+// The scenarios of tests/unit/fixtures/plan-controller/scenarios.txt, played on the core's PlanController (viewcontroller wave, plan 4,
+// Task 1: the gesture harness, ruling V4-C). The same file is read by the Java program of tests/unit/fixtures/plan-controller/java-output.txt
+// (its "#" lines), which plays every scenario on the bb90e71 PlanController by reflection and prints one section per scenario; the test plays it
+// here and compares the lines of each section one by one. Every later task of plan 4 adds its scenarios to that file and, when it needs a new
+// verb, one case to each interpreter (and a line below): the Java program and this file are the only two places that know the language.
+//
+// A scenario is "@ <name>" and its commands, one per line. Each scenario starts from a fresh home, preferences, undo manager and view factory;
+// "new" makes the PlanController (the public constructor over those). The controller is driven through its public calls only.
+//
+// The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "c" and "n<digits>" are the harness's own names and refused,
+// and so is an id used twice: a collision stops the scenario with an exception, it never shadows an item):
+//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f>   the preferences' setters (they fire)
+//   level <id> <name> <elevation> <floorThickness> <height> [viewable=<b>]   makes a level and adds it to the home (newlevel: not added)
+//   wall <id> <xs> <ys> <xe> <ye> <thickness> <height> [arc=<f>] [start=<id>] [end=<id>] [level=<id>]
+//   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
+//   dim <id> <xs> <ys> <xe> <ye> <offset> [level=<id>]   label <id> <text> <x> <y> [level=<id>]
+//   piece <id> <w> <d> <h> <x> <y> <elevation> <angle> [kind=plain|door] [movable=<b>] [resizable=<b>] [level=<id>]
+//   lock <b>   selectlevel <id>|null   select <id>...      (a "level=" the command omits keeps the level the home gives the item: the selected one)
+// The controller and its gestures (the gesture verbs call the same public methods a view calls, nothing else):
+//   new                                       PlanController(home, prefs, factory, null, undo)
+//   press <x> <y> [clicks=<n>] [shift] [align] [dup] [magnet]   pressMouse(x, y, clicks (1), shift, alignment, duplication, magnetism toggled)
+//   move <x> <y> | release <x> <y>            moveMouse | releaseMouse
+//   click <x> <y> [flags]                     a press of one click and the release at the same point
+//   dblclick <x> <y> [flags]                  press (1 click), release, press (2 clicks), release, all at that point
+//   escape | mode <NAME>                      escape() | setMode(PlanController.Mode.<NAME>)
+//   call <target>.<method> <args>             any public call, on c, home, prefs, view (the plan view), or an item id; its result prints as "R <value>".
+//                                             The gestures the verbs do not name go through it: zoom, moveSelection, toggleMagnetism, setAlignmentActivated,
+//                                             setDuplicationActivated, setEditionActivated, updateEditableProperty e:LENGTH 120, selectAll, deleteSelection,
+//                                             setSelectedLevel i:l1, addLevel, startDraggedItems list:a,b 10 20 ...
+//   undo | redo                               the undo manager (java.swing.undo.UndoManager) the posted edits go to; prints "U undo <name>" first
+// What is printed:
+//   A <command>        each command; X <class>: <message> when it throws (the class and message compared as docs/TESTING.md says)
+//   F <create...>      each call of the view factory ("controller", "preferences", "home" for those arguments)
+//   V <method> <args>  each call on the plan view that is not a question the stub answers (every number prints as a float), and the views the
+//                      factory makes ("V displayView <name>-view <parent>", the plan view being "plan-view")
+//   M <id> <property> <old> <new>   a property change of an item or level (after "listen home"; an item added later is listened to from its first add, once)
+//   M <collection> ADD|DELETE <id> <index>   M selection <ids>   M home <property> <old> <new>   (listen home)   M plan <property> <old> <new> (listen plan)
+//   U posted <name> undo=<name> redo=<name> significant=<b>   an edit posted to the undo support; U undo|redo <name>
+//   state              LV levels, W walls, RM rooms, PL polylines, D dimension lines, LB labels, P furniture, then S: selection, selected level, lock,
+//                      all-levels flag, the mode and the scale. An item the scenario did not name prints as n1, n2, ... in the order it is first printed.
+// A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour), n:<int>
+// (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the Mode or enumeration constant of the method:
+// setMode, updateEditableProperty, pressMouse's pointer type), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items).
+//
+// The plan view (both sides answer the controller's PlanView calls the same way; V4-C): getScale is the scale setScale last set (1 at first),
+// getPixelLength 1 / scale, convertXPixelToModel(px) = px / scale (a float), convertXModelToScreen(x) = round(x * scale), isFurnitureSizeInPlanSupported
+// true, getPieceOfFurnitureSizeInPlan [width, depth] (a "V" line), getTextBounds the rectangle [[x - w/2, y - 10], [x + w/2, y - 10], [x + w/2, y],
+// [x - w/2, y]] with w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
+// call a "V" line answering what Java's default for the return type is. A divergence that depends on a real font's bounds is out of reach (page code).
+// The numbers of a "M" line print as floats, except the integer properties of INT_PROPERTIES (the colours and the like): JavaScript has one number type.
+import { pageArray } from './core.mjs';
+import { tracer } from './wizard-trace.mjs';
+import { readScenarios, untrail } from './scenario-common.mjs';
+
+export { readScenarios };
+
+/** The ids a scenario may not use: the harness's own names. */
+export const RESERVED_IDS = ['c', 'home', 'prefs', 'view', 'top', 'obs', 'env', 'compass'];
+
+/** The properties whose numbers are Java Integers: they print without a decimal point (the other numbers of a "M" line are floats). */
+const INT_PROPERTIES = new Set(['COLOR', 'LEFT_SIDE_COLOR', 'RIGHT_SIDE_COLOR', 'TOP_COLOR', 'FLOOR_COLOR', 'CEILING_COLOR', 'ELEVATION_INDEX', 'MODEL_FLAGS']);
+const HOME_PROPERTIES = ['SELECTED_LEVEL', 'BASE_PLAN_LOCKED', 'ALL_LEVELS_SELECTION', 'CAMERA'];
+const PLAN_PROPERTIES = ['MODE', 'MODIFICATION_STATE', 'BASE_PLAN_MODIFICATION_STATE', 'SCALE'];
+const NAMES = /^n[0-9]+$/;
+
+/** The mode named <code>name</code>, whatever the core calls its lazy static (a <code>NAME_$LI$</code> function or a plain field). */
+function modeNamed(page, name) {
+  const { Mode } = page.PlanController;
+  return typeof Mode[`${name}_$LI$`] === 'function' ? Mode[`${name}_$LI$`]() : Mode[name];
+}
+
+const text = (word) => word.replace(/_/g, ' ');
+const opt = (tk, key, fallback) => {
+  const found = tk.find((word) => word.startsWith(`${key}=`));
+  return found === undefined ? fallback : found.slice(key.length + 1);
+};
+const flag = (tk, word) => tk.includes(word);
+
+/** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
+export function playScenario(page, commands, makePreferences) {
+  const t = tracer(page);
+  const { PlanController, Home, Level, Wall, Room, Polyline, DimensionLine, Label, CatalogPieceOfFurniture, CatalogDoorOrWindow, HomePieceOfFurniture,
+    HomeDoorOrWindow } = page;
+  const home = new Home();
+  const prefs = makePreferences(t);
+  const items = new Map([['top', home.getTopCamera()], ['obs', home.getObserverCamera()], ['home', home], ['env', home.getEnvironment()], ['prefs', prefs],
+    ['compass', home.getCompass()]]);
+  const extra = new Map();
+  const manager = new page.javax.swing.undo.UndoManager();
+  const undo = new page.javax.swing.undo.UndoableEditSupport();
+  undo.addUndoableEditListener({
+    undoableEditHappened(ev) {
+      const edit = ev.getEdit();
+      manager.addEdit(edit);
+      t.line(`U posted ${edit.getPresentationName()} undo=${untrail(edit.getUndoPresentationName())} redo=${untrail(edit.getRedoPresentationName())}`
+        + ` significant=${edit.isSignificant()}`);
+    },
+  });
+  const views = { scale: 1, plan: null };
+  let c = null;
+  const id = (o) => {
+    for (const [name, other] of items) {
+      if (other === o) {
+        return name;
+      }
+    }
+    if (o === views.plan) {
+      return 'plan-view';
+    }
+    if (!extra.has(o)) {
+      extra.set(o, `n${extra.size + 1}`);
+    }
+    return extra.get(o);
+  };
+  /** Names an item of the scenario; the harness's own names, the n<digits> it gives the objects it names itself and an id already used are refused. */
+  const define = (name, o) => {
+    if (RESERVED_IDS.includes(name) || NAMES.test(name) || items.has(name)) {
+      throw new page.IllegalArgumentException(`id ${name} is reserved or already used`);
+    }
+    items.set(name, o);
+    return o;
+  };
+  /** A value as the program prints it; <code>property</code> names the property of an event, whose Integer numbers print without a decimal point. */
+  const v = (o, property = '') => {
+    if (o == null) {
+      return 'null';
+    } else if (typeof o === 'boolean') {
+      return String(o);
+    } else if (typeof o === 'number') {
+      return INT_PROPERTIES.has(property) ? String(o) : t.float(o);
+    } else if (typeof o === 'string') {
+      return `'${o}'`;
+    } else if (Array.isArray(o)) {
+      return `[${o.map((e) => v(e)).join(typeof o[0] === 'number' || Array.isArray(o[0]) ? ', ' : ',')}]`;
+    } else if (typeof o.name === 'function') {
+      return o.name();
+    }
+    return id(o);
+  };
+  /** A value in a "V" line: every number prints as a float, a class by its simple name, an array of values without spaces. */
+  const vv = (o) => {
+    if (typeof o === 'number') {
+      return t.float(o);
+    } else if (typeof o === 'function') {
+      return o.name;
+    } else if (Array.isArray(o)) {
+      return `[${o.map(vv).join(',')}]`;
+    } else if (o != null && typeof o.getFontSize === 'function') {
+      return `TextStyle(${t.float(o.getFontSize())} ${o.isBold()} ${o.isItalic()})`;
+    }
+    return v(o);
+  };
+  /** An argument of a plan view call: a cursor and the editable properties are enumeration constants, which print by name (JavaScript holds them as numbers and strings). */
+  const shownArg = (method, index, a) => {
+    if (method === 'setCursor') {
+      return page.PlanView.CursorType[a];
+    } else if (index === 0 && (method === 'setToolTipEditedProperties' || method === 'setToolTipEditedPropertyValue')) {
+      return Array.isArray(a) ? `[${a.join(',')}]` : a;
+    }
+    return vv(a);
+  };
+  const planView = new Proxy({}, {
+    get(object, method) {
+      if (typeof method !== 'string') {
+        return undefined;
+      }
+      switch (method) {
+        case 'getScale': return () => views.scale;
+        case 'getPixelLength': return () => Math.fround(1 / views.scale);
+        case 'convertXPixelToModel': case 'convertYPixelToModel': return (px) => Math.fround(px / views.scale);
+        case 'convertXModelToScreen': case 'convertYModelToScreen': return (n) => Math.round(Math.fround(n * views.scale));
+        case 'isFurnitureSizeInPlanSupported': return () => true;
+        case 'getHorizontalRuler': case 'getVerticalRuler': return () => null;
+        default:
+      }
+      return (...args) => {
+        t.line(`V ${method}${args.map((a, i) => ` ${shownArg(method, i, a)}`).join('')}`);
+        switch (method) {
+          case 'setScale':
+            views.scale = args[0];
+            return undefined;
+          case 'getPieceOfFurnitureSizeInPlan':
+            return pageArray(page, [args[0].getWidth(), args[0].getDepth()]);
+          case 'getTextBounds': {
+            const [string, , px, py] = args;
+            const w = Math.fround(string.length * 10);
+            return pageArray(page, [[Math.fround(px - w / 2), Math.fround(py - 10)], [Math.fround(px + w / 2), Math.fround(py - 10)],
+              [Math.fround(px + w / 2), py], [Math.fround(px - w / 2), py]].map((row) => pageArray(page, row)));
+          }
+          case 'canImportDraggedItems':
+            return false;
+          default:
+            return undefined;
+        }
+      };
+    },
+  });
+  views.plan = planView;
+  const factory = (() => {
+    const target = {};
+    target.constructor = { __interfaces: ['com.eteks.sweethome3d.viewcontroller.ViewFactory'] };
+    return new Proxy(target, {
+      get(object, name) {
+        if (typeof name !== 'string' || !name.startsWith('create')) {
+          return object[name];
+        }
+        return (...args) => {
+          t.line(`F ${[name, ...args.map((a) => (a != null && typeof a.getView === 'function' ? 'controller' : a instanceof page.UserPreferences ? 'preferences'
+            : a instanceof Home ? 'home' : String(a)))].join(' ')}`);
+          if (name === 'createPlanView') {
+            return planView;
+          }
+          const label = `${name.replace('create', '').replace('View', '')}-view`;
+          return { displayView: (parent) => t.line(`V displayView ${label} ${v(parent)}`) };
+        };
+      },
+    });
+  })();
+  const floatOf = (s) => page.Float.parseFloat(s);
+  const parse = (tk, method) => {
+    if (tk === 'null') {
+      return null;
+    } else if (tk.startsWith('d:')) {
+      return Number(tk.slice(2));
+    } else if (tk.startsWith('c:')) {
+      return parseInt(tk.slice(2), 16) | 0;
+    } else if (tk === 'true' || tk === 'false') {
+      return tk === 'true';
+    } else if (tk.startsWith('e:')) {
+      return method === 'setMode' ? modeNamed(page, tk.slice(2)) : method === 'pressMouse' ? page.View.PointerType[tk.slice(2)] : tk.slice(2);
+    } else if (tk.startsWith('n:')) {
+      return Number(tk.slice(2));
+    } else if (tk.startsWith('s:')) {
+      return text(tk.slice(2));
+    } else if (tk.startsWith('i:')) {
+      return items.get(tk.slice(2));
+    } else if (tk.startsWith('list:')) {
+      return pageArray(page, tk.length > 5 ? tk.slice(5).split(',').map((name) => items.get(name)) : []);
+    }
+    return floatOf(tk);
+  };
+  const levelOf = (tk) => {
+    const name = opt(tk, 'level', null);
+    return name === null ? null : items.get(name);
+  };
+  const points = (word) => pageArray(page, word.split(';').map((p) => pageArray(page, p.split(',').map(floatOf))));
+  const hooked = new Set();
+  const hook = (item) => !hooked.has(item) && hooked.add(item) && item.addPropertyChangeListener((ev) => t.line(`M ${id(ev.getSource())} ${ev.getPropertyName()} ${v(ev.getOldValue(), ev.getPropertyName())}`
+    + ` ${v(ev.getNewValue(), ev.getPropertyName())}`));
+  const collection = (name) => (ev) => {
+    t.line(`M ${name} ${ev.getType() === page.CollectionEvent.Type.ADD ? 'ADD' : 'DELETE'} ${id(ev.getItem())} ${ev.getIndex()}`);
+    if (ev.getType() === page.CollectionEvent.Type.ADD) {
+      hook(ev.getItem());
+    }
+  };
+  const homelisten = () => {
+    for (const list of [home.getWalls(), home.getRooms(), home.getPolylines(), home.getDimensionLines(), home.getLabels(), home.getFurniture(), home.getLevels()]) {
+      list.forEach(hook);
+    }
+    home.addWallsListener(collection('walls'));
+    home.addRoomsListener(collection('rooms'));
+    home.addPolylinesListener(collection('polylines'));
+    home.addDimensionLinesListener(collection('dimensionLines'));
+    home.addLabelsListener(collection('labels'));
+    home.addFurnitureListener(collection('furniture'));
+    home.addLevelsListener(collection('levels'));
+    home.addSelectionListener({ selectionChanged: (ev) => t.line(`M selection${ev.getSelectedItems().map((s) => ` ${id(s)}`).join('')}`) });
+    for (const name of HOME_PROPERTIES) {
+      home.addPropertyChangeListener(name, (ev) => t.line(`M home ${ev.getPropertyName()} ${v(ev.getOldValue())} ${v(ev.getNewValue())}`));
+    }
+  };
+  const state = () => {
+    for (const l of home.getLevels()) {
+      t.line(`LV ${id(l)} ${t.float(l.getElevation())} ${t.float(l.getFloorThickness())} ${t.float(l.getHeight())} viewable=${l.isViewable()}`);
+    }
+    for (const w of home.getWalls()) {
+      t.line(`W ${id(w)} ${t.float(w.getXStart())} ${t.float(w.getYStart())} ${t.float(w.getXEnd())} ${t.float(w.getYEnd())} th=${t.float(w.getThickness())}`
+        + ` h=${t.float(w.getHeight())} arc=${t.float(w.getArcExtent())} start=${v(w.getWallAtStart())} end=${v(w.getWallAtEnd())} lvl=${v(w.getLevel())}`);
+    }
+    for (const r of home.getRooms()) {
+      t.line(`RM ${id(r)} ${v(r.getPoints())} lvl=${v(r.getLevel())}`);
+    }
+    for (const p of home.getPolylines()) {
+      t.line(`PL ${id(p)} ${v(p.getPoints())} closed=${p.isClosedPath()} th=${t.float(p.getThickness())} lvl=${v(p.getLevel())}`);
+    }
+    for (const d of home.getDimensionLines()) {
+      t.line(`D ${id(d)} ${t.float(d.getXStart())} ${t.float(d.getYStart())} ${t.float(d.getXEnd())} ${t.float(d.getYEnd())} offset=${t.float(d.getOffset())} lvl=${v(d.getLevel())}`);
+    }
+    for (const l of home.getLabels()) {
+      t.line(`LB ${id(l)} ${v(l.getText())} ${t.float(l.getX())} ${t.float(l.getY())} ${t.float(l.getAngle())} lvl=${v(l.getLevel())}`);
+    }
+    for (const p of home.getFurniture()) {
+      t.line(`P ${id(p)} ${t.float(p.getX())} ${t.float(p.getY())} elev=${t.float(p.getElevation())} angle=${t.float(p.getAngle())}`
+        + ` ${t.float(p.getWidth())}x${t.float(p.getDepth())}x${t.float(p.getHeight())} lvl=${v(p.getLevel())}`);
+    }
+    t.line(`S SEL${home.getSelectedItems().map((s) => ` ${id(s)}`).join('')} selLevel=${v(home.getSelectedLevel())} locked=${home.isBasePlanLocked()}`
+      + ` allLevels=${home.isAllLevelsSelection()} mode=${c === null ? 'null' : c.getMode().name()} scale=${c === null ? 'null' : t.float(c.getScale())}`);
+  };
+  const gesture = (verb, tk) => {
+    const [px, py] = [floatOf(tk[1]), floatOf(tk[2])];
+    const [shift, align, dup, magnet] = ['shift', 'align', 'dup', 'magnet'].map((word) => flag(tk, word));
+    const clicks = Number(opt(tk, 'clicks', '1'));
+    if (verb === 'press') {
+      c.pressMouse(px, py, clicks, shift, align, dup, magnet);
+    } else {
+      c.pressMouse(px, py, 1, shift, align, dup, magnet);
+      c.releaseMouse(px, py);
+      if (verb === 'dblclick') {
+        c.pressMouse(px, py, 2, shift, align, dup, magnet);
+        c.releaseMouse(px, py);
+      }
+    }
+  };
+  const exec = (tk) => {
+    switch (tk[0]) {
+      case 'prefs':
+        for (const word of tk.slice(1)) {
+          const [key, val] = [word.slice(0, word.indexOf('=')), word.slice(word.indexOf('=') + 1)];
+          const setters = {
+            unit: () => prefs.setUnit(page.LengthUnit[val]), magnetism: () => prefs.setMagnetismEnabled(val === 'true'),
+            wallthickness: () => prefs.setNewWallThickness(floatOf(val)), wallheight: () => prefs.setNewWallHeight(floatOf(val)),
+            floorthickness: () => prefs.setNewFloorThickness(floatOf(val)),
+          };
+          if (!(key in setters)) {
+            throw new page.IllegalArgumentException(key);
+          }
+          setters[key]();
+        }
+        break;
+      case 'newlevel':
+        define(tk[1], new Level(text(tk[2]), floatOf(tk[3]), floatOf(tk[4]), floatOf(tk[5])));
+        break;
+      case 'level': {
+        const l = define(tk[1], new Level(text(tk[2]), floatOf(tk[3]), floatOf(tk[4]), floatOf(tk[5])));
+        home.addLevel(l);
+        if (opt(tk, 'viewable', 'true') === 'false') {
+          l.setViewable(false);
+        }
+        break;
+      }
+      case 'wall': {
+        const w = define(tk[1], new Wall(...tk.slice(2, 8).map(floatOf)));
+        if (opt(tk, 'arc', null) !== null) {
+          w.setArcExtent(floatOf(opt(tk, 'arc', null)));
+        }
+        if (opt(tk, 'start', null) !== null) {
+          w.setWallAtStart(items.get(opt(tk, 'start', null)));
+        }
+        if (opt(tk, 'end', null) !== null) {
+          w.setWallAtEnd(items.get(opt(tk, 'end', null)));
+        }
+        home.addWall(w);
+        if (opt(tk, 'level', null) !== null) {
+          w.setLevel(levelOf(tk));
+        }
+        break;
+      }
+      case 'room': {
+        const r = define(tk[1], new Room(points(tk[2])));
+        home.addRoom(r);
+        if (opt(tk, 'level', null) !== null) {
+          r.setLevel(levelOf(tk));
+        }
+        break;
+      }
+      case 'poly': {
+        const p = define(tk[1], new Polyline(points(tk[2])));
+        if (opt(tk, 'thickness', null) !== null) {
+          p.setThickness(floatOf(opt(tk, 'thickness', null)));
+        }
+        if (opt(tk, 'closed', null) !== null) {
+          p.setClosedPath(opt(tk, 'closed', null) === 'true');
+        }
+        home.addPolyline(p);
+        if (opt(tk, 'level', null) !== null) {
+          p.setLevel(levelOf(tk));
+        }
+        break;
+      }
+      case 'dim': {
+        const d = define(tk[1], new DimensionLine(...tk.slice(2, 7).map(floatOf)));
+        home.addDimensionLine(d);
+        if (opt(tk, 'level', null) !== null) {
+          d.setLevel(levelOf(tk));
+        }
+        break;
+      }
+      case 'label': {
+        const l = define(tk[1], new Label(text(tk[2]), floatOf(tk[3]), floatOf(tk[4])));
+        home.addLabel(l);
+        if (opt(tk, 'level', null) !== null) {
+          l.setLevel(levelOf(tk));
+        }
+        break;
+      }
+      case 'piece': {
+        const [w, d, h] = tk.slice(2, 5).map(floatOf);
+        const movable = opt(tk, 'movable', 'true') === 'true';
+        const resizable = opt(tk, 'resizable', 'true') === 'true';
+        const door = opt(tk, 'kind', 'plain') === 'door';
+        const catalog = door
+          ? new CatalogDoorOrWindow('Door', null, null, w, d, h, 0, movable, 1, 0, pageArray(page, []), null, null, 0, null, null, 0, 0, 1, false)
+          : new CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, w, d, h, 0, 1, movable, null, null, false, null, null,
+            resizable, true, true, true, null, null, null, null);
+        const p = define(tk[1], door ? new HomeDoorOrWindow(catalog) : new HomePieceOfFurniture(catalog));
+        p.setX(floatOf(tk[5]));
+        p.setY(floatOf(tk[6]));
+        p.setElevation(floatOf(tk[7]));
+        p.setAngle(floatOf(tk[8]));
+        home.addPieceOfFurniture(p);
+        if (opt(tk, 'level', null) !== null) {
+          p.setLevel(levelOf(tk));
+        }
+        break;
+      }
+      case 'lock':
+        home.setBasePlanLocked(tk[1] === 'true');
+        break;
+      case 'selectlevel':
+        home.setSelectedLevel(tk[1] === 'null' ? null : items.get(tk[1]));
+        break;
+      case 'select':
+        home.setSelectedItems(pageArray(page, tk.slice(1).map((name) => items.get(name))));
+        break;
+      case 'listen':
+        if (tk[1] === 'home') {
+          homelisten();
+        } else {
+          for (const name of PLAN_PROPERTIES) {
+            c.addPropertyChangeListener(name, (ev) => t.line(`M plan ${ev.getPropertyName()} ${v(ev.getOldValue())} ${v(ev.getNewValue())}`));
+          }
+        }
+        break;
+      case 'new':
+        c = new PlanController(home, prefs, factory, null, undo);
+        break;
+      case 'press': case 'click': case 'dblclick':
+        gesture(tk[0], tk);
+        break;
+      case 'move':
+        c.moveMouse(floatOf(tk[1]), floatOf(tk[2]));
+        break;
+      case 'release':
+        c.releaseMouse(floatOf(tk[1]), floatOf(tk[2]));
+        break;
+      case 'escape':
+        c.escape();
+        break;
+      case 'mode':
+        c.setMode(modeNamed(page, tk[1]));
+        break;
+      case 'call': {
+        const dot = tk[1].indexOf('.');
+        const name = tk[1].slice(0, dot);
+        const method = tk[1].slice(dot + 1);
+        const target = name === 'c' ? c : name === 'view' ? c.getView() : items.get(name);
+        const result = target[method](...tk.slice(2).map((s) => parse(s, method)));
+        if (result !== undefined) {
+          t.line(`R ${v(result)}`);
+        }
+        break;
+      }
+      case 'state':
+        state();
+        break;
+      case 'undo':
+        if (manager.canUndo()) {
+          t.line(`U undo ${untrail(manager.getUndoPresentationName())}`);
+        }
+        manager.undo();
+        break;
+      case 'redo':
+        if (manager.canRedo()) {
+          t.line(`U redo ${untrail(manager.getRedoPresentationName())}`);
+        }
+        manager.redo();
+        break;
+      default:
+        throw new page.IllegalArgumentException(tk[0]);
+    }
+  };
+  for (const command of commands) {
+    t.act(command, () => exec(command.split(/\s+/)));
+  }
+  return t.lines;
+}

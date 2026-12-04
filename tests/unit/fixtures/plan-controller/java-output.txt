@@ -1,0 +1,1259 @@
+# // Prints the data of tests/unit/fixtures/plan-controller/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 4,
+# // Task 1: the gesture harness, ruling V4-C). It plays every scenario of scenarios.txt (beside this file) on the bb90e71 PlanController by
+# // reflection (the public constructor over a Home, a UserPreferences double, a ViewFactory proxy, null and an UndoableEditSupport whose edits
+# // go to an UndoManager) and prints one section per scenario ("@ <title>"). The PlanView, and every view the controller asks its factory for,
+# // is a java.lang.reflect.Proxy whose answers are fixed (tests/unit/support/plan-scenarios.mjs, "The plan view"). The commands and the lines
+# // ("A" a command, "X" an exception, "F" a factory call, "V" a view call, "M" a model, selection, home or plan event, "U" an undo manager line,
+# // "R" a result, "LV W RM PL D LB P S" the state) are described in that file, which plays the same scenarios on the core, and
+# // tests/unit/core/viewcontroller/PlanControllerScenarios.test.mjs compares the lines of each section one by one.
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java, whose
+# // findFolder(short, int) answers null), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/PlanController.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String f(float v) { return Float.toString(v); }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** The preferences double: UserPreferences' own getters and setters (they fire the events); the localized strings are their keys. */
+#   static class Prefs extends UserPreferences {
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   static Object defaultOf(Class<?> type) {
+#     if (type == float.class) return 0f;
+#     if (type == int.class) return 0;
+#     if (type == boolean.class) return false;
+#     if (type == long.class) return 0L;
+#     if (type == double.class) return 0d;
+#     return null;
+#   }
+#
+#   static Object objectMethod(Object proxy, Method m, Object[] a) {
+#     return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (proxy == a[0]) : m.getName().equals("toString") ? "view" : null;
+#   }
+#
+#   static Object proxy(Class<?> type, InvocationHandler h) {
+#     return Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {type}, h);
+#   }
+#
+#   /** The ids the harness gives its own objects: a scenario may not use them for its items. */
+#   static final Set<String> RESERVED = new HashSet<String>(Arrays.asList("c", "home", "prefs", "view", "top", "obs", "env", "compass"));
+#
+#   static class Ctx {
+#     final Home home = new Home();
+#     final Map<String, Object> items = new LinkedHashMap<String, Object>();
+#     final IdentityHashMap<Object, String> extra = new IdentityHashMap<Object, String>();
+#     final Prefs prefs = new Prefs();
+#     final UndoManager manager = new UndoManager();
+#     final UndoableEditSupport undo = new UndoableEditSupport();
+#     final IdentityHashMap<Object, Boolean> hooked = new IdentityHashMap<Object, Boolean>();
+#     float scale = 1f;
+#     PlanView planView;
+#     PlanController c;
+#     Ctx() {
+#       items.put("top", home.getTopCamera());
+#       items.put("obs", home.getObserverCamera());
+#       items.put("home", home);
+#       items.put("env", home.getEnvironment());
+#       items.put("prefs", prefs);
+#       items.put("compass", home.getCompass());
+#       undo.addUndoableEditListener(new UndoableEditListener() {
+#           public void undoableEditHappened(UndoableEditEvent ev) {
+#             UndoableEdit edit = ev.getEdit();
+#             manager.addEdit(edit);
+#             line("U posted " + edit.getPresentationName() + " undo=" + untrail(edit.getUndoPresentationName()) + " redo=" + untrail(edit.getRedoPresentationName())
+#                 + " significant=" + edit.isSignificant());
+#           }
+#         });
+#     }
+#     String id(Object o) {
+#       for (Map.Entry<String, Object> e : items.entrySet()) if (e.getValue() == o) return e.getKey();
+#       if (o == planView) return "plan-view";
+#       String s = extra.get(o);
+#       if (s == null) {
+#         s = "n" + (extra.size() + 1);
+#         extra.put(o, s);
+#       }
+#       return s;
+#     }
+#     /** Names an item of the scenario; the harness's own names and the n<digits> of the objects it names itself are refused. */
+#     void define(String id, Object o) {
+#       if (RESERVED.contains(id) || id.matches("n[0-9]+") || items.containsKey(id)) throw new IllegalArgumentException("id " + id + " is reserved or already used");
+#       items.put(id, o);
+#     }
+#   }
+#
+#   static String untrail(String name) { return name.endsWith(" ") ? name.substring(0, name.length() - 1) : name; }
+#
+#   static String v(Ctx x, Object o) {
+#     if (o == null) return "null";
+#     if (o instanceof Float || o instanceof Integer || o instanceof Long || o instanceof Boolean) return o.toString();
+#     if (o instanceof Enum) return ((Enum<?>) o).name();
+#     if (o instanceof PlanController.Mode) return ((PlanController.Mode) o).name();
+#     if (o instanceof String) return "'" + o + "'";
+#     if (o instanceof float[][]) {
+#       float[][] a = (float[][]) o;
+#       StringBuilder b = new StringBuilder("[");
+#       for (int i = 0; i < a.length; i++) b.append(i == 0 ? "" : ", ").append(v(x, a[i]));
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof float[]) {
+#       float[] a = (float[]) o;
+#       StringBuilder b = new StringBuilder("[");
+#       for (int i = 0; i < a.length; i++) b.append(i == 0 ? "" : ", ").append(f(a[i]));
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof List) {
+#       StringBuilder b = new StringBuilder("[");
+#       boolean first = true;
+#       for (Object e : (List<?>) o) {
+#         b.append(first ? "" : ",").append(v(x, e));
+#         first = false;
+#       }
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof Selectable || o instanceof Level || o instanceof Home || o instanceof Camera) return x.id(o);
+#     return o.getClass().getSimpleName();
+#   }
+#
+#   /** A value in a "V" line: every number prints as a float (the view's JS side has one number type). */
+#   static String vv(Ctx x, Object o) {
+#     if (o instanceof Number) return f(((Number) o).floatValue());
+#     if (o instanceof Class) return ((Class<?>) o).getSimpleName();
+#     if (o instanceof TextStyle) { TextStyle s = (TextStyle) o; return "TextStyle(" + f(s.getFontSize()) + " " + s.isBold() + " " + s.isItalic() + ")"; }
+#     if (o instanceof Object[]) {
+#       StringBuilder b = new StringBuilder("[");
+#       Object[] a = (Object[]) o;
+#       for (int i = 0; i < a.length; i++) b.append(i == 0 ? "" : ",").append(vv(x, a[i]));
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof List) {
+#       StringBuilder b = new StringBuilder("[");
+#       boolean first = true;
+#       for (Object e : (List<?>) o) { b.append(first ? "" : ",").append(vv(x, e)); first = false; }
+#       return b.append("]").toString();
+#     }
+#     return v(x, o);
+#   }
+#
+#   /** The plan view of a scenario: the answers fixed by tests/unit/support/plan-scenarios.mjs ("The plan view"), every other call printing a "V" line. */
+#   static PlanView planView(final Ctx x) {
+#     return (PlanView) proxy(PlanView.class, (p, m, a) -> {
+#       String n = m.getName();
+#       switch (n) {
+#         case "getScale": return x.scale;
+#         case "getPixelLength": return 1f / x.scale;
+#         case "convertXPixelToModel": case "convertYPixelToModel": return ((Integer) a[0]).intValue() / x.scale;
+#         case "convertXModelToScreen": case "convertYModelToScreen": return Math.round(((Float) a[0]).floatValue() * x.scale);
+#         case "isFurnitureSizeInPlanSupported": return true;
+#         case "getHorizontalRuler": case "getVerticalRuler": return null;
+#         case "hashCode": case "equals": case "toString": return objectMethod(p, m, a);
+#         default:
+#       }
+#       StringBuilder b = new StringBuilder("V " + n);
+#       if (a != null) for (Object o : a) b.append(' ').append(vv(x, o));
+#       line(b.toString());
+#       if (n.equals("setScale")) x.scale = ((Float) a[0]).floatValue();
+#       if (n.equals("getPieceOfFurnitureSizeInPlan")) {
+#         HomePieceOfFurniture piece = (HomePieceOfFurniture) a[0];
+#         return new float[] {piece.getWidth(), piece.getDepth()};
+#       }
+#       if (n.equals("getTextBounds")) {
+#         String text = (String) a[0];
+#         float px = ((Float) a[2]).floatValue();
+#         float py = ((Float) a[3]).floatValue();
+#         float w = text.length() * 10f;
+#         return new float[][] {{px - w / 2, py - 10}, {px + w / 2, py - 10}, {px + w / 2, py}, {px - w / 2, py}};
+#       }
+#       return defaultOf(m.getReturnType());
+#     });
+#   }
+#
+#   static ViewFactory factory(final Ctx x) {
+#     return (ViewFactory) proxy(ViewFactory.class, (p, method, args) -> {
+#       StringBuilder b = new StringBuilder("F " + method.getName());
+#       for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : o instanceof Home ? "home" : String.valueOf(o));
+#       line(b.toString());
+#       if (method.getName().equals("createPlanView")) {
+#         x.planView = planView(x);
+#         return x.planView;
+#       }
+#       final String name = method.getName().replace("create", "").replace("View", "") + "-view";
+#       return proxy(method.getReturnType(), (q, m, a) -> {
+#         if (m.getName().equals("displayView")) { line("V displayView " + name + " " + v(x, a.length == 0 ? null : a[0])); return null; }
+#         Object o = objectMethod(q, m, a);
+#         return o != null ? o : defaultOf(m.getReturnType());
+#       });
+#     });
+#   }
+#
+#   static String text(String word) { return word.replace('_', ' '); }
+#
+#   static String opt(String[] tk, String key, String def) {
+#     for (String t : tk) if (t.startsWith(key + "=")) return t.substring(key.length() + 1);
+#     return def;
+#   }
+#
+#   static boolean flag(String[] tk, String word) {
+#     for (String t : tk) if (t.equals(word)) return true;
+#     return false;
+#   }
+#
+#   static float[][] points(String text) {
+#     String[] parts = text.split(";");
+#     float[][] pts = new float[parts.length][];
+#     for (int i = 0; i < parts.length; i++) {
+#       String[] p = parts[i].split(",");
+#       pts[i] = new float[] {Float.parseFloat(p[0]), Float.parseFloat(p[1])};
+#     }
+#     return pts;
+#   }
+#
+#   static Object parse(Ctx x, String tk, Class<?> type) throws Exception {
+#     if (tk.equals("null")) {
+#       if (type.isPrimitive()) throw new IllegalArgumentException("null for " + type);
+#       return null;
+#     }
+#     if (type == Float.class || type == float.class) {
+#       return Float.valueOf(tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
+#     } else if (type == Integer.class || type == int.class) {
+#       return Integer.valueOf(tk.startsWith("c:") ? (int) Long.parseLong(tk.substring(2), 16) : Integer.parseInt(tk));
+#     } else if (type == Long.class || type == long.class) {
+#       return Long.valueOf(tk);
+#     } else if (type == Boolean.class || type == boolean.class) {
+#       return Boolean.valueOf(tk);
+#     } else if (type == String.class) {
+#       return tk.startsWith("s:") ? text(tk.substring(2)) : tk;
+#     } else if (type == PlanController.Mode.class) {
+#       return PlanController.Mode.class.getField(tk.substring(2)).get(null);
+#     } else if (type.isEnum()) {
+#       return Enum.valueOf((Class) type, tk.substring(2));
+#     } else if (type == List.class) {
+#       List<Object> list = new ArrayList<Object>();
+#       if (tk.length() > 5) for (String id : tk.substring(5).split(",")) list.add(x.items.get(id));
+#       return list;
+#     } else if (type == Object.class) {
+#       // the value of an editable property: a Float, or an Integer for n:<int>, or a String for s:<text>
+#       return tk.startsWith("n:") ? (Object) Integer.valueOf(tk.substring(2)) : tk.startsWith("s:") ? (Object) text(tk.substring(2)) : (Object) Float.valueOf(Float.parseFloat(tk));
+#     } else if (tk.startsWith("i:")) {
+#       return x.items.get(tk.substring(2));
+#     }
+#     throw new IllegalArgumentException("no parser for " + type + " " + tk);
+#   }
+#
+#   static Method find(Object o, String name, int n) {
+#     for (Method m : o.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterTypes().length == n) return m;
+#     throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#   }
+#
+#   static Object target(Ctx x, String t) {
+#     return t.equals("c") ? x.c : t.equals("view") ? x.c.getView() : x.items.get(t);
+#   }
+#
+#   static void invoke(Ctx x, Object obj, String name, String[] tk, int from) throws Exception {
+#     Method m = find(obj, name, tk.length - from);
+#     Class<?>[] types = m.getParameterTypes();
+#     Object[] args = new Object[types.length];
+#     for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[from + i], types[i]);
+#     try {
+#       Object result = m.invoke(obj, args);
+#       if (m.getReturnType() != void.class) line("R " + v(x, result));
+#     } catch (InvocationTargetException ex) {
+#       throw ex.getCause() instanceof Exception ? (Exception) ex.getCause() : new RuntimeException(ex.getCause());
+#     }
+#   }
+#
+#   static Level levelOf(Ctx x, String[] tk) {
+#     String id = opt(tk, "level", null);
+#     return id == null ? null : (Level) x.items.get(id);
+#   }
+#
+#
+#   static String sel(Ctx x) {
+#     StringBuilder b = new StringBuilder("SEL");
+#     for (Selectable i : x.home.getSelectedItems()) b.append(' ').append(x.id(i));
+#     return b.toString();
+#   }
+#
+#   /** The final state of every item of the home: the line formats of tests/unit/support/plan-scenarios.mjs, "state". */
+#   static void state(Ctx x) {
+#     Home home = x.home;
+#     for (Level l : home.getLevels()) line("LV " + x.id(l) + " " + f(l.getElevation()) + " " + f(l.getFloorThickness()) + " " + f(l.getHeight()) + " viewable=" + l.isViewable());
+#     for (Wall w : home.getWalls()) {
+#       line("W " + x.id(w) + " " + f(w.getXStart()) + " " + f(w.getYStart()) + " " + f(w.getXEnd()) + " " + f(w.getYEnd()) + " th=" + f(w.getThickness()) + " h=" + v(x, w.getHeight())
+#           + " arc=" + v(x, w.getArcExtent()) + " start=" + v(x, w.getWallAtStart()) + " end=" + v(x, w.getWallAtEnd()) + " lvl=" + v(x, w.getLevel()));
+#     }
+#     for (Room r : home.getRooms()) line("RM " + x.id(r) + " " + v(x, r.getPoints()) + " lvl=" + v(x, r.getLevel()));
+#     for (Polyline p : home.getPolylines()) line("PL " + x.id(p) + " " + v(x, p.getPoints()) + " closed=" + p.isClosedPath() + " th=" + f(p.getThickness()) + " lvl=" + v(x, p.getLevel()));
+#     for (DimensionLine d : home.getDimensionLines()) {
+#       line("D " + x.id(d) + " " + f(d.getXStart()) + " " + f(d.getYStart()) + " " + f(d.getXEnd()) + " " + f(d.getYEnd()) + " offset=" + f(d.getOffset()) + " lvl=" + v(x, d.getLevel()));
+#     }
+#     for (Label l : home.getLabels()) line("LB " + x.id(l) + " " + v(x, l.getText()) + " " + f(l.getX()) + " " + f(l.getY()) + " " + f(l.getAngle()) + " lvl=" + v(x, l.getLevel()));
+#     for (HomePieceOfFurniture p : home.getFurniture()) {
+#       line("P " + x.id(p) + " " + f(p.getX()) + " " + f(p.getY()) + " elev=" + f(p.getElevation()) + " angle=" + f(p.getAngle()) + " " + f(p.getWidth()) + "x" + f(p.getDepth()) + "x" + f(p.getHeight())
+#           + " lvl=" + v(x, p.getLevel()));
+#     }
+#     line("S " + sel(x) + " selLevel=" + v(x, home.getSelectedLevel()) + " locked=" + home.isBasePlanLocked() + " allLevels=" + home.isAllLevelsSelection()
+#         + " mode=" + (x.c == null ? "null" : x.c.getMode().name()) + " scale=" + (x.c == null ? "null" : f(x.c.getScale())));
+#   }
+#
+#   /** Prints the property changes of an item as "M <id> <property> <old> <new>". */
+#   static void hook(final Ctx x, Object item) {
+#     if (x.hooked.put(item, Boolean.TRUE) != null) return;
+#     try {
+#       item.getClass().getMethod("addPropertyChangeListener", PropertyChangeListener.class).invoke(item, new PropertyChangeListener() {
+#           public void propertyChange(PropertyChangeEvent ev) {
+#             line("M " + x.id(ev.getSource()) + " " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
+#           }
+#         });
+#     } catch (ReflectiveOperationException ex) {
+#       throw new IllegalStateException(ex);
+#     }
+#   }
+#
+#   static <T extends Selectable> CollectionListener<T> collection(final Ctx x, final String name) {
+#     return new CollectionListener<T>() {
+#       public void collectionChanged(CollectionEvent<T> ev) {
+#         line("M " + name + " " + ev.getType() + " " + x.id(ev.getItem()) + " " + ev.getIndex());
+#         if (ev.getType() == CollectionEvent.Type.ADD) hook(x, ev.getItem());
+#       }
+#     };
+#   }
+#
+#   static void homelisten(final Ctx x) {
+#     final Home home = x.home;
+#     for (Wall w : home.getWalls()) hook(x, w);
+#     for (Room r : home.getRooms()) hook(x, r);
+#     for (Polyline p : home.getPolylines()) hook(x, p);
+#     for (DimensionLine d : home.getDimensionLines()) hook(x, d);
+#     for (Label l : home.getLabels()) hook(x, l);
+#     for (HomePieceOfFurniture p : home.getFurniture()) hook(x, p);
+#     for (Level l : home.getLevels()) hook(x, l);
+#     home.addWallsListener(collection(x, "walls"));
+#     home.addRoomsListener(collection(x, "rooms"));
+#     home.addPolylinesListener(collection(x, "polylines"));
+#     home.addDimensionLinesListener(collection(x, "dimensionLines"));
+#     home.addLabelsListener(collection(x, "labels"));
+#     home.addFurnitureListener(collection(x, "furniture"));
+#     home.addLevelsListener(new CollectionListener<Level>() {
+#         public void collectionChanged(CollectionEvent<Level> ev) {
+#           line("M levels " + ev.getType() + " " + x.id(ev.getItem()) + " " + ev.getIndex());
+#           if (ev.getType() == CollectionEvent.Type.ADD) hook(x, ev.getItem());
+#         }
+#       });
+#     home.addSelectionListener(new SelectionListener() {
+#         public void selectionChanged(SelectionEvent ev) {
+#           StringBuilder b = new StringBuilder("M selection");
+#           for (Object i : ev.getSelectedItems()) b.append(' ').append(x.id(i));
+#           line(b.toString());
+#         }
+#       });
+#     PropertyChangeListener l = new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line("M home " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
+#         }
+#       };
+#     for (String name : new String[] {"SELECTED_LEVEL", "BASE_PLAN_LOCKED", "ALL_LEVELS_SELECTION", "CAMERA"}) home.addPropertyChangeListener(Home.Property.valueOf(name), l);
+#   }
+#
+#   static void gesture(Ctx x, String verb, String[] tk) {
+#     float px = Float.parseFloat(tk[1]);
+#     float py = Float.parseFloat(tk[2]);
+#     int clicks = Integer.parseInt(opt(tk, "clicks", "1"));
+#     boolean shift = flag(tk, "shift"), align = flag(tk, "align"), dup = flag(tk, "dup"), magnet = flag(tk, "magnet");
+#     if (verb.equals("press")) {
+#       x.c.pressMouse(px, py, clicks, shift, align, dup, magnet);
+#     } else if (verb.equals("click")) {
+#       x.c.pressMouse(px, py, 1, shift, align, dup, magnet);
+#       x.c.releaseMouse(px, py);
+#     } else {
+#       x.c.pressMouse(px, py, 1, shift, align, dup, magnet);
+#       x.c.releaseMouse(px, py);
+#       x.c.pressMouse(px, py, 2, shift, align, dup, magnet);
+#       x.c.releaseMouse(px, py);
+#     }
+#   }
+#
+#   static void exec(final Ctx x, String[] tk) throws Exception {
+#     final Home home = x.home;
+#     switch (tk[0]) {
+#       case "prefs": {
+#         for (int i = 1; i < tk.length; i++) {
+#           String key = tk[i].substring(0, tk[i].indexOf('=')), val = tk[i].substring(tk[i].indexOf('=') + 1);
+#           switch (key) {
+#             case "unit": x.prefs.setUnit(LengthUnit.valueOf(val)); break;
+#             case "magnetism": x.prefs.setMagnetismEnabled(Boolean.parseBoolean(val)); break;
+#             case "wallthickness": x.prefs.setNewWallThickness(Float.parseFloat(val)); break;
+#             case "wallheight": x.prefs.setNewWallHeight(Float.parseFloat(val)); break;
+#             case "floorthickness": x.prefs.setNewFloorThickness(Float.parseFloat(val)); break;
+#             default: throw new IllegalArgumentException(key);
+#           }
+#         }
+#         break;
+#       }
+#       case "newlevel": {
+#         x.define(tk[1], new Level(text(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5])));
+#         break;
+#       }
+#       case "level": {
+#         Level l = new Level(text(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]));
+#         x.define(tk[1], l);
+#         home.addLevel(l);
+#         if (opt(tk, "viewable", "true").equals("false")) l.setViewable(false);
+#         break;
+#       }
+#       case "wall": {
+#         Wall w = new Wall(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[6]), Float.parseFloat(tk[7]));
+#         x.define(tk[1], w);
+#         if (opt(tk, "arc", null) != null) w.setArcExtent(Float.parseFloat(opt(tk, "arc", null)));
+#         if (opt(tk, "start", null) != null) w.setWallAtStart((Wall) x.items.get(opt(tk, "start", null)));
+#         if (opt(tk, "end", null) != null) w.setWallAtEnd((Wall) x.items.get(opt(tk, "end", null)));
+#         home.addWall(w);
+#         if (opt(tk, "level", null) != null) w.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "room": {
+#         Room r = new Room(points(tk[2]));
+#         x.define(tk[1], r);
+#         home.addRoom(r);
+#         if (opt(tk, "level", null) != null) r.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "poly": {
+#         Polyline p = new Polyline(points(tk[2]));
+#         x.define(tk[1], p);
+#         if (opt(tk, "thickness", null) != null) p.setThickness(Float.parseFloat(opt(tk, "thickness", null)));
+#         if (opt(tk, "closed", null) != null) p.setClosedPath(Boolean.parseBoolean(opt(tk, "closed", null)));
+#         home.addPolyline(p);
+#         if (opt(tk, "level", null) != null) p.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "dim": {
+#         DimensionLine d = new DimensionLine(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[6]));
+#         x.define(tk[1], d);
+#         home.addDimensionLine(d);
+#         if (opt(tk, "level", null) != null) d.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "label": {
+#         Label l = new Label(text(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]));
+#         x.define(tk[1], l);
+#         home.addLabel(l);
+#         if (opt(tk, "level", null) != null) l.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "piece": {
+#         float w = Float.parseFloat(tk[2]), d = Float.parseFloat(tk[3]), h = Float.parseFloat(tk[4]);
+#         boolean movable = Boolean.parseBoolean(opt(tk, "movable", "true"));
+#         boolean resizable = Boolean.parseBoolean(opt(tk, "resizable", "true"));
+#         CatalogPieceOfFurniture catalog = opt(tk, "kind", "plain").equals("door")
+#             ? new CatalogDoorOrWindow("Door", (Content) null, (Content) null, w, d, h, 0f, movable, 1f, 0f, new Sash[0], (Integer) null, (float[][]) null, 0, (Long) null, (String) null, 0f, 0f, 1f, false)
+#             : new CatalogPieceOfFurniture(null, "Chair", null, null, (String[]) null, (Long) null, (Float) null, null, null, null, w, d, h, 0f, 1f,
+#                 movable, (String) null, (float[][]) null, false, (Long) null, null, resizable, true, true, true, (java.math.BigDecimal) null, (java.math.BigDecimal) null, (String) null, null);
+#         HomePieceOfFurniture p = opt(tk, "kind", "plain").equals("door") ? new HomeDoorOrWindow((DoorOrWindow) catalog) : new HomePieceOfFurniture(catalog);
+#         p.setX(Float.parseFloat(tk[5]));
+#         p.setY(Float.parseFloat(tk[6]));
+#         p.setElevation(Float.parseFloat(tk[7]));
+#         p.setAngle(Float.parseFloat(tk[8]));
+#         x.define(tk[1], p);
+#         home.addPieceOfFurniture(p);
+#         if (opt(tk, "level", null) != null) p.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "lock": home.setBasePlanLocked(Boolean.parseBoolean(tk[1])); break;
+#       case "selectlevel": home.setSelectedLevel(tk[1].equals("null") ? null : (Level) x.items.get(tk[1])); break;
+#       case "select": {
+#         List<Selectable> items = new ArrayList<Selectable>();
+#         for (int i = 1; i < tk.length; i++) items.add((Selectable) x.items.get(tk[i]));
+#         home.setSelectedItems(items);
+#         break;
+#       }
+#       case "listen": {
+#         if (tk[1].equals("home")) {
+#           homelisten(x);
+#         } else {
+#           PropertyChangeListener l = new PropertyChangeListener() {
+#               public void propertyChange(PropertyChangeEvent ev) {
+#                 line("M plan " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
+#               }
+#             };
+#           for (PlanController.Property p : PlanController.Property.values()) x.c.addPropertyChangeListener(p, l);
+#         }
+#         break;
+#       }
+#       case "new":
+#         x.c = new PlanController(home, x.prefs, factory(x), null, x.undo);
+#         break;
+#       case "press": case "click": case "dblclick": gesture(x, tk[0], tk); break;
+#       case "move": x.c.moveMouse(Float.parseFloat(tk[1]), Float.parseFloat(tk[2])); break;
+#       case "release": x.c.releaseMouse(Float.parseFloat(tk[1]), Float.parseFloat(tk[2])); break;
+#       case "escape": x.c.escape(); break;
+#       case "mode": x.c.setMode((PlanController.Mode) PlanController.Mode.class.getField(tk[1]).get(null)); break;
+#       case "call": {
+#         int dot = tk[1].indexOf('.');
+#         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
+#         break;
+#       }
+#       case "state": state(x); break;
+#       case "undo":
+#         if (x.manager.canUndo()) line("U undo " + untrail(x.manager.getUndoPresentationName()));
+#         x.manager.undo();
+#         break;
+#       case "redo":
+#         if (x.manager.canRedo()) line("U redo " + untrail(x.manager.getRedoPresentationName()));
+#         x.manager.redo();
+#         break;
+#       default: throw new IllegalArgumentException(tk[0]);
+#     }
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]), java.nio.charset.StandardCharsets.UTF_8);
+#     Ctx x = null;
+#     for (String l : lines) {
+#       if (l.startsWith("#") || l.trim().isEmpty()) continue;
+#       if (l.startsWith("@ ")) {
+#         line("@ " + l.substring(2).trim());
+#         x = new Ctx();
+#         continue;
+#       }
+#       final Ctx cx = x;
+#       final String[] tk = l.trim().split("\\s+");
+#       act(l.trim(), () -> exec(cx, tk));
+#     }
+#   }
+# }
+@ a wall drawn by two clicks and a double click, then undo and redo
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 300 0
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 300.0 0.0
+V setAlignmentFeedback Wall n1 300.0 0.0 false
+M selection
+V makePointVisible 300.0 0.0
+A click 300 0
+V deleteToolTipFeedback
+M selection n1
+A move 300 200
+M walls ADD n2 -1
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_END null n2
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 300.0 200.0
+V setAlignmentFeedback Wall n2 300.0 200.0 false
+V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 200.0
+M selection
+V makePointVisible 300.0 200.0
+A click 300 200
+V deleteToolTipFeedback
+M selection n2
+A move 0 200
+M walls ADD n3 -1
+M n3 WALL_AT_START null n2
+M n2 WALL_AT_END null n3
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 0.0 200.0
+V setAlignmentFeedback Wall n3 0.0 200.0 false
+V setAngleFeedback 300.0 200.0 300.0 0.0 0.0 200.0
+M selection
+V makePointVisible 0.0 200.0
+A dblclick 0 200
+V deleteToolTipFeedback
+M selection n3
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+M selection n1 n2 n3
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 200.0 false
+A state
+W n1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 300.0 0.0 300.0 200.0 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=null
+W n3 300.0 200.0 0.0 200.0 th=7.5 h=250.0 arc=null start=n2 end=null lvl=null
+S SEL n1 n2 n3 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+U undo Undo undoCreateWallsName
+M selection n2 n3
+V makeSelectionVisible
+M n2 WALL_AT_START n1 null
+M n1 WALL_AT_END n2 null
+M walls DELETE n1 -1
+M selection n3
+V makeSelectionVisible
+M n3 WALL_AT_START n2 null
+M n2 WALL_AT_END n3 null
+M walls DELETE n2 -1
+M selection
+V makeSelectionVisible
+M walls DELETE n3 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A redo
+U redo Redo undoCreateWallsName
+M walls ADD n1 -1
+M walls ADD n2 -1
+M walls ADD n3 -1
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+M n2 WALL_AT_END null n3
+M n3 WALL_AT_START null n2
+M selection n1 n2 n3
+V makeSelectionVisible
+A state
+W n1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 300.0 0.0 300.0 200.0 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=null
+W n3 300.0 200.0 0.0 200.0 th=7.5 h=250.0 arc=null start=n2 end=null lvl=null
+S SEL n1 n2 n3 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall drawn with the magnetism off keeps the points where they were clicked
+A prefs unit=CENTIMETER magnetism=false wallthickness=7.5 wallheight=250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 10.3 20.7
+V deleteFeedback
+V setAlignmentFeedback Wall null 10.3 20.7 false
+A move 133.37 47.91
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 133.37 47.91
+V setAlignmentFeedback Wall n1 133.37 47.91 false
+V makePointVisible 133.37 47.91
+A dblclick 133.37 47.91
+V deleteToolTipFeedback
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 133.37 47.91 false
+A state
+W n1 10.3 20.7 133.37 47.91 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+U undo Undo undoCreateWallsName
+V makeSelectionVisible
+V makeSelectionVisible
+A redo
+U redo Redo undoCreateWallsName
+V makeSelectionVisible
+A state
+W n1 10.3 20.7 133.37 47.91 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall drawn from the end of another wall joins it
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 400 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 400.0 0.0 false
+A move 400 300
+M walls ADD n1 -1
+M n1 WALL_AT_START null w1
+M w1 WALL_AT_END null n1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 400.0 300.0
+V setAlignmentFeedback Wall n1 400.0 300.0 false
+V setAngleFeedback 400.0 0.0 0.0 0.0 400.0 300.0
+M selection
+V makePointVisible 400.0 300.0
+A dblclick 400 300
+V deleteToolTipFeedback
+M selection n1
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+M selection n1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 400.0 300.0 false
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=n1 lvl=null
+W n1 400.0 0.0 400.0 300.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+U undo Undo undoCreateWallsName
+M selection
+V makeSelectionVisible
+M w1 WALL_AT_END n1 null
+M n1 WALL_AT_START w1 null
+M walls DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ escape in the middle of a wall restores the home and posts no edit
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 100 100
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 100.0 100.0 false
+A move 200 100
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 200.0 100.0
+V setAlignmentFeedback Wall n1 200.0 100.0 false
+M selection
+V makePointVisible 200.0 100.0
+A move 250 100
+M n1 X_END 200.0 250.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback<br>wallAngleToolTipFeedback<br>wallThicknessToolTipFeedback' 250.0 100.0
+V setAlignmentFeedback Wall n1 250.0 100.0 false
+M selection
+V makePointVisible 250.0 100.0
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 250.0 100.0 false
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a room drawn by points, then undo and redo
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+A move 300 0
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback<br>roomSideAngleToolTipFeedback' 300.0 0.0
+V setAlignmentFeedback Room n1 300.0 0.0 false
+V setDimensionLinesFeedback [n2]
+V makePointVisible 300.0 0.0
+A click 300 0
+A move 300 200
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0]] [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback<br>roomDiagonalLengthToolTipFeedback<br>roomSideAngleToolTipFeedback' 300.0 200.0
+V setAlignmentFeedback Room n1 300.0 200.0 false
+V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 200.0
+V setDimensionLinesFeedback [n3,n4,n5]
+V makePointVisible 300.0 200.0
+A click 300 200
+A move 0 200
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0]] [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback<br>roomDiagonalLengthToolTipFeedback<br>roomSideAngleToolTipFeedback' 0.0 200.0
+V setAlignmentFeedback Room n1 0.0 200.0 false
+V setAngleFeedback 300.0 200.0 300.0 0.0 0.0 200.0
+V setDimensionLinesFeedback [n6,n7,n8]
+V makePointVisible 0.0 200.0
+A dblclick 0 200
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 200.0 false
+A state
+RM n1 [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+U undo Undo undoCreateRoomsName
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A redo
+U redo Redo undoCreateRoomsName
+M rooms ADD n1 0
+M selection n1
+V makeSelectionVisible
+A state
+RM n1 [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a polyline drawn by points
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A click 0 0
+M selection
+A move 120 40
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 120.0 40.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback<br>polylineSegmentAngleToolTipFeedback' 120.0 40.0
+V makePointVisible 120.0 40.0
+A click 120 40
+A move 200 130
+M n1 POINTS [[0.0, 0.0], [119.7748, 32.093563]] [[0.0, 0.0], [119.7748, 32.093563], [200.05186, 115.5]]
+V setAlignmentFeedback Polyline null 200.0 130.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback<br>polylineSegmentAngleToolTipFeedback' 200.0 130.0
+V setAngleFeedback 119.7748 32.093563 0.0 0.0 200.05186 115.5
+V makePointVisible 200.0 130.0
+A dblclick 200 130
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+PL n1 [[0.0, 0.0], [119.7748, 32.093563], [200.05186, 115.5]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+PL n1 [[0.0, 0.0], [119.7748, 32.093563], [200.05186, 115.5]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a dimension line drawn by two clicks and an offset click
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A click 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+A move 250 0
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine n1 250.0 0.0 false
+V makePointVisible 250.0 0.0
+A click 250 0
+V setCursor HEIGHT
+V deleteFeedback
+A move 250 40
+V deleteFeedback
+M n1 OFFSET 0.0 40.0
+V makePointVisible 250.0 40.0
+A click 250 40
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 250.0 40.0 false
+V setDimensionLinesFeedback null
+A state
+D n1 0.0 0.0 250.0 0.0 offset=40.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A redo
+U redo Redo undoCreateDimensionLinesName
+M dimensionLines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+D n1 0.0 0.0 250.0 0.0 offset=40.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a selection of a wall and a piece moved by the mouse, then undo and redo
+A prefs unit=CENTIMETER magnetism=true
+A wall w1 0 0 400 0 7.5 250
+A piece p1 60 40 80 200 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 p1
+A press 200 0
+V setResizeIndicatorVisible false
+V setCursor MOVE
+A move 230 25
+M selection w1 p1
+M w1 X_START 0.0 30.0
+M w1 Y_START 0.0 25.0
+M w1 X_END 400.0 430.0
+M w1 Y_END 0.0 25.0
+M p1 X 200.0 230.0
+M p1 Y 100.0 125.0
+M selection w1 p1
+V makePointVisible 230.0 25.0
+A move 260 50
+M w1 X_START 30.0 60.0
+M w1 Y_START 25.0 50.0
+M w1 X_END 430.0 460.0
+M w1 Y_END 25.0 50.0
+M p1 X 230.0 260.0
+M p1 Y 125.0 150.0
+V makePointVisible 260.0 50.0
+A release 260 50
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible false
+A state
+W w1 60.0 50.0 460.0 50.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 260.0 150.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoMoveSelectionName
+M w1 X_START 60.0 0.0
+M w1 Y_START 50.0 0.0
+M w1 X_END 460.0 400.0
+M w1 Y_END 50.0 0.0
+M p1 X 260.0 200.0
+M p1 Y 150.0 100.0
+M selection w1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoMoveSelectionName
+M w1 X_START 0.0 60.0
+M w1 Y_START 0.0 50.0
+M w1 X_END 400.0 460.0
+M w1 Y_END 0.0 50.0
+M p1 X 200.0 260.0
+M p1 Y 100.0 150.0
+M selection w1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+W w1 60.0 50.0 460.0 50.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 260.0 150.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a rectangle selection takes the items of the level it meets
+A prefs unit=CENTIMETER magnetism=true
+A wall w1 0 0 400 0 7.5 250
+A wall w2 0 100 400 100 7.5 250
+A piece p1 60 40 80 200 300 0 0
+A label l1 Kitchen 50 300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A press -20 -20
+V getTextBounds 'Kitchen' TextStyle(18.0 false false) 50.0 300.0 0.0
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(18.0 false false) 50.0 300.0 0.0
+M selection
+A move 150 150
+M selection w1 w2
+V setRectangleFeedback -20.0 -20.0 150.0 150.0
+V makePointVisible 150.0 150.0
+A move 420 120
+M selection w1 w2
+V setRectangleFeedback -20.0 -20.0 420.0 120.0
+V makePointVisible 420.0 120.0
+A release 420 120
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 400.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+LB l1 'Kitchen' 50.0 300.0 0.0 lvl=null
+P p1 200.0 300.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the selection moved by the arrow keys, then undo and redo
+A prefs unit=CENTIMETER magnetism=true
+A room r1 0,0;300,0;300,200;0,200
+A piece p1 60 40 80 100 100 0 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection r1 p1
+A call c.moveSelection 12.5 -7.25
+M r1 POINTS [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]] [[12.5, -7.25], [312.5, -7.25], [312.5, 192.75], [12.5, 192.75]]
+M p1 X 100.0 112.5
+M p1 Y 100.0 92.75
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V setCursor SELECTION
+A call c.moveSelection 1 1
+M r1 POINTS [[12.5, -7.25], [312.5, -7.25], [312.5, 192.75], [12.5, 192.75]] [[13.5, -6.25], [313.5, -6.25], [313.5, 193.75], [13.5, 193.75]]
+M p1 X 112.5 113.5
+M p1 Y 92.75 93.75
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+V setCursor SELECTION
+A state
+RM r1 [[13.5, -6.25], [313.5, -6.25], [313.5, 193.75], [13.5, 193.75]] lvl=null
+P p1 113.5 93.75 elev=0.0 angle=0.5 60.0x40.0x80.0 lvl=null
+S SEL r1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoMoveSelectionName
+M r1 POINTS [[13.5, -6.25], [313.5, -6.25], [313.5, 193.75], [13.5, 193.75]] [[12.5, -7.25], [312.5, -7.25], [312.5, 192.75], [12.5, 192.75]]
+M p1 X 113.5 112.5
+M p1 Y 93.75 92.75
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+A undo
+U undo Undo undoMoveSelectionName
+M r1 POINTS [[12.5, -7.25], [312.5, -7.25], [312.5, 192.75], [12.5, 192.75]] [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]]
+M p1 X 112.5 100.0
+M p1 Y 92.75 100.0
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]] lvl=null
+P p1 100.0 100.0 elev=0.0 angle=0.5 60.0x40.0x80.0 lvl=null
+S SEL r1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoMoveSelectionName
+M r1 POINTS [[0.0, 0.0], [300.0, 0.0], [300.0, 200.0], [0.0, 200.0]] [[12.5, -7.25], [312.5, -7.25], [312.5, 192.75], [12.5, 192.75]]
+M p1 X 100.0 112.5
+M p1 Y 100.0 92.75
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+A state
+RM r1 [[12.5, -7.25], [312.5, -7.25], [312.5, 192.75], [12.5, 192.75]] lvl=null
+P p1 112.5 92.75 elev=0.0 angle=0.5 60.0x40.0x80.0 lvl=null
+S SEL r1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the selection deleted, then undo and redo
+A prefs unit=CENTIMETER magnetism=true
+A wall w1 0 0 400 0 7.5 250
+A wall w2 400 0 400 300 7.5 250
+A label l1 Note 50 50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 l1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 l1
+A call c.deleteSelection
+V setResizeIndicatorVisible true
+M selection l1
+M walls DELETE w1 -1
+V setResizeIndicatorVisible false
+M selection
+M labels DELETE l1 -1
+U posted  undo=Undo redo=Redo significant=true
+V setCursor SELECTION
+A state
+W w2 400.0 0.0 400.0 300.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo
+M walls ADD w1 -1
+M labels ADD l1 -1
+V setResizeIndicatorVisible false
+M selection w1 l1
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection w1 l1
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M selection w1 l1
+V makeSelectionVisible
+A state
+W w2 400.0 0.0 400.0 300.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+LB l1 'Note' 50.0 50.0 0.0 lvl=null
+S SEL w1 l1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo
+V setResizeIndicatorVisible false
+M selection
+V setResizeIndicatorVisible false
+M selection w1 l1
+V setResizeIndicatorVisible true
+M selection l1
+V makeSelectionVisible
+M walls DELETE w1 -1
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M labels DELETE l1 -1
+A state
+W w2 400.0 0.0 400.0 300.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a base plan locked keeps its walls out of the selection
+A prefs unit=CENTIMETER magnetism=true
+A wall w1 0 0 400 0 7.5 250
+A piece p1 60 40 80 200 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.lockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible false
+M selection
+U posted undoLockBasePlan undo=Undo undoLockBasePlan redo=Redo undoLockBasePlan significant=true
+A call c.selectAll
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=true allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoLockBasePlan
+M home BASE_PLAN_LOCKED true false
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.unlockBasePlan
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 200.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the scale changed by zooming and by setScale, with the plan controller's events
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen plan
+A call c.zoom 2
+V setScale 2.0
+V setCursor SELECTION
+M plan SCALE 1.0 2.0
+A call c.zoom 0.5
+V setScale 1.0
+V setCursor SELECTION
+M plan SCALE 2.0 1.0
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+M plan SCALE 1.0 1.5
+A call c.getScale
+R 1.5
+A call view.getScale
+R 1.5
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.5
+@ the harness refuses an id of its own and a second use of an id
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A wall c 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id c is reserved or already used
+A wall n1 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id n1 is reserved or already used
+A wall w1 0 0 10 0 7.5 250
+A wall w1 0 0 10 0 7.5 250
+X java.lang.IllegalArgumentException: id w1 is reserved or already used

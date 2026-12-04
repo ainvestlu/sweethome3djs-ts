@@ -1,0 +1,49 @@
+# The scenarios the core cannot pass yet (viewcontroller wave, plan 4, Task 1): the core computes the magnetised points of a wall and of a room, and the point a typed length and angle give, in doubles, where
+# Java's are floats (docs/REFACTOR.md, plan 4, Task 1's findings). java-divergences.txt is what OpenJDK 21 prints for them, and
+# PlanControllerScenarios.test.mjs asserts the lines the core prints instead, so that neither side can move unnoticed. A later task fixes each one and moves its
+# scenario to scenarios.txt.
+@ escape in the middle of a wall drawn at an angle restores the home and posts no edit
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+click 100 100
+move 200 150
+move 250 180
+escape
+state
+undo
+@ a room drawn by points with the magnetism on
+prefs unit=CENTIMETER magnetism=true
+new
+listen home
+mode ROOM_CREATION
+click 0 0
+move 300 0
+click 300 0
+move 300 200
+click 300 200
+move 0 200
+dblclick 0 200
+state
+undo
+state
+redo
+state
+@ a wall lengthened by typing its length and its angle, then undo
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 250
+call c.updateEditableProperty e:ANGLE n:30
+call c.setEditionActivated true
+state
+call c.escape
+state
+undo
+state

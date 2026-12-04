@@ -57,3 +57,11 @@ export function baseboardPrinter(t, value) {
   return (b) => (b == null ? 'null' : `BB(${t.float(b.getThickness())}/${t.float(b.getHeight())}/${b.getColor()}/${value('X', b.getTexture())})`);
 }
 
+/**
+ * An undo or redo presentation name without its trailing space: the vendored swingundo's AbstractUndoableEdit returns 'Undo ' + name, with a
+ * space even for the empty name of the compound edits the plan controller posts, where Java returns the text alone (the vendored file's own
+ * comment says so, sh3djs/lib/vendor/swingundo.js:183-188: page code, carried in docs/REFACTOR.md). The Java program prints the same.
+ */
+export function untrail(name) {
+  return name.endsWith(' ') ? name.slice(0, -1) : name;
+}

@@ -27,7 +27,7 @@
 // controller), observer, types:<A>,<B> (the data types of createTransferData). "A <command>" is printed for each command and "X" when it throws.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, textureNamed } from './scenario-common.mjs';
+import { readScenarios, textureNamed, untrail } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -42,15 +42,6 @@ const PREFERENCES_PROPERTIES = ['LANGUAGE', 'SUPPORTED_LANGUAGES', 'UNIT', 'CURR
   'AUTO_COMPLETION_STRINGS', 'RECENT_COLORS', 'RECENT_TEXTURES', 'HOME_EXAMPLES', 'PHOTO_RENDERER'];
 const TRANSFERABLE = 'com.eteks.sweethome3d.viewcontroller.TransferableView';
 const VIEW = 'com.eteks.sweethome3d.viewcontroller.View';
-
-/**
- * An undo or redo presentation name without its trailing space: the vendored swingundo's AbstractUndoableEdit returns 'Undo ' + name, with a
- * space even for the empty name of the compound edits the plan controller posts, where Java returns the text alone (the vendored file's own
- * comment says so, sh3djs/lib/vendor/swingundo.js:183-188: page code, carried in docs/REFACTOR.md). The Java program prints the same.
- */
-function untrail(name) {
-  return name.endsWith(' ') ? name.slice(0, -1) : name;
-}
 
 /** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
 export function playScenario(page, commands, makePreferences) {
