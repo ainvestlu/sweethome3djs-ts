@@ -323,9 +323,13 @@ export function playScenario(page, commands, makePreferences) {
     };
     prefs[`${flag}LibraryExists`] = () => libraryExists;
   }
+  // the action tips are shown until the user ignores them (UserPreferences.java:1157 and UserPreferences.js:954 answer true for every key)
+  const ignoredTips = new Set();
   const realSetTip = prefs.setActionTipIgnored.bind(prefs);
+  prefs.isActionTipIgnored = (key) => ignoredTips.has(key);
   prefs.setActionTipIgnored = (key) => {
     t.line(`P setActionTipIgnored ${key}`);
+    ignoredTips.add(key);
     realSetTip(key);
   };
   prefs.getFurnitureCatalog = prefs.getFurnitureCatalog.bind(prefs);

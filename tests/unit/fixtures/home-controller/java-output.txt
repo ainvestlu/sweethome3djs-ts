@@ -74,7 +74,9 @@
 #     public void addTexturesLibrary(String l) throws RecorderException { line("P addTexturesLibrary " + l); fail(failLibrary); }
 #     public boolean texturesLibraryExists(String l) { return libraryExists; }
 #     public List<Library> getLibraries() { return Collections.emptyList(); }
-#     public void setActionTipIgnored(String key) { line("P setActionTipIgnored " + key); super.setActionTipIgnored(key); }
+#     final Set<String> ignoredTips = new HashSet<String>();
+#     public boolean isActionTipIgnored(String key) { return ignoredTips.contains(key); }
+#     public void setActionTipIgnored(String key) { line("P setActionTipIgnored " + key); ignoredTips.add(key); super.setActionTipIgnored(key); }
 #   }
 #
 #   /** The home application of a scenario: exists() of its recorder answers false for every name (the adapter erases HomeRecorder.exists, docs/REFACTOR.md V3-T7). */
@@ -5945,6 +5947,11 @@ V setTransferEnabled true
 R view:home
 A ans showActionTipMessage true
 A call c.setMode e:Mode.WALL_CREATION
+V invokeLater
+V showActionTipMessage 'CREATE_WALLS'
+P setActionTipIgnored CREATE_WALLS
+V invokeLater
+P write
 F createFurnitureCatalogView catalog preferences controller
 F createFurnitureView home preferences controller
 F createView3D home preferences controller
@@ -6032,6 +6039,11 @@ V setEnabled DELETE_ROOM_POINT false
 V setEnabled RECOMPUTE_ROOM_POINTS false
 A call c.setMode e:Mode.WALL_CREATION
 A call c.setMode e:Mode.ROOM_CREATION
+V invokeLater
+V showActionTipMessage 'CREATE_ROOMS'
+P setActionTipIgnored CREATE_ROOMS
+V invokeLater
+P write
 V setEnabled COPY false
 V setEnabled CUT false
 V setEnabled DELETE false
@@ -6116,6 +6128,8 @@ V setEnabled DELETE_ROOM_POINT false
 V setEnabled RECOMPUTE_ROOM_POINTS false
 A ans showActionTipMessage false
 A call c.setMode e:Mode.POLYLINE_CREATION
+V invokeLater
+V showActionTipMessage 'CREATE_POLYLINES'
 V setEnabled COPY false
 V setEnabled CUT false
 V setEnabled DELETE false
@@ -6199,6 +6213,8 @@ V setEnabled ADD_ROOM_POINT false
 V setEnabled DELETE_ROOM_POINT false
 V setEnabled RECOMPUTE_ROOM_POINTS false
 A call c.setMode e:Mode.DIMENSION_LINE_CREATION
+V invokeLater
+V showActionTipMessage 'CREATE_DIMENSION_LINES'
 V setEnabled COPY false
 V setEnabled CUT false
 V setEnabled DELETE false
@@ -6282,6 +6298,8 @@ V setEnabled ADD_ROOM_POINT false
 V setEnabled DELETE_ROOM_POINT false
 V setEnabled RECOMPUTE_ROOM_POINTS false
 A call c.setMode e:Mode.LABEL_CREATION
+V invokeLater
+V showActionTipMessage 'CREATE_LABELS'
 V setEnabled COPY false
 V setEnabled CUT false
 V setEnabled DELETE false
