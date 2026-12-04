@@ -2006,3 +2006,18 @@ call c.setAdditionalProperties addl:zeta=1,alpha=2,mu=3
 call c.modifyFurniture
 undo 0
 show a
+
+@ pieces edited together by the controller hold one shininess box, as do a piece and its copy
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+select a b
+new
+call c.setShininess e:FurnitureShininess.SHINY
+call c.modifyFurniture
+new
+call c.getShininess
+call a.setShininess 0.25
+copy a2 a
+select a a2
+new
+call c.getShininess

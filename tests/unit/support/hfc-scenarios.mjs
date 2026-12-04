@@ -6,6 +6,7 @@
 //   catalog <id> <kind> <w> <d> <h> [id=<catalog id>] [movable=<b>] [resizable=<b>] [deformable=<b>] [texturable=<b>] [rotatable=<b>] [wdd=<b>]
 //           [icon=<name>] [model=<name>] [creator=<s>] [staircase=<shape>] [prop:<k>=<v>]...   a catalog piece of kind plain, door, light or shelf
 //   piece <id> <kind> <w> <d> <h> <x> <y> <elevation> <angle> [same options] [home=no] [level=<id>]   the home piece of such a catalog piece, added to the home
+//   copy <new id> <id>              a new home piece made from the piece (HomePieceOfFurniture(piece)), added to the home
 //   register <catalog id>           the catalog piece is in the furniture catalog of the preferences
 //   prefs [cur=<code|null>] [vat=<b>] [vatpct=<decimal|null>]   the preferences' currency, VAT switch and default VAT percentage (silently)
 //   group <id> <piece id>...        removes the pieces from the home and adds a group of them
@@ -303,6 +304,12 @@ export function playScenario(page, commands) {
         if (opt(tk, 'level', '') !== '') {
           p.setLevel(items.get(opt(tk, 'level', '')));
         }
+        break;
+      }
+      case 'copy': {
+        const copy = new HomePieceOfFurniture(items.get(tk[2]));
+        items.set(itemId(tk[1]), copy);
+        home.addPieceOfFurniture(copy);
         break;
       }
       case 'register':

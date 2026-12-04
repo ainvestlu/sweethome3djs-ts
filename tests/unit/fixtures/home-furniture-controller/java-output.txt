@@ -13,6 +13,8 @@
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out -sourcepath src/sh3d/src:stubs Probe.java
 # //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
 # // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# // The same program prints java-divergences.txt from divergences.txt (the scenarios the core cannot pass: docs/REFACTOR.md, V3-T6-2, V3-T6-3):
+# //   (echo '# <header of java-divergences.txt>'; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/divergences.txt) > java-divergences.txt
 # import java.beans.*;
 # import java.lang.reflect.*;
 # import java.math.BigDecimal;
@@ -493,6 +495,13 @@
 #         x.items.put(itemId(tk[1]), p);
 #         if (!opt(tk, "home", "yes").equals("no")) home.addPieceOfFurniture(p);
 #         if (!opt(tk, "level", "").isEmpty()) p.setLevel((Level) x.items.get(opt(tk, "level", "")));
+#         break;
+#       }
+#       case "copy": {
+#         // copy <new id> <id>: a new home piece made from the piece (HomePieceOfFurniture(PieceOfFurniture)), added to the home
+#         HomePieceOfFurniture copy = new HomePieceOfFurniture((HomePieceOfFurniture) x.items.get(tk[2]));
+#         x.items.put(itemId(tk[1]), copy);
+#         home.addPieceOfFurniture(copy);
 #         break;
 #       }
 #       case "register":
@@ -3549,3 +3558,21 @@ M a zeta '1' null
 X java.util.ConcurrentModificationException: null
 A show a
 Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=150.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={alpha='2',mu='3'}
+@ pieces edited together by the controller hold one shininess box, as do a piece and its copy
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 100 200 5 0.5
+A select a b
+A new
+A call c.setShininess e:FurnitureShininess.SHINY
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A new
+A call c.getShininess
+R 'SHINY'
+A call a.setShininess 0.25
+A copy a2 a
+A select a a2
+A new
+A call c.getShininess
+R 'SHINY'

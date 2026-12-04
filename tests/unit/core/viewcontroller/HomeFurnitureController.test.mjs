@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/hfc-scenarios.mjs';
@@ -401,3 +402,59 @@ for (const { name, commands } of scenarios) {
     }
   });
 }
+
+// The divergences: scenarios whose Java behaviour the core cannot have (docs/REFACTOR.md, V3-T6-2 and V3-T6-3). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the
+// core's lines are the same but for the one line each scenario names, which is asserted here, so that neither side can move unnoticed.
+const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/home-furniture-controller/divergences.txt', import.meta.url), 'utf8'));
+const javaDivergences = fs.readFileSync(new URL('../../fixtures/home-furniture-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
+const javaDivergence = (title) => {
+  const start = javaDivergences.indexOf(`@ ${title}`);
+  const end = javaDivergences.findIndex((line, i) => i > start && line.startsWith('@ '));
+  return javaDivergences.slice(start + 1, end < 0 ? undefined : end).filter((line) => line !== '');
+};
+const DIVERGENCES = {
+  // HFC:708 compares the two Float boxes with != first: two boxes of 0.5 are two objects (Java: unknown shininess), a number has no identity (the core: SHINY)
+  'two pieces with equal shininess held in two boxes show an unknown shininess in Java': (java) => java.map((line) => (line === 'R null' ? "R 'SHINY'" : line)),
+  // HFC:1089-1100: the Integer 200 of the view is another box than the one setAngle made (above 127 there is no cache): Java sets the radian angle from the degrees again
+  'an angle in degrees above 127 typed again is another Integer box in Java, which sets the radian angle again': (java) => java.filter((line) => line !== 'M c ANGLE 3.49 3.4906585'),
+  // HFC:966-967: BigDecimal.equals compares the scale, 12.5 and 12.50 differ; a Big has no scale
+  'a price of another scale is not the price in Java': (java) => java.filter((line) => line !== 'M c PRICE 12.5 12.5')
+};
+for (const { name, commands } of divergences) {
+  test(`the divergence "${name}": the core prints Java's lines but one (printed by OpenJDK 21)`, () => {
+    const core = withUndoExceptions(playScenario(page, commands));
+    const java = javaDivergence(name);
+    assert.notDeepEqual(core, java);
+    assert.deepEqual(core, DIVERGENCES[name](java));
+  });
+}
+
+// Item 6 (V3-T6-1): the sweeps of degrees-sweeps.txt (printed by OpenJDK 21) found the arrows no different from Math.toRadians and Math.toDegrees, and the core's bridges and degreesOf compute
+// the values Java computes (the checksums are over every value).
+test('the core computes the radians of 800001 whole degrees and the whole degrees of 4808601 floats near half degrees as Java does (HFC:1098, 1128; V3-T6-1)', () => {
+  const lines = fs.readFileSync(new URL('../../fixtures/home-furniture-controller/degrees-sweeps.txt', import.meta.url), 'utf8').split('\n').filter((line) => !line.startsWith('#') && line !== '');
+  const [radians, degrees, doubles] = lines;
+  const pageMath = vm.runInContext('Math', page);
+  const float = new Float32Array(1);
+  const bits = new Int32Array(float.buffer);
+  assert.match(radians, /^toRadians whole degrees from -400000 to 400000: 800001 values, differing from the arrow 0, checksum (-?\d+)$/);
+  assert.match(degrees, /^toDegrees floats near half degrees, k from -4000 to 4000, 300 ulps either side: 4808601 values, differing from the arrow 0, checksum (-?\d+)$/);
+  assert.match(doubles, /differing 528361$/);
+  let radiansChecksum = 0;
+  for (let n = -400000; n <= 400000; n++) {
+    float[0] = Math.fround(pageMath.toRadians(n));
+    radiansChecksum = (Math.imul(31, radiansChecksum) + bits[0]) | 0;
+  }
+  assert.equal(String(radiansChecksum), /checksum (-?\d+)$/.exec(radians)[1]);
+  let degreesChecksum = 0;
+  for (let k = -4000; k <= 4000; k++) {
+    float[0] = Math.fround((k + 0.5) * Math.PI / 180);
+    const first = float[0];
+    const firstBits = bits[0];
+    for (let d = -300; d <= 300; d++) {
+      bits[0] = firstBits + (first < 0 ? -d : d);
+      degreesChecksum = (Math.imul(31, degreesChecksum) + HomeFurnitureController.degreesOf(float[0])) | 0;
+    }
+  }
+  assert.equal(String(degreesChecksum), /checksum (-?\d+)$/.exec(degrees)[1]);
+});

@@ -1,0 +1,29 @@
+# The scenarios where the core cannot do what Java does (docs/REFACTOR.md, V3-T6-2 and V3-T6-3): Java's output is in java-divergences.txt (printed by the program of
+# java-output.txt's "#" lines on this file), the core's lines are asserted by tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs ("the divergences").
+
+@ two pieces with equal shininess held in two boxes show an unknown shininess in Java
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setShininess 0.5
+call b.setShininess 0.5
+select a b
+new
+call c.getShininess
+
+@ an angle in degrees above 127 typed again is another Integer box in Java, which sets the radian angle again
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAngle 3.49
+call c.setAngleInDegrees 200
+call c.setAngleInDegrees 200
+
+@ a price of another scale is not the price in Java
+prefs cur=EUR
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setPrice b:12.5
+call c.setPrice b:12.50

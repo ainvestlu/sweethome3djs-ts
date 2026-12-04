@@ -1,0 +1,46 @@
+# // Prints the data of tests/unit/fixtures/home-furniture-controller/degrees-sweeps.txt (viewcontroller wave, plan 3, Task 6, item 6; fix round 1, M4): the sweeps behind ruling V3-T6-1
+# // (the two arrows of HomeFurnitureController, HFC:1098 and :1128, went to the Math.toRadians and Math.toDegrees bridges with no defect): how often the arrow differs from
+# // Java's Math.toRadians and Math.toDegrees after the float cast and the rounding to whole degrees, and a checksum of the values Java computes, which the core must reproduce
+# // (tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs computes the same over the core's bridges and degreesOf). It needs only the JDK.
+# // Regenerate, with F the fixture directory:
+# //   sed -n 's/^# \{0,1\}//p' $F/degrees-sweeps.txt | sed -n '/^public/,$p' > Sweeps.java
+# //   (sed -n '/^#/p' $F/degrees-sweeps.txt; java Sweeps.java) > degrees-sweeps.new && mv degrees-sweeps.new $F/degrees-sweeps.txt
+# public class Sweeps {
+#   public static void main(String[] args) {
+#     // 1. the float of Math.toRadians(n) and of the arrow n * Math.PI / 180, for the whole degrees from -400000 to 400000
+#     int differ = 0;
+#     int checksum = 0;
+#     for (int n = -400000; n <= 400000; n++) {
+#       float java = (float) Math.toRadians(n);
+#       if (java != (float) (n * Math.PI / 180)) differ++;
+#       checksum = 31 * checksum + Float.floatToIntBits(java);
+#     }
+#     System.out.println("toRadians whole degrees from -400000 to 400000: 800001 values, differing from the arrow " + differ + ", checksum " + checksum);
+#     // 2. (int)(Math.round(Math.toDegrees(f)) + 360) % 360 and the same with the arrow (double)f * 180 / Math.PI, for the floats within 300 ulps of a half degree
+#     differ = 0;
+#     checksum = 0;
+#     int count = 0;
+#     for (int k = -4000; k <= 4000; k++) {
+#       float f0 = (float) ((k + 0.5) * Math.PI / 180);
+#       int bits = Float.floatToIntBits(f0);
+#       for (int d = -300; d <= 300; d++) {
+#         float f = Float.intBitsToFloat(bits + (f0 < 0 ? -d : d));
+#         long java = Math.round(Math.toDegrees(f));
+#         if (java != Math.round((double) f * 180 / Math.PI)) differ++;
+#         checksum = 31 * checksum + ((int) (java + 360) % 360);
+#         count++;
+#       }
+#     }
+#     System.out.println("toDegrees floats near half degrees, k from -4000 to 4000, 300 ulps either side: " + count + " values, differing from the arrow " + differ + ", checksum " + checksum);
+#     // 3. the doubles themselves
+#     int doubles = 0;
+#     for (int i = 0; i < 2000000; i++) {
+#       double x = i * 1e-3 - 1000;
+#       if (Math.toDegrees(x) != x * 180 / Math.PI) doubles++;
+#     }
+#     System.out.println("toDegrees(x) against x * 180 / Math.PI for x = i * 1e-3 - 1000, i below 2000000: differing " + doubles);
+#   }
+# }
+toRadians whole degrees from -400000 to 400000: 800001 values, differing from the arrow 0, checksum 103537742
+toDegrees floats near half degrees, k from -4000 to 4000, 300 ulps either side: 4808601 values, differing from the arrow 0, checksum 1467149273
+toDegrees(x) against x * 180 / Math.PI for x = i * 1e-3 - 1000, i below 2000000: differing 528361

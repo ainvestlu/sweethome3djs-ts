@@ -1,0 +1,31 @@
+# Printed by OpenJDK 21: the program of the # lines of java-output.txt played on divergences.txt (the command is in the header of java-output.txt).
+@ two pieces with equal shininess held in two boxes show an unknown shininess in Java
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 100 200 5 0.5
+A call a.setShininess 0.5
+A call b.setShininess 0.5
+A select a b
+A new
+A call c.getShininess
+R null
+@ an angle in degrees above 127 typed again is another Integer box in Java, which sets the radian angle again
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAngle 3.49
+M c ANGLE 0.5 3.49
+M c ANGLE_IN_DEGREES 29 200
+A call c.setAngleInDegrees 200
+M c ANGLE 3.49 3.4906585
+A call c.setAngleInDegrees 200
+@ a price of another scale is not the price in Java
+A prefs cur=EUR
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setPrice b:12.5
+M c PRICE null 12.5
+A call c.setPrice b:12.50
+M c PRICE 12.5 12.5

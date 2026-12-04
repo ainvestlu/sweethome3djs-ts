@@ -675,6 +675,7 @@ the 15 counted are, in order:
 | 435 | viewcontroller wave, plan 3, Task 6 (V3-T6): a light power set on a selection with a piece that is not a light failed with a `TypeError`, where Java throws a `ClassCastException` | `git log --grep "(V3-T6, defect 435)"` |
 | 436 | viewcontroller wave, plan 3, Task 6 (V3-T6): the additional properties of a modification were set in the order they were put, where Java's `HashMap` iterates them by bucket | `git log --grep "(V3-T6, defect 436)"` |
 | 437 | viewcontroller wave, plan 3, Task 6 (V3-T6): the width or depth that follows the other for a piece whose two are not free was scaled with double arithmetic, where Java multiplies and divides floats | `git log --grep "(V3-T6, defect 437)"` |
+| 438 | viewcontroller wave, plan 3, Task 6 fix round 1 (V3-T6-F1): `HomeObject.getPropertyNames` and `Home.getPropertyNames` returned a snapshot in insertion order, where Java's is the live, fail-fast key set of a singleton map or a HashMap in bucket order, so `ModifiedPieceOfFurniture.reset` completed an undo that Java stops with a `ConcurrentModificationException` | `git log --grep "(V3-T6, defect 438)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6509,8 +6510,7 @@ the hit-test queries, item 24, are out of scope).
 - Before: `{}` objects. A property named `toString`, `constructor` or `hasOwnProperty` that the captured object lacked read `Object.prototype`'s function, and undo failed with `IllegalArgumentException: Property value can be only a string or a content, not an instance of class Function`;
   `__proto__` was lost when captured and when set, so the piece never received it. After: `Map`s (also for the edited properties, `getAdditionalProperties()` returning a `Map`).
 - Proof: "an additional property named like a member of Object is stored and restored by undo", "... constructor or hasOwnProperty ...", "... __proto__ ..." (two), red before, with defect 431's scenario: 5 in all.
-- Not reproduced (V3-T6-4): `reset()` loops over `this.piece.getPropertyNames()`, a live key set in Java; the removals of `setProperty(name, null)` inside the loop throw a `ConcurrentModificationException` when the removed name is not the last of a `HashMap`'s order
-  (undoing a modification that added a property to a piece that had one: OpenJDK 21 prints `X java.util.ConcurrentModificationException: null` for `color` and `weight` and stops the undo half way). The JS model's `getPropertyNames()` is a snapshot in insertion order.
+- The live key set of `reset()`'s first loop (a removal that is not the last name stops the undo with a `ConcurrentModificationException` in Java) was not reproduced when this defect was fixed (V3-T6-4) and is defect 438.
 
 ### HomeFurnitureController accepted a null property (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 433; item 38)
 
@@ -6531,7 +6531,7 @@ the hit-test queries, item 24, are out of scope).
 
 - Java: `HashMap<String, Object>` (`HomeFurnitureController.java:1699`, `:2178`) iterated by `doModifyFurniture` (`:1970`) and `reset` (`:2221`): by bucket of the table (16 buckets, doubled while the entries outnumber three quarters of it), a bucket in the order of the puts; the
   pieces' events follow. For `c, b, a, weight, color, height` the order is `a, b, c, color, weight, height`.
-- Before: the order of the puts. After: `inJavaHashMapOrder` computes it from `String.hashCode` (a bucket of 8 names or more, which Java may treeify, is not reproduced; the `PropertyChangeSupport` bridge does the same for its listeners). Proof: "the additional properties of a piece are set in the order
+- Before: the order of the puts. After: the order of the `JavaHashMapKeys` bridge, computed from `String.hashCode` (fix round 1, I2: the first version, `inJavaHashMapOrder`, was a smaller copy of the emulation `PropertyChangeSupport` had, without the doubling of a bucket of 8 below 64 buckets; the table a copy gets is ceil(size / 0.75); a bucket of 8 keys at 64 buckets or more, which Java treeifies, is not reproduced). Proof: "the additional properties of a piece are set in the order
   Java's HashMap lists their names" and "fourteen additional properties ... of 32 buckets", the first red before.
 
 ### HomeFurnitureController scaled a following width or depth in doubles (2026-12-04, viewcontroller wave, plan 3, Task 6; defect 437)
@@ -6539,19 +6539,30 @@ the hit-test queries, item 24, are out of scope).
 - Java: `piece.setWidth(piece.getWidth() * depth / oldDepth)` and `piece.setDepth(piece.getDepth() * width / oldWidth)` (`HomeFurnitureController.java:2039`, `:2046`): a float product, then a float quotient.
 - Before: doubles (a door 91.3 wide and 17.7 deep, made 25.3 deep: Java `130.50224`, the core `130.50226`). After: `Math.fround` twice. Proof: "a door that cannot change its width and depth separately follows the depth of a selection whose widths differ", red before.
 
+### HomeObject and Home listed their property names in a snapshot, where Java's is a live, fail-fast key set (2026-12-04, viewcontroller wave, plan 3, Task 6 fix round 1; defect 438; ruling V3-T6-F1)
+
+- Java: `HomeObject.getPropertyNames()` is `this.properties.keySet()` (`HomeObject.java:280-286`) of a map that is `Collections.singletonMap` for one property, a `HashMap` for more (made by `new HashMap(properties)` when a second comes, `:249-262`, or on a clone, `:316-319`) and dropped when the last goes (`:237-248`); `Home.getPropertyNames()` is the key set of
+  its HashMap (`Home.java:1893-1897`, copied by `new HashMap(source.properties)`, `:2107`). `ModifiedPieceOfFurniture.reset` (`HomeFurnitureController.java:2216-2219`) sets each name of that live key set to the captured value, null for a name added since: a removal that is not the last of the HashMap's order makes the iterator's next read throw a `ConcurrentModificationException`.
+- Before: a snapshot array in insertion order, null first (a name added by the modification was removed with the others and the undo completed; the order of the events was not Java's). After: `JavaHashMapKeys.keySet()`, an array whose elements are read through the modification check and whose `contains` asks the map as it is, over the state of the map Java keeps (a side table: a
+  field would be recorded). Witness (the reviewer's): a piece with `weight`, modified to get `color` too, then undone: OpenJDK 21 prints `X java.util.ConcurrentModificationException: null` and the piece keeps `x=150.0`; the core completed with `x=100.0`.
+- Proof: "undoing a modification that added a second additional property stops half way as Java's fail-fast key set does" and two more scenarios of the controller's fixture (red before: 2; the third, the other order of two names, completes in both), and `HomeObjectPropertyNames.test.mjs` against `tests/unit/fixtures/home-object/property-names.txt` (printed by OpenJDK 21 on the bb90e71 `Label` and `Home`: 500 and 200 sequences of setProperty and clone, each with the names in order and
+  what removing every property while iterating the key set does: a ConcurrentModificationException in 363 of the 500 Label sequences and 164 of the 200 Home ones, and two probes). It also corrected an old test of `HomeObject`: after `setProperty("null", ...)` then `setProperty(null, ...)` the names are `["null", null]` in OpenJDK 21 (both in bucket 0, put in that order), not `[null, "null"]`.
+
 ### HomeFurnitureController, the rest of Task 6 (2026-12-04, viewcontroller wave, plan 3)
 
 - The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-furniture-controller/java-output.txt`, `scenarios.txt`; the commands are described in `tests/unit/support/hfc-scenarios.mjs`): 135 scenarios, plus 18 hand tests, apart from the cases of
-  V3-T6-2 to V3-T6-4. The scenarios are in the Java program's `#` lines: a reflection driver over the bb90e71 `HomeFurnitureController`, compiled with `-g`.
+  V3-T6-2 to V3-T6-4 (after fix round 1: 139 scenarios, 3 divergences and 22 hand tests, apart from V3-T6-2 and V3-T6-3). The scenarios are in the Java program's `#` lines: a reflection driver over the bb90e71 `HomeFurnitureController`, compiled with `-g`.
 - `HomeController3D.test.mjs` failed from 2026-12-04 00:00 UTC on, the day after its fixture was printed: a camera made without a time is at midday of the day it is made, and two M lines print that timestamp. Found by `bin/check-build` at the start of
   the task; the test compares a 13-digit timestamp as `midday` on both sides (1eacfef; the fixture is unchanged).
 - Wrong on some points of the commit messages (commits are never amended): 61135d7 (stage 1) says "152 scenarios": the fixture holds 135 scenarios (152 was the number of tests of the file, with 17 hand tests); b9f1299 (defect 429) says
   26 other currencies without fraction digits stayed at 2 (28 besides JPY and VND); 11d7e86 (defect 426) says "a width 25 to 41.625 in Java gave 41.624999046325684": the depth of the scenario, 25, became `41.625` in Java (`41.624999046325684`
   in the core) after the width was set to 33.3; af3f12f (stage 2) says "2802 lines before and 2331 lines of code after": 2331 is the file's length; a5f1c2e and a few other messages show a doubled backslash where a regular expression is quoted.
-- Left as Java's identities cannot be, on purpose (`docs/REFACTOR.md`, V3-T6-2 to V3-T6-4): two pieces with equal shininess in two boxes (Java shows an unknown shininess: OpenJDK 21's `R null` for pieces with `setShininess 0.5` twice, `R 'SHINY'` in the core), an angle in degrees above 127 typed twice, a price of another scale,
-  and the `ConcurrentModificationException` of an undo that removes a property from a piece that has several.
-- Carried, unfixed: the model's `HomeObject.getPropertyNames()` is a snapshot in insertion order where Java's is a live `HashMap` key set in hash order (V3-T6-4); page code: `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` compares the percentages
-  with `eq` where Java's `BigDecimal.equals` also compares the scale (V3-T6-3).
+- Fix round 1 (the review of d75b877, `docs/REFACTOR.md`, V3-T6-F1 to V3-T6-F3; more wrong points of the commit messages, none amended): 74ed957 gives HomeFurnitureController's branches as 574/576 where the record at that commit has 572/574; f915719 says the ConcurrentModificationException came in "364 of the 500 Label sequences" (363) and that 3 of 4 tests were red before (2 of 3, the fourth
+  test, of objects the recorder rebuilt, came later in the same commit); eed1fd8 gives the controller's lines as 2331/2331 and branches 579/581 where its record has 2328/2328 and 588/590 (the record holds the whole file: its two emitted branches are counted in the 590); 61135d7 calls the 3 uncovered branches of stage 1 "dead idioms that stage 2 removes": two were, and the icon's `equals`
+  fallback was kept by stage 2 (`contentEquals`, as `WallController.patternEquals`) and covered by a hand test, so it was coverable at stage 1; the old `HomeObject` test's "printed by OpenJDK 21" order `[null, "null"]` was wrong (defect 438's section).
+- Left as Java's identities cannot be, on purpose (`docs/REFACTOR.md`, V3-T6-2 and V3-T6-3), each in `tests/unit/fixtures/home-furniture-controller/divergences.txt` with OpenJDK 21's lines in `java-divergences.txt`: two pieces with equal shininess in two boxes (Java shows an unknown shininess, `R null`; the core `R 'SHINY'`), an angle in degrees above 127 typed again (Java sets the radian angle again),
+  a price of another scale (Java fires `PRICE 12.5 12.5`). The `ConcurrentModificationException` of an undo is no longer one of them (defect 438).
+- Carried, unfixed: page code only: `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` compares the percentages with `eq` where Java's `BigDecimal.equals` also compares the scale (V3-T6-3; item 60 of `docs/REFACTOR.md`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
