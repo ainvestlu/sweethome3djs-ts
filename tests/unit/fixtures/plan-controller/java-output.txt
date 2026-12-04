@@ -60849,3 +60849,407 @@ V setResizeIndicatorVisible true
 A state
 D d1 18.463533 25.212101 279.9285 25.212101 offset=20.0 lvl=null
 S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a wall point magnetised to the ends of other walls: the margin is Java's float 4 / scale (defect 480)
+A wall v0 -0.9744667410850525 5.086521625518799 -6.39390754699707 0.38063982129096985 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -0.97446674 0.38063982 false
+A move -4.040966510772705 2.73358154296875
+V setAlignmentFeedback Wall null -4.0409665 5.0865216 false
+A state
+W v0 -0.97446674 5.0865216 -6.3939075 0.38063982 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.7
+@ a wall point magnetised to the ends of other walls: the abscissa gap to a wall start is a float difference (defect 480)
+A wall v0 -3.8599343299865723 -1.7723649740219116 -5.8445587158203125 -6.478243827819824 10 250
+A wall v1 -0.8180997967720032 -6.478244304656982 2.8612747192382812 -1.7723616361618042 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -0.8180998 -1.772365 false
+A move -3.1710407733917236 -4.125303745269775
+V setAlignmentFeedback Wall null -3.8599343 -1.772365 false
+A state
+W v0 -3.8599343 -1.772365 -5.8445587 -6.478244 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -0.8180998 -6.4782443 2.8612747 -1.7723616 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.7
+@ a wall point magnetised to the ends of other walls: the ordinate gap to a wall start compared with the closest is a float difference (defect 480)
+A wall v0 1.098122239112854 -5.812179088592529 0.19984816014766693 3.5949316024780273 10 250
+A wall v1 -1.606027603149414 -1.1062984466552734 -0.737093448638916 1.511026382446289 10 250
+A wall v2 1.8761382102966309 -1.1062980890274048 1.0757696628570557 -0.1616533249616623 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 1.0981222 -1.1062984 false
+A move 0.7469123005867004 -3.4592385292053223
+V setAlignmentFeedback Wall null -1.6060276 -5.812179 false
+A state
+W v0 1.0981222 -5.812179 0.19984816 3.5949316 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -1.6060276 -1.1062984 -0.73709345 1.5110264 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 1.8761382 -1.1062981 1.0757697 -0.16165332 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.7
+@ a wall point magnetised to the ends of other walls: the ordinate gap kept for a wall start is a float difference (defect 480)
+A wall v0 -0.0972047820687294 0.1790437549352646 -1.1920181512832642 0.17904257774353027 10 250
+A wall v1 0.6142627596855164 3.3202614784240723 -0.09720426797866821 3.674515962600708 10 250
+A wall v2 -0.09720383584499359 0.17904384434223175 -1.211389422416687 -1.5216866731643677 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -0.09720478 0.17904384 false
+A move 2.255736827850342 2.5319840908050537
+V setAlignmentFeedback Wall null 0.61426276 3.3202615 false
+A state
+W v0 -0.09720478 0.17904375 -1.1920182 0.17904258 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 0.61426276 3.3202615 -0.09720427 3.674516 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 -0.097203836 0.17904384 -1.2113894 -1.5216867 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.7
+@ a wall point magnetised to the ends of other walls: the abscissa gap to a wall end is a float difference (defect 480)
+A wall v0 0.2835448980331421 -0.7150137424468994 0.4114713966846466 -2.1419451236724854 10 250
+A wall v1 -3.523482084274292 2.0949056148529053 -2.507605791091919 -0.05208554118871689 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.2835449 -0.71501374 false
+A move -0.15466484427452087 -0.2580347955226898
+V setAlignmentFeedback Wall null 0.2835449 -0.71501374 false
+A state
+W v0 0.2835449 -0.71501374 0.4114714 -2.1419451 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -3.523482 2.0949056 -2.5076058 -0.05208554 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.7
+@ a wall point magnetised to the ends of other walls: the ordinate gap to a wall end compared with the closest is a float difference (defect 480)
+A wall v0 5.977790832519531 5.518654823303223 1.2769365310668945 -1.7540711164474487 10 250
+A wall v1 1.276936411857605 2.7385075092315674 1.5927481651306152 -2.5258588790893555 10 250
+A wall v2 8.549662590026855 -0.42737939953804016 3.1923434734344482 -1.7540709972381592 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 1.2769365 2.7385075 false
+A move 4.913299083709717 1.8822909593582153
+V setAlignmentFeedback Wall null 1.2769364 -1.7540711 false
+A state
+W v0 5.977791 5.518655 1.2769365 -1.7540711 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 1.2769364 2.7385075 1.5927482 -2.5258589 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 8.549663 -0.4273794 3.1923435 -1.754071 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.1
+@ a wall point magnetised to the ends of other walls: the ordinate gap kept for a wall end is a float difference (defect 480)
+A wall v0 0.9064047336578369 4.406693935394287 0.34248849749565125 5.088761329650879 10 250
+A wall v1 -4.327765464782715 -2.9548263549804688 -0.318014919757843 0.3539036810398102 10 250
+A wall v2 -4.327764511108398 4.406693935394287 0.9002092480659485 0.2195361852645874 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.90640473 0.21953619 false
+A move -0.3277648687362671 0.40669572353363037
+V setAlignmentFeedback Wall null -0.31801492 4.406694 false
+A state
+W v0 0.90640473 4.406694 0.3424885 5.0887613 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -4.3277655 -2.9548264 -0.31801492 0.35390368 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 -4.3277645 4.406694 0.90020925 0.21953619 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall point magnetised to the ends of other walls: the ordinate gap to a wall start is a float difference (defect 480)
+A wall v0 -0.2399478703737259 1.1772211790084839 -0.6326031684875488 -1.415228247642517 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -0.23994787 1.1772212 false
+A move -0.0899706482887268 -0.1561121642589569
+V setAlignmentFeedback Wall null -0.23994787 -1.4152282 false
+A state
+W v0 -0.23994787 1.1772212 -0.63260317 -1.4152282 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=3.0
+@ a wall point magnetised to the ends of other walls: the abscissa gap to a wall start compared with the closest is a float difference (defect 480)
+A wall v0 2.8327829837799072 -2.0332462787628174 -0.11925816535949707 0.06907159835100174 10 250
+A wall v1 2.8327829837799072 2.4567301273345947 0.27013930678367615 -2.680703639984131 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -0.119258165 -2.0332463 false
+A move 0.16611678898334503 -0.2099362313747406
+V setAlignmentFeedback Wall null 2.832783 -2.0332463 false
+A state
+W v0 2.832783 -2.0332463 -0.119258165 0.0690716 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 2.832783 2.4567301 0.2701393 -2.6807036 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall point magnetised to the ends of other walls: the abscissa gap kept for a wall start is a float difference (defect 480)
+A wall v0 2.8363454341888428 -2.671126365661621 0.23187899589538574 0.5791929364204407 10 250
+A wall v1 0.1431160420179367 -1.995430827140808 0.24729712307453156 -0.07286549359560013 10 250
+A wall v2 2.8363454341888428 1.0655475854873657 0.17779181897640228 -0.43504875898361206 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.7000000476837158
+V setScale 1.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.231879 -1.9954308 false
+A move 0.48340484499931335 -0.31818506121635437
+V setAlignmentFeedback Wall null 2.8363454 -1.9954308 false
+A state
+W v0 2.8363454 -2.6711264 0.231879 0.57919294 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 0.14311604 -1.9954308 0.24729712 -0.07286549 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 2.8363454 1.0655476 0.17779182 -0.43504876 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.7
+@ a wall point magnetised to the ends of other walls: the ordinate gap to a wall end is a float difference (defect 480)
+A wall v0 -4.038779258728027 -5.172276020050049 -3.180828332901001 2.827728271484375 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -3.1808283 2.8277283 false
+A move -1.9596242904663086 -1.1722716093063354
+V setAlignmentFeedback Wall null -4.0387793 -1.1722716 false
+A state
+W v0 -4.0387793 -5.172276 -3.1808283 2.8277283 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall point magnetised to the ends of other walls: the abscissa gap to a wall end compared with the closest is a float difference (defect 480)
+A wall v0 -3.0622434616088867 -1.2765272855758667 -3.0622446537017822 -1.3147392272949219 10 250
+A wall v1 -1.8979454040527344 2.56355619430542 -3.0622432231903076 0.1465466469526291 10 250
+A wall v2 -3.0622446537017822 3.2245328426361084 -3.0622432231903076 0.1361527442932129 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -1.8979454 -1.2765273 false
+A move -0.3955773115158081 -0.10310986638069153
+V setAlignmentFeedback Wall null -3.0622435 2.5635562 false
+A state
+W v0 -3.0622435 -1.2765273 -3.0622447 -1.3147392 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -1.8979454 2.5635562 -3.0622432 0.14654665 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 -3.0622447 3.2245328 -3.0622432 0.13615274 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall point magnetised to the ends of other walls: the abscissa gap kept for a wall end is a float difference (defect 480)
+A wall v0 -2.2933671474456787 -3.0008432865142822 -0.0008619360160082579 -1.9526317119598389 10 250
+A wall v1 -2.2933671474456787 -2.7568111419677734 2.611847162246704 -1.374889612197876 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null -2.2933671 -1.9526317 false
+A move 0.3732989430427551 -0.3341754078865051
+V setAlignmentFeedback Wall null -2.2933671 -1.9526317 false
+A state
+W v0 -2.2933671 -3.0008433 -8.61936E-4 -1.9526317 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 -2.2933671 -2.7568111 2.6118472 -1.3748896 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall point magnetised to the ends of other walls: the abscissa on the drawn wall's line is cast to a float (defect 480)
+A wall v0 32954.9140625 46715.44921875 32949.87109375 46713.984375 10 250
+A wall v1 32950.30859375 46712.234375 32961.73828125 18918.81640625 10 250
+A wall v2 32961.73828125 46711.5078125 32952.15234375 46709.16015625 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.699999988079071
+V setScale 0.7
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 32903.25390625 46615.48828125
+V setAlignmentFeedback Wall null 32903.254 46615.49 false
+A press 32903.25390625 46615.48828125
+V deleteFeedback
+V setAlignmentFeedback Wall null 32903.254 46615.49 false
+A release 32903.25390625 46615.48828125
+A move 32955.98046875 46713.81640625
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=107.8 cm<br>wallAngleToolTipFeedback=-63<br>wallThicknessToolTipFeedback=7.5 cm' 32955.98 46713.816
+V setAlignmentFeedback Wall n1 32952.152 46711.508 false
+V makePointVisible 32955.98 46713.816
+A move 32956.0234375 46709.125
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=111.7 cm<br>wallAngleToolTipFeedback=-60<br>wallThicknessToolTipFeedback=7.5 cm' 32956.023 46709.125
+V setAlignmentFeedback Wall n1 32959.11 46712.234 false
+V makePointVisible 32956.023 46709.125
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 32952.152 46713.984 false
+A state
+W v0 32954.914 46715.45 32949.87 46713.984 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 32950.31 46712.234 32961.74 18918.816 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 32961.74 46711.508 32952.152 46709.16 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL v0 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=0.7
+@ a wall point magnetised to the ends of other walls: the ordinate on the drawn wall's line is cast to a float (defect 480)
+A wall v0 22030.39453125 47500.03515625 7813.22216796875 -34103.15625 10 250
+A wall v1 22032.28125 47498.6875 1513.5545654296875 47502.078125 10 250
+A wall v2 22024.28125 47506.6875 22032.28125 47504.8046875 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 21932.517578125 47471.06640625
+V setAlignmentFeedback Wall null 21932.518 47471.066 false
+A press 21932.517578125 47471.06640625
+V deleteFeedback
+V setAlignmentFeedback Wall null 21932.518 47471.066 false
+A release 21932.517578125 47471.06640625
+A move 22030.138671875 47502.83984375
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=103.9 cm<br>wallAngleToolTipFeedback=-16<br>wallThicknessToolTipFeedback=7.5 cm' 22030.139 47502.84
+V setAlignmentFeedback Wall n1 22032.281 47500.035 false
+V makePointVisible 22030.139 47502.84
+A move 22028.28125 47502.6875
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=95 cm<br>wallAngleToolTipFeedback=-15<br>wallThicknessToolTipFeedback=7.5 cm' 22028.281 47502.688
+V setAlignmentFeedback Wall n1 22024.281 47495.656 false
+V makePointVisible 22028.281 47502.688
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 22030.395 47500.035 false
+A state
+W v0 22030.395 47500.035 7813.222 -34103.156 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v1 22032.281 47498.688 1513.5546 47502.08 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W v2 22024.281 47506.688 22032.281 47504.805 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall point magnetised to the ends of other walls: the square of the margin is a float product, at the abscissa on the drawn wall's line (defect 480)
+A wall v0 204.16513061523438 122.74327087402344 319.91650390625 419.5940856933594 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 184.41648864746094 7.876814842224121
+V setAlignmentFeedback Wall null 184.41649 7.876815 false
+A press 184.41648864746094 7.876814842224121
+V deleteFeedback
+V setAlignmentFeedback Wall null 184.41649 7.876815 false
+A release 184.41648864746094 7.876814842224121
+A move 177.54652404785156 3.362318754196167
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=8 cm<br>wallAngleToolTipFeedback=150<br>wallThicknessToolTipFeedback=7.5 cm' 177.54652 3.3623188
+V setAlignmentFeedback Wall n1 177.48828 3.8768148 false
+V makePointVisible 177.54652 3.3623188
+A move 100.4549789428711 119.74641418457031
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=132.6 cm<br>wallAngleToolTipFeedback=-120<br>wallThicknessToolTipFeedback=7.5 cm' 100.45498 119.746414
+V setAlignmentFeedback Wall n1 118.0983 122.74327 false
+V makePointVisible 100.45498 119.746414
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.45498 122.74327 false
+A state
+W v0 204.16513 122.74327 319.9165 419.5941 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.1
+@ a wall point magnetised to the ends of other walls: the square of the margin is a float product, at the ordinate on the drawn wall's line (defect 480)
+A wall v0 -113.40139770507812 172.37265014648438 89.7477798461914 403.6084899902344 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.100000023841858
+V setScale 1.1
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 82.00542449951172 214.60848999023438
+V setAlignmentFeedback Wall null 82.005424 214.60849 false
+A press 82.00542449951172 214.60848999023438
+V deleteFeedback
+V setAlignmentFeedback Wall null 82.005424 214.60849 false
+A release 82.00542449951172 214.60848999023438
+A move 85.06790161132812 222.79705810546875
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=8 cm<br>wallAngleToolTipFeedback=-75<br>wallThicknessToolTipFeedback=7.5 cm' 85.0679 222.79706
+V setAlignmentFeedback Wall n1 84.07597 222.33589 false
+V makePointVisible 85.0679 222.79706
+A move -110.62269592285156 79.95005798339844
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=225.6 cm<br>wallAngleToolTipFeedback=150<br>wallThicknessToolTipFeedback=7.5 cm' -110.622696 79.95006
+V setAlignmentFeedback Wall n1 -113.4014 101.7903 false
+V makePointVisible -110.622696 79.95006
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -113.4014 79.95006 false
+A state
+W v0 -113.4014 172.37265 89.74778 403.6085 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.1

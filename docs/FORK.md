@@ -717,6 +717,7 @@ the 15 counted are, in order:
 | 477 | viewcontroller wave, plan 4, Task 4 (V4-T4): `getSelectableItemsAt` sorted the furniture at a point by a subtraction where Java uses `-Float.compare` (signed zeros and NaN) | `git log --grep "(V4-T4, defect 477)"` |
 | 478 | viewcontroller wave, plan 4, Task 5 (V4-T5): `ResizedPieceOfFurniture.setPieceOfFurnitureSize` took no float parameters and scaled the sizes in plan in doubles (item 62's `:8738-8739` half) | `git log --grep "(V4-T5, defect 478)"` |
 | 479 | viewcontroller wave, plan 4, Task 5 (V4-T5): `PointWithAngleMagnetism` (the point a wall, room, polyline or dimension line end, or an aligned move, is magnetised to) computed in doubles where Java works in floats | `git log --grep "(V4-T5, defect 479)"` |
+| 480 | viewcontroller wave, plan 4, Task 5 (V4-T5): `WallPointWithAngleMagnetism` (a wall point magnetised to the ends of the other walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 480)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6976,6 +6977,22 @@ the hit-test queries, item 24, are out of scope).
   finds points whose magnetised length lies at the rounding boundary of the length unit (k + 1/2) at an angle just off a radius, at the tie of two radii, or at a float difference that rounds to a
   half. Unpinned: the start's entry rounds (every caller hands a float), the pixel length (the harness's view answers a float; the page's answers the double `1 / scale`, page code), `setX` (its
   callers hand floats) and the gap `yEnd1 - yEnd2`, unobservable by a proof kept in the ledger (Sterbenz at every tie, or a gap whose operand is below half an ulp).
+
+### PlanController's WallPointWithAngleMagnetism computed in doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 480)
+
+- Java: `WallPointWithAngleMagnetism(Wall editedWall, float xWall, float yWall, float x, float y)` (`PlanController.java:9003-9086`) takes floats; its margin is `PIXEL_MARGIN / getScale()`, a
+  float quotient; every gap `Math.abs(getX() - wall.getXStart())` and the gaps it keeps (`deltaYToClosestWall = getY() - yClosestWall`, upstream's variable kept as written) are float differences;
+  the point projected on the edited wall's line is cast (`(float)((yClosestWall - beta) / alpha)`, `(float)(alpha * xClosestWall + beta)`) and compared with `margin * margin`, a float product;
+  `equalsWallPoint(float x, float y, Wall wall)` takes floats.
+- Before: the margin, the gaps, the projections and the square of the margin were doubles. At the scale 1.3 (the float 1.2999999523) the margin is the float 3.0769231 and the double 3.076923189783947: a wall end at
+  that float's distance in x is magnetised by the core and not by Java (the gaps the same at a float that rounds to the margin, and so on for each step, `float-steps.txt`).
+- After: `Math.fround` of the four parameters at entry (`x` and `y` go only to `super`, which rounds them again), of the margin, of the eight gaps, of the four kept gaps, of the two projections and
+  of the two squares; `equalsWallPoint` rounds its two parameters.
+- Reach: every wall drawn, created or resized with the magnetism on near the ends of other walls.
+- Proof: 17 scenarios printed by OpenJDK 21 ("a wall point magnetised to the ends of other walls: ... (defect 480)"), 11 of them red before the fix, each red with its own step reverted (17 of 23
+  steps pinned). The points were designed with an emulator of the class (`wp-emu.mjs`, `witness-search-task5.txt`, searches 5-7): wall ends at the margin's float from the point, at mixed
+  magnitudes so that the gaps are not floats, two ends whose gaps tie, and, for the squares, a wall end scanned over the floats around the margin's distance along the drawn wall. Random walls
+  (search 5, 300 scenarios) pinned none of them. Unpinned: the entry rounds (the callers hand floats, or `super` rounds again) and `equalsWallPoint`'s (its callers pass wall coordinates).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

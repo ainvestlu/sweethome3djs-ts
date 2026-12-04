@@ -241,3 +241,243 @@
 #   }
 # }
 # console.log(out.join('\n'));
+#
+# 5. gen480.mjs (node gen480.mjs wall 1 300, node gen480.mjs room 1 300; defects 480 and 481): walls and rooms with points at fine coordinates, a wall or a room drawn and one resized with the
+#    magnetism on, the mouse within or just outside the margin of other points' abscissas and ordinates. With the fixes, 6 and 14 of the 300 differ from Java (at the scale 7, item 61's
+#    magnetised lengths, and a room resize's dimension line feedback, Tasks 6-7): left out. The rest pins none of the wall steps and 2 of the room steps: the designed searches below take them.
+# // pool for WallPointWithAngleMagnetism (defect 480) and RoomPointWithAngleMagnetism (defect 481): walls and rooms with points at fine coordinates, then a wall (kind wall) or a room
+# // (kind room) drawn and an existing one resized with the magnetism on, the mouse at points within or just outside the margin (4 / scale) of the abscissa or ordinate of another
+# // item's point, at scales whose 4 / scale is not a float. usage: node gen480.mjs <kind> <seed> <count>
+# const fr = Math.fround;
+# const kind = process.argv[2]; let seed = Number(process.argv[3] || 1); const N = Number(process.argv[4] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const scale = pick([1, 3, 1.5, 0.7, 7, 1]);
+#   const margin = 4 / fr(scale);
+#   const off = pick([0, 0, 1000, 5e4]);
+#   const P = [];
+#   const c = () => fr(off + rnd() * 300);
+#   const L = [`@ ${kind}point ${process.argv[3]}-${n} scale ${scale}`];
+#   for (let k = 0; k < 2; k++) {
+#     const p = [c(), c(), c(), c()];
+#     P.push([p[0], p[1]], [p[2], p[3]]);
+#     L.push(kind === 'wall' ? `wall w${k} ${p[0]} ${p[1]} ${p[2]} ${p[3]} ${fr(5 + rnd() * 10)} 250` : `room r${k} ${p[0]},${p[1]};${p[2]},${p[1]};${p[2]},${p[3]}`);
+#   }
+#   // a point near another point's abscissa and ordinate: inside or just outside the margin, by a few float steps
+#   const near = () => {
+#     const [qx, qy] = pick(P), [rx, ry] = pick(P);
+#     const d = () => (rnd() < 0.5 ? (rnd() - 0.5) * 2 * margin : (rnd() < 0.5 ? -1 : 1) * (margin + (rnd() - 0.5) * 1e-4 * (1 + off / 1000)));
+#     return [fr(qx + d()), fr(ry + d())];
+#   };
+#   L.push('new', `call c.setScale ${scale}`, 'listen home');
+#   if (n % 2 === 0) {
+#     L.push(`mode ${kind === 'wall' ? 'WALL' : 'ROOM'}_CREATION`);
+#     const [x0, y0] = near();
+#     L.push(`move ${x0} ${y0}`, `press ${x0} ${y0}`, `release ${x0} ${y0}`);
+#     for (let k = 0; k < 2; k++) { const [x, y] = near(); L.push(`move ${x} ${y}`); }
+#     if (kind === 'room') { const [x, y] = near(); L.push(`click ${x} ${y}`); const [x2, y2] = near(); L.push(`move ${x2} ${y2}`); }
+#     L.push('escape', 'state');
+#   } else {
+#     L.push(`select ${kind === 'wall' ? 'w0' : 'r0'}`, `press ${P[0][0]} ${P[0][1]}`);
+#     for (let k = 0; k < 3; k++) { const [x, y] = near(); L.push(`move ${x} ${y}`); }
+#     L.push('escape', 'state');
+#   }
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# 6. wp-emu.mjs and search480.mjs (node search480.mjs 1 300000; defect 480): an emulator of WallPointWithAngleMagnetism (and of RoomPointWithAngleMagnetism, defect 481) over pwam-emu.mjs, each
+#    Math.fround a named step; walls whose ends sit at the margin's float (scales 1.1, 1.3 and 1.7 give a float margin below the double one) or within it, at mixed magnitudes, up to three
+#    walls; the wall creation state's point (no edited wall) and the drawing state's second move (the new wall edited). Kept as search 3 keeps. It found witnesses for 17 of the 23 steps
+#    but the two squares of the margin, which search 7 takes; the entry rounds have none (reasons in the ledger).
+# // Emulators of PlanController.WallPointWithAngleMagnetism (defect 480) and RoomPointWithAngleMagnetism (defect 481) as fixed, each Math.fround a named step that can be switched off;
+# // the PointWithAngleMagnetism they extend is pwam-emu.mjs with every round (defect 479). walls: [{xs, ys, xe, ye, points}], rooms: [points]; edited: index of the edited wall or room, or -1.
+# import { pwam } from './pwam-emu.mjs';
+# const fr = Math.fround;
+# export const WALL_STEPS = ['E1', 'E2', 'E3', 'E4', 'M', 'XS', 'YS1', 'DY1', 'XE', 'YE1', 'DY2', 'YS', 'XS1', 'DX1', 'YE', 'XE1', 'DX2', 'NX', 'MM1', 'NY', 'MM2', 'EQX', 'EQY'];
+# export function wallPoint(walls, edited, xWall, yWall, x, y, scale, off, lengthOf) {
+#   const R = (n, v) => (off === n ? v : fr(v));
+#   xWall = R('E1', xWall); yWall = R('E2', yWall); x = R('E3', x); y = R('E4', y);
+#   let [px, py, angle] = pwam(xWall, yWall, x, y, fr(1 / scale), 24, null, lengthOf);
+#   const margin = R('M', 4 / scale);
+#   const ew = edited >= 0 ? walls[edited] : null;
+#   const eq = (ax, ay, w) => { ax = R('EQX', ax); ay = R('EQY', ay); return ax === w.xs && ay === w.ys || ax === w.xe && ay === w.ye; };
+#   let dX = Infinity, dY = Infinity, xC = 0, yC = 0;
+#   walls.forEach((w, i) => {
+#     if (i === edited) return;
+#     if (Math.abs(R('XS', px - w.xs)) < margin && (ew == null || !eq(w.xs, w.ys, ew))) {
+#       if (Math.abs(dY) > Math.abs(R('YS1', py - w.ys))) { xC = w.xs; dY = R('DY1', py - yC); }
+#     } else if (Math.abs(R('XE', px - w.xe)) < margin && (ew == null || !eq(w.xe, w.ye, ew))) {
+#       if (Math.abs(dY) > Math.abs(R('YE1', py - w.ye))) { xC = w.xe; dY = R('DY2', py - yC); }
+#     }
+#     if (Math.abs(R('YS', py - w.ys)) < margin && (ew == null || !eq(w.xs, w.ys, ew))) {
+#       if (Math.abs(dX) > Math.abs(R('XS1', px - w.xs))) { yC = w.ys; dX = R('DX1', px - xC); }
+#     } else if (Math.abs(R('YE', py - w.ye)) < margin && (ew == null || !eq(w.xe, w.ye, ew))) {
+#       if (Math.abs(dX) > Math.abs(R('XE1', px - w.xe))) { yC = w.ye; dX = R('DX2', px - xC); }
+#     }
+#   });
+#   const dsq = (a, b, c, d) => { const u = a - c, v = b - d; return u * u + v * v; };
+#   if (ew != null) {
+#     const alpha = -Math.tan(angle);
+#     const beta = Math.abs(alpha) < 1E10 ? yWall - alpha * xWall : Infinity;
+#     if (dX !== Infinity && Math.abs(alpha) > 1E-10) {
+#       const nx = R('NX', (yC - beta) / alpha);
+#       if (dsq(px, py, nx, yC) <= R('MM1', margin * margin)) return [fr(nx), yC];
+#     }
+#     if (dY !== Infinity && beta !== Infinity) {
+#       const ny = R('NY', alpha * xC + beta);
+#       if (dsq(px, py, xC, ny) <= R('MM2', margin * margin)) return [xC, fr(ny)];
+#     }
+#   } else {
+#     if (dX !== Infinity) py = yC;
+#     if (dY !== Infinity) px = xC;
+#   }
+#   return [px, py];
+# }
+# export const ROOM_STEPS = ['E1', 'E2', 'E3', 'E4', 'M', 'RX', 'RY1', 'RDY', 'RY', 'RX1', 'RDX', 'WX', 'WY1', 'WDY', 'WY', 'WX1', 'WDX', 'NX', 'MM1', 'NY', 'MM2'];
+# // rooms: [[[x, y]...]...]; wallCorners: per wall, its four start and end corners (Wall.getPoints()[0], [n/2-1], [n/2], [n-1]); edited: index in rooms or -1
+# export function roomPoint(rooms, wallCorners, edited, editedPointIndex, xRoom, yRoom, x, y, scale, off, lengthOf) {
+#   const R = (n, v) => (off === n ? v : fr(v));
+#   xRoom = R('E1', xRoom); yRoom = R('E2', yRoom); x = R('E3', x); y = R('E4', y);
+#   let [px, py, angle] = pwam(xRoom, yRoom, x, y, fr(1 / scale), 24, null, lengthOf);
+#   const margin = R('M', 4 / scale);
+#   let dX = Infinity, dY = Infinity, xC = 0, yC = 0;
+#   rooms.forEach((pts, r) => {
+#     const ei = r === edited ? editedPointIndex : -1;
+#     pts.forEach((p, i) => {
+#       if (ei === -1 || (i !== ei && pts.length > 2)) {
+#         if (Math.abs(R('RX', px - p[0])) < margin && Math.abs(dY) > Math.abs(R('RY1', py - p[1]))) { xC = p[0]; dY = R('RDY', py - p[1]); }
+#         if (Math.abs(R('RY', py - p[1])) < margin && Math.abs(dX) > Math.abs(R('RX1', px - p[0]))) { yC = p[1]; dX = R('RDX', px - p[0]); }
+#       }
+#     });
+#   });
+#   for (const pts of wallCorners) for (const p of pts) {
+#     if (Math.abs(R('WX', px - p[0])) < margin && Math.abs(dY) > Math.abs(R('WY1', py - p[1]))) { xC = p[0]; dY = R('WDY', py - p[1]); }
+#     if (Math.abs(R('WY', py - p[1])) < margin && Math.abs(dX) > Math.abs(R('WX1', px - p[0]))) { yC = p[1]; dX = R('WDX', px - p[0]); }
+#   }
+#   const dsq = (a, b, c, d) => { const u = a - c, v = b - d; return u * u + v * v; };
+#   if (edited >= 0) {
+#     const alpha = -Math.tan(angle);
+#     const beta = Math.abs(alpha) < 1E10 ? yRoom - alpha * xRoom : Infinity;
+#     if (dX !== Infinity && Math.abs(alpha) > 1E-10) {
+#       const nx = R('NX', (yC - beta) / alpha);
+#       if (dsq(px, py, nx, yC) <= R('MM1', margin * margin)) return [fr(nx), yC];
+#     }
+#     if (dY !== Infinity && beta !== Infinity) {
+#       const ny = R('NY', alpha * xC + beta);
+#       if (dsq(px, py, xC, ny) <= R('MM2', margin * margin)) return [xC, fr(ny)];
+#     }
+#   } else {
+#     if (dX !== Infinity) py = yC;
+#     if (dY !== Infinity) px = xC;
+#   }
+#   return [px, py];
+# }
+# // designed search for WallPointWithAngleMagnetism's steps (defect 480): walls whose ends sit near the point's abscissa or ordinate at the margin 4 / scale (scales whose float margin rounds down
+# // or up), at mixed magnitudes so that the differences are not floats; the point of the wall creation state (no edited wall) and of the second move of the wall drawing state (the new wall
+# // edited). A candidate is kept when the emulator (every round, Java's length unit) equals itself with the page's length unit and differs with the step removed.
+# // usage: node search480.mjs <seed> <tries> > scenarios
+# import { wallPoint, WALL_STEPS } from './wp-emu.mjs';
+# import { javaLength, pageLength } from './pwam-emu.mjs';
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const want = (process.env.STEPS || WALL_STEPS.join(',')).split(',');
+# const found = new Map(want.map((s) => [s, []]));
+# const same = (a, b) => a.every((v, i) => Object.is(v, b[i]));
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const scale = fr(pick([1.1, 1.3, 1.7, 1, 3, 1.5, 0.7]));
+#   const m = 4 / scale;
+#   const mag = pick([1, 10, 300, 3000, 1e5]);
+#   const base = () => fr((rnd() - 0.5) * mag);
+#   const near = (v) => { const r = rnd(); return fr(r < 0.4 ? v + (rnd() < 0.5 ? -1 : 1) * fr(m) * (1 + (rnd() - 0.5) * 2 ** -20) : r < 0.7 ? v + (rnd() - 0.5) * 2 * m : v + (rnd() - 0.5) * 3 * m + (rnd() - 0.5) * 1e-6); };
+#   const tiny = () => (rnd() < 0.3 ? fr((rnd() - 0.5) * 2 ** -(10 + Math.floor(rnd() * 20))) : 0);
+#   const px = base(), py = base();
+#   const walls = [];
+#   const nw = 1 + Math.floor(rnd() * 3);
+#   for (let k = 0; k < nw; k++) {
+#     const w = { xs: near(px) + tiny(), ys: near(py) + tiny(), xe: rnd() < 0.5 ? near(px) : base(), ye: rnd() < 0.5 ? near(py) : base() };
+#     for (const key of ['xs', 'ys', 'xe', 'ye']) w[key] = fr(w[key]);
+#     walls.push(w);
+#   }
+#   const mode = rnd() < 0.5 ? 'create' : 'draw';
+#   let cfg;
+#   if (mode === 'create') {
+#     cfg = { walls, edited: -1, args: [px, py, px, py] };
+#   } else {
+#     const x0 = fr(px + (rnd() - 0.5) * 200), y0 = fr(py + (rnd() - 0.5) * 200);
+#     const [xs, ys] = wallPoint(walls, -1, x0, y0, x0, y0, scale, null, javaLength);
+#     const x1 = fr(px + (rnd() - 0.5) * 10), y1 = fr(py + (rnd() - 0.5) * 10);
+#     const [xe, ye] = wallPoint(walls, -1, xs, ys, x1, y1, scale, null, javaLength);
+#     const all = [...walls, { xs, ys, xe, ye }];
+#     cfg = { walls: all, edited: all.length - 1, args: [xs, ys, px, py], press: [x0, y0], first: [x1, y1] };
+#   }
+#   const truth = wallPoint(cfg.walls, cfg.edited, ...cfg.args, scale, null, javaLength);
+#   if (!same(truth, wallPoint(cfg.walls, cfg.edited, ...cfg.args, scale, null, pageLength))) continue;
+#   for (const s of want) {
+#     if (found.get(s).length < 2 && !same(truth, wallPoint(cfg.walls, cfg.edited, ...cfg.args, scale, s, pageLength))) {
+#       found.get(s).push(cfg);
+#       const L = [`@ wallpoint witness ${s} ${found.get(s).length - 1} ${mode}`, ...walls.map((w, i) => `wall v${i} ${w.xs} ${w.ys} ${w.xe} ${w.ye} 10 250`), 'new', `call c.setScale ${scale}`, 'mode WALL_CREATION'];
+#       if (mode === 'create') L.push(`move ${px} ${py}`);
+#       else L.push(`move ${cfg.press[0]} ${cfg.press[1]}`, `press ${cfg.press[0]} ${cfg.press[1]}`, `release ${cfg.press[0]} ${cfg.press[1]}`, `move ${cfg.first[0]} ${cfg.first[1]}`, `move ${px} ${py}`, 'escape');
+#       L.push('state');
+#       out.push(...L);
+#     }
+#   }
+# }
+# for (const [s, list] of found) console.error(`${s}: ${list.length}`);
+# console.log(out.join('\n'));
+#
+# 7. search480c.mjs (node search480c.mjs 1 20000; defect 480): the squares of the margin: the drawn wall's magnetised point computed first, another wall's start put at the margin's distance
+#    along the drawn wall's line and scanned over the floats around it. 3 and 2 witnesses; one of each kept.
+# // designed search for the squares of the margin of WallPointWithAngleMagnetism (defect 480, MM1 and MM2): a wall drawn (the new wall edited, its second move): the magnetised point
+# // (getX, getY) and its angle are computed first, then another wall's start ordinate (MM1) or abscissa (MM2) is put at the margin's distance along the drawn wall's line and scanned over
+# // the floats around it. usage: node search480c.mjs <seed> <tries> > scenarios
+# import { wallPoint } from './wp-emu.mjs';
+# import { pwam, javaLength, pageLength } from './pwam-emu.mjs';
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 2000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const same = (a, b) => a.every((v, i) => Object.is(v, b[i]));
+# const found = { MM1: 0, MM2: 0 };
+# const out = [];
+# for (let n = 0; n < N && (found.MM1 < 2 || found.MM2 < 2); n++) {
+#   const scale = fr(pick([1.1, 1.3, 1.7, 1, 3, 1.5]));
+#   const m = fr(4 / scale);
+#   const x0 = fr((rnd() - 0.5) * 600), y0 = fr((rnd() - 0.5) * 600);
+#   const a = (Math.floor(rnd() * 24) + 0.3 + rnd() * 0.4) * Math.PI / 12, r = 50 + rnd() * 200;
+#   const qx = fr(x0 + r * Math.cos(a)), qy = fr(y0 - r * Math.sin(a));
+#   // no wall yet near the start or the first point: the start and the first end are the press and the first move
+#   const x1 = fr(x0 + (rnd() - 0.5) * 20), y1 = fr(y0 + (rnd() - 0.5) * 20);
+#   const [gx, gy, ang] = pwam(x0, y0, qx, qy, fr(1 / scale), 24, null, javaLength);
+#   const s = pick(['MM1', 'MM2']);
+#   const d = m * (1 + (rnd() - 0.5) * 1e-3);
+#   for (let k = -60; k <= 60; k++) {
+#     let v;
+#     if (s === 'MM1') { const yc = gy + (rnd() < 0.5 ? 1 : -1) * d * Math.abs(Math.sin(ang)); v = { xs: fr(gx + 50 + rnd() * 50), ys: fr(yc), xe: fr(gx + 200), ye: fr(gy + 300) }; }
+#     else { const xc = gx + (rnd() < 0.5 ? 1 : -1) * d * Math.abs(Math.cos(ang)); v = { xs: fr(xc), ys: fr(gy + 50 + rnd() * 50), xe: fr(gx + 200), ye: fr(gy + 300) }; }
+#     const key = s === 'MM1' ? 'ys' : 'xs';
+#     const u = Math.abs(v[key]) * 2 ** -23 || 2 ** -149;
+#     v[key] = fr(v[key] + k * u);
+#     const walls = [v];
+#     const [xs, ys] = wallPoint(walls, -1, x0, y0, x0, y0, scale, null, javaLength);
+#     if (xs !== x0 || ys !== y0) continue;
+#     const [xe, ye] = wallPoint(walls, -1, xs, ys, x1, y1, scale, null, javaLength);
+#     const all = [...walls, { xs, ys, xe, ye }];
+#     const truth = wallPoint(all, 1, xs, ys, qx, qy, scale, null, javaLength);
+#     if (!same(truth, wallPoint(all, 1, xs, ys, qx, qy, scale, null, pageLength))) continue;
+#     if (!same(truth, wallPoint(all, 1, xs, ys, qx, qy, scale, s, pageLength))) {
+#       found[s]++;
+#       out.push(`@ wallpoint witness ${s} ${found[s] - 1} draw`, `wall v0 ${v.xs} ${v.ys} ${v.xe} ${v.ye} 10 250`, 'new', `call c.setScale ${scale}`,
+#         'mode WALL_CREATION', `move ${x0} ${y0}`, `press ${x0} ${y0}`, `release ${x0} ${y0}`, `move ${x1} ${y1}`, `move ${qx} ${qy}`, 'escape', 'state');
+#       break;
+#     }
+#   }
+# }
+# console.error(JSON.stringify(found));
+# console.log(out.join('\n'));

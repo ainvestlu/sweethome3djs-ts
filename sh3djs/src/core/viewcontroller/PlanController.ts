@@ -11009,9 +11009,14 @@ namespace PlanController {
     export class WallPointWithAngleMagnetism extends PlanController.PointWithAngleMagnetism {
         public __parent: any;
         public constructor(__parent: any, editedWall: Wall, xWall: number, yWall: number, x: number, y: number) {
+            // Java's float parameters, margin, differences and casts (PlanController.java:9003-9086, defect 480)
+            xWall = Math.fround(xWall);
+            yWall = Math.fround(yWall);
+            x = Math.fround(x);
+            y = Math.fround(y);
             super(xWall, yWall, x, y, __parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit(), __parent.getView().getPixelLength());
             this.__parent = __parent;
-            const margin: number = PlanController.PIXEL_MARGIN / __parent.getScale();
+            const margin: number = Math.fround(PlanController.PIXEL_MARGIN / __parent.getScale());
             let deltaXToClosestWall: number = Infinity;
             let deltaYToClosestWall: number = Infinity;
             let xClosestWall: number = 0;
@@ -11022,26 +11027,26 @@ namespace PlanController {
                     let wall = array[index];
                     {
                         if (wall !== editedWall){
-                            if (Math.abs(this.getX() - wall.getXStart()) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXStart(), wall.getYStart(), editedWall))){
-                                if (Math.abs(deltaYToClosestWall) > Math.abs(this.getY() - wall.getYStart())){
+                            if (Math.abs(Math.fround(this.getX() - wall.getXStart())) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXStart(), wall.getYStart(), editedWall))){
+                                if (Math.abs(deltaYToClosestWall) > Math.abs(Math.fround(this.getY() - wall.getYStart()))){
                                     xClosestWall = wall.getXStart();
-                                    deltaYToClosestWall = this.getY() - yClosestWall;
+                                    deltaYToClosestWall = Math.fround(this.getY() - yClosestWall);
                                 }
-                            } else if (Math.abs(this.getX() - wall.getXEnd()) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXEnd(), wall.getYEnd(), editedWall))){
-                                if (Math.abs(deltaYToClosestWall) > Math.abs(this.getY() - wall.getYEnd())){
+                            } else if (Math.abs(Math.fround(this.getX() - wall.getXEnd())) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXEnd(), wall.getYEnd(), editedWall))){
+                                if (Math.abs(deltaYToClosestWall) > Math.abs(Math.fround(this.getY() - wall.getYEnd()))){
                                     xClosestWall = wall.getXEnd();
-                                    deltaYToClosestWall = this.getY() - yClosestWall;
+                                    deltaYToClosestWall = Math.fround(this.getY() - yClosestWall);
                                 }
                             }
-                            if (Math.abs(this.getY() - wall.getYStart()) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXStart(), wall.getYStart(), editedWall))){
-                                if (Math.abs(deltaXToClosestWall) > Math.abs(this.getX() - wall.getXStart())){
+                            if (Math.abs(Math.fround(this.getY() - wall.getYStart())) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXStart(), wall.getYStart(), editedWall))){
+                                if (Math.abs(deltaXToClosestWall) > Math.abs(Math.fround(this.getX() - wall.getXStart()))){
                                     yClosestWall = wall.getYStart();
-                                    deltaXToClosestWall = this.getX() - xClosestWall;
+                                    deltaXToClosestWall = Math.fround(this.getX() - xClosestWall);
                                 }
-                            } else if (Math.abs(this.getY() - wall.getYEnd()) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXEnd(), wall.getYEnd(), editedWall))){
-                                if (Math.abs(deltaXToClosestWall) > Math.abs(this.getX() - wall.getXEnd())){
+                            } else if (Math.abs(Math.fround(this.getY() - wall.getYEnd())) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXEnd(), wall.getYEnd(), editedWall))){
+                                if (Math.abs(deltaXToClosestWall) > Math.abs(Math.fround(this.getX() - wall.getXEnd()))){
                                     yClosestWall = wall.getYEnd();
-                                    deltaXToClosestWall = this.getX() - xClosestWall;
+                                    deltaXToClosestWall = Math.fround(this.getX() - xClosestWall);
                                 }
                             }
                         }
@@ -11052,16 +11057,16 @@ namespace PlanController {
                 const alpha: number = -Math.tan(this.getAngle());
                 const beta: number = Math.abs(alpha) < 1.0E10 ? yWall - alpha * xWall : Infinity;
                 if (deltaXToClosestWall !== Infinity && Math.abs(alpha) > 1.0E-10){
-                    const newX: number = <number>((yClosestWall - beta) / alpha);
-                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), newX, yClosestWall) <= margin * margin){
+                    const newX: number = Math.fround((yClosestWall - beta) / alpha);
+                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), newX, yClosestWall) <= Math.fround(margin * margin)){
                         this.setX(newX);
                         this.setY(yClosestWall);
                         return;
                     }
                 }
                 if (deltaYToClosestWall !== Infinity && beta !== Infinity){
-                    const newY: number = <number>(alpha * xClosestWall + beta);
-                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), xClosestWall, newY) <= margin * margin){
+                    const newY: number = Math.fround(alpha * xClosestWall + beta);
+                    if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), xClosestWall, newY) <= Math.fround(margin * margin)){
                         this.setX(xClosestWall);
                         this.setY(newY);
                     }
@@ -11086,6 +11091,8 @@ namespace PlanController {
          * @private
          */
         equalsWallPoint(x: number, y: number, wall: Wall): boolean {
+            x = Math.fround(x);
+            y = Math.fround(y);
             return x === wall.getXStart() && y === wall.getYStart() || x === wall.getXEnd() && y === wall.getYEnd();
         }
     }
