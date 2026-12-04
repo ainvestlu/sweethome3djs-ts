@@ -3441,3 +3441,101 @@ call c.getPieceOfFurnitureRotatedNameAt 200 90
 call p1.setName s:\u2003
 call c.getPieceOfFurnitureNameAt 200 100
 call c.getPieceOfFurnitureRotatedNameAt 200 90
+@ the first level added at the same elevation of a home with no level, then undo and redo
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+piece p1 60 40 80 200 100 0 0
+new
+listen home
+call c.addLevelAtSameElevation
+state
+undo
+state
+redo
+state
+@ a chair dropped on a wall of zero thickness along the diagonal
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 100 100 0 250
+piece p1 60 40 80 50 50 0 0
+new
+call c.adjustMagnetizedPieceOfFurniture i:p1 50 50
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 51 49 false
+call c.adjustPieceOfFurnitureOnWallAt i:p1 49 51 true
+state
+@ a chair dropped on a wall whose arc extent is a Float zero
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250 arc=0
+piece p1 60 40 80 100 60 0 0
+piece p2 60 40 80 250 -60 0 0
+new
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 12 false
+call c.adjustPieceOfFurnitureOnWallAt i:p2 250 -12 false
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 -3 true
+call c.adjustPieceOfFurnitureOnWallAt i:p2 250 3 true
+state
+@ a mirrored shelf unit keeps a piece off its right side
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece s1 100 40 80 0 0 0 0 kind=shelf shelves=0 boxes=0.1,0.1,0,0.9,0.9,0.4 mirrored=true
+piece p1 30 20 20 45 0 0 0
+piece p2 30 20 20 -45 0 0 0
+piece p3 30 20 20 0 17 0 0
+piece p4 30 20 20 0 -17 0 0
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p1 false
+call c.adjustPieceOfFurnitureInShelfBox i:p2 false
+call c.adjustPieceOfFurnitureInShelfBox i:p3 false
+call c.adjustPieceOfFurnitureInShelfBox i:p4 false
+state
+@ the points and the offset given to a magnetised dimension line between points are rounded to floats at entry
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.getDimensionLineBetweenPoints da:82.698652940,22.498333268 da:86.220162762,72.374168785 d:8.539629183 d:2500 true
+call c.getDimensionLineBetweenPoints da:82.698652940,22.498333268 da:86.220162762,72.374168785 d:-9.013176495 false
+call c.getDimensionLineBetweenPoints da:-27.802968770,-89.378731744 da:33.876993656,-168.090752650 d:-8.624319276 d:10000 true
+call c.getDimensionLineBetweenPoints da:-27.802968770,-89.378731744 da:33.876993656,-168.090752650 d:9.678740022 false
+call c.getDimensionLineBetweenPoints da:6.250157347,-9.628475178 da:203.338049578,-43.633809110 d:0.956787900 d:40000 true
+call c.getDimensionLineBetweenPoints da:6.250157347,-9.628475178 da:203.338049578,-43.633809110 d:2.100719921 false
+call c.getDimensionLineBetweenPoints da:55.962473620,-16.384525551 da:113.048162410,-344.454981604 d:-0.517840032 d:110889 true
+call c.getDimensionLineBetweenPoints da:55.962473620,-16.384525551 da:113.048162410,-344.454981604 d:7.042869604 false
+@ a chair dropped near a round wall and a straight wall takes the float bounds of the transformed path
+prefs unit=CENTIMETER magnetism=true wallthickness=13.84 wallheight=250
+wall w0 -163.54 -27.77 58.10 14.17 8.29 250
+wall w1 118.93 -40.93 479.38 -368.07 17.63 250 arc=-0.759
+piece p0 110.76 30.75 136.31 223.56 -78.17 0 0
+new
+call c.adjustMagnetizedPieceOfFurniture i:p0 187.07 -113.80
+state
+@ the end of a wall is found at a margin that is not a float, with large coordinates
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 1000000 400 1000000 7.5 250
+new
+call c.setScale 2.255234956741333
+call c.getWallEndAt 400.8867492675781 1000000 null
+call c.getWallEndAt 400 1000000.6875 null
+call c.getWallStartAt -0.8868253827095032 1000000 null
+call c.getWallStartAt 0 1000000.6875 null
+call c.getWallEndAt 400.88677978515625 1000000 null
+call c.getWallEndAt 400 1000000.75 null
+call c.getWallStartAt -0.886825442314148 1000000 null
+call c.getWallStartAt 0 1000000.75 null
+call c.getWallEndAt 400.8868103027344 1000000 null
+call c.getWallEndAt 400 1000000.8125 null
+call c.getWallStartAt -0.8868255019187927 1000000 null
+call c.getWallStartAt 0 1000000.8125 null
+call c.getWallEndAt 400.8868408203125 1000000 null
+call c.getWallEndAt 400 1000000.875 null
+call c.getWallStartAt -0.8868255615234375 1000000 null
+call c.getWallStartAt 0 1000000.875 null
+call c.getWallEndAt 400.8868713378906 1000000 null
+call c.getWallEndAt 400 1000000.9375 null
+call c.getWallStartAt -0.8868256211280823 1000000 null
+call c.getWallStartAt 0 1000000.9375 null
+call c.getWallEndAt 400.88690185546875 1000000 null
+call c.getWallEndAt 400 1000001 null
+call c.getWallStartAt -0.886825680732727 1000000 null
+call c.getWallStartAt 0 1000001 null
+call c.getWallEndAt 400.8869323730469 1000000 null
+call c.getWallEndAt 400 1000001.0625 null
+call c.getWallStartAt -0.8868257403373718 1000000 null
+call c.getWallStartAt 0 1000001.0625 null

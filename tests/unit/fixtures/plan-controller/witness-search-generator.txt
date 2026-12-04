@@ -1,0 +1,46 @@
+# The generator of the witness search of ruling V4-T3-9 (node gen12.mjs <family> <seed> <count>, families wallend, sbs, stack, room; seeds 1-12), the scenario files it writes are played with the Java program of java-output.txt and the core, and the mutants of float-steps.txt are replayed on them.
+# // usage: node gen12.mjs <family> <seed> <count>: large coordinates (the float grid is 0.0625 at 1e6) and scales whose n / scale is not a float
+# const [family, seed0, count0] = process.argv.slice(2);
+# let seed = Number(seed0 || 1);
+# const count = Number(count0 || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+# const fl = (n) => { f32[0] = n; return f32[0]; };
+# const step = (f, n) => { f32[0] = f; u32[0] += n; return f32[0]; };
+# const num = (lo, hi, dec = 4) => (lo + rnd() * (hi - lo)).toFixed(dec);
+# const out = [];
+# for (let n = 0; n < count; n++) {
+#   const B = pick([1000000, 1000000, 500000, 2000000, 100000]);
+#   const s = fl(0.05 + rnd() * 3);
+#   const L = [`@ fuzz12 ${family} ${seed0}-${n}`, 'prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12'];
+#   if (family === 'wallend') {
+#     L.push(`wall w1 0 ${B} 400 ${B} 7.5 250`, 'new', `call c.setScale ${s}`);
+#     const m = fl(2 / s);
+#     for (let k = -3; k <= 3; k++) L.push(`call c.getWallEndAt ${step(fl(400 + m), k)} ${B} null`, `call c.getWallEndAt 400 ${step(fl(B + m), k)} null`, `call c.getWallStartAt ${step(fl(-m), k)} ${B} null`, `call c.getWallStartAt 0 ${step(fl(B + m), k)} null`);
+#   } else if (family === 'sbs') {
+#     const m = fl(8 / s);
+#     const w = Number(num(40, 90, 2)), d = Number(num(30, 60, 2));
+#     L.push(`piece p1 ${w} ${d} 80 ${B} ${B} 0 0`);
+#     const gap = m + (w / 2) + (w / 2);
+#     const k = pick([-3, -2, -1, 0, 1, 2, 3]);
+#     L.push(`piece p0 ${w} ${d} 80 ${step(fl(B + w + m), k)} ${B} 0 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null', 'state');
+#     L.push(`piece p2 ${w} ${d} 80 ${B} ${step(fl(B + d + m), pick([-3, -2, -1, 0, 1, 2, 3]))} 0 0`, `call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null`, 'state');
+#   } else if (family === 'stack') {
+#     const e = Number(num(100000, 1000000, 3)), h = Number(num(40, 100, 2));
+#     const top = fl(fl(e) + fl(h));
+#     L.push(`piece p1 60 40 ${h} ${B} ${B} ${e} 0`, `piece p0 60 40 50 ${B} ${B} ${step(top, pick([-3, -2, -1, 0, 1, 2, 3]))} 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null', 'state');
+#     L.push(`piece p3 60 40 50 ${B} ${B} ${step(fl(fl(e) - 50), pick([-3, -2, -1, 0, 1, 2, 3]))} 0`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null', 'state');
+#   } else if (family === 'room') {
+#     const W = Number(num(250, 400, 2)), H = Number(num(200, 300, 2)), th = Number(num(8, 20, 2));
+#     const o = B;
+#     const c = [[o, o], [o + W, o], [o + W, o + H], [o, o + H]];
+#     for (let i = 0; i < 4; i++) L.push(`wall w${i} ${c[i][0]} ${c[i][1]} ${c[(i + 1) % 4][0]} ${c[(i + 1) % 4][1]} ${th} 250${i ? ` start=w${i - 1}` : ''}`);
+#     L.push('call w0.setWallAtStart i:w3', 'call w3.setWallAtEnd i:w0');
+#     const px = o + Number(num(60, W - 60, 2));
+#     L.push(`piece d1 ${num(60, 100, 2)} ${num(10, 30, 2)} 200 ${px} ${o + pick([0, 0.01, -0.01, 0.03])} 0 0 kind=door wallthickness=${num(0.3, 1, 3)} walldistance=${num(0, 0.3, 3)}`, `piece d2 ${num(60, 100, 2)} ${num(10, 30, 2)} 200 ${o + W + pick([0, 0.02])} ${o + Number(num(60, H - 60, 2))} 0 1.5708 kind=door wallthickness=0.5 walldistance=0.1`, 'new');
+#     for (let k = 0; k < 3; k++) L.push(`call c.computeRoomPointsAt ${o + Number(num(20, W - 20, 2))} ${o + Number(num(20, H - 20, 2))}`);
+#   }
+#   out.push(L.join('\n'));
+# }
+# console.log(out.join('\n'));
