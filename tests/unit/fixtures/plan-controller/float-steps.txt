@@ -1,17 +1,19 @@
-# The per-step ledger of the float steps of Task 3's region (viewcontroller wave, plan 4, ruling V4-T3-9), measured on the tree of the task's fix round 1:
+# The per-step ledger of the float steps of Task 3's region (viewcontroller wave, plan 4, ruling V4-T3-9), measured on the tree of the task's fix round 2:
 # each `Math.fround(` of the region's methods replaced alone by a plain parenthesis, then the scenarios of scenarios.txt played on the core and compared with
 # the lines OpenJDK 21 printed for them. "pinned": a scenario turned red (the number is how many). "unpinned": none did, with the reason:
 #   entry round (T6-4)  - a float parameter rounded at entry (never removed for want of a witness, V4-T2-F1); the callee or its caller already hands floats;
 #   float literal        - `0.01f`, `0.1f`, `0.00075f`, `1E-4f` whose double differs from the float by less than the sums they enter;
-#   searched with large coordinates - generator 12 (witness-search-generator.txt: the float grid is 0.0625 at 1e6, scales whose n / scale is not a float, the
-#                          floats around each margin), 14 002 scenarios played on both programs, none separates the step; the program is kept here;
-#   arithmetic step, no witness beyond the generic pools - found by no scenario of the random pools (about 14 000 scenarios); not searched further.
-# pinned   defect 463 getAreaPaths:6776 Math.fround(roomPoint[0]); roomPoint[1] = Math.f | killed by 4 scenario(s)
+#   replayed ... no witness found - the mutant was also replayed on the 9 600 scenarios of generator 12 as corrected in round 2 (witness-search-generator.txt: large
+#                          coordinates where the float grid is 0.0625, scales whose n / scale is not a float, the margin ring at m and m / 2, elevations at powers of two,
+#                          the floats around each margin) and on the earlier random pools (about 14 000 scenarios), and none separates it: no witness was found, which is
+#                          not a proof that none exists.
+# Steps removed in round 2 because the receiver rounds the same value: the side-by-side margin (the thickness of `new Wall`), the three products of the size listener.
+# pinned   defect 463 getAreaPaths:6776 Math.fround(roomPoint[0]); roomPoint[1] = Math.f | killed by 5 scenario(s)
 # pinned   defect 463 getAreaPaths:6777 Math.fround(roomPoint[1]); switch((segment)) {  | killed by 6 scenario(s)
 # pinned   defect 463 getPath:6870 Math.fround(point[0]); point[1] = Math.fround(po | killed by 7 scenario(s)
 # pinned   defect 463 getPath:6871 Math.fround(point[1]); switch((segment)) {  | killed by 6 scenario(s)
 # pinned   defect 463 getRotatedRectangle:3319 Math.fround(x); y = Math.fround(y); width =  | killed by 6 scenario(s)
-# pinned   defect 463 getRotatedRectangle:3320 Math.fround(y); width = Math.fround(width);  | killed by 4 scenario(s)
+# pinned   defect 463 getRotatedRectangle:3320 Math.fround(y); width = Math.fround(width);  | killed by 5 scenario(s)
 # pinned   defect 463 getRotatedRectangle:3321 Math.fround(width); height = Math.fround(height);  | killed by 2 scenario(s)
 # pinned   defect 463 getRotatedRectangle:3322 Math.fround(height); angle = Math.fround(angle);  | killed by 1 scenario(s)
 # pinned   defect 463 getRotatedRectangle:3323 Math.fround(angle); const rotation: java.awt.geom.Af | killed by 2 scenario(s)
@@ -71,12 +73,13 @@
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2564 Math.fround(xPiece + cosWallAngle * (halfWidth - distanceToP | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2565 Math.fround(yPiece + sinWallAngle * (halfWidth - distanceToP | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2567 Math.fround(xPiece + -cosWallAngle * (halfWidth - distanceTo | killed by 1 scenario(s)
-# pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2568 Math.fround(yPiece + -sinWallAngle * (halfWidth - distanceTo | killed by 1 scenario(s)
+# pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2568 Math.fround(yPiece + -sinWallAngle * (halfWidth - distanceTo | killed by 2 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2594 Math.fround(-distance * sinWallAngle)); yPie | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2594 Math.fround(piece.getX() + Math.fround(-distance * sinWallAn | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2595 Math.fround(distance * cosWallAngle)); }  | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureOnWallAt:2595 Math.fround(piece.getY() + Math.fround(distance * cosWallAng | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureSideBySideAt:2972 Math.fround(homePieceElevation + homePiece.getHeightInPlan() | killed by 1 scenario(s)
+# pinned   defect 464 adjustPieceOfFurnitureSideBySideAt:2972 Math.fround(pieceElevation + piece.getHeightInPlan()) > home | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureSideBySideAt:3042 Math.fround(referencePiecePoints[0][0] + referencePiecePoint | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureSideBySideAt:3042 Math.fround(referencePiecePoints[0][1] + referencePiecePoint | killed by 1 scenario(s)
 # pinned   defect 464 adjustPieceOfFurnitureSideBySideAt:3048 Math.fround(referencePiecePoints[2][0] + referencePiecePoint | killed by 1 scenario(s)
@@ -87,9 +90,13 @@
 # pinned   defect 464 adjustPieceOfFurnitureSideBySideAt:3073 Math.fround(piecePoints[2][1] + piecePoints[1][1]) / 2));  | killed by 1 scenario(s)
 # pinned   defect 464 getReferenceWall:2666 Math.fround(x); y = Math.fround(y); const ar | killed by 4 scenario(s)
 # pinned   defect 464 getReferenceWall:2667 Math.fround(y); const arcExtent: number = wall.getAr | killed by 2 scenario(s)
-# pinned   defect 464 getReferenceWall:2672 Math.fround(wall.getYArcCircleCenter() - y), Math.fround(x - | killed by 10 scenario(s)
-# pinned   defect 464 getReferenceWall:2672 Math.fround(x - wall.getXArcCircleCenter())); co | killed by 7 scenario(s)
+# pinned   defect 464 getReferenceWall:2672 Math.fround(wall.getYArcCircleCenter() - y), Math.fround(x - | killed by 11 scenario(s)
+# pinned   defect 464 getReferenceWall:2672 Math.fround(x - wall.getXArcCircleCenter())); co | killed by 8 scenario(s)
 # pinned   defect 464 getReferenceWall:2674 Math.fround(0.001); const wallPart: Wall = new W | killed by 1 scenario(s)
+# pinned   defect 464 isIntersectionEmpty:3273 Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + | killed by 1 scenario(s)
+# pinned   defect 464 isIntersectionEmpty:3273 Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + | killed by 1 scenario(s)
+# pinned   defect 464 isIntersectionEmpty:3275 Math.fround(piece2.getX() - (piece2.getWidthInPlan() / 2)) - | killed by 1 scenario(s)
+# pinned   defect 464 isIntersectionEmpty:3275 Math.fround(piece2.getY() - (piece2.getDepthInPlan() / 2)) - | killed by 1 scenario(s)
 # pinned   defect 465 getDimensionLineBetweenPoints:3424 Math.fround(point1[1] - point2[1]), Math.fround(point2[0] -  | killed by 1 scenario(s)
 # pinned   defect 465 getDimensionLineBetweenPoints:3424 Math.fround(point2[0] - point1[0])); const reverse:  | killed by 1 scenario(s)
 # pinned   defect 465 getDimensionLineBetweenPoints:3445 Math.fround(magnetizedLength * Math.cos(angle));  | killed by 2 scenario(s)
@@ -116,6 +123,7 @@
 # pinned   defect 466 computeRoomPointsAt:3998 Math.fround(door.getY() + Math.fround(door.getDepth() * Math | killed by 4 scenario(s)
 # pinned   defect 466 computeRoomPointsAt:4000 Math.fround(door.getX() + halfWidth), doorMiddleY];  | killed by 2 scenario(s)
 # pinned   defect 466 computeRoomPointsAt:4000 Math.fround(door.getX() - halfWidth), doorMiddleY, Math.frou | killed by 1 scenario(s)
+# pinned   defect 466 computeRoomPointsAt:4041 Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math. | killed by 1 scenario(s)
 # pinned   defect 466 computeRoomPointsAt:4055 Math.fround(intersectionPoints[outPoint1][0] + intersectionP | killed by 1 scenario(s)
 # pinned   defect 466 computeRoomPointsAt:4056 Math.fround(intersectionPoints[outPoint1][1] + intersectionP | killed by 1 scenario(s)
 # pinned   defect 466 computeRoomPointsAt:4057 Math.fround(intersectionPoints[outPoint2][0] + intersectionP | killed by 2 scenario(s)
@@ -132,83 +140,77 @@
 # pinned   defect 468 getRoomRotatedAreaAt:4217 Math.fround(room.getYCenter() + room.getAreaYOffset()), room | killed by 1 scenario(s)
 # pinned   defect 468 getRoomRotatedNameAt:4170 Math.fround(room.getXCenter() + room.getNameXOffset()), Math | killed by 1 scenario(s)
 # pinned   defect 468 getRoomRotatedNameAt:4170 Math.fround(room.getYCenter() + room.getNameYOffset()), room | killed by 1 scenario(s)
+# pinned   defect 468 getWallEndAt:3832 Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.get | killed by 1 scenario(s)
 # pinned   defect 468 getWallStartAt:3803 Math.fround(x); y = Math.fround(y); const ma | killed by 1 scenario(s)
 # pinned   defect 468 getWallStartAt:3805 Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.get | killed by 3 scenario(s)
 # pinned   defect 469 addLevel:3510 Math.fround(/* get */levels[/* size */(<number>levels.length | killed by 1 scenario(s)
 # pinned   defect 470 PlanController:19180 Math.fround(piece.getWidth() / /* floatValue */(<number>ev.g | killed by 2 scenario(s)
-# unpinned defect 464 adjustPieceOfFurnitureElevation:2926 Math.fround(surroundingPiece.getLevel().getElevation() - (pi | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureElevation:2928 Math.fround(pieceElevation - elevation));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureElevation:2938 Math.fround(closestShelfElevation - pieceElevation)) < margi | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(Math.fround(shelfUnitElevation + Math.fround(she | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(shelfBox.getZLower() * shelfUnit.getHeight())) - | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(shelfUnitElevation + Math.fround(shelfBox.getZLo | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3121 Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth() | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3121 Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth() | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getX()), Math.fround(shelfPoints[ | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getY()));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getX()), Math.fround(shelfPoints[ | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getY()));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getX()), Math.fround(shelfPoints[ | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getY()));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getX()), Math.fround(shelfPoints[ | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getY()));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3146 Math.fround(pieceSurface - this.getArea(intersectionWithShel | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3148 Math.fround(pieceSurface / 4) && largestIntersectionSurface  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3168 Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPo | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3175 Math.fround(Math.sqrt(widthDelta)) * (intersectedShelfUnit.i | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3176 Math.fround(Math.cos(intersectedShelfUnit.getAngle())), widt | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3180 Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPo | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3187 Math.fround(Math.sqrt(widthDelta)) * (intersectedShelfUnit.i | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3188 Math.fround(Math.cos(intersectedShelfUnit.getAngle())), widt | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3188 Math.fround(Math.sin(intersectedShelfUnit.getAngle())));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3201 Math.fround(Math.sqrt(depthDelta)); piece.mo | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3202 Math.fround(Math.sin(intersectedShelfUnit.getAngle())), dept | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2515 Math.fround(distanceToRightSide < distanceToLeftSide ? wallA | arithmetic step, no witness beyond the generic pools
+# unpinned defect 464 adjustPieceOfFurnitureElevation:2926 Math.fround(surroundingPiece.getLevel().getElevation() - (pi | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureElevation:2928 Math.fround(pieceElevation - elevation));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureElevation:2938 Math.fround(closestShelfElevation - pieceElevation)) < margi | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(Math.fround(shelfUnitElevation + Math.fround(she | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(shelfBox.getZLower() * shelfUnit.getHeight())) - | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3120 Math.fround(shelfUnitElevation + Math.fround(shelfBox.getZLo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3121 Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth() | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3121 Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth() | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3132 Math.fround(shelfPoints[0].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3133 Math.fround(shelfPoints[1].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3134 Math.fround(shelfPoints[2].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getX()), Math.fround(shelfPoints[ | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3135 Math.fround(shelfPoints[3].getY()));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3146 Math.fround(pieceSurface - this.getArea(intersectionWithShel | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3148 Math.fround(pieceSurface / 4) && largestIntersectionSurface  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3168 Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3175 Math.fround(Math.sqrt(widthDelta)) * (intersectedShelfUnit.i | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3176 Math.fround(Math.cos(intersectedShelfUnit.getAngle())), widt | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3180 Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3187 Math.fround(Math.sqrt(widthDelta)) * (intersectedShelfUnit.i | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3188 Math.fround(Math.cos(intersectedShelfUnit.getAngle())), widt | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3188 Math.fround(Math.sin(intersectedShelfUnit.getAngle())));  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3201 Math.fround(Math.sqrt(depthDelta)); piece.mo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureInShelfBox:3202 Math.fround(Math.sin(intersectedShelfUnit.getAngle())), dept | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2515 Math.fround(distanceToRightSide < distanceToLeftSide ? wallA | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2517 Math.fround(0.00075); let wallDistance:  | float literal
-# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2547 Math.fround(xPiece + cosWallAngle * (halfWidth - distanceToP | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2548 Math.fround(yPiece + sinWallAngle * (halfWidth - distanceToP | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2550 Math.fround(xPiece + -cosWallAngle * (halfWidth - distanceTo | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2551 Math.fround(yPiece + -sinWallAngle * (halfWidth - distanceTo | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 adjustPieceOfFurnitureSideBySideAt:2961 Math.fround(2 * PlanController.PIXEL_MARGIN / this.getScale( | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 464 adjustPieceOfFurnitureSideBySideAt:2972 Math.fround(pieceElevation + piece.getHeightInPlan()) > home | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
+# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2547 Math.fround(xPiece + cosWallAngle * (halfWidth - distanceToP | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2548 Math.fround(yPiece + sinWallAngle * (halfWidth - distanceToP | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2550 Math.fround(xPiece + -cosWallAngle * (halfWidth - distanceTo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 adjustPieceOfFurnitureOnWallAt:2551 Math.fround(yPiece + -sinWallAngle * (halfWidth - distanceTo | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 getClosestPath:2691 Math.fround(x); y = Math.fround(y); let clos | entry round (T6-4)
 # unpinned defect 464 getClosestPath:2692 Math.fround(y); let closestPath: java.awt.geom.Gener | entry round (T6-4)
 # unpinned defect 464 isIntersectionEmpty:3271 Math.fround(deltaX); deltaY = Math.fround(deltaY);  | entry round (T6-4)
 # unpinned defect 464 isIntersectionEmpty:3272 Math.fround(deltaY); const intersection: java.awt.ge | entry round (T6-4)
-# unpinned defect 464 isIntersectionEmpty:3273 Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 isIntersectionEmpty:3273 Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + | arithmetic step, no witness beyond the generic pools
 # unpinned defect 464 isIntersectionEmpty:3274 Math.fround(0.01); intersection.intersect(new java.a | float literal
-# unpinned defect 464 isIntersectionEmpty:3275 Math.fround(piece2.getX() - (piece2.getWidthInPlan() / 2)) - | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 isIntersectionEmpty:3275 Math.fround(piece2.getY() - (piece2.getDepthInPlan() / 2)) - | arithmetic step, no witness beyond the generic pools
 # unpinned defect 464 isIntersectionEmpty:3298 Math.fround(deltaX); deltaY = Math.fround(deltaY);  | entry round (T6-4)
 # unpinned defect 464 isIntersectionEmpty:3299 Math.fround(deltaY); if (wall != null){  | entry round (T6-4)
-# unpinned defect 464 isIntersectionEmpty:3302 Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) + d | arithmetic step, no witness beyond the generic pools
-# unpinned defect 464 isIntersectionEmpty:3302 Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) + d | arithmetic step, no witness beyond the generic pools
+# unpinned defect 464 isIntersectionEmpty:3302 Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) + d | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 464 isIntersectionEmpty:3302 Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) + d | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 464 isIntersectionEmpty:3303 Math.fround(1.0E-4); } return true; }  | float literal
 # unpinned defect 465 getDimensionLineBetweenPoints:3416 Math.fround(offset); return this.getDimensionLineBet | entry round (T6-4)
 # unpinned defect 465 getDimensionLineBetweenPoints:3423 Math.fround(offset); const angle: number = Math.atan | entry round (T6-4)
-# unpinned defect 465 getDimensionLineBetweenPoints:3443 Math.fround(Math.sqrt(distanceBetweenPointsSq)), this.getVie | arithmetic step, no witness beyond the generic pools
+# unpinned defect 465 getDimensionLineBetweenPoints:3443 Math.fround(Math.sqrt(distanceBetweenPointsSq)), this.getVie | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 465 getDimensionLineBetweenPointsAt:3400 Math.fround(x); y = Math.fround(y); margin = | entry round (T6-4)
 # unpinned defect 465 getDimensionLineBetweenPointsAt:3402 Math.fround(margin); for(let i: number = 0; i < poin | entry round (T6-4)
-# unpinned defect 465 getDimensionLinesAlongWall:2742 Math.fround(endPoint[0] - startPoint[0]); co | arithmetic step, no witness beyond the generic pools
-# unpinned defect 465 getDimensionLinesAlongWall:2743 Math.fround(endPoint[1] - startPoint[1]); co | arithmetic step, no witness beyond the generic pools
+# unpinned defect 465 getDimensionLinesAlongWall:2742 Math.fround(endPoint[0] - startPoint[0]); co | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 465 getDimensionLinesAlongWall:2743 Math.fround(endPoint[1] - startPoint[1]); co | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 465 getMeasuringDimensionLineAt:3339 Math.fround(x); y = Math.fround(y); const ma | entry round (T6-4)
 # unpinned defect 465 getMeasuringDimensionLineAt:3340 Math.fround(y); const margin: number = this.getSelec | entry round (T6-4)
 # unpinned defect 466 computeRoomPointsAt:3947 Math.fround(x); y = Math.fround(y); {  | entry round (T6-4)
 # unpinned defect 466 computeRoomPointsAt:3948 Math.fround(y); { let array = this.getRo | entry round (T6-4)
-# unpinned defect 466 computeRoomPointsAt:3986 Math.fround(deeperDoor.getDepth() + (4 * wall.getThickness() | arithmetic step, no witness beyond the generic pools
-# unpinned defect 466 computeRoomPointsAt:3998 Math.fround(-0.5) + door.getWallDistance()) + (door.getWallT | arithmetic step, no witness beyond the generic pools
-# unpinned defect 466 computeRoomPointsAt:3998 Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDist | arithmetic step, no witness beyond the generic pools
-# unpinned defect 466 computeRoomPointsAt:4004 Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math. | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4004 Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsil | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4008 Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), M | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4008 Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), e | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4011 Math.fround(intersectionPoints[(i + 3) % 4][0] - (epsilon /  | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4011 Math.fround(intersectionPoints[(i + 3) % 4][1] - (epsilon /  | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4041 Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math. | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4041 Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsil | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4046 Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), M | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
-# unpinned defect 466 computeRoomPointsAt:4046 Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), e | searched with large coordinates (generator 12: 14 002 scenarios), no witness found
+# unpinned defect 466 computeRoomPointsAt:3986 Math.fround(deeperDoor.getDepth() + (4 * wall.getThickness() | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:3998 Math.fround(-0.5) + door.getWallDistance()) + (door.getWallT | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:3998 Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDist | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4004 Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math. | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4004 Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsil | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4008 Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), M | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4008 Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), e | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4011 Math.fround(intersectionPoints[(i + 3) % 4][0] - (epsilon /  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4011 Math.fround(intersectionPoints[(i + 3) % 4][1] - (epsilon /  | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4041 Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsil | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4046 Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), M | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
+# unpinned defect 466 computeRoomPointsAt:4046 Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), e | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 468 createWall:3755 Math.fround(xStart); yStart = Math.fround(yStart);  | entry round (T6-4)
 # unpinned defect 468 createWall:3756 Math.fround(yStart); xEnd = Math.fround(xEnd);  | entry round (T6-4)
 # unpinned defect 468 createWall:3757 Math.fround(xEnd); yEnd = Math.fround(yEnd);  | entry round (T6-4)
@@ -224,7 +226,6 @@
 # unpinned defect 468 getRoomRotatedNameAt:4165 Math.fround(y); const selectedItems: Array<Selectabl | entry round (T6-4)
 # unpinned defect 468 getWallEndAt:3830 Math.fround(x); y = Math.fround(y); const ma | entry round (T6-4)
 # unpinned defect 468 getWallEndAt:3831 Math.fround(y); const margin: number = Math.fround(P | entry round (T6-4)
-# pinned   defect 468 getWallEndAt:3832 Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.get | killed by 2 scenario(s) (the scenario "the end of a wall is found at a margin that is not a float, with large coordinates", added by fix round 1)
 # unpinned defect 468 getWallStartAt:3804 Math.fround(y); const margin: number = Math.fround(P | entry round (T6-4)
 # unpinned defect 468 startDraggedItems:2368 Math.fround(x); y = Math.fround(y); this.dra | entry round (T6-4)
 # unpinned defect 468 startDraggedItems:2369 Math.fround(y); this.draggedItems = draggedItems;  | entry round (T6-4)
@@ -232,13 +233,10 @@
 # unpinned defect 468 startDraggedItems:2380 Math.fround(0.1))); piece.setDep | float literal
 # unpinned defect 468 startDraggedItems:2382 Math.fround(0.1))); piece.setHei | float literal
 # unpinned defect 468 startDraggedItems:2385 Math.fround(0.1))); } }  | float literal
-# unpinned defect 469 addLevel:3510 Math.fround(Math.fround(/* get */levels[/* size */(<number>l | arithmetic step, no witness beyond the generic pools
+# unpinned defect 469 addLevel:3510 Math.fround(Math.fround(/* get */levels[/* size */(<number>l | replayed on the 9 600 scenarios of generator 12 and the random pools, no witness found
 # unpinned defect 469 createLevel:3539 Math.fround(elevation); floorThickness = Math.fround | entry round (T6-4)
 # unpinned defect 469 createLevel:3540 Math.fround(floorThickness); height = Math.fround(he | entry round (T6-4)
 # unpinned defect 469 createLevel:3541 Math.fround(height); const newLevel: Level = new Lev | entry round (T6-4)
-# unpinned defect 470 PlanController:19181 Math.fround(scale * piece.getWidthInPlan()));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 470 PlanController:19182 Math.fround(scale * piece.getDepthInPlan()));  | arithmetic step, no witness beyond the generic pools
-# unpinned defect 470 PlanController:19183 Math.fround(scale * piece.getHeightInPlan()));  | arithmetic step, no witness beyond the generic pools
 #
 # The bridge calls of the region (each replaced alone by the idiom it replaced):
 # pinned   getRotatedRectangle: Path2DFloat.rectangle (13 scenarios)

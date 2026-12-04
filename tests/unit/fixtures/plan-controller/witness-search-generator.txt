@@ -1,4 +1,4 @@
-# The generator of the witness search of ruling V4-T3-9 (node gen12.mjs <family> <seed> <count>, families wallend, sbs, stack, room; seeds 1-12), the scenario files it writes are played with the Java program of java-output.txt and the core, and the mutants of float-steps.txt are replayed on them.
+# The generator of the witness search of ruling V4-T3-9, as corrected in fix round 2 (node gen12.mjs <family> <seed> <count>, families wallend, sbs, stack, room; the files it writes are played with the Java program of java-output.txt and the core, and the mutants of float-steps.txt are replayed on them). The first scenario of `room 1` is in scenarios.txt.
 # // usage: node gen12.mjs <family> <seed> <count>: large coordinates (the float grid is 0.0625 at 1e6) and scales whose n / scale is not a float
 # const [family, seed0, count0] = process.argv.slice(2);
 # let seed = Number(seed0 || 1);
@@ -19,18 +19,19 @@
 #     const m = fl(2 / s);
 #     for (let k = -3; k <= 3; k++) L.push(`call c.getWallEndAt ${step(fl(400 + m), k)} ${B} null`, `call c.getWallEndAt 400 ${step(fl(B + m), k)} null`, `call c.getWallStartAt ${step(fl(-m), k)} ${B} null`, `call c.getWallStartAt 0 ${step(fl(B + m), k)} null`);
 #   } else if (family === 'sbs') {
+#     // a piece beside another one, the edge at the margin ring: the margin is a wall thickness centred on the side, so it reaches m / 2 beyond the piece
 #     const m = fl(8 / s);
 #     const w = Number(num(40, 90, 2)), d = Number(num(30, 60, 2));
 #     L.push(`piece p1 ${w} ${d} 80 ${B} ${B} 0 0`);
-#     const gap = m + (w / 2) + (w / 2);
-#     const k = pick([-3, -2, -1, 0, 1, 2, 3]);
-#     L.push(`piece p0 ${w} ${d} 80 ${step(fl(B + w + m), k)} ${B} 0 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null', 'state');
-#     L.push(`piece p2 ${w} ${d} 80 ${B} ${step(fl(B + d + m), pick([-3, -2, -1, 0, 1, 2, 3]))} 0 0`, `call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null`, 'state');
+#     const reach = pick([m / 2, m]);
+#     L.push(`piece p0 ${w} ${d} 80 ${step(fl(B + w + reach), pick([-3, -2, -1, 0, 1, 2, 3]))} ${B} 0 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null', 'state');
+#     L.push(`piece p2 ${w} ${d} 80 ${B} ${step(fl(B + d + reach), pick([-3, -2, -1, 0, 1, 2, 3]))} 0 0`, `call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null`, 'state');
 #   } else if (family === 'stack') {
-#     const e = Number(num(100000, 1000000, 3)), h = Number(num(40, 100, 2));
+#     // a piece beside another one at an elevation near the other's top, at a power of two where the float grid is wide (the sum rounds half to even)
+#     const e = 2 ** pick([17, 18, 19, 20, 21]), h = pick([100, 50, 80]);
 #     const top = fl(fl(e) + fl(h));
-#     L.push(`piece p1 60 40 ${h} ${B} ${B} ${e} 0`, `piece p0 60 40 50 ${B} ${B} ${step(top, pick([-3, -2, -1, 0, 1, 2, 3]))} 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null', 'state');
-#     L.push(`piece p3 60 40 50 ${B} ${B} ${step(fl(fl(e) - 50), pick([-3, -2, -1, 0, 1, 2, 3]))} 0`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null', 'state');
+#     const el = (k) => Number(step(top, k).toFixed(5));
+#     L.push(`piece p1 60 40 ${h} ${B} ${B} ${e} 0`, `piece p3 60 40 50 ${B + pick([61, 60.5, 60])} ${B} ${pick([el(-3), el(-2), el(-1), el(1), el(2), el(3), Number((e + h - 50 + pick([0.03125, 0.0625, -0.03125])).toFixed(5)), Number((e + h - pick([49.96875, 50, 49.9375, 50.03125])).toFixed(5))])} 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null', 'state');
 #   } else if (family === 'room') {
 #     const W = Number(num(250, 400, 2)), H = Number(num(200, 300, 2)), th = Number(num(8, 20, 2));
 #     const o = B;
@@ -44,3 +45,4 @@
 #   out.push(L.join('\n'));
 # }
 # console.log(out.join('\n'));
+# 

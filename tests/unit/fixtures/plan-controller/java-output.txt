@@ -10749,3 +10749,105 @@ A call c.computeRoomPointsAt 1000113.37 1000177.33
 R [[1000090.06, 999998.94], [1000090.06, 1000004.3], [1000004.3, 1000004.3], [1000004.3, 1000266.2], [1000321.3, 1000266.2], [1000321.3, 1000004.3], [1000181.94, 1000004.3], [1000181.94, 999998.94]]
 A call c.computeRoomPointsAt 1000171.81 1000069.77
 R [[1000090.06, 999998.94], [1000090.06, 1000004.3], [1000004.3, 1000004.3], [1000004.3, 1000266.2], [1000321.3, 1000266.2], [1000321.3, 1000004.3], [1000181.94, 1000004.3], [1000181.94, 999998.94]]
+@ a chair dropped on a diagonal wall of zero thickness with a baseboard on one side
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 100 100 0 250
+A piece p1 60 40 80 49 50.5 0 0
+A piece p2 60 40 80 50.5 49 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call w1.setLeftSideBaseboard bb:2,10
+M w1 LEFT_SIDE_BASEBOARD null BB(2.0/10.0/null/null)
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 49 50.5 false
+M p1 ANGLE 0.0 3.9269907
+M p1 X 49.0 65.30635
+M p1 Y 50.5 34.19365
+R w1
+A call w1.setLeftSideBaseboard null
+M w1 LEFT_SIDE_BASEBOARD BB(2.0/10.0/null/null) null
+A call w1.setRightSideBaseboard bb:2,10
+M w1 RIGHT_SIDE_BASEBOARD null BB(2.0/10.0/null/null)
+A call c.adjustPieceOfFurnitureOnWallAt i:p2 50.5 49 false
+M p2 ANGLE 0.0 0.7853982
+M p2 X 50.5 34.19365
+M p2 Y 49.0 65.30635
+R w1
+A state
+W w1 0.0 0.0 100.0 100.0 th=0.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 65.30635 34.19365 elev=0.0 angle=3.9269907 60.0x40.0x80.0 lvl=null
+P p2 34.19365 65.30635 elev=0.0 angle=0.7853982 60.0x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a piece out of a mirrored shelf box on its right side is moved back into it
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece s2 100 40 80 300 0 0 0 kind=shelf shelves=0 boxes=0.1,0.1,0,0.9,0.9,0.4 mirrored=true
+A piece p1 30 20 20 330 0 0 0
+A piece p2 30 20 20 270 0 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureInShelfBox i:p1 false
+M p1 X 330.0 325.0
+R s2
+A call c.adjustPieceOfFurnitureInShelfBox i:p2 false
+M p2 X 270.0 275.0
+R s2
+A state
+P s2 300.0 0.0 elev=0.0 angle=0.0 100.0x40.0x80.0 lvl=null
+P p1 325.0 0.0 elev=0.0 angle=0.0 30.0x20.0x20.0 lvl=null
+P p2 275.0 0.0 elev=0.0 angle=0.0 30.0x20.0x20.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a piece beside another one at the edge of the margin ring (coordinates where the float grid is wide) (witness 1 of defect 464)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 87.04 38.95 80 1000000 1000000 0 0
+A piece p0 87.04 38.95 80 1000088.5 1000000 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2.572154998779297
+V setScale 2.572155
+V setCursor SELECTION
+A call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null
+R null
+A state
+P p1 1000000.0 1000000.0 elev=0.0 angle=0.0 87.04x38.95x80.0 lvl=null
+P p0 1000088.5 1000000.0 elev=0.0 angle=0.0 87.04x38.95x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=2.572155
+A piece p2 87.04 38.95 80 1000000 1000040.4375 0 0
+A call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null
+R p1
+A state
+P p1 1000000.0 1000000.0 elev=0.0 angle=0.0 87.04x38.95x80.0 lvl=null
+P p0 1000088.5 1000000.0 elev=0.0 angle=0.0 87.04x38.95x80.0 lvl=null
+P p2 1000000.0 1000038.94 elev=0.0 angle=0.0 87.04x38.95x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=2.572155
+@ a piece beside another one at the edge of the margin ring (coordinates where the float grid is wide) (witness 2 of defect 464)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 76.89 58.59 80 500000 500000 0 0
+A piece p0 76.89 58.59 80 500079.3125 500000 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.6288279294967651
+V setScale 1.6288279
+V setCursor SELECTION
+A call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null
+R p1
+A state
+P p1 500000.0 500000.0 elev=0.0 angle=0.0 76.89x58.59x80.0 lvl=null
+P p0 500076.88 500000.0 elev=0.0 angle=0.0 76.89x58.59x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.6288279
+A piece p2 76.89 58.59 80 500000 500060.96875 0 0
+A call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null
+R p1
+A state
+P p1 500000.0 500000.0 elev=0.0 angle=0.0 76.89x58.59x80.0 lvl=null
+P p0 500076.88 500000.0 elev=0.0 angle=0.0 76.89x58.59x80.0 lvl=null
+P p2 500000.0 500058.6 elev=0.0 angle=0.0 76.89x58.59x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.6288279
