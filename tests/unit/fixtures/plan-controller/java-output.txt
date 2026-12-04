@@ -10379,3 +10379,45 @@ R r1
 A call c.getRoomRotatedNameAt 200 140
 V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
 R null
+@ the measuring dimension line is asked at a point the float margin square leaves out, on the y axis, with two scales whose margin is not a float
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 1000000 400 1000000 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.3
+V setScale 0.3
+V setCursor SELECTION
+A call c.getMeasuringDimensionLineAt 200 1000017.0625 false
+R null
+A call c.getMeasuringDimensionLineAt 200 1000017 false
+R DL(0.0 1000003.75 400.0 1000003.75 0.0)
+A call c.setScale 0.7664670348167419
+V setScale 0.76646703
+V setCursor SELECTION
+A call c.getMeasuringDimensionLineAt 200 1000008.9375 false
+R null
+A call c.setScale 0.08882720023393631
+V setScale 0.0888272
+V setCursor SELECTION
+A call c.getMeasuringDimensionLineAt 200 1000048.75 false
+R null
+@ the measuring dimension line is asked at a point the float margin square leaves out, on the x axis
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 1000000 0 1000000 400 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.3
+V setScale 0.3
+V setCursor SELECTION
+A call c.getMeasuringDimensionLineAt 1000017.0625 200 false
+R null
+A call c.getMeasuringDimensionLineAt 1000017 200 false
+R DL(1000003.75 400.0 1000003.75 -2.296213E-16 0.0)
+A call c.getMeasuringDimensionLineAt 999982.9375 200 false
+R DL(999996.25 400.0 999996.25 2.296213E-16 -0.0)
+A call c.getMeasuringDimensionLineAt 999983 200 false
+R DL(999996.25 400.0 999996.25 2.296213E-16 -0.0)

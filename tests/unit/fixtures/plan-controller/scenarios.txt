@@ -3395,3 +3395,23 @@ new
 select r1
 call c.getRoomRotatedNameAt 200 100
 call c.getRoomRotatedNameAt 200 140
+@ the measuring dimension line is asked at a point the float margin square leaves out, on the y axis, with two scales whose margin is not a float
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 1000000 400 1000000 7.5 250
+new
+call c.setScale 0.3
+call c.getMeasuringDimensionLineAt 200 1000017.0625 false
+call c.getMeasuringDimensionLineAt 200 1000017 false
+call c.setScale 0.7664670348167419
+call c.getMeasuringDimensionLineAt 200 1000008.9375 false
+call c.setScale 0.08882720023393631
+call c.getMeasuringDimensionLineAt 200 1000048.75 false
+@ the measuring dimension line is asked at a point the float margin square leaves out, on the x axis
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 1000000 0 1000000 400 7.5 250
+new
+call c.setScale 0.3
+call c.getMeasuringDimensionLineAt 1000017.0625 200 false
+call c.getMeasuringDimensionLineAt 1000017 200 false
+call c.getMeasuringDimensionLineAt 999982.9375 200 false
+call c.getMeasuringDimensionLineAt 999983 200 false
