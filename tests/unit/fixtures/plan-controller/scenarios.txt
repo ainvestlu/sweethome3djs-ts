@@ -22282,3 +22282,27 @@ call c.setScale 3
 mode ROOM_CREATION
 move -183.5637969970703 -40.18269348144531
 state
+@ the plan view panned by the arrow keys in panning mode: the distance is Java's float product (defect 483)
+new
+mode PANNING
+call c.moveSelection 0.1 -0.3
+call c.moveSelection 1.5 2
+state
+@ the plan view panned by the mouse at the scale 3: the distance is Java's float quotient of the pixels by the scale (defect 483)
+new
+call c.setScale 3
+mode PANNING
+press 10 10
+move 12 13
+move 11.5 20.25
+release 11.5 20.25
+move 30 30
+press 5 5 clicks=2
+move 7 9
+escape
+press 5 5
+move 6 8
+escape
+move 9 9
+call c.zoom 1.5
+state

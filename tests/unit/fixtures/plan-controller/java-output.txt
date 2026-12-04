@@ -61704,3 +61704,47 @@ V setAlignmentFeedback Room null -182.23048 -40.190067 true
 A state
 RM q0 [[-182.23048, -40.190067], [117.769516, -29.190067], [-62.230484, 249.80994]] lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=3.0
+@ the plan view panned by the arrow keys in panning mode: the distance is Java's float product (defect 483)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode PANNING
+V setResizeIndicatorVisible false
+V setCursor PANNING
+A call c.moveSelection 0.1 -0.3
+V moveView 1.0 -3.0
+A call c.moveSelection 1.5 2
+V moveView 15.0 20.0
+A state
+S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=1.0
+@ the plan view panned by the mouse at the scale 3: the distance is Java's float quotient of the pixels by the scale (defect 483)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A mode PANNING
+V setResizeIndicatorVisible false
+V setCursor PANNING
+A press 10 10
+A move 12 13
+V moveView -2.0 -3.0
+A move 11.5 20.25
+V moveView 0.33333334 -7.3333335
+A release 11.5 20.25
+A move 30 30
+A press 5 5 clicks=2
+A move 7 9
+A escape
+A press 5 5
+A move 6 8
+V moveView -1.0 -3.0
+A escape
+A move 9 9
+A call c.zoom 1.5
+V setScale 4.5
+A state
+S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=4.5

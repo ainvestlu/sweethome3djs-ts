@@ -720,6 +720,7 @@ the 15 counted are, in order:
 | 480 | viewcontroller wave, plan 4, Task 5 (V4-T5): `WallPointWithAngleMagnetism` (a wall point magnetised to the ends of the other walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 480)"` |
 | 481 | viewcontroller wave, plan 4, Task 5 (V4-T5): `RoomPointWithAngleMagnetism` (a room point magnetised to the points of the rooms and the corners of the walls) computed its margin, gaps and projected point in doubles | `git log --grep "(V4-T5, defect 481)"` |
 | 482 | viewcontroller wave, plan 4, Task 5 (V4-T5): `PointMagnetizedToClosestWallOrRoomPoint` compared the closest distance with a double square of the margin and took no float parameters | `git log --grep "(V4-T5, defect 482)"` |
+| 483 | viewcontroller wave, plan 4, Task 5 (V4-T5): the panning state moved the plan view by doubles where Java gives it float products and quotients | `git log --grep "(V4-T5, defect 483)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7021,6 +7022,17 @@ the hit-test queries, item 24, are out of scope).
   The entry rounds are unpinned: the room creation and drawing states hand floats; the room resize state hands the double `x - deltaXToResizePoint` today (its own step, Tasks 6-7), and the
   designed search of resizes at the margin's distance (search 11) found no point where that double and its float decide differently once the state's other steps agree with Java;
   `updateMagnetizedPoint`'s only caller hands it `magnetize`'s rounded point.
+
+### PlanController's PanningState moved the view by doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 483)
+
+- Java: `PanningState.moveSelection(float dx, float dy)` calls `getView().moveView(dx * 10, dy * 10)` (`PlanController.java:10191`), float products; `moveMouse` calls
+  `moveView((this.xLastMouseMove - newX) / getScale(), ...)` (`:10210`), an int (the difference of two screen pixels, `Integer` minus `int`) divided by the float scale: a float quotient.
+- Before: the products and the quotients were doubles: the arrow keys moved the view by `1.0000000149011612` and `-3.0000001192092896` where Java gives `1.0` and `-3.0`, and a drag at the scale 3 by
+  `0.3333333333333333` where Java gives `0.33333334`.
+- After: `Math.fround` of the two products and of the two quotients.
+- Reach: every pan of the plan by the arrow keys and by the mouse (the page's `moveView`).
+- Proof: two scenarios printed by OpenJDK 21 ("the plan view panned ... (defect 483)"), red before the fix, each of the four rounds red alone. `zoom` hands `getScale() * factor` to `setScale`,
+  which rounds first: no round there (V4-T3-F2).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

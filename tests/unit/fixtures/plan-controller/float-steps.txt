@@ -545,3 +545,7 @@
 # pinned   task5 :10892 Math.fround(margin * margin) | killed by 1 scenario(s) (defect 482)
 # unpinned task5 :10900 Math.fround(x) | the callers pass a float: its only caller, magnetize, hands it its own x rounded at entry (:10870) (defect 482)
 # unpinned task5 :10901 Math.fround(y) | the callers pass a float: its only caller, magnetize, hands it its own y rounded at entry (:10871) (defect 482)
+# pinned   task5 :12077 Math.fround(dx * 10), Math.fround(dy * 10)) | killed by 1 scenario(s) (defect 483)
+# pinned   task5 :12077 Math.fround(dy * 10)) | killed by 1 scenario(s) (defect 483)
+# pinned   task5 :12108 Math.fround((this.xLastMouseMove - newX) / this.__parent.get | killed by 1 scenario(s) (defect 483)
+# pinned   task5 :12108 Math.fround((this.yLastMouseMove - newY) / this.__parent.get | killed by 1 scenario(s) (defect 483)

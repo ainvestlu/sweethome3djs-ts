@@ -12073,7 +12073,8 @@ namespace PlanController {
          * @param {number} dy
          */
         public moveSelection(dx: number, dy: number) {
-            this.__parent.getView().moveView(dx * 10, dy * 10);
+            // Java's float products (PlanController.java:10191, defect 483)
+            this.__parent.getView().moveView(Math.fround(dx * 10), Math.fround(dy * 10));
         }
 
         /**
@@ -12103,7 +12104,8 @@ namespace PlanController {
             if (this.xLastMouseMove != null){
                 const newX: number = this.__parent.getView().convertXModelToScreen(x);
                 const newY: number = this.__parent.getView().convertYModelToScreen(y);
-                this.__parent.getView().moveView((this.xLastMouseMove - newX) / this.__parent.getScale(), (this.yLastMouseMove - newY) / this.__parent.getScale());
+                // Java's float quotients of an int by the float scale (PlanController.java:10210, defect 483)
+                this.__parent.getView().moveView(Math.fround((this.xLastMouseMove - newX) / this.__parent.getScale()), Math.fround((this.yLastMouseMove - newY) / this.__parent.getScale()));
                 this.xLastMouseMove = newX;
                 this.yLastMouseMove = newY;
             }
