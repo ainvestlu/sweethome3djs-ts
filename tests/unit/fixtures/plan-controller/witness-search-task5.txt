@@ -52,3 +52,192 @@
 #   }
 # }
 # console.log(out.join('\n'));
+#
+# 2. gen479.mjs (node gen479.mjs 1 300; defect 479): walls drawn with the alignment on (the end point printed by setAlignmentFeedback, 15 degree radii) and a piece moved with the alignment on (90 degree
+#    radii), from points with fine bits, at scales 1, 2, 0.5, 1.5 and 3; some moves keep the x or the y of the start. 300 scenarios, 256 red before the fix, 0 after; it pins the outer sums and the final
+#    casts (three kept in scenarios.txt) and leaves 22 steps unpinned, which searches 3 and 4 take.
+# // witness pool for PointWithAngleMagnetism (PlanController.java:8890-8957): walls drawn with the alignment on (the point is printed by setAlignmentFeedback, at 15 degree steps),
+# // a selection moved with the alignment on (90 degree steps), with start points and moves that carry fine bits, at scales 1, 2, 0.5, 1.5 and 3; some moves keep the x or the y of the start
+# // point (the two straight branches). usage: node gen479.mjs <seed> <count>
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const coord = () => { const k = rnd(); return k < 0.3 ? fr(Math.round(rnd() * 600 - 300)) : k < 0.6 ? fr(rnd() * 600 - 300) : k < 0.8 ? fr((rnd() - 0.5) * 2e5) : fr((rnd() - 0.5) * 4); };
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const scale = pick([1, 2, 0.5, 1.5, 3, 1, 1]);
+#   const kind = pick(['wall', 'wall', 'wall', 'move']);
+#   const x0 = coord(), y0 = coord();
+#   const moves = [];
+#   for (let k = 0; k < 3; k++) {
+#     const r = rnd();
+#     const d = pick([1, 10, 100, 1000, 0.01]) * (0.5 + rnd());
+#     const a = rnd() * 2 * Math.PI;
+#     let x = fr(x0 + d * Math.cos(a)), y = fr(y0 + d * Math.sin(a));
+#     if (r < 0.15) x = x0; else if (r < 0.3) y = y0;
+#     moves.push([x, y]);
+#   }
+#   const L = [`@ pwam ${process.argv[2]}-${n} ${kind} scale ${scale}`];
+#   if (kind === 'wall') {
+#     L.push('new', `call c.setScale ${scale}`, 'mode WALL_CREATION', `press ${x0} ${y0} align`, `release ${x0} ${y0}`);
+#     for (const [x, y] of moves) L.push(`move ${x} ${y}`);
+#     L.push('escape', 'state');
+#   } else {
+#     L.push(`piece p1 40 40 30 ${x0} ${y0} 0 0`, 'new', `call c.setScale ${scale}`, 'listen home', 'select p1', `press ${x0} ${y0} align`);
+#     for (const [x, y] of moves) L.push(`move ${x} ${y}`);
+#     const [ex, ey] = moves[2];
+#     L.push(`release ${ex} ${ey}`, 'state');
+#   }
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# 3. pwam-emu.mjs and search479.mjs (node search479.mjs 1 300000, then STEPS=X1,Y2,XE2,YE1,C1,C2,E5 node search479.mjs 2 2000000; defect 479): an emulator of PointWithAngleMagnetism with each
+#    Math.fround a named step, Java's float LengthUnit and the page's; a candidate is kept when the emulator with every round and Java's unit equals the one with the page's unit (no item 61
+#    noise) and differs from the one with the step removed. Families: a straight move along x or y at a magnetised length of k + 1/2, a point just off a radius, a point at a step
+#    boundary, a point at the tie of the two radii (bisected). It found witnesses for every step but the start's entry rounds through floats (only with doubles, which no caller in the
+#    harness hands at the start), maxLengthDelta and the gap yEnd1 - yEnd2 (a proof in the ledger); the 14 kept in scenarios.txt each pin their step (checked on the core).
+# // An emulator of PlanController.PointWithAngleMagnetism as fixed by defect 479 (PlanController.ts, the class), each Math.fround a named step that can be switched off,
+# // with Java's getMagnetizedMeterLength (LengthUnit.java:1023-1044, floats) or the page's (LengthUnit.js:150-170, doubles). Used by search479.mjs.
+# const fr = Math.fround;
+# export const STEPS = ['E1', 'E2', 'E3', 'E4', 'E5', 'B1a', 'B1b', 'B1c', 'B2a', 'B2b', 'B2c', 'A1', 'A2', 'X1', 'Y2', 'XE2', 'YE1', 'C1', 'C2', 'P2a', 'P2b', 'P2c', 'P1a', 'P1b', 'P1c', 'D', 'F1a', 'F1b', 'F2a', 'F2b', 'AN'];
+# export function javaLength(length, maxDelta) { // float
+#   maxDelta = fr(maxDelta * 2);
+#   let precision = fr(1 / 10);
+#   if (maxDelta > 100) precision = 100; else if (maxDelta > 10) precision = 10; else if (maxDelta > 5) precision = 5; else if (maxDelta > 1) precision = 1; else if (maxDelta > fr(0.5)) precision = fr(0.5);
+#   const q = fr(length / precision);
+#   // Math.round(float): the closest int, ties toward positive infinity; NaN gives 0
+#   const r = Number.isNaN(q) ? 0 : Math.floor(q + 0.5) === q + 0.5 && false ? 0 : Math.round(q);
+#   const m = fr(r * precision);
+#   return m === 0 && length > 0 ? length : m;
+# }
+# export function pageLength(length, maxDelta) { // LengthUnit.js
+#   maxDelta *= 2;
+#   let precision = 1 / 10.;
+#   if (maxDelta > 100) precision = 100; else if (maxDelta > 10) precision = 10; else if (maxDelta > 5) precision = 5; else if (maxDelta > 1) precision = 1; else if (maxDelta > 0.5) precision = 0.5;
+#   const m = Math.round(length / precision) * precision;
+#   return m === 0 && length > 0 ? length : m;
+# }
+# const sign = (f) => (f > 0 ? 1 : f < 0 ? -1 : 0);
+# export function pwam(xStart, yStart, x, y, maxLengthDelta, circleSteps, off, lengthOf) {
+#   const R = (name, v) => (off === name ? v : fr(v));
+#   xStart = R('E1', xStart); yStart = R('E2', yStart); x = R('E3', x); y = R('E4', y); maxLengthDelta = R('E5', maxLengthDelta);
+#   let px = x, py = y, angleOut = 0;
+#   if (xStart === x) {
+#     const ml = lengthOf(Math.abs(R('B1a', yStart - y)), maxLengthDelta);
+#     py = R('B1c', yStart + R('B1b', ml * sign(y - yStart)));
+#   } else if (yStart === y) {
+#     const ml = lengthOf(Math.abs(R('B2a', xStart - x)), maxLengthDelta);
+#     px = R('B2c', xStart + R('B2b', ml * sign(x - xStart)));
+#   } else {
+#     const angleStep = 2 * Math.PI / circleSteps;
+#     const angle = Math.atan2(R('A1', yStart - y), R('A2', x - xStart));
+#     const prev = Math.floor(angle / angleStep) * angleStep;
+#     let a1, t1, a2, t2;
+#     if (Math.tan(angle) > 0) { a1 = prev; t1 = Math.tan(prev); a2 = prev + angleStep; t2 = Math.tan(prev + angleStep); } else { a1 = prev + angleStep; t1 = Math.tan(prev + angleStep); a2 = prev; t2 = Math.tan(prev); }
+#     const q1 = Math.abs(t1), q2 = Math.abs(t2);
+#     const xEnd1 = Math.abs(R('X1', xStart - x)), yEnd2 = Math.abs(R('Y2', yStart - y));
+#     let xEnd2 = 0; if (q2 > 1.0E-10) xEnd2 = R('XE2', yEnd2 / q2);
+#     let yEnd1 = 0; if (q1 < 1.0E10) yEnd1 = R('YE1', xEnd1 * q1);
+#     let ma;
+#     if (Math.abs(R('C1', xEnd2 - xEnd1)) < Math.abs(R('C2', yEnd1 - yEnd2))) { ma = a2; px = R('P2a', xStart + R('P2b', R('P2c', yStart - y) / t2)); } else { ma = a1; py = R('P1a', yStart - R('P1b', R('P1c', x - xStart) * t1)); }
+#     const dx = xStart - px, dy = yStart - py;
+#     const ml = lengthOf(R('D', Math.sqrt(dx * dx + dy * dy)), maxLengthDelta);
+#     px = R('F1a', xStart + R('F1b', ml * Math.cos(ma)));
+#     py = R('F2a', yStart - R('F2b', ml * Math.sin(ma)));
+#     angleOut = R('AN', ma);
+#   }
+#   return [px, py, angleOut];
+# }
+# // designed search for the steps of PointWithAngleMagnetism (defect 479) that the pool leaves unpinned: points whose magnetized length sits at a rounding boundary of the
+# // length unit (k + 1/2 at precision 1 and 0.5), at an angle just off a 15 degree radius or at the tie between two radii, or at a step boundary; each candidate kept when
+# // the emulator with every round and Java's length unit equals the emulator with the page's length unit (no item 61 noise) and differs from the one with the step removed.
+# // usage: node search479.mjs <seed> <tries> > scenarios (one wall drawn with the alignment on per witness, 2 per step at most)
+# import { pwam, javaLength, pageLength } from './pwam-emu.mjs';
+# const fr = Math.fround;
+# const want = (process.env.STEPS || 'E1,E2,E3,E4,E5,B1a,B1b,B2a,B2b,A1,A2,X1,Y2,XE2,YE1,C1,C2,P2b,P2c,P1b,P1c,D').split(',');
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 200000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const found = new Map(want.map((s) => [s, []]));
+# const same = (a, b) => a.every((v, i) => Object.is(v, b[i]));
+# const SC = [[1, 1], [2, 0.5], [3, fr(1 / 3)], [1.5, fr(1 / 1.5)], [4, 0.25], [5, 0.2], [10, 0.1]];
+# for (let n = 0; n < N; n++) {
+#   const [scale, mld] = SC[Math.floor(rnd() * SC.length)];
+#   const mag = [1, 100, 1e4, 3e5][Math.floor(rnd() * 4)];
+#   const xs = fr((rnd() - 0.5) * mag), ys = fr((rnd() - 0.5) * mag);
+#   const family = Math.floor(rnd() * 6);
+#   let x, y;
+#   const k = Math.floor(rnd() * 40) + 1;
+#   const prec = scale >= 4 ? 0.1 : scale >= 2 ? 0.5 : 1;
+#   const r = (k + 0.5) * prec + (rnd() - 0.5) * 1e-5 * (1 + mag / 1000);
+#   if (family === 0) { x = xs; y = fr(ys + (rnd() < 0.5 ? -1 : 1) * r); }
+#   else if (family === 1) { y = ys; x = fr(xs + (rnd() < 0.5 ? -1 : 1) * r); }
+#   else if (family === 5) {
+#     // the tie of the two radii of the sector: bisect the angle where |xEnd2 - xEnd1| - |yEnd1 - yEnd2| changes sign (doubles), then a few float steps around it
+#     const m = Math.floor(rnd() * 24), step = Math.PI / 12;
+#     const g = (a) => { const dx = r * Math.cos(a), dy = r * Math.sin(a); const ang = Math.atan2(dy, dx); const prev = Math.floor(ang / step) * step;
+#       let t1, t2; if (Math.tan(ang) > 0) { t1 = Math.tan(prev); t2 = Math.tan(prev + step); } else { t1 = Math.tan(prev + step); t2 = Math.tan(prev); }
+#       const xe1 = Math.abs(dx), ye2 = Math.abs(dy), xe2 = ye2 / Math.abs(t2), ye1 = xe1 * Math.abs(t1); return Math.abs(xe2 - xe1) - Math.abs(ye1 - ye2); };
+#     let lo = m * step + 1e-9, hi = (m + 1) * step - 1e-9;
+#     if (Math.sign(g(lo)) === Math.sign(g(hi))) continue;
+#     for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (Math.sign(g(mid)) === Math.sign(g(lo))) lo = mid; else hi = mid; }
+#     const ulp = (v) => Math.max(Math.abs(v), 1e-30) * 2 ** -23;
+#     x = fr(xs + r * Math.cos(lo)); y = fr(ys - r * Math.sin(lo));
+#     x = fr(x + Math.round((rnd() - 0.5) * 6) * ulp(x)); y = fr(y + Math.round((rnd() - 0.5) * 6) * ulp(y));
+#   } else {
+#     const m = Math.floor(rnd() * 24);
+#     let a = m * Math.PI / 12;
+#     if (family === 2) a += (rnd() - 0.5) * 1e-3;
+#     else if (family === 3) a += (rnd() - 0.5) * 1e-8;
+#     else a += Math.PI / 24 * (0.95 + rnd() * 0.1) * (rnd() < 0.5 ? 1 : -1);
+#     x = fr(xs + r * Math.cos(a)); y = fr(ys - r * Math.sin(a));
+#   }
+#   // the doubles a caller of a later region may hand (E1-E4): half the time the point is the double before its rounding
+#   const dbl = (v) => v + (rnd() - 0.5) * Math.abs(v) * 2 ** -25;
+#   const args = rnd() < 0.3 ? [dbl(xs), dbl(ys), dbl(x), dbl(y)] : [xs, ys, x, y];
+#   const truth = pwam(...args, mld, 24, null, javaLength);
+#   if (!same(truth, pwam(...args, mld, 24, null, pageLength))) continue;
+#   for (const s of want) {
+#     if (found.get(s).length < 2 && !same(truth, pwam(...args, mld, 24, s, pageLength))) found.get(s).push({ scale, args, truth });
+#   }
+# }
+# for (const [s, list] of found) console.error(`${s}: ${list.length}`);
+# const out = [];
+# for (const [s, list] of found) list.forEach(({ scale, args: [xs, ys, x, y] }, i) => {
+#   if ([xs, ys, x, y].some((v) => fr(v) !== v)) return; // a scenario passes floats: the double cases are only counted
+#   out.push(`@ pwam witness ${s} ${i}`, 'new', `call c.setScale ${scale}`, 'mode WALL_CREATION', `press ${xs} ${ys} align`, `release ${xs} ${ys}`, `move ${x} ${y}`, 'escape', 'state');
+# });
+# console.log(out.join('\n'));
+#
+# 4. gen479r.mjs (node gen479r.mjs 1 200; defect 479): the states of later regions that hand PointWithAngleMagnetism doubles today (a dimension line start resized with the magnetism on, a wall start
+#    resized with the alignment on). 200 scenarios; two differ from Java with the fix too (the dimension line resize state's own doubles, Tasks 6-7) and are not kept; the x and the y entry rounds
+#    are pinned by one each (kept).
+# // pool for the entry rounds of PointWithAngleMagnetism (defect 479): the states of later regions that hand it doubles today: a dimension line start resized with the
+# // magnetism on (DimensionLineResizeState: xNewStartPoint = getXEnd() + (float)(...), a double in the core) and a wall start resized with the alignment on (WallResizeState:
+# // newX = x - deltaXToResizePoint), at fine coordinates. usage: node gen479r.mjs <seed> <count>
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const off = [0, 1000, 3e4, 2e5][Math.floor(rnd() * 4)];
+#   const x0 = fr(off + rnd() * 50), y0 = fr(off + rnd() * 50), len = fr(50 + rnd() * 300), a = rnd() < 0.5 ? 0 : rnd() * 6.28;
+#   const x1 = fr(x0 + len * Math.cos(a)), y1 = fr(y0 + len * Math.sin(a));
+#   const mv = () => [fr(x0 + (rnd() - 0.5) * 80), fr(y0 + (rnd() - 0.5) * 80)];
+#   if (n % 2 === 0) {
+#     // the start extension line of the dimension line is at its start point, offset by the offset along the normal: press on its middle
+#     const o = 20, nx = -Math.sin(a), ny = Math.cos(a);
+#     const px = fr(x0 + nx * o / 2), py = fr(y0 + ny * o / 2);
+#     const L = [`@ pwam entry ${process.argv[2]}-${n} dimension line`, `dim d1 ${x0} ${y0} ${x1} ${y1} ${o}`, 'new', 'listen home', 'select d1', `press ${px} ${py}`];
+#     for (let k = 0; k < 3; k++) { const [x, y] = mv(); L.push(`move ${x} ${y}`); }
+#     L.push('escape', 'state');
+#     out.push(...L);
+#   } else {
+#     const L = [`@ pwam entry ${process.argv[2]}-${n} wall`, `wall w1 ${x0} ${y0} ${x1} ${y1} 10 250`, 'new', 'listen home', 'select w1', `press ${fr(x0 + (rnd() - 0.5))} ${fr(y0 + (rnd() - 0.5))} align`];
+#     for (let k = 0; k < 3; k++) { const [x, y] = mv(); L.push(`move ${x} ${y}`); }
+#     L.push('escape', 'state');
+#     out.push(...L);
+#   }
+# }
+# console.log(out.join('\n'));

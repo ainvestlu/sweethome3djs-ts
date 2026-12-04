@@ -59685,3 +59685,1167 @@ V makeSelectionVisible
 A state
 P g1 210.0 202.5 elev=0.0 angle=0.0 100.0x25.0x37.5 lvl=null
 S SEL g1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ escape in the middle of a wall drawn at an angle restores the home and posts no edit
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A wall w1 0 0 400 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 100 100
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 100.0 100.0 false
+A move 200 150
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=-30<br>wallThicknessToolTipFeedback=7.5 cm' 200.0 150.0
+V setAlignmentFeedback Wall n1 186.60254 150.0 false
+M selection
+V makePointVisible 200.0 150.0
+A move 250 180
+M n1 X_END 186.60254 238.56407
+M n1 Y_END 150.0 180.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=160 cm<br>wallAngleToolTipFeedback=-30<br>wallThicknessToolTipFeedback=7.5 cm' 250.0 180.0
+V setAlignmentFeedback Wall n1 238.56407 180.0 false
+M selection
+V makePointVisible 250.0 180.0
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 250.0 180.0 false
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a room drawn by points with the magnetism on
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+A move 300 0
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomSideAngleToolTipFeedback=0' 300.0 0.0
+V setAlignmentFeedback Room n1 300.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 0.0 300.0 0.0 20.0)]
+V makePointVisible 300.0 0.0
+A click 300 0
+A move 300 200
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0]] [[0.0, 0.0], [300.0, 0.0], [299.64478, 173.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=173 cm<br>roomDiagonalLengthToolTipFeedback=346 cm<br>roomSideAngleToolTipFeedback=90' 300.0 200.0
+V setAlignmentFeedback Room n1 299.64478 173.0 false
+V setAngleFeedback 300.0 0.0 0.0 0.0 299.64478 173.0
+V setDimensionLinesFeedback [DL(299.64478 173.0 300.0 0.0 20.0),DL(0.0 0.0 299.64478 173.0 20.0),DL(0.0 0.0 300.0 0.0 -20.0)]
+V makePointVisible 300.0 200.0
+A click 300 200
+A move 0 200
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [299.64478, 173.0]] [[0.0, 0.0], [300.0, 0.0], [299.64478, 173.0], [0.0, 173.2051]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=299.6 cm<br>roomDiagonalLengthToolTipFeedback=346.4 cm<br>roomSideAngleToolTipFeedback=90' 0.0 200.0
+V setAlignmentFeedback Room n1 0.0 173.2051 false
+V setAngleFeedback 299.64478 173.0 300.0 0.0 0.0 173.2051
+V setDimensionLinesFeedback [DL(0.0 173.2051 299.64478 173.0 20.0),DL(0.0 173.2051 0.0 0.0 -20.0),DL(0.0 173.2051 300.0 0.0 0.0)]
+V makePointVisible 0.0 200.0
+A dblclick 0 200
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 200.0 false
+A state
+RM n1 [[0.0, 0.0], [300.0, 0.0], [299.64478, 173.0], [0.0, 173.2051]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+U undo Undo undoCreateRoomsName
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A redo
+U redo Redo undoCreateRoomsName
+M rooms ADD n1 0
+M selection n1
+V makeSelectionVisible
+A state
+RM n1 [[0.0, 0.0], [300.0, 0.0], [299.64478, 173.0], [0.0, 173.2051]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a wall drawn in inches
+A prefs unit=INCH magnetism=true wallthickness=5 wallheight=96
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 100 0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=3'3½"<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=0'2"' 100.0 0.0
+V setAlignmentFeedback Wall n1 100.33 0.0 false
+V makePointVisible 100.0 0.0
+A dblclick 100 0
+V deleteToolTipFeedback
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.33 0.0 false
+A state
+W n1 0.0 0.0 100.33 0.0 th=5.0 h=96.0 arc=null start=null end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall start resized by the mouse, released then undone and redone
+A wall w1 0 0 400 0 10 250
+A wall w2 400 0 400 300 10 250 start=w1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press 0 0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 0.0 0.0
+V setAlignmentFeedback Wall w1 0.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 5.0 395.0 5.0 20.0),DL(0.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 0.0 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 0.0 0.0
+V setAlignmentFeedback Wall w1 0.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 5.0 395.0 5.0 20.0),DL(0.0 -5.0 400.0 -5.0 -20.0)]
+A move 15 10
+M w1 X_START 0.0 15.0
+M w1 Y_START 0.0 4.7148903E-14
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=385 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 15.0 10.0
+V setAlignmentFeedback Wall w1 15.0 4.7148903E-14 false
+V setDimensionLinesFeedback [DL(15.0 5.0 395.0 5.0 20.0),DL(15.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 15.0 10.0
+A move 30 20
+M w1 X_START 15.0 30.0
+M w1 Y_START 4.7148903E-14 4.5311933E-14
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=370 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 30.0 20.0
+V setAlignmentFeedback Wall w1 30.0 4.5311933E-14 false
+V setDimensionLinesFeedback [DL(30.0 5.0 395.0 5.0 20.0),DL(30.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 30.0 20.0
+A release 30 20
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 30.0 4.5311933E-14 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 400.0 0.0 400.0 300.0 th=10.0 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoWallResizeName
+M w1 X_START 30.0 0.0
+M w1 Y_START 4.5311933E-14 0.0
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 400.0 0.0 400.0 300.0 th=10.0 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoWallResizeName
+M w1 X_START 0.0 30.0
+M w1 Y_START 0.0 4.5311933E-14
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 30.0 4.5311933E-14 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 400.0 0.0 400.0 300.0 th=10.0 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoWallResizeName
+M w1 X_START 30.0 0.0
+M w1 Y_START 4.5311933E-14 0.0
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 400.0 0.0 400.0 300.0 th=10.0 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a wall start resized by the mouse, escaped
+A wall w1 0 0 400 0 10 250
+A wall w2 400 0 400 300 10 250 start=w1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press 0 0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 0.0 0.0
+V setAlignmentFeedback Wall w1 0.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 5.0 395.0 5.0 20.0),DL(0.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 0.0 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 0.0 0.0
+V setAlignmentFeedback Wall w1 0.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 5.0 395.0 5.0 20.0),DL(0.0 -5.0 400.0 -5.0 -20.0)]
+A move 15 10
+M w1 X_START 0.0 15.0
+M w1 Y_START 0.0 4.7148903E-14
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=385 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 15.0 10.0
+V setAlignmentFeedback Wall w1 15.0 4.7148903E-14 false
+V setDimensionLinesFeedback [DL(15.0 5.0 395.0 5.0 20.0),DL(15.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 15.0 10.0
+A move 30 20
+M w1 X_START 15.0 30.0
+M w1 Y_START 4.7148903E-14 4.5311933E-14
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=370 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 30.0 20.0
+V setAlignmentFeedback Wall w1 30.0 4.5311933E-14 false
+V setDimensionLinesFeedback [DL(30.0 5.0 395.0 5.0 20.0),DL(30.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 30.0 20.0
+A escape
+M w1 X_START 30.0 0.0
+M w1 Y_START 4.5311933E-14 0.0
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 400.0 0.0 400.0 300.0 th=10.0 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a room point resized by the mouse, released then undone and redone
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 0 0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomDiagonalLengthToolTipFeedback=500 cm<br>roomSideAngleToolTipFeedback=90' 0.0 0.0
+V setAlignmentFeedback Room r1 0.0 0.0 false
+V setAngleFeedback 0.0 300.0 400.0 300.0 0.0 0.0
+V setDimensionLinesFeedback [DL(0.0 300.0 0.0 0.0 -20.0),DL(0.0 0.0 400.0 0.0 -20.0),DL(0.0 0.0 400.0 300.0 0.0)]
+V makePointVisible 0.0 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomDiagonalLengthToolTipFeedback=500 cm<br>roomSideAngleToolTipFeedback=90' 0.0 0.0
+V setAngleFeedback 0.0 300.0 400.0 300.0 0.0 0.0
+V setDimensionLinesFeedback [DL(0.0 300.0 0.0 0.0 -20.0),DL(0.0 0.0 400.0 0.0 -20.0),DL(0.0 0.0 400.0 300.0 0.0)]
+A move 15 10
+M r1 POINTS [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[8.215032E-14, 10.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=290 cm<br>roomDiagonalLengthToolTipFeedback=494.1 cm<br>roomSideAngleToolTipFeedback=90' 15.0 10.0
+V setAlignmentFeedback Room r1 8.215032E-14 10.0 false
+V setAngleFeedback 0.0 300.0 400.0 300.0 8.215032E-14 10.0
+V setDimensionLinesFeedback [DL(0.0 300.0 8.215032E-14 10.0 -20.0),DL(8.215032E-14 10.0 400.0 0.0 -20.0),DL(8.215032E-14 10.0 400.0 300.0 0.0)]
+V makePointVisible 15.0 10.0
+A move 30 20
+M r1 POINTS [[8.215032E-14, 10.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=280 cm<br>roomDiagonalLengthToolTipFeedback=488.3 cm<br>roomSideAngleToolTipFeedback=90' 30.0 20.0
+V setAlignmentFeedback Room r1 7.931755E-14 20.0 false
+V setAngleFeedback 0.0 300.0 400.0 300.0 7.931755E-14 20.0
+V setDimensionLinesFeedback [DL(0.0 300.0 7.931755E-14 20.0 -20.0),DL(7.931755E-14 20.0 400.0 0.0 -20.0),DL(7.931755E-14 20.0 400.0 300.0 0.0)]
+V makePointVisible 30.0 20.0
+A release 30 20
+U posted undoRoomResizeName undo=Undo undoRoomResizeName redo=Redo undoRoomResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds '11.6 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomResizeName
+M r1 POINTS [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRoomResizeName
+M r1 POINTS [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomResizeName
+M r1 POINTS [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a room point resized by the mouse, escaped
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 0 0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomDiagonalLengthToolTipFeedback=500 cm<br>roomSideAngleToolTipFeedback=90' 0.0 0.0
+V setAlignmentFeedback Room r1 0.0 0.0 false
+V setAngleFeedback 0.0 300.0 400.0 300.0 0.0 0.0
+V setDimensionLinesFeedback [DL(0.0 300.0 0.0 0.0 -20.0),DL(0.0 0.0 400.0 0.0 -20.0),DL(0.0 0.0 400.0 300.0 0.0)]
+V makePointVisible 0.0 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=300 cm<br>roomDiagonalLengthToolTipFeedback=500 cm<br>roomSideAngleToolTipFeedback=90' 0.0 0.0
+V setAngleFeedback 0.0 300.0 400.0 300.0 0.0 0.0
+V setDimensionLinesFeedback [DL(0.0 300.0 0.0 0.0 -20.0),DL(0.0 0.0 400.0 0.0 -20.0),DL(0.0 0.0 400.0 300.0 0.0)]
+A move 15 10
+M r1 POINTS [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[8.215032E-14, 10.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=290 cm<br>roomDiagonalLengthToolTipFeedback=494.1 cm<br>roomSideAngleToolTipFeedback=90' 15.0 10.0
+V setAlignmentFeedback Room r1 8.215032E-14 10.0 false
+V setAngleFeedback 0.0 300.0 400.0 300.0 8.215032E-14 10.0
+V setDimensionLinesFeedback [DL(0.0 300.0 8.215032E-14 10.0 -20.0),DL(8.215032E-14 10.0 400.0 0.0 -20.0),DL(8.215032E-14 10.0 400.0 300.0 0.0)]
+V makePointVisible 15.0 10.0
+A move 30 20
+M r1 POINTS [[8.215032E-14, 10.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=280 cm<br>roomDiagonalLengthToolTipFeedback=488.3 cm<br>roomSideAngleToolTipFeedback=90' 30.0 20.0
+V setAlignmentFeedback Room r1 7.931755E-14 20.0 false
+V setAngleFeedback 0.0 300.0 400.0 300.0 7.931755E-14 20.0
+V setDimensionLinesFeedback [DL(0.0 300.0 7.931755E-14 20.0 -20.0),DL(7.931755E-14 20.0 400.0 0.0 -20.0),DL(7.931755E-14 20.0 400.0 300.0 0.0)]
+V makePointVisible 30.0 20.0
+A escape
+M r1 POINTS [[7.931755E-14, 20.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]]
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a dimension line start resized by the mouse, released then undone and redone
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 0 12
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 200.0 0.0 20.0) 0.0 0.0 false
+M d1 X_START 0.0 0.053359985
+M d1 Y_START 0.0 53.575542
+V setAlignmentFeedback DimensionLine DL(0.053359985 53.575542 200.0 0.0 20.0) 0.053359985 53.575542 false
+V makePointVisible 0.0 12.0
+A move 15 22
+M d1 X_START 0.053359985 14.0
+M d1 Y_START 53.575542 2.277843E-14
+V setAlignmentFeedback DimensionLine DL(14.0 2.277843E-14 200.0 0.0 20.0) 14.0 2.277843E-14 false
+V makePointVisible 15.0 22.0
+A move 30 32
+M d1 X_START 14.0 29.0
+M d1 Y_START 2.277843E-14 2.094146E-14
+V setAlignmentFeedback DimensionLine DL(29.0 2.094146E-14 200.0 0.0 20.0) 29.0 2.094146E-14 false
+V makePointVisible 30.0 32.0
+A release 30 32
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 29.0 2.094146E-14 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 29.0 0.0
+M d1 Y_START 2.094146E-14 0.0
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 0.0 29.0
+M d1 Y_START 0.0 2.094146E-14
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 29.0 2.094146E-14 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 29.0 0.0
+M d1 Y_START 2.094146E-14 0.0
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line start resized by the mouse, escaped
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 0 12
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 200.0 0.0 20.0) 0.0 0.0 false
+M d1 X_START 0.0 0.053359985
+M d1 Y_START 0.0 53.575542
+V setAlignmentFeedback DimensionLine DL(0.053359985 53.575542 200.0 0.0 20.0) 0.053359985 53.575542 false
+V makePointVisible 0.0 12.0
+A move 15 22
+M d1 X_START 0.053359985 14.0
+M d1 Y_START 53.575542 2.277843E-14
+V setAlignmentFeedback DimensionLine DL(14.0 2.277843E-14 200.0 0.0 20.0) 14.0 2.277843E-14 false
+V makePointVisible 15.0 22.0
+A move 30 32
+M d1 X_START 14.0 29.0
+M d1 Y_START 2.277843E-14 2.094146E-14
+V setAlignmentFeedback DimensionLine DL(29.0 2.094146E-14 200.0 0.0 20.0) 29.0 2.094146E-14 false
+V makePointVisible 30.0 32.0
+A escape
+M d1 X_START 29.0 0.0
+M d1 Y_START 2.094146E-14 0.0
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a dimension line start dragged past its end is reversed, released then undone and redone
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 0 12
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 200.0 0.0 20.0) 0.0 0.0 false
+M d1 X_START 0.0 0.053359985
+M d1 Y_START 0.0 53.575542
+V setAlignmentFeedback DimensionLine DL(0.053359985 53.575542 200.0 0.0 20.0) 0.053359985 53.575542 false
+V makePointVisible 0.0 12.0
+A move 125 22
+M d1 X_START 0.053359985 123.0
+M d1 Y_START 53.575542 9.429781E-15
+V setAlignmentFeedback DimensionLine DL(123.0 9.429781E-15 200.0 0.0 20.0) 123.0 9.429781E-15 false
+V makePointVisible 125.0 22.0
+A move 250 32
+M d1 X_START 123.0 240.30508
+M d1 Y_START 9.429781E-15 40.305088
+M d1 X_START 240.30508 200.0
+M d1 Y_START 40.305088 0.0
+M d1 X_END 200.0 240.30508
+M d1 Y_END 0.0 40.305088
+M d1 OFFSET 20.0 -20.0
+V setAlignmentFeedback DimensionLine DL(200.0 0.0 240.30508 40.305088 -20.0) 240.30508 40.305088 false
+V makePointVisible 250.0 32.0
+A release 250 32
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 200.0 0.0 240.30508 40.305088 offset=-20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 200.0 240.30508
+M d1 Y_START 0.0 40.305088
+M d1 X_END 240.30508 200.0
+M d1 Y_END 40.305088 0.0
+M d1 OFFSET -20.0 20.0
+M d1 X_START 240.30508 0.0
+M d1 Y_START 40.305088 0.0
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 0.0 240.30508
+M d1 Y_START 0.0 40.305088
+M d1 X_START 240.30508 200.0
+M d1 Y_START 40.305088 0.0
+M d1 X_END 200.0 240.30508
+M d1 Y_END 0.0 40.305088
+M d1 OFFSET 20.0 -20.0
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 200.0 0.0 240.30508 40.305088 offset=-20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 200.0 240.30508
+M d1 Y_START 0.0 40.305088
+M d1 X_END 240.30508 200.0
+M d1 Y_END 40.305088 0.0
+M d1 OFFSET -20.0 20.0
+M d1 X_START 240.30508 0.0
+M d1 Y_START 40.305088 0.0
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line start dragged past its end is reversed, escaped
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 0 12
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 200.0 0.0 20.0) 0.0 0.0 false
+M d1 X_START 0.0 0.053359985
+M d1 Y_START 0.0 53.575542
+V setAlignmentFeedback DimensionLine DL(0.053359985 53.575542 200.0 0.0 20.0) 0.053359985 53.575542 false
+V makePointVisible 0.0 12.0
+A move 125 22
+M d1 X_START 0.053359985 123.0
+M d1 Y_START 53.575542 9.429781E-15
+V setAlignmentFeedback DimensionLine DL(123.0 9.429781E-15 200.0 0.0 20.0) 123.0 9.429781E-15 false
+V makePointVisible 125.0 22.0
+A move 250 32
+M d1 X_START 123.0 240.30508
+M d1 Y_START 9.429781E-15 40.305088
+M d1 X_START 240.30508 200.0
+M d1 Y_START 40.305088 0.0
+M d1 X_END 200.0 240.30508
+M d1 Y_END 0.0 40.305088
+M d1 OFFSET 20.0 -20.0
+V setAlignmentFeedback DimensionLine DL(200.0 0.0 240.30508 40.305088 -20.0) 240.30508 40.305088 false
+V makePointVisible 250.0 32.0
+A escape
+M d1 X_START 200.0 240.30508
+M d1 Y_START 0.0 40.305088
+M d1 X_END 240.30508 200.0
+M d1 Y_END 40.305088 0.0
+M d1 OFFSET -20.0 20.0
+M d1 X_START 240.30508 0.0
+M d1 Y_START 40.305088 0.0
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 0.0 0.0 200.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a wall drawn with the alignment on, straight along y and at an angle: the end point is Java's float sums (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -14.889394760131836 -34.56147003173828 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -14.889395 -34.56147 false
+A release -14.889394760131836 -34.56147003173828
+A move -14.889394760131836 -1482.143798828125
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=1,448 cm<br>wallAngleToolTipFeedback=90<br>wallThicknessToolTipFeedback=7.5 cm' -14.889395 -1482.1438
+V setAlignmentFeedback Wall n1 -14.889395 -1482.5615 false
+V makePointVisible -14.889395 -1482.1438
+A move -14.894920349121094 -34.56792449951172
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0 cm<br>wallAngleToolTipFeedback=135<br>wallThicknessToolTipFeedback=7.5 cm' -14.89492 -34.567924
+V setAlignmentFeedback Wall n1 -14.894919 -34.566994 false
+V makePointVisible -14.89492 -34.567924
+A move -25.930498123168945 -41.04266357421875
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=13 cm<br>wallAngleToolTipFeedback=150<br>wallThicknessToolTipFeedback=7.5 cm' -25.930498 -41.042664
+V setAlignmentFeedback Wall n1 -26.147724 -41.06147 false
+V makePointVisible -25.930498 -41.042664
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -25.930498 -41.042664 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall drawn with the alignment on at the scale 2: the end point is Java's float sums and products (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 122.9299545288086 -78 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 122.929955 -78.0 false
+A release 122.9299545288086 -78
+A move 89.81928253173828 -117.64007568359375
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=47 cm<br>wallAngleToolTipFeedback=135<br>wallThicknessToolTipFeedback=7.5 cm' 89.81928 -117.640076
+V setAlignmentFeedback Wall n1 89.69594 -111.234024 false
+V makePointVisible 89.81928 -117.640076
+A move 179.5870819091797 -78
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=56.5 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 179.58708 -78.0
+V setAlignmentFeedback Wall n1 179.42996 -78.0 false
+V makePointVisible 179.58708 -78.0
+A move 122.92363739013672 -78
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0 cm<br>wallAngleToolTipFeedback=180<br>wallThicknessToolTipFeedback=7.5 cm' 122.92364 -78.0
+V setAlignmentFeedback Wall n1 122.92364 -78.0 false
+V makePointVisible 122.92364 -78.0
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 122.92364 -78.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=2.0
+@ a wall drawn with the alignment on, its end projected on the radius by Java's float sum (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -271.95196533203125 -221.3160858154297 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -271.95197 -221.31609 false
+A release -271.95196533203125 -221.3160858154297
+A move -321.5730285644531 -262.8838195800781
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=59 cm<br>wallAngleToolTipFeedback=135<br>wallThicknessToolTipFeedback=7.5 cm' -321.57303 -262.88382
+V setAlignmentFeedback Wall n1 -313.67126 -263.0354 false
+V makePointVisible -321.57303 -262.88382
+A move -271.94696044921875 -221.3151092529297
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' -271.94696 -221.31511
+V setAlignmentFeedback Wall n1 -271.94696 -221.31609 false
+V makePointVisible -271.94696 -221.31511
+A move -271.9593811035156 -221.31005859375
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0 cm<br>wallAngleToolTipFeedback=-135<br>wallThicknessToolTipFeedback=7.5 cm' -271.95938 -221.31006
+V setAlignmentFeedback Wall n1 -271.958 -221.31004 false
+V makePointVisible -271.95938 -221.31006
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -271.95938 -221.31006 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall drawn with the alignment on along y, at a float difference that rounds to a half: its length is magnetized from the float (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -30.423755645751953 22.36838722229004 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -30.423756 22.368387 false
+A release -30.423755645751953 22.36838722229004
+A move -30.423755645751953 55.868385314941406
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=34 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=7.5 cm' -30.423756 55.868385
+V setAlignmentFeedback Wall n1 -30.423756 56.368385 false
+V makePointVisible -30.423756 55.868385
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -30.423756 55.868385 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall drawn with the alignment on along y at the scale 4: the magnetized length is cast to a float before the sum (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 4
+V setScale 4.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0.2480596899986267 -0.21696321666240692 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.24805969 -0.21696322 false
+A release 0.2480596899986267 -0.21696321666240692
+A move 0.2480596899986267 2.1330337524414062
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=2.3 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=7.5 cm' 0.24805969 2.1330338
+V setAlignmentFeedback Wall n1 0.24805969 2.0830367 false
+V makePointVisible 0.24805969 2.1330338
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.24805969 2.1330338 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=4.0
+@ a wall drawn with the alignment on along x, at a float difference that rounds to a half: its length is magnetized from the float (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -0.42632409930229187 0.128241166472435 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -0.4263241 0.12824117 false
+A release -0.42632409930229187 0.128241166472435
+A move -33.92632293701172 0.128241166472435
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=34 cm<br>wallAngleToolTipFeedback=180<br>wallThicknessToolTipFeedback=7.5 cm' -33.926323 0.12824117
+V setAlignmentFeedback Wall n1 -34.426323 0.12824117 false
+V makePointVisible -33.926323 0.12824117
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -33.926323 0.12824117 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall drawn with the alignment on along x at the scale 4: the magnetized length is cast to a float before the sum (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 4
+V setScale 4.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -0.4854048788547516 -0.32882145047187805 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -0.48540488 -0.32882145 false
+A release -0.4854048788547516 -0.32882145047187805
+A move -0.23540249466896057 -0.32882145047187805
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0.3 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' -0.2354025 -0.32882145
+V setAlignmentFeedback Wall n1 -0.18540487 -0.32882145 false
+V makePointVisible -0.2354025 -0.32882145
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -0.2354025 -0.32882145 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=4.0
+@ a wall drawn with the alignment on just off a radius: the angle is taken from float differences (defect 479, y)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -0.21782639622688293 -0.23836052417755127 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -0.2178264 -0.23836052 false
+A release -0.21782639622688293 -0.23836052417755127
+A move 0.6880401968955994 -3.61910080909729
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=4 cm<br>wallAngleToolTipFeedback=75<br>wallThicknessToolTipFeedback=7.5 cm' 0.6880402 -3.6191008
+V setAlignmentFeedback Wall n1 0.8174498 -4.1020637 false
+V makePointVisible 0.6880402 -3.6191008
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.6880402 -3.6191008 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall drawn with the alignment on just off a radius: the angle is taken from float differences (defect 479, x)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 4
+V setScale 4.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0.1677449345588684 -0.1259603202342987 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.16774493 -0.12596032 false
+A release 0.1677449345588684 -0.1259603202342987
+A move 1.1930497884750366 -1.1512651443481445
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=1.5 cm<br>wallAngleToolTipFeedback=45<br>wallThicknessToolTipFeedback=7.5 cm' 1.1930498 -1.1512651
+V setAlignmentFeedback Wall n1 1.228405 -1.1866205 false
+V makePointVisible 1.1930498 -1.1512651
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 1.1930498 -1.1512651 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=4.0
+@ a wall drawn with the alignment on at the tie of two radii: the abscissa distance is a float difference (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 5
+V setScale 5.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0.20336505770683289 0.46146029233932495 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.20336506 0.4614603 false
+A release 0.20336505770683289 0.46146029233932495
+A move 1.9083086252212524 4.135103225708008
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=3.8 cm<br>wallAngleToolTipFeedback=-75<br>wallThicknessToolTipFeedback=7.5 cm' 1.9083086 4.135103
+V setAlignmentFeedback Wall n1 1.1868774 4.1319785 false
+V makePointVisible 1.9083086 4.135103
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 1.9083086 4.135103 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=5.0
+@ a wall drawn with the alignment on at the tie of two radii: the ordinate distance is a float difference (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -0.29801633954048157 -0.4006541669368744 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -0.29801634 -0.40065417 false
+A release -0.29801633954048157 -0.4006541669368744
+A move -6.823111534118652 13.658971786499023
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=13 cm<br>wallAngleToolTipFeedback=-120<br>wallThicknessToolTipFeedback=7.5 cm' -6.8231115 13.658972
+V setAlignmentFeedback Wall n1 -6.7980165 10.8576765 false
+V makePointVisible -6.8231115 13.658972
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -6.8231115 13.658972 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall drawn with the alignment on at the tie of two radii: the abscissa on the second radius is cast to a float (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -36.173179626464844 -38.91318893432617 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -36.17318 -38.91319 false
+A release -36.173179626464844 -38.91318893432617
+A move -7.600391387939453 -52.173866271972656
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=30 cm<br>wallAngleToolTipFeedback=15<br>wallThicknessToolTipFeedback=7.5 cm' -7.6003914 -52.173866
+V setAlignmentFeedback Wall n1 -7.195404 -46.67776 false
+V makePointVisible -7.6003914 -52.173866
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -7.6003914 -52.173866 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall drawn with the alignment on at the tie of two radii: the ordinate on the first radius is cast to a float (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -0.19339527189731598 -0.024236278608441353 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -0.19339527 -0.024236279 false
+A release -0.19339527189731598 -0.024236278608441353
+A move 1.1747679710388184 2.92374587059021
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=2.5 cm<br>wallAngleToolTipFeedback=-60<br>wallThicknessToolTipFeedback=7.5 cm' 1.174768 2.9237459
+V setAlignmentFeedback Wall n1 1.0566047 2.1408274 false
+V makePointVisible 1.174768 2.9237459
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 1.174768 2.9237459 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=2.0
+@ a wall drawn with the alignment on at the tie of two radii: the abscissa gap is a float difference (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0.06874258071184158 -0.018609991297125816 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.06874258 -0.018609991 false
+A release 0.06874258071184158 -0.018609991297125816
+A move -3.291083574295044 15.880257606506348
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=13 cm<br>wallAngleToolTipFeedback=-105<br>wallThicknessToolTipFeedback=7.5 cm' -3.2910836 15.880258
+V setAlignmentFeedback Wall n1 -3.295905 12.538425 false
+V makePointVisible -3.2910836 15.880258
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -3.2910836 15.880258 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=2.0
+@ a wall drawn with the alignment on, projected on its second radius from a float difference (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0.24244843423366547 -0.2754130959510803 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.24244843 -0.2754131 false
+A release 0.24244843423366547 -0.2754130959510803
+A move -30.184215545654297 -8.428213119506836
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=31 cm<br>wallAngleToolTipFeedback=165<br>wallThicknessToolTipFeedback=7.5 cm' -30.184216 -8.428213
+V setAlignmentFeedback Wall n1 -29.701252 -8.298804 false
+V makePointVisible -30.184216 -8.428213
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -30.184216 -8.428213 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a wall drawn with the alignment on, projected on its first radius by a float cast (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press -0.12992900609970093 -46.459678649902344 align
+V deleteFeedback
+V setAlignmentFeedback Wall null -0.129929 -46.45968 false
+A release -0.12992900609970093 -46.459678649902344
+A move 8.28169059753418 -77.8522720336914
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=32 cm<br>wallAngleToolTipFeedback=75<br>wallThicknessToolTipFeedback=7.5 cm' 8.281691 -77.85227
+V setAlignmentFeedback Wall n1 8.152281 -77.36931 false
+V makePointVisible 8.281691 -77.85227
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 8.281691 -77.85227 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a wall drawn with the alignment on, projected on its first radius from a float difference (defect 479)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1.5
+V setScale 1.5
+V setCursor SELECTION
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 0.19979380071163177 0.01607302576303482 align
+V deleteFeedback
+V setAlignmentFeedback Wall null 0.1997938 0.016073026 false
+A release 0.19979380071163177 0.01607302576303482
+A move -27.080005645751953 -15.733925819396973
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=31 cm<br>wallAngleToolTipFeedback=150<br>wallThicknessToolTipFeedback=7.5 cm' -27.080006 -15.733926
+V setAlignmentFeedback Wall n1 -26.646996 -15.483927 false
+V makePointVisible -27.080006 -15.733926
+A escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -27.080006 -15.733926 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.5
+@ a dimension line start resized with the magnetism on to a point the state computes as a double: the abscissa is rounded at entry (defect 479)
+A dim d1 200017.96875 200015.109375 200144.46875 200015.109375 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 200017.96875 200025.109375
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(200017.97 200015.11 200144.47 200015.11 20.0) 200017.97 200015.11 false
+M d1 X_START 200017.97 200017.47
+V setAlignmentFeedback DimensionLine DL(200017.47 200015.11 200144.47 200015.11 20.0) 200017.47 200015.11 false
+V makePointVisible 200017.97 200025.11
+A move 199996.625 200005.125
+M d1 X_START 200017.47 199997.47
+V setAlignmentFeedback DimensionLine DL(199997.47 200015.11 200144.47 200015.11 20.0) 199997.47 200015.11 false
+V makePointVisible 199996.62 200005.12
+A move 200051.96875 200035.90625
+M d1 X_START 199997.47 200050.47
+V setAlignmentFeedback DimensionLine DL(200050.47 200015.11 200144.47 200015.11 20.0) 200050.47 200015.11 false
+V makePointVisible 200051.97 200035.9
+A move 199990.515625 200035.90625
+M d1 X_START 200050.47 199989.47
+V setAlignmentFeedback DimensionLine DL(199989.47 200015.11 200144.47 200015.11 20.0) 199989.47 200015.11 false
+V makePointVisible 199990.52 200035.9
+A escape
+M d1 X_START 199989.47 200017.97
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 200017.97 200015.11 200144.47 200015.11 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line start resized with the magnetism on to a point the state computes as a double: the ordinate is rounded at entry (defect 479)
+A dim d1 18.463533401489258 25.212100982666016 279.9284973144531 25.212100982666016 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 18.463533401489258 35.212100982666016
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(18.463533 25.212101 279.9285 25.212101 20.0) 18.463533 25.212101 false
+M d1 X_START 18.463533 18.928497
+V setAlignmentFeedback DimensionLine DL(18.928497 25.212101 279.9285 25.212101 20.0) 18.928497 25.212101 false
+V makePointVisible 18.463533 35.2121
+A move 8.025001525878906 47.193138122558594
+M d1 X_START 18.928497 7.9284973
+V setAlignmentFeedback DimensionLine DL(7.9284973 25.212101 279.9285 25.212101 20.0) 7.9284973 25.212101 false
+V makePointVisible 8.025002 47.19314
+A move 22.9586181640625 -13.468440055847168
+M d1 X_START 7.9284973 24.928497
+V setAlignmentFeedback DimensionLine DL(24.928497 25.212101 279.9285 25.212101 20.0) 24.928497 25.212101 false
+V makePointVisible 22.958618 -13.46844
+A move 29.60321617126465 5.248192310333252
+M d1 X_START 24.928497 30.928497
+V setAlignmentFeedback DimensionLine DL(30.928497 25.212101 279.9285 25.212101 20.0) 30.928497 25.212101 false
+V makePointVisible 29.603216 5.2481923
+A escape
+M d1 X_START 30.928497 18.463533
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 18.463533 25.212101 279.9285 25.212101 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

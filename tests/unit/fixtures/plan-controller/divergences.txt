@@ -2,35 +2,6 @@
 # Java's are floats (docs/REFACTOR.md, plan 4, Task 1's findings). java-divergences.txt is what OpenJDK 21 prints for them, and
 # PlanControllerScenarios.test.mjs asserts the lines the core prints instead, so that neither side can move unnoticed. A later task fixes each one and moves its
 # scenario to scenarios.txt.
-@ escape in the middle of a wall drawn at an angle restores the home and posts no edit
-prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
-wall w1 0 0 400 0 7.5 250
-new
-listen home
-mode WALL_CREATION
-click 100 100
-move 200 150
-move 250 180
-escape
-state
-undo
-@ a room drawn by points with the magnetism on
-prefs unit=CENTIMETER magnetism=true
-new
-listen home
-mode ROOM_CREATION
-click 0 0
-move 300 0
-click 300 0
-move 300 200
-click 300 200
-move 0 200
-dblclick 0 200
-state
-undo
-state
-redo
-state
 @ a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo
 prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
 new
@@ -46,14 +17,6 @@ state
 call c.escape
 state
 undo
-state
-@ a wall drawn in inches
-prefs unit=INCH magnetism=true wallthickness=5 wallheight=96
-new
-mode WALL_CREATION
-click 0 0
-move 100 0
-dblclick 100 0
 state
 @ a wall lengthened by typing its length and its angle and committed by a click, then undo and redo
 prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
@@ -81,62 +44,6 @@ select r1
 call r1.getArea
 call c.getSelectableItemAt 1 1
 call c.getRoomAreaAt 359489.95 281546.26
-@ a wall start resized by the mouse, released then undone and redone
-wall w1 0 0 400 0 10 250
-wall w2 400 0 400 300 10 250 start=w1
-new
-listen home
-select w1
-press 0 0
-move 15 10
-move 30 20
-release 30 20
-state
-undo
-state
-redo
-state
-undo
-state
-@ a wall start resized by the mouse, escaped
-wall w1 0 0 400 0 10 250
-wall w2 400 0 400 300 10 250 start=w1
-new
-listen home
-select w1
-press 0 0
-move 15 10
-move 30 20
-escape
-state
-undo
-@ a room point resized by the mouse, released then undone and redone
-room r1 0,0;400,0;400,300;0,300
-new
-listen home
-select r1
-press 0 0
-move 15 10
-move 30 20
-release 30 20
-state
-undo
-state
-redo
-state
-undo
-state
-@ a room point resized by the mouse, escaped
-room r1 0,0;400,0;400,300;0,300
-new
-listen home
-select r1
-press 0 0
-move 15 10
-move 30 20
-escape
-state
-undo
 @ the name of a room rotated by the mouse, released then undone and redone
 room r1 0,0;400,0;400,300;0,300
 call r1.setName s:Kitchen
@@ -229,60 +136,6 @@ select p1
 press 100 40
 move 115 50
 move 130 60
-escape
-state
-undo
-@ a dimension line start resized by the mouse, released then undone and redone
-dim d1 0 0 200 0 20
-new
-listen home
-select d1
-press 0 12
-move 15 22
-move 30 32
-release 30 32
-state
-undo
-state
-redo
-state
-undo
-state
-@ a dimension line start resized by the mouse, escaped
-dim d1 0 0 200 0 20
-new
-listen home
-select d1
-press 0 12
-move 15 22
-move 30 32
-escape
-state
-undo
-@ a dimension line start dragged past its end is reversed, released then undone and redone
-dim d1 0 0 200 0 20
-new
-listen home
-select d1
-press 0 12
-move 125 22
-move 250 32
-release 250 32
-state
-undo
-state
-redo
-state
-undo
-state
-@ a dimension line start dragged past its end is reversed, escaped
-dim d1 0 0 200 0 20
-new
-listen home
-select d1
-press 0 12
-move 125 22
-move 250 32
 escape
 state
 undo

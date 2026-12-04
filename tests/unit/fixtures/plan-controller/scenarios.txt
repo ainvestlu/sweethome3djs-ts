@@ -21626,3 +21626,331 @@ undo
 state
 redo
 state
+@ escape in the middle of a wall drawn at an angle restores the home and posts no edit
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+wall w1 0 0 400 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+click 100 100
+move 200 150
+move 250 180
+escape
+state
+undo
+@ a room drawn by points with the magnetism on
+prefs unit=CENTIMETER magnetism=true
+new
+listen home
+mode ROOM_CREATION
+click 0 0
+move 300 0
+click 300 0
+move 300 200
+click 300 200
+move 0 200
+dblclick 0 200
+state
+undo
+state
+redo
+state
+@ a wall drawn in inches
+prefs unit=INCH magnetism=true wallthickness=5 wallheight=96
+new
+mode WALL_CREATION
+click 0 0
+move 100 0
+dblclick 100 0
+state
+@ a wall start resized by the mouse, released then undone and redone
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+new
+listen home
+select w1
+press 0 0
+move 15 10
+move 30 20
+release 30 20
+state
+undo
+state
+redo
+state
+undo
+state
+@ a wall start resized by the mouse, escaped
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250 start=w1
+new
+listen home
+select w1
+press 0 0
+move 15 10
+move 30 20
+escape
+state
+undo
+@ a room point resized by the mouse, released then undone and redone
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+press 0 0
+move 15 10
+move 30 20
+release 30 20
+state
+undo
+state
+redo
+state
+undo
+state
+@ a room point resized by the mouse, escaped
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+press 0 0
+move 15 10
+move 30 20
+escape
+state
+undo
+@ a dimension line start resized by the mouse, released then undone and redone
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 15 22
+move 30 32
+release 30 32
+state
+undo
+state
+redo
+state
+undo
+state
+@ a dimension line start resized by the mouse, escaped
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 15 22
+move 30 32
+escape
+state
+undo
+@ a dimension line start dragged past its end is reversed, released then undone and redone
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 125 22
+move 250 32
+release 250 32
+state
+undo
+state
+redo
+state
+undo
+state
+@ a dimension line start dragged past its end is reversed, escaped
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 0 12
+move 125 22
+move 250 32
+escape
+state
+undo
+@ a wall drawn with the alignment on, straight along y and at an angle: the end point is Java's float sums (defect 479)
+new
+call c.setScale 1.5
+mode WALL_CREATION
+press -14.889394760131836 -34.56147003173828 align
+release -14.889394760131836 -34.56147003173828
+move -14.889394760131836 -1482.143798828125
+move -14.894920349121094 -34.56792449951172
+move -25.930498123168945 -41.04266357421875
+escape
+state
+@ a wall drawn with the alignment on at the scale 2: the end point is Java's float sums and products (defect 479)
+new
+call c.setScale 2
+mode WALL_CREATION
+press 122.9299545288086 -78 align
+release 122.9299545288086 -78
+move 89.81928253173828 -117.64007568359375
+move 179.5870819091797 -78
+move 122.92363739013672 -78
+escape
+state
+@ a wall drawn with the alignment on, its end projected on the radius by Java's float sum (defect 479)
+new
+call c.setScale 1
+mode WALL_CREATION
+press -271.95196533203125 -221.3160858154297 align
+release -271.95196533203125 -221.3160858154297
+move -321.5730285644531 -262.8838195800781
+move -271.94696044921875 -221.3151092529297
+move -271.9593811035156 -221.31005859375
+escape
+state
+@ a wall drawn with the alignment on along y, at a float difference that rounds to a half: its length is magnetized from the float (defect 479)
+new
+call c.setScale 1.5
+mode WALL_CREATION
+press -30.423755645751953 22.36838722229004 align
+release -30.423755645751953 22.36838722229004
+move -30.423755645751953 55.868385314941406
+escape
+state
+@ a wall drawn with the alignment on along y at the scale 4: the magnetized length is cast to a float before the sum (defect 479)
+new
+call c.setScale 4
+mode WALL_CREATION
+press 0.2480596899986267 -0.21696321666240692 align
+release 0.2480596899986267 -0.21696321666240692
+move 0.2480596899986267 2.1330337524414062
+escape
+state
+@ a wall drawn with the alignment on along x, at a float difference that rounds to a half: its length is magnetized from the float (defect 479)
+new
+call c.setScale 1
+mode WALL_CREATION
+press -0.42632409930229187 0.128241166472435 align
+release -0.42632409930229187 0.128241166472435
+move -33.92632293701172 0.128241166472435
+escape
+state
+@ a wall drawn with the alignment on along x at the scale 4: the magnetized length is cast to a float before the sum (defect 479)
+new
+call c.setScale 4
+mode WALL_CREATION
+press -0.4854048788547516 -0.32882145047187805 align
+release -0.4854048788547516 -0.32882145047187805
+move -0.23540249466896057 -0.32882145047187805
+escape
+state
+@ a wall drawn with the alignment on just off a radius: the angle is taken from float differences (defect 479, y)
+new
+call c.setScale 1
+mode WALL_CREATION
+press -0.21782639622688293 -0.23836052417755127 align
+release -0.21782639622688293 -0.23836052417755127
+move 0.6880401968955994 -3.61910080909729
+escape
+state
+@ a wall drawn with the alignment on just off a radius: the angle is taken from float differences (defect 479, x)
+new
+call c.setScale 4
+mode WALL_CREATION
+press 0.1677449345588684 -0.1259603202342987 align
+release 0.1677449345588684 -0.1259603202342987
+move 1.1930497884750366 -1.1512651443481445
+escape
+state
+@ a wall drawn with the alignment on at the tie of two radii: the abscissa distance is a float difference (defect 479)
+new
+call c.setScale 5
+mode WALL_CREATION
+press 0.20336505770683289 0.46146029233932495 align
+release 0.20336505770683289 0.46146029233932495
+move 1.9083086252212524 4.135103225708008
+escape
+state
+@ a wall drawn with the alignment on at the tie of two radii: the ordinate distance is a float difference (defect 479)
+new
+call c.setScale 1.5
+mode WALL_CREATION
+press -0.29801633954048157 -0.4006541669368744 align
+release -0.29801633954048157 -0.4006541669368744
+move -6.823111534118652 13.658971786499023
+escape
+state
+@ a wall drawn with the alignment on at the tie of two radii: the abscissa on the second radius is cast to a float (defect 479)
+new
+call c.setScale 1.5
+mode WALL_CREATION
+press -36.173179626464844 -38.91318893432617 align
+release -36.173179626464844 -38.91318893432617
+move -7.600391387939453 -52.173866271972656
+escape
+state
+@ a wall drawn with the alignment on at the tie of two radii: the ordinate on the first radius is cast to a float (defect 479)
+new
+call c.setScale 2
+mode WALL_CREATION
+press -0.19339527189731598 -0.024236278608441353 align
+release -0.19339527189731598 -0.024236278608441353
+move 1.1747679710388184 2.92374587059021
+escape
+state
+@ a wall drawn with the alignment on at the tie of two radii: the abscissa gap is a float difference (defect 479)
+new
+call c.setScale 2
+mode WALL_CREATION
+press 0.06874258071184158 -0.018609991297125816 align
+release 0.06874258071184158 -0.018609991297125816
+move -3.291083574295044 15.880257606506348
+escape
+state
+@ a wall drawn with the alignment on, projected on its second radius from a float difference (defect 479)
+new
+call c.setScale 1.5
+mode WALL_CREATION
+press 0.24244843423366547 -0.2754130959510803 align
+release 0.24244843423366547 -0.2754130959510803
+move -30.184215545654297 -8.428213119506836
+escape
+state
+@ a wall drawn with the alignment on, projected on its first radius by a float cast (defect 479)
+new
+call c.setScale 1
+mode WALL_CREATION
+press -0.12992900609970093 -46.459678649902344 align
+release -0.12992900609970093 -46.459678649902344
+move 8.28169059753418 -77.8522720336914
+escape
+state
+@ a wall drawn with the alignment on, projected on its first radius from a float difference (defect 479)
+new
+call c.setScale 1.5
+mode WALL_CREATION
+press 0.19979380071163177 0.01607302576303482 align
+release 0.19979380071163177 0.01607302576303482
+move -27.080005645751953 -15.733925819396973
+escape
+state
+@ a dimension line start resized with the magnetism on to a point the state computes as a double: the abscissa is rounded at entry (defect 479)
+dim d1 200017.96875 200015.109375 200144.46875 200015.109375 20
+new
+listen home
+select d1
+press 200017.96875 200025.109375
+move 199996.625 200005.125
+move 200051.96875 200035.90625
+move 199990.515625 200035.90625
+escape
+state
+@ a dimension line start resized with the magnetism on to a point the state computes as a double: the ordinate is rounded at entry (defect 479)
+dim d1 18.463533401489258 25.212100982666016 279.9284973144531 25.212100982666016 20
+new
+listen home
+select d1
+press 18.463533401489258 35.212100982666016
+move 8.025001525878906 47.193138122558594
+move 22.9586181640625 -13.468440055847168
+move 29.60321617126465 5.248192310333252
+escape
+state

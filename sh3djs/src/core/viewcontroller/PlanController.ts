@@ -10732,17 +10732,23 @@ namespace PlanController {
          * point is approximated depending on the current <code>unit</code> and scale.
          */
         public constructor(xStart: number, yStart: number, x: number, y: number, unit: LengthUnit, maxLengthDelta: number, circleSteps: number = PointWithAngleMagnetism.CIRCLE_STEPS_15_DEG) {
+            // Java's float parameters, differences, casts and sums (PlanController.java:8890-8957, defect 479)
+            xStart = Math.fround(xStart);
+            yStart = Math.fround(yStart);
+            x = Math.fround(x);
+            y = Math.fround(y);
+            maxLengthDelta = Math.fround(maxLengthDelta);
             this.x = x;
             this.y = y;
             if (xStart === x){
-                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(yStart - y), maxLengthDelta);
-                this.y = yStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(y - yStart));
+                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(Math.fround(yStart - y)), maxLengthDelta);
+                this.y = Math.fround(yStart + Math.fround(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(y - yStart)));
             } else if (yStart === y){
-                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(xStart - x), maxLengthDelta);
-                this.x = xStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(x - xStart));
+                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(Math.fround(xStart - x)), maxLengthDelta);
+                this.x = Math.fround(xStart + Math.fround(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(x - xStart)));
             } else {
                 const angleStep: number = 2 * Math.PI / circleSteps;
-                const angle: number = Math.atan2(yStart - y, x - xStart);
+                const angle: number = Math.atan2(Math.fround(yStart - y), Math.fround(x - xStart));
                 const previousStepAngle: number = Math.floor(angle / angleStep) * angleStep;
                 let angle1: number;
                 let tanAngle1: number;
@@ -10761,28 +10767,28 @@ namespace PlanController {
                 }
                 const firstQuarterTanAngle1: number = Math.abs(tanAngle1);
                 const firstQuarterTanAngle2: number = Math.abs(tanAngle2);
-                const xEnd1: number = Math.abs(xStart - x);
-                const yEnd2: number = Math.abs(yStart - y);
+                const xEnd1: number = Math.abs(Math.fround(xStart - x));
+                const yEnd2: number = Math.abs(Math.fround(yStart - y));
                 let xEnd2: number = 0;
                 if (firstQuarterTanAngle2 > 1.0E-10){
-                    xEnd2 = <number>(yEnd2 / firstQuarterTanAngle2);
+                    xEnd2 = Math.fround(yEnd2 / firstQuarterTanAngle2);
                 }
                 let yEnd1: number = 0;
                 if (firstQuarterTanAngle1 < 1.0E10){
-                    yEnd1 = <number>(xEnd1 * firstQuarterTanAngle1);
+                    yEnd1 = Math.fround(xEnd1 * firstQuarterTanAngle1);
                 }
                 let magnetismAngle: number;
-                if (Math.abs(xEnd2 - xEnd1) < Math.abs(yEnd1 - yEnd2)){
+                if (Math.abs(Math.fround(xEnd2 - xEnd1)) < Math.abs(Math.fround(yEnd1 - yEnd2))){
                     magnetismAngle = angle2;
-                    this.x = xStart + <number>((yStart - y) / tanAngle2);
+                    this.x = Math.fround(xStart + Math.fround(Math.fround(yStart - y) / tanAngle2));
                 } else {
                     magnetismAngle = angle1;
-                    this.y = yStart - <number>((x - xStart) * tanAngle1);
+                    this.y = Math.fround(yStart - Math.fround(Math.fround(x - xStart) * tanAngle1));
                 }
-                const magnetizedLength: number = unit.getMagnetizedLength(<number>java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y), maxLengthDelta);
-                this.x = xStart + <number>(magnetizedLength * Math.cos(magnetismAngle));
-                this.y = yStart - <number>(magnetizedLength * Math.sin(magnetismAngle));
-                this.angle = <number>magnetismAngle;
+                const magnetizedLength: number = unit.getMagnetizedLength(Math.fround(java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y)), maxLengthDelta);
+                this.x = Math.fround(xStart + Math.fround(magnetizedLength * Math.cos(magnetismAngle)));
+                this.y = Math.fround(yStart - Math.fround(magnetizedLength * Math.sin(magnetismAngle)));
+                this.angle = Math.fround(magnetismAngle);
             }
         }
 
@@ -10799,7 +10805,7 @@ namespace PlanController {
          * @param {number} x
          */
         setX(x: number) {
-            this.x = x;
+            this.x = Math.fround(x);
         }
 
         /**
@@ -10815,7 +10821,7 @@ namespace PlanController {
          * @param {number} y
          */
         setY(y: number) {
-            this.y = y;
+            this.y = Math.fround(y);
         }
 
         getAngle(): number {

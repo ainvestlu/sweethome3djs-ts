@@ -36,7 +36,7 @@ test('the harness refuses the ids of its own names, the n<digits> ones and an id
 });
 
 // The divergences: scenarios the core cannot pass yet (docs/REFACTOR.md, plan 4, Task 1's findings: the core passes doubles where Java passes floats to the
-// plan view's feedback calls, and a magnetised room point is a different float). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
+// plan view's feedback calls; Task 1's magnetised room point and wall ends went with defect 479). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
 // are the same but for the ones each scenario names, asserted here so that neither side can move unnoticed. The task that fixes one moves its scenario to scenarios.txt.
 const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/divergences.txt', import.meta.url), 'utf8'));
 const javaDivergences = fs.readFileSync(new URL('../../fixtures/plan-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
@@ -57,24 +57,17 @@ const swapFirst = (java, [from, to]) => {
 const TYPED_WALL = [['Wall n1 216.50635 -125.0 false', 'Wall n1 double(216.50635094610968) double(-124.99999999999999) false'],
   ['makePointVisible 216.50635 -125.0', 'makePointVisible double(216.50635094610968) double(-124.99999999999999)']];
 const DIVERGENCES = {
-  // the wall's end point is computed in doubles and given to the view as it is (the model's setXEnd rounds it): 186.60254 and 238.56407 are the floats Java gives
-  'escape in the middle of a wall drawn at an angle restores the home and posts no edit': (java) => swap(java,
-    [['Wall n1 186.60254 150.0', 'Wall n1 double(186.60254037844388) 150.0'], ['Wall n1 238.56407 180.0', 'Wall n1 double(238.5640646055102) 180.0']]),
-  // the room's magnetised points: the first is a double in the view's feedback, the last is a different float in the model too (Java 173.2051, the core 173.20508)
-  'a room drawn by points with the magnetism on': (java) => swap(java, [['Room n1 299.64478 173.0', 'Room n1 double(299.64478970941576) 173.0'],
-    ['Room n1 0.0 173.2051 false', 'Room n1 0.0 double(173.2050807568879) false'], [/173\.2051\b/g, '173.20508']]),
   // the point a typed length and angle give is given to the view as a double (-125.0 is -124.99999999999999 in the core)
   'a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo': (java) => swap(java, TYPED_WALL),
   // the same, at the first line that holds each text (the committed wall's second makePointVisible of 216.50635 -125.0 is a float on both sides): the first point of the wall, then the one the committed wall's next wall starts from
   'a wall lengthened by typing its length and its angle and committed by a click, then undo and redo': (java) => [...TYPED_WALL,
     ['Wall n2 341.50635 91.50635 false', 'Wall n2 double(341.50634908080104) double(91.50635012364475) false'],
     ['makePointVisible 341.50635 91.50635', 'makePointVisible double(341.50634908080104) double(91.50635012364475)']].reduce((lines, pair) => swapFirst(lines, pair), java),
-  'a wall drawn in inches': (java) => swap(java, [['Wall n1 100.33 0.0 false', 'Wall n1 double(100.33) 0.0 false']]),
   // the area text of a room: page code (LengthUnit.js, item 72) formats 51.235 m2 as 51.24 where Java's DecimalFormat, which rounds the double 51.235 (51.23499999999999943...) half even, prints 51.23
   'the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235': (java) => swap(java, [["'51.23 m²'", "'51.24 m²'"]]),
 };
-// The 16 gestures of the state classes (Tasks 5-7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
-// and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4).
+// The 8 gestures of the state classes (Tasks 6-7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
+// and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4; Task 5's defect 479 moved 8 of the first 16 and three of Task 1's divergences, ruling V4-T5-3).
 const storedCore = new Map();
 {
   let current = null;
@@ -90,9 +83,9 @@ const storedCore = new Map();
 for (const [title, lines] of storedCore) {
   DIVERGENCES[title] = () => lines;
 }
-// The five kinds of difference the state classes still have (ruling V4-T4-4): a line where the core differs from Java must be of one of them, so that a regeneration of core-state-gestures.txt
-// after a partial fix cannot freeze a new wrong line.
-const STATE_DIFFERENCES = [/^V setAlignmentFeedback /, /^M \S+ [XY]_(START|END) /, /^M \S+ (NAME_ANGLE|AREA_ANGLE) /, /^V getTextBounds '[^']*' TextStyle\([0-9.]+ false false CENTER\) \S+ \S+ 1\.8325957$/, /^M d2 PITCH /];
+// The three kinds of difference the state classes still have (ruling V4-T4-4; the alignment feedback and the magnetised point left with defect 479, ruling V4-T5-3): a line where the core
+// differs from Java must be of one of them, so that a regeneration of core-state-gestures.txt after a partial fix cannot freeze a new wrong line.
+const STATE_DIFFERENCES = [/^M \S+ (NAME_ANGLE|AREA_ANGLE) /, /^V getTextBounds '[^']*' TextStyle\([0-9.]+ false false CENTER\) \S+ \S+ 1\.8325957$/, /^M d2 PITCH /];
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
     const core = withUndoExceptions(playScenario(page, commands));

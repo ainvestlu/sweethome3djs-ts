@@ -716,6 +716,7 @@ the 15 counted are, in order:
 | 476 | viewcontroller wave, plan 4, Task 4 (V4-T4): the camera, compass and label indicators, the height of a dimension line and a door's area ratio were computed in doubles where Java works in floats | `git log --grep "(V4-T4, defect 476)"` |
 | 477 | viewcontroller wave, plan 4, Task 4 (V4-T4): `getSelectableItemsAt` sorted the furniture at a point by a subtraction where Java uses `-Float.compare` (signed zeros and NaN) | `git log --grep "(V4-T4, defect 477)"` |
 | 478 | viewcontroller wave, plan 4, Task 5 (V4-T5): `ResizedPieceOfFurniture.setPieceOfFurnitureSize` took no float parameters and scaled the sizes in plan in doubles (item 62's `:8738-8739` half) | `git log --grep "(V4-T5, defect 478)"` |
+| 479 | viewcontroller wave, plan 4, Task 5 (V4-T5): `PointWithAngleMagnetism` (the point a wall, room, polyline or dimension line end, or an aligned move, is magnetised to) computed in doubles where Java works in floats | `git log --grep "(V4-T5, defect 479)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6956,6 +6957,25 @@ the hit-test queries, item 24, are out of scope).
   again with its own step reverted (`float-steps.txt`, Task 5 block); a fifth, a group holding a pitched piece resized, escaped and posted, runs the group branch. The entry rounds have no witness: both
   callers hand floats (`PlanController.setPieceOfFurnitureSize`, rounded at its entry, and `reset`, the piece's own sizes); Task 4's entry rounds of `PlanController.setPieceOfFurnitureSize` (`:6610-6612`),
   pinned while this receiver did not round, are now unpinned for that reason (removed together with this method's, the depth and height scenarios of Task 4's fix round 4 turn red).
+
+### PlanController's PointWithAngleMagnetism computed the magnetised point in doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 479)
+
+- Java: `PointWithAngleMagnetism(float xStart, float yStart, float x, float y, LengthUnit unit, float maxLengthDelta, int circleSteps)` (`PlanController.java:8889-8957`) works in floats: the
+  straight cases magnetise `Math.abs(yStart - y)` (a float difference) and add `(float)(magnetizedLength * Math.signum(...))` to the start; the others take the angle from float differences, compare
+  float distances to the two closest radii (`xEnd1`, `yEnd2`, the casts `xEnd2`, `yEnd1`, the float gaps), project the point on the closer radius with a cast and a float sum, magnetise the cast
+  distance, and end at `xStart + (float)(magnetizedLength * Math.cos(angle))`, `yStart - (float)(...)`, `angle = (float)angle`; `setX` and `setY` take floats.
+- Before: every step in doubles (the casts were TypeScript's `<number>`, no rounding). A wall drawn at 30 degrees ended, in the view's alignment feedback, at `186.60254037844388` where Java gives
+  the float `186.60254`; a room drawn with the magnetism on got the point `173.20508` where Java gives `173.2051` (Task 1's divergences); a wall start, a room point and a dimension line start
+  resized by the mouse were among the 16 state gestures of ruling V4-T4-4 (`X_START 0.053353958` where Java gives `0.053359985`), 8 of which this defect alone fixes.
+- After: `Math.fround` of the five float parameters at entry and of each float step, `setX` and `setY` round. The magnetised length is the page's `LengthUnit` (page code, item 61): its result is
+  cast as Java casts it.
+- Reach: every wall, room, polyline and dimension line drawn or resized with the alignment or the magnetism, the selection moved with the alignment (circle steps 4), and the name and area
+  offsets moved with it.
+- Proof: 19 scenarios printed by OpenJDK 21 ("... (defect 479)") and the 11 divergences that now pass and moved to `scenarios.txt` (ruling V4-T5-3), all red before the fix. Each step reverted alone
+  (`float-steps.txt`, Task 5 block): 28 of 33 pinned. Designed points pin the steps that random walls never reach: an emulator of the class (`pwam-emu.mjs`, `witness-search-task5.txt`, search 3)
+  finds points whose magnetised length lies at the rounding boundary of the length unit (k + 1/2) at an angle just off a radius, at the tie of two radii, or at a float difference that rounds to a
+  half. Unpinned: the start's entry rounds (every caller hands a float), the pixel length (the harness's view answers a float; the page's answers the double `1 / scale`, page code), `setX` (its
+  callers hand floats) and the gap `yEnd1 - yEnd2`, unobservable by a proof kept in the ledger (Sterbenz at every tie, or a gap whose operand is below half an ulp).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
