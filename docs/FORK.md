@@ -6893,6 +6893,9 @@ the hit-test queries, item 24, are out of scope).
   float (their sum is a float) and the two differences of the angle test are exact (Sterbenz). 3 scenarios are added (the edges of a room's name given as floats and as doubles, the angle point
   of a label given as doubles, the sums of a piece's name position), each red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21.
 - Fix round 1 (Task 4's review): re-measured (ruling V4-T4-F2): `getSelectableItemsAt`'s text steps and the rest are listed in `float-steps.txt` with their status.
+- Fix rounds 2 to 4 (Task 4's re-reviews): two of the reasons above were wrong: the differences of the angle test are not exact near the origin (pinned in fix rounds 2 and 3), and the sum of the angle point's
+  bounds overflows at 3.0E38 (a label with an empty text: pinned in fix round 4, ruling V4-T4-F3). 10 of the 18 steps are pinned; the 8 others are the angles, points and margins of both methods, which every
+  caller passes as floats. `float-steps.txt` has the status of each.
 
 ### PlanController moved items by doubles where Java adds floats (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 475)
 
@@ -6921,7 +6924,9 @@ the hit-test queries, item 24, are out of scope).
   indicator), red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21. The same expressions appear in the compass resize state (`PlanController.java:15851`,
   `CompassResizeState`, a later task's region): left to that task.
 - Fix round 1 (Task 4's review): the camera sums are pinned: the review's witnesses (the observer camera at four positions and yaws, probes at the middle +/- the margin) are the scenarios "camera sums" and the compass ones "compass sums" (a probe on the side of the compass outside its shape); "searched without a witness" above was wrong for them. The differences with the point are exact (Sterbenz) and stay unpinned; the label elevation point and the text sums are unobservable with the harness's bounds. Counts: `float-steps.txt`.
-- Fix round 2: the differences with the point (`Math.fround(x - middle)`) were called exact by Sterbenz; near the origin they are not (a compass at (0, 0): `0.5 - (-2^-26)`). 12 of the 14 are pinned by near-origin scenarios (19 scenarios, titled "sb ... (defect 476, fix round 2)"); the x differences of the two text angle tests stay unpinned, their anchor coming from the harness's text bounds on a coarse grid. `float-steps.txt` has the status of each.
+- Fix round 2: the differences with the point (`Math.fround(x - middle)`) were called exact by Sterbenz; near the origin they are not (a compass at (0, 0): `0.5 - (-2^-26)`). 12 of the 14 are pinned by near-origin scenarios (19 scenarios, titled "sb ... (defect 476, fix round 2)"); the x differences of the two text angle tests are pinned in fix round 3 (a label with an empty text near the origin). `float-steps.txt` has the status of each.
+- Fix round 4 (ruling V4-T4-F3): the label elevation point's two sums overflow (a pitched label with an empty text at 3.0E38), and the door ratio goes below 1 in floats (a door near x 6.4E6 whose computed ratio is
+  0.99899998639 as a double and 0.999 as a float: Java binds it): "unobservable with the harness's bounds" (fix round 1) and "a quotient that is at least 1" (Proof) were wrong. All 26 steps of the defect are pinned.
 
 ### PlanController sorted the furniture at a point by a difference where Java uses Float.compare (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 477)
 
