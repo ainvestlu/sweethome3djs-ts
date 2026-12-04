@@ -6,15 +6,17 @@
 // `types: []`, keeping only the diagnostics whose file is listed.
 //
 // Usage:
-//   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error
+//   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
+//                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { coreFiles, readList, LIST_PATH } from './core-files.mjs';
+import { countAny } from './count-any.mjs';
 
 export { readList, LIST_PATH };
 
@@ -63,6 +65,19 @@ export function strictProblems(root, files) {
 }
 
 /**
+ * The listed files (repo-relative paths) that hold an `any` type keyword, as `path: N any ...`: stage 3 allows none (V3-T7-F1: the
+ * strict check alone cannot see an explicit `any`, which compiles under `--strict`).
+ */
+export function anyProblems(root, files) {
+  const out = [];
+  for (const f of files) {
+    const n = countAny(readFileSync(join(root, f), 'utf8'));
+    if (n > 0) out.push(`${f}: ${n} any (a file of the strict list has none)`);
+  }
+  return out;
+}
+
+/**
  * Every path of any committed version of the list under git repository <repo> must be in <list>, unless it is no longer in
  * <core> (the file was deleted). Throws when the history cannot be read (no repository) or is cut (a shallow clone, whose
  * `git log` ends at the cut without an error, so a file that left the list before it would pass): never skipped silently.
@@ -103,7 +118,7 @@ function main(argv) {
   let problems;
   if (mode === '--check') {
     problems = listProblems(list, core);
-    if (problems.length === 0) problems = strictProblems(root, list);
+    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
     problems = historyProblems(root, list, core);

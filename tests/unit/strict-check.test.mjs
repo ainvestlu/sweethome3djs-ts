@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -99,5 +99,24 @@ test('--check with sh3djs/strict-files.json missing says so by name and exits 1,
     assert.equal(r.status, 1);
     assert.match(r.stderr, /^sh3djs\/strict-files\.json is missing under /);
     assert.doesNotMatch(r.stderr, /ENOENT|\n\s+at /);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('anyProblems names a listed file with an explicit any, counted as the ratchet counts it (V3-T7-F1)', () => {
+  const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: 'var a: any = 1;\nvar b = <any>a;\nvar c: Array<any> = [];\n// any in a comment\n' });
+  try {
+    assert.deepEqual(anyProblems(root, [GOOD]), []);
+    assert.deepEqual(anyProblems(root, []), []);
+    assert.deepEqual(anyProblems(root, [GOOD, BAD]), [`${BAD}: 3 any (a file of the strict list has none)`]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--check fails on a listed file with an any that compiles under --strict', () => {
+  const { root, put } = tree({ [BAD]: 'var a: any = 1;\n' });
+  try {
+    put(LIST_PATH, JSON.stringify([BAD]));
+    const r = spawnSync('node', [join(dirname(fileURLToPath(import.meta.url)), '../../bin/lib/strict-check.mjs'), '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Bad\.ts: 1 any/);
   } finally { rmSync(root, { recursive: true }); }
 });
