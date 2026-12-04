@@ -713,6 +713,7 @@ the 15 counted are, in order:
 | 473 | viewcontroller wave, plan 4, Task 4 (V4-T4): the `post*` methods of the edits kept the old values they were given as doubles, and `postWallArcExtent` compared Floats with `===` | `git log --grep "(V4-T4, defect 473)"` |
 | 474 | viewcontroller wave, plan 4, Task 4 (V4-T4): the text hit tests of `PlanController` (`isItemTextAt`, `isTextAnglePointAt`) kept doubles where Java works in floats (item 71, the `:5273` and `:5511` halves) | `git log --grep "(V4-T4, defect 474)"` |
 | 475 | viewcontroller wave, plan 4, Task 4 (V4-T4): `moveItems` and its helpers moved the items by the doubles they were given where Java adds floats | `git log --grep "(V4-T4, defect 475)"` |
+| 476 | viewcontroller wave, plan 4, Task 4 (V4-T4): the camera, compass and label indicators, the height of a dimension line and a door's area ratio were computed in doubles where Java works in floats | `git log --grep "(V4-T4, defect 476)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6899,6 +6900,20 @@ the hit-test queries, item 24, are out of scope).
 - Proof: of the 10 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (`dx` and `dy` of `moveItems`: reverting one alone turns a scenario red); the other 8
   are listed one by one with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt`: their receivers round again. 2 scenarios are added, red before the fix (seen: run on the
   previous commit's core), printed by OpenJDK 21.
+
+### PlanController computed the middle of the indicators of a camera, a compass and a label, and the height of a dimension line, in doubles (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 476)
+
+- Java: three float computations of the region that the core did in doubles: `postDimensionLineHeight`'s `final float newHeight = dimensionLine.getElevationEnd() - dimensionLine.getElevationStart()`
+  (`PlanController.java:8228`); the middle of two points of a camera, a compass or a label's text bounds, `float xMiddle... = (points[i][0] + points[j][0]) / 2` and `Math.abs(x - xMiddle...) <= margin`
+  (`:5591-5694`, `:5550-5590`); and `new Room(piecePoints).getArea() / getArea(pieceAreaIntersection) > 0.999` (`:6266`), a float quotient compared with the double 0.999.
+- Before: the height was the double difference (an elevation dimension line from 0.1 to 300.3 has the float height 300.19998 for Java and the core posted an edit when asked with that height), and
+  the camera's middle was the double half sum, so with the observer camera at (100000.0078125, 100000.0234375) a point 99971.796875 away on the yaw indicator was a hit for Java and a miss for the core.
+- After: `Math.fround` of the difference, of the sums (the halving is exact) and of the differences with the point (exact for floats of the same binade, kept for the Java type), and of the quotient.
+- Proof: of the 26 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (the difference of `postDimensionLineHeight` and the x sum of the camera's yaw indicator: reverting
+  one alone turns a scenario red); the other 24 are listed one by one with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt` (exact differences, the harness's text bounds, a quotient
+  that is at least 1, and sums searched without a witness: the programs and results are in `tests/unit/fixtures/plan-controller/witness-search-task4.txt`). 2 scenarios are added (the height, the yaw
+  indicator), red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21. The same expressions appear in the compass resize state (`PlanController.java:15851`,
+  `CompassResizeState`, a later task's region): left to that task.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

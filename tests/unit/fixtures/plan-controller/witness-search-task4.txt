@@ -1,0 +1,86 @@
+# The searches of Task 4 (viewcontroller wave, plan 4, rulings V4-T4-2 and V4-T4-9): programs, kept as "#" lines, and what they found. Each is a node script run from the repo root
+# on scenario files that are played by OpenJDK 21 (the program of java-output.txt, with the file as its argument) and by the core, whose lines are compared.
+#
+# 1. genHits.mjs (node genHits.mjs <seed> <count>): one item of each kind selected, every hit test of PlanController called 120 times at doubles within the item's reach (scales 1, 1.4970827102661133, 3, 0.5).
+#    Seeds 1-6 (64 + 5 x 200 scenarios, 126 720 calls): no line differs from Java with the entry rounds of the hit tests removed or kept, as the receivers (Room, Wall, DimensionLine, Polyline,
+#    HomePieceOfFurniture, Label, Camera, Compass) round their float parameters at entry (V4-T4-2).
+# // witness search for the entry rounds of the hit tests (PlanController.java:4827-5700): scenes of one item of every kind, each hit method called at points that are doubles, a few ulps around the
+# // margin ring of the item's outline (x and y at float grid +/- fractions); usage: node genHits.mjs seed count > file
+# let seed = Number(process.argv[2] || 1); const count = Number(process.argv[3] || 50);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const scenes = [
+#   { setup: ['dim d1 0 0 200 0 20'], sel: 'd1', methods: ['getResizedDimensionLineStartAt', 'getResizedDimensionLineEndAt', 'getOffsetDimensionLineAt'], cx: 100, cy: 10, r: 130 },
+#   { setup: ['elevdim d2 300 40 0 250 15'], sel: 'd2', methods: ['getPitchRotatedDimensionLineAt', 'getElevatedDimensionLineAt', 'getHeightResizedDimensionLineAt', 'getOffsetDimensionLineAt'], cx: 300, cy: 50, r: 30 },
+#   { setup: ['poly pl1 0,100;100,150;200,100 thickness=2 closed=false'], sel: 'pl1', methods: ['getResizedPolylineAt'], cx: 100, cy: 125, r: 120 },
+#   { setup: ['piece p1 60 40 80 100 100 0 0.4', 'call p1.setName s:Chair', 'call p1.setNameVisible true', 'call p1.setNameYOffset -50'], sel: 'p1', methods: ['getRotatedPieceOfFurnitureAt', 'getElevatedPieceOfFurnitureAt', 'getHeightResizedPieceOfFurnitureAt', 'getWidthAndDepthResizedPieceOfFurnitureAt', 'getPieceOfFurnitureNameAt', 'getPieceOfFurnitureRotatedNameAt', 'getPitchRotatedPieceOfFurnitureAt'], cx: 100, cy: 80, r: 80 },
+#   { setup: ['label lb1 Note 100 100', 'call lb1.setAngle 0.4', 'call lb1.setPitch 0.3'], sel: 'lb1', methods: ['getRotatedLabelAt', 'getElevatedLabelAt'], cx: 100, cy: 95, r: 25 },
+#   { setup: ['call compass.setX 100', 'call compass.setY 100', 'call compass.setDiameter 80'], sel: 'compass', methods: ['getRotatedCompassAt', 'getResizedCompassAt'], cx: 120, cy: 120, r: 60 },
+#   { setup: ['piece lt1 60 40 80 100 100 0 0.4 kind=light'], sel: 'lt1', methods: ['getModifiedLightPowerAt'], cx: 80, cy: 110, r: 40 },
+#   { setup: ['room r1 0,0;100,0;100,100;0,100', 'call r1.setName s:Kitchen'], sel: 'r1', methods: ['getSelectableItemAt', 'getSelectableItemsAt', 'isItemSelectedAt'], cx: 50, cy: 50, r: 130 },
+# ];
+# const out = [];
+# for (let n = 0; n < count; n++) {
+#   const sc = scenes[n % scenes.length]; const scale = [1, 1.4970827102661133, 3, 0.5][n % 4];
+#   const L = [...sc.setup, 'new', 'call c.setScale ' + scale, `select ${sc.sel}`];
+#   for (let k = 0; k < 120; k++) {
+#     const ulp = 2 ** -17;
+#     const x = sc.cx + (rnd() - 0.5) * 2 * sc.r + Math.round((rnd() - 0.5) * 8) * ulp * rnd();
+#     const y = sc.cy + (rnd() - 0.5) * 2 * sc.r + Math.round((rnd() - 0.5) * 8) * ulp * rnd();
+#     const m = sc.methods[k % sc.methods.length];
+#     L.push(`call c.${m} d:${x} d:${y}`);
+#   }
+#   out.push(`@ hits ${process.argv[2]}-${n}`, ...L);
+# }
+# console.log(out.join('\n'));
+#
+# 2. the room point search (gen471y.mjs, node gen471y.mjs <seed>): points that are doubles beside the tie of two sides of a room; with the y round of addPointToSelectedRoom removed 1 of the 200
+#    scenarios of seed 1 differs (its call is the scenario of defect 471); with the x round removed the scenario of defect 471 differs.
+# let seed = Number(process.argv[2] || 1);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const out = [];
+# for (let n = 0; n < 200; n++) {
+#   const off = [0, 100000, 1000][n % 3]; const w = 200 + Math.floor(rnd() * 100), h = 100 + Math.floor(rnd() * 100);
+#   const L = [`room r1 ${off},${off};${off + w},${off};${off + w},${off + h};${off},${off + h}`, 'new', 'listen home', 'select r1'];
+#   for (let k = 0; k < 6; k++) {
+#     // a point near the diagonal region of a corner: equidistant to two segments within a few float ulps
+#     const ulp = off >= 100000 ? 0.0078125 : off >= 1000 ? 0.00006103515625 : 0.00000762939453125;
+#     const base = rnd() < 0.5 ? off + w + 10 : off - 10;
+#     const x = base + Math.floor(rnd() * 8) * ulp, y = (rnd() < 0.5 ? off - 10 : off + h + 10) + (rnd() - 0.5) * ulp * 2;
+#     L.push(`call c.addPointToSelectedRoom d:${x} d:${y}`, 'undo');
+#   }
+#   out.push(`@ y${process.argv[2]}-${n}`, ...L);
+# }
+# console.log(out.join('\n'));
+#
+# 3. the camera search (witness of defect 476): the observer camera at (100000.0078125, 100000.0234375), yaw 0.3; for each of the three indicators one call per float step (2^-7) from -1100 to 1099 steps
+#    on x and on y around the indicator found by a 4 cm scan (yaw 99976 99991, elevation 100002 99988, pitch 100024 100008). Only the yaw indicator differs, once, at x = 99971.796875:
+#    the camera sums are pinned for its x only; the other five (the y sum of the yaw indicator and both sums of the two other indicators) are searched without a witness.
+# call: c.getYawRotatedCameraAt/getElevatedCameraAt/getPitchRotatedCameraAt (px + k * 0.0078125) py ; px (py + k * 0.0078125), k = -1100..1099
+#
+# 4. wcomp2.mjs: 40 compasses at x, y in 100000 + n * 2^-7 (n < 64), diameters 80, 90.5 and 100.25, a random north direction; the hit point of each indicator found by a 2 cm scan, then 129 calls per axis
+#    around it, one per float step: 0 of 40 scenarios differ from Java with the plain sum of the compass middle (the compass points sum exactly), so the four compass sums are searched without a witness.
+# import { loadCore } from 'tests/unit/support/core.mjs';
+# import { playScenario } from 'tests/unit/support/plan-scenarios.mjs';
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const u = 0.0078125; const out = [];
+# for (let n = 0; n < 40; n++) {
+#   const x = 100000 + Math.floor(rnd() * 64) * u, y = 100000 + Math.floor(rnd() * 64) * u, d = [80, 90.5, 100.25][n % 3], dir = Math.fround(rnd() * 6);
+#   const setup = [`call compass.setX ${x}`, `call compass.setY ${y}`, `call compass.setDiameter ${d}`, `call compass.setNorthDirection ${dir}`, 'new', 'select compass'];
+#   const found = {};
+#   for (const m of ['getRotatedCompassAt', 'getResizedCompassAt']) {
+#     const calls = []; const pts = [];
+#     for (let px = x - d; px <= x + d; px += 2) for (let py = y - d; py <= y + d; py += 2) { calls.push(`call c.${m} ${px} ${py}`); pts.push([px, py]); }
+#     const lines = playScenario(page, [...setup, ...calls]); const res = []; let last = false;
+#     for (const l of lines) { if (l.startsWith('A call c.' + m)) last = true; else if (l.startsWith('R ') && last) { res.push(l); last = false; } }
+#     const hit = pts.filter((p, i) => res[i] && res[i] !== 'R null');
+#     if (hit.length) found[m] = hit[Math.floor(hit.length / 2)];
+#   }
+#   const L = [`@ compass cfg ${n}`, ...setup];
+#   for (const [m, [px, py]] of Object.entries(found)) {
+#     for (let k = -64; k <= 64; k++) { L.push(`call c.${m} ${px + k * u} ${py}`); L.push(`call c.${m} ${px} ${py + k * u}`); }
+#   }
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#

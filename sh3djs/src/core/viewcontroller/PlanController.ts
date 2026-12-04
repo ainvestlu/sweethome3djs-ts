@@ -5140,10 +5140,10 @@ class PlanController extends FurnitureController implements Controller {
                         pointX = textBounds[2][0];
                         pointY = textBounds[2][1];
                     } else {
-                        pointX = (textBounds[2][0] + textBounds[3][0]) / 2;
-                        pointY = (textBounds[2][1] + textBounds[3][1]) / 2;
+                        pointX = Math.fround(textBounds[2][0] + textBounds[3][0]) / 2;
+                        pointY = Math.fround(textBounds[2][1] + textBounds[3][1]) / 2;
                     }
-                    if (Math.abs(x - pointX) <= margin && Math.abs(y - pointY) <= margin){
+                    if (Math.abs(Math.fround(x - pointX)) <= margin && Math.abs(Math.fround(y - pointY)) <= margin){
                         return label;
                     }
                 }
@@ -5166,9 +5166,9 @@ class PlanController extends FurnitureController implements Controller {
             const camera: ObserverCamera = <ObserverCamera><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
-            const xMiddleFirstAndLastPoint: number = (cameraPoints[0][0] + cameraPoints[3][0]) / 2;
-            const yMiddleFirstAndLastPoint: number = (cameraPoints[0][1] + cameraPoints[3][1]) / 2;
-            if (Math.abs(x - xMiddleFirstAndLastPoint) <= margin && Math.abs(y - yMiddleFirstAndLastPoint) <= margin && !camera.containsPoint(x, y, 0)){
+            const xMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2;
+            const yMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[0][1] + cameraPoints[3][1]) / 2;
+            if (Math.abs(Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.containsPoint(x, y, 0)){
                 return camera;
             }
         }
@@ -5189,9 +5189,9 @@ class PlanController extends FurnitureController implements Controller {
             const camera: ObserverCamera = <ObserverCamera><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
-            const xMiddleFirstAndLastPoint: number = (cameraPoints[1][0] + cameraPoints[2][0]) / 2;
-            const yMiddleFirstAndLastPoint: number = (cameraPoints[1][1] + cameraPoints[2][1]) / 2;
-            if (Math.abs(x - xMiddleFirstAndLastPoint) <= margin && Math.abs(y - yMiddleFirstAndLastPoint) <= margin && !camera.containsPoint(x, y, 0)){
+            const xMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2;
+            const yMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[1][1] + cameraPoints[2][1]) / 2;
+            if (Math.abs(Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.containsPoint(x, y, 0)){
                 return camera;
             }
         }
@@ -5212,9 +5212,9 @@ class PlanController extends FurnitureController implements Controller {
             const camera: ObserverCamera = <ObserverCamera><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
-            const xMiddleFirstAndSecondPoint: number = (cameraPoints[0][0] + cameraPoints[1][0]) / 2;
-            const yMiddleFirstAndSecondPoint: number = (cameraPoints[0][1] + cameraPoints[1][1]) / 2;
-            if (Math.abs(x - xMiddleFirstAndSecondPoint) <= margin && Math.abs(y - yMiddleFirstAndSecondPoint) <= margin && !camera.containsPoint(x, y, 0)){
+            const xMiddleFirstAndSecondPoint: number = Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2;
+            const yMiddleFirstAndSecondPoint: number = Math.fround(cameraPoints[0][1] + cameraPoints[1][1]) / 2;
+            if (Math.abs(Math.fround(x - xMiddleFirstAndSecondPoint)) <= margin && Math.abs(Math.fround(y - yMiddleFirstAndSecondPoint)) <= margin && !camera.containsPoint(x, y, 0)){
                 return camera;
             }
         }
@@ -5235,9 +5235,9 @@ class PlanController extends FurnitureController implements Controller {
             const compass: Compass = <Compass><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
             const compassPoints: number[][] = compass.getPoints();
-            const xMiddleThirdAndFourthPoint: number = (compassPoints[2][0] + compassPoints[3][0]) / 2;
-            const yMiddleThirdAndFourthPoint: number = (compassPoints[2][1] + compassPoints[3][1]) / 2;
-            if (Math.abs(x - xMiddleThirdAndFourthPoint) <= margin && Math.abs(y - yMiddleThirdAndFourthPoint) <= margin && !compass.containsPoint(x, y, 0)){
+            const xMiddleThirdAndFourthPoint: number = Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2;
+            const yMiddleThirdAndFourthPoint: number = Math.fround(compassPoints[2][1] + compassPoints[3][1]) / 2;
+            if (Math.abs(Math.fround(x - xMiddleThirdAndFourthPoint)) <= margin && Math.abs(Math.fround(y - yMiddleThirdAndFourthPoint)) <= margin && !compass.containsPoint(x, y, 0)){
                 return compass;
             }
         }
@@ -5258,9 +5258,9 @@ class PlanController extends FurnitureController implements Controller {
             const compass: Compass = <Compass><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
             const compassPoints: number[][] = compass.getPoints();
-            const xMiddleSecondAndThirdPoint: number = (compassPoints[1][0] + compassPoints[2][0]) / 2;
-            const yMiddleSecondAndThirdPoint: number = (compassPoints[1][1] + compassPoints[2][1]) / 2;
-            if (Math.abs(x - xMiddleSecondAndThirdPoint) <= margin && Math.abs(y - yMiddleSecondAndThirdPoint) <= margin && !compass.containsPoint(x, y, 0)){
+            const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
+            const yMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
+            if (Math.abs(Math.fround(x - xMiddleSecondAndThirdPoint)) <= margin && Math.abs(Math.fround(y - yMiddleSecondAndThirdPoint)) <= margin && !compass.containsPoint(x, y, 0)){
                 return compass;
             }
         }
@@ -5687,7 +5687,7 @@ class PlanController extends FurnitureController implements Controller {
                         const piecePoints: number[][] = piece.getPoints();
                         const pieceAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(piecePoints));
                         pieceAreaIntersection.intersect(wallsArea);
-                        if (!pieceAreaIntersection.isEmpty() && new Room(piecePoints).getArea() / this.getArea(pieceAreaIntersection) > 0.999){
+                        if (!pieceAreaIntersection.isEmpty() && Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIntersection)) > 0.999){
                             (<HomeDoorOrWindow>piece).setBoundToWall(true);
                         }
                     }
@@ -6697,7 +6697,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     postDimensionLineHeight(dimensionLine: DimensionLine, oldHeight: number) {
         oldHeight = Math.fround(oldHeight);
-        const newHeight: number = dimensionLine.getElevationEnd() - dimensionLine.getElevationStart();
+        const newHeight: number = Math.fround(dimensionLine.getElevationEnd() - dimensionLine.getElevationStart());
         if (newHeight !== oldHeight){
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DimensionLineHeightResizingUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldHeight, dimensionLine, newHeight));
         }

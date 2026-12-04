@@ -12733,3 +12733,23 @@ state
 undo
 call c.moveItems list:w0,r1,p1 d:0 d:21.69988298758002
 state
+@ postDimensionLineHeight takes the height of an elevation dimension line as the float difference of its elevations (defect 476)
+elevdim d1 300 40 0.1 300.3 15
+new
+listen home
+select d1
+call c.postDimensionLineHeight i:d1 300.19998
+call c.postDimensionLineHeight i:d1 300.2
+call c.postDimensionLineHeight i:d1 250
+undo
+state
+@ the yaw indicator of the observer camera is found at the float middle of two of its points (defect 476)
+call obs.setX 100000.0078125
+call obs.setY 100000.0234375
+call obs.setYaw 0.3
+new
+call home.setCamera i:obs
+select obs
+call c.getYawRotatedCameraAt 99971.796875 99991
+call c.getYawRotatedCameraAt 99971.8046875 99991
+call c.getYawRotatedCameraAt 99971.7890625 99991

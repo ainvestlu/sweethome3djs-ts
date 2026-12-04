@@ -40064,3 +40064,46 @@ W w0 10.5 450.41412 300.5 429.32416 th=7.5 h=250.0 arc=null start=null end=null 
 RM r1 [[0.0, 259.22412], [100.0, 259.22412], [100.0, 332.98413]] lvl=null
 P p1 100.3 429.32416 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ postDimensionLineHeight takes the height of an elevation dimension line as the float difference of its elevations (defect 476)
+A elevdim d1 300 40 0.1 300.3 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A call c.postDimensionLineHeight i:d1 300.19998
+A call c.postDimensionLineHeight i:d1 300.2
+U posted undoDimensionLineHeightResizeName undo=Undo undoDimensionLineHeightResizeName redo=Redo undoDimensionLineHeightResizeName significant=true
+A call c.postDimensionLineHeight i:d1 250
+U posted undoDimensionLineHeightResizeName undo=Undo undoDimensionLineHeightResizeName redo=Redo undoDimensionLineHeightResizeName significant=true
+A undo
+U undo Undo undoDimensionLineHeightResizeName
+M d1 ELEVATION_END 300.3 250.1
+V setResizeIndicatorVisible true
+M selection d1
+V makeSelectionVisible
+A state
+D d1 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the yaw indicator of the observer camera is found at the float middle of two of its points (defect 476)
+A call obs.setX 100000.0078125
+A call obs.setY 100000.0234375
+A call obs.setYaw 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getYawRotatedCameraAt 99971.796875 99991
+R obs
+A call c.getYawRotatedCameraAt 99971.8046875 99991
+R obs
+A call c.getYawRotatedCameraAt 99971.7890625 99991
+R null
