@@ -2,8 +2,8 @@
 # on scenario files that are played by OpenJDK 21 (the program of java-output.txt, with the file as its argument) and by the core, whose lines are compared.
 #
 # 1. genHits.mjs (node genHits.mjs <seed> <count>): one item of each kind selected, every hit test of PlanController called 120 times at doubles within the item's reach (scales 1, 1.4970827102661133, 3, 0.5).
-#    Seeds 1-7 (64 + 5 x 200 + 100 scenarios, 139 680 calls): no line differs from Java with the entry rounds of the hit tests removed or kept, as the receivers (Room, Wall, DimensionLine, Polyline,
-#    HomePieceOfFurniture, Label, Camera, Compass) round their float parameters at entry (V4-T4-2).
+#    Seeds 1-7 (64 + 5 x 200 + 100 scenarios, 139 680 calls): no line differs from Java with the entry rounds of the hit tests removed or kept. THIS IS NOT EVIDENCE of the absence of a witness (fix round 1 of the
+#    review): the positions are drawn uniformly within the item's reach and almost never fall within an ulp of a margin edge, where a model hit test that does not round shows its double. Search 5 replaces it.
 # // witness search for the entry rounds of the hit tests (PlanController.java:4827-5700): scenes of one item of every kind, each hit method called at points that are doubles, a few ulps around the
 # // margin ring of the item's outline (x and y at float grid +/- fractions); usage: node genHits.mjs seed count > file
 # let seed = Number(process.argv[2] || 1); const count = Number(process.argv[3] || 50);
@@ -54,11 +54,11 @@
 #
 # 3. the camera search (witness of defect 476): the observer camera at (100000.0078125, 100000.0234375), yaw 0.3; for each of the three indicators one call per float step (2^-7) from -1100 to 1099 steps
 #    on x and on y around the indicator found by a 4 cm scan (yaw 99976 99991, elevation 100002 99988, pitch 100024 100008). Only the yaw indicator differs, once, at x = 99971.796875:
-#    the camera sums are pinned for its x only; the other five (the y sum of the yaw indicator and both sums of the two other indicators) are searched without a witness.
+#    the camera sums are pinned for the x sum of the yaw indicator only. WRONG for the others (fix round 1): the review's search 6 below, over four camera positions and yaws, finds witnesses.
 # call: c.getYawRotatedCameraAt/getElevatedCameraAt/getPitchRotatedCameraAt (px + k * 0.0078125) py ; px (py + k * 0.0078125), k = -1100..1099
 #
 # 4. wcomp2.mjs: 40 compasses at x, y in 100000 + n * 2^-7 (n < 64), diameters 80, 90.5 and 100.25, a random north direction; the hit point of each indicator found by a 2 cm scan, then 129 calls per axis
-#    around it, one per float step: 0 of 40 scenarios differ from Java with the plain sum of the compass middle (the compass points sum exactly), so the four compass sums are searched without a witness.
+#    around it, one per float step: 0 of 40 scenarios differ from Java with the plain sum of the compass middle. WRONG (fix round 1): probes on the margin's edge with the other coordinate off the middle (search 6) find witnesses.
 # import { loadCore } from 'tests/unit/support/core.mjs';
 # import { playScenario } from 'tests/unit/support/plan-scenarios.mjs';
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
@@ -84,3 +84,97 @@
 # }
 # console.log(out.join('\n'));
 #
+#
+# 5. genWit.mjs (node genWit.mjs, fix round 1): for each hit method of ten scenes (a dimension line, an elevation dimension line, a polyline, pieces, a light, a label, the compass, the camera, a room with and without walls, a wall),
+#    at scales 1 and 3: a hit point found by a 2 cm scan, then along each axis direction the hit/miss boundary (in floats) found by bisection on the fixed core, and the probes are the doubles between the last
+#    float that hits and the first that misses (eight per direction, three start points). Played on the core with the entry rounds removed (the tree of c229a12 with the room point rounds stripped) 78 of the 88
+#    scenarios differ from Java's output, none on the fixed core: every method but those listed in float-steps.txt has its witness. The scenarios are in scenarios.txt, titled "... at the doubles between the last float that
+#    hits and the first that misses".
+# // Designed witnesses for the entry rounds of the hit tests (fix round 1, ruling V4-T4-F2): for each hit method of a scene, a hit point is found by a scan, then, along each of the four axis
+# // directions, the hit/miss boundary (in floats) by bisection on the fixed core; the probes are the doubles that lie between the last float that hits and the first float that misses, which a
+# // core that does not round its point at entry answers by the exact double and Java by the nearest float. usage: node genWit.mjs > wit.txt
+# const root = process.env.REPO || '<repo>';
+# const { loadCore } = await import(root + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(root + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+# const fr = (v) => { f32[0] = v; return f32[0]; };
+# const stepf = (v, dir) => { f32[0] = v; u32[0] += (v >= 0) === (dir > 0) ? 1 : -1; return f32[0]; };
+# // [title, setup lines, select lines (after new), methods, argument form: 'xy' | 'room' (i:r1 x y), scale]
+# const S = [
+#   ['dimension line', ['dim d1 0 0 200 0 20'], ['select d1'], ['getResizedDimensionLineStartAt', 'getResizedDimensionLineEndAt', 'getOffsetDimensionLineAt'], 'xy', 0, 10, 100],
+#   ['elevation dimension line', ['elevdim d2 300 40 0 250 15'], ['select d2'], ['getPitchRotatedDimensionLineAt', 'getElevatedDimensionLineAt', 'getHeightResizedDimensionLineAt', 'getOffsetDimensionLineAt'], 'xy', 300, 50, 30],
+#   ['polyline', ['poly pl1 100,0;200,50;300,0 thickness=2 closed=false'], ['select pl1'], ['getResizedPolylineAt'], 'xy', 200, 25, 120],
+#   ['piece', ['piece p1 60 40 80 300 300 0 0.4', 'call p1.setName s:Chair', 'call p1.setNameVisible true', 'call p1.setNameYOffset -50', 'piece p2 60 40 80 600 300 0 0'], ['select p1'],
+#     ['getRotatedPieceOfFurnitureAt', 'getElevatedPieceOfFurnitureAt', 'getHeightResizedPieceOfFurnitureAt', 'getWidthAndDepthResizedPieceOfFurnitureAt', 'getPieceOfFurnitureNameAt', 'getPieceOfFurnitureRotatedNameAt', 'getPitchRotatedPieceOfFurnitureAt'], 'xy', 300, 280, 80],
+#   ['axis piece', ['piece p1 60 40 80 300 300 0 0'], ['select p1'], ['getRotatedPieceOfFurnitureAt', 'getElevatedPieceOfFurnitureAt', 'getHeightResizedPieceOfFurnitureAt', 'getWidthAndDepthResizedPieceOfFurnitureAt', 'getSelectableItemAt', 'getSelectableItemsAt', 'getSelectableItemAt| false', 'getSelectableItemsAt| true false'], 'xy', 300, 300, 80],
+#   ['pitched piece', ['piece p1 60 40 80 300 300 0 0.4 pitch=0.3'], ['select p1'], ['getPitchRotatedPieceOfFurnitureAt', 'getRollRotatedPieceOfFurnitureAt'], 'xy', 300, 300, 80],
+#   ['rolled piece', ['piece p1 60 40 80 300 300 0 0.4', 'call p1.setRoll 0.3'], ['select p1'], ['getRollRotatedPieceOfFurnitureAt', 'getPitchRotatedPieceOfFurnitureAt'], 'xy', 300, 300, 80],
+#   ['light', ['piece lt1 60 40 80 300 300 0 0 kind=light'], ['select lt1'], ['getModifiedLightPowerAt'], 'xy', 300, 300, 80],
+#   ['label', ['label lb1 Note 500 500', 'call lb1.setAngle 0.4', 'call lb1.setPitch 0.3'], ['select lb1'], ['getRotatedLabelAt', 'getElevatedLabelAt', 'getSelectableItemAt', 'getSelectableItemsAt'], 'xy', 500, 495, 25],
+#   ['compass', ['call compass.setX 100', 'call compass.setY 100', 'call compass.setDiameter 80'], ['select compass'], ['getRotatedCompassAt', 'getResizedCompassAt', 'getSelectableItemAt'], 'xy', 120, 120, 60],
+#   ['camera', [], ['call home.setCamera i:obs', 'select obs'], ['getYawRotatedCameraAt', 'getPitchRotatedCameraAt', 'getElevatedCameraAt', 'getSelectableItemAt'], 'xy', 50, 50, 40],
+#   ['room', ['room r1 100,0;200,0;200,100;100,100', 'call r1.setName s:Kitchen'], ['select r1'], ['isRoomPointDeletableAt', 'isRoomPointsComputableAt', 'getSelectableItemAt', 'getSelectableItemsAt', 'isItemSelectedAt'], 'room', 100, 0, 130],
+#   ['room with walls', ['wall w1 0 0 400 0 10 250', 'wall w2 400 0 400 300 10 250 start=w1', 'wall w3 400 300 0 300 10 250 start=w2', 'wall w4 0 300 0 0 10 250 start=w3 end=w1', 'room r1 394,5;395,295;5,295;5,5'], ['select r1'], ['isRoomPointsComputableAt'], 'room', 200, 150, 160],
+#   ['wall', ['wall w1 100 0 400 0 10 250'], ['select w1'], ['getSelectableItemAt', 'getSelectableItemsAt', 'getSelectableItemAt| false', 'getSelectableItemsAt| true false', 'isItemSelectedAt'], 'xy', 250, 0, 60],
+# ];
+# const out = [];
+# for (const [title, setup, sel, methods, form, cx, cy, r] of S) {
+#   for (const scale of [1, 3]) {
+#     const head = [...setup, 'new', ...(scale === 1 ? [] : [`call c.setScale ${scale}`]), ...sel];
+#     const run = (m, pts) => {
+#       const [mm, suf = ''] = m.split('|'); const calls = pts.map(([x, y]) => `call c.${mm} ${form === 'room' && /^isRoomPoint/.test(mm) ? 'i:r1 ' : ''}d:${x} d:${y}${suf}`);
+#       const lines = playScenario(page, [...head, ...calls]); const res = []; let last = false;
+#       for (const l of lines) { if (l.startsWith('A call c.' + mm)) last = true; else if (l.startsWith('R ') && last) { res.push(l); last = false; } }
+#       return res;
+#     };
+#     for (const m of methods) {
+#       const base = run(m, [[cx + 5000, cy + 5000]])[0];
+#       const pts = []; for (let x = cx - r; x <= cx + r; x += 2) for (let y = cy - r; y <= cy + r; y += 2) pts.push([x, y]);
+#       const res = run(m, pts); const hits = pts.filter((p, i) => res[i] !== base);
+#       if (!hits.length) continue;
+#       const probes = [];
+#       const starts = [0, 1, 2].map((k) => hits[Math.floor((hits.length - 1) * k / 2)]).filter((p, i, a) => a.findIndex((q) => q[0] === p[0] && q[1] === p[1]) === i);
+#       for (const hit of starts) {
+#       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+#         // outward from the hit point along (dx, dy) until the miss
+#         let t = 0; let lo = null, hi = null;
+#         const at = (s) => run(m, [[hit[0] + dx * s, hit[1] + dy * s]])[0] !== base;
+#         for (let s = 0; s <= 300; s += 1) { if (!at(s)) { hi = s; lo = s - 1; break; } }
+#         if (hi === null || lo < 0) continue;
+#         for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (at(mid)) lo = mid; else hi = mid; }
+#         const ax = dx !== 0 ? 'x' : 'y'; const dir = dx + dy > 0 ? 1 : -1;
+#         const c0 = ax === 'x' ? hit[0] + dx * lo : hit[1] + dy * lo; const a = fr(c0); const b = stepf(a, dir);
+#         for (let j = 1; j < 16; j += 2) { const v = a + (b - a) * j / 16; probes.push(ax === 'x' ? [v, hit[1]] : [hit[0], v]); }
+#       }
+#       }
+#       if (!probes.length) continue;
+#       out.push(`@ ${title} (scale ${scale}): ${m} at the doubles between the last float that hits and the first that misses`, ...head,
+#         ...probes.map(([x, y]) => `call c.${m.split('|')[0]} ${form === 'room' && /^isRoomPoint/.test(m) ? 'i:r1 ' : ''}d:${x} d:${y}${m.split('|')[1] ?? ''}`));
+#     }
+#   }
+# }
+# console.log(out.join('\n'));
+#
+# 6. camera and compass sums (from the review of Task 4): the observer camera at four positions and yaws and the compass at 36 configurations, probes at middle +/- margin on each axis, and for the compass at
+#    +/- 1, 2, 4 beside the middle on the other axis (the side of the compass that is outside its shape). gencam.mjs and gencomp2.mjs of the scratch directory produced scenarios "camera sums" and "compass sums"
+#    of scenarios.txt (4 and 12 scenarios, 12 and 16 calls): on the core without the float sums they differ from Java.
+#
+# 7. genpp.mjs (node genpp.mjs <seed> <count>), the reachability of getPathPoints' `Arrays.equals(float[], float[])` (PlanController.java:8467, :8490) with consecutive points that differ only by the sign of a zero:
+#    boxes of four walls whose corners are 0, -0, 5, -5, 10, -10, 0.0001 or -0.0001 and whose thickness is 0, 5 or 10, with computeRoomPointsAt at four points and adjustPieceOfFurnitureOnWallAt: seeds 1-3 (600
+#    scenarios): no line differs from Java, so no witness for the `/* equals */` idiom of getPathPoints was found (ruling V4-T4-10: left for stage 2, which writes it with Arrays.equals).
+# // search: getPathPoints with consecutive points that differ by the sign of a zero (Arrays.equals of float[] compares bits)
+# let seed = Number(process.argv[2] || 1); const n = Number(process.argv[3] || 200);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const out = [];
+# for (let k = 0; k < n; k++) {
+#   const V = ['0', '-0', '0', '5', '-5', '10', '-10', '0.0001', '-0.0001'];
+#   const x0 = pick(V), y0 = pick(V), w = pick(['100', '200']), h = pick(['100', '150']);
+#   const t = pick(['0', '0', '10', '5']);
+#   const L = [`@ pp ${process.argv[2]}-${k}`, `wall w1 ${x0} ${y0} ${w} ${y0} ${t} 250`, `wall w2 ${w} ${y0} ${w} ${h} ${t} 250 start=w1`, `wall w3 ${w} ${h} ${x0} ${h} ${t} 250 start=w2`, `wall w4 ${x0} ${h} ${x0} ${y0} ${t} 250 start=w3 end=w1`, 'new'];
+#   for (const [x, y] of [[50, 50], [1, 1], [90, 40], [0, 0]]) L.push(`call c.computeRoomPointsAt ${x} ${y}`);
+#   L.push('piece p1 20 20 80 50 5 0 0', 'call c.adjustPieceOfFurnitureOnWallAt i:p1 50 5 true');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));

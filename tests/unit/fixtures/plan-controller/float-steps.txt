@@ -246,198 +246,197 @@
 # pinned   getDimensionLineBetweenPoints (distance form): Float.toFloatArray (the scenario "the points and the offset given to a magnetised dimension line ...")
 # unpinned getDimensionLineBetweenPoints (boolean form): Float.toFloatArray (it calls the distance form, which rounds again), createRoom: Float.toFloatArray2D (Room's constructor rounds),
 #          getDimensionLineBetweenPointsAt: Float.toFloatArray2D (no scenario separates it; not searched further)
-# Task 4 (viewcontroller wave, plan 4, rulings V4-T4-2, V4-T4-3 and V4-T4-9): the same measure for the region :4605-8641, one block per commit (defects 471-476, then the entry rounds without a
-# witness, V4-T4-2): each `Math.fround(` the commit added, replaced alone by a plain parenthesis, the scenarios of scenarios.txt as of that commit played on the core and compared with OpenJDK 21's lines
-# (tests/unit/fixtures/plan-controller, `node mutcheck.mjs`-style run; the line numbers are those of the tree it was measured on). "pinned": a scenario turned red (how many); "unpinned": none did, with
-# the reason: an entry round (V4-T2-F1) whose receiver rounds again, a step proved unobservable (exact difference by Sterbenz, a halving, a quotient of at least 1, bounds of the harness's view), or
-# a sum searched without a witness (the programs and what they found are in witness-search-task4.txt).
-# unpinned 471 :4234 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4235 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4245 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4246 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4271 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4272 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4286 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# unpinned 471 :4287 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
-# pinned   471 :4307 Math.fround(x); | killed by 1 scenario(s)
-# pinned   471 :4308 Math.fround(y); | killed by 1 scenario(s)
-# pinned   473 :6124 Math.fround(oldAngle); | killed by 1 scenario(s)
-# pinned   473 :6138 Math.fround(oldElevation); | killed by 1 scenario(s)
-# pinned   473 :6155 Math.fround(dx); | killed by 1 scenario(s)
-# pinned   473 :6156 Math.fround(dy); | killed by 1 scenario(s)
-# pinned   473 :6194 Math.fround(dx); | killed by 1 scenario(s)
-# pinned   473 :6195 Math.fround(dy); | killed by 1 scenario(s)
-# pinned   473 :6196 Math.fround(oldAngle); | killed by 1 scenario(s)
-# pinned   473 :6197 Math.fround(oldDepth); | killed by 1 scenario(s)
-# pinned   473 :6198 Math.fround(oldElevation); | killed by 1 scenario(s)
-# pinned   473 :6246 Math.fround(oldX); | killed by 2 scenario(s)
-# pinned   473 :6247 Math.fround(oldY); | killed by 2 scenario(s)
-# pinned   473 :6271 Math.fround(oldArcExtent); | killed by 1 scenario(s)
-# pinned   473 :6287 Math.fround(oldX); | killed by 1 scenario(s)
-# pinned   473 :6288 Math.fround(oldY); | killed by 1 scenario(s)
-# pinned   473 :6306 Math.fround(oldNameXOffset); | killed by 1 scenario(s)
-# pinned   473 :6307 Math.fround(oldNameYOffset); | killed by 1 scenario(s)
-# pinned   473 :6322 Math.fround(oldNameAngle); | killed by 1 scenario(s)
-# pinned   473 :6337 Math.fround(oldAreaXOffset); | killed by 1 scenario(s)
-# pinned   473 :6338 Math.fround(oldAreaYOffset); | killed by 1 scenario(s)
-# pinned   473 :6353 Math.fround(oldAreaAngle); | killed by 1 scenario(s)
-# pinned   473 :6368 Math.fround(oldAngle); | killed by 1 scenario(s)
-# pinned   473 :6385 Math.fround(oldPitch); | killed by 1 scenario(s)
-# unpinned 473 :6386 Math.fround(oldWidthInPlan); | entry round (V4-T2-F1): the edit hands it to setWidthInPlan, setDepthInPlan or setHeightInPlan, which round at entry again; no scenario can tell
-# unpinned 473 :6387 Math.fround(oldDepthInPlan); | entry round (V4-T2-F1): the edit hands it to setWidthInPlan, setDepthInPlan or setHeightInPlan, which round at entry again; no scenario can tell
-# unpinned 473 :6388 Math.fround(oldHeightInPlan); | entry round (V4-T2-F1): the edit hands it to setWidthInPlan, setDepthInPlan or setHeightInPlan, which round at entry again; no scenario can tell
-# pinned   473 :6423 Math.fround(oldRoll); | killed by 1 scenario(s)
-# unpinned 473 :6424 Math.fround(oldWidthInPlan); | entry round (V4-T2-F1): the edit hands it to setWidthInPlan, setDepthInPlan or setHeightInPlan, which round at entry again; no scenario can tell
-# unpinned 473 :6425 Math.fround(oldDepthInPlan); | entry round (V4-T2-F1): the edit hands it to setWidthInPlan, setDepthInPlan or setHeightInPlan, which round at entry again; no scenario can tell
-# unpinned 473 :6426 Math.fround(oldHeightInPlan); | entry round (V4-T2-F1): the edit hands it to setWidthInPlan, setDepthInPlan or setHeightInPlan, which round at entry again; no scenario can tell
-# pinned   473 :6458 Math.fround(oldElevation); | killed by 1 scenario(s)
-# pinned   473 :6578 Math.fround(oldPower); | killed by 1 scenario(s)
-# pinned   473 :6593 Math.fround(oldNameXOffset); | killed by 1 scenario(s)
-# pinned   473 :6594 Math.fround(oldNameYOffset); | killed by 1 scenario(s)
-# pinned   473 :6609 Math.fround(oldNameAngle); | killed by 1 scenario(s)
-# pinned   473 :6626 Math.fround(oldX); | killed by 2 scenario(s)
-# pinned   473 :6627 Math.fround(oldY); | killed by 2 scenario(s)
-# pinned   473 :6649 Math.fround(oldOffset); | killed by 1 scenario(s)
-# pinned   473 :6663 Math.fround(oldPitch); | killed by 1 scenario(s)
-# pinned   473 :6677 Math.fround(oldHeight); | killed by 1 scenario(s)
-# pinned   473 :6691 Math.fround(oldElevation); | killed by 1 scenario(s)
-# pinned   473 :6707 Math.fround(oldX); | killed by 1 scenario(s)
-# pinned   473 :6708 Math.fround(oldY); | killed by 1 scenario(s)
-# pinned   473 :6724 Math.fround(oldNorthDirection); | killed by 1 scenario(s)
-# pinned   473 :6738 Math.fround(oldDiameter); | killed by 1 scenario(s)
-# pinned   474 :4795 Math.fround(xText); | killed by 1 scenario(s)
-# pinned   474 :4796 Math.fround(yText); | killed by 1 scenario(s)
-# unpinned 474 :4797 Math.fround(textAngle); | entry round (V4-T2-F1): the callers pass a float (an item's angle); no scenario can tell
-# pinned   474 :4798 Math.fround(x); | killed by 1 scenario(s)
-# pinned   474 :4799 Math.fround(y); | killed by 1 scenario(s)
-# unpinned 474 :4800 Math.fround(textMargin); | entry round (V4-T2-F1): the callers pass a float (the selection margin halved, an exact halving); no scenario can tell
-# pinned   474 :4805 Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMarg | killed by 1 scenario(s)
-# pinned   474 :4805 Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin); | killed by 1 scenario(s)
-# pinned   474 :5071 Math.fround(xText); | killed by 1 scenario(s)
-# pinned   474 :5072 Math.fround(yText); | killed by 1 scenario(s)
-# unpinned 474 :5073 Math.fround(textAngle); | entry round (V4-T2-F1): the callers pass a float (an item's angle); no scenario can tell
-# pinned   474 :5074 Math.fround(x); | killed by 1 scenario(s)
-# pinned   474 :5075 Math.fround(y); | killed by 1 scenario(s)
-# unpinned 474 :5076 Math.fround(margin); | entry round (V4-T2-F1): the callers pass a float (the indicator margin, rounded in getIndicatorMargin); no scenario can tell
-# unpinned 474 :5090 Math.fround(textBounds[0][0] + textBounds[1][0]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
-# unpinned 474 :5091 Math.fround(textBounds[0][1] + textBounds[1][1]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
-# unpinned 474 :5093 Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - an | Sterbenz: x and the anchor are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 474 :5093 Math.fround(y - anglePointY)) <= margin; | entry round (V4-T2-F1): the receiver rounds the value again; no scenario can tell
-# unpinned 475 :5397 Math.fround(dx); | entry round (V4-T2-F1): moveAndShowSelectedItems hands dx to moveItems and postItemsMove, which round at entry again; no scenario can tell
-# unpinned 475 :5398 Math.fround(dy); | entry round (V4-T2-F1): moveAndShowSelectedItems hands dy to moveItems and postItemsMove, which round at entry again; no scenario can tell
-# pinned   475 :5425 Math.fround(dx); | killed by 1 scenario(s)
-# pinned   475 :5426 Math.fround(dy); | killed by 1 scenario(s)
-# unpinned 475 :5463 Math.fround(xStart); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
-# unpinned 475 :5464 Math.fround(yStart); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
-# unpinned 475 :5491 Math.fround(xEnd); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
-# unpinned 475 :5492 Math.fround(yEnd); | entry round (V4-T2-F1): the point is the sum of a float and the rounded distance, handed to setXStart, setYStart, setXEnd and setYEnd, which round at entry again (the double sum of two floats rounds once to Java's float sum); no scenario can tell
-# unpinned 475 :6196 Math.fround(dx); | entry round (V4-T2-F1): doMoveAndShowItems hands dx to moveItems, which rounds at entry again; no scenario can tell
-# unpinned 475 :6197 Math.fround(dy); | entry round (V4-T2-F1): doMoveAndShowItems hands dy to moveItems, which rounds at entry again; no scenario can tell
-# unpinned 476 :5143 Math.fround(textBounds[2][0] + textBounds[3][0]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
-# unpinned 476 :5144 Math.fround(textBounds[2][1] + textBounds[3][1]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
-# unpinned 476 :5146 Math.fround(x - pointX)) <= margin && Math.abs(Math.fround(y - pointY) | Sterbenz: x and the anchor are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5146 Math.fround(y - pointY)) <= margin){ | Sterbenz: y and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# pinned   476 :5169 Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2; | killed by 1 scenario(s)
-# unpinned 476 :5170 Math.fround(cameraPoints[0][1] + cameraPoints[3][1]) / 2; | searched, no witness for this sum (the y sum of the yaw indicator and both sums of the pitch and elevation indicators: 4 400 points along each axis around each indicator of a camera at 100000.0078125, 100000.0234375, the camera search of witness-search-generator.txt); only the x sum of the yaw indicator is pinned
-# unpinned 476 :5171 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | Sterbenz: x and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5171 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | Sterbenz: y and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5192 Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2; | searched, no witness for this sum (the y sum of the yaw indicator and both sums of the pitch and elevation indicators: 4 400 points along each axis around each indicator of a camera at 100000.0078125, 100000.0234375, the camera search of witness-search-generator.txt); only the x sum of the yaw indicator is pinned
-# unpinned 476 :5193 Math.fround(cameraPoints[1][1] + cameraPoints[2][1]) / 2; | searched, no witness for this sum (the y sum of the yaw indicator and both sums of the pitch and elevation indicators: 4 400 points along each axis around each indicator of a camera at 100000.0078125, 100000.0234375, the camera search of witness-search-generator.txt); only the x sum of the yaw indicator is pinned
-# unpinned 476 :5194 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | Sterbenz: x and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5194 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | Sterbenz: y and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5215 Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2; | searched, no witness for this sum (the y sum of the yaw indicator and both sums of the pitch and elevation indicators: 4 400 points along each axis around each indicator of a camera at 100000.0078125, 100000.0234375, the camera search of witness-search-generator.txt); only the x sum of the yaw indicator is pinned
-# unpinned 476 :5216 Math.fround(cameraPoints[0][1] + cameraPoints[1][1]) / 2; | searched, no witness for this sum (the y sum of the yaw indicator and both sums of the pitch and elevation indicators: 4 400 points along each axis around each indicator of a camera at 100000.0078125, 100000.0234375, the camera search of witness-search-generator.txt); only the x sum of the yaw indicator is pinned
-# unpinned 476 :5217 Math.fround(x - xMiddleFirstAndSecondPoint)) <= margin && Math.abs(Mat | Sterbenz: x and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5217 Math.fround(y - yMiddleFirstAndSecondPoint)) <= margin && !camera.cont | Sterbenz: y and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5238 Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2; | searched, no witness: 40 compasses at coordinates near 100000 (witness-search-generator.txt, the compass search) never separate the plain sum from the float one; the harness's compass points sum exactly
-# unpinned 476 :5239 Math.fround(compassPoints[2][1] + compassPoints[3][1]) / 2; | searched, no witness: 40 compasses at coordinates near 100000 (witness-search-generator.txt, the compass search) never separate the plain sum from the float one; the harness's compass points sum exactly
-# unpinned 476 :5240 Math.fround(x - xMiddleThirdAndFourthPoint)) <= margin && Math.abs(Mat | Sterbenz: x and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5240 Math.fround(y - yMiddleThirdAndFourthPoint)) <= margin && !compass.con | Sterbenz: y and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5261 Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2; | searched, no witness: 40 compasses at coordinates near 100000 (witness-search-generator.txt, the compass search) never separate the plain sum from the float one; the harness's compass points sum exactly
-# unpinned 476 :5262 Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2; | searched, no witness: 40 compasses at coordinates near 100000 (witness-search-generator.txt, the compass search) never separate the plain sum from the float one; the harness's compass points sum exactly
-# unpinned 476 :5263 Math.fround(x - xMiddleSecondAndThirdPoint)) <= margin && Math.abs(Mat | Sterbenz: x and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5263 Math.fround(y - yMiddleSecondAndThirdPoint)) <= margin && !compass.con | Sterbenz: y and the middle are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
-# unpinned 476 :5690 Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIn | unobservable: the ratio of the piece's area to the area of its intersection with the walls is at least 1 (the intersection lies within the piece), so no float rounding reaches 0.999
-# pinned   476 :6700 Math.fround(dimensionLine.getElevationEnd() - dimensionLine.getElevati | killed by 1 scenario(s)
-# unpinned V4-T4-2 :4332 Math.fround(xStart); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4333 Math.fround(yStart); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4334 Math.fround(xEnd); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4335 Math.fround(yEnd); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4336 Math.fround(offset); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4370 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4371 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4392 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4393 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4414 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4415 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4436 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4437 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4458 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4459 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4481 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4482 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4516 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4517 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4550 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4551 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4568 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4569 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4574 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4575 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4601 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4602 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4607 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4608 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4847 Math.fround(x0); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4848 Math.fround(y0); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4849 Math.fround(x1); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4850 Math.fround(y1); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4880 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4881 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4901 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4902 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4923 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4924 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4945 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4946 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4967 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4968 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4989 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :4990 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5052 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5053 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5073 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5074 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5094 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5095 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5155 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5156 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5176 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5177 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5219 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5220 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5244 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5245 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5269 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5270 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5294 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5295 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5319 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5320 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5585 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5586 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5603 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5604 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5619 Math.fround(x); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :5620 Math.fround(y); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6498 Math.fround(pitch); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6499 Math.fround(widthInPlan); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6500 Math.fround(depthInPlan); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6501 Math.fround(heightInPlan); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6540 Math.fround(roll); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6541 Math.fround(widthInPlan); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6542 Math.fround(depthInPlan); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6543 Math.fround(heightInPlan); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6610 Math.fround(width); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6611 Math.fround(depth); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
-# unpinned V4-T4-2 :6612 Math.fround(height); | entry round (V4-T2-F1): the receiver (the model's hit test, constructor or setter) rounds its float parameters at entry again, and 139 680 random hit-test calls found no witness (witness-search-task4.txt, search 1); no scenario can tell
+# Task 4 (viewcontroller wave, plan 4, rulings V4-T4-2, V4-T4-3, V4-T4-F2 and V4-T4-9): the same measure for the region :4605-8641, re-measured in the fix round on the tree of that round: each of the
+# 190 `Math.fround(` that defects 471-476 and the entry rounds (V4-T4-2) added since d1cf410, replaced alone by a plain parenthesis, the scenarios of scenarios.txt played on the core and compared with OpenJDK 21's
+# lines (109 pinned, 81 unpinned; the line numbers are those of the measured tree). "pinned": a scenario turned red. "unpinned": none did, with the reason: a receiver that rounds again (named, verified in its source),
+# a step proved unobservable (exact difference by Sterbenz, a quotient of at least 1, the bounds of the harness's view) or a search without a witness (witness-search-task4.txt).
+# pinned   task4 :4234 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4235 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4245 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4246 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4271 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4272 Math.fround(y); | killed by 2 scenario(s)
+# unpinned task4 :4286 Math.fround(x); | computeRoomPointsAt rounds x and y at entry (Task 3, defect 466)
+# unpinned task4 :4287 Math.fround(y); | computeRoomPointsAt rounds x and y at entry (Task 3, defect 466)
+# pinned   task4 :4307 Math.fround(x); | killed by 1 scenario(s)
+# pinned   task4 :4308 Math.fround(y); | killed by 1 scenario(s)
+# unpinned task4 :4332 Math.fround(xStart); | the DimensionLine constructor rounds its float parameters at entry (DimensionLine.ts, verified)
+# unpinned task4 :4333 Math.fround(yStart); | the DimensionLine constructor rounds its float parameters at entry (DimensionLine.ts, verified)
+# unpinned task4 :4334 Math.fround(xEnd); | the DimensionLine constructor rounds its float parameters at entry (DimensionLine.ts, verified)
+# unpinned task4 :4335 Math.fround(yEnd); | the DimensionLine constructor rounds its float parameters at entry (DimensionLine.ts, verified)
+# unpinned task4 :4336 Math.fround(offset); | the DimensionLine constructor rounds its float parameters at entry (DimensionLine.ts, verified)
+# pinned   task4 :4370 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4371 Math.fround(y); | killed by 2 scenario(s)
+# unpinned task4 :4392 Math.fround(x); | searched, no witness: the end side shares DimensionLine.containsExtensionLineAt with getResizedDimensionLineStartAt, whose rounds are pinned; genWit.mjs (scales 1 and 3) finds no probe of the end side that separates
+# unpinned task4 :4393 Math.fround(y); | searched, no witness: the end side shares DimensionLine.containsExtensionLineAt with getResizedDimensionLineStartAt, whose rounds are pinned; genWit.mjs (scales 1 and 3) finds no probe of the end side that separates
+# pinned   task4 :4414 Math.fround(x); | killed by 3 scenario(s)
+# pinned   task4 :4415 Math.fround(y); | killed by 3 scenario(s)
+# pinned   task4 :4436 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4437 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4458 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4459 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4481 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4482 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4516 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4517 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4550 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4551 Math.fround(y); | killed by 4 scenario(s)
+# unpinned task4 :4568 Math.fround(x); | getSelectableItemsAt(x, y, boolean, boolean) rounds x and y at entry and its own rounds are pinned (through getSelectableItemAt(x, y, boolean))
+# unpinned task4 :4569 Math.fround(y); | getSelectableItemsAt(x, y, boolean, boolean) rounds x and y at entry and its own rounds are pinned (through getSelectableItemAt(x, y, boolean))
+# unpinned task4 :4574 Math.fround(x); | getSelectableItemsAt(x, y, boolean, boolean) rounds x and y at entry and its own rounds are pinned
+# unpinned task4 :4575 Math.fround(y); | getSelectableItemsAt(x, y, boolean, boolean) rounds x and y at entry and its own rounds are pinned
+# unpinned task4 :4601 Math.fround(x); | getSelectableItemsAt(x, y, boolean, boolean) rounds x and y at entry and its own rounds are pinned
+# unpinned task4 :4602 Math.fround(y); | getSelectableItemsAt(x, y, boolean, boolean) rounds x and y at entry and its own rounds are pinned
+# pinned   task4 :4607 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4608 Math.fround(y); | killed by 3 scenario(s)
+# pinned   task4 :4824 Math.fround(xText); | killed by 1 scenario(s)
+# pinned   task4 :4825 Math.fround(yText); | killed by 1 scenario(s)
+# unpinned task4 :4826 Math.fround(textAngle); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the selection margin halved: an exact halving except for subnormals)
+# unpinned task4 :4827 Math.fround(x); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the selection margin halved: an exact halving except for subnormals)
+# unpinned task4 :4828 Math.fround(y); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the selection margin halved: an exact halving except for subnormals)
+# unpinned task4 :4829 Math.fround(textMargin); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the selection margin halved: an exact halving except for subnormals)
+# pinned   task4 :4834 Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMarg | killed by 1 scenario(s)
+# pinned   task4 :4834 Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin); | killed by 3 scenario(s)
+# unpinned task4 :4847 Math.fround(x0); | Path2DFloat.spanningRectangle stores the rectangle in floats (defects 210-212, verified in Room, Wall and HomePieceOfFurniture.intersectsRectangle)
+# unpinned task4 :4848 Math.fround(y0); | Path2DFloat.spanningRectangle stores the rectangle in floats (defects 210-212, verified in Room, Wall and HomePieceOfFurniture.intersectsRectangle)
+# unpinned task4 :4849 Math.fround(x1); | Path2DFloat.spanningRectangle stores the rectangle in floats (defects 210-212, verified in Room, Wall and HomePieceOfFurniture.intersectsRectangle)
+# unpinned task4 :4850 Math.fround(y1); | Path2DFloat.spanningRectangle stores the rectangle in floats (defects 210-212, verified in Room, Wall and HomePieceOfFurniture.intersectsRectangle)
+# pinned   task4 :4880 Math.fround(x); | killed by 3 scenario(s)
+# pinned   task4 :4881 Math.fround(y); | killed by 3 scenario(s)
+# pinned   task4 :4901 Math.fround(x); | killed by 4 scenario(s)
+# pinned   task4 :4902 Math.fround(y); | killed by 4 scenario(s)
+# pinned   task4 :4923 Math.fround(x); | killed by 4 scenario(s)
+# pinned   task4 :4924 Math.fround(y); | killed by 4 scenario(s)
+# pinned   task4 :4945 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4946 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4967 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :4968 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :4989 Math.fround(x); | killed by 4 scenario(s)
+# pinned   task4 :4990 Math.fround(y); | killed by 4 scenario(s)
+# pinned   task4 :5052 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5053 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :5073 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5074 Math.fround(y); | killed by 2 scenario(s)
+# unpinned task4 :5094 Math.fround(x); | isTextAnglePointAt rounds x and y at entry (pinned)
+# unpinned task4 :5095 Math.fround(y); | isTextAnglePointAt rounds x and y at entry (pinned)
+# pinned   task4 :5122 Math.fround(xText); | killed by 1 scenario(s)
+# pinned   task4 :5123 Math.fround(yText); | killed by 1 scenario(s)
+# unpinned task4 :5124 Math.fround(textAngle); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the indicator margin)
+# unpinned task4 :5125 Math.fround(x); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the indicator margin)
+# unpinned task4 :5126 Math.fround(y); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the indicator margin)
+# unpinned task4 :5127 Math.fround(margin); | entry round (V4-T2-F1): the callers pass a float (an item's angle, the indicator margin)
+# unpinned task4 :5141 Math.fround(textBounds[0][0] + textBounds[1][0]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
+# unpinned task4 :5142 Math.fround(textBounds[0][1] + textBounds[1][1]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
+# unpinned task4 :5144 Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - an | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5144 Math.fround(y - anglePointY)) <= margin; | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5155 Math.fround(x); | isTextAnglePointAt rounds x and y at entry (pinned)
+# unpinned task4 :5156 Math.fround(y); | isTextAnglePointAt rounds x and y at entry (pinned)
+# pinned   task4 :5176 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5177 Math.fround(y); | killed by 2 scenario(s)
+# unpinned task4 :5198 Math.fround(textBounds[2][0] + textBounds[3][0]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
+# unpinned task4 :5199 Math.fround(textBounds[2][1] + textBounds[3][1]) / 2; | unobservable with the harness's text bounds: x +/- w/2 of one float, whose sum is a float; a real view answers floats (page code)
+# unpinned task4 :5201 Math.fround(x - pointX)) <= margin && Math.abs(Math.fround(y - pointY) | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5201 Math.fround(y - pointY)) <= margin){ | Sterbenz: the point and the anchor are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5219 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5220 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :5226 Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2; | killed by 4 scenario(s)
+# pinned   task4 :5227 Math.fround(cameraPoints[0][1] + cameraPoints[3][1]) / 2; | killed by 1 scenario(s)
+# unpinned task4 :5228 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5228 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5244 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5245 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :5251 Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2; | killed by 1 scenario(s)
+# pinned   task4 :5252 Math.fround(cameraPoints[1][1] + cameraPoints[2][1]) / 2; | killed by 2 scenario(s)
+# unpinned task4 :5253 Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math. | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5253 Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.contai | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5269 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5270 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :5276 Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2; | killed by 2 scenario(s)
+# pinned   task4 :5277 Math.fround(cameraPoints[0][1] + cameraPoints[1][1]) / 2; | killed by 1 scenario(s)
+# unpinned task4 :5278 Math.fround(y - yMiddleFirstAndSecondPoint)) <= margin && !camera.cont | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5278 Math.fround(x - xMiddleFirstAndSecondPoint)) <= margin && Math.abs(Mat | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5294 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5295 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :5301 Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2; | killed by 2 scenario(s)
+# pinned   task4 :5302 Math.fround(compassPoints[2][1] + compassPoints[3][1]) / 2; | killed by 6 scenario(s)
+# unpinned task4 :5303 Math.fround(x - xMiddleThirdAndFourthPoint)) <= margin && Math.abs(Mat | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5303 Math.fround(y - yMiddleThirdAndFourthPoint)) <= margin && !compass.con | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# pinned   task4 :5319 Math.fround(x); | killed by 2 scenario(s)
+# pinned   task4 :5320 Math.fround(y); | killed by 2 scenario(s)
+# pinned   task4 :5326 Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2; | killed by 4 scenario(s)
+# pinned   task4 :5327 Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2; | killed by 1 scenario(s)
+# unpinned task4 :5328 Math.fround(y - yMiddleSecondAndThirdPoint)) <= margin && !compass.con | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5328 Math.fround(x - xMiddleSecondAndThirdPoint)) <= margin && Math.abs(Mat | Sterbenz: the point and the middle are floats within a factor 2 (the test is on a difference of about a margin), so the difference is exact
+# unpinned task4 :5462 Math.fround(dx); | moveItems and postItemsMove round dx and dy at entry (pinned)
+# unpinned task4 :5463 Math.fround(dy); | moveItems and postItemsMove round dx and dy at entry (pinned)
+# pinned   task4 :5490 Math.fround(dx); | killed by 1 scenario(s)
+# pinned   task4 :5491 Math.fround(dy); | killed by 1 scenario(s)
+# unpinned task4 :5528 Math.fround(xStart); | Wall.setXStart and setYStart round at entry (verified)
+# unpinned task4 :5529 Math.fround(yStart); | Wall.setXStart and setYStart round at entry (verified)
+# unpinned task4 :5556 Math.fround(xEnd); | Wall.setXEnd and setYEnd round at entry (verified)
+# unpinned task4 :5557 Math.fround(yEnd); | Wall.setXEnd and setYEnd round at entry (verified)
+# unpinned task4 :5585 Math.fround(x); | moveWallStartPoint and moveWallEndPoint round at entry (pinned in moveItems)
+# unpinned task4 :5586 Math.fround(y); | moveWallStartPoint and moveWallEndPoint round at entry (pinned in moveItems)
+# unpinned task4 :5603 Math.fround(x); | Room.setPoint rounds x and y at entry (verified)
+# unpinned task4 :5604 Math.fround(y); | Room.setPoint rounds x and y at entry (verified)
+# unpinned task4 :5619 Math.fround(x); | DimensionLine.setXStart, setYStart, setXEnd and setYEnd round at entry (verified)
+# unpinned task4 :5620 Math.fround(y); | DimensionLine.setXStart, setYStart, setXEnd and setYEnd round at entry (verified)
+# unpinned task4 :5761 Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIn | unobservable: the ratio of the piece's area to the area of its intersection with the walls is at least 1 (the intersection lies within the piece), so no float rounding reaches 0.999
+# pinned   task4 :6215 Math.fround(oldAngle); | killed by 1 scenario(s)
+# pinned   task4 :6229 Math.fround(oldElevation); | killed by 1 scenario(s)
+# pinned   task4 :6246 Math.fround(dx); | killed by 1 scenario(s)
+# pinned   task4 :6247 Math.fround(dy); | killed by 1 scenario(s)
+# unpinned task4 :6267 Math.fround(dx); | moveItems rounds dx and dy at entry (pinned)
+# unpinned task4 :6268 Math.fround(dy); | moveItems rounds dx and dy at entry (pinned)
+# pinned   task4 :6287 Math.fround(dx); | killed by 1 scenario(s)
+# pinned   task4 :6288 Math.fround(dy); | killed by 1 scenario(s)
+# pinned   task4 :6289 Math.fround(oldAngle); | killed by 1 scenario(s)
+# pinned   task4 :6290 Math.fround(oldDepth); | killed by 1 scenario(s)
+# pinned   task4 :6291 Math.fround(oldElevation); | killed by 1 scenario(s)
+# pinned   task4 :6339 Math.fround(oldX); | killed by 2 scenario(s)
+# pinned   task4 :6340 Math.fround(oldY); | killed by 2 scenario(s)
+# pinned   task4 :6364 Math.fround(oldArcExtent); | killed by 1 scenario(s)
+# pinned   task4 :6380 Math.fround(oldX); | killed by 1 scenario(s)
+# pinned   task4 :6381 Math.fround(oldY); | killed by 1 scenario(s)
+# pinned   task4 :6399 Math.fround(oldNameXOffset); | killed by 1 scenario(s)
+# pinned   task4 :6400 Math.fround(oldNameYOffset); | killed by 1 scenario(s)
+# pinned   task4 :6415 Math.fround(oldNameAngle); | killed by 1 scenario(s)
+# pinned   task4 :6430 Math.fround(oldAreaXOffset); | killed by 1 scenario(s)
+# pinned   task4 :6431 Math.fround(oldAreaYOffset); | killed by 1 scenario(s)
+# pinned   task4 :6446 Math.fround(oldAreaAngle); | killed by 1 scenario(s)
+# pinned   task4 :6461 Math.fround(oldAngle); | killed by 1 scenario(s)
+# pinned   task4 :6478 Math.fround(oldPitch); | killed by 1 scenario(s)
+# unpinned task4 :6479 Math.fround(oldWidthInPlan); | the edit hands it to setPieceOfFurniturePitch, which gives it to setWidthInPlan, setDepthInPlan and setHeightInPlan: they round at entry (verified)
+# unpinned task4 :6480 Math.fround(oldDepthInPlan); | the edit hands it to setPieceOfFurniturePitch, which gives it to setWidthInPlan, setDepthInPlan and setHeightInPlan: they round at entry (verified)
+# unpinned task4 :6481 Math.fround(oldHeightInPlan); | the edit hands it to setPieceOfFurniturePitch, which gives it to setWidthInPlan, setDepthInPlan and setHeightInPlan: they round at entry (verified)
+# unpinned task4 :6498 Math.fround(pitch); | HomePieceOfFurniture.setPitch, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# unpinned task4 :6499 Math.fround(widthInPlan); | HomePieceOfFurniture.setPitch, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# unpinned task4 :6500 Math.fround(depthInPlan); | HomePieceOfFurniture.setPitch, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# unpinned task4 :6501 Math.fround(heightInPlan); | HomePieceOfFurniture.setPitch, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# pinned   task4 :6520 Math.fround(oldRoll); | killed by 1 scenario(s)
+# unpinned task4 :6521 Math.fround(oldWidthInPlan); | the edit hands it to setPieceOfFurnitureRoll, which gives it to setWidthInPlan, setDepthInPlan and setHeightInPlan: they round at entry (verified)
+# unpinned task4 :6522 Math.fround(oldDepthInPlan); | the edit hands it to setPieceOfFurnitureRoll, which gives it to setWidthInPlan, setDepthInPlan and setHeightInPlan: they round at entry (verified)
+# unpinned task4 :6523 Math.fround(oldHeightInPlan); | the edit hands it to setPieceOfFurnitureRoll, which gives it to setWidthInPlan, setDepthInPlan and setHeightInPlan: they round at entry (verified)
+# unpinned task4 :6540 Math.fround(roll); | HomePieceOfFurniture.setRoll, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# unpinned task4 :6541 Math.fround(widthInPlan); | HomePieceOfFurniture.setRoll, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# unpinned task4 :6542 Math.fround(depthInPlan); | HomePieceOfFurniture.setRoll, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# unpinned task4 :6543 Math.fround(heightInPlan); | HomePieceOfFurniture.setRoll, setWidthInPlan, setDepthInPlan and setHeightInPlan round at entry (verified)
+# pinned   task4 :6559 Math.fround(oldElevation); | killed by 1 scenario(s)
+# unpinned task4 :6610 Math.fround(width); | the piece's width, depth and height setters round at entry (verified)
+# unpinned task4 :6611 Math.fround(depth); | the piece's width, depth and height setters round at entry (verified)
+# unpinned task4 :6612 Math.fround(height); | the piece's width, depth and height setters round at entry (verified)
+# pinned   task4 :6682 Math.fround(oldPower); | killed by 1 scenario(s)
+# pinned   task4 :6697 Math.fround(oldNameXOffset); | killed by 1 scenario(s)
+# pinned   task4 :6698 Math.fround(oldNameYOffset); | killed by 1 scenario(s)
+# pinned   task4 :6713 Math.fround(oldNameAngle); | killed by 1 scenario(s)
+# pinned   task4 :6730 Math.fround(oldX); | killed by 2 scenario(s)
+# pinned   task4 :6731 Math.fround(oldY); | killed by 2 scenario(s)
+# pinned   task4 :6753 Math.fround(oldOffset); | killed by 1 scenario(s)
+# pinned   task4 :6767 Math.fround(oldPitch); | killed by 1 scenario(s)
+# pinned   task4 :6781 Math.fround(oldHeight); | killed by 1 scenario(s)
+# pinned   task4 :6782 Math.fround(dimensionLine.getElevationEnd() - dimensionLine.getElevati | killed by 1 scenario(s)
+# pinned   task4 :6795 Math.fround(oldElevation); | killed by 1 scenario(s)
+# pinned   task4 :6811 Math.fround(oldX); | killed by 1 scenario(s)
+# pinned   task4 :6812 Math.fround(oldY); | killed by 1 scenario(s)
+# pinned   task4 :6828 Math.fround(oldNorthDirection); | killed by 1 scenario(s)
+# pinned   task4 :6842 Math.fround(oldDiameter); | killed by 1 scenario(s)

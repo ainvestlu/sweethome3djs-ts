@@ -73,6 +73,23 @@ const DIVERGENCES = {
   // the area text of a room: page code (LengthUnit.js, item 72) formats 51.235 m2 as 51.24 where Java's DecimalFormat, which rounds the double 51.235 (51.23499999999999943...) half even, prints 51.23
   'the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235': (java) => swap(java, [["'51.23 m²'", "'51.24 m²'"]]),
 };
+// The 16 gestures of the state classes (Tasks 5-7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
+// and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4).
+const storedCore = new Map();
+{
+  let current = null;
+  for (const line of fs.readFileSync(new URL('../../fixtures/plan-controller/core-state-gestures.txt', import.meta.url), 'utf8').split('\n')) {
+    if (line.startsWith('@ ')) {
+      current = [];
+      storedCore.set(line.slice(2), current);
+    } else if (current !== null && line !== '' && !line.startsWith('#')) {
+      current.push(line);
+    }
+  }
+}
+for (const [title, lines] of storedCore) {
+  DIVERGENCES[title] = () => lines;
+}
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
     const core = withUndoExceptions(playScenario(page, commands));

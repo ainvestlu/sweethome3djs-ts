@@ -698,8 +698,8 @@
       "total": 636
     },
     "branches": {
-      "covered": 110,
-      "total": 110
+      "covered": 109,
+      "total": 109
     },
     "functions": {
       "covered": 51,
@@ -3169,15 +3169,15 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 17751,
+      "covered": 18088,
       "total": 19359
     },
     "branches": {
-      "covered": 2805,
-      "total": 3241
+      "covered": 2905,
+      "total": 3346
     },
     "functions": {
-      "covered": 904,
+      "covered": 954,
       "total": 1073
     },
     "setAside": {
