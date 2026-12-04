@@ -8,15 +8,14 @@ import { loadCore } from '../support/core.mjs';
 
 const { JavaHashMapKeys, ConcurrentModificationException } = loadCore();
 const lines = fs.readFileSync(new URL('../fixtures/hash-map/key-order.txt', import.meta.url), 'utf8').split('\n').filter((line) => line.startsWith('ops'));
-const key = (text) => (text === '<null>' ? null : text);
+const key = (text) => (text === '<null>' ? null : text === '<empty>' ? '' : text);
+const text = (k) => (k === null ? '<null>' : k === '' ? '<empty>' : k);
 
 /** The order of the keys after the operations of a line, on the bridge. */
 function replay(operations) {
   let map = new JavaHashMapKeys();
-  let treeified = false;
   for (const operation of operations) {
     if (operation === 'copy') {
-      treeified = treeified || map.treeified;
       map = new JavaHashMapKeys(map.order());
     } else if (operation[0] === '+') {
       map.put(key(operation.slice(1)));
@@ -24,23 +23,15 @@ function replay(operations) {
       map.remove(key(operation.slice(1)));
     }
   }
-  return { order: Array.from(map.order(), (k) => (k === null ? '<null>' : k)), treeified: treeified || map.treeified };
+  return Array.from(map.order(), text);
 }
 
-test('JavaHashMapKeys lists the keys in the order of java.util.HashMap after the puts, removes and copies of 700 sequences (HashMap.putVal, resize, treeifyBin, HashMap(Map))', () => {
-  assert.equal(lines.length, 700);
-  let treeified = 0;
+test('JavaHashMapKeys lists the keys in the order of java.util.HashMap after the puts, removes and copies of 1300 sequences, trees included (HashMap.putVal, resize, treeifyBin, TreeNode, HashMap(Map))', () => {
+  assert.equal(lines.length, 1300);
   for (const line of lines) {
     const [operations, order] = line.split(' =>');
-    const result = replay(operations.split(' ').slice(1));
-    if (result.treeified) {
-      // a bucket of 8 keys met a table of 64 buckets: Java treeifies it and moves the root of the tree first, which the bridge does not reproduce
-      treeified++;
-    } else {
-      assert.deepEqual(result.order, order.split(' ').filter((k) => k !== ''), line);
-    }
+    assert.deepEqual(replay(operations.split(' ').slice(1)), order.split(' ').filter((k) => k !== ''), line);
   }
-  assert.equal(treeified, 1);
 });
 
 test('JavaHashMapKeys.keySet is a fail-fast view: a read after a structural change throws, contains is live, the length is what the iterator had left (HashMap.HashIterator)', () => {

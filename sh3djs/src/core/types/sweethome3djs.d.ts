@@ -168,8 +168,8 @@ declare class ConcurrentModificationException extends Error {
 }
 
 /**
- * A bridge of src/core.js: the keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> as far as they tell the order of its iterator (bucket of the
- * table, the order of the puts in a bucket, the doublings of the table, the table a copy gets) and its fail-fast key set. The values stay in a Map of the caller.
+ * A bridge of src/core.js: the keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> as far as they tell the order of its iterator (the table of bins and the trees of
+ * HashMap and HashMap.TreeNode without the values: the order of the puts in a bin, the doublings, the trees, the table a copy gets) and its fail-fast key set. The values stay in a Map of the caller.
  * @private
  */
 declare class JavaHashMapKeys {
@@ -177,8 +177,6 @@ declare class JavaHashMapKeys {
     public constructor(copiedKeys?: Array<string | null>);
     /** The number of structural changes (a new key, a remove). */
     public modCount: number;
-    /** Whether a bucket of 8 keys or more met a table of 64 buckets or more, which Java treeifies and this bridge does not reproduce. */
-    public treeified: boolean;
     public has(key: string | null): boolean;
     public size(): number;
     /** Puts the key: nothing for a key already there; returns whether it is new. */

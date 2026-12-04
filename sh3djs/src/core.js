@@ -2100,22 +2100,23 @@ PropertyChangeListenerProxy.prototype.propertyChange = function(event) {
 
 
 /**
- * The keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> (OpenJDK 21), as far as they tell the order of its iterator: a null key is a key
- * (bucket 0), the table is made by the first put (16 buckets, or the size the copy constructor gives it), a put of a new key goes at the end of
- * its bucket, a bucket that already holds 8 keys in a table of fewer than 64 buckets doubles the table (<code>treeifyBin</code>), the table doubles
- * when the keys outnumber three quarters of it, and a remove never shrinks it. The keys of a bucket are in the order they were put, which a
- * doubling keeps. A bucket of 8 keys or more in a table of 64 buckets or more, which Java treeifies (and its root goes first in its bucket), is not reproduced:
- * <code>treeified</code> says that one was met, and the order of that bucket may not be Java's.
+ * The keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> (OpenJDK 21), as far as they tell the order of its iterator: the table of bins and the trees of
+ * <code>HashMap</code> and <code>HashMap.TreeNode</code> without the values. A null key is a key (hash 0); the table is made by the first put (16 buckets, or the size
+ * the copy constructor gives it); a put of a new key goes at the end of its bin, or, in a tree bin, right after its parent in the chain
+ * (<code>putTreeVal</code>); a bin that already holds 8 keys doubles a table of fewer than 64 buckets and is turned into a red-black tree (the root first in the bin)
+ * in a bigger one (<code>treeifyBin</code>, <code>treeify</code>, <code>moveRootToFront</code>); the table doubles when the keys outnumber three quarters of it
+ * (<code>resize</code>, which splits a tree bin and turns the halves of 6 keys or fewer back into lists); a remove (<code>removeTreeNode</code>) never shrinks the
+ * table and turns a tree too small back into a list. The tree orders its keys by hash, then by <code>String.compareTo</code>, then (a null key against another) as
+ * <code>tieBreakOrder</code> does. The iterator walks the bins and the chain of each (<code>next</code>).
  * <code>modCount</code> counts the structural changes (a new key, a remove), as HashMap does, so that the key set of <code>keySet()</code> is fail-fast.
  * @param {Array} [copiedKeys] the keys, in iteration order, of the map this one is a copy of (<code>new HashMap(map)</code>), which sizes the table
  * @constructor
  */
 function JavaHashMapKeys(copiedKeys) {
-  this.keys = [];
-  this.capacity = 0;
+  this.table = [];
+  this.count = 0;
   this.initialCapacity = 16;
   this.modCount = 0;
-  this.treeified = false;
   if (copiedKeys !== undefined && copiedKeys.length > 0) {
     // HashMap.putMapEntries (OpenJDK 19 and later): the table of a copy is the power of two from ceil(size / 0.75) (tableSizeFor), then the keys are put one by one
     var wanted = Math.ceil(copiedKeys.length / 0.75);
@@ -2132,92 +2133,670 @@ function JavaHashMapKeys(copiedKeys) {
 }
 
 /**
- * Returns the bucket of <code>key</code> in a table of <code>capacity</code> buckets: <code>(capacity - 1) & hash(key)</code>, HashMap.hash
- * spreading the String hash code (0 for null).
+ * Returns HashMap.hash of <code>key</code>: the String hash code spread (0 for null), as a signed int.
  * @private
  */
-JavaHashMapKeys.bucket = function(key, capacity) {
+JavaHashMapKeys.hash = function(key) {
   var hash = key === null ? 0 : JavaString.hashCode(key);
-  return (capacity - 1) & (hash ^ (hash >>> 16));
+  return (hash ^ (hash >>> 16)) | 0;
+}
+
+/**
+ * Returns a node of a bin: a list node, or a tree node (<code>tree</code>) with its links.
+ * @private
+ */
+JavaHashMapKeys.node = function(key, hash, next, tree) {
+  return { key: key, hash: hash, next: next, tree: tree, prev: null, left: null, right: null, parent: null, red: false };
+}
+
+/**
+ * Returns <code>compareComparables</code> of a key against another, or 0 when the tree must break the tie: <code>String.compareTo</code> of two strings,
+ * and 0 when one is null (<code>comparableClassFor</code> is null for a null key, and <code>compareComparables</code> is 0 for a null other).
+ * @private
+ */
+JavaHashMapKeys.compare = function(key, other) {
+  if (key === null || other === null || key === other) {
+    return 0;
+  }
+  return key < other ? -1 : 1;
+}
+
+/**
+ * Returns the side of <code>other</code> at which a tree puts <code>key</code> (negative: left, else right): by hash, by compareTo, then
+ * <code>tieBreakOrder</code>, which for two distinct keys is reached only with a null one (<code>System.identityHashCode(null)</code> is 0) and puts null first.
+ * @private
+ */
+JavaHashMapKeys.direction = function(key, hash, other) {
+  if (other.hash !== hash) {
+    return other.hash > hash ? -1 : 1;
+  }
+  return JavaHashMapKeys.compare(key, other.key) || (key === null ? -1 : 1);
+}
+
+/** HashMap.TreeNode.rotateLeft @private */
+JavaHashMapKeys.rotateLeft = function(root, p) {
+  var r;
+  if (p !== null && (r = p.right) !== null) {
+    var rl = p.right = r.left;
+    if (rl !== null) {
+      rl.parent = p;
+    }
+    var pp = r.parent = p.parent;
+    if (pp === null) {
+      (root = r).red = false;
+    } else if (pp.left === p) {
+      pp.left = r;
+    } else {
+      pp.right = r;
+    }
+    r.left = p;
+    p.parent = r;
+  }
+  return root;
+}
+
+/** HashMap.TreeNode.rotateRight @private */
+JavaHashMapKeys.rotateRight = function(root, p) {
+  var l;
+  if (p !== null && (l = p.left) !== null) {
+    var lr = p.left = l.right;
+    if (lr !== null) {
+      lr.parent = p;
+    }
+    var pp = l.parent = p.parent;
+    if (pp === null) {
+      (root = l).red = false;
+    } else if (pp.right === p) {
+      pp.right = l;
+    } else {
+      pp.left = l;
+    }
+    l.right = p;
+    p.parent = l;
+  }
+  return root;
+}
+
+/** HashMap.TreeNode.balanceInsertion @private */
+JavaHashMapKeys.balanceInsertion = function(root, x) {
+  x.red = true;
+  for (var xp, xpp, xppl, xppr;;) {
+    xp = x.parent;
+    if (xp === null) {
+      x.red = false;
+      return x;
+    }
+    xpp = xp.parent;
+    if (!xp.red || xpp === null) {
+      return root;
+    }
+    xppl = xpp.left;
+    if (xp === xppl) {
+      xppr = xpp.right;
+      if (xppr !== null && xppr.red) {
+        xppr.red = false;
+        xp.red = false;
+        xpp.red = true;
+        x = xpp;
+      } else {
+        if (x === xp.right) {
+          root = JavaHashMapKeys.rotateLeft(root, x = xp);
+          xp = x.parent;
+          xpp = xp === null ? null : xp.parent;
+        }
+        if (xp !== null) {
+          xp.red = false;
+          if (xpp !== null) {
+            xpp.red = true;
+            root = JavaHashMapKeys.rotateRight(root, xpp);
+          }
+        }
+      }
+    } else {
+      if (xppl !== null && xppl.red) {
+        xppl.red = false;
+        xp.red = false;
+        xpp.red = true;
+        x = xpp;
+      } else {
+        if (x === xp.left) {
+          root = JavaHashMapKeys.rotateRight(root, x = xp);
+          xp = x.parent;
+          xpp = xp === null ? null : xp.parent;
+        }
+        if (xp !== null) {
+          xp.red = false;
+          if (xpp !== null) {
+            xpp.red = true;
+            root = JavaHashMapKeys.rotateLeft(root, xpp);
+          }
+        }
+      }
+    }
+  }
+}
+
+/** HashMap.TreeNode.balanceDeletion @private */
+JavaHashMapKeys.balanceDeletion = function(root, x) {
+  for (var xp, xpl, xpr;;) {
+    if (x === null || x === root) {
+      return root;
+    }
+    xp = x.parent;
+    if (xp === null) {
+      x.red = false;
+      return x;
+    }
+    if (x.red) {
+      x.red = false;
+      return root;
+    }
+    xpl = xp.left;
+    if (xpl === x) {
+      xpr = xp.right;
+      if (xpr !== null && xpr.red) {
+        xpr.red = false;
+        xp.red = true;
+        root = JavaHashMapKeys.rotateLeft(root, xp);
+        xp = x.parent;
+        xpr = xp === null ? null : xp.right;
+      }
+      if (xpr === null) {
+        x = xp;
+      } else {
+        var sl = xpr.left;
+        var sr = xpr.right;
+        if ((sr === null || !sr.red) && (sl === null || !sl.red)) {
+          xpr.red = true;
+          x = xp;
+        } else {
+          if (sr === null || !sr.red) {
+            if (sl !== null) {
+              sl.red = false;
+            }
+            xpr.red = true;
+            root = JavaHashMapKeys.rotateRight(root, xpr);
+            xp = x.parent;
+            xpr = xp === null ? null : xp.right;
+          }
+          if (xpr !== null) {
+            xpr.red = xp === null ? false : xp.red;
+            sr = xpr.right;
+            if (sr !== null) {
+              sr.red = false;
+            }
+          }
+          if (xp !== null) {
+            xp.red = false;
+            root = JavaHashMapKeys.rotateLeft(root, xp);
+          }
+          x = root;
+        }
+      }
+    } else {
+      if (xpl !== null && xpl.red) {
+        xpl.red = false;
+        xp.red = true;
+        root = JavaHashMapKeys.rotateRight(root, xp);
+        xp = x.parent;
+        xpl = xp === null ? null : xp.left;
+      }
+      if (xpl === null) {
+        x = xp;
+      } else {
+        var sl2 = xpl.left;
+        var sr2 = xpl.right;
+        if ((sl2 === null || !sl2.red) && (sr2 === null || !sr2.red)) {
+          xpl.red = true;
+          x = xp;
+        } else {
+          if (sl2 === null || !sl2.red) {
+            if (sr2 !== null) {
+              sr2.red = false;
+            }
+            xpl.red = true;
+            root = JavaHashMapKeys.rotateLeft(root, xpl);
+            xp = x.parent;
+            xpl = xp === null ? null : xp.left;
+          }
+          if (xpl !== null) {
+            xpl.red = xp === null ? false : xp.red;
+            sl2 = xpl.left;
+            if (sl2 !== null) {
+              sl2.red = false;
+            }
+          }
+          if (xp !== null) {
+            xp.red = false;
+            root = JavaHashMapKeys.rotateRight(root, xp);
+          }
+          x = root;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * HashMap.TreeNode.moveRootToFront: the root of the tree becomes the first node of its bin, in the chain.
+ * @private
+ */
+JavaHashMapKeys.prototype.moveRootToFront = function(root) {
+  var index = (this.table.length - 1) & root.hash;
+  var first = this.table [index];
+  if (root !== first) {
+    this.table [index] = root;
+    var rp = root.prev;
+    var rn = root.next;
+    if (rn !== null) {
+      rn.prev = rp;
+    }
+    if (rp !== null) {
+      rp.next = rn;
+    }
+    first.prev = root;
+    root.next = first;
+    root.prev = null;
+  }
+}
+
+/**
+ * HashMap.TreeNode.treeify: builds the tree of the chain that starts at <code>first</code> (inserting its nodes in the chain's order) and moves its root first.
+ * @private
+ */
+JavaHashMapKeys.prototype.treeify = function(first) {
+  var root = null;
+  for (var x = first, next; x !== null; x = next) {
+    next = x.next;
+    x.left = x.right = null;
+    if (root === null) {
+      x.parent = null;
+      x.red = false;
+      root = x;
+    } else {
+      for (var p = root;;) {
+        var dir = JavaHashMapKeys.direction(x.key, x.hash, p);
+        var xp = p;
+        p = dir <= 0 ? p.left : p.right;
+        if (p === null) {
+          x.parent = xp;
+          if (dir <= 0) {
+            xp.left = x;
+          } else {
+            xp.right = x;
+          }
+          root = JavaHashMapKeys.balanceInsertion(root, x);
+          break;
+        }
+      }
+    }
+  }
+  this.moveRootToFront(root);
+}
+
+/**
+ * HashMap.TreeNode.untreeify: the chain of list nodes in the order of the chain of tree nodes that starts at <code>first</code>.
+ * @private
+ */
+JavaHashMapKeys.untreeify = function(first) {
+  var head = null;
+  var tail = null;
+  for (var q = first; q !== null; q = q.next) {
+    var p = JavaHashMapKeys.node(q.key, q.hash, null, false);
+    if (tail === null) {
+      head = p;
+    } else {
+      tail.next = p;
+    }
+    tail = p;
+  }
+  return head;
+}
+
+/**
+ * HashMap.resize: the table doubles (or is made, the first time), each bin split in two in order, a tree bin through <code>TreeNode.split</code>.
+ * @private
+ */
+JavaHashMapKeys.prototype.resize = function() {
+  var oldTable = this.table;
+  var oldCapacity = oldTable.length;
+  var capacity = oldCapacity === 0 ? this.initialCapacity : oldCapacity * 2;
+  var table = [];
+  for (var i = 0; i < capacity; i++) {
+    table.push(null);
+  }
+  this.table = table;
+  for (var j = 0; j < oldCapacity; j++) {
+    var first = oldTable [j];
+    if (first === null) {
+      continue;
+    }
+    var loHead = null, loTail = null, hiHead = null, hiTail = null, loCount = 0, hiCount = 0;
+    for (var e = first, next; e !== null; e = next) {
+      next = e.next;
+      if (first.tree) {
+        e.next = null;
+      }
+      if ((e.hash & oldCapacity) === 0) {
+        if (first.tree) {
+          e.prev = loTail;
+        }
+        if (loTail === null) {
+          loHead = e;
+        } else {
+          loTail.next = e;
+        }
+        loTail = e;
+        loCount++;
+      } else {
+        if (first.tree) {
+          e.prev = hiTail;
+        }
+        if (hiTail === null) {
+          hiHead = e;
+        } else {
+          hiTail.next = e;
+        }
+        hiTail = e;
+        hiCount++;
+      }
+    }
+    if (loTail !== null && !first.tree) {
+      loTail.next = null;
+    }
+    if (hiTail !== null && !first.tree) {
+      hiTail.next = null;
+    }
+    if (!first.tree) {
+      table [j] = loHead;
+      table [j + oldCapacity] = hiHead;
+    } else {
+      // TreeNode.split: a half of 6 nodes or fewer is a list again, a bigger one stays the tree it was when the other half is empty, else it is built again
+      if (loHead !== null) {
+        if (loCount <= 6) {
+          table [j] = JavaHashMapKeys.untreeify(loHead);
+        } else {
+          table [j] = loHead;
+          if (hiHead !== null) {
+            this.treeify(loHead);
+          }
+        }
+      }
+      if (hiHead !== null) {
+        if (hiCount <= 6) {
+          table [j + oldCapacity] = JavaHashMapKeys.untreeify(hiHead);
+        } else {
+          table [j + oldCapacity] = hiHead;
+          if (loHead !== null) {
+            this.treeify(hiHead);
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Returns the node of <code>key</code>, or null.
+ * @private
+ */
+JavaHashMapKeys.prototype.find = function(key) {
+  if (this.table.length === 0) {
+    return null;
+  }
+  for (var e = this.table [(this.table.length - 1) & JavaHashMapKeys.hash(key)]; e !== null; e = e.next) {
+    if (e.key === key) {
+      return e;
+    }
+  }
+  return null;
 }
 
 /**
  * Returns <code>true</code> if the map holds <code>key</code>.
  */
 JavaHashMapKeys.prototype.has = function(key) {
-  return this.keys.indexOf(key) >= 0;
+  return this.find(key) !== null;
 }
 
 /**
  * Returns the number of keys.
  */
 JavaHashMapKeys.prototype.size = function() {
-  return this.keys.length;
+  return this.count;
 }
 
 /**
- * Puts <code>key</code>: nothing for a key that is already there, else it goes at the end of its bucket, with the two doublings of HashMap.putVal.
+ * Puts <code>key</code> (HashMap.putVal): nothing for a key that is already there, else a new node goes at the end of its bin, or after its parent in a tree
+ * (<code>putTreeVal</code>); a bin that held 8 nodes is treeified (<code>treeifyBin</code>: the table doubles instead when it has fewer than 64 buckets), and the table
+ * doubles when the keys outnumber three quarters of it.
  * @return {boolean} <code>true</code> if the key is new
  */
 JavaHashMapKeys.prototype.put = function(key) {
   if (this.has(key)) {
     return false;
   }
-  if (this.capacity === 0) {
-    this.capacity = this.initialCapacity;
+  if (this.table.length === 0) {
+    this.resize();
   }
-  var bucket = JavaHashMapKeys.bucket(key, this.capacity);
-  var bucketSize = 0;
-  for (var i = 0; i < this.keys.length; i++) {
-    if (JavaHashMapKeys.bucket(this.keys [i], this.capacity) === bucket) {
-      bucketSize++;
+  var hash = JavaHashMapKeys.hash(key);
+  var index = (this.table.length - 1) & hash;
+  var first = this.table [index];
+  if (first === null) {
+    this.table [index] = JavaHashMapKeys.node(key, hash, null, false);
+  } else if (first.tree) {
+    var root = first;
+    while (root.parent !== null) {
+      root = root.parent;
     }
-  }
-  this.keys.push(key);
-  if (bucketSize >= 8) {
-    if (this.capacity < 64) {
-      this.capacity *= 2;
-    } else {
-      this.treeified = true;
+    for (var p = root;;) {
+      var dir = JavaHashMapKeys.direction(key, hash, p);
+      var xp = p;
+      p = dir <= 0 ? p.left : p.right;
+      if (p === null) {
+        var xpn = xp.next;
+        var x = JavaHashMapKeys.node(key, hash, xpn, true);
+        if (dir <= 0) {
+          xp.left = x;
+        } else {
+          xp.right = x;
+        }
+        xp.next = x;
+        x.parent = x.prev = xp;
+        if (xpn !== null) {
+          xpn.prev = x;
+        }
+        this.moveRootToFront(JavaHashMapKeys.balanceInsertion(root, x));
+        break;
+      }
+    }
+  } else {
+    var binCount = 0;
+    var last = first;
+    while (last.next !== null) {
+      last = last.next;
+      binCount++;
+    }
+    last.next = JavaHashMapKeys.node(key, hash, null, false);
+    if (binCount >= 7) {
+      this.treeifyBin(index);
     }
   }
   this.modCount++;
-  if (this.keys.length > Math.floor(this.capacity * 0.75)) {
-    this.capacity *= 2;
+  this.count++;
+  if (this.count > Math.floor(this.table.length * 0.75)) {
+    this.resize();
   }
   return true;
 }
 
 /**
- * Removes <code>key</code>; the table keeps its size.
+ * HashMap.treeifyBin: a table of fewer than 64 buckets doubles, else the bin becomes a tree.
+ * @private
+ */
+JavaHashMapKeys.prototype.treeifyBin = function(index) {
+  if (this.table.length < 64) {
+    this.resize();
+  } else {
+    var head = null;
+    var tail = null;
+    for (var e = this.table [index]; e !== null; e = e.next) {
+      var p = JavaHashMapKeys.node(e.key, e.hash, null, true);
+      if (tail === null) {
+        head = p;
+      } else {
+        p.prev = tail;
+        tail.next = p;
+      }
+      tail = p;
+    }
+    this.table [index] = head;
+    this.treeify(head);
+  }
+}
+
+/**
+ * Removes <code>key</code> (HashMap.removeNode); the table keeps its size, and a tree bin goes through <code>removeTreeNode</code>.
  * @return {boolean} <code>true</code> if the key was there
  */
 JavaHashMapKeys.prototype.remove = function(key) {
-  var index = this.keys.indexOf(key);
-  if (index < 0) {
+  var node = this.find(key);
+  if (node === null) {
     return false;
   }
-  this.keys.splice(index, 1);
+  var index = (this.table.length - 1) & node.hash;
+  if (node.tree) {
+    this.removeTreeNode(node, index);
+  } else if (this.table [index] === node) {
+    this.table [index] = node.next;
+  } else {
+    var p = this.table [index];
+    while (p.next !== node) {
+      p = p.next;
+    }
+    p.next = node.next;
+  }
   this.modCount++;
+  this.count--;
   return true;
 }
 
 /**
- * Returns the keys in the order the iterator of the map lists them: by bucket, a bucket in the order its keys were put.
+ * HashMap.TreeNode.removeTreeNode (movable): the node leaves the chain and the tree; a tree that is too small becomes a list.
+ * @private
+ */
+JavaHashMapKeys.prototype.removeTreeNode = function(node, index) {
+  var table = this.table;
+  var first = table [index];
+  var root = first;
+  var succ = node.next;
+  var pred = node.prev;
+  if (pred === null) {
+    table [index] = first = succ;
+  } else {
+    pred.next = succ;
+  }
+  if (succ !== null) {
+    succ.prev = pred;
+  }
+  if (first === null) {
+    return;
+  }
+  while (root.parent !== null) {
+    root = root.parent;
+  }
+  var rl;
+  if (root.right === null || (rl = root.left) === null || rl.left === null) {
+    table [index] = JavaHashMapKeys.untreeify(first);
+    return;
+  }
+  var p = node, pl = node.left, pr = node.right, replacement;
+  if (pl !== null && pr !== null) {
+    var s = pr, sl;
+    while ((sl = s.left) !== null) {
+      s = sl;
+    }
+    var c = s.red;
+    s.red = p.red;
+    p.red = c;
+    var sr = s.right;
+    var pp = p.parent;
+    if (s === pr) {
+      p.parent = s;
+      s.right = p;
+    } else {
+      var sp = s.parent;
+      if ((p.parent = sp) !== null) {
+        if (s === sp.left) {
+          sp.left = p;
+        } else {
+          sp.right = p;
+        }
+      }
+      if ((s.right = pr) !== null) {
+        pr.parent = s;
+      }
+    }
+    p.left = null;
+    if ((p.right = sr) !== null) {
+      sr.parent = p;
+    }
+    if ((s.left = pl) !== null) {
+      pl.parent = s;
+    }
+    if ((s.parent = pp) === null) {
+      root = s;
+    } else if (p === pp.left) {
+      pp.left = s;
+    } else {
+      pp.right = s;
+    }
+    replacement = sr !== null ? sr : p;
+  } else if (pl !== null) {
+    replacement = pl;
+  } else if (pr !== null) {
+    replacement = pr;
+  } else {
+    replacement = p;
+  }
+  if (replacement !== p) {
+    var parent = replacement.parent = p.parent;
+    if (parent === null) {
+      (root = replacement).red = false;
+    } else if (p === parent.left) {
+      parent.left = replacement;
+    } else {
+      parent.right = replacement;
+    }
+    p.left = p.right = p.parent = null;
+  }
+  var r = p.red ? root : JavaHashMapKeys.balanceDeletion(root, replacement);
+  if (replacement === p) {
+    var detached = p.parent;
+    p.parent = null;
+    if (detached !== null) {
+      if (p === detached.left) {
+        detached.left = null;
+      } else if (p === detached.right) {
+        detached.right = null;
+      }
+    }
+  }
+  this.moveRootToFront(r);
+}
+
+/**
+ * Returns the keys in the order the iterator of the map lists them: the bins in order, the chain (<code>next</code>) of each.
  * @return {Array}
  */
 JavaHashMapKeys.prototype.order = function() {
-  var capacity = this.capacity;
-  var keys = this.keys;
-  var entries = keys.map(function(key, index) {
-      return { key: key, bucket: JavaHashMapKeys.bucket(key, capacity), index: index };
-    });
-  entries.sort(function(entry1, entry2) {
-      return entry1.bucket - entry2.bucket || entry1.index - entry2.index;
-    });
-  return entries.map(function(entry) {
-      return entry.key;
-    });
+  var keys = [];
+  for (var i = 0; i < this.table.length; i++) {
+    for (var e = this.table [i]; e !== null; e = e.next) {
+      keys.push(e.key);
+    }
+  }
+  return keys;
 }
 
 /**
