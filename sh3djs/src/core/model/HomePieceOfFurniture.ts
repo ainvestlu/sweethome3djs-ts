@@ -1624,6 +1624,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * with a given <code>margin</code>.
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1694, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (margin === 0) {
             return this.getShape().contains(x, y);
         } else {
@@ -1638,6 +1641,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * the point at (<code>x</code>, <code>y</code>) with a given <code>margin</code>.
      */
     public isPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1706, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const points = this.getPoints();
         for (let index = 0; index < points.length; index++) {
             const point = points[index];
@@ -1655,6 +1661,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * and if that point is closer to top left point than to top right and bottom left points.
      */
     public isTopLeftPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1720, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const points: number[][] = this.getPoints();
         const distanceSquareToTopLeftPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]);
         // the float square of the margin, as Java's (defect 159)
@@ -1669,6 +1678,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * and if that point is closer to top right point than to top left and bottom right points.
      */
     public isTopRightPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1733, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const points: number[][] = this.getPoints();
         const distanceSquareToTopRightPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]);
         // the float square of the margin, as Java's (defect 160)
@@ -1683,6 +1695,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * and if that point is closer to bottom left point than to top left and bottom right points.
      */
     public isBottomLeftPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1746, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const points: number[][] = this.getPoints();
         const distanceSquareToBottomLeftPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
         // the float square of the margin, as Java's (defect 162)
@@ -1697,6 +1712,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * and if that point is closer to top left point than to top right and bottom left points.
      */
     public isBottomRightPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1759, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const points: number[][] = this.getPoints();
         const distanceSquareToBottomRightPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
         // the float square of the margin, as Java's (defect 161)
@@ -1711,6 +1729,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * with a given <code>margin</code>.
      */
     public isNameCenterPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1772, defect 487)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         // float differences, as Java's (defect 163)
         return Math.abs(Math.fround(Math.fround(x - this.getX()) - this.getNameXOffset())) <= margin
             && Math.abs(Math.fround(Math.fround(y - this.getY()) - this.getNameYOffset())) <= margin;

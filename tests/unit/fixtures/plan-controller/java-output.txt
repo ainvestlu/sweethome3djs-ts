@@ -61952,3 +61952,171 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call lb1.containsPoint 56.818328857421875 70.66680908203125 d:10.416808605194092
 R true
+@ HomePieceOfFurniture.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.containsPoint d:324.92528343200684 319.5167541503906 0
+R false
+@ HomePieceOfFurniture.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.containsPoint 325.9739074707031 d:317.0365161895752 0
+R false
+@ HomePieceOfFurniture.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.containsPoint 288.4470520019531 306.8944396972656 d:-8.758115402030107e-47
+R true
+@ HomePieceOfFurniture.isPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isPointAt d:275.0798168182373 305.4029235839844 10
+R true
+@ HomePieceOfFurniture.isPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isPointAt 320.0565490722656 d:332.35377502441406 2
+R true
+@ HomePieceOfFurniture.isPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isPointAt 342.4503173828125 302.1925964355469 d:8.681273937225342
+R true
+@ HomePieceOfFurniture.isTopLeftPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isTopLeftPointAt d:290.5093250274658 271.855712890625 10
+R false
+@ HomePieceOfFurniture.isTopLeftPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isTopLeftPointAt 283.15777587890625 d:279.82838439941406 10
+R true
+@ HomePieceOfFurniture.isTopLeftPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isTopLeftPointAt 273.7559509277344 278.36334228515625 d:10.730269491672516
+R false
+@ HomePieceOfFurniture.isTopRightPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isTopRightPointAt d:326.01233291625977 292.156982421875 10
+R false
+@ HomePieceOfFurniture.isTopRightPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isTopRightPointAt 339.4851989746094 d:297.01713943481445 5
+R false
+@ HomePieceOfFurniture.isTopRightPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isTopRightPointAt 325.71478271484375 306.43695068359375 d:16.46882915496826
+R true
+@ HomePieceOfFurniture.isBottomLeftPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isBottomLeftPointAt d:274.81605529785156 304.7071228027344 10
+R true
+@ HomePieceOfFurniture.isBottomLeftPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isBottomLeftPointAt 269.0653381347656 d:303.9694881439209 5
+R false
+@ HomePieceOfFurniture.isBottomLeftPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isBottomLeftPointAt 272.18402099609375 294.9591064453125 d:13.97070163488388
+R false
+@ HomePieceOfFurniture.isBottomRightPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isBottomRightPointAt d:312.97395515441895 323.59429931640625 10
+R true
+@ HomePieceOfFurniture.isBottomRightPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isBottomRightPointAt 316.38201904296875 d:327.30304527282715 5
+R false
+@ HomePieceOfFurniture.isBottomRightPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isBottomRightPointAt 292.93572998046875 332.88885498046875 d:27.524738669395447
+R false
+@ HomePieceOfFurniture.isNameCenterPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isNameCenterPointAt d:310.50001525878906 306.2789306640625 10
+R true
+@ HomePieceOfFurniture.isNameCenterPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isNameCenterPointAt 299.6904602050781 d:296.9166679382324 3.3333332538604736
+R false
+@ HomePieceOfFurniture.isNameCenterPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 487)
+A piece p1 60 40 80 300.5 300.25 0 0.4
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call p1.isNameCenterPointAt 257.9854736328125 287.7920837402344 d:42.51452445983887
+R true

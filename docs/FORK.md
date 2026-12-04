@@ -724,6 +724,7 @@ the 15 counted are, in order:
 | 484 | viewcontroller wave, plan 4, Task 5 (V4-T5): `Room`'s hit-test queries (`containsPoint`, `getPointIndexAt`, `isNameCenterPointAt` and `isAreaCenterPointAt`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 484)"` |
 | 485 | viewcontroller wave, plan 4, Task 5 (V4-T5): `Polyline`'s hit-test queries (`containsPoint` and `getPointIndexAt`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 485)"` |
 | 486 | viewcontroller wave, plan 4, Task 5 (V4-T5): `Label`'s hit-test queries (`containsPoint`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 486)"` |
+| 487 | viewcontroller wave, plan 4, Task 5 (V4-T5): `HomePieceOfFurniture`'s hit-test queries (`containsPoint`, `isPointAt`, `isTopLeftPointAt`, `isTopRightPointAt`, `isBottomLeftPointAt`, `isBottomRightPointAt` and `isNameCenterPointAt`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 487)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7066,6 +7067,16 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a page or a controller that hands a hit test a double.
 - Proof: 3 scenarios printed by OpenJDK 21 ("Label.<query> rounds its abscissa, ordinate or margin at entry ... (defect 486)": a `call` with one `d:` argument, which the Java program casts to
   its float parameter), red before the fix; each of the 3 rounds red alone (`float-steps.txt`, item 24 lines). Found by the boundary search of `witness-search-task5.txt`, search 12.
+
+### HomePieceOfFurniture's hit-test queries took doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 487)
+
+- Java: `containsPoint`, `isPointAt`, `isTopLeftPointAt`, `isTopRightPointAt`, `isBottomLeftPointAt`, `isBottomRightPointAt` and `isNameCenterPointAt` (`HomePieceOfFurniture.java:1694-1777`) take `float x, float y, float margin`: a caller's double reaches them as the nearest float.
+- Before: the core's queries used the double as it is (item 24). `PlanController` rounds its own arguments before calling them (defects 464-468 and 471-476), but page code and the other callers
+  can hand doubles: `call p1.containsPoint d:324.92528343200684 319.5167541503906 0` (the abscissa a double between two floats) answers `true` in the core where Java, testing the nearest float, answers `false`.
+- After: `Math.fround` of the three parameters at the entry of each query.
+- Reach: a page or a controller that hands a hit test a double.
+- Proof: 21 scenarios printed by OpenJDK 21 ("HomePieceOfFurniture.<query> rounds its abscissa, ordinate or margin at entry ... (defect 487)": a `call` with one `d:` argument, which the Java program casts to
+  its float parameter), red before the fix; each of the 21 rounds red alone (`float-steps.txt`, item 24 lines). Found by the boundary search of `witness-search-task5.txt`, search 12.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
