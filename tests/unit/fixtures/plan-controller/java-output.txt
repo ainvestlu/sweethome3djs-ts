@@ -10729,3 +10729,23 @@ A state
 P p1 1000.0 1000.0 elev=524288.0 angle=0.0 60.0x40.0x100.0 lvl=null
 P p3 1060.0 1000.0 elev=524238.5 angle=0.0 60.0x40.0x50.0 lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the room points of a room whose door steps meet the float squares, at coordinates where the float grid is wide
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w0 1000000 1000000 1000325.64 1000000 8.61 250
+A wall w1 1000325.64 1000000 1000325.64 1000270.49 8.61 250 start=w0
+A wall w2 1000325.64 1000270.49 1000000 1000270.49 8.61 250 start=w1
+A wall w3 1000000 1000270.49 1000000 1000000 8.61 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece d1 90.99 21.12 200 1000135.99 1000000 0 0 kind=door wallthickness=0.747 walldistance=0.075
+A piece d2 76.90 21.81 200 1000325.66 1000095.38 0 1.5708 kind=door wallthickness=0.5 walldistance=0.1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.computeRoomPointsAt 1000300.17 1000218.43
+R [[1000090.06, 999998.94], [1000090.06, 1000004.3], [1000004.3, 1000004.3], [1000004.3, 1000266.2], [1000321.3, 1000266.2], [1000321.3, 1000004.3], [1000181.94, 1000004.3], [1000181.94, 999998.94]]
+A call c.computeRoomPointsAt 1000113.37 1000177.33
+R [[1000090.06, 999998.94], [1000090.06, 1000004.3], [1000004.3, 1000004.3], [1000004.3, 1000266.2], [1000321.3, 1000266.2], [1000321.3, 1000004.3], [1000181.94, 1000004.3], [1000181.94, 999998.94]]
+A call c.computeRoomPointsAt 1000171.81 1000069.77
+R [[1000090.06, 999998.94], [1000090.06, 1000004.3], [1000004.3, 1000004.3], [1000004.3, 1000266.2], [1000321.3, 1000266.2], [1000321.3, 1000004.3], [1000181.94, 1000004.3], [1000181.94, 999998.94]]

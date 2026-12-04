@@ -6797,6 +6797,7 @@ the hit-test queries, item 24, are out of scope).
 - Before: all doubles (the points of a room made by a click between walls with doors ended a few ulps from Java's).
 - After: the float steps, `Path2DFloat.transformed` for the float array (the bridge is now declared in `sweethome3djs.d.ts`) and `Path2DFloat.createTransformedShape`.
 - Proof: of the 25 float steps of the defect's methods (each `Math.fround(` of them) 10 are pinned: reverting one alone turns a scenario red; the other 15 are listed one by one, with the reason, in `tests/unit/fixtures/plan-controller/float-steps.txt` and in ruling V4-T3-9. 8 scenarios are added by this commit, 8 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+- Fix round 2: the x operand of the first door step square of the `intersectionCount == 2` loop (`roomPath.intersects(Math.fround(intersectionPoints[i][0] - epsilon / 2), ...)`) is pinned by the scenario "the room points of a room whose door steps meet the float squares, at coordinates where the float grid is wide" (the first scenario of the generator kept in `witness-search-generator.txt`: Java answers 8 points, the core without that round 12). The nine other squares of the function stay without a witness (`float-steps.txt`).
 
 ### PlanController's name hit tests trimmed with JavaScript's trim (2026-12-04, viewcontroller wave, plan 4, Task 3 and fix round 1; defect 467)
 
