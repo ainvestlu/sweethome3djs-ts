@@ -1332,6 +1332,22 @@ call c.setAngle 0.3577925
 call c.setAngle 0.37524578
 call c.setAngle 0.46251225
 
+@ the angle in degrees of huge, infinite and not a number radians
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAngle 1e10
+call c.setAngle 1e15
+call c.setAngle 1e17
+call c.setAngle -1e17
+call c.setAngle 1e20
+call c.setAngle 3.4e38
+call c.setAngle Infinity
+call c.setAngle -Infinity
+call c.setAngle NaN
+call c.setAngle 0
+
 @ undoing or redoing an edit twice fails as an undoable edit does
 piece a plain 40 50 90 100 200 5 0.5
 select a

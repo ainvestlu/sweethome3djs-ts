@@ -205,7 +205,7 @@ export function playScenario(page, commands) {
         getKey() { return this.key; }, getValue() { return this.value; } })) : [] };
     } else if (tk.startsWith('tex:') || tk.startsWith('tex2:')) {
       return texture(tk);
-    } else if (/^-?[0-9]|^NaN$/.test(tk)) {
+    } else if (/^-?[0-9]|^NaN$|^-?Infinity$/.test(tk)) {
       return Float.parseFloat(tk);
     }
     return tk;

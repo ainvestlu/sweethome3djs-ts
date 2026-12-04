@@ -1192,7 +1192,7 @@ class HomeFurnitureController implements Controller {
                 if (this.angleInDegrees == null){
                     this.setAngle(null, false);
                 } else {
-                    this.setAngle(new Number(/* toRadians */(x => x * Math.PI / 180)(this.angleInDegrees)).valueOf(), false);
+                    this.setAngle(Math.fround(Math.toRadians(this.angleInDegrees)), false); // new Float(Math.toRadians(...)), the bridge of Java's constant (item 6, no witness: V3-T6-1)
                 }
             }
         }
@@ -1218,10 +1218,32 @@ class HomeFurnitureController implements Controller {
                 if (angle == null){
                     this.setAngleInDegrees(null, false);
                 } else {
-                    this.setAngleInDegrees((<number>(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(angle)) + 360)|0) % 360, false);
+                    this.setAngleInDegrees(HomeFurnitureController.degreesOf(angle), false);
                 }
             }
         }
+    }
+
+    /**
+     * Returns Java's <code>(int)(Math.round(Math.toDegrees(angle)) + 360) % 360</code> (HFC:1128): <code>Math.round(double)</code> is a long, NaN
+     * rounds to 0 and a value out of the long range saturates, and the int cast keeps the low 32 bits of the sum.
+     * @param {number} angle
+     * @return {number}
+     * @private
+     */
+    static degreesOf(angle: number): number {
+        const rounded: number = Math.round(Math.toDegrees(angle));
+        let low: number;
+        if (rounded !== rounded) {
+            low = 360;
+        } else if (rounded >= 9223372036854775808) {
+            low = 359; // Long.MAX_VALUE + 360 wraps to Long.MIN_VALUE + 359
+        } else if (rounded <= -9223372036854775808) {
+            low = 360; // Long.MIN_VALUE + 360
+        } else {
+            low = ((rounded % 4294967296) + 360) | 0;
+        }
+        return low % 360;
     }
 
     /**

@@ -193,7 +193,7 @@
 #
 #   static boolean fits(Class<?> type, String tk) {
 #     if (tk.equals("null")) return !type.isPrimitive();
-#     if (type == float.class || type == Float.class) return tk.startsWith("d:") || tk.matches("-?[0-9].*") || tk.equals("NaN");
+#     if (type == float.class || type == Float.class) return tk.startsWith("d:") || tk.matches("-?[0-9].*") || tk.equals("NaN") || tk.equals("Infinity") || tk.equals("-Infinity");
 #     if (type == int.class || type == Integer.class) return tk.matches("-?[0-9]+");
 #     if (type == boolean.class || type == Boolean.class) return tk.equals("true") || tk.equals("false");
 #     if (type.isEnum()) return tk.startsWith("e:");
@@ -2605,6 +2605,37 @@ M c ANGLE 0.3577925 0.37524578
 A call c.setAngle 0.46251225
 M c ANGLE 0.37524578 0.46251225
 M c ANGLE_IN_DEGREES 21 27
+@ the angle in degrees of huge, infinite and not a number radians
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAngle 1e10
+M c ANGLE 0.5 1.0E10
+M c ANGLE_IN_DEGREES 29 123
+A call c.setAngle 1e15
+M c ANGLE 1.0E10 1.0E15
+M c ANGLE_IN_DEGREES 123 200
+A call c.setAngle 1e17
+M c ANGLE 1.0E15 1.0E17
+M c ANGLE_IN_DEGREES 200 72
+A call c.setAngle -1e17
+M c ANGLE 1.0E17 -1.0E17
+M c ANGLE_IN_DEGREES 72 -72
+A call c.setAngle 1e20
+M c ANGLE -1.0E17 1.0E20
+M c ANGLE_IN_DEGREES -72 359
+A call c.setAngle 3.4e38
+M c ANGLE 1.0E20 3.4E38
+A call c.setAngle Infinity
+M c ANGLE 3.4E38 Infinity
+A call c.setAngle -Infinity
+M c ANGLE Infinity -Infinity
+M c ANGLE_IN_DEGREES 359 0
+A call c.setAngle NaN
+M c ANGLE -Infinity NaN
+A call c.setAngle 0
+M c ANGLE NaN 0.0
 @ undoing or redoing an edit twice fails as an undoable edit does
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
