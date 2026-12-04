@@ -6989,6 +6989,8 @@ the hit-test queries, item 24, are out of scope).
   finds points whose magnetised length lies at the rounding boundary of the length unit (k + 1/2) at an angle just off a radius, at the tie of two radii, or at a float difference that rounds to a
   half. Unpinned: the start's entry rounds (every caller hands a float), the pixel length (the harness's view answers a float; the page's answers the double `1 / scale`, page code), `setX` (its
   callers hand floats) and the gap `yEnd1 - yEnd2`, unobservable by a proof kept in the ledger (Sterbenz at every tie, or a gap whose operand is below half an ulp).
+- Wrong on one point (fix round 1, ruling V4-T5-F4): the commit's `--allow-drop` text names only the signum arrow's zero arm counted apart; the drop (covered 2 fewer, total 1 fewer) is
+  that arm and two covered ranges merged into their parents.
 
 ### PlanController's WallPointWithAngleMagnetism computed in doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 480)
 
@@ -7028,9 +7030,10 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the square, and of the parameters of `magnetize` (Java's four-parameter constructor, ruling V4-T5-1) and of `updateMagnetizedPoint`.
 - Reach: every room drawn, created or resized with the magnetism on.
 - Proof: the scenario "a room point at the margin's distance ... (defect 482)", printed by OpenJDK 21, red before the fix and with the square's round reverted (`witness-search-task5.txt`, search 11).
-  The entry rounds are unpinned: the room creation and drawing states hand floats; the room resize state hands the double `x - deltaXToResizePoint` today (its own step, Tasks 6-7), and the
-  designed search of resizes at the margin's distance (search 11) found no point where that double and its float decide differently once the state's other steps agree with Java;
-  `updateMagnetizedPoint`'s only caller hands it `magnetize`'s rounded point.
+  The entry rounds of `magnetize` and of `updateMagnetizedPoint` cover for each other (fix round 1, ruling V4-T5-F2): each removed alone changes nothing, because the other rounds the same
+  value; removed together, the review's room resize turns red (`RoomResizeState` hands the double `x - deltaXToResizePoint`: `99999999.7`, whose float `1e8` lies at the margin's distance from
+  another room's point at the scale 0.4908, magnetised by Java to `1.0000001E8`), and so does its y twin. The first version of this bullet said no such point exists; the designed search of
+  resizes (search 11) had not found one.
 
 ### PlanController's PanningState moved the view by doubles (2026-12-04, viewcontroller wave, plan 4, Task 5; defect 483)
 
@@ -7137,6 +7140,7 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a pan by the mouse with a pixel difference beyond 2^24 or screen pixels beyond the int range.
 - Proof: four scenarios printed by OpenJDK 21 ("the plan view panned ... (defect 492)", the review's two and their y twins), red before the fix; each of the four `Math.fround` and the two `| 0` turn
   a scenario red when removed alone (`float-steps.txt`).
+- Wrong on one point: fix round 1's test commit (15e9b78) says scenarios.txt holds 678 scenarios; it holds 677.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

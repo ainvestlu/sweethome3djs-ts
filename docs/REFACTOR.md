@@ -1299,7 +1299,7 @@ nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableE
 Region: `ResizedPieceOfFurniture`, `JoinedWall`, the points magnetised with an angle (`PointWithAngleMagnetism`, `WallPointWithAngleMagnetism`, `RoomPointWithAngleMagnetism`), the point magnetised to
 the closest wall or room point, `ControllerState` and `ControllerStateDecorator`, and the mode-change, selection, selection-move, rectangle-selection, panning and drag-and-drop states
 (`PlanController.ts` `ResizedPieceOfFurniture` to `DragAndDropState`, and `SelectionState` with its namespace; the anonymous classes the region's Java owns are `SelectionState$0`, its selection listener,
-and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defects 478-491; `scenarios.txt` holds 667 scenarios at the task's close (483 at Task 4's close). The model's hit-test queries
+and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defects 478-491; `scenarios.txt` holds 667 scenarios at the task's close (483 at Task 4's close), 677 after fix round 1 (defect 492 and rulings V4-T5-F1 to V4-T5-F4). The model's hit-test queries
 (item 24) are fixed here, in the model files (V4-D), one defect per class (484-491).
 
 - **V4-T5-1 (the two constructors of `PointWithAngleMagnetism` and of `PointMagnetizedToClosestWallOrRoomPoint` are one each, in stage 1).** JSweet ported each Java pair (the shorter calling the longer
@@ -1339,24 +1339,44 @@ and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defe
   moves, escapes, resizes and drags of `scenarios.txt` equal OpenJDK 21's. Cost if wrong: an event Java does not fire, found by a later scenario.
 - **V4-T5-8 (for Task 9).** Left in the region for stage 3: the `__parent: any` of the nested classes and their `<any>` casts; the JSweet idioms `/* disjoint */` (inline closures in
   `SelectionMoveState.enter` and `releaseMouse`), `/* contains */`, `/* remove */`, `/* add */`, `/* size */`, `/* get */`, the `(s => { ... })(n)` array fills of `ResizedPieceOfFurniture` and `JoinedWall`,
-  the `/* signum */` arrow of `PointWithAngleMagnetism` (Java's `Math.signum(float)` is `Math.sign`; they differ for `-0.0`, where the length is 0 and the start's sign wins either way, and for
-  NaN, where the page's magnetised length is NaN as well, so the point is NaN either way: unobservable with the page's `LengthUnit`; stage 2 writes `Math.sign`), the literal `3.4028235E38` for `Float.MAX_VALUE` (its receiver rounds it to `Float.MAX_VALUE`), the `Mode.*_$LI$()` calls (V4-G), `PanningState`'s `Integer` fields typed
+  the `/* signum */` arrow of `PointWithAngleMagnetism` (Java's `Math.signum(float)`, the core's `Math.signum` bridge; they differ for `-0.0` and NaN, which give Java's points either way: the scenario "walls
+  drawn with the alignment on along a signed zero and to a NaN ordinate" prints Java's lines with the arrow and with the bridge in its place, fix round 1; stage 2 writes the bridge), `magnetize`
+  (V4-T5-1: Java's four-parameter constructor's body, a member Java does not have: private at stage 3), the literal `3.4028235E38` for `Float.MAX_VALUE` (its receiver rounds it to `Float.MAX_VALUE`), the `Mode.*_$LI$()` calls (V4-G), `PanningState`'s `Integer` fields typed
   `number`, and `RectangleSelectionState`'s read of the controller's `planView` field (Java's `planView` outside its block is the field, non-null once a view was asked for). The drawing states of
   Tasks 6-7 take a typed value with `/* floatValue */` and no round (`DimensionLineDrawingState`, `WallDrawingState`, `RoomDrawingState`, `PolylineDrawingState`), and `RoomResizeState`,
   `WallResizeState` and `DimensionLineResizeState` compute their new points in doubles: their callers' doubles reach this region's helpers, which round at entry now.
-- **V4-T5-9 (witnesses and searches).** `float-steps.txt`, Task 5 block: the region's 93 `Math.fround` added by defects 478-483: 71 pinned, 22 unpinned (16 "the callers pass a float", 4 "a receiver that rounds again", 1 the harness view's float pixel length, 1 proved unobservable: the gap `yEnd1 - yEnd2`); item 24's 87 entry rounds in the model, all pinned; Task 4's `:6610-6612` unpinned since defect 478. The magnetism helpers' steps are pinned by points designed with emulators of the classes (`pwam-emu.mjs`, `wp-emu.mjs`:
+- **V4-T5-9 (witnesses and searches).** `float-steps.txt`, Task 5 block: the region's 93 `Math.fround` added by defects 478-483: 71 pinned, 22 unpinned at each defect's commit (16 "the callers pass a float", 4 "a receiver that rounds again", 1 the harness view's float pixel length, 1 proved unobservable: the gap `yEnd1 - yEnd2`); re-measured at fix round 1's HEAD (95 steps with defect 492's two): 72 pinned, 23 unpinned, the only change of status `:10824` (V4-T5-F3); item 24's 87 entry rounds in the model, all pinned; Task 4's `:6610-6612` unpinned since defect 478. The magnetism helpers' steps are pinned by points designed with emulators of the classes (`pwam-emu.mjs`, `wp-emu.mjs`:
   each `Math.fround` a named step, Java's float length unit and the page's, a candidate kept only when the full emulator with both units agrees), checked on the core with each step reverted alone; random
   pools pinned only the outer sums. Each unpinned step names its reason: the callers pass a float, a receiver rounds again (`super`), the harness's view answers a float (`getPixelLength`, where the
   page's is the double `1 / scale`), or the proof of `yEnd1 - yEnd2` (Sterbenz at every tie of the comparison, or an operand below half an ulp). Programs and results: `witness-search-task5.txt`.
 - **V4-T5-10 (JSweet's two `List.remove` closures of `RectangleSelectionState` are `splice(indexOf(...), 1)`).** `releaseMouse` and `updateSelectedItems` removed an item with an inline closure whose
   `return false` arm never ran: Java removes it right after `contains` found it (`PlanController.java:10075-10076`, `:10139-10140`; in the second the list is a copy of the one searched, and the
   intersecting items are distinct). They are written as `FurnitureController.ts` writes the same (`splice(indexOf(x), 1)`): no behaviour changes, two functions and two dead branches go. Cost: none.
-- **V4-T5-11 (two arms of Java's own that no float angle reaches, for Tasks 7 and 8).** `WallPointWithAngleMagnetism` and `RoomPointWithAngleMagnetism` compute `beta = Math.abs(alpha) < 1E10 ? yWall -
-  alpha * xWall : Double.POSITIVE_INFINITY` with `alpha = -Math.tan(getAngle())` (`PlanController.java:9050-9052`, `:9142-9144`). The angle is `(float)magnetismAngle`, a multiple of 15 degrees
-  (`k * 2 * Math.PI / 24`, k in -12..13) or 0; the floats nearest to plus or minus pi/2 are `1.5707963705062866` and `1.5707962513`, whose tangents are about `2.29E7` and `8.4E6`, so `|alpha| < 1E10`
-  always and the `Infinity` arm never runs (node: the largest `|tan(fround(k * step))|` over those k is `22877332.43`; V8's tan is StrictMath's, item 49). They are not JSweet leftovers, so the
-  set-aside checker does not count them: Task 7's stage-1 count and Task 8's 100 % need a ruling on them (removed with this proof, as V4-T3-1 removed a dead loop). Cost if wrong: an arm a float
-  angle reaches, which would be a `beta` of `Infinity` and the projection skipped as Java skips it.
+- **V4-T5-11 (the two `: Infinity` arms of `beta` run; corrected in fix round 1).** `WallPointWithAngleMagnetism` and `RoomPointWithAngleMagnetism` compute `beta = Math.abs(alpha) < 1E10 ?
+  yWall - alpha * xWall : Double.POSITIVE_INFINITY` with `alpha = -Math.tan(getAngle())` (`PlanController.java:9050-9052`, `:9142-9144`). The first version of this ruling said no float angle reaches
+  the `Infinity` arm: it looked only at the finite multiples of 15 degrees (a node sweep), and was wrong. A NaN point makes `atan2` NaN, so the angle, `alpha` and `Math.abs(alpha) < 1E10` are NaN
+  and false, and `beta` is `Infinity`; the drawing states reach it with the magnetism on (`WallDrawingState`, `RoomDrawingState`). Two scenarios printed by OpenJDK 21 ("a wall drawn with the
+  magnetism on to a point whose abscissa is NaN ...", "a room drawn ... whose ordinate is NaN ...", the review's) run both arms; `beta` is not read afterwards (the NaN point leaves both gaps at
+  `Infinity`). Nothing is removed: the region's branches are 535 of 539 after fix round 1, the 4 left emitted (two namespace merges, two `super(...)` calls). The messages of 888d970 and 062b321 repeat the false
+  claim ("which a float angle cannot reach", "the two ': Infinity' arms of ruling V4-T5-11"). Cost if wrong: none (the arms are covered as Java runs them).
+- **V4-T5-F1 (fix round 1: Java's ints on the panning path, defect 492).** Where Java computes with ints, the core reproduces them: `PanningState.moveMouse`'s pixel difference is an int
+  subtraction (`| 0`, its 32-bit wrap) widened to a float before the float quotient, and the harness's view answers `convertXModelToScreen` and `convertYModelToScreen` as the Java proxy does
+  (`Math.round(float)`, saturated: the `Math.roundToInt` bridge). The wrap and the saturation are pinned by OpenJDK 21 scenarios; no divergence is carried. The region's other states compute no int
+  (checked: the pixel conversions are called only by `PanningState` and `setScale`, Task 2's region, which hands the ints back to the view unchanged). The page's view answers doubles (page code).
+  Cost if wrong: none for the plan's values; a page whose view answers fractional pixels has its pixel differences truncated as Java's int fields would hold them.
+- **V4-T5-F2 (fix round 1: two rounds that cover for each other).** `magnetize`'s entry rounds (`:10870-10871` at defect 482's commit) were unpinned for "the callers pass a float", which was false:
+  `RoomResizeState` hands the double `x - deltaXToResizePoint`. Their true reason is that the receiver rounds again: `updateMagnetizedPoint`'s entry (`:10900-10901`), the only use that decides
+  anything (`this.x = x` is read only when the point is magnetised, and then it is a point's coordinate). The pair is pinned: removed together, the review's resize (a room point moved to the double
+  `99999999.7`, whose float `1e8` lies at the margin's distance from another room's point at the scale 0.4908) and its y twin turn red. The other pairs of entry rounds that cover for each other were
+  removed together on every scenario: `:10736+:11013`, `:10737+:11014` (PointWithAngleMagnetism's start and WallPointWithAngleMagnetism's), `:10736+:11117`, `:10737+:11118` (and RoomPointWithAngleMagnetism's):
+  none turns red (their callers' starts are floats; the drawing states' typed values and own arithmetic, which give doubles, are Tasks 6-7's steps, and the review's probe of a wall typed then
+  drawn on, kept in `scenarios.txt`, agrees with Java). Task 4's `:6610` and defect 478's `:10533` are the same pattern, pinned as a pair by Task 4's scenarios. Cost if wrong: a pair whose
+  callers hand doubles, which those states' tasks will see.
+- **V4-T5-F3 (fix round 1: the ledger's statuses are per commit).** Each step's status was measured at its defect's commit; fix round 1 re-measured every `Math.fround` of the region at its HEAD
+  (95, with defect 492's): the only change is `:10824` (`PointWithAngleMagnetism.setY`), pinned at defect 479's commit and unpinned since 480 and 481 cast `newY` ("the callers pass a float").
+  Cost: none.
+- **V4-T5-F4 (fix round 1: a commit message completed).** Commit 0357062's `--allow-drop` text names only the signum arrow's zero arm counted apart; the drop (covered 2 fewer, total 1 fewer) is that
+  arm counted apart and two covered ranges merged into their parents. No branch of code changed in that commit, and the arm is covered since 888d970. Cost: none.
 - **V4-T5-N (no other mismatch).** After defects 478-483: `fuzz5.mjs` (2 000 random scenes of the region's gestures: selections, moves with the four keys and their changes, rectangles, touch presses,
   panning, drags from outside, escapes, undo and redo, scales 1 to 3) differs from Java in 183 scenes, every one by item 61 (with Java's float length unit in place of the page's, 0 of the 2 000
   differ); the coverage scenarios (21, "the cursor over ...", "a touch on ...", "a door moved ...", "a rectangle ...", "the panning mode ...", commit 888d970) run the region's remaining lines, functions and branches.
