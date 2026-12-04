@@ -708,6 +708,7 @@ the 15 counted are, in order:
 | 468 | viewcontroller wave, plan 4, Task 3 (V4-T3): the hit tests of walls and rooms, the room text sums and the dragged items kept doubles (items 24 and 71, first half) | `git log --grep "(V4-T3, defect 468)"` |
 | 469 | viewcontroller wave, plan 4, Task 3 (V4-T3): `addLevel` added the elevation of a new level in doubles | `git log --grep "(V4-T3, defect 469)"` |
 | 470 | viewcontroller wave, plan 4, Task 3 (V4-T3): the size-in-plan listener scaled the size of a resized piece in doubles (item 62) | `git log --grep "(V4-T3, defect 470)"` |
+| 471 | viewcontroller wave, plan 4, Task 4 (V4-T4): the room point edits of `PlanController` (`addPointToSelectedRoom` and its four neighbours) kept the doubles they were given | `git log --grep "(V4-T4, defect 471)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6828,6 +6829,18 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the quotient; each product goes straight into the receiver that rounds it (fix round 2); the divergence scenario of `home-controller` moves to its `scenarios.txt`.
 - Proof: of the 1 float steps of the defect's methods (each `Math.fround(` of them, as of fix round 2) 1 are pinned: reverting one alone turns a scenario red; the other 0 are listed one by one, with the reason, in `tests/unit/fixtures/plan-controller/float-steps.txt` and in ruling V4-T3-9. 2 scenarios are added by this commit, 2 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
 - Fix round 2: the three products no longer carry a `Math.fround`: each goes straight into `setWidthInPlan`, `setDepthInPlan` or `setHeightInPlan`, which round at entry (the quotient's round stays and is pinned; ruling V4-T3-F2).
+
+### PlanController's room point edits kept doubles where Java takes floats (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 471)
+
+- Java: the five room point edits take `float x, float y` (`PlanController.java:4642`, `:4651`, `:4713`, `:4726`, `:4782`). `addPointToSelectedRoom` measures the point against every side with
+  `Line2D.ptSegDistSq(point[0], point[1], nextPoint[0], nextPoint[1], x, y)` and picks the first side with the smallest distance (`:4782-4806`): the distances are those of the float point.
+- Before: the core kept the double it was given, so a point whose double sits beside a float tie went after another side (a point at (-9.9999618, -10.0000020) of a 223 by 136 room: Java's
+  float point is equidistant from the top and the left side and goes after the top one, the core's double after the left one; and a point 55.12345678, 0.1 beside a 10, 10 corner).
+- After: `Math.fround` of x and y at the entry of the five methods.
+- Proof: of the 10 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (x and y of `addPointToSelectedRoom`: reverting one alone turns a scenario red);
+  the other 8 are entry rounds whose receivers (`Room.getPointIndexAt`, `Room.containsPoint`, `computeRoomPointsAt`) round again, listed one by one with that reason in
+  `tests/unit/fixtures/plan-controller/float-steps.txt`. 2 scenarios are added, both red before the fix (seen: the first run on the previous commit's core differs on the points of
+  `Room.POINTS`; the second on its 5 differing lines), printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

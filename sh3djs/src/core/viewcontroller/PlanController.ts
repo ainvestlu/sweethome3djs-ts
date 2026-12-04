@@ -4231,6 +4231,8 @@ class PlanController extends FurnitureController implements Controller {
      * @return {boolean}
      */
     public isRoomPointDeletableAt(room: Room, x: number, y: number): boolean {
+        x = Math.fround(x);
+        y = Math.fround(y);
         return this.isItemResizable(room) && room.getPointIndexAt(x, y, this.getIndicatorMargin()) >= 0;
     }
 
@@ -4240,6 +4242,8 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public deletePointFromSelectedRoom(x: number, y: number) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemResizable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
@@ -4264,6 +4268,8 @@ class PlanController extends FurnitureController implements Controller {
      * @return {boolean}
      */
     public isRoomPointsComputableAt(room: Room, x: number, y: number): boolean {
+        x = Math.fround(x);
+        y = Math.fround(y);
         if (this.isItemResizable(room) && room.containsPoint(x, y, 0)){
             const roomPoints: number[][] = this.computeRoomPointsAt(x, y);
             return roomPoints != null && !/* deepEquals */(JSON.stringify(room.getPoints()) === JSON.stringify(roomPoints));
@@ -4277,6 +4283,8 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public recomputeSelectedRoomPoints(x: number, y: number) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemResizable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
@@ -4296,6 +4304,8 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public addPointToSelectedRoom(x: number, y: number) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemResizable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];

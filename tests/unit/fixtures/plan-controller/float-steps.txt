@@ -246,3 +246,13 @@
 # pinned   getDimensionLineBetweenPoints (distance form): Float.toFloatArray (the scenario "the points and the offset given to a magnetised dimension line ...")
 # unpinned getDimensionLineBetweenPoints (boolean form): Float.toFloatArray (it calls the distance form, which rounds again), createRoom: Float.toFloatArray2D (Room's constructor rounds),
 #          getDimensionLineBetweenPointsAt: Float.toFloatArray2D (no scenario separates it; not searched further)
+# unpinned 471 :4234 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4235 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4245 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4246 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4271 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4272 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4286 Math.fround(x); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# unpinned 471 :4287 Math.fround(y); | entry round (V4-T2-F1): the receiver (Room.getPointIndexAt, containsPoint, computeRoomPointsAt) rounds the point again; no scenario can tell
+# pinned   471 :4307 Math.fround(x); | killed by 1 scenario(s)
+# pinned   471 :4308 Math.fround(y); | killed by 1 scenario(s)

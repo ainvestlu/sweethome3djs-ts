@@ -12255,3 +12255,41 @@ call c.postCreatePolylines list:pl2 list: false false
 undo
 call c.getPath fa2:0,0;10,0;10,10
 call c.getPath area:0,0;10,0;10,10
+@ the points given to the room point edits are rounded to floats at entry
+wall w1 0 0 400 0 10 250
+wall w2 400 0 400 300 10 250
+wall w3 400 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+room r1 0,0;400,0;400,300;0,300
+room r2 10,10;100,10;100,100;10,100
+new
+listen home
+select r2
+call c.isRoomPointDeletableAt i:r2 d:10.00000001 d:10.00000001
+call c.deletePointFromSelectedRoom d:10.00000001 d:10.00000001
+state
+undo
+call c.addPointToSelectedRoom d:55.123456789 d:9.9999999
+state
+undo
+redo
+state
+call c.addPointToSelectedRoom d:55.12345678 d:0.1
+call c.addPointToSelectedRoom d:105.1 d:55.30000000000001
+state
+call c.isRoomPointsComputableAt i:r2 d:50.0000001 d:50.0000001
+call c.recomputeSelectedRoomPoints d:50.0000001 d:50.0000001
+state
+undo
+redo
+@ a point equidistant from two sides of a room, given as doubles, goes after the side the float point is nearer (the y of addPointToSelectedRoom)
+room r1 0,0;223,0;223,136;0,136
+new
+listen home
+select r1
+call c.addPointToSelectedRoom d:-9.999961853027344 d:-10.000001990991908
+state
+undo
+state
+redo
+state
