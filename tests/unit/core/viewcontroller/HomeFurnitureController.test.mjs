@@ -327,7 +327,16 @@ test('HomeFurnitureController.setModelTransformations(Transformation[]) fires MO
 
 // The scenarios of tests/unit/fixtures/home-furniture-controller/scenarios.txt, played by OpenJDK 21 on the bb90e71 controller (java-output.txt) and here on the core.
 // The scenarios of the null paths the core throws on itself are compared with OpenJDK's message too, not only its class (V3-T6-F, docs/TESTING.md:160-162).
-const exactMessages = new Set([]);
+const exactMessages = new Set([
+  'a door transformed while the edited x is null fails unboxing it',
+  'a door transformed while the edited y is null fails unboxing it',
+  'a door transformed while the edited elevation is null fails unboxing it',
+  'a door transformed while the edited width is null fails unboxing it',
+  'a door transformed while the edited depth is null fails unboxing it',
+  'a door transformed while the edited height is null fails unboxing it',
+  'a door transformed while the edited angle is null fails unboxing it',
+  'a door transformed while the edited mirrored state is null fails unboxing it',
+]);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {

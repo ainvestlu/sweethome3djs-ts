@@ -1143,6 +1143,57 @@ show d
 redo 0
 show d
 
+@ the door's wall cut-out moves with the transformed model
+piece d door 90 15 200 300 200 0 0.5
+call d.setWallThickness 0.5
+call d.setWallDistance 0.25
+call d.setWallWidth 0.75
+call d.setWallLeft 0.125
+call d.setWallHeight 0.5
+call d.setWallTop 0.25
+call d.setSashes sashes:0.1,0.2,0.3,0,90|0.4,0.5,0.6,10,80
+select d
+new
+listen c
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310.5 215.5 12 95.5 20.5 190.5
+state
+call c.modifyFurniture
+show d
+undo 0
+show d
+
+@ the door's wall cut-out of a mirrored model moves the other way
+piece d door 90 15 200 300 200 3 1.2
+call d.setWallThickness 0.5
+call d.setWallDistance 0.25
+call d.setWallWidth 0.75
+call d.setWallLeft 0.125
+call d.setWallHeight 0.5
+call d.setWallTop 0.25
+call d.setSashes sashes:0.1,0.2,0.3,0,90
+call d.setModelMirrored true
+select d
+new
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310.5 215.5 12 95.5 20.5 190.5
+call c.modifyFurniture
+show d
+
+@ the door's wall cut-out with sizes in doubles
+piece d door 90.3 15.7 200.1 300.2 200.3 0.7 1.1
+call d.setWallThickness 0.3
+call d.setWallDistance 0.7
+call d.setWallWidth 0.9
+call d.setWallLeft 0.1
+call d.setWallHeight 0.6
+call d.setWallTop 0.2
+call d.setSashes sashes:0.1,0.2,0.3,0,90
+select d
+new
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 d:310.7 d:215.3 d:12.1 d:95.9 d:20.3 d:190.7
+state
+call c.modifyFurniture
+show d
+
 @ the model transformations with sizes of a piece that is not a door only set them
 piece a plain 40 50 90 100 200 5 0.5
 select a
@@ -1359,3 +1410,59 @@ undo 0
 undo 0
 redo 0
 redo 0
+
+@ a door transformed while the edited x is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setX null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited y is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setY null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited elevation is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setElevation null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited width is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setWidth null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited depth is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setDepth null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited height is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setHeight null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited angle is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setAngle null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+
+@ a door transformed while the edited mirrored state is null fails unboxing it
+piece d door 90 15 200 300 200 0 0.5
+select d
+new
+call c.setModelMirrored null
+call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190

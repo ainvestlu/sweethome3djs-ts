@@ -2321,6 +2321,74 @@ Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 
 A redo 0
 A show d
 Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=90.0 d=15.0 h=200.0 wip=90.0 dip=15.0 hip=200.0 mt=[T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])] color=null tex=null mats=null shin=null vis=true mir=false props={} wall=0.5/0.25/0.75/0.125/0.5/0.25 bound=false sashes=[]
+@ the door's wall cut-out moves with the transformed model
+A piece d door 90 15 200 300 200 0 0.5
+A call d.setWallThickness 0.5
+A call d.setWallDistance 0.25
+A call d.setWallWidth 0.75
+A call d.setWallLeft 0.125
+A call d.setWallHeight 0.5
+A call d.setWallTop 0.25
+A call d.setSashes sashes:0.1,0.2,0.3,0,90|0.4,0.5,0.6,10,80
+A select d
+A new
+A listen c
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310.5 215.5 12 95.5 20.5 190.5
+M c MODEL_TRANSFORMATIONS [] [T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])]
+M c DEFORMABLE true false
+M c PROPORTIONAL false true
+M c X 300.0 310.5
+M c Y 200.0 215.5
+M c WIDTH 90.0 95.5
+M c DEPTH 15.0 20.5
+M c HEIGHT 200.0 190.5
+A state
+C name='Door' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=310.5 y=215.5 elev=0.0 deg=29 angle=0.5 rpEd=false roll=null pitch=null axis=null basePlan=false bpEn=false bpEd=false w=95.5 d=20.5 h=190.5 prop=true color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=false texturable=true mt=[T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !ROLL !PITCH !LIGHT_POWER
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Door'
+A show d
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=310.5 y=215.5 elev=0.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=95.5 d=20.5 h=190.5 wip=90.0 dip=15.0 hip=200.0 mt=[T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])] color=null tex=null mats=null shin=null vis=true mir=false props={} wall=0.36585367/-0.10090544/0.7068063/-0.027703889/0.5249344/0.27559054 bound=false sashes=[Sash(-0.0512641 -0.13749081 0.28272253 0.0 90.0),Sash(0.23145841 0.082021385 0.56544507 10.0 80.0)]
+A undo 0
+A show d
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=90.0 d=15.0 h=200.0 wip=90.0 dip=15.0 hip=200.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=0.5/0.25/0.75/0.125/0.5/0.25 bound=false sashes=[Sash(0.1 0.2 0.3 0.0 90.0),Sash(0.4 0.5 0.6 10.0 80.0)]
+@ the door's wall cut-out of a mirrored model moves the other way
+A piece d door 90 15 200 300 200 3 1.2
+A call d.setWallThickness 0.5
+A call d.setWallDistance 0.25
+A call d.setWallWidth 0.75
+A call d.setWallLeft 0.125
+A call d.setWallHeight 0.5
+A call d.setWallTop 0.25
+A call d.setSashes sashes:0.1,0.2,0.3,0,90
+A call d.setModelMirrored true
+A select d
+A new
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310.5 215.5 12 95.5 20.5 190.5
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Door'
+A show d
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=310.5 y=215.5 elev=3.0 angle=1.2 roll=0.0 pitch=0.0 mov=true w=95.5 d=20.5 h=190.5 wip=90.0 dip=15.0 hip=200.0 mt=[T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])] color=null tex=null mats=null shin=null vis=true mir=true props={} wall=0.36585367/0.52048177/0.7068063/0.3377104/0.5249344/0.25984251 bound=false sashes=[Sash(0.31415018 0.4838964 0.28272253 0.0 90.0)]
+@ the door's wall cut-out with sizes in doubles
+A piece d door 90.3 15.7 200.1 300.2 200.3 0.7 1.1
+A call d.setWallThickness 0.3
+A call d.setWallDistance 0.7
+A call d.setWallWidth 0.9
+A call d.setWallLeft 0.1
+A call d.setWallHeight 0.6
+A call d.setWallTop 0.2
+A call d.setSashes sashes:0.1,0.2,0.3,0,90
+A select d
+A new
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 d:310.7 d:215.3 d:12.1 d:95.9 d:20.3 d:190.7
+A state
+C name='Door' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=310.7 y=215.3 elev=0.7 deg=63 angle=1.1 rpEd=false roll=null pitch=null axis=null basePlan=false bpEn=false bpEd=false w=95.9 d=20.3 h=190.7 prop=true color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=false texturable=true mt=[T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !ROLL !PITCH !LIGHT_POWER
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Door'
+A show d
+Q d name='Door' nv=false desc=null price=null vat=null cur=null x=310.7 y=215.3 elev=0.7 angle=1.1 roll=0.0 pitch=0.0 mov=true w=95.9 d=20.3 h=190.7 wip=90.3 dip=15.7 hip=200.1 mt=[T(t [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])] color=null tex=null mats=null shin=null vis=true mir=false props={} wall=0.23201972/0.78047985/0.8474453/-0.065702334/0.6295753/0.22034612 bound=false sashes=[Sash(-0.065702334 0.39378035 0.28248176 0.0 90.0)]
 @ the model transformations with sizes of a piece that is not a door only set them
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
@@ -2652,3 +2720,59 @@ X javax.swing.undo.CannotUndoException: null
 A redo 0
 A redo 0
 X javax.swing.undo.CannotRedoException: null
+@ a door transformed while the edited x is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setX null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getX()" is null
+@ a door transformed while the edited y is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setY null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getY()" is null
+@ a door transformed while the edited elevation is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setElevation null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getElevation()" is null
+@ a door transformed while the edited width is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setWidth null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getWidth()" is null
+@ a door transformed while the edited depth is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setDepth null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getWidth()" is null
+@ a door transformed while the edited height is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setHeight null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getHeight()" is null
+@ a door transformed while the edited angle is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setAngle null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getAngle()" is null
+@ a door transformed while the edited mirrored state is null fails unboxing it
+A piece d door 90 15 200 300 200 0 0.5
+A select d
+A new
+A call c.setModelMirrored null
+A call c.setModelTransformations trs:t@1,0,0,0,0,1,0,0,0,0,1,0 310 215 12 95 20 190
+X java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()" is null

@@ -1587,50 +1587,62 @@ class HomeFurnitureController implements Controller {
     }
 
     public setModelTransformations$com_eteks_sweethome3d_model_Transformation_A$float$float$float$float$float$float(transformations: Transformation[], x: number, y: number, elevation: number, width: number, depth: number, height: number) {
+        // the float parameters and the float arithmetic of Java (defect 428)
+        x = Math.fround(x);
+        y = Math.fround(y);
+        elevation = Math.fround(elevation);
+        width = Math.fround(width);
+        depth = Math.fround(depth);
+        height = Math.fround(height);
+        const f = Math.fround;
         if (this.doorOrWindow){
-            const currentX: number = this.getX();
-            const currentY: number = this.getY();
-            const currentElevation: number = this.getElevation();
-            const currentWidth: number = this.getWidth();
-            const currentDepth: number = this.getDepth();
-            const currentHeight: number = this.getHeight();
-            const angle: number = -this.getAngle();
-            const currentXAlongWidth: number = <number>(currentX * Math.cos(angle) - currentY * Math.sin(angle));
-            const updatedXAlongWidth: number = <number>(x * Math.cos(angle) - y * Math.sin(angle));
-            const currentWallLeft: number = this.wallLeft * currentWidth;
-            const wallWidth: number = this.wallWidth * currentWidth;
+            const currentX: number = Float.unbox(this.getX(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getX()"');
+            const currentY: number = Float.unbox(this.getY(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getY()"');
+            const currentElevation: number = Float.unbox(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getElevation()"');
+            const currentWidth: number = Float.unbox(this.getWidth(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getWidth()"');
+            const currentDepth: number = Float.unbox(this.getDepth(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getDepth()"');
+            const currentHeight: number = Float.unbox(this.getHeight(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getHeight()"');
+            const angle: number = -Float.unbox(this.getAngle(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getAngle()"');
+            const currentXAlongWidth: number = f(currentX * Math.cos(angle) - currentY * Math.sin(angle));
+            const updatedXAlongWidth: number = f(x * Math.cos(angle) - y * Math.sin(angle));
+            const currentWallLeft: number = f(this.wallLeft * currentWidth);
+            const wallWidth: number = f(this.wallWidth * currentWidth);
             let newWallLeft: number;
-            if (this.getModelMirrored()){
-                const xWallLeft: number = currentWallLeft - currentXAlongWidth - currentWidth / 2;
-                newWallLeft = xWallLeft + updatedXAlongWidth + width / 2;
-            } else {
-                const xWallLeft: number = currentWallLeft + currentXAlongWidth - currentWidth / 2;
-                newWallLeft = xWallLeft - updatedXAlongWidth + width / 2;
+            const mirrored: boolean = this.getModelMirrored();
+            if (mirrored == null) {
+                throw new TypeError('Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getModelMirrored()" is null');
             }
-            const currentYAlongDepth: number = <number>(currentX * Math.sin(angle) + currentY * Math.cos(angle));
-            const updatedYAlongDepth: number = <number>(x * Math.sin(angle) + y * Math.cos(angle));
-            const currentWallDistance: number = this.wallDistance * currentDepth;
-            const wallThickness: number = this.wallThickness * currentDepth;
-            const yWallBack: number = currentYAlongDepth - currentDepth / 2 + currentWallDistance;
-            const newWallDistance: number = yWallBack - updatedYAlongDepth + depth / 2;
-            const currentWallTop: number = this.wallTop * currentHeight;
-            const wallHeight: number = this.wallHeight * currentHeight;
-            const newWallTop: number = currentWallTop + elevation + height - (currentElevation + currentHeight);
+            if (mirrored){
+                const xWallLeft: number = f(f(currentWallLeft - currentXAlongWidth) - f(currentWidth / 2));
+                newWallLeft = f(f(xWallLeft + updatedXAlongWidth) + f(width / 2));
+            } else {
+                const xWallLeft: number = f(f(currentWallLeft + currentXAlongWidth) - f(currentWidth / 2));
+                newWallLeft = f(f(xWallLeft - updatedXAlongWidth) + f(width / 2));
+            }
+            const currentYAlongDepth: number = f(currentX * Math.sin(angle) + currentY * Math.cos(angle));
+            const updatedYAlongDepth: number = f(x * Math.sin(angle) + y * Math.cos(angle));
+            const currentWallDistance: number = f(this.wallDistance * currentDepth);
+            const wallThickness: number = f(this.wallThickness * currentDepth);
+            const yWallBack: number = f(f(currentYAlongDepth - f(currentDepth / 2)) + currentWallDistance);
+            const newWallDistance: number = f(f(yWallBack - updatedYAlongDepth) + f(depth / 2));
+            const currentWallTop: number = f(this.wallTop * currentHeight);
+            const wallHeight: number = f(this.wallHeight * currentHeight);
+            const newWallTop: number = f(f(f(currentWallTop + elevation) + height) - f(currentElevation + currentHeight));
             const sashes: Sash[] = this.sashes;
             for(let i: number = 0; i < sashes.length; i++) {{
                 const sash: Sash = sashes[i];
-                let xAxis: number = sash.getXAxis() * currentWidth;
-                xAxis += newWallLeft - currentWallLeft;
-                let yAxis: number = sash.getYAxis() * currentDepth;
-                yAxis += newWallDistance - currentWallDistance;
-                sashes[i] = new Sash(xAxis / width, yAxis / depth, sash.getWidth() * currentWidth / width, sash.getStartAngle(), sash.getEndAngle());
+                let xAxis: number = f(sash.getXAxis() * currentWidth);
+                xAxis = f(xAxis + f(newWallLeft - currentWallLeft));
+                let yAxis: number = f(sash.getYAxis() * currentDepth);
+                yAxis = f(yAxis + f(newWallDistance - currentWallDistance));
+                sashes[i] = new Sash(f(xAxis / width), f(yAxis / depth), f(f(sash.getWidth() * currentWidth) / width), sash.getStartAngle(), sash.getEndAngle());
             };}
-            this.wallThickness = wallThickness / depth;
-            this.wallDistance = newWallDistance / depth;
-            this.wallWidth = wallWidth / width;
-            this.wallLeft = newWallLeft / width;
-            this.wallHeight = wallHeight / height;
-            this.wallTop = newWallTop / height;
+            this.wallThickness = f(wallThickness / depth);
+            this.wallDistance = f(newWallDistance / depth);
+            this.wallWidth = f(wallWidth / width);
+            this.wallLeft = f(newWallLeft / width);
+            this.wallHeight = f(wallHeight / height);
+            this.wallTop = f(newWallTop / height);
             this.sashes = sashes;
         }
         this.setModelTransformations$com_eteks_sweethome3d_model_Transformation_A(transformations);
