@@ -5010,7 +5010,7 @@ class PlanController extends FurnitureController implements Controller {
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
-            if (selectedPiece.isNameVisible() && selectedPiece.getName().trim().length > 0 && selectedPiece.isNameCenterPointAt(x, y, margin)){
+            if (selectedPiece.isNameVisible() && JavaString.trim(selectedPiece.getName()).length > 0 && selectedPiece.isNameCenterPointAt(x, y, margin)){
                 return selectedPiece;
             }
         }
@@ -5029,7 +5029,7 @@ class PlanController extends FurnitureController implements Controller {
         const selectedPiece: HomePieceOfFurniture = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null){
             const margin: number = this.getIndicatorMargin();
-            if (selectedPiece.isNameVisible() && selectedPiece.getName().trim().length > 0 && this.isTextAnglePointAt(selectedPiece, selectedPiece.getName(), selectedPiece.getNameStyle(), selectedPiece.getX() + selectedPiece.getNameXOffset(), selectedPiece.getY() + selectedPiece.getNameYOffset(), selectedPiece.getNameAngle(), x, y, margin)){
+            if (selectedPiece.isNameVisible() && JavaString.trim(selectedPiece.getName()).length > 0 && this.isTextAnglePointAt(selectedPiece, selectedPiece.getName(), selectedPiece.getNameStyle(), selectedPiece.getX() + selectedPiece.getNameXOffset(), selectedPiece.getY() + selectedPiece.getNameYOffset(), selectedPiece.getNameAngle(), x, y, margin)){
                 return selectedPiece;
             }
         }

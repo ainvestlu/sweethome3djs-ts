@@ -10421,3 +10421,50 @@ A call c.getMeasuringDimensionLineAt 999982.9375 200 false
 R DL(999996.25 400.0 999996.25 2.296213E-16 -0.0)
 A call c.getMeasuringDimensionLineAt 999983 200 false
 R DL(999996.25 400.0 999996.25 2.296213E-16 -0.0)
+@ a room named with a non-breaking space or a control character is hit at its name centre
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call r1.setName s:\u00a0
+A call c.getRoomNameAt 200 110
+R r1
+A call r1.setName s:\u0001
+A call c.getRoomNameAt 200 110
+R null
+A call r1.setName s:\u2003
+A call c.getRoomNameAt 200 110
+R r1
+@ a piece named with a non-breaking space or a control character is hit at its name centre and its name angle point
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60 40 80 200 100 0 0
+A call p1.setNameVisible true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call p1.setName s:\u00a0
+A call c.getPieceOfFurnitureNameAt 200 100
+R p1
+A call c.getPieceOfFurnitureRotatedNameAt 200 90
+V getTextBounds ' ' TextStyle(18.0 false false CENTER) 200.0 100.0 0.0
+R p1
+A call p1.setName s:\u0001
+A call c.getPieceOfFurnitureNameAt 200 100
+R null
+A call c.getPieceOfFurnitureRotatedNameAt 200 90
+R null
+A call p1.setName s:\u2003
+A call c.getPieceOfFurnitureNameAt 200 100
+R p1
+A call c.getPieceOfFurnitureRotatedNameAt 200 90
+V getTextBounds ' ' TextStyle(18.0 false false CENTER) 200.0 100.0 0.0
+R p1

@@ -704,7 +704,7 @@ the 15 counted are, in order:
 | 464 | viewcontroller wave, plan 4, Task 3 (V4-T3): the magnetised furniture of `PlanController` (`adjustPieceOfFurniture*`, `getReferenceWall`, `isIntersectionEmpty`) computed its floats in doubles (items 10, 24, 64) | `git log --grep "(V4-T3, defect 464)"` |
 | 465 | viewcontroller wave, plan 4, Task 3 (V4-T3): the dimension lines along a wall and between points, and the selection margin, computed floats in doubles (items 10 and 11, one half each) | `git log --grep "(V4-T3, defect 465)"` |
 | 466 | viewcontroller wave, plan 4, Task 3 (V4-T3): `computeRoomPointsAt` computed the door steps of a room in doubles | `git log --grep "(V4-T3, defect 466)"` |
-| 467 | viewcontroller wave, plan 4, Task 3 (V4-T3): `getRoomNameAt` and `getRoomRotatedNameAt` trimmed the name with JavaScript's `trim` | `git log --grep "(V4-T3, defect 467)"` |
+| 467 | viewcontroller wave, plan 4, Task 3 (V4-T3): the room and piece name hit tests (`getRoomNameAt`, `getRoomRotatedNameAt`, `getPieceOfFurnitureNameAt`, `getPieceOfFurnitureRotatedNameAt`) trimmed the name with JavaScript's `trim` | `git log --grep "(V4-T3, defect 467)"` |
 | 468 | viewcontroller wave, plan 4, Task 3 (V4-T3): the hit tests of walls and rooms, the room text sums and the dragged items kept doubles (items 24 and 71, first half) | `git log --grep "(V4-T3, defect 468)"` |
 | 469 | viewcontroller wave, plan 4, Task 3 (V4-T3): `addLevel` added the elevation of a new level in doubles | `git log --grep "(V4-T3, defect 469)"` |
 | 470 | viewcontroller wave, plan 4, Task 3 (V4-T3): the size-in-plan listener scaled the size of a resized piece in doubles (item 62) | `git log --grep "(V4-T3, defect 470)"` |
@@ -6795,12 +6795,12 @@ the hit-test queries, item 24, are out of scope).
 - After: the float steps, `Path2DFloat.transformed` for the float array (the bridge is now declared in `sweethome3djs.d.ts`) and `Path2DFloat.createTransformedShape`.
 - Proof: 10 of the 25 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 15 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 8 scenarios are added by this commit, 8 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
 
-### PlanController's room name hit tests trimmed with JavaScript's trim (2026-12-05, viewcontroller wave, plan 4, Task 3; defect 467)
+### PlanController's name hit tests trimmed with JavaScript's trim (2026-12-04, viewcontroller wave, plan 4, Task 3 and fix round 1; defect 467)
 
-- Java: `room.getName().trim().length() > 0` (`PlanController.java:4516-4557`): `String.trim` removes the characters up to U+0020 only.
-- Before: JavaScript's `trim` also removes U+00A0 and U+2003 and keeps U+0001, so a room named with a non-breaking space had no name for the hit test and one named `\u0001` had one.
-- After: `JavaString.trim` (defect 370). The same idiom is in the piece name tests `:4997` and `:5016`, in Task 4's region, which the next task fixes under this number.
-- Proof: the scenarios below. 1 scenarios are added by this commit, 1 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+- Java: `getName().trim().length() > 0` in `getRoomNameAt`, `getRoomRotatedNameAt` (`PlanController.java:4516-4557`) and in the piece's `getPieceOfFurnitureNameAt` and `getPieceOfFurnitureRotatedNameAt` (`:5485-5495`): `String.trim` removes the characters up to U+0020 only.
+- Before: JavaScript's `trim` also removes U+00A0 and U+2003 and keeps U+0001, so a room or a piece named with a non-breaking space had no name for the hit test and one named `\u0001` had one.
+- After: `JavaString.trim` (defect 370) at the four sites (the two piece sites in fix round 1).
+- Proof: the scenarios "a room named with a non-breaking space or a control character is named" (rotated site, at the room's centre) and, from fix round 1, "... is hit at its name centre" (`getRoomNameAt` at `200 110`, where Java answers `r1` for U+00A0) and the piece scenario "a piece named with a non-breaking space ... is hit at its name centre and its name angle point"; each site's `JavaString.trim` was reverted alone and turned a scenario red (measured; the piece scenario was red before the fix: Java `R p1`, the core `R null`).
 
 ### The hit tests of walls and rooms in PlanController kept doubles (2026-12-05, viewcontroller wave, plan 4, Task 3; defect 468)
 

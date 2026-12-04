@@ -3415,3 +3415,29 @@ call c.getMeasuringDimensionLineAt 1000017.0625 200 false
 call c.getMeasuringDimensionLineAt 1000017 200 false
 call c.getMeasuringDimensionLineAt 999982.9375 200 false
 call c.getMeasuringDimensionLineAt 999983 200 false
+@ a room named with a non-breaking space or a control character is hit at its name centre
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+room r1 0,0;400,0;400,300;0,300
+new
+select r1
+call r1.setName s:\u00a0
+call c.getRoomNameAt 200 110
+call r1.setName s:\u0001
+call c.getRoomNameAt 200 110
+call r1.setName s:\u2003
+call c.getRoomNameAt 200 110
+@ a piece named with a non-breaking space or a control character is hit at its name centre and its name angle point
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60 40 80 200 100 0 0
+call p1.setNameVisible true
+new
+select p1
+call p1.setName s:\u00a0
+call c.getPieceOfFurnitureNameAt 200 100
+call c.getPieceOfFurnitureRotatedNameAt 200 90
+call p1.setName s:\u0001
+call c.getPieceOfFurnitureNameAt 200 100
+call c.getPieceOfFurnitureRotatedNameAt 200 90
+call p1.setName s:\u2003
+call c.getPieceOfFurnitureNameAt 200 100
+call c.getPieceOfFurnitureRotatedNameAt 200 90
