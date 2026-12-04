@@ -86,9 +86,9 @@ export function idNamer(items, extra, own = () => null) {
   };
 }
 
-/** Whether the numbers of the property <code>name</code> are Java Integers, which print without a decimal point (JavaScript has one number type): the colours and the like. */
+/** Whether the numbers of the property <code>name</code> are Java Integers, which print without a decimal point (JavaScript has one number type): the colours and the like, and the int of getPointIndexAt (an "R" line names its getter's property). */
 export function isIntegerProperty(name) {
-  return name === 'COLOR' || name.endsWith('_COLOR') || name === 'ELEVATION_INDEX' || name === 'MODEL_FLAGS';
+  return name === 'COLOR' || name.endsWith('_COLOR') || name === 'ELEVATION_INDEX' || name === 'MODEL_FLAGS' || name === 'POINT_INDEX_AT';
 }
 
 /**

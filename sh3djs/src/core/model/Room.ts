@@ -677,6 +677,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * <code>margin</code> around it, computed in floats as Java's (defect 100).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Room.java:773, defect 484)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         const shape = this.getShape();
         if (margin === 0) {
             return shape.contains(x, y);
@@ -691,6 +694,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @throws Error (Java's ArrayIndexOutOfBoundsException) if a point read has fewer than two coordinates (defect 83)
      */
     public getPointIndexAt(x: number, y: number, margin: number): number {
+        x = Math.fround(x); // Java's float parameters (Room.java:782, defect 484)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         for (let i = 0; i < this.points.length; i++) {
             // a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 83)
             if (Math.abs(Math.fround(x - Room.coordinate(this.points[i], 0))) <= margin
@@ -706,6 +712,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * (<code>x</code>, <code>y</code>) with a given <code>margin</code>, each difference a float as Java's (defect 118).
      */
     public isNameCenterPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Room.java:796, defect 484)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         return Math.abs(Math.fround(Math.fround(x - this.getXCenter()) - this.getNameXOffset())) <= margin
             && Math.abs(Math.fround(Math.fround(y - this.getYCenter()) - this.getNameYOffset())) <= margin;
     }
@@ -715,6 +724,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * (<code>x</code>, <code>y</code>) with a given <code>margin</code>, each difference a float as Java's (defect 119).
      */
     public isAreaCenterPointAt(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (Room.java:806, defect 484)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         return Math.abs(Math.fround(Math.fround(x - this.getXCenter()) - this.getAreaXOffset())) <= margin
             && Math.abs(Math.fround(Math.fround(y - this.getYCenter()) - this.getAreaYOffset())) <= margin;
     }

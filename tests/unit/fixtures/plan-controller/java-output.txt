@@ -61748,3 +61748,135 @@ A call c.zoom 1.5
 V setScale 4.5
 A state
 S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=4.5
+@ Room.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.containsPoint d:-1.9999998733401299 149.9524688720703 2
+R false
+@ Room.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.containsPoint 28.986003875732422 d:-9.99999862909317 10
+R false
+@ Room.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.containsPoint 198.51878356933594 140.60693359375 d:-8.758115402030107e-47
+R true
+@ Room.getPointIndexAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.getPointIndexAt d:203.8333339691162 -0.5455241203308105 3.3333332538604736
+R 1
+@ Room.getPointIndexAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.getPointIndexAt 207.9088592529297 d:140.24999904632568 10
+R 2
+@ Room.getPointIndexAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.getPointIndexAt -11.092161178588867 -2.490574598312378 d:11.092160701751709
+R 0
+@ Room.isNameCenterPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.isNameCenterPointAt d:113.75000381469727 44.59245681762695 10
+R true
+@ Room.isNameCenterPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.isNameCenterPointAt 106.34420013427734 d:45.12500190734863 10
+R true
+@ Room.isNameCenterPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.isNameCenterPointAt 195.2506866455078 5.7701945304870605 d:91.50068283081055
+R true
+@ Room.isAreaCenterPointAt rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.isAreaCenterPointAt d:110.25000381469727 92.97765350341797 10
+R true
+@ Room.isAreaCenterPointAt rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.isAreaCenterPointAt 95.8929672241211 d:85.37499904632568 10
+R true
+@ Room.isAreaCenterPointAt rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 484)
+A room r1 0,0;200.5,0;200.5,150.25;0,150.25
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 3.5
+A call r1.setAreaYOffset 20.25
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call r1.isAreaCenterPointAt 207.51719665527344 6.778314113616943 d:107.26719284057617
+R true

@@ -751,3 +751,95 @@
 # }
 # console.error(JSON.stringify(found));
 # console.log(out.join('\n'));
+#
+# 12. gen24.mjs (node gen24.mjs 7 600; item 24, defects 484-491): for each hit-test query of a room, a polyline, a label, a piece, a dimension line, an elevation dimension line, a wall, the compass and
+#    the observer camera, and for each of its float parameters alone, a base point near the item, the nearest change of answer found at float steps, bisected to two neighbouring floats, and
+#    the doubles between them tried: a double on the side of the midpoint that the double boundary leaves answers as its nearest float for Java and the other way for a model that does not round.
+#    It found two witnesses for each of the 87 parameters (180 scenarios, all red on the core before the fixes); the first of each is kept (90 scenarios, one file per class).
+# // witness search for item 24 (the model's hit-test queries take Java float parameters without an entry round): for each query of each kind of item, a base point near the feature it tests,
+# // then for each float parameter alone (x, y, margin) the boundary where the answer changes, bisected in doubles between the two floats around it; a double on the side of the midpoint the
+# // double boundary leaves gets the answer of the nearest float from Java (its float parameter) and the other answer from a model that does not round. usage: node gen24.mjs <seed> <tries per method>
+# const R = '<repo>';
+# const { loadCore, pageArray } = await import(R + '/tests/unit/support/core.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const T = Number(process.argv[3] || 30);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pts = (a) => pageArray(page, a.map((p) => pageArray(page, p)));
+# const piece = (w, d, h, x, y, angle, pitch) => {
+#   const c = new page.CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, w, d, h, 0, 1, true, null, null, false, null, null, true, true, true, true, null, null, null, null);
+#   const p = new page.HomePieceOfFurniture(c); p.setX(x); p.setY(y); p.setAngle(angle); if (pitch) p.setPitch(pitch); return p;
+# };
+# const home = new page.Home();
+# // the scenes: [id, setup line(s) of the harness, the object, [method, feature points to probe around]]
+# const scenes = [
+#   ['r1', ['room r1 0,0;200.5,0;200.5,150.25;0,150.25', 'call r1.setName s:Kitchen', 'call r1.setNameXOffset 3.5', 'call r1.setAreaYOffset 20.25'], new page.Room(pts([[0, 0], [200.5, 0], [200.5, 150.25], [0, 150.25]])), { name: 'Kitchen' }],
+#   ['pl1', ['poly pl1 0,0;100.5,50.25;200,0 thickness=3'], (() => { const p = new page.Polyline(pts([[0, 0], [100.5, 50.25], [200, 0]])); p.setThickness(3); return p; })()],
+#   ['lb1', ['label lb1 Hi 50.5 60.25'], new page.Label('Hi', 50.5, 60.25)],
+#   ['p1', ['piece p1 60 40 80 300.5 300.25 0 0.4'], piece(60, 40, 80, 300.5, 300.25, 0.4)],
+#   ['d1', ['dim d1 10.5 20.25 210.5 60.75 20'], new page.DimensionLine(10.5, 20.25, 210.5, 60.75, 20)],
+#   ['d2', ['elevdim d2 300.5 40.25 0 100 15'], new page.DimensionLine(300.5, 40.25, 0, 300.5, 40.25, 100, 15)],
+#   ['w1', ['wall w1 0.5 0.25 300.5 100.75 10 250'], new page.Wall(0.5, 0.25, 300.5, 100.75, 10, 250)],
+#   ['compass', [], home.getCompass()],
+#   ['obs', [], home.getObserverCamera()],
+# ];
+# scenes[0][2].setName('Kitchen'); scenes[0][2].setNameXOffset(3.5); scenes[0][2].setAreaYOffset(20.25);
+# const METHODS = {
+#   r1: ['containsPoint', 'getPointIndexAt', 'isNameCenterPointAt', 'isAreaCenterPointAt'],
+#   pl1: ['containsPoint', 'getPointIndexAt'],
+#   lb1: ['containsPoint'],
+#   p1: ['containsPoint', 'isPointAt', 'isTopLeftPointAt', 'isTopRightPointAt', 'isBottomLeftPointAt', 'isBottomRightPointAt', 'isNameCenterPointAt'],
+#   d1: ['containsPoint', 'isMiddlePointAt', 'containsStartExtensionLinetAt', 'containsEndExtensionLineAt'],
+#   d2: ['containsPoint', 'isTopPointAt', 'isRightPointAt', 'isBottomPointAt', 'isLeftPointAt'],
+#   w1: ['containsPoint', 'containsPoint4', 'isMiddlePointAt', 'containsWallStartAt', 'containsWallEndAt'],
+#   compass: ['containsPoint'],
+#   obs: ['containsPoint'],
+# };
+# const call = (o, m, x, y, margin) => (m === 'containsPoint4' ? o.containsPoint(x, y, true, margin) : o[m](x, y, margin));
+# const show = (v) => String(v);
+# const out = [];
+# const counts = {};
+# for (const [id, setup, o] of scenes) {
+#   const centre = (() => { const p = o.getPoints(); const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); return [xs, ys]; })();
+#   for (const m of METHODS[id]) {
+#     for (const param of [0, 1, 2]) {
+#       const key = `${id}.${m}.${'xym'[param]}`;
+#       counts[key] = 0;
+#       for (let t = 0; t < T && counts[key] < 2; t++) {
+#         // a base point: a corner of the item or a point between corners, with a margin, then a direction for the parameter
+#         const [xs, ys] = centre; const i = Math.floor(rnd() * xs.length), j = Math.floor(rnd() * xs.length), u = rnd() < 0.5 ? 0 : rnd();
+#         const base = [fr(xs[i] + (xs[j] - xs[i]) * u + (rnd() - 0.5) * 30), fr(ys[i] + (ys[j] - ys[i]) * u + (rnd() - 0.5) * 30), fr([0, 2, 5, 3.3333333, 10][Math.floor(rnd() * 5)])];
+#         if (param === 2 && base[2] === 0) base[2] = 5;
+#         const f = (v) => { const a = base.slice(); a[param] = v; return show(call(o, m, a[0], a[1], a[2])); };
+#         // scan outward for a change of answer at float steps of growing size
+#         let lo = base[param], A = f(lo), hi = null;
+#         for (let step = 0.01; step < 200 && hi === null; step *= 1.7) {
+#           for (const sg of [1, -1]) { const v = fr(base[param] + sg * step); if (f(v) !== A) { hi = v; break; } }
+#         }
+#         if (hi === null) continue;
+#         // bisect in floats: lo keeps A, hi has the other answer
+#         for (let k = 0; k < 200; k++) {
+#           const mid = fr((lo + hi) / 2);
+#           if (mid === lo || mid === hi) break;
+#           if (f(mid) === A) lo = mid; else hi = mid;
+#         }
+#         // lo and hi are now neighbouring floats (or the bisection stalled); the doubles between them
+#         const B = f(hi);
+#         const cands = [];
+#         for (let q = 1; q < 16; q++) cands.push(lo + (hi - lo) * q / 16);
+#         for (const d of cands) {
+#           const javaAnswer = f(fr(d)), coreAnswer = f(d);
+#           if (javaAnswer !== coreAnswer) {
+#             counts[key]++;
+#             const a = base.slice(); a[param] = d;
+#             const args = a.map((v, k) => (k === param ? `d:${v}` : `${v}`));
+#             out.push(`@ item 24 ${key} ${counts[key]}: ${m} at a double between two floats`, ...setup, 'new', `call ${id}.${m === 'containsPoint4' ? 'containsPoint' : m} ${m === 'containsPoint4' ? [args[0], args[1], 'true', args[2]].join(' ') : args.join(' ')}`);
+#             break;
+#           }
+#         }
+#       }
+#     }
+#   }
+# }
+# for (const [k, v] of Object.entries(counts)) console.error(`${k}: ${v}`);
+# console.log(out.join('\n'));

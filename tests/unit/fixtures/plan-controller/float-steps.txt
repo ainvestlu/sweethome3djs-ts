@@ -549,3 +549,17 @@
 # pinned   task5 :12077 Math.fround(dy * 10)) | killed by 1 scenario(s) (defect 483)
 # pinned   task5 :12108 Math.fround((this.xLastMouseMove - newX) / this.__parent.get | killed by 1 scenario(s) (defect 483)
 # pinned   task5 :12108 Math.fround((this.yLastMouseMove - newY) / this.__parent.get | killed by 1 scenario(s) (defect 483)
+# Item 24 (Task 5, defects 484-491, ruling V4-T5-5): the entry rounds of the model's hit-test queries, each replaced alone by a plain parenthesis in the model file and the 90 item-24 scenarios played
+# on the core and compared with OpenJDK 21 (every one turns red: "killed by" counts those scenarios). The file and line are those of the defect's commit.
+# pinned   item24 model/Room.ts:680 Math.fround(x) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:681 Math.fround(y) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:682 Math.fround(margin) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:697 Math.fround(x) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:698 Math.fround(y) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:699 Math.fround(margin) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:715 Math.fround(x) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:716 Math.fround(y) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:717 Math.fround(margin) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:727 Math.fround(x) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:728 Math.fround(y) | killed by 1 scenario(s) (defect 484)
+# pinned   item24 model/Room.ts:729 Math.fround(margin) | killed by 1 scenario(s) (defect 484)
