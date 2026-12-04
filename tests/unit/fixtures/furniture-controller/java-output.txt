@@ -1038,6 +1038,7 @@ A state
 S sorted=null desc=false visible=['NOT A PROPERTY','NAME'] locked=false allLevels=false level=null SEL
 @ toggleFurnitureVisibleProperty of a null name
 A new
+A listen home
 A call c.toggleFurnitureVisibleProperty null
 X java.lang.NullPointerException: Name is null
 A state

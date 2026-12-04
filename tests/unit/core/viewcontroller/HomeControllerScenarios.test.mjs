@@ -21,7 +21,7 @@ const exactMessages = new Set([
   'drop with a level of a list that is not a piece fails the cast whatever follows',
   'paste style without a clipboard item fails at the first item',
   'paste to group without a clipboard fails at the furniture of the clipboard',
-  'hiding or showing a background image that is not there fails unboxing nothing',
+  'hiding or showing a background image of a home that has none fails reading its image',
 ]);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {

@@ -397,8 +397,8 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 1012,
-      "total": 1012
+      "covered": 1015,
+      "total": 1015
     },
     "branches": {
       "covered": 174,
@@ -2641,8 +2641,8 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2128,
-      "total": 2128
+      "covered": 2126,
+      "total": 2126
     },
     "branches": {
       "covered": 549,

@@ -377,6 +377,7 @@ state
 
 @ toggleFurnitureVisibleProperty of a null name
 new
+listen home
 call c.toggleFurnitureVisibleProperty null
 state
 

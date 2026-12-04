@@ -1152,9 +1152,7 @@ class HomeController implements Controller {
      * Adds items to home, moves them of (dx, dy, dz) delta vector, and posts a drop operation to undo support, at the given level.
      */
     private dropAtLevel(items: Array<Selectable>, destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void {
-        // Java's float and Float parameters hold floats
-        dx = Math.fround(dx);
-        dy = Math.fround(dy);
+        // Java's Float parameter holds a float; dx and dy are rounded by drop, whose float parameters they reach unchanged
         dz = dz == null ? null : Math.fround(dz);
         const oldSelectedLevel: Level | null = this.home.getSelectedLevel();
         if (level !== oldSelectedLevel || dz != null && items.length === 1 && items[0] instanceof HomePieceOfFurniture && this.getApplicationPreferences().isMagnetismEnabled()) {

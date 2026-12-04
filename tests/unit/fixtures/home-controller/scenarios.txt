@@ -1475,7 +1475,7 @@ call app.addHome null
 new app
 call c.getView
 call c.exit
-@ hiding or showing a background image that is not there fails unboxing nothing
+@ hiding or showing a background image of a home that has none fails reading its image
 new app
 call c.getView
 quiet on

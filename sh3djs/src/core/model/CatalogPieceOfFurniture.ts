@@ -719,7 +719,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         return typeof propertyValue === 'string' ? propertyValue : null;
     }
 
-    /** Returns the names of the additional properties of this piece. */
+    /**
+     * Returns the names of the additional properties of this piece. The constructor fills the side table for every piece (and `clone()` for every clone), so the
+     * lookup always finds its key set: there is no null path to throw on.
+     */
     public getPropertyNames(): JavaKeySet {
         return CatalogPieceOfFurniture.propertyNames.get(this) as JavaKeySet;
     }

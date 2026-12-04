@@ -8012,7 +8012,7 @@ V setTransferEnabled true
 R view:home
 A call c.exit
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.isModified()" because "home" is null
-@ hiding or showing a background image that is not there fails unboxing nothing
+@ hiding or showing a background image of a home that has none fails reading its image
 A new app
 A call c.getView
 F createHomeView home preferences controller
