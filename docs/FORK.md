@@ -676,6 +676,7 @@ the 15 counted are, in order:
 | 436 | viewcontroller wave, plan 3, Task 6 (V3-T6): the additional properties of a modification were set in the order they were put, where Java's `HashMap` iterates them by bucket | `git log --grep "(V3-T6, defect 436)"` |
 | 437 | viewcontroller wave, plan 3, Task 6 (V3-T6): the width or depth that follows the other for a piece whose two are not free was scaled with double arithmetic, where Java multiplies and divides floats | `git log --grep "(V3-T6, defect 437)"` |
 | 438 | viewcontroller wave, plan 3, Task 6 fix round 1 (V3-T6-F1): `HomeObject.getPropertyNames` and `Home.getPropertyNames` returned a snapshot in insertion order, where Java's is the live, fail-fast key set of a singleton map or a HashMap in bucket order, so `ModifiedPieceOfFurniture.reset` completed an undo that Java stops with a `ConcurrentModificationException` | `git log --grep "(V3-T6, defect 438)"` |
+| 439 | viewcontroller wave, plan 3, Task 6 fix round 3 (V3-T6-F8): `CatalogPieceOfFurniture.getPropertyNames` listed the names in the order of the puts, where Java's map is an empty map, a singleton map or `new HashMap(properties)` then `putAll(contents)`, in HashMap order, so a catalogue piece copied into a home (`HomePieceOfFurniture.copyProperties`, `FurnitureController.createHomePieceOfFurniture`) put its properties in another order | `git log --grep "(V3-T6, defect 439)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6547,6 +6548,14 @@ the hit-test queries, item 24, are out of scope).
   field would be recorded). Witness (the reviewer's): a piece with `weight`, modified to get `color` too, then undone: OpenJDK 21 prints `X java.util.ConcurrentModificationException: null` and the piece keeps `x=150.0`; the core completed with `x=100.0`.
 - Proof: "undoing a modification that added a second additional property stops half way as Java's fail-fast key set does" and two more scenarios of the controller's fixture (red before: 2; the third, the other order of two names, completes in both), and `HomeObjectPropertyNames.test.mjs` against `tests/unit/fixtures/home-object/property-names.txt` (printed by OpenJDK 21 on the bb90e71 `Label` and `Home`: 500 and 200 sequences of setProperty and clone, each with the names in order and
   what removing every property while iterating the key set does: a ConcurrentModificationException in 363 of the 500 Label sequences and 164 of the 200 Home ones, and two probes). It also corrected an old test of `HomeObject`: after `setProperty("null", ...)` then `setProperty(null, ...)` the names are `["null", null]` in OpenJDK 21 (both in bucket 0, put in that order), not `[null, "null"]`.
+
+### CatalogPieceOfFurniture listed its property names in the order of the puts, where Java's map is a HashMap (2026-12-04, viewcontroller wave, plan 3, Task 6 fix round 3; defect 439; ruling V3-T6-F8)
+
+- Java: `CatalogPieceOfFurniture.java:817-832` merges the properties and the contents in one map: `Collections.emptyMap()` for none, `singletonMap` for one content or one property alone, else `new HashMap(properties)` (of the contents when there is no property) given the contents with `putAll`; `getPropertyNames()` is its key set (`:1174-1175`).
+  `putAll` of a map that has its table doubles it first while the other map has more entries than the threshold (`putMapEntries`).
+- Before: `Object.keys` of the merged object, the properties then the contents. After: `getPropertyNames` returns the key set of that map (`JavaHashMapKeys` with the new `putAll`, `JavaKeySet.of` for the empty and singleton maps), kept in a side table (a field would be sent by the recorders; a clone keeps its original's).
+  The keys of a map given to the constructor are taken in the JavaScript object's order, the order of the puts (a Java caller's own map order is not knowable here).
+- Proof: `CatalogPieceOfFurniturePropertyNames.test.mjs` against `tests/unit/fixtures/catalog-piece/property-names.txt` (OpenJDK 21 on the bb90e71 piece: 600 seeded pairs of maps of 0 to 20 entries, null maps included), red before.
 
 ### HomeFurnitureController, the rest of Task 6 (2026-12-04, viewcontroller wave, plan 3)
 

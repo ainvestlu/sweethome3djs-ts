@@ -177,6 +177,8 @@ declare class JavaHashMapKeys {
     public size(): number;
     /** Puts the key: nothing for a key already there; returns whether it is new. */
     public put(key: string | null): boolean;
+    /** Puts the keys of another map, in its iteration order, as HashMap.putAll does: the table first doubles while that map has more entries than its threshold. */
+    public putAll(keys: ReadonlyArray<string | null>): void;
     /** Removes the key; returns whether it was there. */
     public remove(key: string | null): boolean;
     /** The keys in the order the iterator of the map lists them. */

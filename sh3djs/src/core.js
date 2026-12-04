@@ -2641,6 +2641,20 @@ JavaHashMapKeys.prototype.put = function(key) {
 }
 
 /**
+ * Puts the <code>keys</code> of another map in order (HashMap.putAll, putMapEntries of a map that has its table): the table first doubles, one resize at a time, while the other
+ * map has more entries than the threshold (three quarters of the table), then the keys are put one by one.
+ * @param {Array} keys the keys of the other map, in its iteration order
+ */
+JavaHashMapKeys.prototype.putAll = function(keys) {
+  while (keys.length > Math.floor(this.table.length * 0.75)) {
+    this.resize();
+  }
+  for (var i = 0; i < keys.length; i++) {
+    this.put(keys [i]);
+  }
+}
+
+/**
  * HashMap.treeifyBin: a table of fewer than 64 buckets doubles, else the bin becomes a tree.
  * @private
  */

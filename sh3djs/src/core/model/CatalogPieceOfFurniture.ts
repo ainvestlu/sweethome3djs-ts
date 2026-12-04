@@ -159,6 +159,12 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
 
     private readonly properties: CatalogPieceOfFurniture.Properties;
 
+    /**
+     * The key set of Java's map of the properties and contents, which tells their order: an empty or a singleton map, or the HashMap made as a copy of the properties, then given
+     * the contents. A side table, not a field: the recorders neither record nor copy it, and the map never changes (a clone keeps the one of its original).
+     */
+    private static readonly propertyNames: WeakMap<CatalogPieceOfFurniture, JavaKeySet> = new WeakMap<CatalogPieceOfFurniture, JavaKeySet>();
+
     private category: FurnitureCategory | null;
 
     private filterCollationKey: number[] | null;
@@ -291,6 +297,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         this.valueAddedTaxPercentage = valueAddedTaxPercentage;
         this.currency = currency;
         this.properties = CatalogPieceOfFurniture.mergeProperties(properties, contents);
+        CatalogPieceOfFurniture.propertyNames.set(this, CatalogPieceOfFurniture.keySetOf(properties, contents));
         this.category = null;
         this.filterCollationKey = null;
     }
@@ -468,6 +475,27 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             }
         }
         return merged;
+    }
+
+    /**
+     * Returns the key set of the map CPF:817-832 makes: an empty map for no property and no content, a singleton map for one of them, else the HashMap
+     * <code>new HashMap(properties)</code> (or of the contents when there is no property) given the contents with <code>putAll</code>. The keys of a map are in the order of
+     * its iteration, which for the JavaScript object a caller gives is the order of the puts.
+     */
+    private static keySetOf(properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null): JavaKeySet {
+        const propertyKeys = properties != null ? Object.keys(properties) : [];
+        const contentKeys = contents != null ? Object.keys(contents) : [];
+        if (propertyKeys.length === 0) {
+            if (contentKeys.length < 2) {
+                return JavaKeySet.of(contentKeys);
+            }
+            return new JavaHashMapKeys(contentKeys).keySet();
+        } else if (propertyKeys.length === 1 && contentKeys.length === 0) {
+            return JavaKeySet.of(propertyKeys);
+        }
+        const names = new JavaHashMapKeys(propertyKeys);
+        names.putAll(contentKeys);
+        return names.keySet();
     }
 
     /** Returns the ID of this piece of furniture or <code>null</code>. */
@@ -693,7 +721,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
 
     /** Returns the names of the additional properties of this piece. */
     public getPropertyNames(): JavaKeySet {
-        return JavaKeySet.of(Object.keys(this.properties));
+        return CatalogPieceOfFurniture.propertyNames.get(this) as JavaKeySet;
     }
 
     /**
@@ -883,6 +911,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         const clone: CatalogPieceOfFurniture = Object.create(Object.getPrototypeOf(this));
         Object.assign(clone, this);
         clone.category = null;
+        CatalogPieceOfFurniture.propertyNames.set(clone, this.getPropertyNames());
         return clone;
     }
 }

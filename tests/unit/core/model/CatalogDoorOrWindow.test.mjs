@@ -394,10 +394,13 @@ test('35 arguments (CDW:594-615): every value as given, properties and contents 
 // (a String, a Content, an array, a boxed Long or Integer, a BigDecimal, a Map). A null sashes array is kept by the 35-argument
 // constructor (CDW:614, no copy), whose getSashes then reads its length: a NullPointerException in Java, the page's TypeError here.
 const PageTypeError = vm.runInContext('TypeError', page);
-/** fields() of a piece whose sashes are null: getSashes throws, the other getters are read through a view whose getSashes gives null. */
+/**
+ * fields() of a piece whose sashes are null: getSashes throws, the other getters are read through a view whose getSashes gives null (and whose names are the piece's:
+ * its key set is kept in a side table by the piece itself).
+ */
 function fieldsWithNullSashes(piece) {
   assert.throws(() => piece.getSashes(), PageTypeError); // CDW:762-764: this.sashes.length on a null array
-  const { sashes, ...rest } = fields(Object.assign(Object.create(piece), { getSashes: () => null }));
+  const { sashes, ...rest } = fields(Object.assign(Object.create(piece), { getSashes: () => null, getPropertyNames: () => piece.getPropertyNames() }));
   assert.equal(sashes, null);
   return rest;
 }
