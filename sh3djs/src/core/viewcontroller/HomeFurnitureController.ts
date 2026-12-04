@@ -780,19 +780,23 @@ class HomeFurnitureController implements Controller {
                     for(let presetTransformationsName: string = catalogPiece.getProperty("modelPresetTransformationsName_" + i); presetTransformationsName != null; presetTransformationsName = catalogPiece.getProperty("modelPresetTransformationsName_" + ++i)) {{
                         const presetTransformations: string = catalogPiece.getProperty("modelPresetTransformations_" + i);
                         if (presetTransformations != null){
-                            const strings: string[] = presetTransformations.trim().split(/\s+/);
+                            const strings: string[] = JavaString.trim(presetTransformations).split(/[ \t\n\x0B\f\r]+/); // String.trim and the regex \s of Java (defect 430)
                             if (strings.length % 13 === 0){
                                 const transformations: Transformation[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })((strings.length / 13|0));
                                 try {
                                     for(let j: number = 0; j < strings.length; j += 12) {{
                                         const transformationName: string = strings[j++];
-                                        const matrix: number[][] = [[/* parseFloat */parseFloat(strings[j + 0]), /* parseFloat */parseFloat(strings[j + 1]), /* parseFloat */parseFloat(strings[j + 2]), /* parseFloat */parseFloat(strings[j + 3])], [/* parseFloat */parseFloat(strings[j + 4]), /* parseFloat */parseFloat(strings[j + 5]), /* parseFloat */parseFloat(strings[j + 6]), /* parseFloat */parseFloat(strings[j + 7])], [/* parseFloat */parseFloat(strings[j + 8]), /* parseFloat */parseFloat(strings[j + 9]), /* parseFloat */parseFloat(strings[j + 10]), /* parseFloat */parseFloat(strings[j + 11])]];
+                                        const matrix: number[][] = [[Float.parseFloat(strings[j + 0]), Float.parseFloat(strings[j + 1]), Float.parseFloat(strings[j + 2]), Float.parseFloat(strings[j + 3])], [Float.parseFloat(strings[j + 4]), Float.parseFloat(strings[j + 5]), Float.parseFloat(strings[j + 6]), Float.parseFloat(strings[j + 7])], [Float.parseFloat(strings[j + 8]), Float.parseFloat(strings[j + 9]), Float.parseFloat(strings[j + 10]), Float.parseFloat(strings[j + 11])]];
                                         transformations[(j / 13|0)] = new Transformation(transformationName, matrix);
                                     };}
                                     /* add */(this.modelPresetTransformationsNames.push(presetTransformationsName)>0);
                                     /* add */(this.modelPresetTransformations.push(transformations)>0);
                                 } catch(ex) {
-                                    console.info("Invalid value in preset transformations matrices for " + firstPiece.getCatalogId() + "\n" + ex);
+                                    // Java catches a NumberFormatException only and prints it with System.out (its toString: the class and the message)
+                                    if (!(ex instanceof NumberFormatException)) {
+                                        throw ex;
+                                    }
+                                    console.info("Invalid value in preset transformations matrices for " + firstPiece.getCatalogId() + "\n" + "java.lang.NumberFormatException: " + ex.message);
                                 }
                             }
                         }

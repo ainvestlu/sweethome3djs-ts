@@ -797,8 +797,8 @@
       "total": 130
     },
     "branches": {
-      "covered": 24,
-      "total": 24
+      "covered": 25,
+      "total": 25
     },
     "functions": {
       "covered": 9,
@@ -2707,15 +2707,15 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2846,
-      "total": 2872
+      "covered": 2852,
+      "total": 2876
     },
     "branches": {
-      "covered": 721,
-      "total": 822
+      "covered": 727,
+      "total": 828
     },
     "functions": {
-      "covered": 114,
+      "covered": 115,
       "total": 120
     },
     "setAside": {

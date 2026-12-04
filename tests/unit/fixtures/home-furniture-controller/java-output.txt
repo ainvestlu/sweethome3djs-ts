@@ -1038,6 +1038,22 @@ A select b
 A new
 A state
 C name='Chair' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+@ the preset transformations of a piece of the catalog
+A catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=Open prop:modelPresetTransformations_1=first_1_0_0_0_0_1_0_0_0_0_1_0_second_0.5_0_0_0_0_0.25_0_0_0_0_1_0 prop:modelPresetTransformationsName_2=Bad prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_zero prop:modelPresetTransformationsName_3=Odd prop:modelPresetTransformations_3=x_1_0 prop:modelPresetTransformationsName_4=Last prop:modelPresetTransformations_4=a_1_2_3_4_5_6_7_8_9_10_11_12
+A register k
+A piece a plain 40 50 90 100 200 5 0.5 id=k1
+A select a
+A new
+Invalid value in preset transformations matrices for k1
+java.lang.NumberFormatException: For input string: "zero"
+A state
+C name='Chair' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=['Open','Last'] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+A call c.getModelPresetTransformationsNames
+R ['Open','Last']
+A call c.getModelPresetTransformations 0
+R [T(first [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]]),T(second [[0.5, 0.0, 0.0, 0.0], [0.0, 0.25, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])]
+A call c.getModelPresetTransformations 1
+R [T(a [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], [9.0, 10.0, 11.0, 12.0]])]
 @ the preset transformations stop at the first missing name and need a matrix text
 A catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=One prop:modelPresetTransformationsName_2=Two prop:modelPresetTransformations_2=x_1_0_0_0_0_1_0_0_0_0_1_0 prop:modelPresetTransformationsName_4=Four prop:modelPresetTransformations_4=x_1_0_0_0_0_1_0_0_0_0_1_0
 A register k
@@ -1069,6 +1085,37 @@ A select a
 A new
 A call c.getModelPresetTransformationsNames
 R ['One']
+@ a preset whose text has spaces other than Java's is split as Java splits it
+A catalog k plain 40 50 90 id=k1 prop:modelPresetTransformationsName_1=One prop:modelPresetTransformations_1=%0009x_1_0_0_0_0_1_0_0_0_0_1_0%000A
+A catalog m plain 40 50 90 id=k2 prop:modelPresetTransformationsName_1=Two prop:modelPresetTransformations_1=%00A0x_1_0_0_0_0_1_0_0_0_0_1_0
+A catalog n plain 40 50 90 id=k3 prop:modelPresetTransformationsName_1=Three prop:modelPresetTransformations_1=x_1_0_0_0_0_1_0_0_0_0_1_0%2003
+A catalog o plain 40 50 90 id=k4 prop:modelPresetTransformationsName_1=Four prop:modelPresetTransformations_1=x%00A01_0_0_0_0_1_0_0_0_0_1_0
+A register k
+A register m
+A register n
+A register o
+A piece a plain 40 50 90 100 200 5 0.5 id=k1
+A piece b plain 40 50 90 100 200 5 0.5 id=k2
+A piece c plain 40 50 90 100 200 5 0.5 id=k3
+A piece e plain 40 50 90 100 200 5 0.5 id=k4
+A select a
+A new
+A call c.getModelPresetTransformationsNames
+R ['One']
+A select b
+A new
+A call c.getModelPresetTransformationsNames
+R ['Two']
+A select c
+A new
+Invalid value in preset transformations matrices for k3
+java.lang.NumberFormatException: For input string: "0 "
+A call c.getModelPresetTransformationsNames
+R []
+A select e
+A new
+A call c.getModelPresetTransformationsNames
+R []
 @ the Float setters of the controller fire the changes of a piece's values
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
