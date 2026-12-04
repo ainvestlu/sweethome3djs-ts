@@ -326,3 +326,50 @@ test('HomeController.LanguageChangeListener(HomeController) refreshes the undo a
   listener.propertyChange(new PropertyChangeEvent(preferences, 'LANGUAGE', 'fr', 'en'));
   assert.deepEqual(homeView.calls.filter((call) => call[0] === 'setUndoRedoName'), [['setUndoRedoName', 'Undo undoAddFurnitureName', null]]);
 });
+
+// The main I/O methods the JS edition replaces with empty bodies (adapter substituteExecutable, SweetHome3DJSweetAdapter.java:690-717): the controllers of the application
+// (SweetHome3DJSApplication.js) override them. open(), close(), save() and saveAs() are tested above, the others here.
+const EMPTY_BODIES = [
+  ['newHomeFromExample', 'HC:2010'], ['saveAndCompress', 'HC:2554'], ['saveAsAndCompress', 'HC:2564'], ['exportToCSV', 'HC:2666'], ['exportToSVG', 'HC:2699'],
+  ['exportToOBJ', 'HC:2732'], ['createPhotos', 'HC:2765'], ['createPhoto', 'HC:2774'], ['createVideo', 'HC:2783'], ['setupPage', 'HC:2794'],
+  ['previewPrint', 'HC:2802'], ['print', 'HC:2810'], ['printToPDF', 'HC:2837'], ['help', 'HC:3157'],
+];
+for (const [name, line] of EMPTY_BODIES) {
+  test(`${name}() does nothing in the JS edition (replaced with an empty body, adapter substituteExecutable; Java: ${line})`, () => {
+    const { controller, home, homeView, planView } = dropContext();
+    controller.getView();
+    homeView.calls.length = 0;
+    planView.calls.length = 0;
+    assert.equal(controller[name](), undefined);
+    assert.deepEqual(homeView.calls, []); // no dialog, no task, no controller made
+    assert.deepEqual(planView.calls, []); // createVideo does not select the mode or the observer view either
+    assert.equal(controller.undoManager.canUndo(), false);
+    assert.equal(home.isModified(), false);
+  });
+}
+
+test('getVersion() adds the deployment information of the JS edition to the version of the application, and is empty without one (HC:2442-2460; adapter 555-558)', () => {
+  const { home, application, preferences, factory } = context();
+  assert.equal(new HomeController(home, application, factory).getVersion(), '1.2.3 JS'); // Java: the property is not set, "1.2.3"
+  assert.equal(new HomeController(home, preferences, factory).getVersion(), ''); // HC:2457-2459
+});
+
+test('storeCamera() proposes the date of the day in the language of the user (HC:3114-3120; adapter 546)', () => {
+  const { home, application, factory } = context();
+  const views = [];
+  const view = recordingView({ showStoreCameraDialog: (proposal) => { views.push(proposal); return 'first view'; } });
+  const controller = new HomeController(home, application, recordingViewFactory({ createHomeView: () => view, createPlanView: () => view }));
+  controller.storeCamera();
+  // Java proposes a short date and time (DateFormat.getDateTimeInstance(SHORT, MEDIUM)); the adapter proposes the locale date of the day
+  assert.deepEqual(views, [new Date().toLocaleDateString('en')]);
+  assert.deepEqual(plain(home.getStoredCameras()).map((camera) => camera.getName()), ['first view']);
+  void factory;
+});
+
+test('the vendored AbstractUndoableEdit returns "Undo " and "Redo " followed by the presentation name even when it is empty, where Java returns the text alone (page code, carried: docs/REFACTOR.md, V3-T7-5)', () => {
+  const edit = new page.javax.swing.undo.AbstractUndoableEdit();
+  // sh3djs/lib/vendor/swingundo.js:197-199 concatenates; its own comment (:183-188) and Java's (AbstractUndoableEdit.java) return the defaults value alone for the name ""
+  assert.equal(edit.getPresentationName(), '');
+  assert.equal(edit.getUndoPresentationName(), 'Undo ');
+  assert.equal(edit.getRedoPresentationName(), 'Redo ');
+});

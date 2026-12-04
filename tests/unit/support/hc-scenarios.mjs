@@ -16,10 +16,11 @@
 //   group <id> <piece id>... [home=no]    register <catalog id> | unregister <catalog id> | regtexture <name>
 //   prefs [unit=..] [magnetism=<b>] [editing3d=<b>] [recent=<a,b>] [newwall=<f>] [failwrite=<false|true|runtime>] [libexists=<b>] [libfail=<false|true|runtime>] [tip=<key>]
 //   addprop <name>...   the additional properties of the home's furniture
-//   select <id>...  clip <id>...|null   name <text>  version <n>  modified <b>
+//   select <id>...  clip <id>...|null|empty   name <text>  version <n>  modified <b>
 //   listen <home|prefs|pc|c|<id>>   homelisten   (prints "M <id> <property> <old> <new>", "M selection ...", "M furniture ..", "M levels ..")
 //   new <app|prefs> [cm]   the public constructor of that shape (the home view, with the view factory, is made by view / call c.getView)
 //   view | focus <home|catalog|furniture|plan|view3d|null> | quiet <on|off> | actions [all] | mark | state | pieces | items | levels | undo | redo
+//   noview <view name>   the view factory answers null for that view (home, catalog, furniture, plan, view3d)
 //   ans <method> <token>   the answer of the home view's method   hook displayView:<view> <piece id>   the view adds that piece to the home the next time it is displayed
 //   call <target>.<method> <args>   a call on c (the controller), fc, pc, c3, fcc (its child controllers), home, prefs, app or an item id
 // A value is null, a decimal, d:<n>, true or false, e:<Type>.<NAME> (a PlanController.Mode, a model enumeration), bg:visible|hidden (a background image), s:<text> (_ is a space), i:<id>, list:<id>,<id>, v:<view> (a view of the
@@ -75,6 +76,7 @@ export function playScenario(page, commands, makePreferences) {
   const viewNames = new Map();
   const answers = new Map();
   const hooks = new Map();
+  const noViews = new Set();
   const enabled = new Map();
   const marked = new Map();
   const category = new FurnitureCategory('c');
@@ -289,6 +291,9 @@ export function playScenario(page, commands, makePreferences) {
             : o instanceof page.UserPreferences ? 'preferences' : o instanceof Home ? 'home' : o instanceof page.FurnitureCatalog ? 'catalog' : String(o)))].join(' ')}`);
           const label = name.replace('create', '').replace('View', '');
           const viewName = label.charAt(0).toLowerCase() + label.slice(1);
+          if (noViews.has(viewName)) {
+            return null;
+          }
           return makeView(viewName, TRANSFERABLE_VIEWS.has(viewName) ? [VIEW, TRANSFERABLE] : [VIEW]);
         };
       },
@@ -625,7 +630,7 @@ export function playScenario(page, commands, makePreferences) {
         home.setSelectedItems(pageArray(page, tk.slice(1).map((name) => items.get(name))));
         break;
       case 'clip':
-        clipboard = tk[1] === 'null' ? null : tk.slice(1).map((name) => items.get(name));
+        clipboard = tk[1] === 'null' ? null : tk[1] === 'empty' ? [] : tk.slice(1).map((name) => items.get(name));
         break;
       case 'listen': {
         const name = tk[1];
@@ -678,6 +683,9 @@ export function playScenario(page, commands, makePreferences) {
         break;
       case 'ans':
         answers.set(tk[1], tk[2]);
+        break;
+      case 'noview':
+        noViews.add(tk[1]);
         break;
       case 'hook':
         hooks.set(tk[1], [...(hooks.get(tk[1]) ?? []), tk[2]]);

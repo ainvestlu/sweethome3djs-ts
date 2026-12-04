@@ -1187,7 +1187,7 @@ call c.setMode e:Mode.DIMENSION_LINE_CREATION
 call c.setMode e:Mode.LABEL_CREATION
 call c.setMode e:Mode.SELECTION
 call c.setMode e:Mode.PANNING
-prefs tip=ROOM_CREATION
+prefs tip=CREATE_ROOMS
 call c.setMode e:Mode.ROOM_CREATION
 @ import, modify, hide, show and delete the background image of the home
 new app
@@ -1320,10 +1320,13 @@ select g
 mark
 focus furniture
 clip cl2
+call c.enablePasteAction
 actions
 clip cl2 cl1
+call c.enablePasteAction
 actions
 clip cl1 cl2
+call c.enablePasteAction
 actions
 @ a redo that goes back to a saved home is modified again when a change was not undoable
 piece p1 plain 40 50 90 0 0 0 0
@@ -1418,6 +1421,60 @@ call c.drop list:w1 v:plan i:l1 1 2 3
 call c.drop list:p1,p2 v:plan i:l1 1 2 3
 call c.drop list:p1 v:plan i:l1 1 2 null
 pieces
+@ a wall with a free end among joined walls is a wall with one free end
+wall w1 0 0 100 0
+wall w2 100 0 100 100
+wall w3 100 100 0 100
+call w1.setWallAtEnd i:w2
+call w2.setWallAtStart i:w1
+call w2.setWallAtEnd i:w3
+call w3.setWallAtStart i:w2
+new app
+quiet on
+call c.getView
+focus plan
+mark
+select w1 w2
+actions
+select w2 w3
+actions
+@ redo back to the saved state keeps the home modified only for a change that is not undoable
+piece p1 plain 40 50 90 0 0 0 0
+new app
+quiet on
+call c.getView
+call c.cut list:p1
+modified false
+undo
+state
+redo
+state
+call home.setStoredCameras list:
+modified false
+undo
+redo
+state
+@ a child view that is not made is not transferable
+new app
+quiet on
+noview furniture
+call c.getView
+ans createTransferData:plan s:planImage
+call c.createTransferData observer types:PLAN_IMAGE
+@ exit stops on a home that is null
+ans confirmExit true
+modified true
+new app
+call c.getView
+call app.addHome i:home
+call app.addHome null
+call c.exit
+state
+@ exit asks first and stops on a null home when none is modified
+call app.addHome null
+new app
+call c.getView
+call c.exit
 # defect 440
 @ zoomIn and zoomOut multiply and divide the scale in floats
 new app

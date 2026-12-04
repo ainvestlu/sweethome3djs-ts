@@ -1,0 +1,49 @@
+# Printed by OpenJDK 21: the program of the # lines of java-output.txt played on divergences.txt (the command is in the header of java-output.txt).
+@ magnetism rounds the height of a new piece with Java's floats
+A prefs magnetism=true
+A catalog cat1 plain 30.04 29.96 30.33 name=Box
+A register cat1
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call fcc.setSelectedFurniture list:cat1
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+A call c.addHomeFurniture
+V plan makeSelectionVisible
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+V setUndoRedoName 'Undo undoAddFurnitureName' null
+A pieces
+P n1 name='Box' 15.02 14.98 0.0 w=30.0 d=30.0 h=30.300001 angle=0.0 lvl=null color=null tex=null shin=null mats=null
+@ a door resized in a group scales its size in plan with Java's floats
+A piece p1 plain 40 50 90 0 0 0 0
+A piece p2 plain 40 50 90 100 0 0 0
+A group g p1 p2
+A piece cl2 door 90.04 10.02 200.3 0 0 0 0 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call fc.addFurnitureToGroup list:cl2 i:g
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+V setUndoRedoName 'Undo undoAddFurnitureName' null
+A call cl2.setWidth 90
+A call cl2.getHeightInPlan
+R 200.21103
+A call cl2.getDepthInPlan
+R 10.01555
+A pieces
+P g name='G' 37.5 0.0 0.0 w=165.0 d=50.0 h=200.21103 angle=0.0 lvl=null color=null tex=null shin=null mats=null
+P  p1 name='Chair' 0.0 0.0 0.0 w=40.0 d=50.0 h=90.0 angle=0.0 lvl=null color=null tex=null shin=null mats=null
+P  p2 name='Chair' 100.0 0.0 0.0 w=40.0 d=50.0 h=90.0 angle=0.0 lvl=null color=null tex=null shin=null mats=null
+P  cl2 name='Door' 0.0 0.0 0.0 w=90.0 d=10.02 h=200.3 angle=0.0 lvl=null color=null tex=null shin=null mats=null

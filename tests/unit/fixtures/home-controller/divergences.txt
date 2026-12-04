@@ -1,0 +1,25 @@
+# Scenarios whose Java lines the core cannot print: the lengths LengthUnit.js magnetizes are doubles, and PlanController scales the size in plan of a resized piece with doubles
+# (docs/REFACTOR.md, V3-T7-3 and V3-T7-4: page code and plan 4's file, carried)
+@ magnetism rounds the height of a new piece with Java's floats
+prefs magnetism=true
+catalog cat1 plain 30.04 29.96 30.33 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1
+call c.addHomeFurniture
+pieces
+@ a door resized in a group scales its size in plan with Java's floats
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+group g p1 p2
+piece cl2 door 90.04 10.02 200.3 0 0 0 0 home=no
+new app
+quiet on
+call c.getView
+call fc.addFurnitureToGroup list:cl2 i:g
+call cl2.setWidth 90
+call cl2.getHeightInPlan
+call cl2.getDepthInPlan
+pieces

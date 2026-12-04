@@ -13,6 +13,8 @@
 # //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out -sourcepath src/sh3d/src:stubs Probe.java
 # //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // The same program prints java-divergences.txt from divergences.txt (the scenarios the core cannot pass: docs/REFACTOR.md, V3-T7-3 and V3-T7-4), the command being the last of the four
+# // with divergences.txt for scenarios.txt and java-divergences.txt for java-output.txt, without the # lines.
 # // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites. The recorder double answers false to exists(), as the core's erased call does
 # // (docs/REFACTOR.md, V3-T7).
 # import java.beans.*;
@@ -114,6 +116,7 @@
 #     final Map<String, PropertyChangeListener> listeners = new HashMap<String, PropertyChangeListener>();
 #     final Map<String, String> answers = new HashMap<String, String>();
 #     final Map<String, List<String>> hooks = new HashMap<String, List<String>>();
+#     final Set<String> noViews = new HashSet<String>();
 #     final TreeMap<String, Boolean> enabled = new TreeMap<String, Boolean>();
 #     final TreeMap<String, Boolean> marked = new TreeMap<String, Boolean>();
 #     final ContentManager manager = (ContentManager) proxy(ContentManager.class, (p, m, a) -> {
@@ -251,6 +254,7 @@
 #       line(b.toString());
 #       String name = method.getName().replace("create", "").replace("View", "");
 #       name = name.substring(0, 1).toLowerCase() + name.substring(1);
+#       if (x.noViews.contains(name)) return null;
 #       return makeView(x, name, method.getReturnType());
 #     });
 #   }
@@ -718,6 +722,10 @@
 #       case "ans":
 #         // ans <method> <token>: the answer of the home view's method
 #         x.answers.put(tk[1], tk[2]);
+#         break;
+#       case "noview":
+#         // noview <view name>: the view factory answers null for that view
+#         x.noViews.add(tk[1]);
 #         break;
 #       case "hook":
 #         // hook displayView:<view name> <piece id>: the view adds that piece to the home when displayed
@@ -6522,8 +6530,8 @@ V setEnabled UNGROUP_FURNITURE false
 V setEnabled ADD_ROOM_POINT false
 V setEnabled DELETE_ROOM_POINT false
 V setEnabled RECOMPUTE_ROOM_POINTS false
-A prefs tip=ROOM_CREATION
-P setActionTipIgnored ROOM_CREATION
+A prefs tip=CREATE_ROOMS
+P setActionTipIgnored CREATE_ROOMS
 V invokeLater
 P write
 A call c.setMode e:Mode.ROOM_CREATION
@@ -7302,12 +7310,15 @@ F createView3D home preferences controller
 A mark
 A focus furniture
 A clip cl2
+A call c.enablePasteAction
 A actions
-ACT COPY=true CUT=true DELETE=true DELETE_SELECTION=true MODIFY_FURNITURE=true PASTE=false SELECT_ALL=true
+ACT COPY=true CUT=true DELETE=true DELETE_SELECTION=true MODIFY_FURNITURE=true PASTE=true PASTE_STYLE=true PASTE_TO_GROUP=true SELECT_ALL=true
 A clip cl2 cl1
+A call c.enablePasteAction
 A actions
-ACT
+ACT PASTE_STYLE=false PASTE_TO_GROUP=false
 A clip cl1 cl2
+A call c.enablePasteAction
 A actions
 ACT
 @ a redo that goes back to a saved home is modified again when a change was not undoable
@@ -7648,6 +7659,341 @@ A pieces
 P p1 name='Chair' 12.0 -26.75 0.0 w=40.0 d=50.0 h=90.0 angle=3.1415927 lvl=l1 color=null tex=null shin=null mats=null
 P p2 name='Chair' 11.0 12.0 0.0 w=40.0 d=50.0 h=90.0 angle=0.0 lvl=l1 color=null tex=null shin=null mats=null
 P p1 name='Chair' 12.0 -26.75 0.0 w=40.0 d=50.0 h=90.0 angle=3.1415927 lvl=l1 color=null tex=null shin=null mats=null
+@ a wall with a free end among joined walls is a wall with one free end
+A wall w1 0 0 100 0
+A wall w2 100 0 100 100
+A wall w3 100 100 0 100
+A call w1.setWallAtEnd i:w2
+A call w2.setWallAtStart i:w1
+A call w2.setWallAtEnd i:w3
+A call w3.setWallAtStart i:w2
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A focus plan
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+A mark
+A select w1 w2
+V plan makeSelectionVisible
+A actions
+ACT COPY=true CUT=true DELETE=true DELETE_SELECTION=true FLIP_HORIZONTALLY=true FLIP_VERTICALLY=true MODIFY_WALL=true REVERSE_WALL_DIRECTION=true
+A select w2 w3
+V plan makeSelectionVisible
+A actions
+ACT
+@ redo back to the saved state keeps the home modified only for a change that is not undoable
+A piece p1 plain 40 50 90 0 0 0 0
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.cut list:p1
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+U posted undoCutName undo=Undo undoCutName redo=Redo undoCutName significant=true
+V setUndoRedoName 'Undo undoCutName' null
+A modified false
+A undo
+F createFurnitureCatalogView catalog preferences controller
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V setUndoRedoName null 'Redo undoCutName'
+A state
+S modified=true saveUndoLevel=-1 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=1.0 recent=[] magnetism=false homes=[] SEL p1
+A redo
+V setUndoRedoName 'Undo undoCutName' null
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=1.0 recent=[] magnetism=false homes=[] SEL
+A call home.setStoredCameras list:
+A modified false
+A undo
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V setUndoRedoName null 'Redo undoCutName'
+A redo
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+V setUndoRedoName 'Undo undoCutName' null
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=1.0 recent=[] magnetism=false homes=[] SEL
+@ a child view that is not made is not transferable
+A new app
+A quiet on
+A noview furniture
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A ans createTransferData:plan s:planImage
+A call c.createTransferData observer types:PLAN_IMAGE
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+O dataReady ['T:plan:s:planImage:PLAN_IMAGE']
+@ exit stops on a home that is null
+A ans confirmExit true
+A modified true
+A new app
+A call c.getView
+F createHomeView home preferences controller
+V setEnabled NEW_HOME true
+V setEnabled NEW_HOME_FROM_EXAMPLE true
+V setEnabled OPEN true
+V setEnabled DELETE_RECENT_HOMES false
+V setEnabled CLOSE true
+V setEnabled SAVE true
+V setEnabled SAVE_AS true
+V setEnabled SAVE_AND_COMPRESS true
+V setEnabled PAGE_SETUP true
+V setEnabled PRINT_PREVIEW true
+V setEnabled PRINT true
+V setEnabled PRINT_TO_PDF true
+V setEnabled PREFERENCES true
+V setEnabled EXIT true
+V setEnabled IMPORT_FURNITURE true
+V setEnabled IMPORT_FURNITURE_LIBRARY true
+V setEnabled IMPORT_TEXTURE true
+V setEnabled IMPORT_TEXTURES_LIBRARY true
+V setEnabled SORT_HOME_FURNITURE_BY_CATALOG_ID true
+V setEnabled SORT_HOME_FURNITURE_BY_NAME true
+V setEnabled SORT_HOME_FURNITURE_BY_DESCRIPTION true
+V setEnabled SORT_HOME_FURNITURE_BY_CREATOR true
+V setEnabled SORT_HOME_FURNITURE_BY_LICENSE true
+V setEnabled SORT_HOME_FURNITURE_BY_WIDTH true
+V setEnabled SORT_HOME_FURNITURE_BY_HEIGHT true
+V setEnabled SORT_HOME_FURNITURE_BY_DEPTH true
+V setEnabled SORT_HOME_FURNITURE_BY_X true
+V setEnabled SORT_HOME_FURNITURE_BY_Y true
+V setEnabled SORT_HOME_FURNITURE_BY_ELEVATION true
+V setEnabled SORT_HOME_FURNITURE_BY_ANGLE true
+V setEnabled SORT_HOME_FURNITURE_BY_LEVEL true
+V setEnabled SORT_HOME_FURNITURE_BY_MODEL_SIZE true
+V setEnabled SORT_HOME_FURNITURE_BY_COLOR true
+V setEnabled SORT_HOME_FURNITURE_BY_TEXTURE true
+V setEnabled SORT_HOME_FURNITURE_BY_MOVABILITY true
+V setEnabled SORT_HOME_FURNITURE_BY_TYPE true
+V setEnabled SORT_HOME_FURNITURE_BY_VISIBILITY true
+V setEnabled SORT_HOME_FURNITURE_BY_PRICE true
+V setEnabled SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX_PERCENTAGE true
+V setEnabled SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX true
+V setEnabled SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED true
+V setEnabled SORT_HOME_FURNITURE_BY_DESCENDING_ORDER false
+V setEnabled DISPLAY_HOME_FURNITURE_CATALOG_ID true
+V setEnabled DISPLAY_HOME_FURNITURE_NAME true
+V setEnabled DISPLAY_HOME_FURNITURE_DESCRIPTION true
+V setEnabled DISPLAY_HOME_FURNITURE_CREATOR true
+V setEnabled DISPLAY_HOME_FURNITURE_LICENSE true
+V setEnabled DISPLAY_HOME_FURNITURE_WIDTH true
+V setEnabled DISPLAY_HOME_FURNITURE_DEPTH true
+V setEnabled DISPLAY_HOME_FURNITURE_HEIGHT true
+V setEnabled DISPLAY_HOME_FURNITURE_X true
+V setEnabled DISPLAY_HOME_FURNITURE_Y true
+V setEnabled DISPLAY_HOME_FURNITURE_ELEVATION true
+V setEnabled DISPLAY_HOME_FURNITURE_ANGLE true
+V setEnabled DISPLAY_HOME_FURNITURE_LEVEL true
+V setEnabled DISPLAY_HOME_FURNITURE_MODEL_SIZE true
+V setEnabled DISPLAY_HOME_FURNITURE_COLOR true
+V setEnabled DISPLAY_HOME_FURNITURE_TEXTURE true
+V setEnabled DISPLAY_HOME_FURNITURE_MOVABLE true
+V setEnabled DISPLAY_HOME_FURNITURE_DOOR_OR_WINDOW true
+V setEnabled DISPLAY_HOME_FURNITURE_VISIBLE true
+V setEnabled DISPLAY_HOME_FURNITURE_PRICE true
+V setEnabled DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE true
+V setEnabled DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX true
+V setEnabled DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED true
+V setEnabled EXPORT_TO_CSV true
+V setEnabled SELECT true
+V setEnabled PAN true
+V setEnabled LOCK_BASE_PLAN true
+V setEnabled UNLOCK_BASE_PLAN true
+V setEnabled ENABLE_MAGNETISM true
+V setEnabled DISABLE_MAGNETISM true
+V setEnabled MODIFY_COMPASS true
+V setEnabled IMPORT_BACKGROUND_IMAGE true
+V setEnabled MODIFY_BACKGROUND_IMAGE false
+V setEnabled HIDE_BACKGROUND_IMAGE false
+V setEnabled SHOW_BACKGROUND_IMAGE false
+V setEnabled DELETE_BACKGROUND_IMAGE false
+F createPlanView home preferences controller
+V setEnabled ADD_LEVEL true
+V setEnabled ADD_LEVEL_AT_SAME_ELEVATION true
+V setEnabled SELECT_ALL_AT_ALL_LEVELS false
+V setEnabled MAKE_LEVEL_VIEWABLE false
+V setEnabled MAKE_LEVEL_UNVIEWABLE false
+V setEnabled MAKE_LEVEL_ONLY_VIEWABLE_ONE false
+V setEnabled MAKE_ALL_LEVELS_VIEWABLE false
+V setEnabled MODIFY_LEVEL false
+V setEnabled DELETE_LEVEL false
+V setEnabled DISPLAY_ALL_LEVELS false
+V setEnabled DISPLAY_SELECTED_LEVEL false
+V setEnabled ZOOM_IN true
+V setEnabled ZOOM_OUT true
+V setEnabled EXPORT_TO_SVG true
+V setEnabled VIEW_FROM_TOP true
+V setEnabled VIEW_FROM_OBSERVER true
+V setEnabled MODIFY_OBSERVER false
+V setEnabled STORE_POINT_OF_VIEW true
+V setEnabled DELETE_POINTS_OF_VIEW false
+V setEnabled CREATE_PHOTOS_AT_POINTS_OF_VIEW false
+V setEnabled DETACH_3D_VIEW true
+V setEnabled ATTACH_3D_VIEW true
+V setEnabled VIEW_FROM_OBSERVER true
+V setEnabled MODIFY_3D_ATTRIBUTES true
+V setEnabled CREATE_PHOTO true
+V setEnabled CREATE_VIDEO true
+V setEnabled EXPORT_TO_OBJ true
+V setEnabled HELP true
+V setEnabled ABOUT true
+V setEnabled CREATE_WALLS true
+V setEnabled CREATE_ROOMS true
+V setEnabled CREATE_POLYLINES true
+V setEnabled CREATE_DIMENSION_LINES true
+V setEnabled CREATE_LABELS true
+V setTransferEnabled true
+R view:home
+A call app.addHome i:home
+A call app.addHome null
+A call c.exit
+V confirmExit
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.setRecovered(boolean)" because "home" is null
+A state
+S modified=true saveUndoLevel=0 notUndoable=true name=null level=null allLevels=false mode='SELECTION' scale=1.0 recent=[] magnetism=false homes=[null] SEL
+@ exit asks first and stops on a null home when none is modified
+A call app.addHome null
+A new app
+A call c.getView
+F createHomeView home preferences controller
+V setEnabled NEW_HOME true
+V setEnabled NEW_HOME_FROM_EXAMPLE true
+V setEnabled OPEN true
+V setEnabled DELETE_RECENT_HOMES false
+V setEnabled CLOSE true
+V setEnabled SAVE true
+V setEnabled SAVE_AS true
+V setEnabled SAVE_AND_COMPRESS true
+V setEnabled PAGE_SETUP true
+V setEnabled PRINT_PREVIEW true
+V setEnabled PRINT true
+V setEnabled PRINT_TO_PDF true
+V setEnabled PREFERENCES true
+V setEnabled EXIT true
+V setEnabled IMPORT_FURNITURE true
+V setEnabled IMPORT_FURNITURE_LIBRARY true
+V setEnabled IMPORT_TEXTURE true
+V setEnabled IMPORT_TEXTURES_LIBRARY true
+V setEnabled SORT_HOME_FURNITURE_BY_CATALOG_ID true
+V setEnabled SORT_HOME_FURNITURE_BY_NAME true
+V setEnabled SORT_HOME_FURNITURE_BY_DESCRIPTION true
+V setEnabled SORT_HOME_FURNITURE_BY_CREATOR true
+V setEnabled SORT_HOME_FURNITURE_BY_LICENSE true
+V setEnabled SORT_HOME_FURNITURE_BY_WIDTH true
+V setEnabled SORT_HOME_FURNITURE_BY_HEIGHT true
+V setEnabled SORT_HOME_FURNITURE_BY_DEPTH true
+V setEnabled SORT_HOME_FURNITURE_BY_X true
+V setEnabled SORT_HOME_FURNITURE_BY_Y true
+V setEnabled SORT_HOME_FURNITURE_BY_ELEVATION true
+V setEnabled SORT_HOME_FURNITURE_BY_ANGLE true
+V setEnabled SORT_HOME_FURNITURE_BY_LEVEL true
+V setEnabled SORT_HOME_FURNITURE_BY_MODEL_SIZE true
+V setEnabled SORT_HOME_FURNITURE_BY_COLOR true
+V setEnabled SORT_HOME_FURNITURE_BY_TEXTURE true
+V setEnabled SORT_HOME_FURNITURE_BY_MOVABILITY true
+V setEnabled SORT_HOME_FURNITURE_BY_TYPE true
+V setEnabled SORT_HOME_FURNITURE_BY_VISIBILITY true
+V setEnabled SORT_HOME_FURNITURE_BY_PRICE true
+V setEnabled SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX_PERCENTAGE true
+V setEnabled SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX true
+V setEnabled SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED true
+V setEnabled SORT_HOME_FURNITURE_BY_DESCENDING_ORDER false
+V setEnabled DISPLAY_HOME_FURNITURE_CATALOG_ID true
+V setEnabled DISPLAY_HOME_FURNITURE_NAME true
+V setEnabled DISPLAY_HOME_FURNITURE_DESCRIPTION true
+V setEnabled DISPLAY_HOME_FURNITURE_CREATOR true
+V setEnabled DISPLAY_HOME_FURNITURE_LICENSE true
+V setEnabled DISPLAY_HOME_FURNITURE_WIDTH true
+V setEnabled DISPLAY_HOME_FURNITURE_DEPTH true
+V setEnabled DISPLAY_HOME_FURNITURE_HEIGHT true
+V setEnabled DISPLAY_HOME_FURNITURE_X true
+V setEnabled DISPLAY_HOME_FURNITURE_Y true
+V setEnabled DISPLAY_HOME_FURNITURE_ELEVATION true
+V setEnabled DISPLAY_HOME_FURNITURE_ANGLE true
+V setEnabled DISPLAY_HOME_FURNITURE_LEVEL true
+V setEnabled DISPLAY_HOME_FURNITURE_MODEL_SIZE true
+V setEnabled DISPLAY_HOME_FURNITURE_COLOR true
+V setEnabled DISPLAY_HOME_FURNITURE_TEXTURE true
+V setEnabled DISPLAY_HOME_FURNITURE_MOVABLE true
+V setEnabled DISPLAY_HOME_FURNITURE_DOOR_OR_WINDOW true
+V setEnabled DISPLAY_HOME_FURNITURE_VISIBLE true
+V setEnabled DISPLAY_HOME_FURNITURE_PRICE true
+V setEnabled DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE true
+V setEnabled DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX true
+V setEnabled DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED true
+V setEnabled EXPORT_TO_CSV true
+V setEnabled SELECT true
+V setEnabled PAN true
+V setEnabled LOCK_BASE_PLAN true
+V setEnabled UNLOCK_BASE_PLAN true
+V setEnabled ENABLE_MAGNETISM true
+V setEnabled DISABLE_MAGNETISM true
+V setEnabled MODIFY_COMPASS true
+V setEnabled IMPORT_BACKGROUND_IMAGE true
+V setEnabled MODIFY_BACKGROUND_IMAGE false
+V setEnabled HIDE_BACKGROUND_IMAGE false
+V setEnabled SHOW_BACKGROUND_IMAGE false
+V setEnabled DELETE_BACKGROUND_IMAGE false
+F createPlanView home preferences controller
+V setEnabled ADD_LEVEL true
+V setEnabled ADD_LEVEL_AT_SAME_ELEVATION true
+V setEnabled SELECT_ALL_AT_ALL_LEVELS false
+V setEnabled MAKE_LEVEL_VIEWABLE false
+V setEnabled MAKE_LEVEL_UNVIEWABLE false
+V setEnabled MAKE_LEVEL_ONLY_VIEWABLE_ONE false
+V setEnabled MAKE_ALL_LEVELS_VIEWABLE false
+V setEnabled MODIFY_LEVEL false
+V setEnabled DELETE_LEVEL false
+V setEnabled DISPLAY_ALL_LEVELS false
+V setEnabled DISPLAY_SELECTED_LEVEL false
+V setEnabled ZOOM_IN true
+V setEnabled ZOOM_OUT true
+V setEnabled EXPORT_TO_SVG true
+V setEnabled VIEW_FROM_TOP true
+V setEnabled VIEW_FROM_OBSERVER true
+V setEnabled MODIFY_OBSERVER false
+V setEnabled STORE_POINT_OF_VIEW true
+V setEnabled DELETE_POINTS_OF_VIEW false
+V setEnabled CREATE_PHOTOS_AT_POINTS_OF_VIEW false
+V setEnabled DETACH_3D_VIEW true
+V setEnabled ATTACH_3D_VIEW true
+V setEnabled VIEW_FROM_OBSERVER true
+V setEnabled MODIFY_3D_ATTRIBUTES true
+V setEnabled CREATE_PHOTO true
+V setEnabled CREATE_VIDEO true
+V setEnabled EXPORT_TO_OBJ true
+V setEnabled HELP true
+V setEnabled ABOUT true
+V setEnabled CREATE_WALLS true
+V setEnabled CREATE_ROOMS true
+V setEnabled CREATE_POLYLINES true
+V setEnabled CREATE_DIMENSION_LINES true
+V setEnabled CREATE_LABELS true
+V setTransferEnabled true
+R view:home
+A call c.exit
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.isModified()" because "home" is null
 @ zoomIn and zoomOut multiply and divide the scale in floats
 A new app
 A quiet on
