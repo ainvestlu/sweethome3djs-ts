@@ -1592,3 +1592,26 @@ new app
 call c.getView
 prefs magnetism=true
 prefs magnetism=false
+# defect 446
+@ paste style without a clipboard item fails at the first item
+piece p1 plain 40 50 90 0 0 0 0
+new app
+quiet on
+call c.getView
+select p1
+clip empty
+call c.pasteStyle
+clip null
+call c.pasteStyle
+undo
+@ paste to group without a clipboard fails at the furniture of the clipboard
+piece p1 plain 40 50 90 0 0 0 0
+piece p2 plain 40 50 90 100 0 0 0
+group g p1 p2
+new app
+quiet on
+call c.getView
+select g
+clip null
+call c.pasteToGroup
+undo

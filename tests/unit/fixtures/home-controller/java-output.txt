@@ -8581,3 +8581,44 @@ V invokeLater
 P write
 X java.lang.IllegalStateException: boom
 A prefs magnetism=false
+@ paste style without a clipboard item fails at the first item
+A piece p1 plain 40 50 90 0 0 0 0
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A select p1
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+A clip empty
+A call c.pasteStyle
+X java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+A clip null
+A call c.pasteStyle
+X java.lang.NullPointerException: Cannot invoke "java.util.List.get(int)" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeView.getClipboardItems()" is null
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ paste to group without a clipboard fails at the furniture of the clipboard
+A piece p1 plain 40 50 90 0 0 0 0
+A piece p2 plain 40 50 90 100 0 0 0
+A group g p1 p2
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A select g
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+A clip null
+A call c.pasteToGroup
+X java.lang.NullPointerException: Cannot invoke "java.util.List.iterator()" because "items" is null
+A undo
+X javax.swing.undo.CannotUndoException: null

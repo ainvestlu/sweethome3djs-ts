@@ -1480,7 +1480,14 @@ class HomeController implements Controller {
     public pasteStyle() {
         const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
         undoSupport.beginUpdate();
-        const clipboardItem: Selectable = /* get */this.getView().getClipboardItems()[0];
+        const clipboardItems: Array<Selectable> | null = this.getView().getClipboardItems();
+        if (clipboardItems == null){
+            throw new TypeError('Cannot invoke "java.util.List.get(int)" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeView.getClipboardItems()" is null');
+        }
+        if (clipboardItems.length === 0){
+            throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
+        }
+        const clipboardItem: Selectable = clipboardItems[0];
         const selectedItems: Array<Selectable> = this.home.getSelectedItems();
         if (clipboardItem != null && clipboardItem instanceof <any>HomePieceOfFurniture){
             const clipboardPiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>clipboardItem;
