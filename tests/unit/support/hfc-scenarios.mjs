@@ -371,7 +371,9 @@ export function playScenario(page, commands) {
         const dot = tk[1].indexOf('.');
         const name = tk[1].slice(0, dot);
         const method = tk[1].slice(dot + 1);
-        const result = target(name)[method](...tk.slice(2).map(parse));
+        // the private shapes of Java's overloads have a name of their own in the JS edition (docs/AUDIT.md, form 3: <name>With<Param>)
+        const jsMethod = { 'setWidth/4': 'setWidthWithUpdateDepth', 'setDepth/4': 'setDepthWithUpdateWidth', 'setHeight/3': 'setHeightWithUpdateWidthAndDepth' }[`${method}/${tk.length - 2}`] ?? method;
+        const result = target(name)[jsMethod](...tk.slice(2).map(parse));
         if (result !== undefined) {
           t.line(`R ${v(result, method)}`);
         }

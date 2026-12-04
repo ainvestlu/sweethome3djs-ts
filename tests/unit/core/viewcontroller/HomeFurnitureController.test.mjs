@@ -325,6 +325,15 @@ test('HomeFurnitureController.setModelTransformations(Transformation[]) fires MO
   assert.equal(events.length, 1);
 });
 
+test('HomeFurnitureController shows the icon of selected pieces whose content has no equals only when it is the same object (HFC:339-347)', () => {
+  // Java's Object.equals, which a content without its own equals keeps, is the identity; every content of the application (URLContent) has its own
+  const withIcon = (icon) => new HomePieceOfFurniture(new CatalogPieceOfFurniture('Chair', icon, model, 40, 50, 90, 0, true, null, null, null, 0, null, null, 0, 0, 1, false));
+  const shared = {};
+  const [a, b, c] = [withIcon(shared), withIcon(shared), withIcon({})];
+  assert.equal(setUp([a, b]).controller.getIcon(), shared);
+  assert.equal(setUp([a, c]).controller.getIcon(), null);
+});
+
 // The scenarios of tests/unit/fixtures/home-furniture-controller/scenarios.txt, played by OpenJDK 21 on the bb90e71 controller (java-output.txt) and here on the core.
 // The scenarios of the null paths the core throws on itself are compared with OpenJDK's message too, not only its class (V3-T6-F, docs/TESTING.md:160-162).
 const exactMessages = new Set([

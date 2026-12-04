@@ -2707,23 +2707,23 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2930,
-      "total": 2930
+      "covered": 2331,
+      "total": 2331
     },
     "branches": {
-      "covered": 774,
-      "total": 853
+      "covered": 579,
+      "total": 581
     },
     "functions": {
-      "covered": 116,
-      "total": 116
+      "covered": 108,
+      "total": 108
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 59,
-        "dispatch": 10,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 5
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2733,9 +2733,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 5,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 267
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeView.ts": {
