@@ -4272,7 +4272,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         if (this.isItemResizable(room) && room.containsPoint(x, y, 0)){
             const roomPoints: number[][] = this.computeRoomPointsAt(x, y);
-            return roomPoints != null && !/* deepEquals */(JSON.stringify(room.getPoints()) === JSON.stringify(roomPoints));
+            return roomPoints != null && !Arrays.deepEquals(room.getPoints(), roomPoints);
         }
         return false;
     }

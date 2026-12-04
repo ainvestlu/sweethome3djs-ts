@@ -39011,3 +39011,65 @@ V makeSelectionVisible
 A state
 RM r1 [[0.0, 0.0], [-9.999962, -10.000002], [223.0, 0.0], [223.0, 136.0], [0.0, 136.0]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a room whose points equal the computed ones but for the sign of a zero is still computable and recomputed
+A wall w1 -5 -5 405 -5 10 250
+A wall w2 405 -5 405 305 10 250
+A wall w3 405 305 -5 305 10 250
+A wall w4 -5 305 -5 -5 10 250
+A room r1 400,0;400,300;0,300;-0,0
+A room r2 400,0;400,300;0,300;0,0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A call c.isRoomPointsComputableAt i:r1 200 150
+R true
+A call c.isRoomPointsComputableAt i:r2 200 150
+R false
+A call c.recomputeSelectedRoomPoints 200 150
+M r1 POINTS [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [-0.0, 0.0]] [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]]
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+U posted undoRecomputeRoomPointsName undo=Undo undoRecomputeRoomPointsName redo=Redo undoRecomputeRoomPointsName significant=true
+A state
+W w1 -5.0 -5.0 405.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 405.0 -5.0 405.0 305.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w3 405.0 305.0 -5.0 305.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w4 -5.0 305.0 -5.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
+RM r2 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRecomputeRoomPointsName
+M r1 POINTS [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [-0.0, 0.0]]
+V setResizeIndicatorVisible true
+M selection r1
+V makeSelectionVisible
+A state
+W w1 -5.0 -5.0 405.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 405.0 -5.0 405.0 305.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w3 405.0 305.0 -5.0 305.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w4 -5.0 305.0 -5.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [-0.0, 0.0]] lvl=null
+RM r2 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRecomputeRoomPointsName
+M r1 POINTS [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [-0.0, 0.0]] [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]]
+V setResizeIndicatorVisible true
+M selection r1
+V makeSelectionVisible
+A state
+W w1 -5.0 -5.0 405.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 405.0 -5.0 405.0 305.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w3 405.0 305.0 -5.0 305.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w4 -5.0 305.0 -5.0 -5.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
+RM r2 [[400.0, 0.0], [400.0, 300.0], [0.0, 300.0], [0.0, 0.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

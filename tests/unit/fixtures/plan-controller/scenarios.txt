@@ -12293,3 +12293,21 @@ undo
 state
 redo
 state
+@ a room whose points equal the computed ones but for the sign of a zero is still computable and recomputed
+wall w1 -5 -5 405 -5 10 250
+wall w2 405 -5 405 305 10 250
+wall w3 405 305 -5 305 10 250
+wall w4 -5 305 -5 -5 10 250
+room r1 400,0;400,300;0,300;-0,0
+room r2 400,0;400,300;0,300;0,0
+new
+listen home
+select r1
+call c.isRoomPointsComputableAt i:r1 200 150
+call c.isRoomPointsComputableAt i:r2 200 150
+call c.recomputeSelectedRoomPoints 200 150
+state
+undo
+state
+redo
+state

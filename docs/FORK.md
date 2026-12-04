@@ -709,6 +709,7 @@ the 15 counted are, in order:
 | 469 | viewcontroller wave, plan 4, Task 3 (V4-T3): `addLevel` added the elevation of a new level in doubles | `git log --grep "(V4-T3, defect 469)"` |
 | 470 | viewcontroller wave, plan 4, Task 3 (V4-T3): the size-in-plan listener scaled the size of a resized piece in doubles (item 62) | `git log --grep "(V4-T3, defect 470)"` |
 | 471 | viewcontroller wave, plan 4, Task 4 (V4-T4): the room point edits of `PlanController` (`addPointToSelectedRoom` and its four neighbours) kept the doubles they were given | `git log --grep "(V4-T4, defect 471)"` |
+| 472 | viewcontroller wave, plan 4, Task 4 (V4-T4): `isRoomPointsComputableAt` compared the room points with `JSON.stringify` where Java's `Arrays.deepEquals` compares float bits | `git log --grep "(V4-T4, defect 472)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6841,6 +6842,16 @@ the hit-test queries, item 24, are out of scope).
   the other 8 are entry rounds whose receivers (`Room.getPointIndexAt`, `Room.containsPoint`, `computeRoomPointsAt`) round again, listed one by one with that reason in
   `tests/unit/fixtures/plan-controller/float-steps.txt`. 2 scenarios are added, both red before the fix (seen: the first run on the previous commit's core differs on the points of
   `Room.POINTS`; the second on its 5 differing lines), printed by OpenJDK 21.
+
+### PlanController compared room points as JSON text where Java compares float bits (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 472)
+
+- Java: `isRoomPointsComputableAt` answers `roomPoints != null && !Arrays.deepEquals(room.getPoints(), roomPoints)` (`PlanController.java:4713-4720`); `Arrays.deepEquals` on two `float[][]` compares
+  each row with `Arrays.equals(float[], float[])`, which compares `Float.floatToIntBits`: `-0.0f` differs from `0.0f` and NaN equals NaN.
+- Before: `JSON.stringify(room.getPoints()) === JSON.stringify(roomPoints)`, which writes `-0` as `0` and NaN as `null`: a room whose last point is (-0, 0) where the walls give (0, 0) was
+  "equal", so the popup menu offered no recompute (Java offers it).
+- After: `Arrays.deepEquals(room.getPoints(), roomPoints)`, the core's bridge that `Room.setPoints` already uses (defect 78).
+- Proof: the scenario "a room whose points equal the computed ones but for the sign of a zero is still computable and recomputed", printed by OpenJDK 21 (the answer is `true`), red before.
+  No `Math.fround` is added or removed.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
