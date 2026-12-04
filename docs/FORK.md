@@ -706,6 +706,7 @@ the 15 counted are, in order:
 | 466 | viewcontroller wave, plan 4, Task 3 (V4-T3): `computeRoomPointsAt` computed the door steps of a room in doubles | `git log --grep "(V4-T3, defect 466)"` |
 | 467 | viewcontroller wave, plan 4, Task 3 (V4-T3): `getRoomNameAt` and `getRoomRotatedNameAt` trimmed the name with JavaScript's `trim` | `git log --grep "(V4-T3, defect 467)"` |
 | 468 | viewcontroller wave, plan 4, Task 3 (V4-T3): the hit tests of walls and rooms, the room text sums and the dragged items kept doubles (items 24 and 71, first half) | `git log --grep "(V4-T3, defect 468)"` |
+| 469 | viewcontroller wave, plan 4, Task 3 (V4-T3): `addLevel` added the elevation of a new level in doubles | `git log --grep "(V4-T3, defect 469)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6806,6 +6807,13 @@ the hit-test queries, item 24, are out of scope).
 - Before: the margins were doubles, a hit test at the float margin answered the other way, and the text bounds asked of the view at a room's name or area held the double sum (`2116009.9299998283` where Java gives `2116010.0`).
 - After: float margins, entry rounds, float sums; the divergence scenario of item 71 for the room's name moves to `scenarios.txt`.
 - Proof: 14 of the 37 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 23 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 8 scenarios are added by this commit, 8 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+
+### PlanController.addLevel summed the elevation of a new level in doubles (2026-12-05, viewcontroller wave, plan 4, Task 3; defect 469)
+
+- Java: `float newLevelElevation = levels.get(levels.size() - 1).getElevation() + newWallHeight + newFloorThickness` (`PlanController.java:3797`): two float additions.
+- Before: one double sum, rounded once by `Level`.
+- After: the first sum rounds to a float, then the second; `createLevel` rounds its float parameters at entry.
+- Proof: 1 of the 5 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 4 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 1 scenarios are added by this commit, 1 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21. The levels' other scenarios (addition with and without level 0, at the same elevation, viewability, deletion with one level left, the background image, undo and redo; item 59) pass at bb90e71 and are in the first commit of the task.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

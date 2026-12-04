@@ -3507,7 +3507,7 @@ class PlanController extends FurnitureController implements Controller {
             const referencedLevel: Level = level0 != null ? level0 : this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel();
             newLevel = this.createLevel(newLevelName, referencedLevel.getElevation(), referencedLevel.getFloorThickness(), referencedLevel.getHeight());
         } else {
-            const newLevelElevation: number = /* get */levels[/* size */(<number>levels.length) - 1].getElevation() + newWallHeight + newFloorThickness;
+            const newLevelElevation: number = Math.fround(Math.fround(/* get */levels[/* size */(<number>levels.length) - 1].getElevation() + newWallHeight) + newFloorThickness);
             newLevel = this.createLevel(newLevelName, newLevelElevation, newFloorThickness, newWallHeight);
         }
         this.setSelectedLevel(newLevel);
@@ -3536,6 +3536,9 @@ class PlanController extends FurnitureController implements Controller {
      * @return {Level}
      */
     createLevel(name: string, elevation: number, floorThickness: number, height: number): Level {
+        elevation = Math.fround(elevation);
+        floorThickness = Math.fround(floorThickness);
+        height = Math.fround(height);
         const newLevel: Level = new Level(name, elevation, floorThickness, height);
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addLevel(newLevel);
         return newLevel;

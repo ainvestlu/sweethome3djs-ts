@@ -9991,3 +9991,36 @@ A call c.getMeasuringDimensionLineAt 2200 2151.2560119628906 false
 R DL(2000.0 2300.0 2400.0 2300.0 -0.0)
 A call c.getMeasuringDimensionLineAt 1748.7439880371094 2150 false
 R null
+@ defect 469, addLevel: a witness of the float steps (51)
+A prefs unit=INCH magnetism=false wallthickness=7.5 wallheight=262.60 floorthickness=20.59
+A wall w1 0 0 400 0 7.5 250
+A piece p0 122.86 66.82 197.32 0 0 24.16 0 resizable=false
+A piece p1 71.20 53.09 73.11 0 0 5.54 0 resizable=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.addLevel
+M levels ADD n1 0
+M p0 LEVEL null n1
+M p1 LEVEL null n1
+M w1 LEVEL null n1
+M obs WIDTH 48.57143 46.6
+M obs DEPTH 19.428572 18.6
+M obs HEIGHT 182.14285 175.0
+M levels ADD n2 1
+M home SELECTED_LEVEL null n2
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A call c.addLevel
+M levels ADD n3 2
+M home SELECTED_LEVEL n2 n3
+U posted undoAddLevel undo=Undo undoAddLevel redo=Redo undoAddLevel significant=true
+A state
+LV n1 0.0 20.59 262.6 viewable=true
+LV n2 283.19 20.59 262.6 viewable=true
+LV n3 566.38007 20.59 262.6 viewable=true
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
+P p0 0.0 0.0 elev=24.16 angle=0.0 122.86x66.82x197.32 lvl=n1
+P p1 0.0 0.0 elev=5.54 angle=0.0 71.2x53.09x73.11 lvl=n1
+S SEL selLevel=n3 locked=false allLevels=false mode=SELECTION scale=1.0

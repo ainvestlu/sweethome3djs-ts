@@ -3217,3 +3217,13 @@ call c.getMeasuringDimensionLineAt 2200 2151.2559967041016 false
 call c.getMeasuringDimensionLineAt 1748.7440032958984 2150 false
 call c.getMeasuringDimensionLineAt 2200 2151.2560119628906 false
 call c.getMeasuringDimensionLineAt 1748.7439880371094 2150 false
+@ defect 469, addLevel: a witness of the float steps (51)
+prefs unit=INCH magnetism=false wallthickness=7.5 wallheight=262.60 floorthickness=20.59
+wall w1 0 0 400 0 7.5 250
+piece p0 122.86 66.82 197.32 0 0 24.16 0 resizable=false
+piece p1 71.20 53.09 73.11 0 0 5.54 0 resizable=true
+new
+listen home
+call c.addLevel
+call c.addLevel
+state
