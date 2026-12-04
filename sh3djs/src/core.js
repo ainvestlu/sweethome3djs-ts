@@ -3101,8 +3101,8 @@ PropertyChangeSupport.prototype.getEntry = function(name) {
 
 /**
  * Adds <code>listener</code> after the listeners of <code>name</code>, as Java's ChangeListenerMap.add puts the name in its
- * HashMap: a new name goes at the end of its bucket, and the table doubles when the names outnumber three quarters of its
- * capacity, or, below 64, when the bucket already held 8 names.
+ * HashMap: <code>JavaHashMapKeys.put</code> places the name (the end of its bucket, the doubling of the table, the trees of a
+ * long bucket).
  * @private
  */
 PropertyChangeSupport.prototype.addListener = function(name, listener) {
@@ -3141,8 +3141,8 @@ PropertyChangeSupport.prototype.removeListener = function(name, listener) {
 }
 
 /**
- * Returns the entries of the map in the order Java's HashMap iterates its keys: by bucket, and in a bucket in the order the keys
- * came. A bucket of 8 keys or more in a table of 64 or more, which Java turns into a tree, is not reproduced.
+ * Returns the entries of the map in the order Java's HashMap iterates its keys, which is <code>JavaHashMapKeys.order()</code>:
+ * by bucket, and in a bucket in the order the keys came, the trees Java makes of a long bucket included.
  * @private
  */
 PropertyChangeSupport.prototype.getEntriesInHashMapOrder = function() {

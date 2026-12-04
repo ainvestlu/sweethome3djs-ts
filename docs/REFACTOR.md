@@ -841,7 +841,7 @@ below). No review of the whole plan had run when this section was written; the a
 | **4 files** | 9911 | 656 | 7815 | 0 | |
 
 (Lines are `wc -l` of the file at cc04a91, the plan's commit, and now; `any` is the count of `bin/lib/count-any.mjs`. The plan's header gave 74, 168, 74 and 158 for the
-four files, which add up to 474, not the 656 its total says; the per-file counts above are measured.)
+four files, which add up to 474; the measured total is 656; the per-file counts above are measured.)
 
 Final numbers (2026-12-04): defects 397-449 fixed (53; 16-449 with Step 1d, the io wave and plans 1-2; `docs/FORK.md`, whose index rows were checked: each
 `git log --grep` command finds exactly its defect's commits, defect 417's three and defect 442's two included); the whole core 727 `any` (1387 at the plan's start: the 656
@@ -859,7 +859,7 @@ divergences; `home-controller`: 116, 2 divergences and 3 sweeps), and the bridge
 
 **Commits whose trailer says Sonnet.** `constraints.md` and the session attribution say `Co-Authored-By: Claude Opus 5.5`; 17 commits of the range say `Claude Sonnet 5.5`
 instead, and are never amended (V3-T4-F2, V3-T6-F7): Task 4's twelve (`1075bb4`, `95a20f6`, `4e5bb21`, `5379579`, `fc838fe`, `a96affc`, `998841f`, `78311d6`, `b5fe9f6`, `9d2b0b8`,
-`b862c38`, `608ffaa`) and the five of Task 6's fix round 2 (`f072e8f`, `3b40d0b`, `ce063fe`, `6b84c53`, `ba24efe`). `git log --grep "Sonnet" cc04a91..HEAD` lists them.
+`b862c38`, `608ffaa`) and the five of Task 6's fix round 2 (`f072e8f`, `3b40d0b`, `ce063fe`, `6b84c53`, `ba24efe`). `git log --grep "Co-Authored-By: Claude Sonnet" cc04a91..HEAD` lists them.
 
 **Commit messages that cannot be corrected.** Wrong figures and claims in the messages of this plan are corrected in `docs/FORK.md` (the sections "the rest of Task 4",
 "the rest of Task 5", "the rest of Task 6" and "the rest of Task 7", and the defect sections): for example `b5fe9f6` (its scenario count), `7d319b4` (the HomePrint counts)
@@ -1070,7 +1070,7 @@ Made by the implementers while it runs, with the prefix `V3-T<n>-` (the tasks' o
   failed from 2026-12-04 00:00 UTC on (`docs/FORK.md`, "the rest of Task 6"). Cost if wrong: none.
 - **V3-T6-10 (units):** Review Focus 3: the controller takes centimetres and floats; the conversion from inches or millimetres is the view's `LengthUnit` (page code). The scenario "the values typed in a unit other than centimeters are the controller's floats" passes the conversions' doubles (10 in = 25.4, 5 in = 12.7, 1 in = `d:2.54`, `d:0.254`, `d:7.62`) to the width,
   depth, height, x and elevation, and defects 425 and 426 pin the float of each and the float ratio of a proportional resize. Cost if wrong: a unit conversion's own rounding, which is the page's.
-- **V3-T6-F1 (fix round 1, I3: the live key set is fixed, not carried):** the review found V3-T6-4's mismatch reachable (undo of a modification that gives a second additional property to a piece) and fixable in JS, and the controller ruled to fix it, which is this ruling: the plan's rule carries only a mismatch in `PlanController`, in page code or in a model file no path reaches, and constraints.md:45-46 would also have allowed carrying a model file that Task 3 and item 42 did not reach; the ruling takes the stricter reading (V3-T6-F3). Defect 438: `HomeObject.getPropertyNames` and `Home.getPropertyNames` return the key set of
+- **V3-T6-F1 (fix round 1, I3: the live key set is fixed, not carried):** the review found V3-T6-4's mismatch reachable (undo of a modification that gives a second additional property to a piece) and fixable in JS, and the controller ruled to fix it, which is this ruling: the plan's rule carries only a mismatch in `PlanController`, in page code or in a model file no path reaches, and constraints.md:45-46 would also have allowed carrying a model file that Task 3 and item 42 did not reach; the ruling takes the stricter reading. Defect 438: `HomeObject.getPropertyNames` and `Home.getPropertyNames` return the key set of
   Java's map (a singleton map, then a HashMap made as a copy, dropped when empty) as a live, fail-fast set (`JavaHashMapKeys.keySet`, a `JavaKeySet`, V3-T6-F4), the keys of the map in a side table (a `WeakMap`: a field would be recorded by the incremental recorder). Cost if wrong: a collection that is a Set, not an array: page code that reads it as an array fails loudly (none does: no page code calls `getPropertyNames`).
 - **V3-T6-F2 (fix round 1, I2: one bridge for a HashMap's key order):** `JavaHashMapKeys` in `core.js` is the one emulation (put, remove, copy constructor, order, the doubling of a bucket of 8 below 64 buckets, the doubling above three quarters, the table a copy gets: ceil(size / 0.75), OpenJDK 19 and later), used by `PropertyChangeSupport`, `HomeFurnitureController` and `HomeObject`/`Home`; the trees of a bin of 9 keys at 64 buckets or more are reproduced too (V3-T6-F5). Pinned by `JavaHashMapKeys.test.mjs` against `tests/unit/fixtures/hash-map/key-order.txt` (OpenJDK 21, 1300 sequences). Cost if wrong: the order of the keys of a bin when a HashMap behaves unlike OpenJDK 21's (another version's resize or treeify rules).
 - **V3-T6-F3 (fix round 1, the minor items):** the preset catch rethrows what is not a NumberFormatException (M2); `CurrencyFormat`'s fallback asks `Currency` (M6); `copyOf` merges equal keys (M8); the sweeps and the scenarios Java prints and the core cannot pass are in fixtures (M4); the regex of `HomeController3D.test.mjs` masks two timestamps only (M1); the harness refuses the ids `c`, `tc` and `mm` (I1).
@@ -1125,13 +1125,38 @@ Made by the implementers while it runs, with the prefix `V3-T<n>-` (the tasks' o
 - **V3-T8-N (no other mismatch):** the idiom grep above found no other listed file with a JSweet idiom, and the deferred minors of the task reviews are each resolved or carried by name (items 64-68; the table of the
   Task 8 report).
 
+### Rulings of the final review fix wave of plan 3 (V3-FR)
+
+The final review of plan 3 (3 Important, 7 Minor, none changing behaviour) was fixed in one wave of small commits; the commits `b471bd6` (I1, I2) and `045d535` (I3) name
+their finding group "V3-FR-1" in the subject, which is a slip: the rulings are numbered here. The body of `b471bd6` has one garbled sentence about the uncovered branches: they are
+unchanged (DimensionLineController 233 of 236 to 231 of 234, FurnitureController 389 of 406 to 388 of 405, HomeController3D 393 of 396 to 390 of 393: the removed helpers held only covered branches).
+
+- **V3-FR-1 (M6, the idiom gate follows JSweet's own words):** `idiomProblems` refuses a marker comment only when its word is one JSweet writes (`get`, `size`, `private`, `asList`, `add`, `name`, `toArray`, `isEmpty`,
+  `floatValue`, `Enum.name`, `erased method ...` and the other 40 harvested from the four converted controllers at cc04a91 and from `PlanController.ts`), spaces between the stars optional (`/*private*/`, 71 uses in
+  `PlanController.ts`), and the mangled fields `__com_eteks_...` (throughout `PlanController.ts`). A one-word comment of ours (`/* empty */`) passes. Grepped over the 110 listed files first: none holds any of it.
+  Tested both ways in `tests/unit/strict-check.test.mjs`. Cost if wrong: a JSweet word missing from the list slips through the gate (add it to `JSWEET_MARKER_WORDS`), and a comment of ours that is exactly one
+  of those words (`/* set */`) is refused and must be reworded.
+- **V3-FR-2 (I2, one interface bridge, on `Objects`):** `Objects.implementsInterface<T>(value, name)` in `core.js` (a generic type guard in the d.ts; null is false, as Java's `instanceof`) replaces eight private copies, the
+  review's seven and `CatalogPieceOfFurniture.isContent`, which the grep found. It sits on `Objects` beside `checkArrayIndex`, which is likewise not a method of `java.util.Objects` (same precedent). The four inline copies in
+  `PlanController.ts` (`:2137`, `:3685`, `:6814`, `:6822`) are plan 4's (item 69). Cost if wrong: the name of the bridge, nothing else.
+- **V3-FR-3 (I1, `Boolean.unbox` and the order of `dropAtLevel`):** `Boolean.unbox(value, because)` is added to `BooleanConstructor`, as `Math`'s bridges are added to `Math`. Its test cites the message printed by OpenJDK 21 in
+  `tests/unit/fixtures/home-furniture-controller/java-output.txt:3127` (and `shape-controllers/java-output.txt:2389`) rather than a new program. In `HomeController.dropAtLevel` the unboxing of `dz` stays where the null check
+  was, after the cast checks and before the null `piece` check, as in Java. No other inline Float, Integer, Long, Double or Boolean unboxing NullPointerException is left in the core outside the bridges (grepped).
+  Cost if wrong: none (messages unchanged, fixtures unchanged).
+- **V3-FR-4 (I3, how far the style reaches):** `HomeController.ts` is converted fully (typed `@param {...}` lines, `@private` tags, `) {`, `as T` casts). Of the other listed viewcontroller files, `@private` (HomeFurnitureController,
+  LocalizedUndoableEdit) and the typed `{...}` of the `@param` and `@return` lines of the 15 interface and helper files were converted too (a line with only the type is dropped, prose is kept); the coverage record's line counts,
+  which count those comment lines, fell by 291 (`--allow-drop`, comments only, `sh3djs/dist` byte-identical). The `model/` and `io/` files keep theirs (item 70). Cost if wrong: the interfaces lose the parameter names that the
+  bare typed lines carried (the signatures keep them).
+- **V3-FR-5 (M1-M5, M7):** the comments of `PropertyChangeSupport` say `JavaHashMapKeys` (trees included); `HomeController.dropAtLevel`'s comment names `addPastedItems` (defect 449); REFACTOR's Sonnet grep, the V3-T6-F1
+  citation and the 474/656 sentence, and AUDIT's form-1 sentence, are corrected as the review wrote them. Cost if wrong: none (comments and documents).
+
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
 at the end of the io wave (2026-12-01), of viewcontroller plans 1, 2 and 3 (2026-12-03, 2026-12-03 and 2026-12-04): items 1-3 (`io/`), 4, 5, 7, 8, 9, 14, 20, 23,
 27, 30, 31, 32, 36, 37, 41, 47, 50, 51, 54, 55, 56 and 58 are closed or resolved, item 6 is closed for every file but `PlanController`, items 38, 42 and 46 are narrowed
 to `PlanController` and the few classes left, items 26-31, 33-35 and 37-39 came from plan 1's tasks, 40-41 are plan 1's too, 42 came from its final review (ruling V1-FR-1),
-43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7 and 64-68 from its close. Item numbers
+43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close and 69-70 from its final review. Item numbers
 are kept, since the other documents cite them; line numbers are those of the tree at plan 4's close unless an item says otherwise, so
 search for the text. One file is left (`npm run refactor:status`: stage 0): plan 4 takes `PlanController` alone (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24,
 38 for `PlanController`, 41's three namespaces, 42's classes that only it reaches, 46's `PlanController` lines, 48, 59, 62 and 64. The 44 other controllers, with their model
@@ -1507,6 +1532,13 @@ dialogs are stubs: item 15)
     `putAll` pre-size doubling decides the order in one fixture pair only, and `core.js` is outside the coverage record, so the tree arms of `JavaHashMapKeys` that follow from HashMap's invariants and that no sequence of the 2300
     reaches are unmeasured (listed in V3-T6-F8); (d) Task 5: `exactMessages` in `FurnitureController.test.mjs` is an allow-list, so a new scenario in which the core throws a message of its own must be
     added there by title, or its Java message is compared without the parameter names.
+
+69. *(Plan 4, from plan 3's final review.)* `HomeController.ts` (strict-listed) calls `PlanController.Mode.*_$LI$()` on 12 lines, 13 calls (`:622` to `:1628` at plan 3's close: `grep -n 'Mode\.[A-Z_]*_\$LI\$' sh3djs/src/core/viewcontroller/HomeController.ts`).
+    Plan 4's rewrite of `Mode` must rename those callers in the same commit (the "collapsed overload renames its callers" rule), or the build goes red. With it: `PlanController.ts`'s four inline copies of the interface
+    test (`:2137`, `:3685`, `:6814`, `:6822`) become `Objects.implementsInterface<Elevatable>` (V3-FR-2), its 23 `/* floatValue */` sites `Float.unbox`, and its `Boolean` ones `Boolean.unbox` (V3-FR-3); and the four scenario interpreters
+    (`furniture-`, `hc-`, `hfc-`, `home3d-scenarios.mjs`) are extended or their common value printer lifted into `scenario-common.mjs`, not copied into a fifth.
+70. *(Style of the model and io files.)* The strict-listed `model/` and `io/` files still hold typed `@param {...}` lines (`HomeXMLHandler` 112, the four `Catalog*` classes about 130) and `<T>expr` casts (about 200 in
+    `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4). A mechanical pass, with no behaviour change.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
