@@ -69,6 +69,9 @@ const DIVERGENCES = {
   'a wall lengthened by typing its length and its angle and committed by a click, then undo and redo': (java) => [...TYPED_WALL,
     ['Wall n2 341.50635 91.50635 false', 'Wall n2 double(341.50634908080104) double(91.50635012364475) false'],
     ['makePointVisible 341.50635 91.50635', 'makePointVisible double(341.50634908080104) double(91.50635012364475)']].reduce((lines, pair) => swapFirst(lines, pair), java),
+  // the text bounds the plan view is asked at a room's name: the centre plus the name offset is a double sum in the core (2116009.93, Java's float sum 2116010.0; docs/REFACTOR.md item 71, Tasks 3 and 4)
+  'the text bounds asked at a selected room\'s name are given the float sum of its centre and its name offset': (java) => swap(java,
+    [['TextStyle(24.0 false false CENTER) 2116010.0 10.0 0.0', 'TextStyle(24.0 false false CENTER) double(2116009.9299998283) 10.0 0.0']]),
   // the magnetised point in inches is a double in the view's feedback (100.33 as a double, Java's float prints 100.33)
   'a wall drawn in inches': (java) => swap(java, [['Wall n1 100.33 0.0 false', 'Wall n1 double(100.33) 0.0 false']]),
 };

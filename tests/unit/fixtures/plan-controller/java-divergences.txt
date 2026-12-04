@@ -260,3 +260,18 @@ A state
 W n1 0.0 0.0 216.50635 -125.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
 W n2 216.50635 -125.0 341.50635 91.50635 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ the text bounds asked at a selected room's name are given the float sum of its centre and its name offset
+A room r1 0,0;4232008.2,0;4232008.2,100;0,100
+A call r1.setName s:Room0
+A call r1.setNameXOffset 5.93
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A move 10 10
+V getTextBounds 'Room0' TextStyle(24.0 false false CENTER) 2116010.0 10.0 0.0
+V getTextBounds '42,320.08 m²' TextStyle(24.0 false false CENTER) 2116004.0 50.0 0.0
+V setCursor MOVE

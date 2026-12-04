@@ -1206,8 +1206,7 @@ Task 2 covers the first region of the file (the Java methods before the model li
   (not kept: the scenarios of the fixture are the kept record). Its one other difference is carried below.
 - **V4-T2-N (no other mismatch).** The 75 scenarios and the fuzz found no other difference in the region than defects 450-461; the review found one more, the middle point of a split wall (defect 462, fix round 1: the fuzz's walls never overflowed a float sum). Cost if wrong: a defect found by a later task or review, as 462 was.
 
-Carried to the region that owns it (found by the fuzz, which reaches it through `setScale`'s `moveMouse`; `PlanController.java:5273` and `:5511`): the text bounds the controller asks the plan view for at a room's name or area (`isTextAnglePointAt(room, ..., room.getXCenter() + room.getNameXOffset(), ...)`)
-are given doubles (`double(4822383.101074219)`) where Java's float sum is `4822383.0`; the same sum is made for the piece name (`piece.getX() + piece.getNameXOffset()`) and the label, and `PlanController.ts` adds them in doubles: item 71.
+Carried to the regions that own it (found by the fuzz, which reaches it through `setScale`'s `moveMouse`; Task 3 for `PlanController.java:4547-4548`, Task 4 for `:5273` and `:5511`): the text bounds the controller asks the plan view for at a room's name or area (and the piece's and the label's) are made from a double sum where Java adds floats; asserted by a divergence scenario with an OpenJDK run: item 71.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
@@ -1611,8 +1610,9 @@ dialogs are stubs: item 15)
     `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4), and `io/`'s 24 `@private` tags (all in `HomeXMLHandler.ts`: `grep -c '@private' sh3djs/src/core/io/*.ts`; plan 3's final re-review). A mechanical pass,
     with no behaviour change. Its closing condition: once the audit pass has removed the typed tags, the idiom gate (`bin/lib/strict-check.mjs`) also refuses typed `@param {` and `@return {` tags and `@private` in strict-listed files,
     so that they cannot come back.
-71. *(Found by plan 4's Task 2 fuzz; owner: the task that covers `PlanController.java:5273` and `:5511`.)* The text bounds asked of the plan view at a room's name or area, a piece's name and a label are computed from doubles: `isTextAnglePointAt` and its siblings are called with `room.getXCenter() + room.getNameXOffset()` and the like,
-    a float sum in Java and a double sum in the core (witness: a room with name offset 5.93 and a centre of 2 116 004.1, `V getTextBounds 'Room0' ... 4822383.0` in Java, `double(4822383.101074219)` in the core). Fix with the region's defects (a scenario of the room name or area hit test, with a typed offset).
+71. *(Found by plan 4's Task 2 fuzz; owners: Task 3 for `PlanController.java:4547-4548` (`getRoomRotatedNameAt`, `getRoomRotatedAreaAt` and the piece and label counterparts of its range) and Task 4 for `isTextAnglePointAt` at `:5273` and `:5511`; both briefs carry it.)* The text bounds asked of the plan view at a room's name or area, a piece's name and a label are computed from
+    doubles: the hit tests call `isTextAnglePointAt` and its siblings with `room.getXCenter() + room.getNameXOffset()` and the like, a float sum in Java and a double sum in the core. Asserted divergence (`tests/unit/fixtures/plan-controller/divergences.txt`, "the text bounds asked at a selected room's name ...", printed by OpenJDK 21 in `java-divergences.txt`):
+    a room of 4232008.2 by 100 named `Room0` with the name offset 5.93, selected, then `move 10 10`: the view's `getTextBounds` gets x `2116010.0` in Java (the float centre 2116004.0 plus 5.93 rounds to a float) and `double(2116009.9299998283)` in the core. The task that fixes it moves the scenario to `scenarios.txt` (the test's `DIVERGENCES` table names the replacement).
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
