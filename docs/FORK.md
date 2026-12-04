@@ -714,6 +714,7 @@ the 15 counted are, in order:
 | 474 | viewcontroller wave, plan 4, Task 4 (V4-T4): the text hit tests of `PlanController` (`isItemTextAt`, `isTextAnglePointAt`) kept doubles where Java works in floats (item 71, the `:5273` and `:5511` halves) | `git log --grep "(V4-T4, defect 474)"` |
 | 475 | viewcontroller wave, plan 4, Task 4 (V4-T4): `moveItems` and its helpers moved the items by the doubles they were given where Java adds floats | `git log --grep "(V4-T4, defect 475)"` |
 | 476 | viewcontroller wave, plan 4, Task 4 (V4-T4): the camera, compass and label indicators, the height of a dimension line and a door's area ratio were computed in doubles where Java works in floats | `git log --grep "(V4-T4, defect 476)"` |
+| 477 | viewcontroller wave, plan 4, Task 4 (V4-T4): `getSelectableItemsAt` sorted the furniture at a point by a subtraction where Java uses `-Float.compare` (signed zeros and NaN) | `git log --grep "(V4-T4, defect 477)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6914,6 +6915,18 @@ the hit-test queries, item 24, are out of scope).
   that is at least 1, and sums searched without a witness: the programs and results are in `tests/unit/fixtures/plan-controller/witness-search-task4.txt`). 2 scenarios are added (the height, the yaw
   indicator), red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21. The same expressions appear in the compass resize state (`PlanController.java:15851`,
   `CompassResizeState`, a later task's region): left to that task.
+
+### PlanController sorted the furniture at a point by a difference where Java uses Float.compare (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 477)
+
+- Java: `getSelectableItemsAt` sorts the furniture it found with a comparator whose `compare` is `-Float.compare(p1.getGroundElevation(), p2.getGroundElevation())` (`PlanController.java:5191-5195`, the
+  anonymous `PlanController$7`): descending ground elevation, `Float.compare` putting `-0.0f` before `0.0f` and NaN after everything.
+- Before: `-(p1.getGroundElevation() - p2.getGroundElevation())`: a difference of two zeros is 0 (the signed zeros tied) and a difference with NaN is NaN (compare treats it as equal, so the order is the
+  sort's insertion order). Two pieces at one point, the lower one at elevation `-0.0`, came back `[p2, p1]` where Java gives `[p1, p2]`; with an elevation `NaN` the order was `[p3, p2, p1]` where Java gives `[p1, p3, p2]`.
+  The comparator never ran in any scenario (no scenario put two pieces under one point), and it lies outside the TS range first measured for the region: the range now includes the anonymous classes the
+  region's Java owns (`PlanController$7`, the only one in :4605-8641).
+- After: `-Float.compare(...)` with the core's `Float.compare` bridge (as `Home` and `HomePieceOfFurniture`). No `Math.fround` is added.
+- Proof: two scenarios printed by OpenJDK 21 (a zero and its negative with three pieces; NaN at the lowest and at two pieces), red before the fix (seen: run on the previous commit's core), which also run the
+  comparator's lines and function.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

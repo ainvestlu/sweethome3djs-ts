@@ -19348,7 +19348,7 @@ namespace PlanController {
     export class PlanController$7 {
         public __parent: any;
         public compare(p1: HomePieceOfFurniture, p2: HomePieceOfFurniture): number {
-            return -/* compare */(p1.getGroundElevation() - p2.getGroundElevation());
+            return -Float.compare(p1.getGroundElevation(), p2.getGroundElevation());
         }
 
         constructor(__parent: any) {
