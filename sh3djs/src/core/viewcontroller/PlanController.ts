@@ -10716,135 +10716,74 @@ namespace PlanController {
     export class PointWithAngleMagnetism {
         static CIRCLE_STEPS_15_DEG: number = 24;
 
-        x: number;
+        x: number = 0;
 
-        y: number;
+        y: number = 0;
 
-        angle: number;
+        angle: number = 0;
 
-        public constructor(xStart?: any, yStart?: any, x?: any, y?: any, unit?: any, maxLengthDelta?: any, circleSteps?: any) {
-            if (((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((unit != null) || unit === null) && ((typeof maxLengthDelta === 'number') || maxLengthDelta === null) && ((typeof circleSteps === 'number') || circleSteps === null)) {
-                let __args = arguments;
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                this.x = x;
-                this.y = y;
-                if (xStart === x){
-                    const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(yStart - y), maxLengthDelta);
-                    this.y = yStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(y - yStart));
-                } else if (yStart === y){
-                    const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(xStart - x), maxLengthDelta);
-                    this.x = xStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(x - xStart));
+        /**
+         * Create a point that applies angle magnetism to point (<code>x</code>, <code>y</code>).
+         * Point end coordinates stored at object initialization may be different from x or y,
+         * to match the closest point belonging to one of the radius of a circle centered at
+         * (<code>xStart</code>, <code>yStart</code>), each radius being a multiple of 360 / <code>circleSteps</code> degrees
+         * (15 degrees when <code>circleSteps</code> is omitted, as Java's six-parameter constructor).
+         * The length of the line joining (<code>xStart</code>, <code>yStart</code>) to the computed
+         * point is approximated depending on the current <code>unit</code> and scale.
+         */
+        public constructor(xStart: number, yStart: number, x: number, y: number, unit: LengthUnit, maxLengthDelta: number, circleSteps: number = PointWithAngleMagnetism.CIRCLE_STEPS_15_DEG) {
+            this.x = x;
+            this.y = y;
+            if (xStart === x){
+                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(yStart - y), maxLengthDelta);
+                this.y = yStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(y - yStart));
+            } else if (yStart === y){
+                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(xStart - x), maxLengthDelta);
+                this.x = xStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(x - xStart));
+            } else {
+                const angleStep: number = 2 * Math.PI / circleSteps;
+                const angle: number = Math.atan2(yStart - y, x - xStart);
+                const previousStepAngle: number = Math.floor(angle / angleStep) * angleStep;
+                let angle1: number;
+                let tanAngle1: number;
+                let angle2: number;
+                let tanAngle2: number;
+                if (Math.tan(angle) > 0){
+                    angle1 = previousStepAngle;
+                    tanAngle1 = Math.tan(previousStepAngle);
+                    angle2 = previousStepAngle + angleStep;
+                    tanAngle2 = Math.tan(previousStepAngle + angleStep);
                 } else {
-                    const angleStep: number = 2 * Math.PI / circleSteps;
-                    const angle: number = Math.atan2(yStart - y, x - xStart);
-                    const previousStepAngle: number = Math.floor(angle / angleStep) * angleStep;
-                    let angle1: number;
-                    let tanAngle1: number;
-                    let angle2: number;
-                    let tanAngle2: number;
-                    if (Math.tan(angle) > 0){
-                        angle1 = previousStepAngle;
-                        tanAngle1 = Math.tan(previousStepAngle);
-                        angle2 = previousStepAngle + angleStep;
-                        tanAngle2 = Math.tan(previousStepAngle + angleStep);
-                    } else {
-                        angle1 = previousStepAngle + angleStep;
-                        tanAngle1 = Math.tan(previousStepAngle + angleStep);
-                        angle2 = previousStepAngle;
-                        tanAngle2 = Math.tan(previousStepAngle);
-                    }
-                    const firstQuarterTanAngle1: number = Math.abs(tanAngle1);
-                    const firstQuarterTanAngle2: number = Math.abs(tanAngle2);
-                    const xEnd1: number = Math.abs(xStart - x);
-                    const yEnd2: number = Math.abs(yStart - y);
-                    let xEnd2: number = 0;
-                    if (firstQuarterTanAngle2 > 1.0E-10){
-                        xEnd2 = <number>(yEnd2 / firstQuarterTanAngle2);
-                    }
-                    let yEnd1: number = 0;
-                    if (firstQuarterTanAngle1 < 1.0E10){
-                        yEnd1 = <number>(xEnd1 * firstQuarterTanAngle1);
-                    }
-                    let magnetismAngle: number;
-                    if (Math.abs(xEnd2 - xEnd1) < Math.abs(yEnd1 - yEnd2)){
-                        magnetismAngle = angle2;
-                        this.x = xStart + <number>((yStart - y) / tanAngle2);
-                    } else {
-                        magnetismAngle = angle1;
-                        this.y = yStart - <number>((x - xStart) * tanAngle1);
-                    }
-                    const magnetizedLength: number = unit.getMagnetizedLength(<number>java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y), maxLengthDelta);
-                    this.x = xStart + <number>(magnetizedLength * Math.cos(magnetismAngle));
-                    this.y = yStart - <number>(magnetizedLength * Math.sin(magnetismAngle));
-                    this.angle = <number>magnetismAngle;
+                    angle1 = previousStepAngle + angleStep;
+                    tanAngle1 = Math.tan(previousStepAngle + angleStep);
+                    angle2 = previousStepAngle;
+                    tanAngle2 = Math.tan(previousStepAngle);
                 }
-            } else if (((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((unit != null) || unit === null) && ((typeof maxLengthDelta === 'number') || maxLengthDelta === null) && circleSteps === undefined) {
-                let __args = arguments;
-                {
-                    let __args = arguments;
-                    let circleSteps: any = PointWithAngleMagnetism.CIRCLE_STEPS_15_DEG;
-                    if (this.x === undefined) { this.x = 0; } 
-                    if (this.y === undefined) { this.y = 0; } 
-                    if (this.angle === undefined) { this.angle = 0; } 
-                    this.x = x;
-                    this.y = y;
-                    if (xStart === x){
-                        const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(yStart - y), maxLengthDelta);
-                        this.y = yStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(y - yStart));
-                    } else if (yStart === y){
-                        const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(xStart - x), maxLengthDelta);
-                        this.x = xStart + <number>(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(x - xStart));
-                    } else {
-                        const angleStep: number = 2 * Math.PI / circleSteps;
-                        const angle: number = Math.atan2(yStart - y, x - xStart);
-                        const previousStepAngle: number = Math.floor(angle / angleStep) * angleStep;
-                        let angle1: number;
-                        let tanAngle1: number;
-                        let angle2: number;
-                        let tanAngle2: number;
-                        if (Math.tan(angle) > 0){
-                            angle1 = previousStepAngle;
-                            tanAngle1 = Math.tan(previousStepAngle);
-                            angle2 = previousStepAngle + angleStep;
-                            tanAngle2 = Math.tan(previousStepAngle + angleStep);
-                        } else {
-                            angle1 = previousStepAngle + angleStep;
-                            tanAngle1 = Math.tan(previousStepAngle + angleStep);
-                            angle2 = previousStepAngle;
-                            tanAngle2 = Math.tan(previousStepAngle);
-                        }
-                        const firstQuarterTanAngle1: number = Math.abs(tanAngle1);
-                        const firstQuarterTanAngle2: number = Math.abs(tanAngle2);
-                        const xEnd1: number = Math.abs(xStart - x);
-                        const yEnd2: number = Math.abs(yStart - y);
-                        let xEnd2: number = 0;
-                        if (firstQuarterTanAngle2 > 1.0E-10){
-                            xEnd2 = <number>(yEnd2 / firstQuarterTanAngle2);
-                        }
-                        let yEnd1: number = 0;
-                        if (firstQuarterTanAngle1 < 1.0E10){
-                            yEnd1 = <number>(xEnd1 * firstQuarterTanAngle1);
-                        }
-                        let magnetismAngle: number;
-                        if (Math.abs(xEnd2 - xEnd1) < Math.abs(yEnd1 - yEnd2)){
-                            magnetismAngle = angle2;
-                            this.x = xStart + <number>((yStart - y) / tanAngle2);
-                        } else {
-                            magnetismAngle = angle1;
-                            this.y = yStart - <number>((x - xStart) * tanAngle1);
-                        }
-                        const magnetizedLength: number = unit.getMagnetizedLength(<number>java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y), maxLengthDelta);
-                        this.x = xStart + <number>(magnetizedLength * Math.cos(magnetismAngle));
-                        this.y = yStart - <number>(magnetizedLength * Math.sin(magnetismAngle));
-                        this.angle = <number>magnetismAngle;
-                    }
+                const firstQuarterTanAngle1: number = Math.abs(tanAngle1);
+                const firstQuarterTanAngle2: number = Math.abs(tanAngle2);
+                const xEnd1: number = Math.abs(xStart - x);
+                const yEnd2: number = Math.abs(yStart - y);
+                let xEnd2: number = 0;
+                if (firstQuarterTanAngle2 > 1.0E-10){
+                    xEnd2 = <number>(yEnd2 / firstQuarterTanAngle2);
                 }
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-            } else throw new Error('invalid overload');
+                let yEnd1: number = 0;
+                if (firstQuarterTanAngle1 < 1.0E10){
+                    yEnd1 = <number>(xEnd1 * firstQuarterTanAngle1);
+                }
+                let magnetismAngle: number;
+                if (Math.abs(xEnd2 - xEnd1) < Math.abs(yEnd1 - yEnd2)){
+                    magnetismAngle = angle2;
+                    this.x = xStart + <number>((yStart - y) / tanAngle2);
+                } else {
+                    magnetismAngle = angle1;
+                    this.y = yStart - <number>((x - xStart) * tanAngle1);
+                }
+                const magnetizedLength: number = unit.getMagnetizedLength(<number>java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y), maxLengthDelta);
+                this.x = xStart + <number>(magnetizedLength * Math.cos(magnetismAngle));
+                this.y = yStart - <number>(magnetizedLength * Math.sin(magnetismAngle));
+                this.angle = <number>magnetismAngle;
+            }
         }
 
         /**
@@ -10896,84 +10835,56 @@ namespace PlanController {
      */
     export class PointMagnetizedToClosestWallOrRoomPoint {
         public __parent: any;
-        x: number;
+        x: number = 0;
 
-        y: number;
+        y: number = 0;
 
-        magnetized: boolean;
+        magnetized: boolean = false;
 
-        public constructor(__parent: any, editedRoom?: any, editedPointIndex?: any, x?: any, y?: any) {
-            if (((editedRoom != null && editedRoom instanceof <any>Room) || editedRoom === null) && ((typeof editedPointIndex === 'number') || editedPointIndex === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null)) {
-                let __args = Array.prototype.slice.call(arguments, [1]);
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.magnetized === undefined) { this.magnetized = false; } 
-                const margin: number = __parent.getSelectionMargin();
-                let smallestDistance: number = 1.7976931348623157E308;
-                {
-                    let array = __parent.getRoomPathsFromWalls();
-                    for(let index = 0; index < array.length; index++) {
-                        let roomPath = array[index];
-                        {
-                            smallestDistance = this.updateMagnetizedPoint(-1, x, y, smallestDistance, __parent.getPathPoints(roomPath, false));
-                        }
-                    }
-                }
-                {
-                    let array = __parent.getDetectableRoomsAtSelectedLevel();
-                    for(let index = 0; index < array.length; index++) {
-                        let room = array[index];
-                        {
-                            smallestDistance = this.updateMagnetizedPoint(room === editedRoom ? editedPointIndex : -1, x, y, smallestDistance, room.getPoints());
-                        }
-                    }
-                }
-                this.magnetized = smallestDistance <= margin * margin;
-                if (!this.magnetized){
-                    this.x = x;
-                    this.y = y;
-                }
-            } else if (((typeof editedRoom === 'number') || editedRoom === null) && ((typeof editedPointIndex === 'number') || editedPointIndex === null) && x === undefined && y === undefined) {
-                let __args = Array.prototype.slice.call(arguments, [1]);
-                let x: any = __args[0];
-                let y: any = __args[1];
-                {
-                    let __args = Array.prototype.slice.call(arguments, [1]);
-                    let editedRoom: any = null;
-                    let editedPointIndex: any = -1;
-                    if (this.x === undefined) { this.x = 0; } 
-                    if (this.y === undefined) { this.y = 0; } 
-                    if (this.magnetized === undefined) { this.magnetized = false; } 
-                    const margin: number = __parent.getSelectionMargin();
-                    let smallestDistance: number = 1.7976931348623157E308;
+        /**
+         * Creates a point that applies magnetism to point (<code>x</code>, <code>y</code>).
+         * If this point is close to a point of a wall corner or of a room, it will be initialiazed to its coordinates.
+         * Java's two constructors: (<code>x</code>, <code>y</code>) is (<code>null</code>, -1, <code>x</code>, <code>y</code>).
+         */
+        public constructor(__parent: any, x: number, y: number);
+        public constructor(__parent: any, editedRoom: Room, editedPointIndex: number, x: number, y: number);
+        public constructor(__parent: any, editedRoomOrX: Room | number, editedPointIndexOrY: number, x?: number, y?: number) {
+            if (arguments.length === 3) {
+                this.magnetize(__parent, null, -1, editedRoomOrX as number, editedPointIndexOrY);
+            } else {
+                this.magnetize(__parent, editedRoomOrX as Room, editedPointIndexOrY, x, y);
+            }
+        }
+
+        /**
+         * Java's four-parameter constructor, which the two-parameter one calls with <code>null</code> and -1.
+         */
+        magnetize(__parent: PlanController, editedRoom: Room, editedPointIndex: number, x: number, y: number) {
+            const margin: number = __parent.getSelectionMargin();
+            let smallestDistance: number = 1.7976931348623157E308;
+            {
+                let array = __parent.getRoomPathsFromWalls();
+                for(let index = 0; index < array.length; index++) {
+                    let roomPath = array[index];
                     {
-                        let array = __parent.getRoomPathsFromWalls();
-                        for(let index = 0; index < array.length; index++) {
-                            let roomPath = array[index];
-                            {
-                                smallestDistance = this.updateMagnetizedPoint(-1, x, y, smallestDistance, __parent.getPathPoints(roomPath, false));
-                            }
-                        }
-                    }
-                    {
-                        let array = __parent.getDetectableRoomsAtSelectedLevel();
-                        for(let index = 0; index < array.length; index++) {
-                            let room = array[index];
-                            {
-                                smallestDistance = this.updateMagnetizedPoint(room === editedRoom ? editedPointIndex : -1, x, y, smallestDistance, room.getPoints());
-                            }
-                        }
-                    }
-                    this.magnetized = smallestDistance <= margin * margin;
-                    if (!this.magnetized){
-                        this.x = x;
-                        this.y = y;
+                        smallestDistance = this.updateMagnetizedPoint(-1, x, y, smallestDistance, __parent.getPathPoints(roomPath, false));
                     }
                 }
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.magnetized === undefined) { this.magnetized = false; } 
-            } else throw new Error('invalid overload');
+            }
+            {
+                let array = __parent.getDetectableRoomsAtSelectedLevel();
+                for(let index = 0; index < array.length; index++) {
+                    let room = array[index];
+                    {
+                        smallestDistance = this.updateMagnetizedPoint(room === editedRoom ? editedPointIndex : -1, x, y, smallestDistance, room.getPoints());
+                    }
+                }
+            }
+            this.magnetized = smallestDistance <= margin * margin;
+            if (!this.magnetized){
+                this.x = x;
+                this.y = y;
+            }
         }
 
         updateMagnetizedPoint(editedPointIndex: number, x: number, y: number, smallestDistance: number, points: number[][]): number {
