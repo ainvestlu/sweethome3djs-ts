@@ -105,7 +105,7 @@ test('getPropertyNames is a live Set as Java\'s keySet() is: size, isEmpty, cont
   assert.equal(fresh.next(), 'b');
   assert.equal(fresh.next(), 'z');
   assert.equal(fresh.hasNext(), false);
-  assert.throws(() => fresh.next(), (ex) => ex instanceof NoSuchElementException);
+  assert.throws(() => fresh.next(), (ex) => ex instanceof NoSuchElementException && ex.__classes[1] === 'java.util.NoSuchElementException' && ex.message === '');
   // the empty map and the singleton map list what they have and cannot change
   const none = new Label('t', 0, 0).getPropertyNames();
   assert.equal(none.isEmpty(), true);

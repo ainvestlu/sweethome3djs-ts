@@ -95,18 +95,14 @@ declare class InternalError {
 }
 
 /**
- * A bridge to the JavaScript implementation of NoSuchElementException.
- * @author Renaud Pawlak
- * @param {string} message
- * @class
- * @ignore
+ * A bridge to the JavaScript implementation of java.util.NoSuchElementException (src/core.js): <code>new</code> gives an Error (its message is empty when none was
+ * given, Java's null), an instance of this bridge, with the Java classes in <code>__classes</code>.
  * @private
  */
-declare class NoSuchElementException {
-    /** The message given, Java's getMessage() (undefined when none was given). */
-    public message: string | null | undefined;
-
-    public constructor(message: string);
+declare class NoSuchElementException extends Error {
+    /** The Java class, then its superclasses: java.lang.Throwable, java.util.NoSuchElementException, java.lang.Object, ... */
+    public __classes: string[];
+    public constructor(message?: string);
 }
 
 /**

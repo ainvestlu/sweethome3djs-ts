@@ -319,7 +319,8 @@ test('Compass.getPoints of a negative diameter throws Java\'s NoSuchElementExcep
   // CO:259-277 read the RectIterator of Rectangle2D.Float(...) directly; for a negative size it is done at once, and its
   // currentSegment throws. Printed by OpenJDK 21: java.util.NoSuchElementException: rect iterator out of bounds
   assert.throws(() => new Compass(0, 0, -50).getPoints(),
-    (error) => error instanceof page.NoSuchElementException && error.message === 'rect iterator out of bounds');
+    (error) => error instanceof page.NoSuchElementException && error.__classes[1] === 'java.util.NoSuchElementException'
+      && error.message === 'rect iterator out of bounds');
 });
 
 test('Compass.intersectsRectangle tests the rectangle Java stores in floats (defect 216)', () => {

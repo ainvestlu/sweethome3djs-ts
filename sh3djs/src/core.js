@@ -87,13 +87,23 @@ function InternalError(message) {
 
 
 /**
- * Creates an NoSuchElementException instance.
- * Adapted from java.util.NoSuchElementException
+ * Creates a NoSuchElementException instance: like IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose
+ * <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java exceptions in the core"). With no message
+ * Java's is null: the Error has none of its own (<code>message</code> is Error's empty one). Users: <code>Compass.getPoints</code>
+ * and the iterator of <code>JavaKeySet</code>.
+ * Adapted from java.util.NoSuchElementException(String)
+ * @param {string} [message]
  * @constructor
  */
 function NoSuchElementException(message) {
-  this.message = message;
+  var exception = Object.defineProperty(new Error(message), "__classes",
+      { configurable: true, value: ["java.lang.Throwable", "java.util.NoSuchElementException", "java.lang.Object",
+                                    "java.lang.RuntimeException", "java.lang.Exception"] });
+  Object.setPrototypeOf(exception, NoSuchElementException.prototype);
+  return exception;
 }
+NoSuchElementException.prototype = Object.create(Error.prototype,
+    { constructor: { configurable: true, writable: true, value: NoSuchElementException } });
 
 
 /**

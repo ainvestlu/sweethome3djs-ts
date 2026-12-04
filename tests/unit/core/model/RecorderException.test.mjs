@@ -181,9 +181,9 @@ test('RecorderException(String, Throwable) keeps a cause made by a bridge of src
 test('a cause is a Throwable as the core holds one: an Error, or a bridged exception of src/core.js, which is no Error (item 15)', () => {
   // RE:47-49 takes any Throwable. sweethome3djs.d.ts types the cause `Throwable | null`: an Error, or one of the bridged exceptions,
   // declared (since item 15) as what they are, objects with a message that are not Errors, as this pins
-  const { NullPointerException, IllegalStateException, UnsupportedOperationException, InternalError, NoSuchElementException } = page;
+  const { NullPointerException, IllegalStateException, UnsupportedOperationException, InternalError } = page;
   for (const Bridge of [IllegalArgumentException, NullPointerException, IllegalStateException, UnsupportedOperationException,
-    InternalError, NoSuchElementException]) {
+    InternalError]) {
     const cause = new Bridge('m');
     assert.equal(cause instanceof PageError, false, Bridge.name);
     assert.equal(cause.message, 'm', Bridge.name);

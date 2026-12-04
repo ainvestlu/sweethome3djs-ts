@@ -8,8 +8,9 @@ import { loadCore, plain } from '../support/core.mjs';
 
 const { JavaHashMapKeys, JavaKeySet, ConcurrentModificationException, NoSuchElementException } = loadCore();
 const lines = fs.readFileSync(new URL('../fixtures/hash-map/key-order.txt', import.meta.url), 'utf8').split('\n').filter((line) => line.startsWith('ops'));
-const key = (text) => (text === '<null>' ? null : text === '<empty>' ? '' : text);
-const text = (k) => (k === null ? '<null>' : k === '' ? '<empty>' : k);
+// null is <null>, the empty string <empty>, N NUL characters <nulN> (the keys that all hash to 0)
+const key = (text) => (text === '<null>' ? null : text === '<empty>' ? '' : /^<nul\d+>$/.test(text) ? '\0'.repeat(Number(text.slice(4, -1))) : text);
+const text = (k) => (k === null ? '<null>' : k === '' ? '<empty>' : k[0] === '\0' ? `<nul${k.length}>` : k);
 
 /** The order of the keys after the operations of a line, on the bridge. */
 function replay(operations) {
@@ -26,8 +27,8 @@ function replay(operations) {
   return Array.from(map.order(), text);
 }
 
-test('JavaHashMapKeys lists the keys in the order of java.util.HashMap after the puts, removes and copies of 1300 sequences, trees included (HashMap.putVal, resize, treeifyBin, TreeNode, HashMap(Map))', () => {
-  assert.equal(lines.length, 1300);
+test('JavaHashMapKeys lists the keys in the order of java.util.HashMap after the puts, removes and copies of 2300 sequences, trees included (HashMap.putVal, resize, treeifyBin, TreeNode, HashMap(Map))', () => {
+  assert.equal(lines.length, 2300);
   for (const line of lines) {
     const [operations, order] = line.split(' =>');
     assert.deepEqual(replay(operations.split(' ').slice(1)), order.split(' ').filter((k) => k !== ''), line);
@@ -56,7 +57,7 @@ test('JavaHashMapKeys.keySet is a fail-fast live set: next after a structural ch
   const otherIterator = other.keySet().iterator();
   other.put('x');
   assert.equal(otherIterator.next(), 'x');
-  assert.throws(() => otherIterator.next(), (ex) => ex instanceof NoSuchElementException);
+  assert.throws(() => otherIterator.next(), (ex) => ex instanceof NoSuchElementException && ex.__classes[1] === 'java.util.NoSuchElementException' && ex.message === '');
   // a set of fixed keys never changes
   const fixed = JavaKeySet.of(['p', null]);
   assert.deepEqual(plain(fixed.toArray()), ['p', null]);
