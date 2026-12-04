@@ -709,7 +709,7 @@ its own section and row besides.
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
 or kept by a ruling, or carried: an entry still marked "for plan 4" that is not marked fixed was left to the next wave by ruling P4-B,
-and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 3): carried from plan 2", lists each open one by file:
+and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 4): carried from plan 3", lists each open one by file:
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
@@ -948,7 +948,7 @@ and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 3): carried from plan 2"
   reproduced, as the exporters' bridges above. Reach: none (the step states are made by the controller itself).
 - Carried by viewcontroller plan 1, Task 2: Java's `ViewFactory.createHelpView(UserPreferences, HelpController)` (`ViewFactory.java:225`) and
   `HelpController` are absent from the fork (`HelpView` exists as an interface only): nothing calls them. Reach: none until the page has a
-  help view (`docs/REFACTOR.md`, "Next plan (viewcontroller plan 3)", item 40).
+  help view (`docs/REFACTOR.md`, "Next plan (viewcontroller plan 4)", item 40).
 - Carried by viewcontroller plan 1, Task 4 (checker): `bin/lib/set-aside.mjs` misses Ruling H's `emitted` kind at nested namespaces: the
   `X || (X = {})` branch of a namespace inside a namespace (the inner edit classes of the controllers) is not classed as emitted, and Task 4
   hand-classed those branches as dead idioms (ruling U-1). Reach: coverage numbers of plan 2's files; the checker must be fixed before them
@@ -4490,7 +4490,7 @@ made.
   rounds to 8; defect 63 counted 410 of the widths 1 to 10000); every other ratio and every product give the same sizes in floats and
   in doubles over the sizes tried (4:3, 3:2, 16:9, 2:1 and 1:1).
 - Before: `Math.round(width / value)` and `Math.round(height * value)` in doubles (carried since plan 3's Task 7 as defect 63's mismatch
-  in the controllers, "Findings left unfixed", and as item 4 of "Next plan (viewcontroller plan 3)").
+  in the controllers, "Findings left unfixed", and as item 4 of "Next plan (viewcontroller plan 4)").
 - After: `Math.round(Math.fround(Math.fround(width) / Math.fround(value)))` and the same for the product, as defect 63 did for
   `HomeEnvironment.getVideoHeight` (the ratio's value as the float Java holds; a double quotient of two floats rounded once to a float
   is the float quotient).
@@ -6325,9 +6325,9 @@ the hit-test queries, item 24, are out of scope).
 
 ### HomeController3D, the rest of Task 4 (2026-12-03, viewcontroller wave, plan 3)
 
-- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-controller-3d/java-output.txt`, `scenarios.txt`: 105 scenarios, the program in the fixture's `#` lines; the commands are
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-controller-3d/java-output.txt`, `scenarios.txt`: 111 scenarios, the program in the fixture's `#` lines; the commands are
   described in `tests/unit/support/home3d-scenarios.mjs`: the cameras of both states, the stored cameras and their events, the levels' listeners, the aerial view over every kind of item, the selection,
-  the mouse's state machine against a real `PlanController` whose calls are traced, the touch keys, the nulls of the constructors and of the stored cameras) apart from defects 408-415 and the carried items below. Rulings V3-T4-1 to V3-T4-9 and V3-T4-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 3". Item 6's arrow closes for the class with no defect number (V3-T4-5), item 30 for
+  the mouse's state machine against a real `PlanController` whose calls are traced, the touch keys, the nulls of the constructors and of the stored cameras) apart from defects 408-416 and the carried items below. Rulings V3-T4-1 to V3-T4-9 and V3-T4-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 3". Item 6's arrow closes for the class with no defect number (V3-T4-5), item 30 for
   the class (V3-E).
 - Wrong on one point: the stage-1 commit's message (b5fe9f6) says the fixture's scenarios number 89; it holds 104 at that commit (105 now).
 - Item 6, the witness search: the arrow was `x * Math.PI / 180` for 2 and 120 degrees (`HomeController3D.java:1489`, `Math.toRadians(2)` and `Math.toRadians(120)`). Java's `toRadians` multiplies by
@@ -6564,7 +6564,7 @@ the hit-test queries, item 24, are out of scope).
 - Java: `CatalogPieceOfFurniture.java:817-832` merges the properties and the contents in one map: `Collections.emptyMap()` for none, `singletonMap` for one content or one property alone, else `new HashMap(properties)` (of the contents when there is no property) given the contents with `putAll`; `getPropertyNames()` is its key set (`:1174-1175`).
   `putAll` of a map that has its table doubles it first while the other map has more entries than the threshold (`putMapEntries`).
 - Before: `Object.keys` of the merged object, the properties then the contents. After: `getPropertyNames` returns the key set of that map (`JavaHashMapKeys` with the new `putAll`, `JavaKeySet.of` for the empty and singleton maps), kept in a side table (a field would be sent by the recorders; a clone keeps its original's).
-  The keys of a map given to the constructor are taken in the JavaScript object's order, the order of the puts (a Java caller's own map order is not knowable here).
+  The keys of a map given to the constructor are taken in the JavaScript object's order, which is not always the order of the puts: names that are integers (`"1"`, `"20"`) come first, in ascending order, as `Object.keys` lists them (a Java caller's own map order is not knowable here).
 - Proof: `CatalogPieceOfFurniturePropertyNames.test.mjs` against `tests/unit/fixtures/catalog-piece/property-names.txt` (OpenJDK 21 on the bb90e71 piece: 600 seeded pairs of maps of 0 to 20 entries, null maps included), red before.
 
 ### HomeFurnitureController, the rest of Task 6 (2026-12-04, viewcontroller wave, plan 3)
@@ -6662,7 +6662,7 @@ The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdenti
 properties under their JS names, less its class's `__transients`; Step 2's server will read these records (`docs/REFACTOR.md`, carry
 item 12). A rename of a field is a change of what it receives, listed here. Every change of the keys since the conversion
 (the renames below, the removed `Wall.symmetric`, plan 3's reorders and the fields of a property named null) is listed for Step 2 in
-`docs/REFACTOR.md`, "Next plan (viewcontroller plan 3): carried from plan 2", item 12.
+`docs/REFACTOR.md`, "Next plan (viewcontroller plan 4): carried from plan 3", item 12.
 
 - `HomeFurnitureGroup` (model refactor plan 4, Task 7, ruling PF4-7): the six fields `HomeFurnitureGroup.java:45-53` shares by name with
   `HomePieceOfFurniture` were sent under JSweet's names, `__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, `..._deformable`,
