@@ -1182,6 +1182,33 @@ residual minors. It changes no core behaviour: no defect number was used.
   N5: the regeneration note of `java-divergences.txt` names its one pointer line. N6: a tool tip is compared at the length unit's display precision (noted in the harness header and `docs/TESTING.md`; pinning a float behind it takes a `state` line); no raw argument is printed, since the view receives only the formatted text and the raw
   value never crosses the call. N7: `prefs wallpattern=<name>|null roomfloorcolor=<hex>|null` sets the two preferences on both sides (played by the preferences scenario; an `R` line takes its Integer kind from the getter's name). And the test of "every verb is played" reads the verbs from each interpreter's `exec` switch and requires the two sets equal. Cost if wrong: none (test support).
 
+### Rulings of viewcontroller plan 4, Task 2 (the controller's own methods, `PlanController.java:1-2440`)
+
+Task 2 covers the first region of the file (the Java methods before the model listeners, the nested `Mode` and the seven undoable edits of the region, `LockingUndoableEdit` to `TextStyleModificationUndoableEdit`) with scenarios played on both sides
+(`tests/unit/fixtures/plan-controller/scenarios.txt`: 75 scenarios and 5 divergences at the end of the task, printed by OpenJDK 21), and fixes what they found as defects 450-461 (`docs/FORK.md`).
+
+- **V4-T2-1 (the plan view's answer for the size of a piece).** The stub `getPieceOfFurnitureSizeInPlan` answers `[width, depth, height]` on both sides: `PlanView`'s method returns the three sizes, and the model listener of the controller reads the third (`PlanController.java:2528`, `ArrayIndexOutOfBoundsException` with two). Task 1's two-element answer only mattered once a scenario changed a piece's `MODEL_MIRRORED`.
+  Cost if wrong: none (test support).
+- **V4-T2-2 (`computeIntersection` is fixed here, in Task 3's region).** `joinSelectedWalls` reaches the float code of `computeIntersection` (`PlanController.java:3120`); the join point of two nearly parallel walls differed by 3 units, so the method is fixed with the join (defect 454). The furniture magnetism of Task 3 reaches it too and finds it done.
+  Cost if wrong: Task 3's reviewer sees a defect of its region in Task 2's commit.
+- **V4-T2-3 (the state getters).** The forty `getXState` methods are covered by one scenario that calls each, by Java's name (the harness finds a protected or private method by name and number of arguments: `call c.getWallResizeState`), printing which state it answers (`n1`... in first-print order, so a getter that answers another
+  getter's field repeats an id). The gestures that reach each state, and the moves of the state classes, are Tasks 5-7's. Cost if wrong: a getter right but its state never entered by a gesture before Task 5.
+- **V4-T2-4 (item 6, the arrow of `PlanController$0`).** The comparator of the wall sort is defect 452 (a wall with a NaN end is the witness, found by thinking about `Double.compare`'s NaN, then proved by OpenJDK). The other 21 arrows of item 6 stay for stage 2 (V4-F).
+- **V4-T2-5 (item 38).** `PlanController`'s `add/removePropertyChangeListener(null, ...)` is defect 460: item 38 is closed for every controller.
+- **V4-T2-6 (`Math.round(float)`).** `Math.roundToInt` of `core.js` is the bridge for Java's `Math.round(float)` (an int: `-0.2` rounds to `0`, not `-0`): used by defect 455; no other bridge was written.
+- **V4-T2-7 (the setter-to-setter list; no `fresh` parameter was needed).** The calls of the region that hand a value read from a getter, or computed, to a setter, each checked by the model events of a scenario printed by OpenJDK 21: `Wall.setHeight(heightAtEnd)` and `setHeightAtEnd(height)` (the same `Float` box; reversal, with heights equal, different, or null), `setHeightAtEnd(heightAtMiddle)` and
+  `setHeight(heightAtMiddle)` (a fresh `Float` on the two new walls of a split; a null height is defect 461), `setArcExtent(-wall.getArcExtent())` (a fresh `Float`: 0 becomes -0 and fires, as Java's `equals` says), the eight side-style setters of `reverseWallSidesStyle` (`Integer`, `HomeTexture` equal but distinct,
+  `Baseboard`, `float`: equal sides fire nothing), `room.setPoints(points)` (the cloned array), `setNameStyle`, `setAreaStyle`, `setStyle`, `setLengthStyle` with a derived `TextStyle` (a cached or equal instance), and the float setters of the flips (`piece.setX`, `label.setAngle`, `dimensionLine.setPitch`, `compass.setNorthDirection`: a primitive compared with `!=`, so
+  -0 and 0 are one value). All answered as Java does after defects 450-461: no private `fresh` parameter. Cost if wrong: an event Java does not fire, found by a later scenario.
+- **V4-T2-8 (casts and null paths for Task 9, stage 3).** Reachable null paths the region has, each an explicit `NullPointerException` with OpenJDK's message at stage 3 (the scenario on the `exactMessages` list): `PlanController$0.compare` reads `walls[0]` (null when no wall of the selection has a free end: the scenario "joining with no free wall in the selection
+  fails on the first wall that is not there"; Java's message names `this.val$walls[0]`); the two explicit throws of defects 460 and 461 are already in place. `getView()` is typed `PlanView`, non-null (the factory may answer null in Java, a `NullPointerException` at each use: out of the harness's reach).
+- **V4-T2-9 (the fuzz).** A seeded random generator of scenarios (walls, rooms, polylines, dimension lines, labels, pieces, the compass, levels; flips, joins, reversals, splits, text styles, scale, lock, `selectAll`, undo and redo; 1 750 scenarios over 8 seeds) was played on both sides: it found the `-0.0` of defect 455 and nothing else in the region. It is scratch
+  (not kept: the scenarios of the fixture are the kept record). Its one other difference is carried below.
+- **V4-T2-N (no other mismatch).** The 75 scenarios and the fuzz found no other difference in the region than the twelve defects.
+
+Carried to the region that owns it (found by the fuzz, which reaches it through `setScale`'s `moveMouse`; `PlanController.java:5273` and `:5511`): the text bounds the controller asks the plan view for at a room's name or area (`isTextAnglePointAt(room, ..., room.getXCenter() + room.getNameXOffset(), ...)`)
+are given doubles (`double(4822383.101074219)`) where Java's float sum is `4822383.0`; the same sum is made for the piece name (`piece.getX() + piece.getNameXOffset()`) and the label, and `PlanController.ts` adds them in doubles: item 71.
+
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -1584,6 +1611,8 @@ dialogs are stubs: item 15)
     `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4), and `io/`'s 24 `@private` tags (all in `HomeXMLHandler.ts`: `grep -c '@private' sh3djs/src/core/io/*.ts`; plan 3's final re-review). A mechanical pass,
     with no behaviour change. Its closing condition: once the audit pass has removed the typed tags, the idiom gate (`bin/lib/strict-check.mjs`) also refuses typed `@param {` and `@return {` tags and `@private` in strict-listed files,
     so that they cannot come back.
+71. *(Found by plan 4's Task 2 fuzz; owner: the task that covers `PlanController.java:5273` and `:5511`.)* The text bounds asked of the plan view at a room's name or area, a piece's name and a label are computed from doubles: `isTextAnglePointAt` and its siblings are called with `room.getXCenter() + room.getNameXOffset()` and the like,
+    a float sum in Java and a double sum in the core (witness: a room with name offset 5.93 and a centre of 2 116 004.1, `V getTextBounds 'Room0' ... 4822383.0` in Java, `double(4822383.101074219)` in the core). Fix with the region's defects (a scenario of the room name or area hit test, with a typed offset).
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

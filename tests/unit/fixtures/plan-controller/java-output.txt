@@ -90,9 +90,16 @@
 #     final UndoManager manager = new UndoManager();
 #     final UndoableEditSupport undo = new UndoableEditSupport();
 #     final IdentityHashMap<Object, Boolean> hooked = new IdentityHashMap<Object, Boolean>();
+#     final Map<String, HomeTexture> textures = new HashMap<String, HomeTexture>();
 #     float scale = 1f;
 #     PlanView planView;
 #     PlanController c;
+#     PropertyChangeListener planListener;
+#     HomeTexture texture(String name, int copy) throws Exception {
+#       String key = name + "#" + copy;
+#       if (!textures.containsKey(key)) textures.put(key, new HomeTexture(new CatalogTexture(name, new com.eteks.sweethome3d.tools.URLContent(new java.net.URL("file:/" + name + ".png")), 10, 10)));
+#       return textures.get(key);
+#     }
 #     Ctx() {
 #       items.put("top", home.getTopCamera());
 #       items.put("obs", home.getObserverCamera());
@@ -141,6 +148,9 @@
 #     if (o instanceof Enum) return ((Enum<?>) o).name();
 #     if (o instanceof PlanController.Mode) return ((PlanController.Mode) o).name();
 #     if (o instanceof String) return "'" + o + "'";
+#     if (o instanceof TextStyle) return ts((TextStyle) o);
+#     if (o instanceof Baseboard) { Baseboard b = (Baseboard) o; return "BB(" + f(b.getThickness()) + "/" + f(b.getHeight()) + "/" + b.getColor() + "/" + v(x, b.getTexture()) + ")"; }
+#     if (o instanceof HomeTexture) return "tex(" + ((HomeTexture) o).getName() + ")";
 #     if (o instanceof float[][]) {
 #       float[][] a = (float[][]) o;
 #       StringBuilder b = new StringBuilder("[");
@@ -153,10 +163,10 @@
 #       for (int i = 0; i < a.length; i++) b.append(i == 0 ? "" : ", ").append(f(a[i]));
 #       return b.append("]").toString();
 #     }
-#     if (o instanceof List) {
+#     if (o instanceof Collection) {
 #       StringBuilder b = new StringBuilder("[");
 #       boolean first = true;
-#       for (Object e : (List<?>) o) {
+#       for (Object e : (Collection<?>) o) {
 #         b.append(first ? "" : ",").append(v(x, e));
 #         first = false;
 #       }
@@ -164,6 +174,8 @@
 #     }
 #     return x.id(o);
 #   }
+#
+#   static String ts(TextStyle s) { return "TextStyle(" + f(s.getFontSize()) + " " + s.isBold() + " " + s.isItalic() + " " + s.getAlignment() + ")"; }
 #
 #   /** A value in a "V" line: every number prints as a float (the view's JS side has one number type). */
 #   static String vv(Ctx x, Object o) {
@@ -173,7 +185,6 @@
 #       DimensionLine d = (DimensionLine) o;
 #       return "DL(" + f(d.getXStart()) + " " + f(d.getYStart()) + " " + f(d.getXEnd()) + " " + f(d.getYEnd()) + " " + f(d.getOffset()) + ")";
 #     }
-#     if (o instanceof TextStyle) { TextStyle s = (TextStyle) o; return "TextStyle(" + f(s.getFontSize()) + " " + s.isBold() + " " + s.isItalic() + ")"; }
 #     if (o instanceof Object[]) {
 #       StringBuilder b = new StringBuilder("[");
 #       Object[] a = (Object[]) o;
@@ -209,7 +220,7 @@
 #       if (n.equals("setScale")) x.scale = ((Float) a[0]).floatValue();
 #       if (n.equals("getPieceOfFurnitureSizeInPlan")) {
 #         HomePieceOfFurniture piece = (HomePieceOfFurniture) a[0];
-#         return new float[] {piece.getWidth(), piece.getDepth()};
+#         return new float[] {piece.getWidth(), piece.getDepth(), piece.getHeight()};
 #       }
 #       if (n.equals("getTextBounds")) {
 #         String text = (String) a[0];
@@ -267,6 +278,20 @@
 #       if (type.isPrimitive()) throw new IllegalArgumentException("null for " + type);
 #       return null;
 #     }
+#     if (type == TextStyle.class) {
+#       // ts:<size>[,b][,i][,LEFT|CENTER|RIGHT]
+#       String[] parts = tk.substring(3).split(",");
+#       TextStyle style = new TextStyle(Float.parseFloat(parts[0]), Arrays.asList(parts).contains("b"), Arrays.asList(parts).contains("i"));
+#       for (String part : parts) if (part.equals("LEFT") || part.equals("CENTER") || part.equals("RIGHT")) style = style.deriveStyle(TextStyle.Alignment.valueOf(part));
+#       return style;
+#     } else if (type == HomeTexture.class) {
+#       // tex:<name> (one texture per name) or tex2:<name> (a second one, equal to it)
+#       return x.texture(tk.substring(tk.indexOf(':') + 1), tk.startsWith("tex2:") ? 2 : 1);
+#     } else if (type == Baseboard.class) {
+#       // bb:<thickness>,<height>[,<hex colour>]
+#       String[] parts = tk.substring(3).split(",");
+#       return Baseboard.getInstance(Float.parseFloat(parts[0]), Float.parseFloat(parts[1]), parts.length > 2 ? Integer.valueOf((int) Long.parseLong(parts[2], 16)) : null, null);
+#     }
 #     if (type == Float.class || type == float.class) {
 #       return Float.valueOf(tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
 #     } else if (type == Integer.class || type == int.class) {
@@ -300,6 +325,15 @@
 #       if (m.getName().equals(name) && m.getParameterTypes().length == n) {
 #         if (found != null) throw new IllegalArgumentException("ambiguous method " + name + "/" + n + " on " + o.getClass().getName());
 #         found = m;
+#       }
+#     }
+#     for (Class<?> k = o.getClass(); found == null && k != null; k = k.getSuperclass()) {
+#       for (Method m : k.getDeclaredMethods()) {
+#         if (m.getName().equals(name) && m.getParameterTypes().length == n && !m.isSynthetic() && !Modifier.isPublic(m.getModifiers())) {
+#           if (found != null) throw new IllegalArgumentException("ambiguous method " + name + "/" + n + " on " + o.getClass().getName());
+#           m.setAccessible(true);
+#           found = m;
+#         }
 #       }
 #     }
 #     if (found == null) throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
@@ -389,6 +423,8 @@
 #     for (Label l : home.getLabels()) hook(x, l);
 #     for (HomePieceOfFurniture p : home.getFurniture()) hook(x, p);
 #     for (Level l : home.getLevels()) hook(x, l);
+#     hook(x, home.getCompass());
+#     hook(x, home.getObserverCamera());
 #     home.addWallsListener(collection(x, "walls"));
 #     home.addRoomsListener(collection(x, "rooms"));
 #     home.addPolylinesListener(collection(x, "polylines"));
@@ -522,6 +558,24 @@
 #         if (opt(tk, "level", null) != null) p.setLevel(levelOf(x, tk));
 #         break;
 #       }
+#       case "elevdim": {
+#         float px = Float.parseFloat(tk[2]), py = Float.parseFloat(tk[3]);
+#         DimensionLine d = new DimensionLine(px, py, Float.parseFloat(tk[4]), px, py, Float.parseFloat(tk[5]), Float.parseFloat(tk[6]));
+#         x.define(tk[1], d);
+#         home.addDimensionLine(d);
+#         if (opt(tk, "level", null) != null) d.setLevel(levelOf(x, tk));
+#         break;
+#       }
+#       case "group": {
+#         List<HomePieceOfFurniture> pieces = new ArrayList<HomePieceOfFurniture>();
+#         for (int i = 3; i < tk.length; i++) if (!tk[i].contains("=")) pieces.add((HomePieceOfFurniture) x.items.get(tk[i]));
+#         HomeFurnitureGroup g = new HomeFurnitureGroup(pieces, text(tk[2]));
+#         x.define(tk[1], g);
+#         for (HomePieceOfFurniture p : pieces) home.deletePieceOfFurniture(p);
+#         home.addPieceOfFurniture(g);
+#         if (opt(tk, "level", null) != null) g.setLevel(levelOf(x, tk));
+#         break;
+#       }
 #       case "lock": home.setBasePlanLocked(Boolean.parseBoolean(tk[1])); break;
 #       case "selectlevel": home.setSelectedLevel(tk[1].equals("null") ? null : (Level) x.items.get(tk[1])); break;
 #       case "select": {
@@ -539,8 +593,23 @@
 #                 line("M plan " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
 #               }
 #             };
+#           x.planListener = l;
 #           for (PlanController.Property p : PlanController.Property.values()) x.c.addPropertyChangeListener(p, l);
 #         }
+#         break;
+#       }
+#       case "listenprop": {
+#         PlanController.Property p = tk[2].equals("null") ? null : PlanController.Property.valueOf(tk[2]);
+#         if (x.planListener == null) x.planListener = new PropertyChangeListener() {
+#             public void propertyChange(PropertyChangeEvent ev) {
+#               line("M plan " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
+#             }
+#           };
+#         if (tk[1].equals("add")) x.c.addPropertyChangeListener(p, x.planListener); else x.c.removePropertyChangeListener(p, x.planListener);
+#         break;
+#       }
+#       case "unlisten": {
+#         for (PlanController.Property p : PlanController.Property.values()) x.c.removePropertyChangeListener(p, x.planListener);
 #         break;
 #       }
 #       case "new":
@@ -1053,9 +1122,9 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A listen home
 A press -20 -20
-V getTextBounds 'Kitchen' TextStyle(18.0 false false) 50.0 300.0 0.0
+V getTextBounds 'Kitchen' TextStyle(18.0 false false CENTER) 50.0 300.0 0.0
 V setResizeIndicatorVisible false
-V getTextBounds 'Kitchen' TextStyle(18.0 false false) 50.0 300.0 0.0
+V getTextBounds 'Kitchen' TextStyle(18.0 false false CENTER) 50.0 300.0 0.0
 M selection
 A move 150 150
 M selection w1 w2
@@ -1888,3 +1957,3590 @@ X java.lang.IllegalArgumentException: id n12 is reserved or already used
 A wall w1 0 0 10 0 7.5 250
 A wall w1 0 0 10 0 7.5 250
 X java.lang.IllegalArgumentException: id w1 is reserved or already used
+@ a piece, a door and a group are flipped horizontally and vertically, with undo and redo
+A piece p1 50 30 80 100 50 0 0.5
+A piece p2 40 40 80 200 100 10 1 kind=door
+A piece p3 60 20 40 300 150 0 -0.7 resizable=false
+A call p1.setNameVisible true
+A call p1.setNameXOffset 12
+A call p1.setNameYOffset -7
+A call p1.setNameAngle 0.4
+A call p1.setNameStyle ts:18,LEFT
+A call p3.setNameStyle ts:12,RIGHT
+A call p3.setNameXOffset 5
+A call p3.setNameYOffset 9
+A group g1 Group p2 p3
+A call g1.setNameVisible true
+A call g1.setNameStyle ts:20,b
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1 g1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection p1 g1
+A call c.flipHorizontally
+V getTextBounds 'Chair' TextStyle(18.0 false false LEFT) 0.0 0.0 0.0
+V getTextBounds 'Group' TextStyle(20.0 true false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Door' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(12.0 false false RIGHT) 0.0 0.0 0.0
+M p1 X 100.0 304.4334
+M p1 ANGLE 0.5 5.7831855
+M p1 NAME_X_OFFSET 12.0 -12.0
+M p1 NAME_STYLE TextStyle(18.0 false false LEFT) TextStyle(18.0 false false RIGHT)
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M g1 X 252.96443 151.46898
+M g1 ANGLE 1.0 5.2831855
+V setResizeIndicatorVisible false
+M selection p1 g1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+P p1 304.4334 50.0 elev=0.0 angle=5.7831855 50.0x30.0x80.0 lvl=null
+P g1 151.46898 119.401825 elev=0.0 angle=5.2831855 129.88577x108.170395x90.0 lvl=null
+S SEL p1 g1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M p1 X 304.4334 100.0
+M p1 ANGLE 5.7831855 0.49999982
+M p1 NAME_X_OFFSET -12.0 12.0
+M p1 NAME_STYLE TextStyle(18.0 false false RIGHT) TextStyle(18.0 false false LEFT)
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M g1 X 151.46898 252.96443
+M g1 ANGLE 5.2831855 0.9999998
+V setResizeIndicatorVisible false
+M selection p1 g1
+V makeSelectionVisible
+A state
+P p1 100.0 50.0 elev=0.0 angle=0.49999982 50.0x30.0x80.0 lvl=null
+P g1 252.96443 119.401825 elev=0.0 angle=0.9999998 129.88577x108.170395x90.0 lvl=null
+S SEL p1 g1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoFlipName
+M p1 X 100.0 304.4334
+M p1 ANGLE 0.49999982 5.7831855
+M p1 NAME_X_OFFSET 12.0 -12.0
+M p1 NAME_STYLE TextStyle(18.0 false false LEFT) TextStyle(18.0 false false RIGHT)
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M g1 X 252.96443 151.46898
+M g1 ANGLE 0.9999998 5.2831855
+V setResizeIndicatorVisible false
+M selection p1 g1
+V makeSelectionVisible
+A call c.flipVertically
+V getTextBounds 'Chair' TextStyle(18.0 false false RIGHT) 0.0 0.0 0.0
+V getTextBounds 'Group' TextStyle(20.0 true false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Door' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(12.0 false false LEFT) 0.0 0.0 0.0
+M p1 Y 50.0 178.12238
+M p1 ANGLE 5.7831855 3.6415925
+M p1 NAME_Y_OFFSET -7.0 7.0
+M p1 NAME_X_OFFSET -12.0 -10.052908
+M p1 NAME_Y_OFFSET 7.0 11.605305
+M p1 NAME_ANGLE 0.4 5.8831854
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M g1 Y 119.401825 108.72055
+M g1 ANGLE 5.2831855 4.1415925
+V setResizeIndicatorVisible false
+M selection p1 g1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+P p1 304.4334 178.12238 elev=0.0 angle=3.6415925 50.0x30.0x80.0 lvl=null
+P g1 151.46898 108.72055 elev=0.0 angle=4.1415925 129.88577x108.170395x90.0 lvl=null
+S SEL p1 g1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M p1 Y 178.12238 50.0
+M p1 ANGLE 3.6415925 5.7831855
+M p1 NAME_Y_OFFSET 11.605305 -11.605305
+M p1 NAME_X_OFFSET -10.052908 -11.999999
+M p1 NAME_Y_OFFSET -11.605305 -6.9999995
+M p1 NAME_ANGLE 5.8831854 0.39999992
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M g1 Y 108.72055 119.401825
+M g1 ANGLE 4.1415925 5.2831855
+V setResizeIndicatorVisible false
+M selection p1 g1
+V makeSelectionVisible
+A redo
+U redo Redo undoFlipName
+M p1 Y 50.0 178.12238
+M p1 ANGLE 5.7831855 3.6415925
+M p1 NAME_Y_OFFSET -6.9999995 6.9999995
+M p1 NAME_X_OFFSET -11.999999 -10.052908
+M p1 NAME_Y_OFFSET 6.9999995 11.605305
+M p1 NAME_ANGLE 0.39999992 5.8831854
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M g1 Y 119.401825 108.72055
+M g1 ANGLE 5.2831855 4.1415925
+V setResizeIndicatorVisible false
+M selection p1 g1
+V makeSelectionVisible
+@ nothing selected flips nothing
+A piece p1 50 30 80 100 50 0 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.flipHorizontally
+A call c.flipVertically
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a piece with a roll that cannot be rotated and a piece that cannot be resized are flipped
+A piece p1 50 30 80 100 50 0 0.5 resizable=false
+A piece p2 50 30 80 300 50 0 0.5
+A call p2.setRoll 0.3
+A call p2.setModelMirrored true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1 p2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection p1 p2
+A call c.flipHorizontally
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M p1 X 100.0 300.0
+M p1 ANGLE 0.5 5.7831855
+M p2 X 300.0 100.0
+M p2 ANGLE 0.5 5.7831855
+V getPieceOfFurnitureSizeInPlan p2
+M p2 ROLL 0.3 5.9831853
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED true false
+V setResizeIndicatorVisible false
+M selection p1 p2
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A call p2.isHorizontallyRotatable
+R true
+A call c.flipVertically
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M p1 ANGLE 5.7831855 3.6415925
+M p2 ANGLE 5.7831855 3.6415925
+V getPieceOfFurnitureSizeInPlan p2
+M p2 ROLL 5.9831853 0.3
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED false true
+V setResizeIndicatorVisible false
+M selection p1 p2
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+P p1 300.0 50.0 elev=0.0 angle=3.6415925 50.0x30.0x80.0 lvl=null
+P p2 100.0 50.0 elev=0.0 angle=3.6415925 50.0x30.0x80.0 lvl=null
+S SEL p1 p2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ walls joined to a wall outside the selection are flipped with their neighbours
+A wall w1 0 0 100 0 7.5 250
+A wall w2 100 0 100 100 7.5 250 start=w1
+A wall w3 200 0 200 -100 7.5 250 end=w1
+A call w1.setWallAtEnd i:w2
+A call w3.setWallAtStart i:w1
+A call w1.setArcExtent 0.5
+A call w2.setLeftSideColor c:ff0000
+A call w2.setRightSideShininess 0.25
+A call w2.setLeftSideTexture tex:brick
+A call w2.setRightSideTexture tex2:brick
+A call w2.setLeftSideBaseboard bb:2,10
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.flipHorizontally
+M w1 X_START 0.0 102.82223
+M w1 X_END 100.0 2.8222275
+M w2 X_START 100.0 2.8222275
+M w1 ARC_EXTENT 0.5 -0.5
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 102.82223 0.0 2.8222275 0.0 th=7.5 h=250.0 arc=-0.5 start=null end=w2 lvl=null
+W w2 2.8222275 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 200.0 0.0 200.0 -100.0 th=7.5 h=250.0 arc=null start=w1 end=w1 lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M w1 X_START 102.82223 -3.572754
+M w1 X_END 2.8222275 96.427246
+M w2 X_START 2.8222275 96.427246
+M w1 ARC_EXTENT -0.5 0.5
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.flipVertically
+M w1 Y_START 0.0 -6.34618
+M w1 Y_END 0.0 -6.34618
+M w2 Y_START 0.0 -6.34618
+M w1 ARC_EXTENT 0.5 -0.5
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 -3.572754 -6.34618 96.427246 -6.34618 th=7.5 h=250.0 arc=-0.5 start=null end=w2 lvl=null
+W w2 96.427246 -6.34618 100.0 100.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 200.0 0.0 200.0 -100.0 th=7.5 h=250.0 arc=null start=w1 end=w1 lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M w1 Y_START -6.34618 -1.0459433
+M w1 Y_END -6.34618 -1.0459433
+M w2 Y_START -6.34618 -1.0459433
+M w1 ARC_EXTENT -0.5 0.5
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A redo
+U redo Redo undoFlipName
+M w1 Y_START -1.0459433 -7.392125
+M w1 Y_END -1.0459433 -7.392125
+M w2 Y_START -1.0459433 -7.392125
+M w1 ARC_EXTENT 0.5 -0.5
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+@ walls with their neighbours in the selection flip once, and a wall with an arc extent flips it
+A wall w1 0 0 100 0 7.5 250
+A wall w2 100 0 100 100 7.5 250
+A call w1.setWallAtEnd i:w2
+A call w2.setWallAtStart i:w1
+A call w2.setArcExtent 1.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.flipHorizontally
+M w1 X_START 0.0 123.25218
+M w1 X_END 100.0 23.252182
+M w2 X_START 100.0 23.252182
+M w2 X_END 100.0 23.252182
+M w2 ARC_EXTENT 1.5 -1.5
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A call c.flipVertically
+M w1 Y_START 0.0 98.806145
+M w1 Y_END 0.0 98.806145
+M w2 Y_START 0.0 98.806145
+M w2 Y_END 100.0 -1.1938553
+M w2 ARC_EXTENT -1.5 1.5
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 123.25218 98.806145 23.252182 98.806145 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+W w2 23.252182 98.806145 23.252182 -1.1938553 th=7.5 h=250.0 arc=1.5 start=w1 end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ rooms, polylines, dimension lines, labels and the compass are flipped horizontally
+A room r1 0,0;100,0;100,50;0,50
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 7
+A call r1.setNameYOffset -3
+A call r1.setNameStyle ts:18,LEFT
+A call r1.setAreaVisible true
+A call r1.setAreaXOffset 4
+A call r1.setAreaStyle ts:12,RIGHT
+A call r1.setNameAngle 0.3
+A call r1.setAreaAngle -0.2
+A poly pl1 10,10;60,40;90,10 closed=true
+A dim d1 0 120 100 130 20
+A elevdim d2 300 40 0 250 15
+A call d2.setPitch 0.6
+A label lb1 Hall 20 20
+A call lb1.setAngle 0.9
+A call lb1.setStyle ts:14,LEFT
+A label lb2 Pitched 120 25
+A call lb2.setPitch 0.4
+A call lb2.setAngle 0.2
+A call lb2.setStyle ts:14,RIGHT
+A call compass.setX 250
+A call compass.setY 40
+A call compass.setNorthDirection 0.8
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1 pl1 d1 d2 lb1 lb2 compass obs
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+A call c.flipHorizontally
+V getTextBounds 'Kitchen' TextStyle(18.0 false false LEFT) 0.0 0.0 0.0
+V getTextBounds '0.5 m²' TextStyle(12.0 false false RIGHT) 0.0 0.0 0.0
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]] [[318.71304, 0.0], [218.71304, 0.0], [218.71304, 50.0], [318.71304, 50.0]]
+M r1 NAME_X_OFFSET 7.0 -7.0
+M r1 AREA_X_OFFSET 4.0 -4.0
+M r1 NAME_STYLE TextStyle(18.0 false false LEFT) TextStyle(18.0 false false RIGHT)
+M r1 AREA_STYLE TextStyle(12.0 false false RIGHT) TextStyle(12.0 false false LEFT)
+M r1 NAME_ANGLE 0.3 5.9831853
+M r1 AREA_ANGLE 6.083185 0.2000001
+M pl1 POINTS [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]] [[308.71304, 10.0], [258.71304, 40.0], [228.71304, 10.0]]
+M d1 X_START 0.0 218.71304
+M d1 X_END 100.0 318.71304
+M d1 Y_START 120.0 130.0
+M d1 Y_END 130.0 120.0
+M d2 X_START 300.0 18.713043
+M d2 X_END 300.0 18.713043
+M d2 PITCH 0.6 2.5415926
+M d2 OFFSET 15.0 -15.0
+M lb1 X 20.0 298.71304
+M lb1 ANGLE 0.9 5.3831854
+M lb1 STYLE TextStyle(14.0 false false LEFT) TextStyle(14.0 false false RIGHT)
+M lb2 X 120.0 198.71304
+M lb2 ANGLE 0.2 6.083185
+M lb2 STYLE TextStyle(14.0 false false RIGHT) TextStyle(14.0 false false LEFT)
+M compass X 250.0 68.71304
+M compass NORTH_DIRECTION 0.8 -0.8
+V setResizeIndicatorVisible false
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+RM r1 [[318.71304, 0.0], [218.71304, 0.0], [218.71304, 50.0], [318.71304, 50.0]] lvl=null
+PL pl1 [[308.71304, 10.0], [258.71304, 40.0], [228.71304, 10.0]] closed=true th=1.0 lvl=null
+D d1 218.71304 130.0 318.71304 120.0 offset=20.0 lvl=null
+D d2 18.713043 40.0 18.713043 40.0 offset=-15.0 lvl=null
+LB lb1 'Hall' 298.71304 20.0 5.3831854 lvl=null
+LB lb2 'Pitched' 198.71304 25.0 6.083185 lvl=null
+S SEL r1 pl1 d1 d2 lb1 lb2 compass obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M r1 POINTS [[318.71304, 0.0], [218.71304, 0.0], [218.71304, 50.0], [318.71304, 50.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]]
+M r1 NAME_X_OFFSET -7.0 7.0
+M r1 AREA_X_OFFSET -4.0 4.0
+M r1 NAME_STYLE TextStyle(18.0 false false RIGHT) TextStyle(18.0 false false LEFT)
+M r1 AREA_STYLE TextStyle(12.0 false false LEFT) TextStyle(12.0 false false RIGHT)
+M r1 NAME_ANGLE 5.9831853 0.3
+M r1 AREA_ANGLE 0.2000001 6.083185
+M pl1 POINTS [[308.71304, 10.0], [258.71304, 40.0], [228.71304, 10.0]] [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]]
+M d1 X_START 218.71304 0.0
+M d1 X_END 318.71304 100.0
+M d1 Y_START 130.0 120.0
+M d1 Y_END 120.0 130.0
+M d2 X_START 18.713043 300.0
+M d2 X_END 18.713043 300.0
+M d2 PITCH 2.5415926 0.60000014
+M d2 OFFSET -15.0 15.0
+M lb1 X 298.71304 20.0
+M lb1 ANGLE 5.3831854 0.8999999
+M lb1 STYLE TextStyle(14.0 false false RIGHT) TextStyle(14.0 false false LEFT)
+M lb2 X 198.71304 120.0
+M lb2 ANGLE 6.083185 0.2000001
+M lb2 STYLE TextStyle(14.0 false false LEFT) TextStyle(14.0 false false RIGHT)
+M compass X 68.71304 250.0
+M compass NORTH_DIRECTION -0.8 0.8
+V setResizeIndicatorVisible false
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]] lvl=null
+PL pl1 [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]] closed=true th=1.0 lvl=null
+D d1 0.0 120.0 100.0 130.0 offset=20.0 lvl=null
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+LB lb1 'Hall' 20.0 20.0 0.8999999 lvl=null
+LB lb2 'Pitched' 120.0 25.0 0.2000001 lvl=null
+S SEL r1 pl1 d1 d2 lb1 lb2 compass obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoFlipName
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]] [[318.71304, 0.0], [218.71304, 0.0], [218.71304, 50.0], [318.71304, 50.0]]
+M r1 NAME_X_OFFSET 7.0 -7.0
+M r1 AREA_X_OFFSET 4.0 -4.0
+M r1 NAME_STYLE TextStyle(18.0 false false LEFT) TextStyle(18.0 false false RIGHT)
+M r1 AREA_STYLE TextStyle(12.0 false false RIGHT) TextStyle(12.0 false false LEFT)
+M r1 NAME_ANGLE 0.3 5.9831853
+M r1 AREA_ANGLE 6.083185 0.2000001
+M pl1 POINTS [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]] [[308.71304, 10.0], [258.71304, 40.0], [228.71304, 10.0]]
+M d1 X_START 0.0 218.71304
+M d1 X_END 100.0 318.71304
+M d1 Y_START 120.0 130.0
+M d1 Y_END 130.0 120.0
+M d2 X_START 300.0 18.713043
+M d2 X_END 300.0 18.713043
+M d2 PITCH 0.60000014 2.5415926
+M d2 OFFSET 15.0 -15.0
+M lb1 X 20.0 298.71304
+M lb1 ANGLE 0.8999999 5.3831854
+M lb1 STYLE TextStyle(14.0 false false LEFT) TextStyle(14.0 false false RIGHT)
+M lb2 X 120.0 198.71304
+M lb2 ANGLE 0.2000001 6.083185
+M lb2 STYLE TextStyle(14.0 false false RIGHT) TextStyle(14.0 false false LEFT)
+M compass X 250.0 68.71304
+M compass NORTH_DIRECTION 0.8 -0.8
+V setResizeIndicatorVisible false
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+V makeSelectionVisible
+@ rooms, polylines, dimension lines, labels and the compass are flipped vertically
+A room r1 0,0;100,0;100,50;0,50
+A call r1.setName s:Kitchen
+A call r1.setNameXOffset 7
+A call r1.setNameYOffset -3
+A call r1.setNameStyle ts:18,LEFT
+A call r1.setAreaVisible true
+A call r1.setAreaXOffset 4
+A call r1.setAreaYOffset 11
+A call r1.setAreaStyle ts:12,RIGHT
+A call r1.setNameAngle 0.3
+A call r1.setAreaAngle -0.2
+A poly pl1 10,10;60,40;90,10 closed=true
+A dim d1 0 120 100 130 20
+A elevdim d2 300 40 0 250 15
+A call d2.setPitch 0.6
+A label lb1 Hall 20 20
+A call lb1.setAngle 0.9
+A call lb1.setStyle ts:14,LEFT
+A label lb2 Pitched 120 25
+A call lb2.setPitch 0.4
+A call lb2.setAngle 0.2
+A call lb2.setStyle ts:14,RIGHT
+A call compass.setX 250
+A call compass.setY 40
+A call compass.setNorthDirection 0.8
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1 pl1 d1 d2 lb1 lb2 compass obs
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+A call c.flipVertically
+V getTextBounds 'Kitchen' TextStyle(18.0 false false LEFT) 0.0 0.0 0.0
+V getTextBounds '0.5 m²' TextStyle(12.0 false false RIGHT) 0.0 0.0 0.0
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]] [[0.0, 119.1976], [100.0, 119.1976], [100.0, 69.1976], [0.0, 69.1976]]
+M r1 NAME_Y_OFFSET -3.0 3.0
+M r1 NAME_X_OFFSET 7.0 8.477601
+M r1 NAME_Y_OFFSET 3.0 7.7766824
+M r1 AREA_Y_OFFSET 11.0 -11.0
+M r1 AREA_X_OFFSET 4.0 3.0066528
+M r1 AREA_Y_OFFSET -11.0 -6.0996675
+M r1 NAME_ANGLE 0.3 5.9831853
+M r1 AREA_ANGLE 6.083185 0.2000001
+M pl1 POINTS [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]] [[10.0, 109.1976], [60.0, 79.1976], [90.0, 109.1976]]
+M d1 Y_START 120.0 -0.8023987
+M d1 Y_END 130.0 -10.802399
+M d1 OFFSET 20.0 -20.0
+M d2 Y_START 40.0 79.1976
+M d2 Y_END 40.0 79.1976
+M d2 PITCH 0.6 -0.6
+M d2 OFFSET 15.0 -15.0
+M lb1 Y 20.0 99.1976
+M lb1 ANGLE 0.9 5.3831854
+M lb1 STYLE TextStyle(14.0 false false LEFT) TextStyle(14.0 false false RIGHT)
+M lb2 Y 25.0 94.1976
+M lb2 ANGLE 0.2 2.9415927
+M lb2 STYLE TextStyle(14.0 false false RIGHT) TextStyle(14.0 false false LEFT)
+M compass Y 40.0 79.1976
+M compass NORTH_DIRECTION 0.8 2.3415928
+V setResizeIndicatorVisible false
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+RM r1 [[0.0, 119.1976], [100.0, 119.1976], [100.0, 69.1976], [0.0, 69.1976]] lvl=null
+PL pl1 [[10.0, 109.1976], [60.0, 79.1976], [90.0, 109.1976]] closed=true th=1.0 lvl=null
+D d1 0.0 -0.8023987 100.0 -10.802399 offset=-20.0 lvl=null
+D d2 300.0 79.1976 300.0 79.1976 offset=-15.0 lvl=null
+LB lb1 'Hall' 20.0 99.1976 5.3831854 lvl=null
+LB lb2 'Pitched' 120.0 94.1976 2.9415927 lvl=null
+S SEL r1 pl1 d1 d2 lb1 lb2 compass obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M r1 POINTS [[0.0, 119.1976], [100.0, 119.1976], [100.0, 69.1976], [0.0, 69.1976]] [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]]
+M r1 NAME_Y_OFFSET 7.7766824 -7.7766824
+M r1 NAME_X_OFFSET 8.477601 7.0
+M r1 NAME_Y_OFFSET -7.7766824 -3.0
+M r1 AREA_Y_OFFSET -6.0996675 6.0996675
+M r1 AREA_X_OFFSET 3.0066528 4.0
+M r1 AREA_Y_OFFSET 6.0996675 11.0
+M r1 NAME_ANGLE 5.9831853 0.3
+M r1 AREA_ANGLE 0.2000001 6.083185
+M pl1 POINTS [[10.0, 109.1976], [60.0, 79.1976], [90.0, 109.1976]] [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]]
+M d1 Y_START -0.8023987 120.0
+M d1 Y_END -10.802399 130.0
+M d1 OFFSET -20.0 20.0
+M d2 Y_START 79.1976 40.0
+M d2 Y_END 79.1976 40.0
+M d2 PITCH -0.6 0.6
+M d2 OFFSET -15.0 15.0
+M lb1 Y 99.1976 20.0
+M lb1 ANGLE 5.3831854 0.8999999
+M lb1 STYLE TextStyle(14.0 false false RIGHT) TextStyle(14.0 false false LEFT)
+M lb2 Y 94.1976 25.0
+M lb2 ANGLE 2.9415927 0.20000005
+M lb2 STYLE TextStyle(14.0 false false LEFT) TextStyle(14.0 false false RIGHT)
+M compass Y 79.1976 40.0
+M compass NORTH_DIRECTION 2.3415928 0.79999995
+V setResizeIndicatorVisible false
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]] lvl=null
+PL pl1 [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]] closed=true th=1.0 lvl=null
+D d1 0.0 120.0 100.0 130.0 offset=20.0 lvl=null
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+LB lb1 'Hall' 20.0 20.0 0.8999999 lvl=null
+LB lb2 'Pitched' 120.0 25.0 0.20000005 lvl=null
+S SEL r1 pl1 d1 d2 lb1 lb2 compass obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoFlipName
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 50.0]] [[0.0, 119.1976], [100.0, 119.1976], [100.0, 69.1976], [0.0, 69.1976]]
+M r1 NAME_Y_OFFSET -3.0 3.0
+M r1 NAME_X_OFFSET 7.0 8.477601
+M r1 NAME_Y_OFFSET 3.0 7.7766824
+M r1 AREA_Y_OFFSET 11.0 -11.0
+M r1 AREA_X_OFFSET 4.0 3.0066528
+M r1 AREA_Y_OFFSET -11.0 -6.0996675
+M r1 NAME_ANGLE 0.3 5.9831853
+M r1 AREA_ANGLE 6.083185 0.2000001
+M pl1 POINTS [[10.0, 10.0], [60.0, 40.0], [90.0, 10.0]] [[10.0, 109.1976], [60.0, 79.1976], [90.0, 109.1976]]
+M d1 Y_START 120.0 -0.8023987
+M d1 Y_END 130.0 -10.802399
+M d1 OFFSET 20.0 -20.0
+M d2 Y_START 40.0 79.1976
+M d2 Y_END 40.0 79.1976
+M d2 PITCH 0.6 -0.6
+M d2 OFFSET 15.0 -15.0
+M lb1 Y 20.0 99.1976
+M lb1 ANGLE 0.8999999 5.3831854
+M lb1 STYLE TextStyle(14.0 false false LEFT) TextStyle(14.0 false false RIGHT)
+M lb2 Y 25.0 94.1976
+M lb2 ANGLE 0.20000005 2.9415927
+M lb2 STYLE TextStyle(14.0 false false RIGHT) TextStyle(14.0 false false LEFT)
+M compass Y 40.0 79.1976
+M compass NORTH_DIRECTION 0.79999995 2.3415928
+V setResizeIndicatorVisible false
+M selection r1 pl1 d1 d2 lb1 lb2 compass obs
+V makeSelectionVisible
+@ the symmetry axis of a flip is the float middle of the selection
+A piece p1 10 10 10 16777216 50 0 0
+A piece p2 10 10 10 1.5 50 0 0.1
+A piece p3 10 10 10 1.0000001 3.3333333 0 0.1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1 p2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection p1 p2
+A call c.flipHorizontally
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M p1 X 1.6777216E7 0.0
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M p2 X 1.5 1.6777214E7
+M p2 ANGLE 0.1 6.183185
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED false true
+V setResizeIndicatorVisible false
+M selection p1 p2
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+P p1 0.0 50.0 elev=0.0 angle=0.0 10.0x10.0x10.0 lvl=null
+P p2 1.6777214E7 50.0 elev=0.0 angle=6.183185 10.0x10.0x10.0 lvl=null
+P p3 1.0000001 3.3333333 elev=0.0 angle=0.1 10.0x10.0x10.0 lvl=null
+S SEL p1 p2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M p1 X 0.0 1.6777215E7
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M p2 X 1.6777214E7 1.0
+M p2 ANGLE 6.183185 0.10000021
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED true false
+V setResizeIndicatorVisible false
+M selection p1 p2
+V makeSelectionVisible
+A select p2 p3
+V setResizeIndicatorVisible false
+M selection p2 p3
+V makeSelectionVisible
+A call c.flipHorizontally
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M p2 ANGLE 0.10000021 6.183185
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED false true
+M p3 X 1.0000001 0.9999999
+M p3 ANGLE 0.1 6.183185
+V getPieceOfFurnitureSizeInPlan p3
+M p3 MODEL_MIRRORED false true
+V setResizeIndicatorVisible false
+M selection p2 p3
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A call c.flipVertically
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M p2 Y 50.0 3.3333359
+M p2 ANGLE 6.183185 3.241593
+V getPieceOfFurnitureSizeInPlan p2
+M p2 MODEL_MIRRORED true false
+M p3 Y 3.3333333 50.000004
+M p3 ANGLE 6.183185 3.241593
+V getPieceOfFurnitureSizeInPlan p3
+M p3 MODEL_MIRRORED true false
+V setResizeIndicatorVisible false
+M selection p2 p3
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+P p1 1.6777215E7 50.0 elev=0.0 angle=0.0 10.0x10.0x10.0 lvl=null
+P p2 1.0 3.3333359 elev=0.0 angle=3.241593 10.0x10.0x10.0 lvl=null
+P p3 0.9999999 50.000004 elev=0.0 angle=3.241593 10.0x10.0x10.0 lvl=null
+S SEL p2 p3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the base plan is locked with a mixed selection and unlocked, with undo and redo
+A piece p1 50 30 80 100 50 0 0.5
+A piece p2 40 40 80 200 100 0 0 movable=false
+A piece p3 40 40 80 300 100 0 0 kind=door
+A wall w1 0 0 100 0 7.5 250
+A room r1 0,0;100,0;100,50
+A label lb1 Hall 20 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1 p2 p3 w1 r1 lb1 compass obs
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection p1 p2 p3 w1 r1 lb1 compass obs
+A call c.lockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible false
+M selection p1 obs
+U posted undoLockBasePlan undo=Undo undoLockBasePlan redo=Redo undoLockBasePlan significant=true
+A call c.lockBasePlan
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=null
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=null
+P p2 200.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=null
+P p3 300.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=null
+S SEL p1 obs selLevel=null locked=true allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoLockBasePlan
+M home BASE_PLAN_LOCKED true false
+V setResizeIndicatorVisible false
+M selection p1 p2 p3 w1 r1 lb1 compass obs
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=null
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=null
+P p2 200.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=null
+P p3 300.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=null
+S SEL p1 p2 p3 w1 r1 lb1 compass obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoLockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible false
+M selection p1 obs
+V makeSelectionVisible
+A call c.unlockBasePlan
+M home BASE_PLAN_LOCKED true false
+U posted undoUnlockBasePlan undo=Undo undoUnlockBasePlan redo=Redo undoUnlockBasePlan significant=true
+A call c.unlockBasePlan
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=null
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=null
+P p2 200.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=null
+P p3 300.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=null
+S SEL p1 obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoUnlockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible false
+M selection p1 obs
+V makeSelectionVisible
+A redo
+U redo Redo undoUnlockBasePlan
+M home BASE_PLAN_LOCKED true false
+V setResizeIndicatorVisible false
+M selection p1 obs
+V makeSelectionVisible
+A undo
+U undo Undo undoUnlockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible false
+M selection p1 obs
+V makeSelectionVisible
+A undo
+U undo Undo undoLockBasePlan
+M home BASE_PLAN_LOCKED true false
+V setResizeIndicatorVisible false
+M selection p1 p2 p3 w1 r1 lb1 compass obs
+V makeSelectionVisible
+@ locking with the selection of all levels keeps the flag, unlocking clears it
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A piece p1 50 30 80 100 50 0 0.5 level=l1
+A piece p2 40 40 80 200 100 0 0 movable=false level=l2
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call home.setAllLevelsSelection true
+M home ALL_LEVELS_SELECTION false true
+A select p1 p2
+V setResizeIndicatorVisible false
+M home SELECTED_LEVEL null l1
+V makeSelectionVisible
+M selection p1 p2
+A call c.lockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible true
+M selection p1
+U posted undoLockBasePlan undo=Undo undoLockBasePlan redo=Redo undoLockBasePlan significant=true
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=true
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p2 200.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=l2
+S SEL p1 selLevel=l1 locked=true allLevels=true mode=SELECTION scale=1.0
+A call c.unlockBasePlan
+M home BASE_PLAN_LOCKED true false
+M home ALL_LEVELS_SELECTION true false
+U posted undoUnlockBasePlan undo=Undo undoUnlockBasePlan redo=Redo undoUnlockBasePlan significant=true
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=true
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p2 200.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=l2
+S SEL p1 selLevel=l1 locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoUnlockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible true
+M selection p1
+M home ALL_LEVELS_SELECTION false true
+V makeSelectionVisible
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=true
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p2 200.0 100.0 elev=0.0 angle=0.0 40.0x40.0x80.0 lvl=l2
+S SEL p1 selLevel=l1 locked=true allLevels=true mode=SELECTION scale=1.0
+A redo
+U redo Redo undoUnlockBasePlan
+M home BASE_PLAN_LOCKED true false
+V setResizeIndicatorVisible true
+M selection p1
+M home ALL_LEVELS_SELECTION true false
+V makeSelectionVisible
+@ the predicates of the items answer for every kind of item
+A piece p1 50 30 80 100 50 0 0.5
+A piece p2 40 40 80 200 100 0 0 movable=false resizable=false
+A piece p3 40 40 80 300 100 0 0 kind=door
+A wall w1 0 0 100 0 7.5 250
+A room r1 0,0;100,0;100,50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.isItemPartOfBasePlan i:p1
+R false
+A call c.isItemPartOfBasePlan i:p2
+R true
+A call c.isItemPartOfBasePlan i:p3
+R true
+A call c.isItemPartOfBasePlan i:w1
+R true
+A call c.isItemPartOfBasePlan i:r1
+R true
+A call c.isItemPartOfBasePlan i:obs
+R false
+A call c.isItemPartOfBasePlan i:compass
+R true
+A call c.isItemPartOfBasePlan null
+R true
+A call c.isItemMovable i:p1
+R true
+A call c.isItemMovable i:p2
+R true
+A call c.isItemMovable i:w1
+R true
+A call c.isItemMovable null
+R true
+A call c.isItemResizable i:p1
+R true
+A call c.isItemResizable i:p2
+R false
+A call c.isItemResizable i:w1
+R true
+A call c.isItemResizable null
+R true
+A call c.isItemDeletable i:p1
+R true
+A call c.isItemDeletable i:p2
+R true
+A call c.isItemDeletable i:w1
+R true
+A call c.isItemDeletable i:compass
+R false
+A call c.isItemDeletable i:obs
+R false
+A call c.isItemDeletable null
+R true
+A lock true
+A call c.isItemMovable i:p1
+R true
+A call c.isItemDeletable i:p1
+R true
+A call c.isItemDeletable i:p2
+R true
+A call c.isItemDeletable i:p3
+R true
+@ two walls crossing are joined at their intersection, with undo and redo
+A wall w1 0 0 100 0 7.5 250
+A wall w2 150 -50 150 50 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null w2
+M w2 Y_END 50.0 0.0
+M w2 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+W w2 150.0 -50.0 150.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w2 null
+M w2 WALL_AT_END w1 null
+M w1 X_END 150.0 100.0
+M w2 Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 150.0 -50.0 150.0 50.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoJoinWallsName
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null w2
+M w2 Y_END 50.0 0.0
+M w2 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+@ walls that cannot be joined are left alone
+A wall w1 0 0 100 0 7.5 250
+A wall w2 0 50 100 50 7.5 250
+A wall w3 200 0 300 0 7.5 250 arc=0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+A select w1 w3
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w3
+A call c.joinSelectedWalls
+M w1 X_END 100.0 200.0
+M w1 WALL_AT_END null w3
+M w3 WALL_AT_START null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w3
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.joinSelectedWalls
+X java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 1
+A select w1 w2 w3
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2 w3
+A call c.joinSelectedWalls
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w3 null
+M w3 WALL_AT_START w1 null
+M w1 X_END 200.0 100.0
+V setResizeIndicatorVisible false
+M selection w1 w3
+V makeSelectionVisible
+@ aligned walls are joined at the free end of the second wall, or at the closest end
+A wall w1 0 0 100 0 7.5 250
+A wall w2 200 0 300 0 7.5 250
+A wall w3 400 0 500 0 7.5 250 start=w2
+A wall w4 -300 0 -200 0 7.5 250
+A call w2.setWallAtEnd i:w3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+M w1 X_END 100.0 200.0
+M w1 WALL_AT_END null w2
+M w2 WALL_AT_START null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 200.0 0.0 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+W w2 200.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=w3 lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w4 -300.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w2 null
+M w2 WALL_AT_START w1 null
+M w1 X_END 200.0 100.0
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A select w1 w4
+V setResizeIndicatorVisible false
+M selection w1 w4
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_START 0.0 -200.0
+M w1 WALL_AT_START null w4
+M w4 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 w4
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 -200.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w4 end=null lvl=null
+W w2 200.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=w3 lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w4 -300.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w1 w4 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_START w4 null
+M w4 WALL_AT_END w1 null
+M w1 X_START -200.0 0.0
+V setResizeIndicatorVisible false
+M selection w1 w4
+V makeSelectionVisible
+A select w4 w1
+V setResizeIndicatorVisible false
+M selection w4 w1
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w4 X_END -200.0 0.0
+M w4 WALL_AT_END null w1
+M w1 WALL_AT_START null w4
+V setResizeIndicatorVisible false
+M selection w4 w1
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w4 end=null lvl=null
+W w2 200.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=w3 lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w4 -300.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w4 w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the walls of a selection that has more than two free walls are sorted by their distance to the first
+A wall w1 0 0 100 0 7.5 250
+A wall w2 150 -50 150 50 7.5 250
+A wall w3 400 -50 400 50 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w3 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w3 w2
+A call c.joinSelectedWalls
+M w1 X_END 100.0 400.0
+M w1 WALL_AT_END null w3
+M w3 Y_END 50.0 0.0
+M w3 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w3
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=w3 lvl=null
+W w2 150.0 -50.0 150.0 50.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 400.0 -50.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w1 w3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w3 null
+M w3 WALL_AT_END w1 null
+M w1 X_END 400.0 100.0
+M w3 Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 w3 w2
+V makeSelectionVisible
+@ walls with one free end and walls joined on both ends are joined by their free ends
+A wall w1 0 0 100 0 7.5 250
+A wall w2 150 -50 150 50 7.5 250
+A wall w3 150 50 150 150 7.5 250 start=w2
+A call w2.setWallAtEnd i:w3
+A wall w4 100 100 200 100 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null w2
+M w2 Y_START -50.0 0.0
+M w2 WALL_AT_START null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+W w2 150.0 0.0 150.0 50.0 th=7.5 h=250.0 arc=null start=w1 end=w3 lvl=null
+W w3 150.0 50.0 150.0 150.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w4 100.0 100.0 200.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w2 null
+M w2 WALL_AT_START w1 null
+M w1 X_END 150.0 100.0
+M w2 Y_START 0.0 -50.0
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A select w4 w2
+V setResizeIndicatorVisible false
+M selection w4 w2
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w4 X_END 200.0 150.0
+M w4 WALL_AT_END null w2
+M w2 Y_START -50.0 100.0
+M w2 WALL_AT_START null w4
+V setResizeIndicatorVisible false
+M selection w4 w2
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 150.0 100.0 150.0 50.0 th=7.5 h=250.0 arc=null start=w4 end=w3 lvl=null
+W w3 150.0 50.0 150.0 150.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w4 100.0 100.0 150.0 100.0 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+S SEL w4 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the walls of a selection are reversed with their joins, arc extents and heights at end, with undo and redo
+A wall w1 0 0 100 0 7.5 250
+A wall w2 100 0 100 100 7.5 250 start=w1
+A wall w3 200 0 200 -100 7.5 250
+A call w1.setWallAtEnd i:w2
+A call w3.setWallAtEnd i:w1
+A call w1.setWallAtStart i:w3
+A call w1.setArcExtent 0.5
+A call w2.setHeightAtEnd 180
+A call w2.setLeftSideColor c:ff0000
+A call w2.setRightSideShininess 0.25
+A call w2.setLeftSideTexture tex:brick
+A call w2.setRightSideTexture tex2:brick
+A call w2.setLeftSideBaseboard bb:2,10
+A call w2.setRightSideBaseboard bb:3,12,ff
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.reverseSelectedWallsDirection
+M w1 X_START 0.0 100.0
+M w1 X_END 100.0 0.0
+M w1 ARC_EXTENT 0.5 -0.5
+M w1 WALL_AT_START w3 w2
+M w3 WALL_AT_END w1 null
+M w1 WALL_AT_END w2 w3
+M w2 WALL_AT_START w1 null
+M w3 WALL_AT_END null w1
+M w2 WALL_AT_START null w1
+M w2 Y_START 0.0 100.0
+M w2 Y_END 100.0 0.0
+M w2 WALL_AT_START w1 null
+M w1 WALL_AT_START w2 null
+M w2 WALL_AT_END null w1
+M w1 WALL_AT_START null w2
+M w2 HEIGHT 250.0 180.0
+M w2 HEIGHT_AT_END 180.0 250.0
+M w2 LEFT_SIDE_COLOR 16711680 null
+M w2 LEFT_SIDE_SHININESS 0.0 0.25
+M w2 LEFT_SIDE_BASEBOARD BB(2.0/10.0/null/null) BB(3.0/12.0/255/null)
+M w2 RIGHT_SIDE_COLOR null 16711680
+M w2 RIGHT_SIDE_SHININESS 0.25 0.0
+M w2 RIGHT_SIDE_BASEBOARD BB(3.0/12.0/255/null) BB(2.0/10.0/null/null)
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+U posted undoReverseWallsDirectionName undo=Undo undoReverseWallsDirectionName redo=Redo undoReverseWallsDirectionName significant=true
+A state
+W w1 100.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=-0.5 start=w2 end=w3 lvl=null
+W w2 100.0 100.0 100.0 0.0 th=7.5 h=180.0 arc=null start=null end=w1 lvl=null
+W w3 200.0 0.0 200.0 -100.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoReverseWallsDirectionName
+M w1 X_START 100.0 0.0
+M w1 X_END 0.0 100.0
+M w1 ARC_EXTENT -0.5 0.5
+M w1 WALL_AT_START w2 w3
+M w2 WALL_AT_END w1 null
+M w1 WALL_AT_END w3 w2
+M w3 WALL_AT_END w1 null
+M w2 WALL_AT_END null w1
+M w3 WALL_AT_END null w1
+M w2 Y_START 100.0 0.0
+M w2 Y_END 0.0 100.0
+M w2 WALL_AT_START null w1
+M w2 WALL_AT_END w1 null
+M w1 WALL_AT_END w2 null
+M w1 WALL_AT_END null w2
+M w2 HEIGHT 180.0 250.0
+M w2 HEIGHT_AT_END 250.0 180.0
+M w2 LEFT_SIDE_COLOR null 16711680
+M w2 LEFT_SIDE_SHININESS 0.25 0.0
+M w2 LEFT_SIDE_BASEBOARD BB(3.0/12.0/255/null) BB(2.0/10.0/null/null)
+M w2 RIGHT_SIDE_COLOR 16711680 null
+M w2 RIGHT_SIDE_SHININESS 0.0 0.25
+M w2 RIGHT_SIDE_BASEBOARD BB(2.0/10.0/null/null) BB(3.0/12.0/255/null)
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=0.5 start=w3 end=w2 lvl=null
+W w2 100.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 200.0 0.0 200.0 -100.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoReverseWallsDirectionName
+M w1 X_START 0.0 100.0
+M w1 X_END 100.0 0.0
+M w1 ARC_EXTENT 0.5 -0.5
+M w1 WALL_AT_START w3 w2
+M w3 WALL_AT_END w1 null
+M w1 WALL_AT_END w2 w3
+M w2 WALL_AT_START w1 null
+M w3 WALL_AT_END null w1
+M w2 WALL_AT_START null w1
+M w2 Y_START 0.0 100.0
+M w2 Y_END 100.0 0.0
+M w2 WALL_AT_START w1 null
+M w1 WALL_AT_START w2 null
+M w2 WALL_AT_END null w1
+M w1 WALL_AT_START null w2
+M w2 HEIGHT 250.0 180.0
+M w2 HEIGHT_AT_END 180.0 250.0
+M w2 LEFT_SIDE_COLOR 16711680 null
+M w2 LEFT_SIDE_SHININESS 0.0 0.25
+M w2 LEFT_SIDE_BASEBOARD BB(2.0/10.0/null/null) BB(3.0/12.0/255/null)
+M w2 RIGHT_SIDE_COLOR null 16711680
+M w2 RIGHT_SIDE_SHININESS 0.25 0.0
+M w2 RIGHT_SIDE_BASEBOARD BB(3.0/12.0/255/null) BB(2.0/10.0/null/null)
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A undo
+U undo Undo undoReverseWallsDirectionName
+M w1 X_START 100.0 0.0
+M w1 X_END 0.0 100.0
+M w1 ARC_EXTENT -0.5 0.5
+M w1 WALL_AT_START w2 w3
+M w2 WALL_AT_END w1 null
+M w1 WALL_AT_END w3 w2
+M w3 WALL_AT_END w1 null
+M w2 WALL_AT_END null w1
+M w3 WALL_AT_END null w1
+M w2 Y_START 100.0 0.0
+M w2 Y_END 0.0 100.0
+M w2 WALL_AT_START null w1
+M w2 WALL_AT_END w1 null
+M w1 WALL_AT_END w2 null
+M w1 WALL_AT_END null w2
+M w2 HEIGHT 180.0 250.0
+M w2 HEIGHT_AT_END 250.0 180.0
+M w2 LEFT_SIDE_COLOR null 16711680
+M w2 LEFT_SIDE_SHININESS 0.25 0.0
+M w2 LEFT_SIDE_BASEBOARD BB(3.0/12.0/255/null) BB(2.0/10.0/null/null)
+M w2 RIGHT_SIDE_COLOR 16711680 null
+M w2 RIGHT_SIDE_SHININESS 0.0 0.25
+M w2 RIGHT_SIDE_BASEBOARD BB(2.0/10.0/null/null) BB(3.0/12.0/255/null)
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A select w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.reverseSelectedWallsDirection
+M w1 X_START 0.0 100.0
+M w1 X_END 100.0 0.0
+M w1 ARC_EXTENT 0.5 -0.5
+M w1 WALL_AT_START w3 w2
+M w3 WALL_AT_END w1 null
+M w1 WALL_AT_END w2 w3
+M w2 WALL_AT_START w1 null
+M w3 WALL_AT_END null w1
+M w2 WALL_AT_START null w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoReverseWallsDirectionName undo=Undo undoReverseWallsDirectionName redo=Redo undoReverseWallsDirectionName significant=true
+A state
+W w1 100.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=-0.5 start=w2 end=w3 lvl=null
+W w2 100.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 200.0 0.0 200.0 -100.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ reversing with no wall selected does nothing
+A piece p1 50 30 80 100 50 0 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A call c.reverseSelectedWallsDirection
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a wall is split in two joined walls of equal length, with undo and redo
+A wall w1 0 0 100 0 7.5 250
+A wall w2 100 0 100 100 7.5 250 start=w1
+A wall w3 -50 0 0 0 7.5 250
+A call w1.setWallAtEnd i:w2
+A call w3.setWallAtEnd i:w1
+A call w1.setWallAtStart i:w3
+A call w1.setHeightAtEnd 180
+A call w1.setArcExtent 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call home.setBasePlanLocked false
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.splitSelectedWall
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 X_END 100.0 50.0
+M n2 X_START 0.0 50.0
+M n1 HEIGHT_AT_END 180.0 215.0
+M n2 HEIGHT 250.0 215.0
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_START null w3
+M w3 WALL_AT_END w1 n1
+M w1 WALL_AT_START w3 null
+M n2 WALL_AT_END null w2
+M w2 WALL_AT_START w1 n2
+M w1 WALL_AT_END w2 null
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M walls DELETE w1 -1
+V setResizeIndicatorVisible true
+M selection n1
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+W w2 100.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=n2 end=null lvl=null
+W w3 -50.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=n1 lvl=null
+W n1 0.0 0.0 50.0 0.0 th=7.5 h=250.0 arc=0.5 start=w3 end=n2 lvl=null
+W n2 50.0 0.0 100.0 0.0 th=7.5 h=215.0 arc=0.5 start=n1 end=w2 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M w3 WALL_AT_END n1 null
+M n1 WALL_AT_START w3 null
+M n2 WALL_AT_START n1 null
+M n1 WALL_AT_END n2 null
+M walls DELETE n1 -1
+M w2 WALL_AT_START n2 null
+M n2 WALL_AT_END w2 null
+M walls DELETE n2 -1
+M walls ADD w1 -1
+M w1 WALL_AT_START null w3
+M w3 WALL_AT_END null w1
+M w1 WALL_AT_END null w2
+M w2 WALL_AT_START null w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A state
+W w2 100.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 -50.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=0.5 start=w3 end=w2 lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M w2 WALL_AT_START w1 null
+M w1 WALL_AT_END w2 null
+M w3 WALL_AT_END w1 null
+M w1 WALL_AT_START w3 null
+M walls DELETE w1 -1
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 WALL_AT_START null w3
+M w3 WALL_AT_END null n1
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+M n2 WALL_AT_END null w2
+M w2 WALL_AT_START null n2
+V setResizeIndicatorVisible true
+M selection n1
+V makeSelectionVisible
+A undo
+U undo Undo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M w3 WALL_AT_END n1 null
+M n1 WALL_AT_START w3 null
+M n2 WALL_AT_START n1 null
+M n1 WALL_AT_END n2 null
+M walls DELETE n1 -1
+M w2 WALL_AT_START n2 null
+M n2 WALL_AT_END w2 null
+M walls DELETE n2 -1
+M walls ADD w1 -1
+M w1 WALL_AT_START null w3
+M w3 WALL_AT_END null w1
+M w1 WALL_AT_END null w2
+M w2 WALL_AT_START null w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+@ a wall joined by its starts, or by its ends, is split, and a selection of two walls is not
+A wall w1 0 0 100 0 7.5 250
+A wall w2 0 0 0 100 7.5 250 start=w1
+A wall w3 100 0 100 100 7.5 250 end=w1
+A call w1.setWallAtStart i:w2
+A call w1.setWallAtEnd i:w3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.splitSelectedWall
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 X_END 100.0 50.0
+M n2 X_START 0.0 50.0
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_START null w2
+M w2 WALL_AT_START w1 n1
+M w1 WALL_AT_START w2 null
+M n2 WALL_AT_END null w3
+M w3 WALL_AT_END w1 n2
+M w1 WALL_AT_END w3 null
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M walls DELETE w1 -1
+V setResizeIndicatorVisible true
+M selection n1
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+W w2 0.0 0.0 0.0 100.0 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
+W w3 100.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n1 0.0 0.0 50.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=n2 lvl=null
+W n2 50.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=n1 end=w3 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M w2 WALL_AT_START n1 null
+M n1 WALL_AT_START w2 null
+M n2 WALL_AT_START n1 null
+M n1 WALL_AT_END n2 null
+M walls DELETE n1 -1
+M w3 WALL_AT_END n2 null
+M n2 WALL_AT_END w3 null
+M walls DELETE n2 -1
+M walls ADD w1 -1
+M w1 WALL_AT_START null w2
+M w2 WALL_AT_START null w1
+M w1 WALL_AT_END null w3
+M w3 WALL_AT_END null w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A select w1 w2
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A call c.splitSelectedWall
+A select p1
+V setResizeIndicatorVisible true
+M selection n3
+V makeSelectionVisible
+A call c.splitSelectedWall
+@ a wall of a level, split, stays on its level
+A level l1 Ground 0 12 250
+A wall w1 0.1 0.2 100.3 0.7 7.5 250 level=l1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+M home SELECTED_LEVEL null l1
+V makeSelectionVisible
+M selection w1
+A call c.splitSelectedWall
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 X_END 100.3 50.2
+M n1 Y_END 0.7 0.45
+M n2 X_START 0.1 50.2
+M n2 Y_START 0.2 0.45
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M w1 LEVEL l1 null
+M walls DELETE w1 -1
+V setResizeIndicatorVisible true
+M selection n1
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+W n1 0.1 0.2 50.2 0.45 th=7.5 h=250.0 arc=null start=null end=n2 lvl=l1
+W n2 50.2 0.45 100.3 0.7 th=7.5 h=250.0 arc=null start=n1 end=null lvl=l1
+S SEL n1 selLevel=l1 locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M n2 WALL_AT_START n1 null
+M n1 WALL_AT_END n2 null
+M n1 LEVEL l1 null
+M walls DELETE n1 -1
+M n2 LEVEL l1 null
+M walls DELETE n2 -1
+M w1 LEVEL null l1
+M walls ADD w1 -1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+W w1 0.1 0.2 100.3 0.7 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+S SEL w1 selLevel=l1 locked=false allLevels=false mode=SELECTION scale=1.0
+@ joining with no free wall in the selection fails on the first wall that is not there
+A wall w1 0 0 100 0 7.5 250 arc=0.5
+A wall w2 150 -50 150 50 7.5 250 arc=0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Wall.getXStart()" because "this.val$walls[0]" is null
+A select
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+A call c.joinSelectedWalls
+X java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 0
+@ the walls sorted by their distance to the first wall are compared as Double.compare does, a wall with a NaN end being the largest
+A wall w1 0 0 100 0 7.5 250
+A wall w2 150 -50 150 50 7.5 250 arc=0.5
+A wall w3 90 90 NaN 90 7.5 250 arc=0.5
+A wall w4 300 -50 300 50 7.5 250 arc=0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w3 w2 w4
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w3 w2 w4
+A call c.joinSelectedWalls
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null w2
+M w2 Y_END 50.0 0.0
+M w2 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+W w2 150.0 -50.0 150.0 0.0 th=7.5 h=250.0 arc=0.5 start=null end=w1 lvl=null
+W w3 90.0 90.0 NaN 90.0 th=7.5 h=250.0 arc=0.5 start=null end=null lvl=null
+W w4 300.0 -50.0 300.0 50.0 th=7.5 h=250.0 arc=0.5 start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w2 null
+M w2 WALL_AT_END w1 null
+M w1 X_END 150.0 100.0
+M w2 Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 w3 w2 w4
+V makeSelectionVisible
+A select w1 w4 w3 w2
+V setResizeIndicatorVisible false
+M selection w1 w4 w3 w2
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null w2
+M w2 Y_END 50.0 0.0
+M w2 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=null end=w2 lvl=null
+W w2 150.0 -50.0 150.0 0.0 th=7.5 h=250.0 arc=0.5 start=null end=w1 lvl=null
+W w3 90.0 90.0 NaN 90.0 th=7.5 h=250.0 arc=0.5 start=null end=null lvl=null
+W w4 300.0 -50.0 300.0 50.0 th=7.5 h=250.0 arc=0.5 start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ two walls are parallel or not by the float differences of their coordinates, as Java computes them
+A wall w1 0 0 100 0 7.5 250
+A wall w2 0.1274 0.2142 100000016 872687.125 7.5 250
+A wall w3 0.1685 0.2355 100000040 872687.375 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+M w1 X_START 0.0 -21.485373
+M w1 WALL_AT_START null w2
+M w2 X_START 0.1274 -21.485373
+M w2 Y_START 0.2142 0.0
+M w2 WALL_AT_START null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 -21.485373 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w2 -21.485373 0.0 1.0000002E8 872687.1 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 0.1685 0.2355 1.0000004E8 872687.4 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_START w2 null
+M w2 WALL_AT_START w1 null
+M w1 X_START -21.485373 0.0
+M w2 X_START -21.485373 0.1274
+M w2 Y_START 0.0 0.2142
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A select w1 w3
+V setResizeIndicatorVisible false
+M selection w1 w3
+V makeSelectionVisible
+A call c.joinSelectedWalls
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.1274 0.2142 1.0000002E8 872687.1 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 0.1685 0.2355 1.0000004E8 872687.4 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ bold is toggled on a label, a piece, a room and a dimension line, with undo and redo
+A label lb1 Hall 20 20
+A label lb2 Bold 40 20
+A call lb2.setStyle ts:18,b
+A piece p1 50 30 80 100 50 0 0
+A call p1.setNameStyle ts:12,b
+A piece p2 50 30 80 200 50 0 0
+A call p2.setVisible false
+A room r1 0,0;100,0;100,50
+A room r2 200,0;300,0;300,50
+A call r2.setNameStyle ts:18,b
+A dim d1 0 120 100 130 20
+A wall w1 0 0 100 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select lb1 lb2 p1 p2 r1 r2 d1 w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection lb1 lb2 p1 p2 r1 r2 d1 w1
+A call c.toggleBoldStyle
+M lb1 STYLE null TextStyle(18.0 true false CENTER)
+M r1 NAME_STYLE null TextStyle(24.0 true false CENTER)
+M r1 AREA_STYLE null TextStyle(24.0 true false CENTER)
+M r2 AREA_STYLE null TextStyle(24.0 true false CENTER)
+M d1 LENGTH_STYLE null TextStyle(18.0 true false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 50.0]] lvl=null
+D d1 0.0 120.0 100.0 130.0 offset=20.0 lvl=null
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=null
+LB lb2 'Bold' 40.0 20.0 0.0 lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+P p2 200.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+S SEL lb1 lb2 p1 p2 r1 r2 d1 w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoModifyTextStyleName
+M lb1 STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(24.0 true false CENTER) TextStyle(24.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(24.0 true false CENTER) TextStyle(24.0 false false CENTER)
+M r2 AREA_STYLE TextStyle(24.0 true false CENTER) TextStyle(24.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+V setResizeIndicatorVisible false
+M selection lb1 lb2 p1 p2 r1 r2 d1 w1
+V makeSelectionVisible
+A redo
+U redo Redo undoModifyTextStyleName
+M lb1 STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 true false CENTER)
+M r1 NAME_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 true false CENTER)
+M r1 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 true false CENTER)
+M r2 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 true false CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 true false CENTER)
+V setResizeIndicatorVisible false
+M selection lb1 lb2 p1 p2 r1 r2 d1 w1
+V makeSelectionVisible
+A call c.toggleBoldStyle
+M lb1 STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+M lb2 STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+M p1 NAME_STYLE TextStyle(12.0 true false CENTER) TextStyle(12.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(24.0 true false CENTER) TextStyle(24.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(24.0 true false CENTER) TextStyle(24.0 false false CENTER)
+M r2 NAME_STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+M r2 AREA_STYLE TextStyle(24.0 true false CENTER) TextStyle(24.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select lb2 p1
+V setResizeIndicatorVisible false
+M selection lb2 p1
+V makeSelectionVisible
+A call c.toggleBoldStyle
+M lb2 STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 true false CENTER)
+M p1 NAME_STYLE TextStyle(12.0 false false CENTER) TextStyle(12.0 true false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A call c.toggleBoldStyle
+M lb2 STYLE TextStyle(18.0 true false CENTER) TextStyle(18.0 false false CENTER)
+M p1 NAME_STYLE TextStyle(12.0 true false CENTER) TextStyle(12.0 false false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select r2
+V setResizeIndicatorVisible true
+M selection r2
+V makeSelectionVisible
+A call c.toggleBoldStyle
+M r2 NAME_STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 true false CENTER)
+M r2 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 true false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select r1 d1
+V setResizeIndicatorVisible false
+M selection r1 d1
+V makeSelectionVisible
+A call c.toggleBoldStyle
+M r1 NAME_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 true false CENTER)
+M r1 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 true false CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 true false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.toggleBoldStyle
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A undo
+U undo Undo undoModifyTextStyleName
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A room r3 400,0;500,0;500,50
+M rooms ADD r3 2
+A call r3.setNameStyle ts:18,b
+M r3 NAME_STYLE null TextStyle(18.0 true false CENTER)
+A select r3
+V setResizeIndicatorVisible true
+M selection r3
+V makeSelectionVisible
+A call c.toggleBoldStyle
+M r3 AREA_STYLE null TextStyle(24.0 true false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+@ italic is toggled on a label, a piece, a room and a dimension line, with undo and redo
+A label lb1 Hall 20 20
+A label lb2 Italic 40 20
+A call lb2.setStyle ts:18,i
+A piece p1 50 30 80 100 50 0 0
+A call p1.setNameStyle ts:12,i
+A piece p2 50 30 80 200 50 0 0
+A call p2.setVisible false
+A room r1 0,0;100,0;100,50
+A room r2 200,0;300,0;300,50
+A call r2.setNameStyle ts:18,i
+A dim d1 0 120 100 130 20
+A wall w1 0 0 100 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select lb1 lb2 p1 p2 r1 r2 d1 w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection lb1 lb2 p1 p2 r1 r2 d1 w1
+A call c.toggleItalicStyle
+M lb1 STYLE null TextStyle(18.0 false true CENTER)
+M r1 NAME_STYLE null TextStyle(24.0 false true CENTER)
+M r1 AREA_STYLE null TextStyle(24.0 false true CENTER)
+M r2 AREA_STYLE null TextStyle(24.0 false true CENTER)
+M d1 LENGTH_STYLE null TextStyle(18.0 false true CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 50.0]] lvl=null
+D d1 0.0 120.0 100.0 130.0 offset=20.0 lvl=null
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=null
+LB lb2 'Italic' 40.0 20.0 0.0 lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+P p2 200.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+S SEL lb1 lb2 p1 p2 r1 r2 d1 w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoModifyTextStyleName
+M lb1 STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(24.0 false true CENTER) TextStyle(24.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(24.0 false true CENTER) TextStyle(24.0 false false CENTER)
+M r2 AREA_STYLE TextStyle(24.0 false true CENTER) TextStyle(24.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+V setResizeIndicatorVisible false
+M selection lb1 lb2 p1 p2 r1 r2 d1 w1
+V makeSelectionVisible
+A redo
+U redo Redo undoModifyTextStyleName
+M lb1 STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 false true CENTER)
+M r1 NAME_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 false true CENTER)
+M r1 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 false true CENTER)
+M r2 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 false true CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 false true CENTER)
+V setResizeIndicatorVisible false
+M selection lb1 lb2 p1 p2 r1 r2 d1 w1
+V makeSelectionVisible
+A call c.toggleItalicStyle
+M lb1 STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+M lb2 STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+M p1 NAME_STYLE TextStyle(12.0 false true CENTER) TextStyle(12.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(24.0 false true CENTER) TextStyle(24.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(24.0 false true CENTER) TextStyle(24.0 false false CENTER)
+M r2 NAME_STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+M r2 AREA_STYLE TextStyle(24.0 false true CENTER) TextStyle(24.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select lb2 p1
+V setResizeIndicatorVisible false
+M selection lb2 p1
+V makeSelectionVisible
+A call c.toggleItalicStyle
+M lb2 STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 false true CENTER)
+M p1 NAME_STYLE TextStyle(12.0 false false CENTER) TextStyle(12.0 false true CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A call c.toggleItalicStyle
+M lb2 STYLE TextStyle(18.0 false true CENTER) TextStyle(18.0 false false CENTER)
+M p1 NAME_STYLE TextStyle(12.0 false true CENTER) TextStyle(12.0 false false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select r2
+V setResizeIndicatorVisible true
+M selection r2
+V makeSelectionVisible
+A call c.toggleItalicStyle
+M r2 NAME_STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 false true CENTER)
+M r2 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 false true CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select r1 d1
+V setResizeIndicatorVisible false
+M selection r1 d1
+V makeSelectionVisible
+A call c.toggleItalicStyle
+M r1 NAME_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 false true CENTER)
+M r1 AREA_STYLE TextStyle(24.0 false false CENTER) TextStyle(24.0 false true CENTER)
+M d1 LENGTH_STYLE TextStyle(18.0 false false CENTER) TextStyle(18.0 false true CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A select w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.toggleItalicStyle
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A undo
+U undo Undo undoModifyTextStyleName
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A room r3 400,0;500,0;500,50
+M rooms ADD r3 2
+A call r3.setNameStyle ts:18,i
+M r3 NAME_STYLE null TextStyle(18.0 false true CENTER)
+A select r3
+V setResizeIndicatorVisible true
+M selection r3
+V makeSelectionVisible
+A call c.toggleItalicStyle
+M r3 AREA_STYLE null TextStyle(24.0 false true CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+@ the text size is increased and decreased by a float factor and rounded as Java rounds a float
+A label lb1 Hall 20 20
+A call lb1.setStyle ts:8.25
+A label lb2 Big 40 20
+A call lb2.setStyle ts:12.5,b
+A piece p1 50 30 80 100 50 0 0
+A call p1.setNameStyle ts:30.25
+A room r1 0,0;100,0;100,50
+A call r1.setNameStyle ts:63.25
+A call r1.setAreaStyle ts:5
+A dim d1 0 120 100 130 20
+A call d1.setLengthStyle ts:68.75,LEFT
+A label lb3 Tiny 60 20
+A call lb3.setStyle ts:-0.183173
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select lb1 lb2 p1 r1 d1 lb3
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection lb1 lb2 p1 r1 d1 lb3
+A call c.decreaseTextSize
+M lb1 STYLE TextStyle(8.25 false false CENTER) TextStyle(7.0 false false CENTER)
+M lb2 STYLE TextStyle(12.5 true false CENTER) TextStyle(11.0 true false CENTER)
+M p1 NAME_STYLE TextStyle(30.25 false false CENTER) TextStyle(27.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(63.25 false false CENTER) TextStyle(57.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(68.75 false false LEFT) TextStyle(62.0 false false LEFT)
+M lb3 STYLE TextStyle(-0.183173 false false CENTER) TextStyle(0.0 false false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A state
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=null
+D d1 0.0 120.0 100.0 130.0 offset=20.0 lvl=null
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=null
+LB lb2 'Big' 40.0 20.0 0.0 lvl=null
+LB lb3 'Tiny' 60.0 20.0 0.0 lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+S SEL lb1 lb2 p1 r1 d1 lb3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoModifyTextStyleName
+M lb1 STYLE TextStyle(7.0 false false CENTER) TextStyle(8.25 false false CENTER)
+M lb2 STYLE TextStyle(11.0 true false CENTER) TextStyle(12.5 true false CENTER)
+M p1 NAME_STYLE TextStyle(27.0 false false CENTER) TextStyle(30.25 false false CENTER)
+M r1 NAME_STYLE TextStyle(57.0 false false CENTER) TextStyle(63.25 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(62.0 false false LEFT) TextStyle(68.75 false false LEFT)
+M lb3 STYLE TextStyle(0.0 false false CENTER) TextStyle(-0.183173 false false CENTER)
+V setResizeIndicatorVisible false
+M selection lb1 lb2 p1 r1 d1 lb3
+V makeSelectionVisible
+A call c.increaseTextSize
+M lb1 STYLE TextStyle(8.25 false false CENTER) TextStyle(9.0 false false CENTER)
+M lb2 STYLE TextStyle(12.5 true false CENTER) TextStyle(14.0 true false CENTER)
+M p1 NAME_STYLE TextStyle(30.25 false false CENTER) TextStyle(33.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(63.25 false false CENTER) TextStyle(70.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(5.0 false false CENTER) TextStyle(6.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(68.75 false false LEFT) TextStyle(76.0 false false LEFT)
+M lb3 STYLE TextStyle(-0.183173 false false CENTER) TextStyle(0.0 false false CENTER)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A call c.increaseTextSize
+M lb1 STYLE TextStyle(9.0 false false CENTER) TextStyle(10.0 false false CENTER)
+M lb2 STYLE TextStyle(14.0 true false CENTER) TextStyle(15.0 true false CENTER)
+M p1 NAME_STYLE TextStyle(33.0 false false CENTER) TextStyle(36.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(70.0 false false CENTER) TextStyle(77.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(6.0 false false CENTER) TextStyle(7.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(76.0 false false LEFT) TextStyle(84.0 false false LEFT)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A call c.decreaseTextSize
+M lb1 STYLE TextStyle(10.0 false false CENTER) TextStyle(9.0 false false CENTER)
+M lb2 STYLE TextStyle(15.0 true false CENTER) TextStyle(14.0 true false CENTER)
+M p1 NAME_STYLE TextStyle(36.0 false false CENTER) TextStyle(33.0 false false CENTER)
+M r1 NAME_STYLE TextStyle(77.0 false false CENTER) TextStyle(70.0 false false CENTER)
+M r1 AREA_STYLE TextStyle(7.0 false false CENTER) TextStyle(6.0 false false CENTER)
+M d1 LENGTH_STYLE TextStyle(84.0 false false LEFT) TextStyle(76.0 false false LEFT)
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A redo
+X javax.swing.undo.CannotRedoException: null
+A select
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+A call c.increaseTextSize
+U posted undoModifyTextStyleName undo=Undo undoModifyTextStyleName redo=Redo undoModifyTextStyleName significant=true
+A undo
+U undo Undo undoModifyTextStyleName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+@ the controller answers each of its states, one state for each getter
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getSelectionState
+R n1
+A call c.getSelectionMoveState
+R n2
+A call c.getRectangleSelectionState
+R n3
+A call c.getPanningState
+R n4
+A call c.getDragAndDropState
+R n5
+A call c.getWallCreationState
+R n6
+A call c.getWallDrawingState
+R n7
+A call c.getWallResizeState
+R n8
+A call c.getWallArcExtentState
+R n9
+A call c.getPieceOfFurnitureRotationState
+R n10
+A call c.getPieceOfFurniturePitchRotationState
+R n11
+A call c.getPieceOfFurnitureRollRotationState
+R n12
+A call c.getPieceOfFurnitureElevationState
+R n13
+A call c.getPieceOfFurnitureHeightState
+R n14
+A call c.getPieceOfFurnitureResizeState
+R n15
+A call c.getLightPowerModificationState
+R n16
+A call c.getPieceOfFurnitureNameOffsetState
+R n17
+A call c.getPieceOfFurnitureNameRotationState
+R n18
+A call c.getCameraYawRotationState
+R n19
+A call c.getCameraPitchRotationState
+R n20
+A call c.getCameraElevationState
+R n21
+A call c.getDimensionLineCreationState
+R n22
+A call c.getDimensionLineDrawingState
+R n23
+A call c.getDimensionLineResizeState
+R n24
+A call c.getDimensionLineOffsetState
+R n25
+A call c.getDimensionLinePitchRotationState
+R n26
+A call c.getDimensionLineHeightState
+R n27
+A call c.getDimensionLineElevationState
+R n28
+A call c.getRoomCreationState
+R n29
+A call c.getRoomDrawingState
+R n30
+A call c.getRoomResizeState
+R n31
+A call c.getRoomAreaOffsetState
+R n32
+A call c.getRoomAreaRotationState
+R n33
+A call c.getRoomNameOffsetState
+R n34
+A call c.getRoomNameRotationState
+R n35
+A call c.getPolylineCreationState
+R n36
+A call c.getPolylineDrawingState
+R n37
+A call c.getPolylineResizeState
+R n38
+A call c.getLabelCreationState
+R n39
+A call c.getLabelRotationState
+R n40
+A call c.getLabelElevationState
+R n41
+A call c.getCompassRotationState
+R n42
+A call c.getCompassResizeState
+R n43
+A call c.getSelectionState
+R n1
+A call c.getSelectionState
+R n1
+A call c.getSelectionMoveState
+R n2
+A call c.getPanningState
+R n4
+@ the last mouse press and move are kept, with the keys held and the pointer
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.pressMouse 11.5 22.5 1 true true false true e:TOUCH
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getXLastMousePress
+R 11.5
+A call c.getYLastMousePress
+R 22.5
+A call c.wasShiftDownLastMousePress
+R true
+A call c.wasAlignmentActivatedLastMousePress
+R true
+A call c.wasDuplicationActivatedLastMousePress
+R false
+A call c.wasMagnetismToggledLastMousePress
+R true
+A call c.getPointerTypeLastMousePress
+R TOUCH
+A call c.getXLastMouseMove
+R 11.5
+A call c.getYLastMouseMove
+R 22.5
+A move 30.25 40.5
+V setRectangleFeedback 11.5 22.5 30.25 40.5
+V makePointVisible 30.25 40.5
+A call c.getXLastMouseMove
+R 30.25
+A call c.getYLastMouseMove
+R 40.5
+A call c.releaseMouse 30.25 40.5
+V deleteFeedback
+V setResizeIndicatorVisible false
+A call c.pressMouse 5 6 2 false true
+A call c.wasShiftDownLastMousePress
+R false
+A call c.wasAlignmentActivatedLastMousePress
+R false
+A call c.wasDuplicationActivatedLastMousePress
+R true
+A call c.wasMagnetismToggledLastMousePress
+R false
+A call c.getPointerTypeLastMousePress
+R null
+A call c.pressMouse 7 8 1 true true true true
+V setResizeIndicatorVisible false
+A call c.wasMagnetismToggledLastMousePress
+R true
+A call c.wasAlignmentActivatedLastMousePress
+R true
+A call c.pressMouse d:10.123456789 d:20.987654321 1 false false false false
+A call c.getXLastMousePress
+R 10.123457
+A call c.getYLastMousePress
+R 20.987654
+A move d:11.123456789 d:21.987654321
+X java.lang.NumberFormatException: For input string: "d:11.123456789"
+A call c.getXLastMouseMove
+R 10.123457
+A call c.getYLastMouseMove
+R 20.987654
+@ the plan controller's listeners are removed, the feedback is switched off and the modification states are asked
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen plan
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+M plan MODE SELECTION WALL_CREATION
+M plan MODE SELECTION WALL_CREATION
+A call c.isModificationState
+R false
+A call c.isBasePlanModificationState
+R false
+A unlisten plan
+A mode SELECTION
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.isModificationState
+R false
+A call c.isBasePlanModificationState
+R false
+A call c.isFeedbackDisplayed
+R true
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A call c.isFeedbackDisplayed
+R false
+A call c.setFeedbackDisplayed true
+V deleteFeedback
+A call c.isFeedbackDisplayed
+R true
+A call c.getHorizontalRulerView
+R null
+A call c.getVerticalRulerView
+R null
+A call c.getMode
+R SELECTION
+@ the scale is kept in the minimum and maximum, in floats, in the home and the observer camera
+A call home.setProperty s:com.eteks.sweethome3d.SweetHome3D.PlanScale s:0.7
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+V setScale 0.7
+V setCursor SELECTION
+A listen plan
+A listen home
+A call c.getScale
+R 0.7
+A call c.setScale 0.001
+V setScale 0.01
+M obs WIDTH 48.57143 1864.0
+M obs DEPTH 19.428572 744.0
+M obs HEIGHT 182.14285 7000.0
+V setCursor SELECTION
+M plan SCALE 0.7 0.01
+A call c.getScale
+R 0.01
+A call c.setScale 100
+V setScale 10.0
+M obs WIDTH 1864.0 48.57143
+M obs DEPTH 744.0 19.428572
+M obs HEIGHT 7000.0 182.14285
+V setCursor SELECTION
+M plan SCALE 0.01 10.0
+A call c.getScale
+R 10.0
+A call c.setScale d:0.1234567891
+V setScale 0.12345679
+M obs WIDTH 48.57143 150.984
+M obs DEPTH 19.428572 60.264
+M obs HEIGHT 182.14285 567.0
+V setCursor SELECTION
+M plan SCALE 10.0 0.12345679
+A call c.getScale
+R 0.12345679
+A call obs.getPlanScale
+R 3.24
+A call c.setScale 0.3
+V setScale 0.3
+M obs WIDTH 150.984 62.133327
+M obs DEPTH 60.264 24.8
+M obs HEIGHT 567.0 233.33331
+V setCursor SELECTION
+M plan SCALE 0.12345679 0.3
+A call obs.getPlanScale
+R 1.3333333
+A call c.setScale 0.0102
+V setScale 0.0102
+M obs WIDTH 62.133327 1827.4509
+M obs DEPTH 24.8 729.4118
+M obs HEIGHT 233.33331 6862.745
+V setCursor SELECTION
+M plan SCALE 0.3 0.0102
+A call obs.getPlanScale
+R 39.215687
+A call c.setScale 0.01050
+V setScale 0.0105
+M obs WIDTH 1827.4509 1775.238
+M obs DEPTH 729.4118 708.5714
+M obs HEIGHT 6862.745 6666.6665
+V setCursor SELECTION
+M plan SCALE 0.0102 0.0105
+A call obs.getPlanScale
+R 38.095238
+A call home.getProperty s:com.eteks.sweethome3d.SweetHome3D.PlanScale
+R '0.0105'
+A call c.getMinimumScale
+R 0.01
+A call c.getMaximumScale
+R 10.0
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=0.0105
+@ the scale of the home is restored with the controller and the mouse follows the zoom
+A call home.setProperty s:com.eteks.sweethome3d.SweetHome3D.PlanScale s:2.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+V setScale 2.5
+V setCursor SELECTION
+A listen plan
+A call c.getScale
+R 2.5
+A call c.pressMouse 100 200 1 false false false false
+V setResizeIndicatorVisible false
+M plan MODIFICATION_STATE false true
+A call c.releaseMouse 100 200
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+M plan MODIFICATION_STATE true false
+A call c.moveMouse 123.25 456.5
+V setCursor SELECTION
+A call c.setScale 4
+V setScale 4.0
+V setCursor SELECTION
+M plan SCALE 2.5 4.0
+A call c.getXLastMouseMove
+R 77.0
+A call c.getYLastMouseMove
+R 285.25
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+M plan SCALE 4.0 0.5
+A call c.getXLastMouseMove
+R 616.0
+A call c.getYLastMouseMove
+R 2282.0
+A call c.getMode
+R SELECTION
+@ the dialog of the only selected item opens by its kind, and nothing opens for two items or none
+A piece p1 50 30 80 100 50 0 0.5
+A wall w1 0 0 300 0 7.5 250
+A room r1 0,0;300,0;300,200
+A label l1 Kitchen 50 50
+A poly pl1 0,0;100,0
+A dim d1 0 120 100 120 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.modifySelectedItem
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createHomeFurnitureView preferences controller
+V displayView HomeFurniture-view plan-view
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createWallView preferences controller
+V displayView Wall-view plan-view
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createRoomView preferences controller
+V displayView Room-view plan-view
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createPolylineView preferences controller
+V displayView Polyline-view plan-view
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createDimensionLineView true preferences controller
+V displayView DimensionLine-view plan-view
+A select l1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createLabelView true preferences controller
+V displayView Label-view plan-view
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createCompassView preferences controller
+V displayView Compass-view plan-view
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.modifySelectedItem
+F createObserverCameraView preferences controller
+V displayView ObserverCamera-view plan-view
+A select w1 r1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A call c.modifySelectedItem
+A select
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A call c.modifySelectedWalls
+A call c.modifySelectedRooms
+A call c.modifySelectedLabels
+A call c.modifySelectedPolylines
+A call c.modifySelectedDimensionLines
+A call c.modifySelectedFurniture
+A call c.modifyObserverCamera
+F createObserverCameraView preferences controller
+V displayView ObserverCamera-view plan-view
+@ a label and a dimension line are created by their controllers at the given point
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.createLabel 12.5 -7.25
+F createLabelView false preferences controller
+V displayView Label-view plan-view
+A call c.createDimensionLine d:10.123456789 20.5
+F createDimensionLineView false preferences controller
+V displayView DimensionLine-view plan-view
+@ all the items of the selected level are selected, those of the base plan left out when it is locked
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A wall w1 0 0 300 0 7.5 250 level=l1
+A wall w2 0 100 300 100 7.5 250 level=l2
+A room r1 0,0;100,0;100,50 level=l1
+A room r2 0,0;100,0;100,50 level=l2
+A piece p1 50 30 80 100 50 0 0.5 level=l1
+A piece p2 50 30 80 100 50 0 0.5 level=l2
+A piece p3 50 30 80 100 50 0 0.5 movable=false level=l1
+A label lb1 Hall 20 20 level=l1
+A dim d1 0 120 100 120 20 level=l2
+A poly pl1 0,0;100,0 level=l1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l1
+M home SELECTED_LEVEL null l1
+A call c.selectAll
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 r1 pl1 lb1 p1 p3 compass
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=l1
+RM r2 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=l2
+PL pl1 [[0.0, 0.0], [100.0, 0.0]] closed=false th=1.0 lvl=l1
+D d1 0.0 120.0 100.0 120.0 offset=20.0 lvl=l2
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=l1
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p2 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l2
+P p3 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+S SEL w1 r1 pl1 lb1 p1 p3 compass selLevel=l1 locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.lockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible true
+M selection p1
+U posted undoLockBasePlan undo=Undo undoLockBasePlan redo=Redo undoLockBasePlan significant=true
+A call c.selectAll
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=true
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=l1
+RM r2 [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] lvl=l2
+PL pl1 [[0.0, 0.0], [100.0, 0.0]] closed=false th=1.0 lvl=l1
+D d1 0.0 120.0 100.0 120.0 offset=20.0 lvl=l2
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=l1
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p2 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l2
+P p3 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+S SEL p1 selLevel=l1 locked=true allLevels=false mode=SELECTION scale=1.0
+A selectlevel l2
+M home SELECTED_LEVEL l1 l2
+A call c.selectAll
+V setResizeIndicatorVisible true
+M selection p2
+V makeSelectionVisible
+A call c.unlockBasePlan
+M home BASE_PLAN_LOCKED true false
+U posted undoUnlockBasePlan undo=Undo undoUnlockBasePlan redo=Redo undoUnlockBasePlan significant=true
+A call c.selectAll
+V setResizeIndicatorVisible false
+M selection w2 r2 d1 p2 compass
+V makeSelectionVisible
+@ all the items of all the levels are selected, those of the base plan left out when it is locked
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250 viewable=false
+A wall w1 0 0 300 0 7.5 250 level=l1
+A wall w2 0 100 300 100 7.5 250 level=l2
+A piece p1 50 30 80 100 50 0 0.5 level=l1
+A piece p3 50 30 80 100 50 0 0.5 movable=false level=l2
+A label lb1 Hall 20 20 level=l1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A selectlevel l1
+M home SELECTED_LEVEL null l1
+A call c.selectAllAtAllLevels
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 lb1 p1 compass
+M home ALL_LEVELS_SELECTION false true
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=false
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=l1
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p3 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l2
+S SEL w1 lb1 p1 compass selLevel=l1 locked=false allLevels=true mode=SELECTION scale=1.0
+A call c.lockBasePlan
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible true
+M selection p1
+U posted undoLockBasePlan undo=Undo undoLockBasePlan redo=Redo undoLockBasePlan significant=true
+A call c.selectAllAtAllLevels
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=false
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=l1
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p3 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l2
+S SEL p1 selLevel=l1 locked=true allLevels=true mode=SELECTION scale=1.0
+A call c.selectAll
+V setResizeIndicatorVisible true
+M selection p1
+V makeSelectionVisible
+M home ALL_LEVELS_SELECTION true false
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=false
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l1
+W w2 0.0 100.0 300.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+LB lb1 'Hall' 20.0 20.0 0.0 lvl=l1
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l1
+P p3 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=l2
+S SEL p1 selLevel=l1 locked=true allLevels=false mode=SELECTION scale=1.0
+@ without levels all the items are selected, and the compass is part of the selection
+A wall w1 0 0 300 0 7.5 250
+A piece p1 50 30 80 100 50 0 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.selectAll
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 p1 compass
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=null
+S SEL w1 p1 compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.selectAllAtAllLevels
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 p1 compass
+M home ALL_LEVELS_SELECTION false true
+A state
+W w1 0.0 0.0 300.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 50.0 elev=0.0 angle=0.5 50.0x30.0x80.0 lvl=null
+S SEL w1 p1 compass selLevel=null locked=false allLevels=true mode=SELECTION scale=1.0
+@ the rooms and the walls to detect are those of the selected level and of the one next to it
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A level l3 Second 524 12 250
+A level l4 Same 524 12 250
+A wall w1 0 0 300 0 7.5 250 level=l1
+A wall w2 0 100 300 100 7.5 250 level=l2
+A wall w3 0 200 300 200 7.5 250 level=l3
+A wall w4 0 300 300 300 7.5 250 level=l4
+A room r1 0,0;100,0;100,50 level=l1
+A room r2 0,0;100,0;100,50 level=l2
+A room r3 0,0;100,0;100,50 level=l3
+A room r4 0,0;100,0;100,50 level=l4
+A call r1.setCeilingVisible false
+A call r2.setFloorVisible false
+A call r3.setFloorVisible false
+A call r3.setCeilingVisible false
+A call r4.setFloorVisible false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A selectlevel l1
+A call c.getDetectableRoomsAtSelectedLevel
+R [r1]
+A call c.getDetectableWallsAtSelectedLevel
+R [w1,w2]
+A selectlevel l2
+A call c.getDetectableRoomsAtSelectedLevel
+R [r2]
+A call c.getDetectableWallsAtSelectedLevel
+R [w1,w2]
+A selectlevel l3
+A call c.getDetectableRoomsAtSelectedLevel
+R [r2,r3]
+A call c.getDetectableWallsAtSelectedLevel
+R [w2,w3]
+A selectlevel l4
+A call c.getDetectableRoomsAtSelectedLevel
+R [r3,r4]
+A call c.getDetectableWallsAtSelectedLevel
+R [w3,w4]
+A selectlevel null
+A call c.getDetectableRoomsAtSelectedLevel
+R [r1,r2,r3,r4]
+A call c.getDetectableWallsAtSelectedLevel
+R [w1,w2,w3,w4]
+@ a single level and the selected level of a home without levels detect everything
+A wall w1 0 0 300 0 7.5 250
+A room r1 0,0;100,0;100,50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDetectableRoomsAtSelectedLevel
+R [r1]
+A call c.getDetectableWallsAtSelectedLevel
+R [w1]
+A level l1 Ground 0 12 250
+A call c.getDetectableRoomsAtSelectedLevel
+R [r1]
+A call c.getDetectableWallsAtSelectedLevel
+R [w1]
+@ walls joined to the start or the end of a wall outside the selection are flipped by their own ends
+A wall w1 0 0 100 0 7.5 250
+A wall wa 0 100 0 0 7.5 250
+A wall wb 100 100 100 0 7.5 250
+A wall wc -50 0 0 0 7.5 250
+A wall wd 100 0 150 0 7.5 250
+A call w1.setWallAtStart i:wa
+A call wa.setWallAtStart i:w1
+A call w1.setWallAtEnd i:wb
+A call wb.setWallAtEnd i:w1
+A call wc.setWallAtEnd i:w1
+A call wd.setWallAtStart i:w1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.flipHorizontally
+M w1 X_START 0.0 100.0
+M wa X_START 0.0 100.0
+M w1 X_END 100.0 0.0
+M wb X_END 100.0 0.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 100.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=wa end=wb lvl=null
+W wa 100.0 100.0 0.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W wb 100.0 100.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W wc -50.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W wd 100.0 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M w1 X_START 100.0 -9.053299
+M wa X_START 100.0 -9.053299
+M w1 X_END 0.0 90.9467
+M wb X_END 0.0 90.9467
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.flipVertically
+M wa Y_START 100.0 -100.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 -9.053299 0.0 90.9467 0.0 th=7.5 h=250.0 arc=null start=wa end=wb lvl=null
+W wa -9.053299 -100.0 0.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+W wb 100.0 100.0 90.9467 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W wc -50.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W wd 100.0 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M wa Y_START -100.0 100.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call w1.setWallAtStart i:wc
+M w1 WALL_AT_START wa wc
+M wa WALL_AT_START w1 null
+A call w1.setWallAtEnd i:wd
+M w1 WALL_AT_END wb wd
+M wb WALL_AT_END w1 null
+A call wc.setWallAtEnd i:w1
+A call wd.setWallAtStart i:w1
+A select w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.flipHorizontally
+M w1 X_START -9.053299 90.9467
+M wc X_END 0.0 81.8934
+M w1 X_END 90.9467 -9.053299
+M wd X_START 100.0 -18.106598
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 90.9467 0.0 -9.053299 0.0 th=7.5 h=250.0 arc=null start=wc end=wd lvl=null
+W wa -9.053299 100.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W wb 100.0 100.0 90.9467 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W wc -50.0 0.0 81.8934 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W wd -18.106598 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.flipVertically
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 90.9467 0.0 -9.053299 0.0 th=7.5 h=250.0 arc=null start=wc end=wd lvl=null
+W wa -9.053299 100.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W wb 100.0 100.0 90.9467 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W wc -50.0 0.0 81.8934 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W wd -18.106598 0.0 150.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ aligned walls are joined at the closest end of the second wall or at its only free end
+A wall w1 0 0 100 0 7.5 250
+A wall w2 -200 0 -100 0 7.5 250
+A wall w3 400 0 500 0 7.5 250
+A wall w4 -100 0 -50 0 7.5 250
+A wall w5 600 0 700 0 7.5 250
+A wall w6 -100 0 -200 0 7.5 250
+A call w5.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 w2
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+A call c.joinSelectedWalls
+M w1 X_START 0.0 -100.0
+M w1 WALL_AT_START null w2
+M w2 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 w2
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 -100.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=null lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_START w2 null
+M w2 WALL_AT_END w1 null
+M w1 X_START -100.0 0.0
+V setResizeIndicatorVisible false
+M selection w1 w2
+V makeSelectionVisible
+A select w1 w3
+V setResizeIndicatorVisible false
+M selection w1 w3
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_END 100.0 400.0
+M w1 WALL_AT_END null w3
+M w3 WALL_AT_START null w1
+V setResizeIndicatorVisible false
+M selection w1 w3
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=w3 lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=null lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w3 null
+M w3 WALL_AT_START w1 null
+M w1 X_END 400.0 100.0
+V setResizeIndicatorVisible false
+M selection w1 w3
+V makeSelectionVisible
+A select w2 w1
+V setResizeIndicatorVisible false
+M selection w2 w1
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w2 X_END -100.0 0.0
+M w2 WALL_AT_END null w1
+M w1 WALL_AT_START null w2
+V setResizeIndicatorVisible false
+M selection w2 w1
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w2 end=null lvl=null
+W w2 -200.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=null lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w2 w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w2 WALL_AT_END w1 null
+M w1 WALL_AT_START w2 null
+M w2 X_END 0.0 -100.0
+V setResizeIndicatorVisible false
+M selection w2 w1
+V makeSelectionVisible
+A select w5 w1
+V setResizeIndicatorVisible false
+M selection w5 w1
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w5 X_END 700.0 100.0
+M w5 WALL_AT_END null w1
+M w1 WALL_AT_END null w5
+V setResizeIndicatorVisible false
+M selection w5 w1
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w5 600.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=w1 lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w5 w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w5 WALL_AT_END w1 null
+M w1 WALL_AT_END w5 null
+M w5 X_END 100.0 700.0
+V setResizeIndicatorVisible false
+M selection w5 w1
+V makeSelectionVisible
+A select w1 w5
+V setResizeIndicatorVisible false
+M selection w1 w5
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_END 100.0 700.0
+M w1 WALL_AT_END null w5
+M w5 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 w5
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=w1 lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w5 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END w5 null
+M w5 WALL_AT_END w1 null
+M w1 X_END 700.0 100.0
+V setResizeIndicatorVisible false
+M selection w1 w5
+V makeSelectionVisible
+A select w1 w6
+V setResizeIndicatorVisible false
+M selection w1 w6
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_START 0.0 -100.0
+M w1 WALL_AT_START null w6
+M w6 WALL_AT_START null w1
+V setResizeIndicatorVisible false
+M selection w1 w6
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 -100.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w6 end=null lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=null lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 w6 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_START w6 null
+M w6 WALL_AT_START w1 null
+M w1 X_START -100.0 0.0
+V setResizeIndicatorVisible false
+M selection w1 w6
+V makeSelectionVisible
+A call w1.setWallAtEnd i:w3
+M w1 WALL_AT_END null w3
+A select w1 w4
+V setResizeIndicatorVisible false
+M selection w1 w4
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_START 0.0 -50.0
+M w1 WALL_AT_START null w4
+M w4 WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 w4
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 -50.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=w4 end=w3 lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 400.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=null end=w5 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=w1 lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=w3 end=null lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 w4 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_START w4 null
+M w4 WALL_AT_END w1 null
+M w3 WALL_AT_END w5 w1
+M w5 WALL_AT_START w3 null
+M w1 X_START -50.0 0.0
+V setResizeIndicatorVisible false
+M selection w1 w4
+V makeSelectionVisible
+A select w3 w4
+V setResizeIndicatorVisible false
+M selection w3 w4
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w3 X_START 400.0 -50.0
+M w3 WALL_AT_START null w4
+M w4 WALL_AT_END null w3
+V setResizeIndicatorVisible false
+M selection w3 w4
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=w3 lvl=null
+W w2 -200.0 0.0 -100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w3 -50.0 0.0 500.0 0.0 th=7.5 h=250.0 arc=null start=w4 end=w1 lvl=null
+W w4 -100.0 0.0 -50.0 0.0 th=7.5 h=250.0 arc=null start=null end=w3 lvl=null
+W w5 600.0 0.0 700.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w6 -100.0 0.0 -200.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w3 w4 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the joins of a wall are restored by the undo of a join, whichever the end of its neighbour they were at
+A wall w1 0 0 100 0 7.5 250
+A wall ja 150 -50 150 50 7.5 250
+A wall xa 150 -150 150 -50 7.5 250
+A wall jb 250 -50 250 50 7.5 250
+A wall xb 250 -50 300 -150 7.5 250
+A wall jc 350 -50 350 50 7.5 250
+A wall yc 350 50 350 150 7.5 250
+A wall jd 450 -50 450 50 7.5 250
+A wall yd 450 150 450 50 7.5 250
+A call ja.setWallAtStart i:xa
+A call xa.setWallAtEnd i:ja
+A call jb.setWallAtStart i:xb
+A call xb.setWallAtStart i:jb
+A call jc.setWallAtEnd i:yc
+A call yc.setWallAtStart i:jc
+A call jd.setWallAtEnd i:yd
+A call yd.setWallAtEnd i:jd
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 ja
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 ja
+A call c.joinSelectedWalls
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null ja
+M ja Y_END 50.0 0.0
+M ja WALL_AT_END null w1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 ja
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END ja null
+M ja WALL_AT_END w1 null
+M w1 X_END 150.0 100.0
+M ja Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 ja
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W ja 150.0 -50.0 150.0 50.0 th=7.5 h=250.0 arc=null start=xa end=null lvl=null
+W xa 150.0 -150.0 150.0 -50.0 th=7.5 h=250.0 arc=null start=null end=ja lvl=null
+W jb 250.0 -50.0 250.0 50.0 th=7.5 h=250.0 arc=null start=xb end=null lvl=null
+W xb 250.0 -50.0 300.0 -150.0 th=7.5 h=250.0 arc=null start=jb end=null lvl=null
+W jc 350.0 -50.0 350.0 50.0 th=7.5 h=250.0 arc=null start=null end=yc lvl=null
+W yc 350.0 50.0 350.0 150.0 th=7.5 h=250.0 arc=null start=jc end=null lvl=null
+W jd 450.0 -50.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=yd lvl=null
+W yd 450.0 150.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=jd lvl=null
+S SEL w1 ja selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoJoinWallsName
+M w1 X_END 100.0 150.0
+M w1 WALL_AT_END null ja
+M ja Y_END 50.0 0.0
+M ja WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 ja
+V makeSelectionVisible
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END ja null
+M ja WALL_AT_END w1 null
+M w1 X_END 150.0 100.0
+M ja Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 ja
+V makeSelectionVisible
+A select w1 jb
+V setResizeIndicatorVisible false
+M selection w1 jb
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_END 100.0 250.0
+M w1 WALL_AT_END null jb
+M jb Y_END 50.0 0.0
+M jb WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 jb
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END jb null
+M jb WALL_AT_END w1 null
+M w1 X_END 250.0 100.0
+M jb Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 jb
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W ja 150.0 -50.0 150.0 50.0 th=7.5 h=250.0 arc=null start=xa end=null lvl=null
+W xa 150.0 -150.0 150.0 -50.0 th=7.5 h=250.0 arc=null start=null end=ja lvl=null
+W jb 250.0 -50.0 250.0 50.0 th=7.5 h=250.0 arc=null start=xb end=null lvl=null
+W xb 250.0 -50.0 300.0 -150.0 th=7.5 h=250.0 arc=null start=jb end=null lvl=null
+W jc 350.0 -50.0 350.0 50.0 th=7.5 h=250.0 arc=null start=null end=yc lvl=null
+W yc 350.0 50.0 350.0 150.0 th=7.5 h=250.0 arc=null start=jc end=null lvl=null
+W jd 450.0 -50.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=yd lvl=null
+W yd 450.0 150.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=jd lvl=null
+S SEL w1 jb selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoJoinWallsName
+M w1 X_END 100.0 250.0
+M w1 WALL_AT_END null jb
+M jb Y_END 50.0 0.0
+M jb WALL_AT_END null w1
+V setResizeIndicatorVisible false
+M selection w1 jb
+V makeSelectionVisible
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END jb null
+M jb WALL_AT_END w1 null
+M w1 X_END 250.0 100.0
+M jb Y_END 0.0 50.0
+V setResizeIndicatorVisible false
+M selection w1 jb
+V makeSelectionVisible
+A select w1 jc
+V setResizeIndicatorVisible false
+M selection w1 jc
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_END 100.0 350.0
+M w1 WALL_AT_END null jc
+M jc Y_START -50.0 0.0
+M jc WALL_AT_START null w1
+V setResizeIndicatorVisible false
+M selection w1 jc
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END jc null
+M jc WALL_AT_START w1 null
+M w1 X_END 350.0 100.0
+M jc Y_START 0.0 -50.0
+V setResizeIndicatorVisible false
+M selection w1 jc
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W ja 150.0 -50.0 150.0 50.0 th=7.5 h=250.0 arc=null start=xa end=null lvl=null
+W xa 150.0 -150.0 150.0 -50.0 th=7.5 h=250.0 arc=null start=null end=ja lvl=null
+W jb 250.0 -50.0 250.0 50.0 th=7.5 h=250.0 arc=null start=xb end=null lvl=null
+W xb 250.0 -50.0 300.0 -150.0 th=7.5 h=250.0 arc=null start=jb end=null lvl=null
+W jc 350.0 -50.0 350.0 50.0 th=7.5 h=250.0 arc=null start=null end=yc lvl=null
+W yc 350.0 50.0 350.0 150.0 th=7.5 h=250.0 arc=null start=jc end=null lvl=null
+W jd 450.0 -50.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=yd lvl=null
+W yd 450.0 150.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=jd lvl=null
+S SEL w1 jc selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoJoinWallsName
+M w1 X_END 100.0 350.0
+M w1 WALL_AT_END null jc
+M jc Y_START -50.0 0.0
+M jc WALL_AT_START null w1
+V setResizeIndicatorVisible false
+M selection w1 jc
+V makeSelectionVisible
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END jc null
+M jc WALL_AT_START w1 null
+M w1 X_END 350.0 100.0
+M jc Y_START 0.0 -50.0
+V setResizeIndicatorVisible false
+M selection w1 jc
+V makeSelectionVisible
+A select w1 jd
+V setResizeIndicatorVisible false
+M selection w1 jd
+V makeSelectionVisible
+A call c.joinSelectedWalls
+M w1 X_END 100.0 450.0
+M w1 WALL_AT_END null jd
+M jd Y_START -50.0 0.0
+M jd WALL_AT_START null w1
+V setResizeIndicatorVisible false
+M selection w1 jd
+V makeSelectionVisible
+U posted undoJoinWallsName undo=Undo undoJoinWallsName redo=Redo undoJoinWallsName significant=true
+A undo
+U undo Undo undoJoinWallsName
+M w1 WALL_AT_END jd null
+M jd WALL_AT_START w1 null
+M w1 X_END 450.0 100.0
+M jd Y_START 0.0 -50.0
+V setResizeIndicatorVisible false
+M selection w1 jd
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W ja 150.0 -50.0 150.0 50.0 th=7.5 h=250.0 arc=null start=xa end=null lvl=null
+W xa 150.0 -150.0 150.0 -50.0 th=7.5 h=250.0 arc=null start=null end=ja lvl=null
+W jb 250.0 -50.0 250.0 50.0 th=7.5 h=250.0 arc=null start=xb end=null lvl=null
+W xb 250.0 -50.0 300.0 -150.0 th=7.5 h=250.0 arc=null start=jb end=null lvl=null
+W jc 350.0 -50.0 350.0 50.0 th=7.5 h=250.0 arc=null start=null end=yc lvl=null
+W yc 350.0 50.0 350.0 150.0 th=7.5 h=250.0 arc=null start=jc end=null lvl=null
+W jd 450.0 -50.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=yd lvl=null
+W yd 450.0 150.0 450.0 50.0 th=7.5 h=250.0 arc=null start=null end=jd lvl=null
+S SEL w1 jd selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoJoinWallsName
+M w1 X_END 100.0 450.0
+M w1 WALL_AT_END null jd
+M jd Y_START -50.0 0.0
+M jd WALL_AT_START null w1
+V setResizeIndicatorVisible false
+M selection w1 jd
+V makeSelectionVisible
+@ a room without a name flips its name offsets with the base offset of the sample text
+A room r1 0,0;100,0;100,50
+A call r1.setNameXOffset 9
+A call r1.setNameYOffset 4
+A call r1.setAreaXOffset -6
+A call r1.setAreaYOffset 8
+A call r1.setNameAngle 0.7
+A piece p1 50 30 80 100 50 0 0
+A call p1.setName null
+A call p1.setNameXOffset 3
+A call p1.setNameYOffset 2
+A call p1.setNameAngle 1.2
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1 p1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection r1 p1
+A call c.flipVertically
+V getTextBounds 'Ag' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds '0.25 m²' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Ag' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]]
+M r1 NAME_Y_OFFSET 4.0 -4.0
+M r1 NAME_X_OFFSET 9.0 12.221088
+M r1 NAME_Y_OFFSET -4.0 -0.17578888
+M r1 AREA_Y_OFFSET 8.0 -8.0
+M r1 AREA_Y_OFFSET -8.0 -3.0
+M r1 NAME_ANGLE 0.7 5.583185
+M p1 Y 50.0 15.0
+M p1 ANGLE 0.0 3.1415927
+M p1 NAME_Y_OFFSET 2.0 -2.0
+M p1 NAME_X_OFFSET 3.0 7.6601954
+M p1 NAME_Y_OFFSET -2.0 -0.18821144
+M p1 NAME_ANGLE 1.2 5.083185
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+RM r1 [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]] lvl=null
+P p1 100.0 15.0 elev=0.0 angle=3.1415927 50.0x30.0x80.0 lvl=null
+S SEL r1 p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoFlipName
+M r1 POINTS [[0.0, 65.0], [100.0, 65.0], [100.0, 15.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]]
+M r1 NAME_Y_OFFSET -0.17578888 0.17578888
+M r1 NAME_X_OFFSET 12.221088 9.0
+M r1 NAME_Y_OFFSET 0.17578888 3.9999993
+M r1 AREA_Y_OFFSET -3.0 3.0
+M r1 AREA_Y_OFFSET 3.0 8.0
+M r1 NAME_ANGLE 5.583185 0.7000001
+M p1 Y 15.0 50.0
+M p1 ANGLE 3.1415927 0.0
+M p1 NAME_Y_OFFSET -0.18821144 0.18821144
+M p1 NAME_X_OFFSET 7.6601954 2.9999995
+M p1 NAME_Y_OFFSET 0.18821144 1.9999996
+M p1 NAME_ANGLE 5.083185 1.2000002
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+V setResizeIndicatorVisible false
+M selection r1 p1
+V makeSelectionVisible
+@ flipping items whose angles, offsets, extents and pitches are zero negates the zeros as Java's setters see them
+A wall w1 0 0 100 0 7.5 250 arc=0
+A room r1 0,0;100,0;100,50
+A call r1.setNameYOffset 0
+A call r1.setNameAngle 0
+A call r1.setAreaAngle 0
+A piece p1 50 30 80 100 50 0 0
+A call p1.setRoll 0
+A call p1.setNameXOffset 0
+A call p1.setNameYOffset 0
+A call p1.setNameAngle 0
+A dim d1 0 120 100 120 0
+A elevdim d2 300 40 0 250 0
+A call d2.setPitch 0
+A label lb1 Hall 20 20
+A call lb1.setAngle 0
+A label lb2 Pitched 120 25
+A call lb2.setPitch 0
+A call compass.setNorthDirection 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1 r1 p1 d1 d2 lb1 lb2 compass
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection w1 r1 p1 d1 d2 lb1 lb2 compass
+A call c.flipHorizontally
+V getTextBounds 'Ag' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds '0.25 m²' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M w1 X_START 0.0 150.0
+M w1 X_END 100.0 50.0
+M w1 ARC_EXTENT 0.0 -0.0
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] [[150.0, 0.0], [50.0, 0.0], [50.0, 50.0]]
+M p1 X 100.0 50.0
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M d1 X_START 0.0 50.0
+M d1 X_END 100.0 150.0
+M d2 X_START 300.0 -150.0
+M d2 X_END 300.0 -150.0
+M d2 PITCH 0.0 3.1415927
+M lb1 X 20.0 130.0
+M lb2 X 120.0 30.0
+M compass X -100.0 250.0
+V setResizeIndicatorVisible false
+M selection w1 r1 p1 d1 d2 lb1 lb2 compass
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A call c.flipVertically
+V getTextBounds 'Ag' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds '0.25 m²' TextStyle(24.0 false false CENTER) 0.0 0.0 0.0
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 0.0 0.0 0.0
+M w1 Y_START 0.0 116.25
+M w1 Y_END 0.0 116.25
+M w1 ARC_EXTENT -0.0 0.0
+M r1 POINTS [[150.0, 0.0], [50.0, 0.0], [50.0, 50.0]] [[150.0, 116.25], [50.0, 116.25], [50.0, 66.25]]
+M r1 NAME_Y_OFFSET 0.0 5.0
+M r1 AREA_Y_OFFSET 0.0 5.0
+M p1 Y 50.0 66.25
+M p1 ANGLE 0.0 3.1415927
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M d1 Y_START 120.0 -3.75
+M d1 Y_END 120.0 -3.75
+M d2 Y_START 40.0 76.25
+M d2 Y_END 40.0 76.25
+M d2 PITCH 3.1415927 -3.1415927
+M lb1 Y 20.0 96.25
+M lb2 Y 25.0 91.25
+M lb2 ANGLE 0.0 3.1415927
+M compass Y 50.0 66.25
+M compass NORTH_DIRECTION 0.0 3.1415927
+V setResizeIndicatorVisible false
+M selection w1 r1 p1 d1 d2 lb1 lb2 compass
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A undo
+U undo Undo undoFlipName
+M w1 Y_START 116.25 0.0
+M w1 Y_END 116.25 0.0
+M w1 ARC_EXTENT 0.0 -0.0
+M r1 POINTS [[150.0, 116.25], [50.0, 116.25], [50.0, 66.25]] [[150.0, 0.0], [50.0, 0.0], [50.0, 50.0]]
+M r1 NAME_Y_OFFSET 5.0 -5.0
+M r1 NAME_Y_OFFSET -5.0 0.0
+M r1 AREA_Y_OFFSET 5.0 -5.0
+M r1 AREA_Y_OFFSET -5.0 0.0
+M p1 Y 66.25 50.0
+M p1 ANGLE 3.1415927 0.0
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M d1 Y_START -3.75 120.0
+M d1 Y_END -3.75 120.0
+M d2 Y_START 76.25 40.0
+M d2 Y_END 76.25 40.0
+M d2 PITCH -3.1415927 3.1415927
+M lb1 Y 96.25 20.0
+M lb2 Y 91.25 25.0
+M lb2 ANGLE 3.1415927 0.0
+M compass Y 66.25 50.0
+M compass NORTH_DIRECTION 3.1415927 0.0
+V setResizeIndicatorVisible false
+M selection w1 r1 p1 d1 d2 lb1 lb2 compass
+V makeSelectionVisible
+A undo
+U undo Undo undoFlipName
+M w1 X_START 150.0 0.0
+M w1 X_END 50.0 100.0
+M w1 ARC_EXTENT -0.0 0.0
+M r1 POINTS [[150.0, 0.0], [50.0, 0.0], [50.0, 50.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]]
+M p1 X 50.0 100.0
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED true false
+M d1 X_START 50.0 0.0
+M d1 X_END 150.0 100.0
+M d2 X_START -150.0 300.0
+M d2 X_END -150.0 300.0
+M d2 PITCH 3.1415927 0.0
+M lb1 X 130.0 20.0
+M lb2 X 30.0 120.0
+M compass X 250.0 -100.0
+V setResizeIndicatorVisible false
+M selection w1 r1 p1 d1 d2 lb1 lb2 compass
+V makeSelectionVisible
+A redo
+U redo Redo undoFlipName
+M w1 X_START 0.0 150.0
+M w1 X_END 100.0 50.0
+M w1 ARC_EXTENT 0.0 -0.0
+M r1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 50.0]] [[150.0, 0.0], [50.0, 0.0], [50.0, 50.0]]
+M p1 X 100.0 50.0
+V getPieceOfFurnitureSizeInPlan p1
+M p1 MODEL_MIRRORED false true
+M d1 X_START 0.0 50.0
+M d1 X_END 100.0 150.0
+M d2 X_START 300.0 -150.0
+M d2 X_END 300.0 -150.0
+M d2 PITCH 0.0 3.1415927
+M lb1 X 20.0 130.0
+M lb2 X 120.0 30.0
+M compass X -100.0 250.0
+V setResizeIndicatorVisible false
+M selection w1 r1 p1 d1 d2 lb1 lb2 compass
+V makeSelectionVisible
+A state
+W w1 150.0 0.0 50.0 0.0 th=7.5 h=250.0 arc=-0.0 start=null end=null lvl=null
+RM r1 [[150.0, 0.0], [50.0, 0.0], [50.0, 50.0]] lvl=null
+D d1 50.0 120.0 150.0 120.0 offset=0.0 lvl=null
+D d2 -150.0 40.0 -150.0 40.0 offset=0.0 lvl=null
+LB lb1 'Hall' 130.0 20.0 0.0 lvl=null
+LB lb2 'Pitched' 30.0 25.0 0.0 lvl=null
+P p1 50.0 50.0 elev=0.0 angle=0.0 50.0x30.0x80.0 lvl=null
+S SEL w1 r1 p1 d1 d2 lb1 lb2 compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a null property given to addPropertyChangeListener or removePropertyChangeListener is a NullPointerException
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listenprop add null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()" because "property" is null
+A listenprop remove null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()" because "property" is null
+A listenprop add MODE
+A mode PANNING
+V setResizeIndicatorVisible false
+V setCursor PANNING
+M plan MODE SELECTION PANNING
+M plan MODE SELECTION PANNING
+A listenprop remove MODE
+A mode SELECTION
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+@ a wall with a height at end but no height of its own cannot be split, a wall with neither is
+A wall w1 0 0 100 0 7.5 250
+A wall w2 0 100 100 100 7.5 250
+A call w1.setHeight null
+A call w1.setHeightAtEnd 180
+A call w2.setHeight null
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.splitSelectedWall
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 X_END 100.0 50.0
+M n2 X_START 0.0 50.0
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n1 0.0 0.0 50.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n2 50.0 0.0 100.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A select w2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w2
+A call c.splitSelectedWall
+M walls ADD n3 -1
+M walls ADD n4 -1
+M n3 X_END 100.0 50.0
+M n4 X_START 0.0 50.0
+M n3 WALL_AT_END null n4
+M n4 WALL_AT_START null n3
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M walls DELETE w2 -1
+V setResizeIndicatorVisible true
+M selection n3
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n1 0.0 0.0 50.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n2 50.0 0.0 100.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n3 0.0 100.0 50.0 100.0 th=7.5 h=null arc=null start=null end=n4 lvl=null
+W n4 50.0 100.0 100.0 100.0 th=7.5 h=null arc=null start=n3 end=null lvl=null
+S SEL n3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call w2.setHeightAtEnd 100
+M w2 HEIGHT_AT_END null 100.0
+A call w2.setHeight 150
+M w2 HEIGHT null 150.0
+A select w2
+V setResizeIndicatorVisible true
+M selection w2
+V makeSelectionVisible
+A call c.reverseSelectedWallsDirection
+M w2 X_START 0.0 100.0
+M w2 X_END 100.0 0.0
+M w2 HEIGHT 150.0 100.0
+M w2 HEIGHT_AT_END 100.0 150.0
+V setResizeIndicatorVisible true
+M selection w2
+V makeSelectionVisible
+U posted undoReverseWallsDirectionName undo=Undo undoReverseWallsDirectionName redo=Redo undoReverseWallsDirectionName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n1 0.0 0.0 50.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n2 50.0 0.0 100.0 0.0 th=7.5 h=null arc=null start=null end=null lvl=null
+W n3 0.0 100.0 50.0 100.0 th=7.5 h=null arc=null start=null end=n4 lvl=null
+W n4 50.0 100.0 100.0 100.0 th=7.5 h=null arc=null start=n3 end=null lvl=null
+S SEL w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.reverseSelectedWallsDirection
+M w2 X_START 100.0 0.0
+M w2 X_END 0.0 100.0
+M w2 HEIGHT 100.0 150.0
+M w2 HEIGHT_AT_END 150.0 100.0
+V setResizeIndicatorVisible true
+M selection w2
+V makeSelectionVisible
+U posted undoReverseWallsDirectionName undo=Undo undoReverseWallsDirectionName redo=Redo undoReverseWallsDirectionName significant=true
+A call w1.setHeightAtEnd null
+M w1 HEIGHT_AT_END 180.0 null
+A call w1.setHeight 40
+M w1 HEIGHT null 40.0
+A select w1
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+A call c.reverseSelectedWallsDirection
+M w1 X_START 0.0 100.0
+M w1 X_END 100.0 0.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoReverseWallsDirectionName undo=Undo undoReverseWallsDirectionName redo=Redo undoReverseWallsDirectionName significant=true
+@ reversing a wall whose height at end equals its height, or whose sides are alike, fires no change of those
+A wall w1 0 0 100 0 7.5 250
+A call w1.setHeightAtEnd 250
+A call w1.setLeftSideColor c:ff0000
+A call w1.setRightSideColor c:ff0000
+A call w1.setLeftSideTexture tex:brick
+A call w1.setRightSideTexture tex2:brick
+A call w1.setLeftSideBaseboard bb:2,10
+A call w1.setRightSideBaseboard bb:2,10
+A call w1.setLeftSideShininess 0.5
+A call w1.setRightSideShininess 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.reverseSelectedWallsDirection
+M w1 X_START 0.0 100.0
+M w1 X_END 100.0 0.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoReverseWallsDirectionName undo=Undo undoReverseWallsDirectionName redo=Redo undoReverseWallsDirectionName significant=true
+A call c.flipHorizontally
+M w1 X_START 100.0 0.0
+M w1 X_END 0.0 100.0
+V setResizeIndicatorVisible true
+M selection w1
+V makeSelectionVisible
+U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

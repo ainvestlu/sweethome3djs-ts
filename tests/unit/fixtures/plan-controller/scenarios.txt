@@ -376,3 +376,1000 @@ wall n1 0 0 10 0 7.5 250
 wall n12 0 0 10 0 7.5 250
 wall w1 0 0 10 0 7.5 250
 wall w1 0 0 10 0 7.5 250
+@ a piece, a door and a group are flipped horizontally and vertically, with undo and redo
+piece p1 50 30 80 100 50 0 0.5
+piece p2 40 40 80 200 100 10 1 kind=door
+piece p3 60 20 40 300 150 0 -0.7 resizable=false
+call p1.setNameVisible true
+call p1.setNameXOffset 12
+call p1.setNameYOffset -7
+call p1.setNameAngle 0.4
+call p1.setNameStyle ts:18,LEFT
+call p3.setNameStyle ts:12,RIGHT
+call p3.setNameXOffset 5
+call p3.setNameYOffset 9
+group g1 Group p2 p3
+call g1.setNameVisible true
+call g1.setNameStyle ts:20,b
+new
+listen home
+select p1 g1
+call c.flipHorizontally
+state
+undo
+state
+redo
+call c.flipVertically
+state
+undo
+redo
+@ nothing selected flips nothing
+piece p1 50 30 80 100 50 0 0.5
+new
+listen home
+call c.flipHorizontally
+call c.flipVertically
+undo
+@ a piece with a roll that cannot be rotated and a piece that cannot be resized are flipped
+piece p1 50 30 80 100 50 0 0.5 resizable=false
+piece p2 50 30 80 300 50 0 0.5
+call p2.setRoll 0.3
+call p2.setModelMirrored true
+new
+listen home
+select p1 p2
+call c.flipHorizontally
+call p2.isHorizontallyRotatable
+call c.flipVertically
+state
+@ walls joined to a wall outside the selection are flipped with their neighbours
+wall w1 0 0 100 0 7.5 250
+wall w2 100 0 100 100 7.5 250 start=w1
+wall w3 200 0 200 -100 7.5 250 end=w1
+call w1.setWallAtEnd i:w2
+call w3.setWallAtStart i:w1
+call w1.setArcExtent 0.5
+call w2.setLeftSideColor c:ff0000
+call w2.setRightSideShininess 0.25
+call w2.setLeftSideTexture tex:brick
+call w2.setRightSideTexture tex2:brick
+call w2.setLeftSideBaseboard bb:2,10
+new
+listen home
+select w1
+call c.flipHorizontally
+state
+undo
+call c.flipVertically
+state
+undo
+redo
+@ walls with their neighbours in the selection flip once, and a wall with an arc extent flips it
+wall w1 0 0 100 0 7.5 250
+wall w2 100 0 100 100 7.5 250
+call w1.setWallAtEnd i:w2
+call w2.setWallAtStart i:w1
+call w2.setArcExtent 1.5
+new
+listen home
+select w1 w2
+call c.flipHorizontally
+call c.flipVertically
+state
+@ rooms, polylines, dimension lines, labels and the compass are flipped horizontally
+room r1 0,0;100,0;100,50;0,50
+call r1.setName s:Kitchen
+call r1.setNameXOffset 7
+call r1.setNameYOffset -3
+call r1.setNameStyle ts:18,LEFT
+call r1.setAreaVisible true
+call r1.setAreaXOffset 4
+call r1.setAreaStyle ts:12,RIGHT
+call r1.setNameAngle 0.3
+call r1.setAreaAngle -0.2
+poly pl1 10,10;60,40;90,10 closed=true
+dim d1 0 120 100 130 20
+elevdim d2 300 40 0 250 15
+call d2.setPitch 0.6
+label lb1 Hall 20 20
+call lb1.setAngle 0.9
+call lb1.setStyle ts:14,LEFT
+label lb2 Pitched 120 25
+call lb2.setPitch 0.4
+call lb2.setAngle 0.2
+call lb2.setStyle ts:14,RIGHT
+call compass.setX 250
+call compass.setY 40
+call compass.setNorthDirection 0.8
+new
+listen home
+select r1 pl1 d1 d2 lb1 lb2 compass obs
+call c.flipHorizontally
+state
+undo
+state
+redo
+@ rooms, polylines, dimension lines, labels and the compass are flipped vertically
+room r1 0,0;100,0;100,50;0,50
+call r1.setName s:Kitchen
+call r1.setNameXOffset 7
+call r1.setNameYOffset -3
+call r1.setNameStyle ts:18,LEFT
+call r1.setAreaVisible true
+call r1.setAreaXOffset 4
+call r1.setAreaYOffset 11
+call r1.setAreaStyle ts:12,RIGHT
+call r1.setNameAngle 0.3
+call r1.setAreaAngle -0.2
+poly pl1 10,10;60,40;90,10 closed=true
+dim d1 0 120 100 130 20
+elevdim d2 300 40 0 250 15
+call d2.setPitch 0.6
+label lb1 Hall 20 20
+call lb1.setAngle 0.9
+call lb1.setStyle ts:14,LEFT
+label lb2 Pitched 120 25
+call lb2.setPitch 0.4
+call lb2.setAngle 0.2
+call lb2.setStyle ts:14,RIGHT
+call compass.setX 250
+call compass.setY 40
+call compass.setNorthDirection 0.8
+new
+listen home
+select r1 pl1 d1 d2 lb1 lb2 compass obs
+call c.flipVertically
+state
+undo
+state
+redo
+@ the symmetry axis of a flip is the float middle of the selection
+piece p1 10 10 10 16777216 50 0 0
+piece p2 10 10 10 1.5 50 0 0.1
+piece p3 10 10 10 1.0000001 3.3333333 0 0.1
+new
+listen home
+select p1 p2
+call c.flipHorizontally
+state
+undo
+select p2 p3
+call c.flipHorizontally
+call c.flipVertically
+state
+@ the base plan is locked with a mixed selection and unlocked, with undo and redo
+piece p1 50 30 80 100 50 0 0.5
+piece p2 40 40 80 200 100 0 0 movable=false
+piece p3 40 40 80 300 100 0 0 kind=door
+wall w1 0 0 100 0 7.5 250
+room r1 0,0;100,0;100,50
+label lb1 Hall 20 20
+new
+listen home
+select p1 p2 p3 w1 r1 lb1 compass obs
+call c.lockBasePlan
+call c.lockBasePlan
+state
+undo
+state
+redo
+call c.unlockBasePlan
+call c.unlockBasePlan
+state
+undo
+redo
+undo
+undo
+@ locking with the selection of all levels keeps the flag, unlocking clears it
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece p1 50 30 80 100 50 0 0.5 level=l1
+piece p2 40 40 80 200 100 0 0 movable=false level=l2
+new
+listen home
+call home.setAllLevelsSelection true
+select p1 p2
+call c.lockBasePlan
+state
+call c.unlockBasePlan
+state
+undo
+state
+redo
+@ the predicates of the items answer for every kind of item
+piece p1 50 30 80 100 50 0 0.5
+piece p2 40 40 80 200 100 0 0 movable=false resizable=false
+piece p3 40 40 80 300 100 0 0 kind=door
+wall w1 0 0 100 0 7.5 250
+room r1 0,0;100,0;100,50
+new
+call c.isItemPartOfBasePlan i:p1
+call c.isItemPartOfBasePlan i:p2
+call c.isItemPartOfBasePlan i:p3
+call c.isItemPartOfBasePlan i:w1
+call c.isItemPartOfBasePlan i:r1
+call c.isItemPartOfBasePlan i:obs
+call c.isItemPartOfBasePlan i:compass
+call c.isItemPartOfBasePlan null
+call c.isItemMovable i:p1
+call c.isItemMovable i:p2
+call c.isItemMovable i:w1
+call c.isItemMovable null
+call c.isItemResizable i:p1
+call c.isItemResizable i:p2
+call c.isItemResizable i:w1
+call c.isItemResizable null
+call c.isItemDeletable i:p1
+call c.isItemDeletable i:p2
+call c.isItemDeletable i:w1
+call c.isItemDeletable i:compass
+call c.isItemDeletable i:obs
+call c.isItemDeletable null
+lock true
+call c.isItemMovable i:p1
+call c.isItemDeletable i:p1
+call c.isItemDeletable i:p2
+call c.isItemDeletable i:p3
+@ two walls crossing are joined at their intersection, with undo and redo
+wall w1 0 0 100 0 7.5 250
+wall w2 150 -50 150 50 7.5 250
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+state
+undo
+state
+redo
+@ walls that cannot be joined are left alone
+wall w1 0 0 100 0 7.5 250
+wall w2 0 50 100 50 7.5 250
+wall w3 200 0 300 0 7.5 250 arc=0.5
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+select w1 w3
+call c.joinSelectedWalls
+select w1
+call c.joinSelectedWalls
+select w1 w2 w3
+call c.joinSelectedWalls
+undo
+@ aligned walls are joined at the free end of the second wall, or at the closest end
+wall w1 0 0 100 0 7.5 250
+wall w2 200 0 300 0 7.5 250
+wall w3 400 0 500 0 7.5 250 start=w2
+wall w4 -300 0 -200 0 7.5 250
+call w2.setWallAtEnd i:w3
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+state
+undo
+select w1 w4
+call c.joinSelectedWalls
+state
+undo
+select w4 w1
+call c.joinSelectedWalls
+state
+@ the walls of a selection that has more than two free walls are sorted by their distance to the first
+wall w1 0 0 100 0 7.5 250
+wall w2 150 -50 150 50 7.5 250
+wall w3 400 -50 400 50 7.5 250
+new
+listen home
+select w1 w3 w2
+call c.joinSelectedWalls
+state
+undo
+@ walls with one free end and walls joined on both ends are joined by their free ends
+wall w1 0 0 100 0 7.5 250
+wall w2 150 -50 150 50 7.5 250
+wall w3 150 50 150 150 7.5 250 start=w2
+call w2.setWallAtEnd i:w3
+wall w4 100 100 200 100 7.5 250
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+state
+undo
+select w4 w2
+call c.joinSelectedWalls
+state
+@ the walls of a selection are reversed with their joins, arc extents and heights at end, with undo and redo
+wall w1 0 0 100 0 7.5 250
+wall w2 100 0 100 100 7.5 250 start=w1
+wall w3 200 0 200 -100 7.5 250
+call w1.setWallAtEnd i:w2
+call w3.setWallAtEnd i:w1
+call w1.setWallAtStart i:w3
+call w1.setArcExtent 0.5
+call w2.setHeightAtEnd 180
+call w2.setLeftSideColor c:ff0000
+call w2.setRightSideShininess 0.25
+call w2.setLeftSideTexture tex:brick
+call w2.setRightSideTexture tex2:brick
+call w2.setLeftSideBaseboard bb:2,10
+call w2.setRightSideBaseboard bb:3,12,ff
+new
+listen home
+select w1 w2
+call c.reverseSelectedWallsDirection
+state
+undo
+state
+redo
+undo
+select w1
+call c.reverseSelectedWallsDirection
+state
+@ reversing with no wall selected does nothing
+piece p1 50 30 80 100 50 0 0.5
+new
+listen home
+select p1
+call c.reverseSelectedWallsDirection
+undo
+@ a wall is split in two joined walls of equal length, with undo and redo
+wall w1 0 0 100 0 7.5 250
+wall w2 100 0 100 100 7.5 250 start=w1
+wall w3 -50 0 0 0 7.5 250
+call w1.setWallAtEnd i:w2
+call w3.setWallAtEnd i:w1
+call w1.setWallAtStart i:w3
+call w1.setHeightAtEnd 180
+call w1.setArcExtent 0.5
+new
+listen home
+call home.setBasePlanLocked false
+select w1
+call c.splitSelectedWall
+state
+undo
+state
+redo
+undo
+@ a wall joined by its starts, or by its ends, is split, and a selection of two walls is not
+wall w1 0 0 100 0 7.5 250
+wall w2 0 0 0 100 7.5 250 start=w1
+wall w3 100 0 100 100 7.5 250 end=w1
+call w1.setWallAtStart i:w2
+call w1.setWallAtEnd i:w3
+new
+listen home
+select w1
+call c.splitSelectedWall
+state
+undo
+select w1 w2
+call c.splitSelectedWall
+select p1
+call c.splitSelectedWall
+@ a wall of a level, split, stays on its level
+level l1 Ground 0 12 250
+wall w1 0.1 0.2 100.3 0.7 7.5 250 level=l1
+new
+listen home
+select w1
+call c.splitSelectedWall
+state
+undo
+state
+@ joining with no free wall in the selection fails on the first wall that is not there
+wall w1 0 0 100 0 7.5 250 arc=0.5
+wall w2 150 -50 150 50 7.5 250 arc=0.5
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+select
+call c.joinSelectedWalls
+@ the walls sorted by their distance to the first wall are compared as Double.compare does, a wall with a NaN end being the largest
+wall w1 0 0 100 0 7.5 250
+wall w2 150 -50 150 50 7.5 250 arc=0.5
+wall w3 90 90 NaN 90 7.5 250 arc=0.5
+wall w4 300 -50 300 50 7.5 250 arc=0.5
+new
+listen home
+select w1 w3 w2 w4
+call c.joinSelectedWalls
+state
+undo
+select w1 w4 w3 w2
+call c.joinSelectedWalls
+state
+@ two walls are parallel or not by the float differences of their coordinates, as Java computes them
+wall w1 0 0 100 0 7.5 250
+wall w2 0.1274 0.2142 100000016 872687.125 7.5 250
+wall w3 0.1685 0.2355 100000040 872687.375 7.5 250
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+state
+undo
+select w1 w3
+call c.joinSelectedWalls
+state
+@ bold is toggled on a label, a piece, a room and a dimension line, with undo and redo
+label lb1 Hall 20 20
+label lb2 Bold 40 20
+call lb2.setStyle ts:18,b
+piece p1 50 30 80 100 50 0 0
+call p1.setNameStyle ts:12,b
+piece p2 50 30 80 200 50 0 0
+call p2.setVisible false
+room r1 0,0;100,0;100,50
+room r2 200,0;300,0;300,50
+call r2.setNameStyle ts:18,b
+dim d1 0 120 100 130 20
+wall w1 0 0 100 0 7.5 250
+new
+listen home
+select lb1 lb2 p1 p2 r1 r2 d1 w1
+call c.toggleBoldStyle
+state
+undo
+redo
+call c.toggleBoldStyle
+select lb2 p1
+call c.toggleBoldStyle
+call c.toggleBoldStyle
+select r2
+call c.toggleBoldStyle
+select r1 d1
+call c.toggleBoldStyle
+select w1
+call c.toggleBoldStyle
+undo
+room r3 400,0;500,0;500,50
+call r3.setNameStyle ts:18,b
+select r3
+call c.toggleBoldStyle
+@ italic is toggled on a label, a piece, a room and a dimension line, with undo and redo
+label lb1 Hall 20 20
+label lb2 Italic 40 20
+call lb2.setStyle ts:18,i
+piece p1 50 30 80 100 50 0 0
+call p1.setNameStyle ts:12,i
+piece p2 50 30 80 200 50 0 0
+call p2.setVisible false
+room r1 0,0;100,0;100,50
+room r2 200,0;300,0;300,50
+call r2.setNameStyle ts:18,i
+dim d1 0 120 100 130 20
+wall w1 0 0 100 0 7.5 250
+new
+listen home
+select lb1 lb2 p1 p2 r1 r2 d1 w1
+call c.toggleItalicStyle
+state
+undo
+redo
+call c.toggleItalicStyle
+select lb2 p1
+call c.toggleItalicStyle
+call c.toggleItalicStyle
+select r2
+call c.toggleItalicStyle
+select r1 d1
+call c.toggleItalicStyle
+select w1
+call c.toggleItalicStyle
+undo
+room r3 400,0;500,0;500,50
+call r3.setNameStyle ts:18,i
+select r3
+call c.toggleItalicStyle
+@ the text size is increased and decreased by a float factor and rounded as Java rounds a float
+label lb1 Hall 20 20
+call lb1.setStyle ts:8.25
+label lb2 Big 40 20
+call lb2.setStyle ts:12.5,b
+piece p1 50 30 80 100 50 0 0
+call p1.setNameStyle ts:30.25
+room r1 0,0;100,0;100,50
+call r1.setNameStyle ts:63.25
+call r1.setAreaStyle ts:5
+dim d1 0 120 100 130 20
+call d1.setLengthStyle ts:68.75,LEFT
+label lb3 Tiny 60 20
+call lb3.setStyle ts:-0.183173
+new
+listen home
+select lb1 lb2 p1 r1 d1 lb3
+call c.decreaseTextSize
+state
+undo
+call c.increaseTextSize
+call c.increaseTextSize
+call c.decreaseTextSize
+redo
+select
+call c.increaseTextSize
+undo
+@ the controller answers each of its states, one state for each getter
+new
+call c.getSelectionState
+call c.getSelectionMoveState
+call c.getRectangleSelectionState
+call c.getPanningState
+call c.getDragAndDropState
+call c.getWallCreationState
+call c.getWallDrawingState
+call c.getWallResizeState
+call c.getWallArcExtentState
+call c.getPieceOfFurnitureRotationState
+call c.getPieceOfFurniturePitchRotationState
+call c.getPieceOfFurnitureRollRotationState
+call c.getPieceOfFurnitureElevationState
+call c.getPieceOfFurnitureHeightState
+call c.getPieceOfFurnitureResizeState
+call c.getLightPowerModificationState
+call c.getPieceOfFurnitureNameOffsetState
+call c.getPieceOfFurnitureNameRotationState
+call c.getCameraYawRotationState
+call c.getCameraPitchRotationState
+call c.getCameraElevationState
+call c.getDimensionLineCreationState
+call c.getDimensionLineDrawingState
+call c.getDimensionLineResizeState
+call c.getDimensionLineOffsetState
+call c.getDimensionLinePitchRotationState
+call c.getDimensionLineHeightState
+call c.getDimensionLineElevationState
+call c.getRoomCreationState
+call c.getRoomDrawingState
+call c.getRoomResizeState
+call c.getRoomAreaOffsetState
+call c.getRoomAreaRotationState
+call c.getRoomNameOffsetState
+call c.getRoomNameRotationState
+call c.getPolylineCreationState
+call c.getPolylineDrawingState
+call c.getPolylineResizeState
+call c.getLabelCreationState
+call c.getLabelRotationState
+call c.getLabelElevationState
+call c.getCompassRotationState
+call c.getCompassResizeState
+call c.getSelectionState
+call c.getSelectionState
+call c.getSelectionMoveState
+call c.getPanningState
+@ the last mouse press and move are kept, with the keys held and the pointer
+new
+call c.pressMouse 11.5 22.5 1 true true false true e:TOUCH
+call c.getXLastMousePress
+call c.getYLastMousePress
+call c.wasShiftDownLastMousePress
+call c.wasAlignmentActivatedLastMousePress
+call c.wasDuplicationActivatedLastMousePress
+call c.wasMagnetismToggledLastMousePress
+call c.getPointerTypeLastMousePress
+call c.getXLastMouseMove
+call c.getYLastMouseMove
+move 30.25 40.5
+call c.getXLastMouseMove
+call c.getYLastMouseMove
+call c.releaseMouse 30.25 40.5
+call c.pressMouse 5 6 2 false true
+call c.wasShiftDownLastMousePress
+call c.wasAlignmentActivatedLastMousePress
+call c.wasDuplicationActivatedLastMousePress
+call c.wasMagnetismToggledLastMousePress
+call c.getPointerTypeLastMousePress
+call c.pressMouse 7 8 1 true true true true
+call c.wasMagnetismToggledLastMousePress
+call c.wasAlignmentActivatedLastMousePress
+call c.pressMouse d:10.123456789 d:20.987654321 1 false false false false
+call c.getXLastMousePress
+call c.getYLastMousePress
+move d:11.123456789 d:21.987654321
+call c.getXLastMouseMove
+call c.getYLastMouseMove
+@ the plan controller's listeners are removed, the feedback is switched off and the modification states are asked
+new
+listen plan
+mode WALL_CREATION
+call c.isModificationState
+call c.isBasePlanModificationState
+unlisten plan
+mode SELECTION
+call c.isModificationState
+call c.isBasePlanModificationState
+call c.isFeedbackDisplayed
+call c.setFeedbackDisplayed false
+call c.isFeedbackDisplayed
+call c.setFeedbackDisplayed true
+call c.isFeedbackDisplayed
+call c.getHorizontalRulerView
+call c.getVerticalRulerView
+call c.getMode
+@ the scale is kept in the minimum and maximum, in floats, in the home and the observer camera
+call home.setProperty s:com.eteks.sweethome3d.SweetHome3D.PlanScale s:0.7
+new
+listen plan
+listen home
+call c.getScale
+call c.setScale 0.001
+call c.getScale
+call c.setScale 100
+call c.getScale
+call c.setScale d:0.1234567891
+call c.getScale
+call obs.getPlanScale
+call c.setScale 0.3
+call obs.getPlanScale
+call c.setScale 0.0102
+call obs.getPlanScale
+call c.setScale 0.01050
+call obs.getPlanScale
+call home.getProperty s:com.eteks.sweethome3d.SweetHome3D.PlanScale
+call c.getMinimumScale
+call c.getMaximumScale
+state
+@ the scale of the home is restored with the controller and the mouse follows the zoom
+call home.setProperty s:com.eteks.sweethome3d.SweetHome3D.PlanScale s:2.5
+new
+listen plan
+call c.getScale
+call c.pressMouse 100 200 1 false false false false
+call c.releaseMouse 100 200
+call c.moveMouse 123.25 456.5
+call c.setScale 4
+call c.getXLastMouseMove
+call c.getYLastMouseMove
+call c.setScale 0.5
+call c.getXLastMouseMove
+call c.getYLastMouseMove
+call c.getMode
+@ the dialog of the only selected item opens by its kind, and nothing opens for two items or none
+piece p1 50 30 80 100 50 0 0.5
+wall w1 0 0 300 0 7.5 250
+room r1 0,0;300,0;300,200
+label l1 Kitchen 50 50
+poly pl1 0,0;100,0
+dim d1 0 120 100 120 20
+new
+call c.modifySelectedItem
+select p1
+call c.modifySelectedItem
+select w1
+call c.modifySelectedItem
+select r1
+call c.modifySelectedItem
+select pl1
+call c.modifySelectedItem
+select d1
+call c.modifySelectedItem
+select l1
+call c.modifySelectedItem
+select compass
+call c.modifySelectedItem
+select obs
+call c.modifySelectedItem
+select w1 r1
+call c.modifySelectedItem
+select
+call c.modifySelectedWalls
+call c.modifySelectedRooms
+call c.modifySelectedLabels
+call c.modifySelectedPolylines
+call c.modifySelectedDimensionLines
+call c.modifySelectedFurniture
+call c.modifyObserverCamera
+@ a label and a dimension line are created by their controllers at the given point
+new
+call c.createLabel 12.5 -7.25
+call c.createDimensionLine d:10.123456789 20.5
+@ all the items of the selected level are selected, those of the base plan left out when it is locked
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+wall w1 0 0 300 0 7.5 250 level=l1
+wall w2 0 100 300 100 7.5 250 level=l2
+room r1 0,0;100,0;100,50 level=l1
+room r2 0,0;100,0;100,50 level=l2
+piece p1 50 30 80 100 50 0 0.5 level=l1
+piece p2 50 30 80 100 50 0 0.5 level=l2
+piece p3 50 30 80 100 50 0 0.5 movable=false level=l1
+label lb1 Hall 20 20 level=l1
+dim d1 0 120 100 120 20 level=l2
+poly pl1 0,0;100,0 level=l1
+new
+listen home
+selectlevel l1
+call c.selectAll
+state
+call c.lockBasePlan
+call c.selectAll
+state
+selectlevel l2
+call c.selectAll
+call c.unlockBasePlan
+call c.selectAll
+@ all the items of all the levels are selected, those of the base plan left out when it is locked
+level l1 Ground 0 12 250
+level l2 First 262 12 250 viewable=false
+wall w1 0 0 300 0 7.5 250 level=l1
+wall w2 0 100 300 100 7.5 250 level=l2
+piece p1 50 30 80 100 50 0 0.5 level=l1
+piece p3 50 30 80 100 50 0 0.5 movable=false level=l2
+label lb1 Hall 20 20 level=l1
+new
+listen home
+selectlevel l1
+call c.selectAllAtAllLevels
+state
+call c.lockBasePlan
+call c.selectAllAtAllLevels
+state
+call c.selectAll
+state
+@ without levels all the items are selected, and the compass is part of the selection
+wall w1 0 0 300 0 7.5 250
+piece p1 50 30 80 100 50 0 0.5
+new
+listen home
+call c.selectAll
+state
+call c.selectAllAtAllLevels
+state
+@ the rooms and the walls to detect are those of the selected level and of the one next to it
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+level l3 Second 524 12 250
+level l4 Same 524 12 250
+wall w1 0 0 300 0 7.5 250 level=l1
+wall w2 0 100 300 100 7.5 250 level=l2
+wall w3 0 200 300 200 7.5 250 level=l3
+wall w4 0 300 300 300 7.5 250 level=l4
+room r1 0,0;100,0;100,50 level=l1
+room r2 0,0;100,0;100,50 level=l2
+room r3 0,0;100,0;100,50 level=l3
+room r4 0,0;100,0;100,50 level=l4
+call r1.setCeilingVisible false
+call r2.setFloorVisible false
+call r3.setFloorVisible false
+call r3.setCeilingVisible false
+call r4.setFloorVisible false
+new
+selectlevel l1
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+selectlevel l2
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+selectlevel l3
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+selectlevel l4
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+selectlevel null
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+@ a single level and the selected level of a home without levels detect everything
+wall w1 0 0 300 0 7.5 250
+room r1 0,0;100,0;100,50
+new
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+level l1 Ground 0 12 250
+call c.getDetectableRoomsAtSelectedLevel
+call c.getDetectableWallsAtSelectedLevel
+@ walls joined to the start or the end of a wall outside the selection are flipped by their own ends
+wall w1 0 0 100 0 7.5 250
+wall wa 0 100 0 0 7.5 250
+wall wb 100 100 100 0 7.5 250
+wall wc -50 0 0 0 7.5 250
+wall wd 100 0 150 0 7.5 250
+call w1.setWallAtStart i:wa
+call wa.setWallAtStart i:w1
+call w1.setWallAtEnd i:wb
+call wb.setWallAtEnd i:w1
+call wc.setWallAtEnd i:w1
+call wd.setWallAtStart i:w1
+new
+listen home
+select w1
+call c.flipHorizontally
+state
+undo
+call c.flipVertically
+state
+undo
+call w1.setWallAtStart i:wc
+call w1.setWallAtEnd i:wd
+call wc.setWallAtEnd i:w1
+call wd.setWallAtStart i:w1
+select w1
+call c.flipHorizontally
+state
+call c.flipVertically
+state
+@ aligned walls are joined at the closest end of the second wall or at its only free end
+wall w1 0 0 100 0 7.5 250
+wall w2 -200 0 -100 0 7.5 250
+wall w3 400 0 500 0 7.5 250
+wall w4 -100 0 -50 0 7.5 250
+wall w5 600 0 700 0 7.5 250
+wall w6 -100 0 -200 0 7.5 250
+call w5.setWallAtStart i:w3
+call w3.setWallAtEnd i:w5
+new
+listen home
+select w1 w2
+call c.joinSelectedWalls
+state
+undo
+select w1 w3
+call c.joinSelectedWalls
+state
+undo
+select w2 w1
+call c.joinSelectedWalls
+state
+undo
+select w5 w1
+call c.joinSelectedWalls
+state
+undo
+select w1 w5
+call c.joinSelectedWalls
+state
+undo
+select w1 w6
+call c.joinSelectedWalls
+state
+undo
+call w1.setWallAtEnd i:w3
+select w1 w4
+call c.joinSelectedWalls
+state
+undo
+select w3 w4
+call c.joinSelectedWalls
+state
+@ the joins of a wall are restored by the undo of a join, whichever the end of its neighbour they were at
+wall w1 0 0 100 0 7.5 250
+wall ja 150 -50 150 50 7.5 250
+wall xa 150 -150 150 -50 7.5 250
+wall jb 250 -50 250 50 7.5 250
+wall xb 250 -50 300 -150 7.5 250
+wall jc 350 -50 350 50 7.5 250
+wall yc 350 50 350 150 7.5 250
+wall jd 450 -50 450 50 7.5 250
+wall yd 450 150 450 50 7.5 250
+call ja.setWallAtStart i:xa
+call xa.setWallAtEnd i:ja
+call jb.setWallAtStart i:xb
+call xb.setWallAtStart i:jb
+call jc.setWallAtEnd i:yc
+call yc.setWallAtStart i:jc
+call jd.setWallAtEnd i:yd
+call yd.setWallAtEnd i:jd
+new
+listen home
+select w1 ja
+call c.joinSelectedWalls
+undo
+state
+redo
+undo
+select w1 jb
+call c.joinSelectedWalls
+undo
+state
+redo
+undo
+select w1 jc
+call c.joinSelectedWalls
+undo
+state
+redo
+undo
+select w1 jd
+call c.joinSelectedWalls
+undo
+state
+redo
+@ a room without a name flips its name offsets with the base offset of the sample text
+room r1 0,0;100,0;100,50
+call r1.setNameXOffset 9
+call r1.setNameYOffset 4
+call r1.setAreaXOffset -6
+call r1.setAreaYOffset 8
+call r1.setNameAngle 0.7
+piece p1 50 30 80 100 50 0 0
+call p1.setName null
+call p1.setNameXOffset 3
+call p1.setNameYOffset 2
+call p1.setNameAngle 1.2
+new
+listen home
+select r1 p1
+call c.flipVertically
+state
+undo
+@ flipping items whose angles, offsets, extents and pitches are zero negates the zeros as Java's setters see them
+wall w1 0 0 100 0 7.5 250 arc=0
+room r1 0,0;100,0;100,50
+call r1.setNameYOffset 0
+call r1.setNameAngle 0
+call r1.setAreaAngle 0
+piece p1 50 30 80 100 50 0 0
+call p1.setRoll 0
+call p1.setNameXOffset 0
+call p1.setNameYOffset 0
+call p1.setNameAngle 0
+dim d1 0 120 100 120 0
+elevdim d2 300 40 0 250 0
+call d2.setPitch 0
+label lb1 Hall 20 20
+call lb1.setAngle 0
+label lb2 Pitched 120 25
+call lb2.setPitch 0
+call compass.setNorthDirection 0
+new
+listen home
+select w1 r1 p1 d1 d2 lb1 lb2 compass
+call c.flipHorizontally
+call c.flipVertically
+undo
+undo
+redo
+state
+@ a null property given to addPropertyChangeListener or removePropertyChangeListener is a NullPointerException
+new
+listenprop add null
+listenprop remove null
+listenprop add MODE
+mode PANNING
+listenprop remove MODE
+mode SELECTION
+@ a wall with a height at end but no height of its own cannot be split, a wall with neither is
+wall w1 0 0 100 0 7.5 250
+wall w2 0 100 100 100 7.5 250
+call w1.setHeight null
+call w1.setHeightAtEnd 180
+call w2.setHeight null
+new
+listen home
+select w1
+call c.splitSelectedWall
+state
+select w2
+call c.splitSelectedWall
+state
+call w2.setHeightAtEnd 100
+call w2.setHeight 150
+select w2
+call c.reverseSelectedWallsDirection
+state
+call c.reverseSelectedWallsDirection
+call w1.setHeightAtEnd null
+call w1.setHeight 40
+select w1
+call c.reverseSelectedWallsDirection
+@ reversing a wall whose height at end equals its height, or whose sides are alike, fires no change of those
+wall w1 0 0 100 0 7.5 250
+call w1.setHeightAtEnd 250
+call w1.setLeftSideColor c:ff0000
+call w1.setRightSideColor c:ff0000
+call w1.setLeftSideTexture tex:brick
+call w1.setRightSideTexture tex2:brick
+call w1.setLeftSideBaseboard bb:2,10
+call w1.setRightSideBaseboard bb:2,10
+call w1.setLeftSideShininess 0.5
+call w1.setRightSideShininess 0.5
+new
+listen home
+select w1
+call c.reverseSelectedWallsDirection
+call c.flipHorizontally
+state

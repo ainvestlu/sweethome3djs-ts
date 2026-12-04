@@ -355,6 +355,9 @@ class PlanController extends FurnitureController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null){
+            throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()\" because \"property\" is null");
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -364,6 +367,9 @@ class PlanController extends FurnitureController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null){
+            throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()\" because \"property\" is null");
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 
@@ -425,7 +431,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} dy
      */
     public moveSelection(dx: number, dy: number) {
-        this.state.moveSelection(dx, dy);
+        this.state.moveSelection(Math.fround(dx), Math.fround(dy));
     }
 
     /**
@@ -478,6 +484,8 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         this.xLastMousePress = x;
         this.yLastMousePress = y;
         this.xLastMouseMove = x;
@@ -517,7 +525,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public releaseMouse(x: number, y: number) {
-        this.state.releaseMouse(x, y);
+        this.state.releaseMouse(Math.fround(x), Math.fround(y));
     }
 
     /**
@@ -526,6 +534,8 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public moveMouse(x: number, y: number) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         this.xLastMouseMove = x;
         this.yLastMouseMove = y;
         this.state.moveMouse(x, y);
@@ -536,7 +546,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} factor
      */
     public zoom(factor: number) {
-        this.state.zoom(factor);
+        this.state.zoom(Math.fround(factor));
     }
 
     /**
@@ -1191,8 +1201,8 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         }
-        const symmetryX: number = (minX + maxX) / 2;
-        const symmetryY: number = (minY + maxY) / 2;
+        const symmetryX: number = Math.fround(Math.fround(minX + maxX) / 2);
+        const symmetryY: number = Math.fround(Math.fround(minY + maxY) / 2);
         const flippedItems: Array<Selectable> = /* asList */items.slice(0);
         for(let i: number = 0; i < items.length; i++) {{
             this.flipItem(items[i], itemTextBaseOffsets[i], 0, horizontalFlip ? symmetryX : symmetryY, horizontalFlip, flippedItems);
@@ -1212,12 +1222,12 @@ class PlanController extends FurnitureController implements Controller {
         if (item != null && item instanceof <any>HomePieceOfFurniture){
             const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
             if (horizontalFlip){
-                piece.setX(axisCoordinate * 2 - piece.getX());
+                piece.setX(PlanController.mirror(axisCoordinate, piece.getX()));
                 piece.setAngle(-piece.getAngle());
                 PlanController.flipPieceOfFurnitureName(piece, itemTextBaseOffsets[0], horizontalFlip);
             } else {
-                piece.setY(axisCoordinate * 2 - piece.getY());
-                piece.setAngle(<number>Math.PI - piece.getAngle());
+                piece.setY(PlanController.mirror(axisCoordinate, piece.getY()));
+                piece.setAngle(Math.fround(Math.fround(Math.PI) - piece.getAngle()));
                 PlanController.flipPieceOfFurnitureName(piece, itemTextBaseOffsets[0], horizontalFlip);
             }
             if (piece.isHorizontallyRotatable()){
@@ -1235,41 +1245,41 @@ class PlanController extends FurnitureController implements Controller {
         } else if (item != null && item instanceof <any>Wall){
             const wall: Wall = <Wall><any>item;
             if (horizontalFlip){
-                wall.setXStart(axisCoordinate * 2 - wall.getXStart());
+                wall.setXStart(PlanController.mirror(axisCoordinate, wall.getXStart()));
                 const wallAtStart: Wall = wall.getWallAtStart();
                 if (wallAtStart != null && !/* contains */(flippedItems.indexOf(<any>(wallAtStart)) >= 0)){
                     if (wallAtStart.getWallAtStart() === wall){
-                        wallAtStart.setXStart(axisCoordinate * 2 - wallAtStart.getXStart());
+                        wallAtStart.setXStart(PlanController.mirror(axisCoordinate, wallAtStart.getXStart()));
                     } else {
-                        wallAtStart.setXEnd(axisCoordinate * 2 - wallAtStart.getXEnd());
+                        wallAtStart.setXEnd(PlanController.mirror(axisCoordinate, wallAtStart.getXEnd()));
                     }
                 }
-                wall.setXEnd(axisCoordinate * 2 - wall.getXEnd());
+                wall.setXEnd(PlanController.mirror(axisCoordinate, wall.getXEnd()));
                 const wallAtEnd: Wall = wall.getWallAtEnd();
                 if (wallAtEnd != null && !/* contains */(flippedItems.indexOf(<any>(wallAtEnd)) >= 0)){
                     if (wallAtEnd.getWallAtStart() === wall){
-                        wallAtEnd.setXStart(axisCoordinate * 2 - wallAtEnd.getXStart());
+                        wallAtEnd.setXStart(PlanController.mirror(axisCoordinate, wallAtEnd.getXStart()));
                     } else {
-                        wallAtEnd.setXEnd(axisCoordinate * 2 - wallAtEnd.getXEnd());
+                        wallAtEnd.setXEnd(PlanController.mirror(axisCoordinate, wallAtEnd.getXEnd()));
                     }
                 }
             } else {
-                wall.setYStart(axisCoordinate * 2 - wall.getYStart());
+                wall.setYStart(PlanController.mirror(axisCoordinate, wall.getYStart()));
                 const wallAtStart: Wall = wall.getWallAtStart();
                 if (wallAtStart != null && !/* contains */(flippedItems.indexOf(<any>(wallAtStart)) >= 0)){
                     if (wallAtStart.getWallAtStart() === wall){
-                        wallAtStart.setYStart(axisCoordinate * 2 - wallAtStart.getYStart());
+                        wallAtStart.setYStart(PlanController.mirror(axisCoordinate, wallAtStart.getYStart()));
                     } else {
-                        wallAtStart.setYEnd(axisCoordinate * 2 - wallAtStart.getYEnd());
+                        wallAtStart.setYEnd(PlanController.mirror(axisCoordinate, wallAtStart.getYEnd()));
                     }
                 }
-                wall.setYEnd(axisCoordinate * 2 - wall.getYEnd());
+                wall.setYEnd(PlanController.mirror(axisCoordinate, wall.getYEnd()));
                 const wallAtEnd: Wall = wall.getWallAtEnd();
                 if (wallAtEnd != null && !/* contains */(flippedItems.indexOf(<any>(wallAtEnd)) >= 0)){
                     if (wallAtEnd.getWallAtStart() === wall){
-                        wallAtEnd.setYStart(axisCoordinate * 2 - wallAtEnd.getYStart());
+                        wallAtEnd.setYStart(PlanController.mirror(axisCoordinate, wallAtEnd.getYStart()));
                     } else {
-                        wallAtEnd.setYEnd(axisCoordinate * 2 - wallAtEnd.getYEnd());
+                        wallAtEnd.setYEnd(PlanController.mirror(axisCoordinate, wallAtEnd.getYEnd()));
                     }
                 }
             }
@@ -1285,9 +1295,9 @@ class PlanController extends FurnitureController implements Controller {
                 let point = points[index];
                 {
                     if (horizontalFlip){
-                        point[0] = axisCoordinate * 2 - point[0];
+                        point[0] = PlanController.mirror(axisCoordinate, point[0]);
                     } else {
-                        point[1] = axisCoordinate * 2 - point[1];
+                        point[1] = PlanController.mirror(axisCoordinate, point[1]);
                     }
                 }
             }
@@ -1314,12 +1324,12 @@ class PlanController extends FurnitureController implements Controller {
             } else {
                 room.setNameYOffset(-room.getNameYOffset());
                 let baseOffset: number = itemTextBaseOffsets[0];
-                room.setNameXOffset(room.getNameXOffset() - baseOffset * <number>Math.sin(room.getNameAngle()));
-                room.setNameYOffset(room.getNameYOffset() - baseOffset * <number>Math.cos(room.getNameAngle()));
+                room.setNameXOffset(Math.fround(room.getNameXOffset() - Math.fround(baseOffset * Math.fround(Math.sin(room.getNameAngle())))));
+                room.setNameYOffset(Math.fround(room.getNameYOffset() - Math.fround(baseOffset * Math.fround(Math.cos(room.getNameAngle())))));
                 room.setAreaYOffset(-room.getAreaYOffset());
                 baseOffset = itemTextBaseOffsets[1];
-                room.setAreaXOffset(room.getAreaXOffset() - baseOffset * <number>Math.sin(room.getAreaAngle()));
-                room.setAreaYOffset(room.getAreaYOffset() - baseOffset * <number>Math.cos(room.getAreaAngle()));
+                room.setAreaXOffset(Math.fround(room.getAreaXOffset() - Math.fround(baseOffset * Math.fround(Math.sin(room.getAreaAngle())))));
+                room.setAreaYOffset(Math.fround(room.getAreaYOffset() - Math.fround(baseOffset * Math.fround(Math.cos(room.getAreaAngle())))));
             }
             room.setNameAngle(-room.getNameAngle());
             room.setAreaAngle(-room.getAreaAngle());
@@ -1330,9 +1340,9 @@ class PlanController extends FurnitureController implements Controller {
                 let point = points[index];
                 {
                     if (horizontalFlip){
-                        point[0] = axisCoordinate * 2 - point[0];
+                        point[0] = PlanController.mirror(axisCoordinate, point[0]);
                     } else {
-                        point[1] = axisCoordinate * 2 - point[1];
+                        point[1] = PlanController.mirror(axisCoordinate, point[1]);
                     }
                 }
             }
@@ -1341,11 +1351,11 @@ class PlanController extends FurnitureController implements Controller {
             const dimensionLine: DimensionLine = <DimensionLine><any>item;
             if (dimensionLine.isElevationDimensionLine()){
                 if (horizontalFlip){
-                    dimensionLine.setXStart(axisCoordinate * 2 - dimensionLine.getXStart());
+                    dimensionLine.setXStart(PlanController.mirror(axisCoordinate, dimensionLine.getXStart()));
                     dimensionLine.setXEnd(dimensionLine.getXStart());
-                    dimensionLine.setPitch(<number>Math.PI - dimensionLine.getPitch());
+                    dimensionLine.setPitch(Math.fround(Math.fround(Math.PI) - dimensionLine.getPitch()));
                 } else {
-                    dimensionLine.setYStart(axisCoordinate * 2 - dimensionLine.getYStart());
+                    dimensionLine.setYStart(PlanController.mirror(axisCoordinate, dimensionLine.getYStart()));
                     dimensionLine.setYEnd(dimensionLine.getYStart());
                     dimensionLine.setPitch(-dimensionLine.getPitch());
                 }
@@ -1353,26 +1363,26 @@ class PlanController extends FurnitureController implements Controller {
             } else {
                 if (horizontalFlip){
                     const xStart: number = dimensionLine.getXStart();
-                    dimensionLine.setXStart(axisCoordinate * 2 - dimensionLine.getXEnd());
-                    dimensionLine.setXEnd(axisCoordinate * 2 - xStart);
+                    dimensionLine.setXStart(PlanController.mirror(axisCoordinate, dimensionLine.getXEnd()));
+                    dimensionLine.setXEnd(PlanController.mirror(axisCoordinate, xStart));
                     const yStart: number = dimensionLine.getYStart();
                     dimensionLine.setYStart(dimensionLine.getYEnd());
                     dimensionLine.setYEnd(yStart);
                 } else {
-                    dimensionLine.setYStart(axisCoordinate * 2 - dimensionLine.getYStart());
-                    dimensionLine.setYEnd(axisCoordinate * 2 - dimensionLine.getYEnd());
+                    dimensionLine.setYStart(PlanController.mirror(axisCoordinate, dimensionLine.getYStart()));
+                    dimensionLine.setYEnd(PlanController.mirror(axisCoordinate, dimensionLine.getYEnd()));
                     dimensionLine.setOffset(-dimensionLine.getOffset());
                 }
             }
         } else if (item != null && item instanceof <any>Label){
             const label: Label = <Label><any>item;
             if (horizontalFlip){
-                label.setX(axisCoordinate * 2 - label.getX());
+                label.setX(PlanController.mirror(axisCoordinate, label.getX()));
                 label.setAngle(-label.getAngle());
             } else {
-                label.setY(axisCoordinate * 2 - label.getY());
+                label.setY(PlanController.mirror(axisCoordinate, label.getY()));
                 if (label.getPitch() != null){
-                    label.setAngle(<number>Math.PI - label.getAngle());
+                    label.setAngle(Math.fround(Math.fround(Math.PI) - label.getAngle()));
                 } else {
                     label.setAngle(-label.getAngle());
                 }
@@ -1388,13 +1398,25 @@ class PlanController extends FurnitureController implements Controller {
         } else if (item != null && item instanceof <any>Compass){
             const compass: Compass = <Compass><any>item;
             if (horizontalFlip){
-                compass.setX(axisCoordinate * 2 - compass.getX());
+                compass.setX(PlanController.mirror(axisCoordinate, compass.getX()));
                 compass.setNorthDirection(-compass.getNorthDirection());
             } else {
-                compass.setY(axisCoordinate * 2 - compass.getY());
-                compass.setNorthDirection(<number>Math.PI - compass.getNorthDirection());
+                compass.setY(PlanController.mirror(axisCoordinate, compass.getY()));
+                compass.setNorthDirection(Math.fround(Math.fround(Math.PI) - compass.getNorthDirection()));
             }
         }
+    }
+
+    /**
+     * Returns the symmetric of <code>value</code> about the axis at <code>axisCoordinate</code>, computed in floats
+     * as Java's <code>axisCoordinate * 2 - value</code> is.
+     * @param {number} axisCoordinate
+     * @param {number} value
+     * @return {number}
+     * @private
+     */
+    static mirror(axisCoordinate: number, value: number): number {
+        return Math.fround(Math.fround(axisCoordinate * 2) - value);
     }
 
     /**
@@ -1418,8 +1440,8 @@ class PlanController extends FurnitureController implements Controller {
         } else {
             piece.setNameYOffset(-piece.getNameYOffset());
             if (piece.getNameXOffset() !== 0 || piece.getNameYOffset() !== 0){
-                piece.setNameXOffset(piece.getNameXOffset() - nameBaseOffset * <number>Math.sin(piece.getNameAngle()));
-                piece.setNameYOffset(piece.getNameYOffset() - nameBaseOffset * <number>Math.cos(piece.getNameAngle()));
+                piece.setNameXOffset(Math.fround(piece.getNameXOffset() - Math.fround(nameBaseOffset * Math.fround(Math.sin(piece.getNameAngle())))));
+                piece.setNameYOffset(Math.fround(piece.getNameYOffset() - Math.fround(nameBaseOffset * Math.fround(Math.cos(piece.getNameAngle())))));
             }
             piece.setNameAngle(-piece.getNameAngle());
         }
@@ -1438,7 +1460,7 @@ class PlanController extends FurnitureController implements Controller {
             textStyle = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getDefaultTextStyle(itemClass);
         }
         const textBounds: number[][] = this.getView().getTextBounds(text != null ? text : "Ag", textStyle, 0, 0, 0);
-        return (textBounds[textBounds.length - 1][1] + textBounds[0][1]) / 2;
+        return Math.fround(Math.fround(textBounds[textBounds.length - 1][1] + textBounds[0][1]) / 2);
     }
 
     /**
@@ -1463,13 +1485,16 @@ class PlanController extends FurnitureController implements Controller {
         }
         if (walls[1] == null){
             /* sort */((l,c) => { if((<any>c).compare) l.sort((e1,e2)=>(<any>c).compare(e1,e2)); else l.sort(<any>c); })(selectedWalls,new PlanController.PlanController$0(this, walls));
-            if (walls[0] !== /* get */selectedWalls[1]){
-                walls[1] = /* get */selectedWalls[1];
+            if (selectedWalls.length < 2){
+                throw new IndexOutOfBoundsException("Index 1 out of bounds for length " + selectedWalls.length);
+            }
+            if (walls[0] !== selectedWalls[1]){
+                walls[1] = selectedWalls[1];
             }
         }
         if (walls[1] != null){
-            const firstWallAngle: number = Math.atan2(walls[0].getYEnd() - walls[0].getYStart(), walls[0].getXEnd() - walls[0].getXStart());
-            const secondWallAngle: number = Math.atan2(walls[1].getYEnd() - walls[1].getYStart(), walls[1].getXEnd() - walls[1].getXStart());
+            const firstWallAngle: number = Math.atan2(Math.fround(walls[0].getYEnd() - walls[0].getYStart()), Math.fround(walls[0].getXEnd() - walls[0].getXStart()));
+            const secondWallAngle: number = Math.atan2(Math.fround(walls[1].getYEnd() - walls[1].getYStart()), Math.fround(walls[1].getXEnd() - walls[1].getXStart()));
             const wallsAngle: number = Math.abs(firstWallAngle - secondWallAngle) % Math.PI;
             const parallel: boolean = wallsAngle <= Math.PI / 360 || (Math.PI - wallsAngle) <= Math.PI / 360;
             let joinPoint: number[] = null;
@@ -1674,7 +1699,10 @@ class PlanController extends FurnitureController implements Controller {
             secondWall.setXStart(xMiddle);
             secondWall.setYStart(yMiddle);
             if (splitWall.getHeightAtEnd() != null){
-                const heightAtMiddle: number = (splitWall.getHeight() + splitWall.getHeightAtEnd()) / 2;
+                if (splitWall.getHeight() == null){
+                    throw new TypeError("Cannot invoke \"java.lang.Float.floatValue()\" because the return value of \"com.eteks.sweethome3d.model.Wall.getHeight()\" is null");
+                }
+                const heightAtMiddle: number = Math.fround(Math.fround(splitWall.getHeight() + splitWall.getHeightAtEnd()) / 2);
                 firstWall.setHeightAtEnd(heightAtMiddle);
                 secondWall.setHeight(heightAtMiddle);
             }
@@ -1947,14 +1975,14 @@ class PlanController extends FurnitureController implements Controller {
      * Increase the size of texts in selected items.
      */
     public increaseTextSize() {
-        this.applyFactorToTextSize(1.1);
+        this.applyFactorToTextSize(Math.fround(1.1));
     }
 
     /**
      * Decrease the size of texts in selected items.
      */
     public decreaseTextSize() {
-        this.applyFactorToTextSize(1 / 1.1);
+        this.applyFactorToTextSize(Math.fround(1 / Math.fround(1.1)));
     }
 
     /**
@@ -1976,30 +2004,30 @@ class PlanController extends FurnitureController implements Controller {
                         /* add */(itemsWithText.push(label)>0);
                         const oldLabelStyle: TextStyle = this.getItemTextStyle(item, label.getStyle());
                         /* add */(oldTextStyles.push(oldLabelStyle)>0);
-                        /* add */(textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Math.round(oldLabelStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLabelStyle.getFontSize() * factor))))>0);
                     } else if (item != null && item instanceof <any>HomePieceOfFurniture){
                         const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
                         if (piece.isVisible()){
                             /* add */(itemsWithText.push(piece)>0);
                             const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
                             /* add */(oldTextStyles.push(oldNameStyle)>0);
-                            /* add */(textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.round(oldNameStyle.getFontSize() * factor)))>0);
+                            /* add */(textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))))>0);
                         }
                     } else if (item != null && item instanceof <any>Room){
                         const room: Room = <Room><any>item;
                         /* add */(itemsWithText.push(room)>0);
                         const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
                         /* add */(oldTextStyles.push(oldNameStyle)>0);
-                        /* add */(textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.round(oldNameStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))))>0);
                         const oldAreaStyle: TextStyle = this.getItemTextStyle(room, room.getAreaStyle());
                         /* add */(oldTextStyles.push(oldAreaStyle)>0);
-                        /* add */(textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Math.round(oldAreaStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldAreaStyle.getFontSize() * factor))))>0);
                     } else if (item != null && item instanceof <any>DimensionLine){
                         const dimensionLine: DimensionLine = <DimensionLine><any>item;
                         /* add */(itemsWithText.push(dimensionLine)>0);
                         const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                         /* add */(oldTextStyles.push(oldLengthStyle)>0);
-                        /* add */(textStyles.push(oldLengthStyle.deriveStyleWithFontSize(Math.round(oldLengthStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldLengthStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLengthStyle.getFontSize() * factor))))>0);
                     }
                 }
             }
@@ -2056,7 +2084,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {number}
      */
     public getMinimumScale(): number {
-        return 0.01;
+        return Math.fround(0.01);
     }
 
     /**
@@ -2080,6 +2108,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} scale
      */
     public setScale(scale: number) {
+        scale = Math.fround(scale);
         scale = Math.max(this.getMinimumScale(), Math.min(scale, this.getMaximumScale()));
         if (scale !== this.getView().getScale()){
             const oldScale: number = this.getView().getScale();
@@ -2088,11 +2117,11 @@ class PlanController extends FurnitureController implements Controller {
                 const x: number = this.getView().convertXModelToScreen(this.getXLastMouseMove());
                 const y: number = this.getView().convertXModelToScreen(this.getYLastMouseMove());
                 this.getView().setScale(scale);
-                this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getObserverCamera().setPlanScale(scale < 0.4 ? 0.4 / scale : 1.0);
+                this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getObserverCamera().setPlanScale(scale < 0.4 ? Math.fround(Math.fround(0.4) / scale) : 1.0);
                 this.moveMouse(this.getView().convertXPixelToModel(x), this.getView().convertYPixelToModel(y));
             }
             this.propertyChangeSupport.firePropertyChange(/* name */"SCALE", oldScale, scale);
-            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setProperty(PlanController.SCALE_VISUAL_PROPERTY, /* valueOf */String(scale).toString());
+            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setProperty(PlanController.SCALE_VISUAL_PROPERTY, Float.toString(scale));
         }
     }
 
@@ -2779,28 +2808,28 @@ class PlanController extends FurnitureController implements Controller {
     public static computeIntersection$float$float$float$float$float$float$float$float(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number, xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] {
         let x: number = xPoint2;
         let y: number = yPoint2;
-        const alpha1: number = (yPoint2 - yPoint1) / (xPoint2 - xPoint1);
-        const alpha2: number = (yPoint4 - yPoint3) / (xPoint4 - xPoint3);
+        const alpha1: number = Math.fround(Math.fround(yPoint2 - yPoint1) / Math.fround(xPoint2 - xPoint1));
+        const alpha2: number = Math.fround(Math.fround(yPoint4 - yPoint3) / Math.fround(xPoint4 - xPoint3));
         if (alpha1 !== alpha2){
             if (Math.abs(alpha1) > 4000){
                 if (Math.abs(alpha2) < 4000){
                     x = xPoint1;
-                    const beta2: number = yPoint4 - alpha2 * xPoint4;
-                    y = alpha2 * x + beta2;
+                    const beta2: number = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
+                    y = Math.fround(Math.fround(alpha2 * x) + beta2);
                 }
             } else if (Math.abs(alpha2) > 4000){
                 if (Math.abs(alpha1) < 4000){
                     x = xPoint3;
-                    const beta1: number = yPoint2 - alpha1 * xPoint2;
-                    y = alpha1 * x + beta1;
+                    const beta1: number = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
+                    y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
                 const sameSignum: boolean = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha1) === /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha2);
-                if (Math.abs(alpha1 - alpha2) > 1.0E-5 && (!sameSignum || (Math.abs(alpha1) > Math.abs(alpha2) ? alpha1 / alpha2 : alpha2 / alpha1) > 1.004)){
-                    const beta1: number = yPoint2 - alpha1 * xPoint2;
-                    const beta2: number = yPoint4 - alpha2 * xPoint4;
-                    x = (beta2 - beta1) / (alpha1 - alpha2);
-                    y = alpha1 * x + beta1;
+                if (Math.abs(Math.fround(alpha1 - alpha2)) > 1.0E-5 && (!sameSignum || Math.fround(Math.abs(alpha1) > Math.abs(alpha2) ? alpha1 / alpha2 : alpha2 / alpha1) > 1.004)){
+                    const beta1: number = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
+                    const beta2: number = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
+                    x = Math.fround(Math.fround(beta2 - beta1) / Math.fround(alpha1 - alpha2));
+                    y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             }
         }
@@ -19005,7 +19034,7 @@ namespace PlanController {
             const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
             const closestPoint1: number = Math.min(java.awt.geom.Point2D.distanceSq(this.walls[0].getXStart(), this.walls[0].getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(this.walls[0].getXEnd(), this.walls[0].getYEnd(), intersection1[0], intersection1[1]));
             const closestPoint2: number = Math.min(java.awt.geom.Point2D.distanceSq(this.walls[0].getXStart(), this.walls[0].getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(this.walls[0].getXEnd(), this.walls[0].getYEnd(), intersection2[0], intersection2[1]));
-            return /* compare */(closestPoint1 - closestPoint2);
+            return Double.compare(closestPoint1, closestPoint2);
         }
 
         constructor(__parent: any, private walls: any) {

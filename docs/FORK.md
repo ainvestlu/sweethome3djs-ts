@@ -687,6 +687,18 @@ the 15 counted are, in order:
 | 447 | viewcontroller wave, plan 3, Task 7 (V3-T7): `HomeController.addFurnitureToGroup` and `pasteToGroup` cast the first selected item to a group without Java's IndexOutOfBoundsException (no selection) or ClassCastException (not a group) | `git log --grep "(V3-T7, defect 447)"` |
 | 448 | viewcontroller wave, plan 3, Task 7 fix round 1 (V3-T7): `HomeController.drop(items, view, beforeItem)` did not cast `beforeItem` to a piece as Java's `(HomePieceOfFurniture)beforeItem` does (ClassCastException for a wall or the compass) | `git log --grep "(V3-T7, defect 448)"` |
 | 449 | viewcontroller wave, plan 3, Task 7 fix round 1 (V3-T7): `HomeController.drop` and `dropFiles` kept the double offsets they were given, where Java's `float dx, dy` move a wall by the float and compare it with 0 | `git log --grep "(V3-T7, defect 449)"` |
+| 450 | viewcontroller wave, plan 4, Task 2 (V4-T2): the flips of `PlanController` (symmetry axis, mirrored coordinates, `(float)Math.PI`, the name offsets and the text base offset) computed in doubles, where Java rounds every float operation | `git log --grep "(V4-T2, defect 450)"` |
+| 451 | viewcontroller wave, plan 4, Task 2 (V4-T2): `joinSelectedWalls` with fewer than two walls selected did nothing, where Java's `selectedWalls.get(1)` throws an `IndexOutOfBoundsException` | `git log --grep "(V4-T2, defect 451)"` |
+| 452 | viewcontroller wave, plan 4, Task 2 (V4-T2): the comparator of `joinSelectedWalls` returned the difference of two distances, where Java returns `Double.compare` (a wall with a NaN end sorted as equal to every wall) | `git log --grep "(V4-T2, defect 452)"` |
+| 453 | viewcontroller wave, plan 4, Task 2 (V4-T2): `joinSelectedWalls` gave `atan2` the exact differences of the coordinates, where Java's float differences are rounded (two walls near the 1 degree limit were judged parallel or not otherwise) | `git log --grep "(V4-T2, defect 453)"` |
+| 454 | viewcontroller wave, plan 4, Task 2 (V4-T2): `computeIntersection` (the join of two walls, the furniture magnetism) computed the slopes, intercepts and the intersection in doubles, where Java rounds every float operation | `git log --grep "(V4-T2, defect 454)"` |
+| 455 | viewcontroller wave, plan 4, Task 2 (V4-T2): `increaseTextSize` and `decreaseTextSize` used double factors and a double product, where Java's float factor and float product give another size after `Math.round` (8.25 shrank to 8, Java 7) | `git log --grep "(V4-T2, defect 455)"` |
+| 456 | viewcontroller wave, plan 4, Task 2 (V4-T2): `pressMouse`, `releaseMouse`, `moveMouse`, `moveSelection` and `zoom` kept the doubles they were given, where Java's `float` parameters take their float | `git log --grep "(V4-T2, defect 456)"` |
+| 457 | viewcontroller wave, plan 4, Task 2 (V4-T2): `getMinimumScale` returned the double 0.01, where Java's `0.01f` is a float (a scale below it became a double) | `git log --grep "(V4-T2, defect 457)"` |
+| 458 | viewcontroller wave, plan 4, Task 2 (V4-T2): `setScale` computed the plan scale of the observer camera as `0.4 / scale` in doubles, where Java divides the float `0.4f` (the camera's plan scale and size differed in the last digits) | `git log --grep "(V4-T2, defect 458)"` |
+| 459 | viewcontroller wave, plan 4, Task 2 (V4-T2): `setScale` stored the scale in the home as the text of a double (`0.3003000009179111`), where Java stores `String.valueOf(float)` (`0.3003`) | `git log --grep "(V4-T2, defect 459)"` |
+| 460 | viewcontroller wave, plan 4, Task 2 (V4-T2): a null property given to `addPropertyChangeListener` or `removePropertyChangeListener` was taken as every property, where Java throws a `NullPointerException` (item 38) | `git log --grep "(V4-T2, defect 460)"` |
+| 461 | viewcontroller wave, plan 4, Task 2 (V4-T2): `splitSelectedWall` of a wall with a height at end and no height added `null + height`, where Java's unboxing of the null Float throws a `NullPointerException` | `git log --grep "(V4-T2, defect 461)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6655,6 +6667,85 @@ the hit-test queries, item 24, are out of scope).
 - Fix round 1 (the review of 3422e59; `docs/REFACTOR.md`, V3-T7-F1 and V3-T7-F2): e43844c says HomeController.ts "has no any": it had 11 (and the converted idioms of the enabled-actions and paste code) until a3bf6cb, and nothing counted them: the strict list checked `tsc --strict` only. `bin/lib/strict-check.mjs --check`
   now fails a listed file that holds an `any` (the ratchet's count), and every other listed file is at 0. Defects 448 and 449 above; the message-only change of the background image toggle (28f8bb2: `Cannot invoke "...BackgroundImage.getImage()" because "backgroundImage" is null`, a scenario on the exactMessages list); `__class` and `__interfaces` on the nested classes as the other controllers' have them.
   Item 42's HomePrint and BackgroundImage uses: nothing to round (V3-T7-F2). Wrong in this round's messages: a3bf6cb says "the 155 scenarios and hand tests pass", the count of stage 3's run, not measured at that commit. 0d85f22's failed gate stays as disclosed above.
+
+### PlanController's flips computed their floats in doubles (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 450)
+
+- Java: the flips (`PlanController.java:1112-1432`) are float code: `float symmetryX = (minX + maxX) / 2`, `axisCoordinate * 2 - piece.getX()`, `(float)Math.PI - piece.getAngle()`, `getNameXOffset() - baseOffset * (float)Math.sin(getNameAngle())` and `getTextBaseOffset`'s `(textBounds [last][1] + textBounds [0][1]) / 2`, each operation rounded to a float.
+- Before: `doFlipItems`, `flipItem`, `flipPieceOfFurnitureName` and `getTextBaseOffset` computed in doubles and left `Math.PI` a double: a selection whose bounds sum rounds in floats (a piece at 1 and one at 1.0000001) was mirrored about a symmetry axis that is not Java's float, and every later float derived from it moved with it (`304.4334 100.0` against `100.00001` after an undo; `108.72055` against `108.72054` in the vertical flip of a group's name offsets).
+- After: the sum and the quotient are rounded as Java's float operations are (`Math.fround(Math.fround(minX + maxX) / 2)`), `PlanController.mirror(axis, value)` is Java's `axis * 2 - value`, `(float)Math.PI` is `Math.fround(Math.PI)`, and the sine and cosine products and differences of the name offsets and the text base offset round at each step.
+- Proof: the scenarios of the flips (a piece, a door and a group; a wall with neighbours outside the selection; rooms, polylines, dimension lines, labels and the compass, horizontally and vertically; the symmetry axis), red before, printed by OpenJDK 21 in `tests/unit/fixtures/plan-controller/java-output.txt`.
+
+### PlanController.joinSelectedWalls did not throw for fewer than two walls (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 451)
+
+- Java: `joinSelectedWalls` sorts the selected walls by their distance to the first free wall and takes `selectedWalls.get(1)` (`PlanController.java:1463-1479`): with fewer than two selected walls (one wall, or none) that `get(1)` throws `IndexOutOfBoundsException: Index 1 out of bounds for length N`.
+- Before: `selectedWalls[1]` was `undefined`, the second wall stayed null and the call did nothing, posting no edit and throwing nothing. After: the exception, with Java's message, thrown after the sort as in Java.
+- Proof: the scenarios "walls that cannot be joined are left alone" (one selected wall) and "joining with no free wall in the selection fails on the first wall that is not there" (an empty selection), printed by OpenJDK 21, red before.
+
+### PlanController's wall sort compared by subtraction (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 452)
+
+- Java: the comparator of the walls sorted by their distance to the first wall returns `Double.compare(closestPoint1, closestPoint2)` (`PlanController.java:1474`), which orders NaN after every other value and equal to itself.
+- Before: `PlanController$0.compare` returned the difference of the two distances (`/* compare */(a - b)`, one of item 6's arrows), which is NaN for a wall with a NaN coordinate and which a sort treats as equal to everything: the second wall of the sort, hence the join, was another wall (a wall ending at NaN joined the first wall where Java joins the nearest one).
+- After: `Double.compare` (the bridge of `core.js`), as `FurnitureController` already uses it. The other arrows of item 6 are stage 2's.
+- Proof: the scenario "the walls sorted by their distance to the first wall are compared as Double.compare does, a wall with a NaN end being the largest", red before: a wall with a NaN end is the witness (the distances of ordinary walls are never NaN, -0 or infinite).
+
+### PlanController.joinSelectedWalls computed the angles of the walls from double differences (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 453)
+
+- Java: `joinSelectedWalls` computes the angle of each wall as `Math.atan2(walls [i].getYEnd() - walls [i].getYStart(), walls [i].getXEnd() - walls [i].getXStart())` (`PlanController.java:1483-1486`): the differences are floats, rounded before they reach `atan2`.
+- Before: the differences were doubles, so two walls whose angles differ by about 1 degree (the parallelism limit `Math.PI / 360`) were judged parallel or not by exact differences: a wall from (0.1685, 0.2355) to (1.0000004E8, 872687.375) was joined to a horizontal wall by the core where Java finds them parallel and joins nothing, and a wall from (0.1274, 0.2142) to (1.0000002E8, 872687.125) was left alone where Java joins it (the same kind of difference as defects 377 and 385).
+- After: `Math.fround` of each difference.
+- Proof: the scenario "two walls are parallel or not by the float differences of their coordinates, as Java computes them" (two witnesses found by a search over 3000 start points and 800 end heights near the limit, one the wall Java joins, the other the wall it does not), red before.
+
+### PlanController.computeIntersection computed its floats in doubles (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 454)
+
+- Java: `computeIntersection` (`PlanController.java:3120-3152`, package method, reached by `joinSelectedWalls` and by the furniture magnetism) is float code: `float alpha1 = (yPoint2 - yPoint1) / (xPoint2 - xPoint1)`, `float beta1 = yPoint2 - alpha1 * xPoint2`, `x = (beta2 - beta1) / (alpha1 - alpha2)`, `y = alpha1 * x + beta1`, the `Math.abs(alpha1 - alpha2) > 1E-5` test and the `alpha1 / alpha2 > 1.004` ratio, each operation rounded to a float.
+- Before: all of it was computed in doubles: for the nearly parallel walls (0,0)-(100,0) and (0.1274, 0.2142)-(1.0000002E8, 872687.1) the join point was `-24.41749` where Java gives `-21.485373` (an ill-conditioned quotient of two differences of nearly equal floats).
+- After: every operation takes `Math.fround`. The method belongs to the region of Task 3 (the magnetism of furniture reaches it too); it is fixed here because the join of Task 2 reaches it, and Task 3 finds it done.
+- Proof: the scenario "two walls are parallel or not by the float differences of their coordinates, as Java computes them", red before (with the angles already fixed, defect 453), printed by OpenJDK 21.
+
+### PlanController's text size factor and rounding were doubles (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 455)
+
+- Java: `increaseTextSize` is `applyFactorToTextSize(1.1f)`, `decreaseTextSize` is `applyFactorToTextSize(1 / 1.1f)`, and each new size is `Math.round(oldStyle.getFontSize() * factor)` (`PlanController.java:2142-2200`): a float factor, a float product, then `Math.round(float)`.
+- Before: the factors were the doubles `1.1` and `1 / 1.1` and the product a double: a text of size 8.25 shrank to 8 where Java's float product 7.4999995 rounds to 7 (also 30.25, 63.25 and 68.75, which Java takes to 27, 57 and 62 and the core to 28, 58 and 63).
+- After: `Math.fround(1.1)`, `Math.fround(1 / Math.fround(1.1))` and `Math.roundToInt(Math.fround(size * factor))` (the bridge of `core.js` for `Math.round(float)`, which returns an int: a size of -0.183173 enlarged to -0.2 is 0.0 in Java and was -0.0 with JavaScript's `Math.round`, which a fuzz run of 750 random scenarios found).
+- Proof: the scenario "the text size is increased and decreased by a float factor and rounded as Java rounds a float" (a label, a piece, a room's name and area, a dimension line, a size that rounds to zero), red before; the witness sizes come from a search over the sizes 1 to 80 in steps of 0.25 (four sizes differ for the decrease, none for the increase).
+
+### PlanController's entry points kept the doubles given as float parameters (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 456)
+
+- Java: the entry points of the controller take float parameters: `pressMouse(float x, float y, ...)`, `releaseMouse`, `moveMouse`, `moveSelection(float dx, float dy)` and `zoom(float factor)` (`PlanController.java:386, 443-486`). Java's call converts a double argument to the float, and the controller keeps and passes on floats (`getXLastMousePress()` returns a float).
+- Before: the doubles were kept as they were: a press at (10.123456789, 20.987654321) was remembered, passed to the state and read back as `10.123456789`, where Java reads `10.123457`.
+- After: `Math.fround` at the entry of the 8-argument `pressMouse` (the shorter overloads call it), of `releaseMouse`, `moveMouse`, `moveSelection` and `zoom` (V1-T7-1, T6-4).
+- Proof: the scenario "the last mouse press and move are kept, with the keys held and the pointer" (`d:` tokens give Java's cast and the core the double), red before.
+
+### PlanController.getMinimumScale returned a double (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 457)
+
+- Java: `getMinimumScale()` returns `0.01f` (`PlanController.java:2277-2279`), and `setScale` clamps the scale to it.
+- Before: it returned the double `0.01`, so a scale below the minimum became a double 0.01 that is not a float (shown `double(0.01)`; the view's scale, the event and the stored property were all that double). After: `Math.fround(0.01)`.
+- Proof: the scenario "the scale is kept in the minimum and maximum, in floats, in the home and the observer camera" (`setScale 0.001`), red before.
+
+### PlanController.setScale divided by a double for the plan scale of the observer camera (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 458)
+
+- Java: `setScale(float scale)` gives the observer camera the plan scale `scale < 0.4 ? 0.4f / scale : 1f` (`PlanController.java:2307`): a float division by the float `0.4f`.
+- Before: `0.4 / scale` divided the double 0.4, and `setPlanScale` rounded the quotient, which is not the float quotient: at the scale 0.0102 the camera's plan scale was `39.215683` where Java gives `39.215687` (its width, depth and height, which `ObserverCamera` derives from it, differed in the last digits too).
+- After: `Math.fround(Math.fround(0.4) / scale)`. A search over the scales from 0.01 to 0.4 in steps of 0.000025 found the witnesses (0.01005, 0.0102, 0.01025 ...).
+- Proof: the scenario "the scale is kept in the minimum and maximum, in floats, in the home and the observer camera" (`setScale 0.0102`), red before.
+
+### PlanController.setScale stored the scale as a double's text (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 459)
+
+- Java: `setScale` stores the scale in the home as `String.valueOf(scale)` (`PlanController.java:2312`), a float's `Float.toString` (`0.3003`), which the next controller reads back through `home.getNumericProperty`.
+- Before: `String(scale)` printed the double the float holds (`0.3003000009179111`). After: `Float.toString(scale)` (the bridge of `core.js`).
+- Proof: the scenario "the scale is kept in the minimum and maximum, in floats, in the home and the observer camera" (`getProperty` of the scale after `setScale d:0.1234567891` and the zoom), red before.
+
+### PlanController accepted a null property (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 460)
+
+- Java: `addPropertyChangeListener(Property property, ...)` and `removePropertyChangeListener(Property property, ...)` call `property.name()` (`PlanController.java:323-333`): a null property is a `NullPointerException` (item 38, V1-T6-R1).
+- Before: the null went to `PropertyChangeSupport`, which took it as "every property" and added or removed a listener of all of them. After: the `NullPointerException` with OpenJDK's message (`Cannot invoke "com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()" because "property" is null`), as the other controllers have it (defects 318-324, 348-388, 433).
+- Proof: the scenario "a null property given to addPropertyChangeListener or removePropertyChangeListener is a NullPointerException" (on the exact-message list of the test), red before. Item 38 is closed for every controller.
+
+### PlanController.splitSelectedWall added a null height (2026-12-04, viewcontroller wave, plan 4, Task 2; defect 461)
+
+- Java: `splitSelectedWall` computes `Float heightAtMiddle = (splitWall.getHeight() + splitWall.getHeightAtEnd()) / 2` when the wall has a height at end (`PlanController.java:1818-1821`): a wall with a height at end and no height of its own unboxes a null `Float`, a `NullPointerException` (`Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null`) thrown after the two new walls were added and moved: the home keeps them, as Java does.
+- Before: `null + 180` is 180 in JavaScript, so the split went through with half of the height at end. After: the exception at that point, with Java's message; the sum and the quotient round as the floats Java adds and halves.
+- Proof: the scenario "a wall with a height at end but no height of its own cannot be split, a wall with neither is" (on the exact-message list: the home keeps the two walls Java had added), red before.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

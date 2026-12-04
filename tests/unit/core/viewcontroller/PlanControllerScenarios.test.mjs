@@ -11,7 +11,9 @@ import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../.
 const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
 
 // the scenarios whose exception the core throws itself, with Java's message: compared whole (the harness's own refusal; a later task lists its own)
-const exactMessages = new Set(['the harness refuses an id of its own and a second use of an id']);
+const exactMessages = new Set(['the harness refuses an id of its own and a second use of an id',
+  'a null property given to addPropertyChangeListener or removePropertyChangeListener is a NullPointerException',
+  'a wall with a height at end but no height of its own cannot be split, a wall with neither is']);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
