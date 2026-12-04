@@ -1105,6 +1105,9 @@ class HomeController implements Controller {
                 this.preferences.addLanguageLibrary(languageLibraryName);
             }
         } catch(ex) {
+            if (!(ex instanceof RecorderException)){
+                throw ex;
+            }
             const message: string = this.preferences.getLocalizedString(HomeController, "importLanguageLibraryError", languageLibraryName);
             this.getView().showError(message);
         }
@@ -1150,6 +1153,9 @@ class HomeController implements Controller {
                 this.getView().showMessage(this.preferences.getLocalizedString(HomeController, "importedFurnitureLibraryMessage", this.contentManager != null ? this.contentManager.getPresentationName(furnitureLibraryName, ContentManager.ContentType.FURNITURE_LIBRARY) : furnitureLibraryName));
             }
         } catch(ex) {
+            if (!(ex instanceof RecorderException)){
+                throw ex;
+            }
             const message: string = this.preferences.getLocalizedString(HomeController, "importFurnitureLibraryError", furnitureLibraryName);
             this.getView().showError(message);
         }
@@ -1190,6 +1196,9 @@ class HomeController implements Controller {
                 this.getView().showMessage(this.preferences.getLocalizedString(HomeController, "importedTexturesLibraryMessage", this.contentManager != null ? this.contentManager.getPresentationName(texturesLibraryName, ContentManager.ContentType.TEXTURES_LIBRARY) : texturesLibraryName));
             }
         } catch(ex) {
+            if (!(ex instanceof RecorderException)){
+                throw ex;
+            }
             const message: string = this.preferences.getLocalizedString(HomeController, "importTexturesLibraryError", texturesLibraryName);
             this.getView().showError(message);
         }

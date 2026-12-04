@@ -1489,3 +1489,18 @@ call c.drop list:w1 v:plan i:l1 1 2 null
 call c.drop list:compass v:plan i:l1 1 2 3
 call c.drop list:nothing v:plan i:l1 1 2 null
 call c.drop list:nothing v:plan i:l1 1 2 3
+# defect 443
+@ a library import that fails with another exception than a RecorderException is not caught
+new app cm
+call c.getView
+prefs libfail=runtime
+call c.importLanguageLibrary s:l.jar
+call c.importFurnitureLibrary s:f.sh3f
+call c.importTexturesLibrary s:t.sh3t
+ans showImportLanguageLibraryDialog s:lang.jar
+call c.importLanguageLibrary
+@ a library confirmation that fails with another exception than a RecorderException is not caught
+new app cm
+call c.getView
+prefs libexists=true
+ans confirmReplaceLanguageLibrary true
