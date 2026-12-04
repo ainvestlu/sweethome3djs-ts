@@ -184,15 +184,9 @@ class HomeController implements Controller {
         homeView.setEnabled(HomeView.ActionType.DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE, true);
         homeView.setEnabled(HomeView.ActionType.DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX, true);
         homeView.setEnabled(HomeView.ActionType.DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED, true);
-        {
-            let array = this.home.getFurnitureAdditionalProperties();
-            for(let index = 0; index < array.length; index++) {
-                let property = array[index];
-                {
-                    homeView.setActionEnabled(HomeView.SORT_HOME_FURNITURE_ADDITIONAL_PROPERTY_ACTION_PREFIX + property.getName(), true);
-                    homeView.setActionEnabled(HomeView.DISPLAY_HOME_FURNITURE_ADDITIONAL_PROPERTY_ACTION_PREFIX + property.getName(), true);
-                }
-            }
+        for (const property of this.home.getFurnitureAdditionalProperties()) {
+            homeView.setActionEnabled(HomeView.SORT_HOME_FURNITURE_ADDITIONAL_PROPERTY_ACTION_PREFIX + property.getName(), true);
+            homeView.setActionEnabled(HomeView.DISPLAY_HOME_FURNITURE_ADDITIONAL_PROPERTY_ACTION_PREFIX + property.getName(), true);
         }
         homeView.setEnabled(HomeView.ActionType.EXPORT_TO_CSV, true);
         homeView.setEnabled(HomeView.ActionType.SELECT, true);
@@ -498,62 +492,47 @@ class HomeController implements Controller {
         let homeSelectionContainsCompass: boolean = false;
         const furnitureController: FurnitureController = this.getFurnitureController();
         if (!modificationState){
-            for(let index = 0; index < selectedItems.length; index++) {
-                let item = selectedItems[index];
-                {
-                    if (this.getPlanController().isItemDeletable(item)){
-                        homeSelectionContainsDeletableItems = true;
-                        break;
-                    }
+            for (const item of selectedItems) {
+                if (this.getPlanController().isItemDeletable(item)){
+                    homeSelectionContainsDeletableItems = true;
+                    break;
                 }
             }
             const selectedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(selectedItems);
             homeSelectionContainsFurniture = selectedFurniture.length !== 0;
-            for(let index = 0; index < selectedFurniture.length; index++) {
-                let piece = selectedFurniture[index];
-                {
-                    if (furnitureController.isPieceOfFurnitureDeletable(piece)){
-                        homeSelectionContainsDeletableFurniture = true;
-                        break;
-                    }
+            for (const piece of selectedFurniture) {
+                if (furnitureController.isPieceOfFurnitureDeletable(piece)){
+                    homeSelectionContainsDeletableFurniture = true;
+                    break;
                 }
             }
-            for(let index = 0; index < selectedFurniture.length; index++) {
-                let piece = selectedFurniture[index];
-                {
-                    if (piece instanceof HomeFurnitureGroup){
-                        homeSelectionContainsFurnitureGroup = true;
-                        break;
-                    }
+            for (const piece of selectedFurniture) {
+                if (piece instanceof HomeFurnitureGroup){
+                    homeSelectionContainsFurnitureGroup = true;
+                    break;
                 }
             }
             let movablePiecesOfFurnitureCount: number = 0;
-            for(let index = 0; index < selectedFurniture.length; index++) {
-                let piece = selectedFurniture[index];
-                {
-                    if (furnitureController.isPieceOfFurnitureMovable(piece)){
-                        homeSelectionContainsOneMovablePieceOfFurnitureOrMore = true;
-                        movablePiecesOfFurnitureCount++;
-                        if (movablePiecesOfFurnitureCount >= 2){
-                            homeSelectionContainsTwoMovablePiecesOfFurnitureOrMore = true;
-                        }
-                        if (movablePiecesOfFurnitureCount >= 3){
-                            homeSelectionContainsThreeMovablePiecesOfFurnitureOrMore = true;
-                            break;
-                        }
+            for (const piece of selectedFurniture) {
+                if (furnitureController.isPieceOfFurnitureMovable(piece)){
+                    homeSelectionContainsOneMovablePieceOfFurnitureOrMore = true;
+                    movablePiecesOfFurnitureCount++;
+                    if (movablePiecesOfFurnitureCount >= 2){
+                        homeSelectionContainsTwoMovablePiecesOfFurnitureOrMore = true;
+                    }
+                    if (movablePiecesOfFurnitureCount >= 3){
+                        homeSelectionContainsThreeMovablePiecesOfFurnitureOrMore = true;
+                        break;
                     }
                 }
             }
             if (homeSelectionContainsTwoMovablePiecesOfFurnitureOrMore){
                 homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore = true;
                 const furniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
-                for(let index = 0; index < selectedFurniture.length; index++) {
-                    let piece = selectedFurniture[index];
-                    {
-                        if (!furnitureController.isPieceOfFurnitureMovable(piece) || !/* contains */(furniture.indexOf(<any>(piece)) >= 0)){
-                            homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore = false;
-                            break;
-                        }
+                for (const piece of selectedFurniture) {
+                    if (!furnitureController.isPieceOfFurnitureMovable(piece) || furniture.indexOf(piece) < 0){
+                        homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore = false;
+                        break;
                     }
                 }
             }
@@ -562,19 +541,11 @@ class HomeController implements Controller {
             homeSelectionContainsOneWall = selectedWalls.length === 1;
             if (selectedWalls.length >= 2){
                 const wallsWithFreeEnd: Array<Wall | null> = [null, null, null];
-                for(let index = 0; index < selectedWalls.length; index++) {
-                    let wall = selectedWalls[index];
-                    {
-                        if ((wall.getArcExtent() == null || wall.getArcExtent() === 0.0) && (wall.getWallAtStart() == null || wall.getWallAtEnd() == null)){
-                            for(let i: number = 0; i < wallsWithFreeEnd.length; i++) {{
-                                if (wallsWithFreeEnd[i] == null){
-                                    wallsWithFreeEnd[i] = wall;
-                                    break;
-                                }
-                            };}
-                            if (wallsWithFreeEnd[2] != null){
-                                break;
-                            }
+                for (const wall of selectedWalls) {
+                    if ((wall.getArcExtent() == null || wall.getArcExtent() === 0.0) && (wall.getWallAtStart() == null || wall.getWallAtEnd() == null)){
+                        wallsWithFreeEnd[wallsWithFreeEnd.indexOf(null)] = wall;
+                        if (wallsWithFreeEnd[2] != null){
+                            break;
                         }
                     }
                 }
@@ -592,7 +563,7 @@ class HomeController implements Controller {
             homeSelectionContainsDimensionLines = Home.getDimensionLinesSubList(selectedItems).length !== 0;
             homeSelectionContainsPolylines = Home.getPolylinesSubList(selectedItems).length !== 0;
             homeSelectionContainsLabels = Home.getLabelsSubList(selectedItems).length !== 0;
-            homeSelectionContainsCompass = /* contains */(selectedItems.indexOf(<any>(this.home.getCompass())) >= 0);
+            homeSelectionContainsCompass = selectedItems.indexOf(this.home.getCompass()) >= 0;
             homeSelectionContainsOneCopiableItemOrMore = homeSelectionContainsFurniture || homeSelectionContainsWalls || homeSelectionContainsRooms || homeSelectionContainsDimensionLines || homeSelectionContainsPolylines || homeSelectionContainsLabels || homeSelectionContainsCompass;
             homeSelectionContainsItemsWithText = homeSelectionContainsFurniture || homeSelectionContainsRooms || homeSelectionContainsDimensionLines || homeSelectionContainsLabels;
         }
@@ -601,13 +572,10 @@ class HomeController implements Controller {
             view.setEnabled(HomeView.ActionType.COPY, !modificationState && catalogSelectionContainsFurniture);
             view.setEnabled(HomeView.ActionType.CUT, false);
             view.setEnabled(HomeView.ActionType.DELETE, false);
-            for(let index = 0; index < catalogSelectedItems.length; index++) {
-                let piece = catalogSelectedItems[index];
-                {
-                    if (piece.isModifiable()){
-                        view.setEnabled(HomeView.ActionType.DELETE, true);
-                        break;
-                    }
+            for (const piece of catalogSelectedItems) {
+                if (piece.isModifiable()){
+                    view.setEnabled(HomeView.ActionType.DELETE, true);
+                    break;
                 }
             }
         } else if (this.focusedView === furnitureController.getView()){
@@ -697,13 +665,10 @@ class HomeController implements Controller {
                     const clipboardItems: Array<Selectable> | null = view.getClipboardItems();
                     if (clipboardItems != null){
                         pasteToGroupEnabled = true;
-                        for(let index = 0; index < clipboardItems.length; index++) {
-                            let item = clipboardItems[index];
-                            {
-                                if (!(item instanceof HomePieceOfFurniture)){
-                                    pasteToGroupEnabled = false;
-                                    break;
-                                }
+                        for (const item of clipboardItems) {
+                            if (!(item instanceof HomePieceOfFurniture)){
+                                pasteToGroupEnabled = false;
+                                break;
                             }
                         }
                     }
@@ -725,16 +690,10 @@ class HomeController implements Controller {
             const clipboardItems: Array<Selectable> | null = view.getClipboardItems();
             if (clipboardItems != null && clipboardItems.length === 1){
                 const clipboardItem: Selectable = clipboardItems[0];
-                {
-                    let array = this.home.getSelectedItems();
-                    for(let index = 0; index < array.length; index++) {
-                        let item = array[index];
-                        {
-                            if ((item instanceof HomePieceOfFurniture) && (clipboardItem instanceof HomePieceOfFurniture) || (item instanceof Wall) && (clipboardItem instanceof Wall) || (item instanceof Room) && (clipboardItem instanceof Room) || (item instanceof Polyline) && (clipboardItem instanceof Polyline) || (item instanceof Label) && (clipboardItem instanceof Label)){
-                                pasteStyleEnabled = true;
-                                break;
-                            }
-                        }
+                for (const item of this.home.getSelectedItems()) {
+                    if ((item instanceof HomePieceOfFurniture) && (clipboardItem instanceof HomePieceOfFurniture) || (item instanceof Wall) && (clipboardItem instanceof Wall) || (item instanceof Room) && (clipboardItem instanceof Room) || (item instanceof Polyline) && (clipboardItem instanceof Polyline) || (item instanceof Label) && (clipboardItem instanceof Label)){
+                        pasteStyleEnabled = true;
+                        break;
                     }
                 }
             }
@@ -1248,16 +1207,13 @@ class HomeController implements Controller {
      */
     private addPastedItems(items: Array<Selectable>, destinationView: View | null, dx: number, dy: number, beforeItem: Selectable | null, presentationNameKey: string): void {
         if (items.length > 1 || (items.length === 1 && !(items[0] instanceof Compass))){
-            const compassList: Array<Compass> = Home.getSubList<any>(items, Compass);
-            if (compassList.length !== 0){
-                items = <any>(items.slice(0));
-                /* removeAll */((a, r) => { let b=false; for(let i=0;i<r.length;i++) { let ndx=a.indexOf(r[i]); if(ndx>=0) { a.splice(ndx, 1); b=true; } } return b; })(items,compassList);
-            }
+            // The compass is not pasted nor dropped with other items (Java: items.removeAll(the compass items of the copy of items))
+            items = items.filter((item: Selectable): boolean => !(item instanceof Compass));
             this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (destinationView != null && destinationView === this.getFurnitureController().getView()){
-                this.getFurnitureController().addFurniture(Home.getFurnitureSubList(items), <HomePieceOfFurniture><any>beforeItem);
+                this.getFurnitureController().addFurniture(Home.getFurnitureSubList(items), <HomePieceOfFurniture>beforeItem);
             } else {
                 this.getPlanController().addItems(items);
             }
@@ -1266,7 +1222,7 @@ class HomeController implements Controller {
             this.getPlanController().moveItems(items, dx, dy);
             if (destinationView === this.getPlanController().getView() || destinationView === this.getHomeController3D().getView()){
                 if (this.preferences.isMagnetismEnabled() && items.length === 1 && addedFurniture.length === 1){
-                    this.getPlanController().adjustMagnetizedPieceOfFurniture(<any>items[0], dx, dy);
+                    this.getPlanController().adjustMagnetizedPieceOfFurniture(<HomePieceOfFurniture>items[0], dx, dy);
                 }
             }
             undoSupport.postEdit(new LocalizedUndoableEdit(this.preferences, HomeController, presentationNameKey));
@@ -1284,18 +1240,15 @@ class HomeController implements Controller {
      */
     private adjustFurnitureSizeAndElevation(furniture: Array<HomePieceOfFurniture>, keepDoorAndWindowDepth: boolean): void {
         if (this.preferences.isMagnetismEnabled()){
-            for(let index = 0; index < furniture.length; index++) {
-                let piece = furniture[index];
-                {
-                    if (!(piece instanceof HomeFurnitureGroup) && piece.isResizable()){
-                        piece.setWidth(this.preferences.getLengthUnit().getMagnetizedLength(piece.getWidth(), 0.1));
-                        if (!(piece instanceof HomeDoorOrWindow) || !keepDoorAndWindowDepth){
-                            piece.setDepth(this.preferences.getLengthUnit().getMagnetizedLength(piece.getDepth(), 0.1));
-                        }
-                        piece.setHeight(this.preferences.getLengthUnit().getMagnetizedLength(piece.getHeight(), 0.1));
+            for (const piece of furniture) {
+                if (!(piece instanceof HomeFurnitureGroup) && piece.isResizable()){
+                    piece.setWidth(this.preferences.getLengthUnit().getMagnetizedLength(piece.getWidth(), 0.1));
+                    if (!(piece instanceof HomeDoorOrWindow) || !keepDoorAndWindowDepth){
+                        piece.setDepth(this.preferences.getLengthUnit().getMagnetizedLength(piece.getDepth(), 0.1));
                     }
-                    piece.setElevation(this.preferences.getLengthUnit().getMagnetizedLength(piece.getElevation(), 0.1));
+                    piece.setHeight(this.preferences.getLengthUnit().getMagnetizedLength(piece.getHeight(), 0.1));
                 }
+                piece.setElevation(this.preferences.getLengthUnit().getMagnetizedLength(piece.getElevation(), 0.1));
             }
         }
     }
@@ -1357,7 +1310,7 @@ class HomeController implements Controller {
         const clipboardItem: Selectable = clipboardItems[0];
         const selectedItems: Array<Selectable> = this.home.getSelectedItems();
         if (clipboardItem instanceof HomePieceOfFurniture){
-            const clipboardPiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>clipboardItem;
+            const clipboardPiece: HomePieceOfFurniture = clipboardItem;
             const furnitureController: HomeFurnitureController = new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             const materials: HomeMaterial[] | null = clipboardPiece.getModelMaterials();
             if (materials != null){
@@ -1373,10 +1326,10 @@ class HomeController implements Controller {
                 furnitureController.setPaint(HomeFurnitureController.FurniturePaint.DEFAULT);
             }
             const shininess: number | null = clipboardPiece.getShininess();
-            furnitureController.setShininess(shininess == null ? HomeFurnitureController.FurnitureShininess.DEFAULT : (/* floatValue */shininess === 0 ? HomeFurnitureController.FurnitureShininess.MATT : HomeFurnitureController.FurnitureShininess.SHINY));
+            furnitureController.setShininess(shininess == null ? HomeFurnitureController.FurnitureShininess.DEFAULT : (shininess === 0 ? HomeFurnitureController.FurnitureShininess.MATT : HomeFurnitureController.FurnitureShininess.SHINY));
             furnitureController.modifyFurniture();
         } else if (clipboardItem instanceof Wall){
-            const clipboardWall: Wall = <Wall><any>clipboardItem;
+            const clipboardWall: Wall = clipboardItem;
             const wallController: WallController = new WallController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             if (clipboardWall.getLeftSideColor() != null){
                 wallController.setLeftSideColor(clipboardWall.getLeftSideColor());
@@ -1405,7 +1358,7 @@ class HomeController implements Controller {
             wallController.setTopPaint(clipboardWall.getTopColor() != null ? WallController.WallPaint.COLORED : WallController.WallPaint.DEFAULT);
             wallController.modifyWalls();
         } else if (clipboardItem instanceof Room){
-            const clipboardRoom: Room = <Room><any>clipboardItem;
+            const clipboardRoom: Room = clipboardItem;
             const roomController: RoomController = new RoomController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             if (clipboardRoom.getFloorColor() != null){
                 roomController.setFloorColor(clipboardRoom.getFloorColor());
@@ -1429,7 +1382,7 @@ class HomeController implements Controller {
             roomController.setCeilingShininess(clipboardRoom.getCeilingShininess());
             roomController.modifyRooms();
         } else if (clipboardItem instanceof Polyline){
-            const clipboardPolyline: Polyline = <Polyline><any>clipboardItem;
+            const clipboardPolyline: Polyline = clipboardItem;
             const polylineController: PolylineController = new PolylineController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             polylineController.setThickness(clipboardPolyline.getThickness());
             polylineController.setJoinStyle(clipboardPolyline.getJoinStyle());
@@ -1442,7 +1395,7 @@ class HomeController implements Controller {
             polylineController.setColor(clipboardPolyline.getColor());
             polylineController.modifyPolylines();
         } else if (clipboardItem instanceof Label){
-            const clipboardLabel: Label = <Label><any>clipboardItem;
+            const clipboardLabel: Label = clipboardItem;
             const labelController: LabelController = new LabelController(this.home, this.preferences, this.viewFactory, undoSupport);
             labelController.setColor(clipboardLabel.getColor());
             const labelStyle: TextStyle | null = clipboardLabel.getStyle();
@@ -1457,7 +1410,7 @@ class HomeController implements Controller {
             }
             labelController.modifyLabels();
         }
-        undoSupport.postEdit(new HomeController.PastingStyleEndUndoableEdit(this.home, this.preferences, /* toArray */selectedItems.slice(0)));
+        undoSupport.postEdit(new HomeController.PastingStyleEndUndoableEdit(this.home, this.preferences, selectedItems.slice(0)));
         undoSupport.endUpdate();
     }
 

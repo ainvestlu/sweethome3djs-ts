@@ -2641,12 +2641,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2120,
-      "total": 2120
+      "covered": 2073,
+      "total": 2073
     },
     "branches": {
-      "covered": 542,
-      "total": 548
+      "covered": 539,
+      "total": 545
     },
     "functions": {
       "covered": 141,
