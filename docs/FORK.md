@@ -6921,6 +6921,7 @@ the hit-test queries, item 24, are out of scope).
   indicator), red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21. The same expressions appear in the compass resize state (`PlanController.java:15851`,
   `CompassResizeState`, a later task's region): left to that task.
 - Fix round 1 (Task 4's review): the camera sums are pinned: the review's witnesses (the observer camera at four positions and yaws, probes at the middle +/- the margin) are the scenarios "camera sums" and the compass ones "compass sums" (a probe on the side of the compass outside its shape); "searched without a witness" above was wrong for them. The differences with the point are exact (Sterbenz) and stay unpinned; the label elevation point and the text sums are unobservable with the harness's bounds. Counts: `float-steps.txt`.
+- Fix round 2: the differences with the point (`Math.fround(x - middle)`) were called exact by Sterbenz; near the origin they are not (a compass at (0, 0): `0.5 - (-2^-26)`). 12 of the 14 are pinned by near-origin scenarios (19 scenarios, titled "sb ... (defect 476, fix round 2)"); the x differences of the two text angle tests stay unpinned, their anchor coming from the harness's text bounds on a coarse grid. `float-steps.txt` has the status of each.
 
 ### PlanController sorted the furniture at a point by a difference where Java uses Float.compare (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 477)
 
