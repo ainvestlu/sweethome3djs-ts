@@ -730,6 +730,7 @@ the 15 counted are, in order:
 | 490 | viewcontroller wave, plan 4, Task 5 (V4-T5): `Compass`'s hit-test queries (`containsPoint`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 490)"` |
 | 491 | viewcontroller wave, plan 4, Task 5 (V4-T5): `ObserverCamera`'s hit-test queries (`containsPoint`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 491)"` |
 | 492 | viewcontroller wave, plan 4, Task 5 fix round 1 (V4-T5-F1): the panning state divided the pixel difference by the scale without Java's int wrap and float widening | `git log --grep "(V4-T5, defect 492)"` |
+| 493 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall creation state called its own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T6, defect 493)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7142,6 +7143,17 @@ the hit-test queries, item 24, are out of scope).
 - Proof: four scenarios printed by OpenJDK 21 ("the plan view panned ... (defect 492)", the review's two and their y twins), red before the fix; each of the four `Math.fround` and the two `| 0` turn
   a scenario red when removed alone (`float-steps.txt`).
 - Wrong on one point: fix round 1's test commit (15e9b78) says scenarios.txt holds 678 scenarios; it holds 677.
+
+### PlanController's wall creation state called its own setEditionActivated (2026-12-05, viewcontroller wave, plan 4, Task 6; defect 493)
+
+- Java: `WallCreationState.setEditionActivated(true)` (`PlanController.java:10366-10372`) changes the state to the wall drawing state, then calls `PlanController.this.setEditionActivated`,
+  the controller's method, which hands the call to the new state: the drawing state edits the start point of the first wall (its X and Y).
+- Before: JSweet wrote `PlanController.this.setEditionActivated` as `this.setEditionActivated`, the creation state's own method, which set the drawing state again and called itself until the
+  stack overflowed: the edition activated in the wall creation mode ended with a `RangeError` after some 26 000 view calls, and the start point could not be typed.
+- After: `this.__parent.setEditionActivated(editionActivated)`, the controller's.
+- Reach: the edition (Enter, or a typed digit, in the page) activated in the wall creation mode before the first click. The same JSweet slip is in `DimensionLineCreationState`,
+  `RoomCreationState` and `PolylineCreationState` (`PlanController.java:12739`, `:13810`, `:14911`), Task 7's region.
+- Proof: the scenario "the edition activated in the wall creation mode goes to the wall drawing state ... (defect 493)", printed by OpenJDK 21, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

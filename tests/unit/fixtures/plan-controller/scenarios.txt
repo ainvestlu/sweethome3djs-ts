@@ -23134,3 +23134,14 @@ select w1
 wait 10
 call c.deleteSelection
 state
+@ the edition activated in the wall creation mode goes to the wall drawing state, which edits the start point (defect 493)
+new
+listen home
+mode WALL_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 50
+call c.updateEditableProperty e:Y 25
+call c.escape
+state
+undo
+state

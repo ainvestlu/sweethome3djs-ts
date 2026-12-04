@@ -16698,7 +16698,8 @@ namespace PlanController {
         public setEditionActivated(editionActivated: boolean) {
             if (editionActivated){
                 this.__parent.setState(this.__parent.getWallDrawingState());
-                this.setEditionActivated(editionActivated);
+                // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (PlanController.java:10370, defect 493)
+                this.__parent.setEditionActivated(editionActivated);
             }
         }
 

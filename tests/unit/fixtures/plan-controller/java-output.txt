@@ -63775,3 +63775,37 @@ U posted  undo=Undo redo=Redo significant=true
 V setCursor SELECTION
 A state
 S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the edition activated in the wall creation mode goes to the wall drawing state, which edits the start point (defect 493)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A call c.setEditionActivated true
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 0.0 false
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0] 0.0 0.0
+V setAlignmentFeedback Wall null 0.0 0.0 true
+V makePointVisible 0.0 0.0
+A call c.updateEditableProperty e:X 50
+V setAlignmentFeedback Wall null 50.0 0.0 true
+V makePointVisible 50.0 0.0
+A call c.updateEditableProperty e:Y 25
+V setAlignmentFeedback Wall null 50.0 25.0 true
+V makePointVisible 50.0 25.0
+A call c.escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
