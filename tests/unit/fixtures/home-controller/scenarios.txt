@@ -1466,3 +1466,26 @@ quiet on
 call c.getView
 call c.drop list:p1 v:plan i:l1 1 2 null
 state
+# defect 442
+@ drop with a level of an empty list or of a wall fails at the first item
+level l1 Ground 0 12 250
+wall w1 0 0 100 0 home=no
+piece p1 plain 40 50 90 10 10 0 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list: v:plan i:l1 1 2 3
+call c.drop list:w1 v:plan i:l1 1 2 3
+call c.drop list:w1,p1 v:plan i:l1 1 2 3
+call c.drop list:p1,w1 v:plan i:l1 1 2 3
+pieces
+@ drop with a level of a list that is not a piece fails the cast whatever follows
+level l1 Ground 0 12 250
+wall w1 0 0 100 0 home=no
+new app
+quiet on
+call c.getView
+call c.drop list:w1 v:plan i:l1 1 2 null
+call c.drop list:compass v:plan i:l1 1 2 3
+call c.drop list:nothing v:plan i:l1 1 2 null
+call c.drop list:nothing v:plan i:l1 1 2 3

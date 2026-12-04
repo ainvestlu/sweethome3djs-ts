@@ -1301,9 +1301,19 @@ class HomeController implements Controller {
         if (level !== oldSelectedLevel || dz != null && /* size */(<number>items.length) === 1 && (/* get */items[0] != null && /* get */items[0] instanceof <any>HomePieceOfFurniture) && this.application.getUserPreferences().isMagnetismEnabled()){
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
-            const piece: HomePieceOfFurniture = <any>/* get */items[0];
+            if (items.length === 0){
+                throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
+            }
+            const first: any = items[0];
+            if (first != null && !(first instanceof <any>HomePieceOfFurniture)){
+                throw ClassCastException.cannotCast(first.constructor.__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+            }
+            const piece: HomePieceOfFurniture = first;
             if (dz == null){
                 throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "dz" is null');
+            }
+            if (piece == null){
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)" because "piece" is null');
             }
             piece.setElevation(<number>Math.max(0, dz));
             if (level !== oldSelectedLevel){

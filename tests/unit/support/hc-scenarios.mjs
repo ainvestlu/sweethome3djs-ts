@@ -172,7 +172,7 @@ export function playScenario(page, commands, makePreferences) {
     } else if (tk.startsWith('bg:')) {
       return new BackgroundImage(content('bg.png'), 10, 0, 0, 10, 0, 1, 2, tk === 'bg:visible');
     } else if (tk.startsWith('list:')) {
-      return pageArray(page, tk.length > 5 ? tk.slice(5).split(',').map((name) => (name.startsWith('s:') ? text(name.slice(2)) : items.get(name))) : []);
+      return pageArray(page, tk.length > 5 ? tk.slice(5).split(',').map((name) => (name.startsWith('s:') ? text(name.slice(2)) : items.get(name) ?? null)) : []);
     } else if (tk.startsWith('v:')) {
       return viewNamed(tk.slice(2));
     } else if (tk === 'observer') {

@@ -7754,3 +7754,45 @@ A call c.drop list:p1 v:plan i:l1 1 2 null
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "dz" is null
 A state
 S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=1.0 recent=[] magnetism=false homes=[] SEL
+@ drop with a level of an empty list or of a wall fails at the first item
+A level l1 Ground 0 12 250
+A wall w1 0 0 100 0 home=no
+A piece p1 plain 40 50 90 10 10 0 0 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.drop list: v:plan i:l1 1 2 3
+X java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+A call c.drop list:w1 v:plan i:l1 1 2 3
+X java.lang.ClassCastException: class com.eteks.sweethome3d.model.Wall cannot be cast to class com.eteks.sweethome3d.model.HomePieceOfFurniture (com.eteks.sweethome3d.model.Wall and com.eteks.sweethome3d.model.HomePieceOfFurniture are in unnamed module of loader 'app')
+A call c.drop list:w1,p1 v:plan i:l1 1 2 3
+X java.lang.ClassCastException: class com.eteks.sweethome3d.model.Wall cannot be cast to class com.eteks.sweethome3d.model.HomePieceOfFurniture (com.eteks.sweethome3d.model.Wall and com.eteks.sweethome3d.model.HomePieceOfFurniture are in unnamed module of loader 'app')
+A call c.drop list:p1,w1 v:plan i:l1 1 2 3
+V plan makeSelectionVisible
+F createFurnitureCatalogView catalog preferences controller
+F createFurnitureView home preferences controller
+F createView3D home preferences controller
+V plan makeSelectionVisible
+V plan makeSelectionVisible
+A pieces
+P p1 name='Chair' 11.0 12.0 3.0 w=40.0 d=50.0 h=90.0 angle=0.0 lvl=l1 color=null tex=null shin=null mats=null
+@ drop with a level of a list that is not a piece fails the cast whatever follows
+A level l1 Ground 0 12 250
+A wall w1 0 0 100 0 home=no
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.drop list:w1 v:plan i:l1 1 2 null
+X java.lang.ClassCastException: class com.eteks.sweethome3d.model.Wall cannot be cast to class com.eteks.sweethome3d.model.HomePieceOfFurniture (com.eteks.sweethome3d.model.Wall and com.eteks.sweethome3d.model.HomePieceOfFurniture are in unnamed module of loader 'app')
+A call c.drop list:compass v:plan i:l1 1 2 3
+X java.lang.ClassCastException: class com.eteks.sweethome3d.model.Compass cannot be cast to class com.eteks.sweethome3d.model.HomePieceOfFurniture (com.eteks.sweethome3d.model.Compass and com.eteks.sweethome3d.model.HomePieceOfFurniture are in unnamed module of loader 'app')
+A call c.drop list:nothing v:plan i:l1 1 2 null
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "dz" is null
+A call c.drop list:nothing v:plan i:l1 1 2 3
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)" because "piece" is null
