@@ -10024,3 +10024,87 @@ W w1 0.0 0.0 400.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=n1
 P p0 0.0 0.0 elev=24.16 angle=0.0 122.86x66.82x197.32 lvl=n1
 P p1 0.0 0.0 elev=5.54 angle=0.0 71.2x53.09x73.11 lvl=n1
 S SEL selLevel=n3 locked=false allLevels=false mode=SELECTION scale=1.0
+@ the size of a piece in the plan follows its size when the view cannot give it
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 90.04 20.3 200.3 100 100 0 0 kind=door
+A piece p2 50 50 50 200 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A sizeinplan false
+A listen home
+A call p1.setWidth 90
+V getPieceOfFurnitureSizeInPlan p1
+M p1 WIDTH_IN_PLAN 90.04 90.0
+M p1 DEPTH_IN_PLAN 20.3 20.290981
+M p1 HEIGHT_IN_PLAN 200.3 200.21103
+M p1 WIDTH 90.04 90.0
+A call p2.setWidth 33.33
+V getPieceOfFurnitureSizeInPlan p2
+M p2 WIDTH_IN_PLAN 50.0 33.33
+M p2 DEPTH_IN_PLAN 50.0 33.33
+M p2 HEIGHT_IN_PLAN 50.0 33.33
+M p2 WIDTH 50.0 33.33
+A call p2.setDepth 20.03
+V getPieceOfFurnitureSizeInPlan p2
+M p2 DEPTH 50.0 20.03
+A call p2.setHeight 21.07
+V getPieceOfFurnitureSizeInPlan p2
+M p2 HEIGHT 50.0 21.07
+A call p2.setPitch 0.5
+V getPieceOfFurnitureSizeInPlan p2
+M p2 PITCH 0.0 0.5
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 90.0x20.3x200.3 lvl=null plan=90.0x20.290981x200.21103
+P p2 200.0 100.0 elev=0.0 angle=0.0 33.33x20.03x21.07 lvl=null plan=33.33x33.33x33.33
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ furniture removed from the home stops reacting, groups listen to their children
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 40 40 40 0 0 0 0
+A piece p2 40 40 40 100 0 0 0
+A piece p3 40 40 40 200 0 0 0
+A group g1 Group p2 p3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A sizeinplan false
+A listen home
+A call p1.setWidth 20
+V getPieceOfFurnitureSizeInPlan p1
+M p1 WIDTH_IN_PLAN 40.0 20.0
+M p1 DEPTH_IN_PLAN 40.0 20.0
+M p1 HEIGHT_IN_PLAN 40.0 20.0
+M p1 WIDTH 40.0 20.0
+A call home.deletePieceOfFurniture i:p1
+M furniture DELETE p1 0
+A call p1.setWidth 25
+M p1 WIDTH 20.0 25.0
+A call p1.setX 5
+M p1 X 0.0 5.0
+A call home.deletePieceOfFurniture i:g1
+M furniture DELETE g1 0
+A call p2.setWidth 10
+A call home.addPieceOfFurniture i:g1
+M furniture ADD g1 0
+A call p2.setWidth 15
+V getPieceOfFurnitureSizeInPlan p2
+M g1 WIDTH 140.0 150.0
+V getPieceOfFurnitureSizeInPlan g1
+M g1 WIDTH_IN_PLAN 140.0 160.71428
+M g1 DEPTH_IN_PLAN 40.0 42.85714
+M g1 HEIGHT_IN_PLAN 40.0 42.85714
+M g1 WIDTH_IN_PLAN 160.71428 150.0
+M g1 DEPTH_IN_PLAN 42.85714 40.0
+M g1 HEIGHT_IN_PLAN 42.85714 40.0
+M g1 X 150.0 145.0
+M g1 DEPTH 40.0 60.0
+V getPieceOfFurnitureSizeInPlan g1
+M g1 DEPTH_IN_PLAN 40.0 60.0
+M g1 HEIGHT 40.0 60.0
+V getPieceOfFurnitureSizeInPlan g1
+M g1 HEIGHT_IN_PLAN 40.0 60.0
+A state
+P g1 145.0 0.0 elev=0.0 angle=0.0 150.0x60.0x60.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

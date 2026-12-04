@@ -3227,3 +3227,34 @@ listen home
 call c.addLevel
 call c.addLevel
 state
+@ the size of a piece in the plan follows its size when the view cannot give it
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 90.04 20.3 200.3 100 100 0 0 kind=door
+piece p2 50 50 50 200 100 0 0
+new
+sizeinplan false
+listen home
+call p1.setWidth 90
+call p2.setWidth 33.33
+call p2.setDepth 20.03
+call p2.setHeight 21.07
+call p2.setPitch 0.5
+state
+@ furniture removed from the home stops reacting, groups listen to their children
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 40 40 40 0 0 0 0
+piece p2 40 40 40 100 0 0 0
+piece p3 40 40 40 200 0 0 0
+group g1 Group p2 p3
+new
+sizeinplan false
+listen home
+call p1.setWidth 20
+call home.deletePieceOfFurniture i:p1
+call p1.setWidth 25
+call p1.setX 5
+call home.deletePieceOfFurniture i:g1
+call p2.setWidth 10
+call home.addPieceOfFurniture i:g1
+call p2.setWidth 15
+state

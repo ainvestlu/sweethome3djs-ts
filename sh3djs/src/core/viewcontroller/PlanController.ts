@@ -19177,10 +19177,10 @@ namespace PlanController {
                     piece.setDepthInPlan(size[1]);
                     piece.setHeightInPlan(size[2]);
                 } else if (/* name */"WIDTH" === propertyName){
-                    const scale: number = piece.getWidth() / /* floatValue */(<number>ev.getOldValue());
-                    piece.setWidthInPlan(scale * piece.getWidthInPlan());
-                    piece.setDepthInPlan(scale * piece.getDepthInPlan());
-                    piece.setHeightInPlan(scale * piece.getHeightInPlan());
+                    const scale: number = Math.fround(piece.getWidth() / /* floatValue */(<number>ev.getOldValue()));
+                    piece.setWidthInPlan(Math.fround(scale * piece.getWidthInPlan()));
+                    piece.setDepthInPlan(Math.fround(scale * piece.getDepthInPlan()));
+                    piece.setHeightInPlan(Math.fround(scale * piece.getHeightInPlan()));
                 }
             }
         }
