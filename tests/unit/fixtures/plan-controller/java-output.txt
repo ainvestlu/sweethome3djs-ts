@@ -8982,3 +8982,30 @@ A call w1.setWallAtStart i:w4
 A call w4.setWallAtEnd i:w1
 A call c.computeRoomPointsAt 200 150
 R [[254.71875, -3.025], [254.71875, 5.0], [5.0, 5.0], [5.0, 295.0], [54.407894, 295.0], [54.407894, 298.82498], [145.5921, 298.82498], [145.5921, 295.0], [395.0, 295.0], [395.0, 5.0], [345.28125, 5.0], [345.28125, -3.025]]
+@ a room named with a non-breaking space or a control character is named
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A room r1 0,0;400,0;400,300;0,300
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call r1.setName s:\u00a0
+A call c.getRoomNameAt 200 150
+R null
+A call c.getRoomRotatedNameAt 200 150
+V getTextBounds ' ' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+R null
+A call r1.setName s:\u0001
+A call c.getRoomNameAt 200 150
+R null
+A call c.getRoomRotatedNameAt 200 150
+R null
+A call r1.setName s:\u2003
+A call c.getRoomNameAt 200 150
+R null
+A call c.getRoomRotatedNameAt 200 150
+V getTextBounds ' ' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+R null

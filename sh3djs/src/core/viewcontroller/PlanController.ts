@@ -4121,7 +4121,7 @@ class PlanController extends FurnitureController implements Controller {
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemMovable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
-            if (room.isAtLevel(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && room.getName() != null && room.getName().trim().length > 0 && room.isNameCenterPointAt(x, y, margin)){
+            if (room.isAtLevel(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()).length > 0 && room.isNameCenterPointAt(x, y, margin)){
                 return room;
             }
         }
@@ -4141,7 +4141,7 @@ class PlanController extends FurnitureController implements Controller {
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemMovable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
-            if (room.isAtLevel(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && room.getName() != null && room.getName().trim().length > 0 && this.isTextAnglePointAt(room, room.getName(), room.getNameStyle(), room.getXCenter() + room.getNameXOffset(), room.getYCenter() + room.getNameYOffset(), room.getNameAngle(), x, y, margin)){
+            if (room.isAtLevel(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()).length > 0 && this.isTextAnglePointAt(room, room.getName(), room.getNameStyle(), room.getXCenter() + room.getNameXOffset(), room.getYCenter() + room.getNameYOffset(), room.getNameAngle(), x, y, margin)){
                 return room;
             }
         }

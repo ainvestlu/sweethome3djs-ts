@@ -2709,3 +2709,17 @@ new
 call w1.setWallAtStart i:w4
 call w4.setWallAtEnd i:w1
 call c.computeRoomPointsAt 200 150
+@ a room named with a non-breaking space or a control character is named
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+room r1 0,0;400,0;400,300;0,300
+new
+select r1
+call r1.setName s:\u00a0
+call c.getRoomNameAt 200 150
+call c.getRoomRotatedNameAt 200 150
+call r1.setName s:\u0001
+call c.getRoomNameAt 200 150
+call c.getRoomRotatedNameAt 200 150
+call r1.setName s:\u2003
+call c.getRoomNameAt 200 150
+call c.getRoomRotatedNameAt 200 150
