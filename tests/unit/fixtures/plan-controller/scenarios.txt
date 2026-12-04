@@ -1373,3 +1373,16 @@ select w1
 call c.reverseSelectedWallsDirection
 call c.flipHorizontally
 state
+@ the middle of a split wall is a float sum halved, infinite when the float sum overflows
+wall w1 3.0E38 0 3.2E38 10 7.5 250
+wall w2 1.5E38 -3.0E38 1.5E38 -3.2E38 7.5 250
+new
+listen home
+select w1
+call c.splitSelectedWall
+state
+select w2
+call c.splitSelectedWall
+state
+undo
+redo

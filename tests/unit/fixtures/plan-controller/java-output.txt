@@ -5544,3 +5544,88 @@ U posted undoFlipName undo=Undo undoFlipName redo=Redo undoFlipName significant=
 A state
 W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
 S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the middle of a split wall is a float sum halved, infinite when the float sum overflows
+A wall w1 3.0E38 0 3.2E38 10 7.5 250
+A wall w2 1.5E38 -3.0E38 1.5E38 -3.2E38 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A call c.splitSelectedWall
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n1 X_END 3.2E38 Infinity
+M n1 Y_END 10.0 5.0
+M n2 X_START 3.0E38 Infinity
+M n2 Y_START 0.0 5.0
+M n1 WALL_AT_END null n2
+M n2 WALL_AT_START null n1
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+M selection
+M walls DELETE w1 -1
+V setResizeIndicatorVisible true
+M selection n1
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+W w2 1.5E38 -3.0E38 1.5E38 -3.2E38 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W n1 3.0E38 0.0 Infinity 5.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 Infinity 5.0 3.2E38 10.0 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A select w2
+V setResizeIndicatorVisible true
+M selection w2
+V makeSelectionVisible
+A call c.splitSelectedWall
+M walls ADD n3 -1
+M walls ADD n4 -1
+M n3 Y_END -3.2E38 -Infinity
+M n4 Y_START -3.0E38 -Infinity
+M n3 WALL_AT_END null n4
+M n4 WALL_AT_START null n3
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M walls DELETE w2 -1
+V setResizeIndicatorVisible true
+M selection n3
+V makeSelectionVisible
+U posted undoSplitWallName undo=Undo undoSplitWallName redo=Redo undoSplitWallName significant=true
+A state
+W n1 3.0E38 0.0 Infinity 5.0 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 Infinity 5.0 3.2E38 10.0 th=7.5 h=250.0 arc=null start=n1 end=null lvl=null
+W n3 1.5E38 -3.0E38 1.5E38 -Infinity th=7.5 h=250.0 arc=null start=null end=n4 lvl=null
+W n4 1.5E38 -Infinity 1.5E38 -3.2E38 th=7.5 h=250.0 arc=null start=n3 end=null lvl=null
+S SEL n3 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M n4 WALL_AT_START n3 null
+M n3 WALL_AT_END n4 null
+M walls DELETE n3 -1
+M walls DELETE n4 -1
+M walls ADD w2 -1
+V setResizeIndicatorVisible true
+M selection w2
+V makeSelectionVisible
+A redo
+U redo Redo undoSplitWallName
+V setResizeIndicatorVisible false
+M selection
+V makeSelectionVisible
+M walls DELETE w2 -1
+M walls ADD n3 -1
+M walls ADD n4 -1
+M n3 WALL_AT_END null n4
+M n4 WALL_AT_START null n3
+V setResizeIndicatorVisible true
+M selection n3
+V makeSelectionVisible

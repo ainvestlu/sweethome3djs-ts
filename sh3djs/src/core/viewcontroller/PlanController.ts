@@ -1680,8 +1680,8 @@ class PlanController extends FurnitureController implements Controller {
             const yStart: number = splitWall.getYStart();
             const xEnd: number = splitWall.getXEnd();
             const yEnd: number = splitWall.getYEnd();
-            const xMiddle: number = (xStart + xEnd) / 2;
-            const yMiddle: number = (yStart + yEnd) / 2;
+            const xMiddle: number = Math.fround(Math.fround(xStart + xEnd) / 2);
+            const yMiddle: number = Math.fround(Math.fround(yStart + yEnd) / 2);
             const wallAtStart: Wall = splitWall.getWallAtStart();
             const joinedAtEndOfWallAtStart: boolean = wallAtStart != null && wallAtStart.getWallAtEnd() === splitWall;
             const joinedAtStartOfWallAtStart: boolean = wallAtStart != null && wallAtStart.getWallAtStart() === splitWall;

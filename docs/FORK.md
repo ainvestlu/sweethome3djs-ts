@@ -699,6 +699,7 @@ the 15 counted are, in order:
 | 459 | viewcontroller wave, plan 4, Task 2 (V4-T2): `setScale` stored the scale in the home as the text of a double (`0.3003000009179111`), where Java stores `String.valueOf(float)` (`0.3003`) | `git log --grep "(V4-T2, defect 459)"` |
 | 460 | viewcontroller wave, plan 4, Task 2 (V4-T2): a null property given to `addPropertyChangeListener` or `removePropertyChangeListener` was taken as every property, where Java throws a `NullPointerException` (item 38) | `git log --grep "(V4-T2, defect 460)"` |
 | 461 | viewcontroller wave, plan 4, Task 2 (V4-T2): `splitSelectedWall` of a wall with a height at end and no height added `null + height`, where Java's unboxing of the null Float throws a `NullPointerException` | `git log --grep "(V4-T2, defect 461)"` |
+| 462 | viewcontroller wave, plan 4, Task 2 fix round 1 (V4-T2-F1): `splitSelectedWall` took the middle of the wall as a double sum, where Java's float sum overflows to `Infinity` (3.0E38 and 3.2E38) | `git log --grep "(V4-T2, defect 462)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6746,6 +6747,13 @@ the hit-test queries, item 24, are out of scope).
 - Java: `splitSelectedWall` computes `Float heightAtMiddle = (splitWall.getHeight() + splitWall.getHeightAtEnd()) / 2` when the wall has a height at end (`PlanController.java:1818-1821`): a wall with a height at end and no height of its own unboxes a null `Float`, a `NullPointerException` (`Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null`) thrown after the two new walls were added and moved: the home keeps them, as Java does.
 - Before: `null + 180` is 180 in JavaScript, so the split went through with half of the height at end. After: the exception at that point, with Java's message; the sum and the quotient round as the floats Java adds and halves.
 - Proof: the scenario "a wall with a height at end but no height of its own cannot be split, a wall with neither is" (on the exact-message list: the home keeps the two walls Java had added), red before.
+
+### PlanController.splitSelectedWall summed the middle point in doubles (2026-12-04, viewcontroller wave, plan 4, Task 2 fix round 1; defect 462)
+
+- Java: `splitSelectedWall` makes `float xMiddle = (xStart + xEnd) / 2` and `float yMiddle = (yStart + yEnd) / 2` (`PlanController.java:1787-1788`): a float sum that overflows to `Infinity` is halved to `Infinity`.
+- Before: the sum was a double, so a wall from 3.0E38 to 3.2E38 was split at the finite 3.1E38 where Java's `xMiddle` is `Infinity` (the new walls ended and started at `Infinity`; the review of Task 2 found it).
+- After: `Math.fround(Math.fround(xStart + xEnd) / 2)`, as the flips' symmetry axis (defect 450) and the height at the middle.
+- Proof: the scenario "the middle of a split wall is a float sum halved, infinite when the float sum overflows" (both coordinates), printed by OpenJDK 21, red before.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
