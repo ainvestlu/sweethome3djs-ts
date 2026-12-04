@@ -1812,12 +1812,57 @@ redo 0
 redo 1
 show a
 
+@ a removed listener of the controller hears no more
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setX 150
+unlisten c
+call c.setX 200
+call c.setName s:Table
+
 @ a door first in the selection keeps the base plan item enabled when a piece that is not a door follows
 piece a plain 40 50 90 100 200 5 0.5
 piece d door 90 15 200 300 200 0 0
 select d a
 new
 state
+
+@ additional properties of the home that have the same name are one key of the edited map
+prefs cur=EUR
+addprop color:STRING color:NUMBER weight:STRING
+piece a plain 40 50 90 100 200 5 0.5 prop:color=red
+select a
+new
+listen c
+state
+call c.setAdditionalProperties addl:color=red,weight=null
+call c.setAdditionalProperties addl:weight=red,color=null
+
+@ an edited map of the same size with other keys or other values is another map
+prefs cur=EUR
+addprop color:STRING weight:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAdditionalProperties addl:color=blue
+call c.setAdditionalProperties addl:weight=blue
+call c.setAdditionalProperties addl:weight=green
+call c.setAdditionalProperties addl:weight=green
+call c.setAdditionalProperties addl:weight=green,color=blue
+call c.setAdditionalProperties addl:weight=green,color=green
+
+@ fourteen additional properties are set in the order of Java's HashMap of 32 buckets
+prefs cur=EUR
+addprop p1:STRING p2:STRING p3:STRING p4:STRING p5:STRING p6:STRING p7:STRING p8:STRING p9:STRING p10:STRING p11:STRING p12:STRING p13:STRING p14:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen a
+call c.setAdditionalProperties addl:p1=1,p2=2,p3=3,p4=4,p5=5,p6=6,p7=7,p8=8,p9=9,p10=10,p11=11,p12=12,p13=13,p14=14
+call c.modifyFurniture
 
 @ a door that cannot change its width and depth separately follows the depth of a selection whose widths differ
 piece d door 91.3 17.7 201.1 300 200 0 0 wdd=false
@@ -1833,3 +1878,91 @@ call c.setDepth null
 call c.setWidth 63.7
 call c.modifyFurniture
 show d a
+
+@ a piece that is not deformable is scaled by the width, the depth or the height typed, in Java's floats
+piece a plain 41.3 52.7 93.1 100 200 5 0.5 deformable=false
+select a
+new
+call c.setWidth 63.7
+call c.modifyFurniture
+show a
+undo 0
+call c.setWidth null
+call c.setDepth 19.9
+call c.modifyFurniture
+show a
+undo 1
+call c.setDepth null
+call c.setHeight 44.4
+call c.modifyFurniture
+show a
+
+@ two pieces whose rolls differ and whose pitch is 0 are rolled, and two whose pitch is not 0 are pitched
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setRoll 0.5
+call b.setRoll 0.25
+select a b
+new
+call c.getHorizontalAxis
+call a.setPitch 0.5
+call b.setPitch 0.5
+new
+call c.getHorizontalAxis
+state
+
+@ the content of an additional property is edited and restored
+prefs cur=EUR
+addprop file:CONTENT
+piece a plain 40 50 90 100 200 5 0.5 cprop:file=a.pdf
+select a
+new
+listen c
+state
+call c.setAdditionalProperties addl:file=content:a.pdf
+call c.setAdditionalProperties addl:file=content:b.pdf
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ a price that the second piece does not have is not common
+prefs cur=EUR vat=true vatpct=0.2
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setPrice b:5
+call a.setValueAddedTaxPercentage b:0.1
+select a b
+new
+state
+
+@ a property named null is captured, set again by undo and redone
+piece a plain 40 50 90 100 200 5 0.5
+call a.setProperty null s:x
+select a
+new
+listen a
+call c.setName s:Table
+call c.modifyFurniture
+undo 0
+redo 0
+
+@ the horizontal axis of pieces whose rolls differ, or whose pitches differ, leaves the other angle of the pieces alone
+piece a plain 40 50 90 100 200 5 0.5
+piece b plain 40 50 90 100 200 5 0.5
+call a.setRoll 0.5
+call b.setRoll 0.25
+select a b
+new
+call c.modifyFurniture
+show a b
+call a.setRoll 0
+call b.setRoll 0
+call a.setPitch 0.5
+call b.setPitch 0.25
+new
+call c.getHorizontalAxis
+call c.modifyFurniture
+show a b

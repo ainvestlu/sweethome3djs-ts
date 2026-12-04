@@ -3280,6 +3280,16 @@ A redo 0
 A redo 1
 A show a
 Q a name='Two' nv=false desc=null price=null vat=null cur=null x=200.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ a removed listener of the controller hears no more
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setX 150
+M c X 100.0 150.0
+A unlisten c
+A call c.setX 200
+A call c.setName s:Table
 @ a door first in the selection keeps the base plan item enabled when a piece that is not a door follows
 A piece a plain 40 50 90 100 200 5 0.5
 A piece d door 90 15 200 300 200 0 0
@@ -3287,6 +3297,61 @@ A select d a
 A new
 A state
 C name=null nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=null y=200.0 elev=null deg=null angle=null rpEd=false roll=null pitch=null axis=null basePlan=false bpEn=true bpEd=true w=null d=null h=null prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=null presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !ROLL !PITCH !MODEL_TRANSFORMATIONS !LIGHT_POWER
+@ additional properties of the home that have the same name are one key of the edited map
+A prefs cur=EUR
+A addprop color:STRING color:NUMBER weight:STRING
+A piece a plain 40 50 90 100 200 5 0.5 prop:color=red
+A select a
+A new
+A listen c
+A state
+C name='Chair' nameVisible=false desc=null addl={color='red',weight=null} price=null priceEd=true vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+A call c.setAdditionalProperties addl:color=red,weight=null
+A call c.setAdditionalProperties addl:weight=red,color=null
+M c ADDITIONAL_PROPERTIES {color='red',weight=null} {weight='red',color=null}
+@ an edited map of the same size with other keys or other values is another map
+A prefs cur=EUR
+A addprop color:STRING weight:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAdditionalProperties addl:color=blue
+M c ADDITIONAL_PROPERTIES {color=null,weight=null} {color='blue'}
+A call c.setAdditionalProperties addl:weight=blue
+M c ADDITIONAL_PROPERTIES {color='blue'} {weight='blue'}
+A call c.setAdditionalProperties addl:weight=green
+M c ADDITIONAL_PROPERTIES {weight='blue'} {weight='green'}
+A call c.setAdditionalProperties addl:weight=green
+A call c.setAdditionalProperties addl:weight=green,color=blue
+M c ADDITIONAL_PROPERTIES {weight='green'} {weight='green',color='blue'}
+A call c.setAdditionalProperties addl:weight=green,color=green
+M c ADDITIONAL_PROPERTIES {weight='green',color='blue'} {weight='green',color='green'}
+@ fourteen additional properties are set in the order of Java's HashMap of 32 buckets
+A prefs cur=EUR
+A addprop p1:STRING p2:STRING p3:STRING p4:STRING p5:STRING p6:STRING p7:STRING p8:STRING p9:STRING p10:STRING p11:STRING p12:STRING p13:STRING p14:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen a
+A call c.setAdditionalProperties addl:p1=1,p2=2,p3=3,p4=4,p5=5,p6=6,p7=7,p8=8,p9=9,p10=10,p11=11,p12=12,p13=13,p14=14
+A call c.modifyFurniture
+M a p1 null '1'
+M a p2 null '2'
+M a p3 null '3'
+M a p4 null '4'
+M a p5 null '5'
+M a p6 null '6'
+M a p7 null '7'
+M a p8 null '8'
+M a p9 null '9'
+M a p10 null '10'
+M a p12 null '12'
+M a p11 null '11'
+M a p14 null '14'
+M a p13 null '13'
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
 @ a door that cannot change its width and depth separately follows the depth of a selection whose widths differ
 A piece d door 91.3 17.7 201.1 300 200 0 0 wdd=false
 A piece a plain 40 50 90 100 200 5 0.5
@@ -3309,3 +3374,119 @@ U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo und
 A show d a
 Q d name='Door' nv=false desc=null price=null vat=null cur=null x=300.0 y=200.0 elev=0.0 angle=0.0 roll=0.0 pitch=0.0 mov=true w=63.7 d=12.349289 h=201.1 wip=91.3 dip=17.7 hip=201.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={} wall=1.0/0.0/1.0/0.0/1.0/0.0 bound=false sashes=[]
 Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=63.7 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ a piece that is not deformable is scaled by the width, the depth or the height typed, in Java's floats
+A piece a plain 41.3 52.7 93.1 100 200 5 0.5 deformable=false
+A select a
+A new
+A call c.setWidth 63.7
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=63.7 d=81.28306 h=143.59492 wip=41.3 dip=52.7 hip=93.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A undo 0
+A call c.setWidth null
+A call c.setDepth 19.9
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=15.595256 d=19.9 h=35.155407 wip=41.3 dip=52.7 hip=93.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A undo 1
+A call c.setDepth null
+A call c.setHeight 44.4
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=19.696241 d=25.132977 h=44.4 wip=41.3 dip=52.7 hip=93.1 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+@ two pieces whose rolls differ and whose pitch is 0 are rolled, and two whose pitch is not 0 are pitched
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 100 200 5 0.5
+A call a.setRoll 0.5
+A call b.setRoll 0.25
+A select a b
+A new
+A call c.getHorizontalAxis
+R 'ROLL'
+A call a.setPitch 0.5
+A call b.setPitch 0.5
+A new
+A call c.getHorizontalAxis
+R 'PITCH'
+A state
+C name='Chair' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=null pitch=0.5 axis='PITCH' basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=null presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !MODEL_TRANSFORMATIONS !LIGHT_POWER
+@ the content of an additional property is edited and restored
+A prefs cur=EUR
+A addprop file:CONTENT
+A piece a plain 40 50 90 100 200 5 0.5 cprop:file=a.pdf
+A select a
+A new
+A listen c
+A state
+C name='Chair' nameVisible=false desc=null addl={file=content:a.pdf} price=null priceEd=true vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+A call c.setAdditionalProperties addl:file=content:a.pdf
+A call c.setAdditionalProperties addl:file=content:b.pdf
+M c ADDITIONAL_PROPERTIES {file=content:a.pdf} {file=content:b.pdf}
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={file=content:b.pdf}
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={file=content:a.pdf}
+A redo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={file=content:b.pdf}
+@ a price that the second piece does not have is not common
+A prefs cur=EUR vat=true vatpct=0.2
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 100 200 5 0.5
+A call a.setPrice b:5
+A call a.setValueAddedTaxPercentage b:0.1
+A select a b
+A new
+A state
+C name='Chair' nameVisible=false desc=null addl=null price=null priceEd=true vat=null vatEd=true icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=null presets=[] !ADDITIONAL_PROPERTIES !MODEL_TRANSFORMATIONS !LIGHT_POWER
+@ a property named null is captured, set again by undo and redone
+A piece a plain 40 50 90 100 200 5 0.5
+A call a.setProperty null s:x
+A select a
+A new
+A listen a
+A call c.setName s:Table
+A call c.modifyFurniture
+M a NAME 'Chair' 'Table'
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Table'
+A undo 0
+M a NAME 'Table' 'Chair'
+A redo 0
+M a NAME 'Chair' 'Table'
+@ the horizontal axis of pieces whose rolls differ, or whose pitches differ, leaves the other angle of the pieces alone
+A piece a plain 40 50 90 100 200 5 0.5
+A piece b plain 40 50 90 100 200 5 0.5
+A call a.setRoll 0.5
+A call b.setRoll 0.25
+A select a b
+A new
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a b
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.5 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+Q b name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.25 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A call a.setRoll 0
+A call b.setRoll 0
+A call a.setPitch 0.5
+A call b.setPitch 0.25
+A new
+A call c.getHorizontalAxis
+R 'PITCH'
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a b
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.5 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+Q b name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.25 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}

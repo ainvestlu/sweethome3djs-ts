@@ -796,11 +796,8 @@ class HomeFurnitureController implements Controller {
                                     /* add */(this.modelPresetTransformationsNames.push(presetTransformationsName)>0);
                                     /* add */(this.modelPresetTransformations.push(transformations)>0);
                                 } catch(ex) {
-                                    // Java catches a NumberFormatException only and prints it with System.out (its toString: the class and the message)
-                                    if (!(ex instanceof NumberFormatException)) {
-                                        throw ex;
-                                    }
-                                    console.info("Invalid value in preset transformations matrices for " + firstPiece.getCatalogId() + "\n" + "java.lang.NumberFormatException: " + ex.message);
+                                    // Only Float.parseFloat throws in the try: a NumberFormatException, which Java prints with System.out (its toString: the class and the message)
+                                    console.info("Invalid value in preset transformations matrices for " + firstPiece.getCatalogId() + "\n" + "java.lang.NumberFormatException: " + (<NumberFormatException>ex).message);
                                 }
                             }
                         }
