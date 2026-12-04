@@ -12104,8 +12104,9 @@ namespace PlanController {
             if (this.xLastMouseMove != null){
                 const newX: number = this.__parent.getView().convertXModelToScreen(x);
                 const newY: number = this.__parent.getView().convertYModelToScreen(y);
-                // Java's float quotients of an int by the float scale (PlanController.java:10210, defect 483)
-                this.__parent.getView().moveView(Math.fround((this.xLastMouseMove - newX) / this.__parent.getScale()), Math.fround((this.yLastMouseMove - newY) / this.__parent.getScale()));
+                // Java's float quotients (defect 483) of an int difference, wrapped to 32 bits and widened to a float (defect 492), by the float scale (PlanController.java:10210)
+                this.__parent.getView().moveView(Math.fround(Math.fround((this.xLastMouseMove - newX) | 0) / this.__parent.getScale()),
+                    Math.fround(Math.fround((this.yLastMouseMove - newY) | 0) / this.__parent.getScale()));
                 this.xLastMouseMove = newX;
                 this.yLastMouseMove = newY;
             }

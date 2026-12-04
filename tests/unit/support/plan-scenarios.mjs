@@ -62,13 +62,15 @@
 // The feedback values print in full: the tool tip patterns carry their argument ("<key>=%s", both preferences doubles), so "V setToolTipFeedback" holds the formatted lengths and angles,
 // and a dimension line of "V setDimensionLinesFeedback" prints as DL(xs ys xe ye offset).
 // The plan view (both sides answer the controller's PlanView calls the same way; V4-C): getScale is the scale setScale last set (1 at first),
-// getPixelLength 1 / scale, convertXPixelToModel(px) = px / scale (a float), convertXModelToScreen(x) = round(x * scale), isFurnitureSizeInPlanSupported
+// getPixelLength 1 / scale, convertXPixelToModel(px) = px / scale (a float), convertXModelToScreen(x) = Math.round(x * scale), an int saturated at Integer.MIN_VALUE and MAX_VALUE as
+// Java's Math.round(float) (the bridge Math.roundToInt, ruling V4-T5-F1), isFurnitureSizeInPlanSupported
 // true, getPieceOfFurnitureSizeInPlan [width, depth, height] (a "V" line), getTextBounds the rectangle [[x - w/2, y - h], [x + w/2, y - h], [x + w/2, y + d],
 // [x - w/2, y + d]] with h = 10 and d = 0 (the "textbox" verb sets them) and w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
 // call a "V" line answering what Java's default for the return type is. A divergence that depends on a real font's bounds is out of reach (page code).
 // A tool tip's text is the view's argument as the preferences' length unit formats it ("126 cm", "-12"): it is compared at that display precision, so a float-level mismatch of the
 // length or the angle behind it shows only where it crosses a rounding boundary. A scenario that must pin such a value to the bit needs a "state" line of the item it came from.
 // The numbers of a "M" line (and of an "R" line, by the property its getter names: getNewRoomFloorColor is NEW_ROOM_FLOOR_COLOR) print as floats, except the integer properties (`isIntegerProperty` of scenario-common.mjs: the colours and the like): JavaScript has one number type.
+import vm from 'node:vm';
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
 import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureNamed, undoRecorder, untrail, valuePrinter } from './scenario-common.mjs';
@@ -138,6 +140,7 @@ export function playScenario(page, commands) {
   const manager = new page.javax.swing.undo.UndoManager();
   const { undo } = undoRecorder(page, t, { manager, untrailed: true });
   const views = { scale: 1, plan: null, height: 10, descent: 0, sizeInPlan: true };
+  const pageMath = vm.runInContext('Math', page);
   let c = null;
   // a dimension line or a wall a called method returns, not in the home, prints by its points (in the "R" line of the call)
   let loose = false;
@@ -205,7 +208,7 @@ export function playScenario(page, commands) {
         case 'getScale': return () => views.scale;
         case 'getPixelLength': return () => Math.fround(1 / views.scale);
         case 'convertXPixelToModel': case 'convertYPixelToModel': return (px) => Math.fround(px / views.scale);
-        case 'convertXModelToScreen': case 'convertYModelToScreen': return (n) => Math.round(Math.fround(n * views.scale));
+        case 'convertXModelToScreen': case 'convertYModelToScreen': return (n) => pageMath.roundToInt(Math.fround(n * views.scale));
         case 'isFurnitureSizeInPlanSupported': return () => true;
         case 'getHorizontalRuler': case 'getVerticalRuler': return () => null;
         default:

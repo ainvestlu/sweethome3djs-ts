@@ -22958,3 +22958,35 @@ move 0.3 100
 move 1.2 197
 escape
 state
+@ the plan view panned by the mouse far away at the scale 3: the pixel difference beyond 2^24 is widened to a float before the quotient (defect 492)
+new
+call c.setScale 3
+mode PANNING
+press 0.33333334 0
+move 11184810 0
+release 11184810 0
+state
+@ the plan view panned by the mouse far away in y at the scale 3: the pixel difference beyond 2^24 is widened to a float before the quotient (defect 492)
+new
+call c.setScale 3
+mode PANNING
+press 0 0.33333334
+move 0 11184810
+release 0 11184810
+state
+@ the plan view panned past Integer.MAX_VALUE pixels at the scale 10: the saturated pixels' int difference wraps to 1 (defect 492)
+new
+call c.setScale 10
+mode PANNING
+press -300000000 0
+move 300000000 0
+release 300000000 0
+state
+@ the plan view panned past Integer.MAX_VALUE pixels in y at the scale 10: the saturated pixels' int difference wraps to 1 (defect 492)
+new
+call c.setScale 10
+mode PANNING
+press 0 -300000000
+move 0 300000000
+release 0 300000000
+state
