@@ -185,7 +185,7 @@ class BaseboardChoiceController implements Controller {
 
     /**
      * Returns whether the baseboard side is colored, textured or unknown painted.
-     * @return, {@link BaseboardPaint#COLORED}, {@link BaseboardPaint#TEXTURED} or <code>null</code>
+     * @return {@link BaseboardPaint#DEFAULT}, {@link BaseboardPaint#COLORED}, {@link BaseboardPaint#TEXTURED} or <code>null</code>
      */
     public getPaint(): BaseboardChoiceController.BaseboardPaint | null {
         return this.paint;

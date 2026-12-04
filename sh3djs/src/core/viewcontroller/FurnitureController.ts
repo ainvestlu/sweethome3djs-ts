@@ -439,11 +439,11 @@ class FurnitureController implements Controller {
         }
 
         if (Objects.implementsInterface<DoorOrWindow>(piece, "com.eteks.sweethome3d.model.DoorOrWindow")) {
-            return new HomeDoorOrWindow(piece as DoorOrWindow, copiedProperties);
+            return new HomeDoorOrWindow(piece, copiedProperties);
         } else if (Objects.implementsInterface<Light>(piece, "com.eteks.sweethome3d.model.Light")) {
-            return new HomeLight(piece as Light, copiedProperties);
+            return new HomeLight(piece, copiedProperties);
         } else if (Objects.implementsInterface<ShelfUnit>(piece, "com.eteks.sweethome3d.model.ShelfUnit")) {
-            return new HomeShelfUnit(piece as ShelfUnit, copiedProperties);
+            return new HomeShelfUnit(piece, copiedProperties);
         } else {
             return new HomePieceOfFurniture(piece, copiedProperties);
         }

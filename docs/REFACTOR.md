@@ -834,13 +834,14 @@ below). No review of the whole plan had run when this section was written; the a
 
 | File | Lines cc04a91 | `any` cc04a91 | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
-| `FurnitureController.ts` | 2469 | 228 | 1850 | 0 | 3 |
-| `HomeController.ts` | 2821 | 210 | 2126 | 0 | 3 |
-| `HomeController3D.ts` | 1819 | 114 | 1509 | 0 | 3 |
-| `HomeFurnitureController.ts` | 2802 | 104 | 2330 | 0 | 3 |
-| **4 files** | 9911 | 656 | 7815 | 0 | |
+| `FurnitureController.ts` | 2469 | 228 | 1844 | 0 | 3 |
+| `HomeController.ts` | 2821 | 210 | 2082 | 0 | 3 |
+| `HomeController3D.ts` | 1819 | 114 | 1500 | 0 | 3 |
+| `HomeFurnitureController.ts` | 2802 | 104 | 2326 | 0 | 3 |
+| **4 files** | 9911 | 656 | 7752 | 0 | |
 
-(Lines are `wc -l` of the file at cc04a91, the plan's commit, and now; `any` is the count of `bin/lib/count-any.mjs`. The plan's header gave 74, 168, 74 and 158 for the
+(Lines are `wc -l` of the file at cc04a91, the plan's commit, and now (measured again at plan 4's Task 1, `wc -l` of the four files: 1844, 2082, 1500 and 2326, 7752 in all;
+the table said 1850, 2126, 1509 and 2330 before); `any` is the count of `bin/lib/count-any.mjs`. The plan's header gave 74, 168, 74 and 158 for the
 four files, which add up to 474; the measured total is 656; the per-file counts above are measured.)
 
 Final numbers (2026-12-04): defects 397-449 fixed (53; 16-449 with Step 1d, the io wave and plans 1-2; `docs/FORK.md`, whose index rows were checked: each
@@ -1149,6 +1150,33 @@ unchanged (and `08adbdf` says 49 words where the list has 48; DimensionLineContr
   bare typed lines carried (the signatures keep them).
 - **V3-FR-5 (M1-M5, M7):** the comments of `PropertyChangeSupport` say `JavaHashMapKeys` (trees included); `HomeController.dropAtLevel`'s comment names `addPastedItems` (defect 449); REFACTOR's Sonnet grep, the V3-T6-F1
   citation and the 474/656 sentence, and AUDIT's form-1 sentence, are corrected as the review wrote them. Cost if wrong: none (comments and documents).
+
+## The viewcontroller wave, plan 4 (PlanController)
+
+### Rulings of viewcontroller plan 4, Task 1 (the gesture harness and item 49)
+
+Task 1 builds the harness every later task plays its gestures on (`tests/unit/support/plan-scenarios.mjs`, the fixture `tests/unit/fixtures/plan-controller/`, `PlanControllerScenarios.test.mjs`; `docs/TESTING.md`), settles item 49 (V4-E) and closes plan 3's three
+residual minors. It changes no core behaviour: no defect number was used.
+
+- **V4-T1-1 (the scenario language).** A scenario is a home built by `level`, `wall`, `room`, `poly`, `dim`, `label` and `piece` commands, a controller (`new`) and gestures: the verbs `press`, `move`, `release`, `click`, `dblclick`, `escape` and `mode`,
+  and `call <target>.<method> <args>` for every other public method (zoom, moveSelection, the edition calls, selection and level calls, the catalogue drops). The Java program is a reflection driver whose `call` finds the method by name and argument count and parses each token by the
+  parameter's type, so a later task adds a verb with one `case` in the Java program and one in the interpreter, never a new reflection path. The two interpreters refuse the ids of the harness's own names (`c`, `home`, `prefs`, `view`, `top`, `obs`, `env`, `compass`, `n<digits>`) and an id used twice
+  (plan 3's `c` collision), with the same exception on both sides (the scenario "the harness refuses an id of its own", on the test's `exactMessages` list). Cost if wrong: a verb added later.
+- **V4-T1-2 (the plan view).** Both sides answer the controller's `PlanView` calls the same way: the scale `setScale` set (1 at first), `getPixelLength` 1 / scale, the pixel conversions by the scale, `isFurnitureSizeInPlanSupported` true, `getPieceOfFurnitureSizeInPlan` the width and depth,
+  `getTextBounds` a rectangle of 10 per character, the rulers null; every other call prints a `V` line, every number as a float (JavaScript has one number type), a cursor and an editable property by name, a class by its simple name. The views the factory makes for the dialogs are
+  recorded the same way (`V displayView <name>-view <parent>`). Cost if wrong: a divergence that depends on a real font's bounds is out of reach (page code), as V4-C said.
+- **V4-T1-3 (what a scenario prints).** `A`, `X`, `F`, `V`; the model's events `M` (every property change of every item of the home, listened to from its first add, and the collections, the selection, the home's `SELECTED_LEVEL`, `BASE_PLAN_LOCKED`, `ALL_LEVELS_SELECTION` and `CAMERA`, and the controller's own four properties);
+  the undo manager's `U` lines (the posted edit with its presentation names, and the name of each undo and redo, without the trailing space of the vendored swingundo: V3-T7-5, now one `untrail` in `scenario-common.mjs`); `state`, the final state of every item. The integer properties of an event
+  print without a decimal point from a short list in the interpreter (`INT_PROPERTIES`). Cost if wrong: a property of another type prints as a float on the core side only: add it to the list.
+- **V4-T1-4 (what the harness found).** Of the 17 scenarios written, 14 pass. Three do not and are `divergences.txt` (the core's lines asserted, with Java's in `java-divergences.txt`): (a) the view's `setAlignmentFeedback`, `makePointVisible` and the room's alignment feedback receive doubles where Java passes floats (a wall's magnetised end
+  point 186.60254037844388 for Java's 186.60254, the point of a typed length and angle -124.99999999999999 for -125.0), and (b) a room's magnetised last point is another float (`173.20508` in the core, `173.2051` in Java; the arithmetic of the room drawing state, not yet traced). They are `PlanController` defects, carried to the tasks
+  that own the code (the drawing states, Tasks 6 and 7), which move each scenario to `scenarios.txt`. Cost if wrong: none.
+- **V4-T1-5 (item 49, V4-E).** Closed, as the entry of item 49 says: V8 equals `StrictMath`; Java's `Math` differs from it only where its intrinsic does (about 2-3 % of random angles, none near pi/2 within 3 ulps); the formula of the item gives the same float from the three in 2400 of 2400 coordinates. No strict bridge. Cost if wrong: a last-bit
+  difference in a double that no controller rounds to a float, on another CPU than the sweep's (the fixture's `h` line names it; the sweep is regenerated with the program in its `#` lines).
+- **V4-T1-6 (plan 3's three residual minors, V3-FR-6).** `BaseboardChoiceController.ts:188`'s `@return` line is restored to `git show 7dc75d8`'s text; the plan-3 table's "Lines now" are measured again with `wc -l` (1844, 2082, 1500, 2326); the three `as` casts of the piece factory of `FurnitureController.ts` (lines 441, 443 and 445) that
+  `Objects.implementsInterface` made redundant are gone (`tsc --noEmit` on the core is clean without them); item 70 names `io/`'s 24 `@private` tags and its closing condition.
+- **V4-T1-N (no other mismatch).** The 14 passing scenarios (walls by clicks with magnetism on and off, joined to another wall, escape, a room, a polyline, a dimension line, a selection moved by the mouse and by `moveSelection`, a rectangle selection, delete, the base plan lock, the zoom) found no other
+  difference between the core and the Java at bb90e71: events, edits, undo and redo names and states equal line by line. Cost if wrong: a defect found by a later region task.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
@@ -1471,13 +1499,18 @@ dialogs are stubs: item 15)
     already made float by defect 95 (`docs/FORK.md`).
 
 **Found by plan 2, Tasks 5 and 6** (viewcontroller wave; ruling V2-CTRL-1)
-49. `Math.cos` and `Math.sin` of V8 (the core) and of Java differ in their last bit near pi/2, where a controller computes an end point from an angle:
+49. *Closed in viewcontroller plan 4, Task 1 (V4-E, V4-T1-5): not reproducible by a JS edition; the sweep does not reproduce the difference either.* `Math.cos` and `Math.sin` of V8 (the core) and of Java were said to differ in their last bit near pi/2, where a controller computes an end point from an angle:
     `DimensionLineController.setDistanceToEndPoint` (`DimensionLineController.java:535-539`; `DimensionLineController.ts:482-484`) and `WallController.setLength`
-    and `setDistanceToEndPoint` (`WallController.java:850-851`, `:903-904`; `WallController.ts:714-715`, `:766-767`). Not a port defect: run 11707 of a 20 000-run
-    differential of the dimension line controller (a near-degenerate diagonal line, the same events) has `X_END` `1.1e-16` in Java and `1.3e-24` in the core; the
-    60 000-run differential of the wall controller (V2-T6-6) ended with 100 runs that differ, all in `X_END` of about `1e-16`. Matching Java would need a strict-trig
-    bridge in `core.js` (a `Math.cos` and `Math.sin` that give Java's last bit), out of plan 2's scope: a near-degenerate dimension line or wall given a length or a distance
-    ends about `1e-16` cm from Java's end (plan 3 or later, when a controller's result is compared to the digit).
+    and `setDistanceToEndPoint` (`WallController.java:850-851`, `:903-904`; `WallController.ts:714-715`, `:766-767`): run 11707 of a 20 000-run
+    differential of the dimension line controller (a near-degenerate diagonal line, the same events) had `X_END` `1.1e-16` in Java and `1.3e-24` in the core, and the
+    60 000-run differential of the wall controller (V2-T6-6) ended with 100 runs that differ, all in `X_END` of about `1e-16` (plan 2's scripts were scratch: not kept). The sweep of V4-E
+    (`tests/unit/fixtures/libm/sweep.txt`, printed by OpenJDK 21 with the program of its `#` lines; `tests/unit/core/LibmSweep.test.mjs`) measured, on this machine (OpenJDK 64-Bit Server VM 21.0.13, amd64, the CPU of the `h` line):
+    V8's `Math.sin`, `cos`, `tan`, `atan`, `asin`, `acos`, `atan2`, `sqrt` and `pow` give the bits of Java's `StrictMath` (fdlibm) on every one of the 1098 unary and 951 binary inputs; Java's `Math` (the JVM's intrinsics) differs from `StrictMath` for
+    `sin` on 32, `cos` on 25 and `tan` on 34 of the 1098 inputs (random angles in [-2 pi, 2 pi], the unit range and squares of plan magnitudes), and never for `atan`, `asin`, `acos`, `atan2`, `sqrt`, `hypot` or `pow`; on the 238 inputs within 3 ulps of the multiples of
+    pi/2 (doubles and floats) `Math`, `StrictMath` and V8 agree to the bit for `sin`, `cos` and `tan`; and the end points of item 49's own formula, 800 cases in floats (starts at the origin, vertical lines, ends one float away, ordinary lines) are the same float from V8,
+    `Math` and `StrictMath` in all 2400 coordinates. So the last-bit difference exists, between V8 (= `StrictMath`) and Java's intrinsic `Math.sin`/`cos`/`tan`, on about 2-3 % of random angles, and depends on the JVM's CPU stub: a JS edition cannot reproduce it
+    (a strict bridge would give `StrictMath`'s bits, which are V8's already), and it is not near pi/2, nor does it reach a float in the formula. `Math.hypot` of V8 differs from both on 371 of 951 inputs, but neither Java at bb90e71 nor the core calls it. The two plan-2 runs
+    are not explained by libm; their scripts were not kept, so they cannot be run again. No bridge is built (V2-CTRL-1, the user's "cleanest"); no defect number was used.
 
 **Carried from plan 2's task reviews and its final review** (viewcontroller wave; 45 above, `UserPreferences.js:303`, is the other one the task reviews carried)
 50. *Done in viewcontroller plan 3, Task 2 (V3-T2-4): `HomeEnvironment.test.mjs` pins both with 13 widths above 2^24 at each of the 5 ratios (65 lines) printed by OpenJDK 21 (`tests/unit/fixtures/home-environment/video-height.txt`); each removed alone turns it red.* `HomeEnvironment.getVideoHeight`'s two inner `Math.fround` (`HomeEnvironment.ts:464`, `Math.fround(Math.fround(width) / Math.fround(ratio))`; defect 63) are not pinned: removed, `HomeEnvironment.test.mjs:393`
@@ -1538,7 +1571,9 @@ dialogs are stubs: item 15)
     test (`:2137`, `:3685`, `:6814`, `:6822`) become `Objects.implementsInterface<Elevatable>` (V3-FR-2), its 23 `/* floatValue */` sites `Float.unbox`, and its `Boolean` ones `Boolean.unbox` (V3-FR-3); and the four scenario interpreters
     (`furniture-`, `hc-`, `hfc-`, `home3d-scenarios.mjs`) are extended or their common value printer lifted into `scenario-common.mjs`, not copied into a fifth.
 70. *(Style of the model and io files.)* The strict-listed `model/` and `io/` files still hold typed `@param {...}` lines (`HomeXMLHandler` 112, the four `Catalog*` classes about 130) and `<T>expr` casts (about 200 in
-    `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4). A mechanical pass, with no behaviour change.
+    `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4), and `io/`'s 24 `@private` tags (all in `HomeXMLHandler.ts`: `grep -c '@private' sh3djs/src/core/io/*.ts`; plan 3's final re-review). A mechanical pass,
+    with no behaviour change. Its closing condition: once the audit pass has removed the typed tags, the idiom gate (`bin/lib/strict-check.mjs`) also refuses typed `@param {` and `@return {` tags and `@private` in strict-listed files,
+    so that they cannot come back.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
