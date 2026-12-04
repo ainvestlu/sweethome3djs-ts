@@ -1213,7 +1213,15 @@ class HomeController implements Controller {
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (destinationView != null && destinationView === this.getFurnitureController().getView()){
-                this.getFurnitureController().addFurniture(Home.getFurnitureSubList(items), <HomePieceOfFurniture>beforeItem);
+                const droppedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(items);
+                let beforePiece: HomePieceOfFurniture | null = null;
+                if (beforeItem != null){
+                    if (!(beforeItem instanceof HomePieceOfFurniture)){
+                        throw ClassCastException.cannotCast((beforeItem.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+                    }
+                    beforePiece = beforeItem;
+                }
+                this.getFurnitureController().addFurniture(droppedFurniture, beforePiece);
             } else {
                 this.getPlanController().addItems(items);
             }

@@ -1475,6 +1475,14 @@ call app.addHome null
 new app
 call c.getView
 call c.exit
+@ hiding or showing a background image that is not there fails unboxing nothing
+new app
+call c.getView
+quiet on
+call c.hideBackgroundImage
+call c.showBackgroundImage
+call home.setSelectedLevel null
+state
 # defect 440
 @ zoomIn and zoomOut multiply and divide the scale in floats
 new app
@@ -1634,4 +1642,16 @@ select
 call c.pasteToGroup
 select p1
 call c.pasteToGroup
+pieces
+# defect 448
+@ drop before an item of the furniture list that is not a piece fails the cast
+piece p1 plain 40 50 90 10 10 0 0
+piece p3 plain 40 50 90 30 10 0 0 home=no
+wall w1 0 0 100 0
+new app
+quiet on
+call c.getView
+call c.drop list:p3 v:furniture i:w1
+pieces
+call c.drop list:p3 v:furniture i:compass
 pieces
