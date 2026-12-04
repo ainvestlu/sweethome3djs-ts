@@ -163,9 +163,9 @@ for (const [setter, getter, others, value] of SIZES) {
     free[setter](value);
     assert.equal(free[getter](), value);
     assert.deepEqual([free.getWidth(), free.getDepth(), free.getHeight()].filter((v) => v === value).length, 1);
-    // HFC:1251, 1301, 1349: never under 0.001
+    // HFC:1252-1253, 1300-1301, 1348-1349: never under Math.max(width, 0.001f), a float (defect 425)
     free[setter](0);
-    assert.equal(free[getter](), 0.001);
+    assert.equal(free[getter](), Math.fround(0.001));
     free[setter](null);
     assert.equal(free[getter](), null);
   });

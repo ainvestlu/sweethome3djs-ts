@@ -1092,6 +1092,56 @@ M c X 150.0 null
 A call c.setX null
 A call c.setX 150
 M c X null 150.0
+@ the Float setters take the float of a double as Java's boxes do
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setX d:0.1
+M c X 100.0 0.1
+A call c.setY d:0.2
+M c Y 200.0 0.2
+A call c.setElevation d:0.3
+M c ELEVATION 5.0 0.3
+A call c.setRoll d:0.4
+M c ROLL 0.0 0.4
+A call c.setPitch d:0.7
+M c PITCH 0.0 0.7
+A call c.setLightPower d:0.9
+M c LIGHT_POWER null 0.9
+A call c.setAngle d:0.1
+M c ANGLE 0.5 0.1
+M c ANGLE_IN_DEGREES 29 6
+A call c.setX d:0.1
+A call c.setX 0.1
+A state
+C name='Chair' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=0.1 y=0.2 elev=0.3 deg=6 angle=0.1 rpEd=true roll=0.4 pitch=0.7 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=0.9 resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+@ the Float setters tell a negative zero from zero and keep a not a number
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setX 0
+M c X 100.0 0.0
+A call c.setX -0.0
+M c X 0.0 -0.0
+A call c.setX 0
+M c X -0.0 0.0
+A call c.setY NaN
+M c Y 200.0 NaN
+A call c.setY NaN
+A call c.setRoll -0.0
+M c ROLL 0.0 -0.0
+A call c.setRoll 0
+M c ROLL -0.0 0.0
+A call c.setElevation NaN
+M c ELEVATION 5.0 NaN
+A call c.setElevation 1
+M c ELEVATION NaN 1.0
+A call c.setLightPower -0.0
+M c LIGHT_POWER null -0.0
+A call c.setLightPower 0
+M c LIGHT_POWER -0.0 0.0
 @ the boolean and object setters fire the changes of a piece's values
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
@@ -1184,6 +1234,202 @@ A call c.setPrice b:12.5
 M c PRICE null 12.5
 A state
 C name='Chair' nameVisible=false desc=null addl=null price=12.5 priceEd=true vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+@ the angle in degrees and in radians follow each other
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAngleInDegrees 90
+M c ANGLE_IN_DEGREES 29 90
+M c ANGLE 0.5 1.5707964
+A call c.setAngleInDegrees 90
+A call c.setAngleInDegrees 359
+M c ANGLE_IN_DEGREES 90 359
+M c ANGLE 1.5707964 6.265732
+A call c.setAngleInDegrees 0
+M c ANGLE_IN_DEGREES 359 0
+M c ANGLE 6.265732 0.0
+A call c.setAngleInDegrees 450
+M c ANGLE_IN_DEGREES 0 450
+M c ANGLE 0.0 7.8539815
+A call c.setAngleInDegrees -30
+M c ANGLE_IN_DEGREES 450 -30
+M c ANGLE 7.8539815 -0.5235988
+A call c.setAngleInDegrees null
+M c ANGLE_IN_DEGREES -30 null
+M c ANGLE -0.5235988 null
+A call c.setAngle 1
+M c ANGLE null 1.0
+M c ANGLE_IN_DEGREES null 57
+A call c.setAngle 1
+A call c.setAngle 6.2831855
+M c ANGLE 1.0 6.2831855
+M c ANGLE_IN_DEGREES 57 0
+A call c.setAngle -1
+M c ANGLE 6.2831855 -1.0
+M c ANGLE_IN_DEGREES 0 303
+A call c.setAngle 3.1415927
+M c ANGLE -1.0 3.1415927
+M c ANGLE_IN_DEGREES 303 180
+A call c.setAngle null
+M c ANGLE 3.1415927 null
+M c ANGLE_IN_DEGREES 180 null
+A call c.setAngle 0.5 false
+M c ANGLE null 0.5
+A call c.setAngle 0.75 false
+M c ANGLE 0.5 0.75
+A call c.setAngle null false
+M c ANGLE 0.75 null
+A call c.setAngleInDegrees 45 false
+M c ANGLE_IN_DEGREES null 45
+A call c.setAngleInDegrees 46 false
+M c ANGLE_IN_DEGREES 45 46
+@ the angle in degrees is the rounded degrees of the radians the controller was given
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAngle 0.0087266462
+M c ANGLE 0.5 0.008726646
+M c ANGLE_IN_DEGREES 29 0
+A call c.setAngle 0.0087266463
+A call c.setAngle 0.0087266
+M c ANGLE 0.008726646 0.0087266
+A call c.setAngle 0.8726646
+M c ANGLE 0.0087266 0.8726646
+M c ANGLE_IN_DEGREES 0 50
+A call c.setAngle 5.8
+M c ANGLE 0.8726646 5.8
+M c ANGLE_IN_DEGREES 50 332
+A call c.setAngle 6.2
+M c ANGLE 5.8 6.2
+M c ANGLE_IN_DEGREES 332 355
+A call c.setAngle 6.28
+M c ANGLE 6.2 6.28
+M c ANGLE_IN_DEGREES 355 0
+A call c.setAngle 100
+M c ANGLE 6.28 100.0
+M c ANGLE_IN_DEGREES 0 330
+A call c.setAngle -100
+M c ANGLE 100.0 -100.0
+M c ANGLE_IN_DEGREES 330 -330
+A call c.setAngle d:0.5235987755982988
+M c ANGLE -100.0 0.5235988
+M c ANGLE_IN_DEGREES -330 30
+A call c.setAngle d:3.14159
+M c ANGLE 0.5235988 3.14159
+M c ANGLE_IN_DEGREES 30 180
+A call c.setAngle d:1000000.5
+M c ANGLE 3.14159 1000000.5
+M c ANGLE_IN_DEGREES 180 8
+@ the angle in degrees of a double is the Float of its radians
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setAngleInDegrees 1
+M c ANGLE_IN_DEGREES 29 1
+M c ANGLE 0.5 0.017453292
+A call c.setAngleInDegrees 7
+M c ANGLE_IN_DEGREES 1 7
+M c ANGLE 0.017453292 0.12217305
+A call c.setAngleInDegrees 13
+M c ANGLE_IN_DEGREES 7 13
+M c ANGLE 0.12217305 0.2268928
+A call c.setAngleInDegrees 29
+M c ANGLE_IN_DEGREES 13 29
+M c ANGLE 0.2268928 0.5061455
+A call c.setAngleInDegrees 30
+M c ANGLE_IN_DEGREES 29 30
+M c ANGLE 0.5061455 0.5235988
+A call c.setAngleInDegrees 31
+M c ANGLE_IN_DEGREES 30 31
+M c ANGLE 0.5235988 0.54105204
+A call c.setAngleInDegrees 60
+M c ANGLE_IN_DEGREES 31 60
+M c ANGLE 0.54105204 1.0471976
+A call c.setAngleInDegrees 90
+M c ANGLE_IN_DEGREES 60 90
+M c ANGLE 1.0471976 1.5707964
+A call c.setAngleInDegrees 120
+M c ANGLE_IN_DEGREES 90 120
+M c ANGLE 1.5707964 2.0943952
+A call c.setAngleInDegrees 179
+M c ANGLE_IN_DEGREES 120 179
+M c ANGLE 2.0943952 3.1241393
+A call c.setAngleInDegrees 180
+M c ANGLE_IN_DEGREES 179 180
+M c ANGLE 3.1241393 3.1415927
+A call c.setAngleInDegrees 181
+M c ANGLE_IN_DEGREES 180 181
+M c ANGLE 3.1415927 3.159046
+A call c.setAngleInDegrees 270
+M c ANGLE_IN_DEGREES 181 270
+M c ANGLE 3.159046 4.712389
+A call c.setAngleInDegrees 330
+M c ANGLE_IN_DEGREES 270 330
+M c ANGLE 4.712389 5.7595863
+A call c.setAngleInDegrees 359
+M c ANGLE_IN_DEGREES 330 359
+M c ANGLE 5.7595863 6.265732
+A call c.setAngleInDegrees 1000
+M c ANGLE_IN_DEGREES 359 1000
+M c ANGLE 6.265732 17.453293
+A call c.setAngleInDegrees 100000
+M c ANGLE_IN_DEGREES 1000 100000
+M c ANGLE 17.453293 1745.3292
+@ the width, depth and height with no proportion keep their own sizes
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setWidth 80
+M c WIDTH 40.0 80.0
+A call c.setDepth 25
+M c DEPTH 50.0 25.0
+A call c.setHeight 45
+M c HEIGHT 90.0 45.0
+A call c.setWidth 80
+A call c.setWidth null
+M c WIDTH 80.0 null
+A call c.setDepth null
+M c DEPTH 25.0 null
+A call c.setHeight null
+M c HEIGHT 45.0 null
+A call c.setWidth 0
+M c WIDTH null 0.001
+A call c.setWidth -5
+A call c.setDepth 0.0005
+M c DEPTH null 0.001
+A call c.setHeight 0.001
+M c HEIGHT null 0.001
+A call c.setHeight 0.00100001
+M c HEIGHT 0.001 0.00100001
+@ the width, depth and height are floats and not smaller than 0.001
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A listen c
+A call c.setWidth d:0.0004
+M c WIDTH 40.0 0.001
+A call c.setWidth d:0.0011
+M c WIDTH 0.001 0.0011
+A call c.setWidth d:0.1
+M c WIDTH 0.0011 0.1
+A call c.setDepth d:0.0009
+M c DEPTH 50.0 0.001
+A call c.setDepth d:33.3
+M c DEPTH 0.001 33.3
+A call c.setHeight d:0.001
+M c HEIGHT 90.0 0.001
+A call c.setHeight d:44.4
+M c HEIGHT 0.001 44.4
+A call c.setWidth NaN
+M c WIDTH 0.1 NaN
+A call c.setWidth 5
+M c WIDTH NaN 5.0
+A call c.setWidth -0.0
+M c WIDTH 5.0 0.001
 @ proportional sizes cleared by a null width empty the depth and the height
 A piece a plain 40 50 90 100 200 5 0.5
 A select a
@@ -1266,6 +1512,20 @@ A call c.setModelTransformations trs:
 M c MODEL_TRANSFORMATIONS null []
 A state
 C name='Chair' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+@ the light power is set to a float
+A piece l1 light 20 21 60 100 200 5 0.5
+A select l1
+A new
+A listen c
+A call c.setLightPower d:0.3
+M c LIGHT_POWER 0.5 0.3
+A call c.setLightPower 0.3
+A call c.setLightPower 0.31
+M c LIGHT_POWER 0.3 0.31
+A call c.setLightPower null
+M c LIGHT_POWER 0.31 null
+A state
+C name='Lamp' nameVisible=false desc=null addl=null price=null priceEd=false vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=20.0 d=21.0 h=60.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=true light=null resizable=true deformable=true texturable=true mt=[] presets=[] !ADDITIONAL_PROPERTIES !PRICE !VALUE_ADDED_TAX_PERCENTAGE
 @ modifying one piece sets every edited value and undo and redo restore them
 A prefs cur=EUR vat=true vatpct=0.2
 A piece a plain 40 50 90 100 200 5 0.5

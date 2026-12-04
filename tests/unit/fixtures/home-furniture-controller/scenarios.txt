@@ -416,6 +416,39 @@ call c.setX null
 call c.setX null
 call c.setX 150
 
+@ the Float setters take the float of a double as Java's boxes do
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setX d:0.1
+call c.setY d:0.2
+call c.setElevation d:0.3
+call c.setRoll d:0.4
+call c.setPitch d:0.7
+call c.setLightPower d:0.9
+call c.setAngle d:0.1
+call c.setX d:0.1
+call c.setX 0.1
+state
+
+@ the Float setters tell a negative zero from zero and keep a not a number
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setX 0
+call c.setX -0.0
+call c.setX 0
+call c.setY NaN
+call c.setY NaN
+call c.setRoll -0.0
+call c.setRoll 0
+call c.setElevation NaN
+call c.setElevation 1
+call c.setLightPower -0.0
+call c.setLightPower 0
+
 @ the boolean and object setters fire the changes of a piece's values
 piece a plain 40 50 90 100 200 5 0.5
 select a
@@ -481,6 +514,105 @@ listen c
 call c.setPrice b:12.5
 state
 
+@ the angle in degrees and in radians follow each other
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAngleInDegrees 90
+call c.setAngleInDegrees 90
+call c.setAngleInDegrees 359
+call c.setAngleInDegrees 0
+call c.setAngleInDegrees 450
+call c.setAngleInDegrees -30
+call c.setAngleInDegrees null
+call c.setAngle 1
+call c.setAngle 1
+call c.setAngle 6.2831855
+call c.setAngle -1
+call c.setAngle 3.1415927
+call c.setAngle null
+call c.setAngle 0.5 false
+call c.setAngle 0.75 false
+call c.setAngle null false
+call c.setAngleInDegrees 45 false
+call c.setAngleInDegrees 46 false
+
+@ the angle in degrees is the rounded degrees of the radians the controller was given
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAngle 0.0087266462
+call c.setAngle 0.0087266463
+call c.setAngle 0.0087266
+call c.setAngle 0.8726646
+call c.setAngle 5.8
+call c.setAngle 6.2
+call c.setAngle 6.28
+call c.setAngle 100
+call c.setAngle -100
+call c.setAngle d:0.5235987755982988
+call c.setAngle d:3.14159
+call c.setAngle d:1000000.5
+
+@ the angle in degrees of a double is the Float of its radians
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setAngleInDegrees 1
+call c.setAngleInDegrees 7
+call c.setAngleInDegrees 13
+call c.setAngleInDegrees 29
+call c.setAngleInDegrees 30
+call c.setAngleInDegrees 31
+call c.setAngleInDegrees 60
+call c.setAngleInDegrees 90
+call c.setAngleInDegrees 120
+call c.setAngleInDegrees 179
+call c.setAngleInDegrees 180
+call c.setAngleInDegrees 181
+call c.setAngleInDegrees 270
+call c.setAngleInDegrees 330
+call c.setAngleInDegrees 359
+call c.setAngleInDegrees 1000
+call c.setAngleInDegrees 100000
+
+@ the width, depth and height with no proportion keep their own sizes
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setWidth 80
+call c.setDepth 25
+call c.setHeight 45
+call c.setWidth 80
+call c.setWidth null
+call c.setDepth null
+call c.setHeight null
+call c.setWidth 0
+call c.setWidth -5
+call c.setDepth 0.0005
+call c.setHeight 0.001
+call c.setHeight 0.00100001
+
+@ the width, depth and height are floats and not smaller than 0.001
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+listen c
+call c.setWidth d:0.0004
+call c.setWidth d:0.0011
+call c.setWidth d:0.1
+call c.setDepth d:0.0009
+call c.setDepth d:33.3
+call c.setHeight d:0.001
+call c.setHeight d:44.4
+call c.setWidth NaN
+call c.setWidth 5
+call c.setWidth -0.0
+
 @ proportional sizes cleared by a null width empty the depth and the height
 piece a plain 40 50 90 100 200 5 0.5
 select a
@@ -530,6 +662,17 @@ call c.setModelTransformations trs:
 call c.setModelTransformations null
 call c.setModelTransformations null
 call c.setModelTransformations trs:
+state
+
+@ the light power is set to a float
+piece l1 light 20 21 60 100 200 5 0.5
+select l1
+new
+listen c
+call c.setLightPower d:0.3
+call c.setLightPower 0.3
+call c.setLightPower 0.31
+call c.setLightPower null
 state
 
 @ modifying one piece sets every edited value and undo and redo restore them

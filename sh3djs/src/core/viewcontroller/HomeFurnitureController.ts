@@ -1119,7 +1119,10 @@ class HomeFurnitureController implements Controller {
      * @param {number} x
      */
     public setX(x: number) {
-        if (x !== this.x){
+        if (x != null) {
+            x = Math.fround(x); // a Java Float (defect 425)
+        }
+        if (!Object.is(x, this.x)){
             const oldX: number = this.x;
             this.x = x;
             this.propertyChangeSupport.firePropertyChange(/* name */"X", oldX, x);
@@ -1139,7 +1142,10 @@ class HomeFurnitureController implements Controller {
      * @param {number} y
      */
     public setY(y: number) {
-        if (y !== this.y){
+        if (y != null) {
+            y = Math.fround(y); // a Java Float (defect 425)
+        }
+        if (!Object.is(y, this.y)){
             const oldY: number = this.y;
             this.y = y;
             this.propertyChangeSupport.firePropertyChange(/* name */"Y", oldY, y);
@@ -1159,7 +1165,10 @@ class HomeFurnitureController implements Controller {
      * @param {number} elevation
      */
     public setElevation(elevation: number) {
-        if (elevation !== this.elevation){
+        if (elevation != null) {
+            elevation = Math.fround(elevation); // a Java Float (defect 425)
+        }
+        if (!Object.is(elevation, this.elevation)){
             const oldElevation: number = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
@@ -1198,7 +1207,10 @@ class HomeFurnitureController implements Controller {
     }
 
     public setAngle(angle: number, updateAngleInDegrees: boolean = true) {
-        if (angle !== this.angle){
+        if (angle != null) {
+            angle = Math.fround(angle); // a Java Float (defect 425)
+        }
+        if (!Object.is(angle, this.angle)){
             const oldAngle: number = this.angle;
             this.angle = angle;
             this.propertyChangeSupport.firePropertyChange(/* name */"ANGLE", oldAngle, angle);
@@ -1233,7 +1245,10 @@ class HomeFurnitureController implements Controller {
      * @param {number} roll
      */
     public setRoll(roll: number) {
-        if (roll !== this.roll){
+        if (roll != null) {
+            roll = Math.fround(roll); // a Java Float (defect 425)
+        }
+        if (!Object.is(roll, this.roll)){
             const oldRoll: number = this.roll;
             this.roll = roll;
             this.propertyChangeSupport.firePropertyChange(/* name */"ROLL", oldRoll, roll);
@@ -1253,7 +1268,10 @@ class HomeFurnitureController implements Controller {
      * @param {number} pitch
      */
     public setPitch(pitch: number) {
-        if (pitch !== this.pitch){
+        if (pitch != null) {
+            pitch = Math.fround(pitch); // a Java Float (defect 425)
+        }
+        if (!Object.is(pitch, this.pitch)){
             const oldPitch: number = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
@@ -1330,11 +1348,14 @@ class HomeFurnitureController implements Controller {
     }
 
     public setWidth$java_lang_Float$boolean$boolean$boolean(width: number, keepProportionalWidthUnchanged: boolean, updateDepth: boolean, updateHeight: boolean) {
-        const adjustedWidth: number = width != null ? Math.max(width, 0.001) : null;
-        if (adjustedWidth === width || adjustedWidth != null && (adjustedWidth === width) || !keepProportionalWidthUnchanged){
+        if (width != null) {
+            width = Math.fround(width); // a Java Float (defect 425)
+        }
+        const adjustedWidth: number = width != null ? Math.max(width, Math.fround(0.001)) : null;
+        if (adjustedWidth === width || adjustedWidth != null && Object.is(adjustedWidth, width) || !keepProportionalWidthUnchanged){
             this.proportionalWidth = width;
         }
-        if (adjustedWidth == null && this.width != null || adjustedWidth != null && !(adjustedWidth === this.width)){
+        if (adjustedWidth == null && this.width != null || adjustedWidth != null && !Object.is(adjustedWidth, this.width)){
             const oldWidth: number = this.width;
             this.width = adjustedWidth;
             this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, adjustedWidth);
@@ -1378,11 +1399,14 @@ class HomeFurnitureController implements Controller {
     }
 
     public setDepth$java_lang_Float$boolean$boolean$boolean(depth: number, keepProportionalDepthUnchanged: boolean, updateWidth: boolean, updateHeight: boolean) {
-        const adjustedDepth: number = depth != null ? Math.max(depth, 0.001) : null;
-        if (adjustedDepth === depth || adjustedDepth != null && (adjustedDepth === depth) || !keepProportionalDepthUnchanged){
+        if (depth != null) {
+            depth = Math.fround(depth); // a Java Float (defect 425)
+        }
+        const adjustedDepth: number = depth != null ? Math.max(depth, Math.fround(0.001)) : null;
+        if (adjustedDepth === depth || adjustedDepth != null && Object.is(adjustedDepth, depth) || !keepProportionalDepthUnchanged){
             this.proportionalDepth = depth;
         }
-        if (adjustedDepth == null && this.depth != null || adjustedDepth != null && !(adjustedDepth === this.depth)){
+        if (adjustedDepth == null && this.depth != null || adjustedDepth != null && !Object.is(adjustedDepth, this.depth)){
             const oldDepth: number = this.depth;
             this.depth = adjustedDepth;
             this.propertyChangeSupport.firePropertyChange(/* name */"DEPTH", oldDepth, adjustedDepth);
@@ -1426,11 +1450,14 @@ class HomeFurnitureController implements Controller {
     }
 
     public setHeight$java_lang_Float$boolean$boolean(height: number, keepProportionalHeightUnchanged: boolean, updateWidthAndDepth: boolean) {
-        const adjustedHeight: number = height != null ? Math.max(height, 0.001) : null;
-        if (adjustedHeight === height || adjustedHeight != null && (adjustedHeight === height) || !keepProportionalHeightUnchanged){
+        if (height != null) {
+            height = Math.fround(height); // a Java Float (defect 425)
+        }
+        const adjustedHeight: number = height != null ? Math.max(height, Math.fround(0.001)) : null;
+        if (adjustedHeight === height || adjustedHeight != null && Object.is(adjustedHeight, height) || !keepProportionalHeightUnchanged){
             this.proportionalHeight = height;
         }
-        if (adjustedHeight == null && this.height != null || adjustedHeight != null && !(adjustedHeight === this.height)){
+        if (adjustedHeight == null && this.height != null || adjustedHeight != null && !Object.is(adjustedHeight, this.height)){
             const oldHeight: number = this.height;
             this.height = adjustedHeight;
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, adjustedHeight);
@@ -1716,7 +1743,10 @@ class HomeFurnitureController implements Controller {
      * @param {number} lightPower
      */
     public setLightPower(lightPower: number) {
-        if (lightPower !== this.lightPower){
+        if (lightPower != null) {
+            lightPower = Math.fround(lightPower); // a Java Float (defect 425)
+        }
+        if (!Object.is(lightPower, this.lightPower)){
             const oldLightPower: number = this.lightPower;
             this.lightPower = lightPower;
             this.propertyChangeSupport.firePropertyChange(/* name */"LIGHT_POWER", oldLightPower, lightPower);
