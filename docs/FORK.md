@@ -6776,6 +6776,7 @@ the hit-test queries, item 24, are out of scope).
   91851aa (Task 3, fix round 1) says four region branches now have scenarios: the c8 branch map after it shows `addLevelAtSameElevation` on an empty home and the Float-zero arc arm (`PlanController.ts` `:3507`, `:2597`) covered, and the `Point2D.distance` arms of a wall side with x equal to y (`:2508-2509`) and the right-side width loop of a mirrored shelf box (`:3187`) still not reached; they stay for Task 7 with the region's other uncovered operands.
   54ffb8b is typed `test(core)` but edits the core (it drops the side-by-side margin's redundant `Math.fround`, behaviour-neutral): `refactor(core)` would have said so.
   91851aa also deleted 424 lines of `docs/REFACTOR.md`: the whole "Next plan (viewcontroller plan 4): carried from plan 3" section (items 1-71) and the heading of "Rulings of plan 3", through a replacement that ran past the ruling it meant to replace; its message does not say so. Restored by the commit that follows f60ee43, which keeps the intended edits (V4-T3-1, V4-T3-9, V4-T3-F1); `git diff c28d714 -- docs/REFACTOR.md` shows only those.
+  Task 4's own: eb802ae (the TreeMap rewrite) says its scenarios are "below" (they came in the next commit, 8ccbc68), and explains its function drop (PlanController.ts functions 1075 to 1073, covered 746 to 746) by "the four closures": the four never-run `getKey` and `getValue` closures go, but the rewrite also removes the covered helper arrows of the two `put`/`size`/`values`/`keySet` blocks and adds the `forEach`, `sort` and `map` arrows, so the net figure is not those four alone (the covered count did not move). 24ab639 says the "352 scenarios" were played on each mutant: `scenarios.txt` held 344 then (the test run counted 353 tests, the divergence and harness tests included).
 
 ### PlanController built its rectangles and the points of its area paths with doubles (2026-12-04, viewcontroller wave, plan 4, Task 3; defect 463)
 
@@ -6843,10 +6844,11 @@ the hit-test queries, item 24, are out of scope).
 - Before: the core kept the double it was given, so a point whose double sits beside a float tie went after another side (a point at (-9.9999618, -10.0000020) of a 223 by 136 room: Java's
   float point is equidistant from the top and the left side and goes after the top one, the core's double after the left one; and a point 55.12345678, 0.1 beside a 10, 10 corner).
 - After: `Math.fround` of x and y at the entry of the five methods.
-- Proof: of the 10 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (x and y of `addPointToSelectedRoom`: reverting one alone turns a scenario red);
-  the other 8 are entry rounds whose receivers (`Room.getPointIndexAt`, `Room.containsPoint`, `computeRoomPointsAt`) round again, listed one by one with that reason in
-  `tests/unit/fixtures/plan-controller/float-steps.txt`. 2 scenarios are added, both red before the fix (seen: the first run on the previous commit's core differs on the points of
-  `Room.POINTS`; the second on its 5 differing lines), printed by OpenJDK 21.
+- Proof: of the 10 float steps of the defect's methods (each `Math.fround(` added by this commit), the fix round of Task 4 re-measured them on its tree (ruling V4-T4-F2): 8 are pinned (reverting one alone turns a
+  scenario red: x and y of `isRoomPointDeletableAt`, `deletePointFromSelectedRoom`, `isRoomPointsComputableAt` and `addPointToSelectedRoom`; the first three by the scenarios of designed probes at the doubles beside
+  the margin's edge, whose receivers `Room.getPointIndexAt` and `Room.containsPoint` do not round) and 2 are not: `recomputeSelectedRoomPoints`' x and y, rounded again by `computeRoomPointsAt` (defect 466). The first
+  version of this section said that every receiver rounds again: it was wrong. Each step is listed with its status in `tests/unit/fixtures/plan-controller/float-steps.txt`. 2 scenarios are added by this commit, both red
+  before the fix (seen: the first run on the previous commit's core differs on the points of `Room.POINTS`; the second on its 5 differing lines), printed by OpenJDK 21.
 
 ### PlanController compared room points as JSON text where Java compares float bits (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 472)
 
@@ -6873,6 +6875,7 @@ the hit-test queries, item 24, are out of scope).
   `tests/unit/fixtures/plan-controller/float-steps.txt`). 30 scenarios are added (28 generated, two per method: a changed value, undone and redone, and a value equal to the float one, which
   posts nothing; one for `postWallArcExtent` with a zero and its negative and NaN; one for `postItemsMove` and `postPieceOfFurnitureMove` with moves of 1e-50, the float 0), 28 of them red
   before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+- Fix round 1 (Task 4's review): re-measured with the designed-probe scenarios (ruling V4-T4-F2); the counts and the status of every step are in `float-steps.txt`.
 
 ### PlanController's text hit tests computed their floats in doubles (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 474)
 
@@ -6884,11 +6887,12 @@ the hit-test queries, item 24, are out of scope).
   subtraction: a point whose float difference with the margin crosses the edge of the text bounds (a room name at 100000, 99960 hit at x = 100010.6640625) was inside the text for Java and
   outside for the core, or the other way round.
 - After: `Math.fround` of the six parameters of both methods at their entry, of `x - textMargin` and `y - textMargin`, of the sum of the bounds of the angle point and of the two differences
-  (`2 * textMargin` is an exact doubling and `/ 2` an exact halving, neither needs a round).
+  (`2 * textMargin` is an exact doubling, and `/ 2` an exact halving except for subnormal floats, which no margin of the plan reaches: neither needs a round).
 - Proof: of the 18 float steps of the defect's methods (each `Math.fround(` added by this commit), 10 are pinned (reverting one alone turns a scenario red); the other 8 are listed one by one
   with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt`: the angles and margins the callers pass are floats already, the bounds of the harness's view are x +/- w/2 of one
   float (their sum is a float) and the two differences of the angle test are exact (Sterbenz). 3 scenarios are added (the edges of a room's name given as floats and as doubles, the angle point
   of a label given as doubles, the sums of a piece's name position), each red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21.
+- Fix round 1 (Task 4's review): re-measured (ruling V4-T4-F2): `getSelectableItemsAt`'s text steps and the rest are listed in `float-steps.txt` with their status.
 
 ### PlanController moved items by doubles where Java adds floats (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 475)
 
@@ -6901,6 +6905,7 @@ the hit-test queries, item 24, are out of scope).
 - Proof: of the 10 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (`dx` and `dy` of `moveItems`: reverting one alone turns a scenario red); the other 8
   are listed one by one with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt`: their receivers round again. 2 scenarios are added, red before the fix (seen: run on the
   previous commit's core), printed by OpenJDK 21.
+- Fix round 1 (Task 4's review): re-measured (ruling V4-T4-F2), see `float-steps.txt`: the pinned ones are unchanged, the steps of `moveWallStartPoint` and `moveWallEndPoint`, `moveAndShowSelectedItems` and `doMoveAndShowItems` are rounded again by `Wall`'s setters and by `moveItems`.
 
 ### PlanController computed the middle of the indicators of a camera, a compass and a label, and the height of a dimension line, in doubles (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 476)
 
@@ -6909,12 +6914,13 @@ the hit-test queries, item 24, are out of scope).
   (`:5591-5694`, `:5550-5590`); and `new Room(piecePoints).getArea() / getArea(pieceAreaIntersection) > 0.999` (`:6266`), a float quotient compared with the double 0.999.
 - Before: the height was the double difference (an elevation dimension line from 0.1 to 300.3 has the float height 300.19998 for Java and the core posted an edit when asked with that height), and
   the camera's middle was the double half sum, so with the observer camera at (100000.0078125, 100000.0234375) a point 99971.796875 away on the yaw indicator was a hit for Java and a miss for the core.
-- After: `Math.fround` of the difference, of the sums (the halving is exact) and of the differences with the point (exact for floats of the same binade, kept for the Java type), and of the quotient.
+- After: `Math.fround` of the difference, of the sums (the halving is exact except for subnormal floats, which no margin reaches) and of the differences with the point (exact for floats of the same binade, kept for the Java type), and of the quotient.
 - Proof: of the 26 float steps of the defect's methods (each `Math.fround(` added by this commit), 2 are pinned (the difference of `postDimensionLineHeight` and the x sum of the camera's yaw indicator: reverting
   one alone turns a scenario red); the other 24 are listed one by one with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt` (exact differences, the harness's text bounds, a quotient
   that is at least 1, and sums searched without a witness: the programs and results are in `tests/unit/fixtures/plan-controller/witness-search-task4.txt`). 2 scenarios are added (the height, the yaw
   indicator), red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21. The same expressions appear in the compass resize state (`PlanController.java:15851`,
   `CompassResizeState`, a later task's region): left to that task.
+- Fix round 1 (Task 4's review): the camera sums are pinned: the review's witnesses (the observer camera at four positions and yaws, probes at the middle +/- the margin) are the scenarios "camera sums" and the compass ones "compass sums" (a probe on the side of the compass outside its shape); "searched without a witness" above was wrong for them. The differences with the point are exact (Sterbenz) and stay unpinned; the label elevation point and the text sums are unobservable with the harness's bounds. Counts: `float-steps.txt`.
 
 ### PlanController sorted the furniture at a point by a difference where Java uses Float.compare (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 477)
 

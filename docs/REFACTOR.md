@@ -1228,25 +1228,29 @@ Carried to the regions that own it (found by the fuzz, which reaches it through 
 
 Region: the room point edits, the hit tests of every indicator (dimension lines, polylines, pieces, lights, labels, cameras, the compass), the selectable items, the deletion, addition and creation of
 items with their edits, moving and duplicating, and every resize, rotation, offset and elevation edit with its undo and redo (`PlanController.ts` `isRoomPointDeletableAt` to `selectLevelFromSelectedItems`, and the
-nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableEdit`). Defects 471-476; `scenarios.txt` holds 344 scenarios (211 at Task 3's close, 133 added by this task).
+nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableEdit`). Defects 471-477; `scenarios.txt` holds 452 scenarios (211 at Task 3's close). The region's TS extent includes `PlanController$7` (V4-T4-F1).
 
 - **V4-T4-1 (the deleted rooms and polylines are sorted without the JSweet map idiom).** `postDeleteItems` kept Java's two `TreeMap<Integer, ...>` as `{entries}` objects whose `put`, `size`, `values` and `keySet` were inline
   closures, two `getKey` and two `getValue` of which never ran (functions below 100 %). They are `Map<number, ...>` collected into an array sorted by index (a later `put` of an index replaces the earlier, as `TreeMap.put`
   does; ascending keys). Commit eb802ae, `--allow-drop` (functions 1075 to 1073, branches 2863 to 2832, lines 19217 to 19199, `any` 720 to 710). Cost if wrong: the order of the restored rooms and polylines at undo (the two scenarios
   "rooms/polylines deleted out of their order in the home" pin it against Java).
-- **V4-T4-2 (the entry rounds without a witness).** The 82 float parameters of the hit tests, the creators and the helpers that only hand their value to a model method (`getResizedDimensionLineStartAt` to
-  `getResizedCompassAt`, `isItemSelectedAt`, `getSelectableItemAt/sAt`, `getSelectableItemsIntersectingRectangle`, `createDimensionLine`, `moveRoomPoint`, `moveDimensionLinePoint`, `moveWallPoint`, `setPieceOfFurniturePitch`,
-  `Roll` and `Size`) take `Math.fround` at entry (V4-T2-F1: every Java float parameter, witness or not). No scenario turns red when one is removed alone (the 82 mutants of `float-steps.txt`, 0 pinned): their receivers
-  (`Room`, `Wall`, `DimensionLine`, `Polyline`, `HomePieceOfFurniture`, `Label`, `Camera`, `Compass` and their setters) round their parameters at entry (stage 3 of plans 1-3, V1-T7-1), and 139 680 hit-test calls at doubles within
-  reach of an item of each kind (`witness-search-task4.txt`, search 1: `genHits.mjs` seeds 1-7, scales 1, 1.4970827102661133, 3 and 0.5) never differ from Java, with or without the rounds. `createPolyline(float [][])` and the
-  float arrays of the model's constructors keep the caller's array (V1-T7-1: `Polyline` copies and rounds). Cost if wrong: a model method that does not round would show a witness; the search found none.
+- **V4-T4-2 (the entry rounds of the hit tests and helpers; corrected in the fix round).** The 82 float parameters of the hit tests, the creators and the helpers (`getResizedDimensionLineStartAt` to `getResizedCompassAt`,
+  `isItemSelectedAt`, `getSelectableItemAt/sAt`, `getSelectableItemsIntersectingRectangle`, `createDimensionLine`, `moveRoomPoint`, `moveDimensionLinePoint`, `moveWallPoint`, `setPieceOfFurniturePitch`, `Roll` and `Size`) take
+  `Math.fround` at entry (V4-T2-F1). The first version of this ruling said no scenario can tell and that the receivers round again: wrong. The model's hit tests (`Room.getPointIndexAt` and `containsPoint`,
+  `Polyline.getPointIndexAt`, `HomePieceOfFurniture.containsPoint` and the `is*PointAt` tests, `Label.containsPoint`, `DimensionLine`'s extension line test) do not round their point, so most of these steps have a witness: a point
+  that is a double between the last float that hits and the first that misses. The scenarios "... at the doubles between the last float that hits and the first that misses" of `scenarios.txt` (88, from `genWit.mjs`, ten
+  scenes, scales 1 and 3) pin them; 78 of them differ from Java on the core without the rounds. The random search of the first version (139 680 calls) drew its points uniformly and proves nothing. What stays unpinned
+  (`float-steps.txt`, 81 of 190 steps of the task, each with its reason): a receiver that rounds again, named and verified (`DimensionLine`'s constructor and setters, `Room.setPoint`, `Wall`'s setters, `Path2DFloat.spanningRectangle`,
+  `computeRoomPointsAt`, `moveItems`, the innermost `getSelectableItemsAt`), the exact differences of the indicator tests, a quotient that is at least 1, the harness's text bounds, and `getResizedDimensionLineEndAt`
+  (the same receiver as the start, whose rounds are pinned: searched, no witness). `createPolyline(float [][])` keeps the caller's array (`Polyline` copies and rounds). Cost if wrong: a step unpinned for a receiver that stops rounding.
 - **V4-T4-3 (no round in the nested edits' constructors).** The float parameters of the nested edit classes (`RoomResizingUndoableEdit`, `WallResizingUndoableEdit`, `ItemsMovingUndoableEdit` ... the 41 classes of the region)
   take no `Math.fround`: they are built only by the `post*` methods and by `addPointToSelectedRoom` and the other creators of this region, whose values are floats (a getter of the item, or a parameter rounded at
   entry by defects 471, 473 and 475), and they hand the values to setters that round again. Proof: `grep -n 'new PlanController\.[A-Za-z]*UndoableEdit(' PlanController.ts` finds 53 constructions, all before the state classes (which post through the `post*` methods). Cost if wrong: a state class (Tasks 5-7) that builds an edit with a double would be found by the scenario of its own gesture.
-- **V4-T4-4 (gestures of the state classes stay out).** The gesture scenarios of the region's indicators are in `scenarios.txt` when they pass (34); 16 do not and are kept in `tests/unit/fixtures/plan-controller/state-gestures.txt`
-  for Tasks 5-7: the state classes still feed the plan view the doubles of the magnetised point (`double(0.05335395816285882)` for Java's float) and compute the point (`X_START 0.053353958` for Java's `0.053359985`) and the
-  angle of a name, an area and a piece name (`1.8325957` for `1.8325958`) in doubles. Task 4's fixes are in the region's methods, not in the state classes, which are outside its Java lines. Cost if wrong: none;
-  the files hold the scenarios, red.
+- **V4-T4-4 (gestures of the state classes stay out of scenarios.txt, asserted as divergences).** The gesture scenarios of the region's indicators are in `scenarios.txt` when they pass (34); 16 do not and are in
+  `divergences.txt` (printed by OpenJDK 21 in `java-divergences.txt`), with the lines the core prints kept in `core-state-gestures.txt` and asserted by `PlanControllerScenarios.test.mjs`, so that a task that fixes a
+  state class sees its scenarios turn red and moves them to `scenarios.txt`: the state classes feed the plan view the doubles of the magnetised point (`double(0.05335395816285882)` for Java's float) and compute the point
+  (`X_START 0.053353958` for Java's `0.053359985`) and the angle of a name, an area and a piece name (`1.8325957` for `1.8325958`) in doubles. Task 4's fixes are in the region's methods, not in the state classes, which are outside
+  its Java lines. Cost if wrong: none.
 - **V4-T4-5 (page code: the area format, item 72).** `LengthUnit.js` (page code) formats the area 51.235 m² (512350 cm², found by a fuzz at large coordinates) as `51.24` where Java's `DecimalFormat` rounds the double 51.235 half
   even to `51.23`. Asserted by the divergence "the area of a room is formatted with the half-even rounding of a double ..." (`divergences.txt`, `java-divergences.txt`, `DIVERGENCES` of the test). Carried as item 72.
 - **V4-T4-6 (the dispatch arms are reached, not set aside).** The harness gained `ia:`, `area:` and the array form of `list:` so that `postCreateRooms(Room [], int [], ...)`, `postCreatePolylines` and `getPath(Area)` are called by their Java
@@ -1258,10 +1262,19 @@ nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableE
 - **V4-T4-8 (for Task 9).** Left in the region for stage 3: the dispatchers `getSelectableItemAt/sAt`, `postCreateRooms`, `postCreatePolylines`, `getPath`, `addFurniture`, `selectAndShowItems`, `selectItems` and their `$`-suffixed
   overloads (the typed `any` parameters); the `/* get */` / `/* size */` / `/* toArray */` idioms; the inline `containsAll` closure of `getSelectableItemsAt`; the `<any>` casts of the `Home.get*SubList` calls. The null
   paths: `getPieceOfFurnitureNameAt` and `getPieceOfFurnitureRotatedNameAt` trim a possibly null name (V4-T3-8); `postWallArcExtent` takes a null `oldArcExtent`.
-- **V4-T4-9 (witnesses and searches).** Pinned by a scenario, found by the fuzz or by a witness search of the program kept in `witness-search-task4.txt`: the point of `addPointToSelectedRoom` (x and y), the float edges of the
-  text of a room (`isItemTextAt`'s differences and entry rounds), the angle point of a label, the sums of a piece's name position, the dx and dy of `moveItems`, the yaw indicator of a camera far from the origin. Searched
-  without a witness: the other five camera sums and the four compass sums (the harness's camera and compass points sum exactly: 4 400 points per axis and indicator, and 40 compasses), and the label's elevation point (the
-  stub's text bounds are x +/- w/2 of one float). Cost if wrong: a real view's bounds (page code) could show a witness for the last one.
+- **V4-T4-9 (witnesses and searches).** Pinned by a scenario: the point of `addPointToSelectedRoom`, the float edges of the text of a room, the angle point of a label, the sums of a piece's name position, the dx and dy of
+  `moveItems`, every sum of the camera and the compass middles (the review's witnesses: four camera positions and yaws, the compass probed on the side outside its shape), the entry rounds of the hit tests (V4-T4-2).
+  Unobservable with the harness: the label elevation point's and the angle test's text-bound sums (the stub's bounds are x +/- w/2 of one float, whose sum is a float; a real view answers floats, page code) and the
+  differences of the indicator tests (Sterbenz: two floats within a factor 2 subtract exactly), the area ratio of `addFurniture` (at least 1). `/ 2` is exact except for subnormal floats, which no margin of the plan reaches.
+  Searched without a witness: `getResizedDimensionLineEndAt` (V4-T4-2). Programs and results: `witness-search-task4.txt`.
+- **V4-T4-10 (getPathPoints' `/* equals */` idiom, left for stage 2).** `getPathPoints` (`PlanController.java:8467`, `:8490`) compares consecutive points with `Arrays.equals(float[], float[])` (float bits), the core
+  with JSweet's `!=`-based arrow: `-0.0f` and `0.0f` differ for Java and are equal for the core. No scenario reaches it: boxes of four walls with corners at 0, -0 and the like, 600 scenarios of `computeRoomPointsAt` and
+  `adjustPieceOfFurnitureOnWallAt` (`genpp.mjs`, `witness-search-task4.txt` search 7) never differ from Java, because the paths of wall areas do not produce a zero of the other sign next to a zero. Stage 2 writes the
+  comparison with `Arrays.equals`, the bridge of defect 472. Cost if wrong: a plan whose area path has `-0.0f` next to `0.0f` (none found).
+- **V4-T4-F1 (fix round 1: defect 477 and the region's extent).** `PlanController$7.compare` (`PlanController.java:5191-5195`, the one anonymous class of :4605-8641) was outside the first measure of the region: with it the
+  region is `PlanController.ts` lines 4226-7052, 7868-10421 and 19348-19360: lines 5393 of 5393, functions 257 of 257 (c8). Its `-Float.compare` is defect 477.
+- **V4-T4-F2 (fix round 1: the steps re-measured).** All 190 `Math.fround(` added by defects 471-476 and V4-T4-2 were reverted one at a time against the scenarios as of the fix round (109 pinned, 81 unpinned with their reason,
+  `float-steps.txt`); 88 designed-probe scenarios, 4 camera and 12 compass scenarios and the probes of `deletePointFromSelectedRoom` were added; the sections of defects 471 and 473-476 carry the correction.
 - **V4-T4-N (no other mismatch).** After the six defects: 2 700 random scenes of 6 to 14 calls of the region (the fuzz of this task, seeds 3 and 6-13: selection, deletion, move, room points, hit tests, undo and redo at doubles and
   at coordinates near 100000) differ from Java in 3 scenes, all by item 72 (the area format), and 139 680 hit-test calls not at all; the 16 `post*` witnesses, `isRoomPointsComputableAt`'s `-0.0` and the rest of the region's
   public methods have each a scenario.
