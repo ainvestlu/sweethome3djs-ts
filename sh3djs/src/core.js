@@ -2983,11 +2983,14 @@ CurrencyFormat.prototype.format = function(number) {
         currency: this.currency});
     return priceFormat.format(number);
   } catch(ex) {
-    // the fraction digits of Java's Currency (a pseudo-currency has none to show, an unknown code the usual two)
+    // the fraction digits of Java's Currency; an unknown code and a pseudo-currency (-1: XAU, XXX), which Intl and a DecimalFormat show with the usual two, take two
     var fractionDigits;
     try {
-      fractionDigits = Math.max(0, Currency.getInstance(this.currency).getDefaultFractionDigits());
+      fractionDigits = Currency.getInstance(this.currency).getDefaultFractionDigits();
     } catch (ex) {
+      fractionDigits = -1;
+    }
+    if (fractionDigits < 0) {
       fractionDigits = 2;
     }
     this.setMinimumFractionDigits(fractionDigits);
