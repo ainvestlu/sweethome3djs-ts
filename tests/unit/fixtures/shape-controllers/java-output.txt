@@ -1080,7 +1080,7 @@
 #     // One section per flag of the core's `fresh` parameter (item 55), each reached by a private setter of a pair and then the pair's other, public setter:
 #     // the private setX(Float, boolean) of a start or end point is called with a Float that is not the held one (a JS caller's setX(v, false) compares by value; v
 #     // always differs from the held value here, so the two agree), leaving the pair's coordinates apart; the public setter of the other end then hands the
-#     // first one the box it just set (DimensionLineController.java:327-329, :345, :363, :381, :399, :417 and their twins), equal to the held value: Java runs the
+#     // first one the box it just set (DimensionLineController.java:336, :364, :392, :420, :448, :476, compared with `!=` at :330, :358, :386, :414, :442, :470), equal to the held value: Java runs the
 #     // body, which derives the distance again, where a comparison by value would skip it.
 #     for (final String[] k : new String[][] {{"ELEVATION", "setXStart", "setXEnd", "xStart"}, {"ELEVATION", "setYStart", "setYEnd", "yStart"},
 #         {"PLAN", "setElevationStart", "setElevationEnd", "elevationStart"}, {"ELEVATION", "setXEnd", "setXStart", "xEnd"},
