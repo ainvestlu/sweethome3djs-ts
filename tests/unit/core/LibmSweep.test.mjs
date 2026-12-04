@@ -1,11 +1,14 @@
 // The sweep of ruling V4-E (viewcontroller wave, plan 4, Task 1): does V8's Math (what the core runs) give the bits Java's give? Item 49 of docs/REFACTOR.md
-// said Math.cos and Math.sin of V8 and of Java differ in their last bit near pi/2. Expected values: printed by OpenJDK 21 (JVM and architecture on the first line of
+// said Math.cos and Math.sin of V8 and of Java differ in their last bit near pi/2. Expected values: printed by OpenJDK 21 (JVM, architecture and CPU on the first line of
 // the fixture) by the program the "#" lines of tests/unit/fixtures/libm/sweep.txt hold: for each input the bits of StrictMath (fdlibm) and of Math (the platform's
-// intrinsics, on this machine's CPU), "=" when the same. Java's source at bb90e71 calls Math.sin, Math.cos, Math.atan2, Math.atan, Math.tan, Math.acos, Math.sqrt and
-// Math.pow, never Math.hypot (the core, neither).
+// intrinsics), "=" when the same. Java's source at bb90e71 calls Math.sin, Math.cos, Math.atan2, Math.atan, Math.tan, Math.acos, Math.sqrt and Math.pow, never Math.hypot
+// (the core, neither). The exact counts of inputs on which Java's Math differs from StrictMath belong to that JVM and CPU, not to V8 or the core: they are in docs/REFACTOR.md
+// (item 49), and the tests here assert only what holds whatever they are. The last two tests drive the core's controllers, which item 49 is about.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { loadCore, pageArray } from '../support/core.mjs';
+import { contentManager, recordingViewFactory, testPreferences } from '../support/controller-doubles.mjs';
 
 const view = new DataView(new ArrayBuffer(8));
 const double = (hex) => {
@@ -57,29 +60,22 @@ function measure() {
 }
 const counts = measure();
 
-test('V8 gives the bits of StrictMath for sin, cos, tan, atan, asin, acos, atan2 and sqrt (printed by OpenJDK 21)', () => {
-  for (const name of ['sin', 'cos', 'tan', 'atan', 'asin', 'acos', 'atan2', 'sqrt']) {
+test('V8 gives the bits of StrictMath for sin, cos, tan, atan, asin, acos, atan2, sqrt and pow (printed by OpenJDK 21)', () => {
+  for (const name of ['sin', 'cos', 'tan', 'atan', 'asin', 'acos', 'atan2', 'sqrt', 'pow']) {
     assert.equal(counts[name].v8Strict, 0, name);
   }
   assert.deepEqual(Object.fromEntries(Object.entries(counts).map(([name, c]) => [name, c.inputs])),
     { sin: 1098, cos: 1098, tan: 1098, atan: 1098, asin: 1098, acos: 1098, sqrt: 1098, atan2: 951, hypot: 951, pow: 951 });
 });
 
-test('Java\'s Math (the platform intrinsics) gives another double than StrictMath for sin, cos and tan on some inputs, and so than V8; asin, acos, atan, atan2, sqrt, hypot never (printed by OpenJDK 21)', () => {
-  // the sweep finds Math.sin, cos and tan (the JVM's intrinsics on this CPU) apart from StrictMath on some inputs, and the other functions equal to it
-  assert.deepEqual({ sin: counts.sin.strictMath, cos: counts.cos.strictMath, tan: counts.tan.strictMath }, { sin: 32, cos: 25, tan: 34 });
-  assert.deepEqual({ sin: counts.sin.v8Math, cos: counts.cos.v8Math, tan: counts.tan.v8Math }, { sin: 32, cos: 25, tan: 34 });
-  for (const name of ['atan', 'asin', 'acos', 'atan2', 'sqrt', 'hypot']) {
+test('Java\'s Math (the JVM\'s intrinsics) gives another double than StrictMath for sin, cos and tan on some inputs, and for no input of atan, asin, acos, atan2, sqrt, hypot or pow (printed by OpenJDK 21)', () => {
+  for (const name of ['sin', 'cos', 'tan']) {
+    assert.ok(counts[name].strictMath > 0, name);
+    assert.equal(counts[name].v8Math, counts[name].strictMath, name); // V8 equals StrictMath, so it differs from Math on those inputs
+  }
+  for (const name of ['atan', 'asin', 'acos', 'atan2', 'sqrt', 'hypot', 'pow']) {
     assert.equal(counts[name].strictMath, 0, name);
   }
-});
-
-test('Math.pow of V8 gives the bits of Java\'s Math.pow and StrictMath.pow on the 951 inputs (powers of 2, squares, square roots, the magnitudes of a plan) (printed by OpenJDK 21)', () => {
-  assert.deepEqual(counts.pow, { inputs: 951, v8Strict: 0, v8Math: 0, strictMath: 0 });
-});
-
-test('Math.hypot of V8 differs from Java\'s (Math and StrictMath agree) on 371 of 951 inputs; neither Java at bb90e71 nor the core calls hypot (printed by OpenJDK 21)', () => {
-  assert.deepEqual(counts.hypot, { inputs: 951, v8Strict: 371, v8Math: 371, strictMath: 0 });
 });
 
 test('within 3 ulps of the multiples of pi/2 (the first 238 unary inputs: doubles, and floats as a controller holds them) Java\'s Math, StrictMath and V8 give the same bits', () => {
@@ -95,22 +91,59 @@ test('within 3 ulps of the multiples of pi/2 (the first 238 unary inputs: double
   }
 });
 
-test('the end point of DimensionLineController.setDistanceToEndPoint (item 49\'s formula, floats, 800 cases: start at the origin, a vertical line, an end a float away) is the same float from V8, Math and StrictMath (printed by OpenJDK 21)', () => {
-  // DimensionLineController.java:535-539: the differences are float operations (defect 377), the angles doubles, the result cast to a float
-  const cases = lines.filter((line) => line.startsWith('f '));
-  assert.equal(cases.length, 800);
-  let differs = 0;
-  for (const line of cases) {
+const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const preferences = testPreferences(page);
+preferences.setUnit(page.LengthUnit.CENTIMETER);
+
+/** The cases of kind <code>kind</code> ("f" or "w") of the fixture: their inputs as floats and the bits Java's Math gave, after checking that StrictMath gave the same. */
+function endPointCases(kind, inputs, outputs) {
+  return lines.filter((line) => line.startsWith(`${kind} `)).map((line) => {
     const words = line.split(' ');
-    const [xs, ys, es, xe, ye, ee, d] = words.slice(1, 8).map(floatOf);
-    const plan = Math.atan2(Math.fround(ys - ye), Math.fround(xe - xs));
-    const vertical = Math.atan2(Math.fround(ee - es), Math.fround(xe - xs));
-    const core = [Math.fround(xs + d * Math.cos(plan) * Math.cos(vertical)), Math.fround(ys - d * Math.sin(plan) * Math.cos(vertical)),
-      Math.fround(es + d * Math.sin(vertical))].map(floatBits);
-    const math = words.slice(8, 11);
-    const strict = words.slice(11, 14).map((bits, i) => (bits === '=' ? math[i] : bits));
-    assert.deepEqual(strict, math);
-    differs += core.filter((bits, i) => bits !== math[i]).length;
+    const math = words.slice(1 + inputs, 1 + inputs + outputs);
+    const strict = words.slice(1 + inputs + outputs).map((bits, i) => (bits === '=' ? math[i] : bits));
+    assert.deepEqual(strict, math, line);
+    return { values: words.slice(1, 1 + inputs).map(floatOf), math };
+  });
+}
+
+test('DimensionLineController.setDistanceToEndPoint (item 49: DimensionLineController.java:535-539) gives the float end point Java\'s Math and StrictMath give, on 800 lines (starts at the origin, vertical lines, ends one float away, ordinary lines; printed by OpenJDK 21)', () => {
+  const cases = endPointCases('f', 7, 3);
+  assert.equal(cases.length, 800);
+  let skipped = 0;
+  for (const { values: [xs, ys, es, xe, ye, ee, distance], math } of cases) {
+    const home = new page.Home();
+    const line = new page.DimensionLine(xs, ys, es, xe, ye, ee, 0);
+    home.addDimensionLine(line);
+    home.setSelectedItems(pageArray(page, [line]));
+    const controller = new page.DimensionLineController(home, preferences, recordingViewFactory(), null);
+    if (Math.fround(controller.getDistanceToEndPoint()) === distance) {
+      skipped += 1; // the controller would not move the end point: Java compares the two Float boxes by identity, the core by value
+      continue;
+    }
+    controller.setDistanceToEndPoint(distance);
+    assert.deepEqual([controller.getXEnd(), controller.getYEnd(), controller.getElevationEnd()].map(floatBits), math, `${xs} ${ys} ${es} ${xe} ${ye} ${ee} ${distance}`);
   }
-  assert.equal(differs, 0);
+  assert.equal(skipped, 0);
+});
+
+test('WallController.setLength and setDistanceToEndPoint (item 49: WallController.java:850-851, :903-904) give the float end point Java\'s Math and StrictMath give, on 800 walls (printed by OpenJDK 21)', () => {
+  const cases = endPointCases('w', 5, 2);
+  assert.equal(cases.length, 800);
+  let skipped = 0;
+  for (const { values: [xs, ys, xe, ye, length], math } of cases) {
+    for (const setter of ['setLength', 'setDistanceToEndPoint']) {
+      const home = new page.Home();
+      const wall = new page.Wall(xs, ys, xe, ye, 7.5, 250);
+      home.addWall(wall);
+      home.setSelectedItems(pageArray(page, [wall]));
+      const controller = new page.WallController(home, preferences, recordingViewFactory(), contentManager(), null);
+      if (Math.fround(controller.getLength()) === length) {
+        skipped += 1;
+        continue;
+      }
+      controller[setter](length);
+      assert.deepEqual([controller.getXEnd(), controller.getYEnd()].map(floatBits), math, `${setter} ${xs} ${ys} ${xe} ${ye} ${length}`);
+    }
+  }
+  assert.equal(skipped, 0);
 });
