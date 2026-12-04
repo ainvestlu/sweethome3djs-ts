@@ -534,20 +534,15 @@ class HomeFurnitureController implements Controller {
             }
             this.setDescription(description);
             if (/* size */(<number>selectedFurniture.length) === 1){
-                const additionalProperties: any = <any>({});
-                {
-                    let array = this.home.getFurnitureAdditionalProperties();
-                    for(let index = 0; index < array.length; index++) {
-                        let property = array[index];
-                        {
-                            const propertyName: string = property.getName();
-                            if (property.isModifiable()){
-                                /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>additionalProperties, property, firstPiece.isContentProperty(propertyName) ? firstPiece.getContentProperty(propertyName) : firstPiece.getProperty(propertyName));
-                            }
-                        }
+                const additionalProperties: Map<ObjectProperty, string | Content | null> = new Map();
+                for (const property of this.home.getFurnitureAdditionalProperties()) {
+                    const propertyName: string = property.getName();
+                    if (property.isModifiable()){
+                        HomeFurnitureController.putAdditionalProperty(additionalProperties, property,
+                            firstPiece.isContentProperty(propertyName) ? firstPiece.getContentProperty(propertyName) : firstPiece.getProperty(propertyName));
                     }
                 }
-                this.setAdditionalProperties(/* size */((m) => { if(m.entries==null) m.entries=[]; return m.entries.length; })(<any>additionalProperties) > 0 ? additionalProperties : null);
+                this.setAdditionalProperties(additionalProperties.size > 0 ? additionalProperties : null);
             } else {
                 this.setAdditionalProperties(null);
             }
@@ -1059,11 +1054,76 @@ class HomeFurnitureController implements Controller {
      * @param {Object} additionalProperties
      */
     public setAdditionalProperties(additionalProperties: any) {
-        if (additionalProperties !== this.additionalProperties && (additionalProperties == null || !/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(additionalProperties,this.additionalProperties)))){
+        if (additionalProperties !== this.additionalProperties && (additionalProperties == null || !HomeFurnitureController.additionalPropertiesEqual(additionalProperties, this.additionalProperties))){
             const oldAdditionalProperties: any = this.additionalProperties;
-            this.additionalProperties = additionalProperties != null ? <any>(((o) => { let r = {}; r['entries'] = o.entries!=null?o.entries.slice():null; return r; })(additionalProperties)) : null;
+            this.additionalProperties = additionalProperties != null ? HomeFurnitureController.copyOf(additionalProperties) : null;
             this.propertyChangeSupport.firePropertyChange(/* name */"ADDITIONAL_PROPERTIES", oldAdditionalProperties, additionalProperties);
         }
+    }
+
+    /**
+     * LinkedHashMap.put with an ObjectProperty key, equal to another by its name: a key equal to one already in the map replaces its value and keeps its place.
+     * @private
+     */
+    static putAdditionalProperty(map: Map<ObjectProperty, string | Content | null>, key: ObjectProperty, value: string | Content | null) {
+        let existingKey: ObjectProperty | null = null;
+        map.forEach((_value, other) => {
+            if (existingKey == null && other.equals(key)) {
+                existingKey = other;
+            }
+        });
+        map.set(existingKey != null ? existingKey : key, value);
+    }
+
+    /**
+     * Returns a copy of <code>map</code>, as <code>new LinkedHashMap(map)</code> is.
+     * @private
+     */
+    static copyOf<K, V>(map: Map<K, V>): Map<K, V> {
+        const copy = new Map<K, V>();
+        map.forEach((value, key) => {
+            copy.set(key, value);
+        });
+        return copy;
+    }
+
+    /**
+     * Returns <code>map1.equals(map2)</code> of Java's AbstractMap: the same entries, whatever their order; the keys are compared with ObjectProperty.equals, the values
+     * with String.equals or Content.equals; a null <code>map2</code> is not equal to a map.
+     * @private
+     */
+    static additionalPropertiesEqual(map1: Map<ObjectProperty, string | Content | null>, map2: Map<ObjectProperty, string | Content | null> | null): boolean {
+        if (map2 == null || map1.size !== map2.size) {
+            return false;
+        }
+        let equal = true;
+        map1.forEach((value, key) => {
+            let found = false;
+            map2.forEach((otherValue, otherKey) => {
+                if (!found && key.equals(otherKey)) {
+                    found = true;
+                    if (value == null ? otherValue != null : !(value === otherValue || (typeof value === "object" && (<{ equals(other: unknown): boolean }><unknown>value).equals(otherValue)))) {
+                        equal = false;
+                    }
+                }
+            });
+            if (!found) {
+                equal = false;
+            }
+        });
+        return equal;
+    }
+
+    /**
+     * Returns the entries of <code>map</code> in the order they were set.
+     * @private
+     */
+    static entriesOf<V>(map: Map<string | null, V>): Array<[string | null, V]> {
+        const entries: Array<[string | null, V]> = [];
+        map.forEach((value, name) => {
+            entries.push([name, value]);
+        });
+        return entries;
     }
 
     /**
@@ -1886,16 +1946,10 @@ class HomeFurnitureController implements Controller {
             if (editedProperties == null){
                 additionalProperties = null;
             } else {
-                additionalProperties = <any>({});
-                {
-                    let array = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>editedProperties);
-                    for(let index = 0; index < array.length; index++) {
-                        let entry = array[index];
-                        {
-                            /* put */(additionalProperties[entry.getKey().getName()] = entry.getValue());
-                        }
-                    }
-                }
+                additionalProperties = new Map<string, string | Content | null>();
+                editedProperties.forEach((value: string | Content | null, property: ObjectProperty) => {
+                    additionalProperties.set(property.getName(), value);
+                });
             }
             const price: Big = this.getPrice();
             const removePrice: boolean = /* size */(<number>selectedFurniture.length) === 1 && price == null;
@@ -2021,14 +2075,8 @@ class HomeFurnitureController implements Controller {
                     piece.setNameVisible(nameVisible);
                 }
                 if (additionalProperties != null){
-                    {
-                        let array = /* entrySet */(o => { let s = []; for (let e in o) s.push({ k: e, v: o[e], getKey: function() { return this.k }, getValue: function() { return this.v } }); return s; })(additionalProperties);
-                        for(let index1 = 0; index1 < array.length; index1++) {
-                            let property = array[index1];
-                            {
-                                piece.setProperty(property.getKey(), property.getValue());
-                            }
-                        }
+                    for (const [name, value] of HomeFurnitureController.entriesOf(additionalProperties)) {
+                        piece.setProperty(name, value);
                     }
                 }
                 if (modifiedFurniture.length === 1 || description != null){
@@ -2557,20 +2605,9 @@ namespace HomeFurnitureController {
             this.name = piece.getName();
             this.nameVisible = piece.isNameVisible();
             this.description = piece.getDescription();
-            const propertyNames: Array<string> = piece.getPropertyNames();
-            if (/* size */(<number>propertyNames.length) === 0){
-                this.properties = /* emptyMap */{};
-            } else if (/* size */(<number>propertyNames.length) === 1){
-                const name: string = /* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(propertyNames).next();
-                this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>(piece.isContentProperty(name) ? piece.getContentProperty(name) : piece.getProperty(name)); return o; })(name);
-            } else {
-                this.properties = <any>({});
-                for(let index = 0; index < propertyNames.length; index++) {
-                    let name = propertyNames[index];
-                    {
-                        /* put */(this.properties[name] = piece.isContentProperty(name) ? piece.getContentProperty(name) : piece.getProperty(name));
-                    }
-                }
+            this.properties = new Map();
+            for (const name of piece.getPropertyNames()) {
+                this.properties.set(name, piece.isContentProperty(name) ? piece.getContentProperty(name) : piece.getProperty(name));
             }
             this.price = piece.getPrice();
             this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
@@ -2606,21 +2643,13 @@ namespace HomeFurnitureController {
             this.piece.setNameVisible(this.nameVisible);
             this.piece.setDescription(this.description);
             const propertyNames: Array<string> = this.piece.getPropertyNames();
-            for(let index = 0; index < propertyNames.length; index++) {
-                let name = propertyNames[index];
-                {
-                    this.piece.setProperty(name, /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name));
-                }
+            for (const name of propertyNames) {
+                this.piece.setProperty(name, this.properties.get(name) ?? null);
             }
-            {
-                let array = /* entrySet */(o => { let s = []; for (let e in o) s.push({ k: e, v: o[e], getKey: function() { return this.k }, getValue: function() { return this.v } }); return s; })(this.properties);
-                for(let index = 0; index < array.length; index++) {
-                    let entry = array[index];
-                    {
-                        if (!/* contains */(propertyNames.indexOf(<any>(entry.getKey())) >= 0)){
-                            this.piece.setProperty(entry.getKey(), entry.getValue());
-                        }
-                    }
+            // Reset removed properties
+            for (const [name, value] of HomeFurnitureController.entriesOf(this.properties)) {
+                if (propertyNames.indexOf(name) < 0) {
+                    this.piece.setProperty(name, value);
                 }
             }
             if (!(this.piece != null && this.piece instanceof <any>HomeFurnitureGroup)){

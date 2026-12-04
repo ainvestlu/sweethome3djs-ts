@@ -1488,6 +1488,28 @@ sel
 redo 0
 sel
 
+@ the additional properties of a piece are edited, compared by content, modified and restored
+prefs cur=EUR
+addprop color:STRING weight:NUMBER
+piece a plain 40 50 90 100 200 5 0.5 prop:color=red prop:weight=12
+select a
+new
+listen c
+listen a
+call c.setAdditionalProperties addl:color=blue,weight=7
+call c.setAdditionalProperties addl:color=blue,weight=7
+call c.setAdditionalProperties addl:weight=7,color=blue
+call c.setAdditionalProperties addl:color=blue
+call c.setAdditionalProperties null
+call c.setAdditionalProperties addl:
+call c.setAdditionalProperties addl:color=green,weight=null
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
 @ the additional properties the home does not know are kept and a property added is removed by undo
 prefs cur=EUR
 addprop color:STRING weight:NUMBER
@@ -1512,6 +1534,63 @@ new
 listen a
 call c.setAdditionalProperties addl:zeta=1,alpha=2,mu=3,beta=4,omega=5
 call c.modifyFurniture
+
+@ an additional property named like a member of Object is stored and restored by undo
+prefs cur=EUR
+addprop toString:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setAdditionalProperties addl:toString=c
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ an additional property named constructor or hasOwnProperty is stored, restored and removed by undo
+prefs cur=EUR
+addprop constructor:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setAdditionalProperties addl:constructor=c
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ an additional property named __proto__ is stored and restored by undo
+prefs cur=EUR
+addprop __proto__:STRING
+piece a plain 40 50 90 100 200 5 0.5
+select a
+new
+call c.setAdditionalProperties addl:__proto__=q
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
+
+@ an additional property named __proto__ of a piece that has one is replaced and restored by undo
+prefs cur=EUR
+addprop __proto__:STRING
+piece a plain 40 50 90 100 200 5 0.5 prop:__proto__=p
+select a
+new
+state
+call c.setAdditionalProperties addl:__proto__=q
+call c.modifyFurniture
+show a
+undo 0
+show a
+redo 0
+show a
 
 @ the angle in degrees of the radians whose degrees are close to a half
 piece a plain 40 50 90 100 200 5 0.5

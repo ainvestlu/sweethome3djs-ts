@@ -2812,6 +2812,43 @@ SEL b
 A redo 0
 A sel
 SEL b
+@ the additional properties of a piece are edited, compared by content, modified and restored
+A prefs cur=EUR
+A addprop color:STRING weight:NUMBER
+A piece a plain 40 50 90 100 200 5 0.5 prop:color=red prop:weight=12
+A select a
+A new
+A listen c
+A listen a
+A call c.setAdditionalProperties addl:color=blue,weight=7
+M c ADDITIONAL_PROPERTIES {color='red',weight='12'} {color='blue',weight='7'}
+A call c.setAdditionalProperties addl:color=blue,weight=7
+A call c.setAdditionalProperties addl:weight=7,color=blue
+A call c.setAdditionalProperties addl:color=blue
+M c ADDITIONAL_PROPERTIES {color='blue',weight='7'} {color='blue'}
+A call c.setAdditionalProperties null
+M c ADDITIONAL_PROPERTIES {color='blue'} null
+A call c.setAdditionalProperties addl:
+M c ADDITIONAL_PROPERTIES null {}
+A call c.setAdditionalProperties addl:color=green,weight=null
+M c ADDITIONAL_PROPERTIES {} {color='green',weight=null}
+A call c.modifyFurniture
+M a color 'red' 'green'
+M a weight '12' null
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={color='green'}
+A undo 0
+M a color 'green' 'red'
+M a weight null '12'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={color='red',weight='12'}
+A redo 0
+M a color 'red' 'green'
+M a weight '12' null
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={color='green'}
 @ the additional properties the home does not know are kept and a property added is removed by undo
 A prefs cur=EUR
 A addprop color:STRING weight:NUMBER
@@ -2848,6 +2885,80 @@ M a beta null '4'
 M a omega null '5'
 U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
 P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+@ an additional property named like a member of Object is stored and restored by undo
+A prefs cur=EUR
+A addprop toString:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setAdditionalProperties addl:toString=c
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={toString='c'}
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A redo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={toString='c'}
+@ an additional property named constructor or hasOwnProperty is stored, restored and removed by undo
+A prefs cur=EUR
+A addprop constructor:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setAdditionalProperties addl:constructor=c
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={constructor='c'}
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A redo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={constructor='c'}
+@ an additional property named __proto__ is stored and restored by undo
+A prefs cur=EUR
+A addprop __proto__:STRING
+A piece a plain 40 50 90 100 200 5 0.5
+A select a
+A new
+A call c.setAdditionalProperties addl:__proto__=q
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={__proto__='q'}
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={}
+A redo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={__proto__='q'}
+@ an additional property named __proto__ of a piece that has one is replaced and restored by undo
+A prefs cur=EUR
+A addprop __proto__:STRING
+A piece a plain 40 50 90 100 200 5 0.5 prop:__proto__=p
+A select a
+A new
+A state
+C name='Chair' nameVisible=false desc=null addl={__proto__='p'} price=null priceEd=true vat=null vatEd=false icon=null x=100.0 y=200.0 elev=5.0 deg=29 angle=0.5 rpEd=true roll=0.0 pitch=0.0 axis=null basePlan=false bpEn=true bpEd=true w=40.0 d=50.0 h=90.0 prop=false color=null paint='DEFAULT' shin='DEFAULT' visible=true mirrored=false lightEd=false light=null resizable=true deformable=true texturable=true mt=[] presets=[] !VALUE_ADDED_TAX_PERCENTAGE !LIGHT_POWER
+A call c.setAdditionalProperties addl:__proto__=q
+A call c.modifyFurniture
+U posted undoModifyFurnitureName undo=Undo undoModifyFurnitureName redo=Redo undoModifyFurnitureName significant=true
+P addAutoCompletionString 'HomePieceOfFurnitureName' 'Chair'
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={__proto__='q'}
+A undo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={__proto__='p'}
+A redo 0
+A show a
+Q a name='Chair' nv=false desc=null price=null vat=null cur=null x=100.0 y=200.0 elev=5.0 angle=0.5 roll=0.0 pitch=0.0 mov=true w=40.0 d=50.0 h=90.0 wip=40.0 dip=50.0 hip=90.0 mt=null color=null tex=null mats=null shin=null vis=true mir=false props={__proto__='q'}
 @ the angle in degrees of the radians whose degrees are close to a half
 A piece a plain 40 50 90 100 200 5 0.5
 A select a

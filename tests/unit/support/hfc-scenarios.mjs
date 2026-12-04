@@ -94,8 +94,8 @@ export function playScenario(page, commands) {
       return `Sash(${[o.getXAxis(), o.getYAxis(), o.getWidth(), o.getStartAngle(), o.getEndAngle()].map((n) => t.float(n)).join(' ')})`;
     } else if (o instanceof HomeMaterial) {
       return `Mat(${o.getName()} ${v(o.getColor(), 'getColor')} ${v(o.getTexture())} ${v(o.getShininess())})`;
-    } else if (o != null && Array.isArray(o.entries)) {
-      return `{${o.entries.map((e) => `${e.key.getName()}=${v(e.value)}`).join(',')}}`;
+    } else if (Object.prototype.toString.call(o) === '[object Map]') {
+      return `{${[...o.entries()].map(([key, value]) => `${key.getName()}=${v(value)}`).join(',')}}`;
     } else if (Array.isArray(o)) {
       return `[${o.map((e) => v(e)).join(Array.isArray(o[0]) || typeof o[0] === 'number' ? ', ' : ',')}]`;
     }
@@ -199,10 +199,15 @@ export function playScenario(page, commands) {
     } else if (tk.startsWith('content:')) {
       return content(tk.slice(8));
     } else if (tk.startsWith('addl:')) {
-      // a LinkedHashMap from ObjectProperty to the string (the value null is null), as the controller's own: its entries
-      return { entries: tk.length > 5 ? tk.slice(5).split(',').map((entry) => ({ key: new ObjectProperty(entry.slice(0, entry.indexOf('='))),
-        value: entry.slice(entry.indexOf('=') + 1) === 'null' ? null : text(entry.slice(entry.indexOf('=') + 1)),
-        getKey() { return this.key; }, getValue() { return this.value; } })) : [] };
+      // a LinkedHashMap from ObjectProperty to the string (the value null is null), as the controller's own
+      const map = new Map();
+      if (tk.length > 5) {
+        for (const entry of tk.slice(5).split(',')) {
+          const value = entry.slice(entry.indexOf('=') + 1);
+          map.set(new ObjectProperty(entry.slice(0, entry.indexOf('='))), value === 'null' ? null : text(value));
+        }
+      }
+      return map;
     } else if (tk.startsWith('tex:') || tk.startsWith('tex2:')) {
       return texture(tk);
     } else if (/^-?[0-9]|^NaN$|^-?Infinity$/.test(tk)) {
