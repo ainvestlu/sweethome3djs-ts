@@ -46,6 +46,12 @@ const javaDivergence = (title) => {
 };
 /** The lines of Java with each [java text, core text] pair replaced. */
 const swap = (java, pairs) => java.map((line) => pairs.reduce((text, [from, to]) => text.replace(from, to), line));
+/** The lines of Java with the first line that holds <code>from</code> changed to hold <code>to</code>. */
+const swapFirst = (java, [from, to]) => {
+  const at = java.findIndex((line) => line.includes(from));
+  assert.ok(at >= 0, `no line holds ${from}`);
+  return java.map((line, i) => (i === at ? line.replace(from, to) : line));
+};
 const TYPED_WALL = [['Wall n1 216.50635 -125.0 false', 'Wall n1 double(216.50635094610968) double(-124.99999999999999) false'],
   ['makePointVisible 216.50635 -125.0', 'makePointVisible double(216.50635094610968) double(-124.99999999999999)']];
 const DIVERGENCES = {
@@ -57,12 +63,10 @@ const DIVERGENCES = {
     ['Room n1 0.0 173.2051 false', 'Room n1 0.0 double(173.2050807568879) false'], [/173\.2051\b/g, '173.20508']]),
   // the point a typed length and angle give is given to the view as a double (-125.0 is -124.99999999999999 in the core)
   'a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo': (java) => swap(java, TYPED_WALL),
-  // the same, at the lines (0-based) where the core gives the view doubles: the first point of the wall, then the one the committed wall's next wall starts from
-  'a wall lengthened by typing its length and its angle and committed by a click, then undo and redo': (java) => java.map((line, i) => ({
-    36: () => swap([line], [TYPED_WALL[0]])[0], 38: () => swap([line], [TYPED_WALL[1]])[0],
-    48: () => swap([line], [['Wall n2 341.50635 91.50635 false', 'Wall n2 double(341.50634908080104) double(91.50635012364475) false']])[0],
-    51: () => swap([line], [['makePointVisible 341.50635 91.50635', 'makePointVisible double(341.50634908080104) double(91.50635012364475)']])[0],
-  }[i]?.() ?? line)),
+  // the same, at the first line that holds each text (the committed wall's second makePointVisible of 216.50635 -125.0 is a float on both sides): the first point of the wall, then the one the committed wall's next wall starts from
+  'a wall lengthened by typing its length and its angle and committed by a click, then undo and redo': (java) => [...TYPED_WALL,
+    ['Wall n2 341.50635 91.50635 false', 'Wall n2 double(341.50634908080104) double(91.50635012364475) false'],
+    ['makePointVisible 341.50635 91.50635', 'makePointVisible double(341.50634908080104) double(91.50635012364475)']].reduce((lines, pair) => swapFirst(lines, pair), java),
   // the magnetised point in inches is a double in the view's feedback (100.33 as a double, Java's float prints 100.33)
   'a wall drawn in inches': (java) => swap(java, [['Wall n1 100.33 0.0 false', 'Wall n1 double(100.33) 0.0 false']]),
 };
@@ -75,16 +79,37 @@ for (const { name, commands } of divergences) {
   });
 }
 
+/** The verbs an interpreter dispatches: the labels of the cases of its exec, at the indentation its switch has (6 spaces), from the source text between <code>from</code> and <code>to</code>. */
+function dispatchedVerbs(source, from, to, quote) {
+  const body = source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
+  const verbs = new Set();
+  for (const line of body.split('\n').filter((l) => /^ {6}case /.test(l))) {
+    for (const [, verb] of line.matchAll(new RegExp(`case ${quote}(\\w+)${quote}:`, 'g'))) {
+      verbs.add(verb);
+    }
+  }
+  return verbs;
+}
+const javaProgram = fs.readFileSync(new URL('../../fixtures/plan-controller/java-output.txt', import.meta.url), 'utf8').split('\n').filter((line) => line.startsWith('#'))
+  .map((line) => line.replace(/^# ?/, '')).join('\n');
+const jsInterpreter = fs.readFileSync(new URL('../../support/plan-scenarios.mjs', import.meta.url), 'utf8');
+const javaVerbs = dispatchedVerbs(javaProgram, 'static void exec(', '\n  }\n', '"');
+const jsVerbs = dispatchedVerbs(jsInterpreter, 'const exec = (tk) =>', 'for (const command of commands)', "'");
+
+test('the two interpreters dispatch the same verbs (read from their exec switches), and there are some', () => {
+  assert.ok(jsVerbs.size > 20);
+  assert.deepEqual([...javaVerbs].sort(), [...jsVerbs].sort());
+});
+
 test('every verb, option, flag and token of the scenario language is played by a scenario of scenarios.txt or divergences.txt', () => {
   const commands = [...scenarios, ...divergences].flatMap((scenario) => scenario.commands);
   const words = commands.flatMap((command) => command.split(/\s+/));
   const verbs = new Set(commands.map((command) => command.split(/\s+/)[0]));
-  for (const verb of ['prefs', 'level', 'newlevel', 'wall', 'room', 'poly', 'dim', 'label', 'piece', 'lock', 'selectlevel', 'select', 'listen', 'new', 'press', 'move', 'release', 'click',
-    'dblclick', 'escape', 'mode', 'call', 'state', 'undo', 'redo']) {
+  for (const verb of jsVerbs) {
     assert.ok(verbs.has(verb), `verb ${verb}`);
   }
-  for (const word of ['unit=', 'magnetism=', 'wallthickness=', 'wallheight=', 'floorthickness=', 'viewable=', 'arc=', 'start=', 'end=', 'level=', 'thickness=', 'closed=', 'kind=', 'movable=',
-    'resizable=', 'clicks=']) {
+  for (const word of ['unit=', 'magnetism=', 'wallthickness=', 'wallheight=', 'floorthickness=', 'wallpattern=', 'roomfloorcolor=', 'viewable=', 'arc=', 'start=', 'end=', 'level=',
+    'thickness=', 'closed=', 'kind=', 'movable=', 'resizable=', 'clicks=']) {
     assert.ok(words.some((w) => w.startsWith(word)), `option ${word}`);
   }
   for (const word of ['shift', 'align', 'dup', 'magnet', 'home', 'plan', 'null', 'true', 'false']) {

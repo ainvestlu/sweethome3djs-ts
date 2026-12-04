@@ -9,9 +9,10 @@
 //
 // The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "c" and "n<digits>" are the harness's own names and refused,
 // and so is an id used twice: a collision stops the scenario with an exception, it never shadows an item):
-//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f>   the preferences' setters (they fire). A scenario starts with unit=CENTIMETER
-//                                             magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12 on both sides (planPreferences); the new wall pattern and the new room floor colour answer null on both sides and the default text style is UserPreferences' own
-//                                             (the scenario "the preferences the controller reads answer the same on both sides" prints them)
+//   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f> wallpattern=<name>|null roomfloorcolor=<hex>|null   the preferences' setters (they fire).
+//                                             A scenario starts with unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12 on both sides (planPreferences);
+//                                             the new wall pattern (a CatalogTexture of that name) and the new room floor colour (an Integer) answer null until a scenario sets them, and the default text style is
+//                                             UserPreferences' own (the scenario "the preferences the controller reads answer the same on both sides" prints them)
 //   level <id> <name> <elevation> <floorThickness> <height> [viewable=<b>]   makes a level and adds it to the home (newlevel: not added)
 //   wall <id> <xs> <ys> <xe> <ye> <thickness> <height> [arc=<f>] [start=<id>] [end=<id>] [level=<id>]
 //   room <id> <x,y;x,y;...> [level=<id>]   poly <id> <x,y;x,y;...> [thickness=<f>] [closed=<b>] [level=<id>]
@@ -50,7 +51,9 @@
 // true, getPieceOfFurnitureSizeInPlan [width, depth] (a "V" line), getTextBounds the rectangle [[x - w/2, y - 10], [x + w/2, y - 10], [x + w/2, y],
 // [x - w/2, y]] with w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
 // call a "V" line answering what Java's default for the return type is. A divergence that depends on a real font's bounds is out of reach (page code).
-// The numbers of a "M" line print as floats, except the integer properties (`isIntegerProperty` of scenario-common.mjs: the colours and the like): JavaScript has one number type.
+// A tool tip's text is the view's argument as the preferences' length unit formats it ("126 cm", "-12"): it is compared at that display precision, so a float-level mismatch of the
+// length or the angle behind it shows only where it crosses a rounding boundary. A scenario that must pin such a value to the bit needs a "state" line of the item it came from.
+// The numbers of a "M" line (and of an "R" line, by the property its getter names: getNewRoomFloorColor is NEW_ROOM_FLOOR_COLOR) print as floats, except the integer properties (`isIntegerProperty` of scenario-common.mjs: the colours and the like): JavaScript has one number type.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
 import { idNamer, isIntegerProperty, listenSelection, readScenarios, undoRecorder, untrail, valuePrinter } from './scenario-common.mjs';
@@ -321,6 +324,8 @@ export function playScenario(page, commands) {
             unit: () => prefs.setUnit(page.LengthUnit[val]), magnetism: () => prefs.setMagnetismEnabled(val === 'true'),
             wallthickness: () => prefs.setNewWallThickness(floatOf(val)), wallheight: () => prefs.setNewWallHeight(floatOf(val)),
             floorthickness: () => prefs.setNewFloorThickness(floatOf(val)),
+            wallpattern: () => prefs.setNewWallPattern(val === 'null' ? null : new page.CatalogTexture(val, new page.URLContent(`file:/${val}.png`), 10, 10)),
+            roomfloorcolor: () => prefs.setNewRoomFloorColor(val === 'null' ? null : parseInt(val, 16) | 0),
           };
           if (!(key in setters)) {
             throw new page.IllegalArgumentException(key);
@@ -457,7 +462,7 @@ export function playScenario(page, commands) {
         const target = name === 'c' ? c : name === 'view' ? c.getView() : items.get(name);
         const result = target[method](...tk.slice(2).map((s) => parse(s, method)));
         if (result !== undefined) {
-          t.line(`R ${v(result)}`);
+          t.line(`R ${v(result, method.replace(/^get/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase())}`);
         }
         break;
       }

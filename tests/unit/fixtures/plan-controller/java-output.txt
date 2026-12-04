@@ -14,8 +14,8 @@
 # //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
 # //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
-# // The same program prints java-divergences.txt from divergences.txt (the scenarios the core cannot pass yet), the command being the last of the four with divergences.txt for
-# // scenarios.txt and java-divergences.txt for java-output.txt, without the # lines.
+# // The same program prints java-divergences.txt from divergences.txt (the scenarios the core cannot pass yet): the last command above with divergences.txt for scenarios.txt, its output
+# // preceded by the one pointer line "# Printed by OpenJDK 21: ..." that file starts with (and not by the # lines of this one) in place of java-output.txt.
 # // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
 # import java.beans.*;
 # import java.lang.reflect.*;
@@ -137,6 +137,7 @@
 #   static String v(Ctx x, Object o) {
 #     if (o == null) return "null";
 #     if (o instanceof Float || o instanceof Integer || o instanceof Long || o instanceof Boolean) return o.toString();
+#     if (o instanceof Double) { double d = (Double) o; return (double) (float) d == d ? f((float) d) : "double(" + d + ")"; }
 #     if (o instanceof Enum) return ((Enum<?>) o).name();
 #     if (o instanceof PlanController.Mode) return ((PlanController.Mode) o).name();
 #     if (o instanceof String) return "'" + o + "'";
@@ -161,7 +162,6 @@
 #       }
 #       return b.append("]").toString();
 #     }
-#     if (o instanceof Selectable || o instanceof Level || o instanceof Home || o instanceof Camera) return x.id(o);
 #     return x.id(o);
 #   }
 #
@@ -446,6 +446,8 @@
 #             case "wallthickness": x.prefs.setNewWallThickness(Float.parseFloat(val)); break;
 #             case "wallheight": x.prefs.setNewWallHeight(Float.parseFloat(val)); break;
 #             case "floorthickness": x.prefs.setNewFloorThickness(Float.parseFloat(val)); break;
+#             case "wallpattern": x.prefs.setNewWallPattern(val.equals("null") ? null : new CatalogTexture(val, new com.eteks.sweethome3d.tools.URLContent(new java.net.URL("file:/" + val + ".png")), 10, 10)); break;
+#             case "roomfloorcolor": x.prefs.setNewRoomFloorColor(val.equals("null") ? null : Integer.valueOf((int) Long.parseLong(val, 16))); break;
 #             default: throw new IllegalArgumentException(key);
 #           }
 #         }
@@ -1288,6 +1290,16 @@ A call prefs.getNewFloorThickness
 R 15.0
 A call prefs.isMagnetismEnabled
 R false
+A prefs wallpattern=hatchUp roomfloorcolor=ff8000
+A call prefs.getNewWallPattern
+R n1
+A call prefs.getNewRoomFloorColor
+R 16744448
+A prefs wallpattern=null roomfloorcolor=null
+A call prefs.getNewWallPattern
+R null
+A call prefs.getNewRoomFloorColor
+R null
 @ levels are added, selected and given the selection, with undo and redo
 A level l1 Ground 0 12 250
 A level l2 First 262 12 250 viewable=false

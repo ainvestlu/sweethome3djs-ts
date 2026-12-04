@@ -191,6 +191,12 @@ call prefs.getNewWallHeight
 call prefs.getNewWallThickness
 call prefs.getNewFloorThickness
 call prefs.isMagnetismEnabled
+prefs wallpattern=hatchUp roomfloorcolor=ff8000
+call prefs.getNewWallPattern
+call prefs.getNewRoomFloorColor
+prefs wallpattern=null roomfloorcolor=null
+call prefs.getNewWallPattern
+call prefs.getNewRoomFloorColor
 @ levels are added, selected and given the selection, with undo and redo
 level l1 Ground 0 12 250
 level l2 First 262 12 250 viewable=false
