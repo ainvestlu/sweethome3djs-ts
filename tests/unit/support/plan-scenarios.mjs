@@ -5,7 +5,7 @@
 // verb, one case to each interpreter (and a line below): the Java program and this file are the only two places that know the language.
 //
 // A scenario is "@ <name>" and its commands, one per line. Each scenario starts from a fresh home, preferences, undo manager and view factory;
-// "new" makes the PlanController (the public constructor over those). The controller is driven through its public calls only.
+// "new" makes the PlanController (the public constructor over those). The controller is driven through the calls a view makes (gestures and public methods) and, with `call`, by the protected and private methods a scenario names.
 //
 // The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "c" and "n<digits>" are the harness's own names and refused,
 // and so is an id used twice: a collision stops the scenario with an exception, it never shadows an item):
@@ -29,7 +29,7 @@
 //   click <x> <y> [flags]                     a press of one click and the release at the same point
 //   dblclick <x> <y> [flags]                  press (1 click), release, press (2 clicks), release, all at that point
 //   escape | mode <NAME>                      escape() | setMode(PlanController.Mode.<NAME>)
-//   call <target>.<method> <args>             any public call, on c, home, prefs, view (the plan view), or an item id; its result prints as "R <value>".
+//   call <target>.<method> <args>             any call by Java's name (a public method, or a protected or private one of the controller), on c, home, prefs, view (the plan view), or an item id; its result prints as "R <value>".
 //                                             The gestures the verbs do not name go through it: zoom, moveSelection, toggleMagnetism, setAlignmentActivated,
 //                                             setDuplicationActivated, setEditionActivated, updateEditableProperty e:LENGTH 120, selectAll, deleteSelection,
 //                                             setSelectedLevel i:l1, addLevel, startDraggedItems list:a,b 10 20 ...
@@ -47,7 +47,7 @@
 //   state              LV levels, W walls, RM rooms, PL polylines, D dimension lines, LB labels, P furniture, then S: selection, selected level, lock,
 //                      all-levels flag, the mode and the scale. An item the scenario did not name prints as n1, n2, ... in the order it is first printed.
 // A call may also name a method the controller does not make public (a protected or private one of Java, found by name and number of arguments: isItemMovable,
-// getDetectableRoomsAtSelectedLevel, getWallResizeState, createLabel ...); the core's own name for an overload is in CORE_NAMES.
+// getDetectableRoomsAtSelectedLevel, getWallResizeState, createLabel ...).
 // A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour), n:<int>
 // (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
 // and bb:<thickness>,<height>[,<hex colour>] (a Baseboard). A TextStyle, a Baseboard and a texture print as TextStyle(<size> <bold> <italic> <alignment>), BB(<thickness>/<height>/<colour>/<texture>) and tex(<name>).
@@ -56,8 +56,8 @@
 // and a dimension line of "V setDimensionLinesFeedback" prints as DL(xs ys xe ye offset).
 // The plan view (both sides answer the controller's PlanView calls the same way; V4-C): getScale is the scale setScale last set (1 at first),
 // getPixelLength 1 / scale, convertXPixelToModel(px) = px / scale (a float), convertXModelToScreen(x) = round(x * scale), isFurnitureSizeInPlanSupported
-// true, getPieceOfFurnitureSizeInPlan [width, depth, height] (a "V" line), getTextBounds the rectangle [[x - w/2, y - 10], [x + w/2, y - 10], [x + w/2, y],
-// [x - w/2, y]] with w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
+// true, getPieceOfFurnitureSizeInPlan [width, depth, height] (a "V" line), getTextBounds the rectangle [[x - w/2, y - h], [x + w/2, y - h], [x + w/2, y + d],
+// [x - w/2, y + d]] with h = 10 and d = 0 (the "textbox" verb sets them) and w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
 // call a "V" line answering what Java's default for the return type is. A divergence that depends on a real font's bounds is out of reach (page code).
 // A tool tip's text is the view's argument as the preferences' length unit formats it ("126 cm", "-12"): it is compared at that display precision, so a float-level mismatch of the
 // length or the angle behind it shows only where it crosses a rounding boundary. A scenario that must pin such a value to the bit needs a "state" line of the item it came from.
@@ -86,9 +86,6 @@ function modeNamed(page, name) {
   const { Mode } = page.PlanController;
   return typeof Mode[`${name}_$LI$`] === 'function' ? Mode[`${name}_$LI$`]() : Mode[name];
 }
-
-/** The names the core gives the protected overloads a scenario calls by Java's name. */
-const CORE_NAMES = { createDimensionLine: 'createDimensionLine$float$float' };
 
 const text = (word) => word.replace(/_/g, ' ');
 const opt = (tk, key, fallback) => {
@@ -524,7 +521,7 @@ export function playScenario(page, commands) {
         const name = tk[1].slice(0, dot);
         const method = tk[1].slice(dot + 1);
         const target = name === 'c' ? c : name === 'view' ? c.getView() : items.get(name);
-        const result = target[target === c && method in CORE_NAMES ? CORE_NAMES[method] : method](...tk.slice(2).map((s) => parse(s, method)));
+        const result = target[method](...tk.slice(2).map((s) => parse(s, method)));
         if (result !== undefined) {
           t.line(`R ${method === 'getPointerTypeLastMousePress' && result !== null ? page.View.PointerType[result] : v(result, method.replace(/^get/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase())}`);
         }
