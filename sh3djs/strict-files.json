@@ -80,6 +80,7 @@
   "sh3djs/src/core/viewcontroller/HelpView.ts",
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts",
   "sh3djs/src/core/viewcontroller/HomeController3D.ts",
+  "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts",
   "sh3djs/src/core/viewcontroller/HomeView.ts",
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts",
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts",
