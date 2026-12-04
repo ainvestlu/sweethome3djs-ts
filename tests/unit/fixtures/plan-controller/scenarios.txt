@@ -1419,13 +1419,11 @@ call c.zoom d:1.123456789
 call c.getScale
 call c.zoom d:0.777777777
 call c.getScale
-piece p1 50 30 80 100 50 0 0
-select
-press 0 0
-call c.releaseMouse d:71.00000001 d:50
-state
-press 0 0
-call c.releaseMouse d:70.99999999 d:50
+@ a release at a double just outside a label's text bounds selects nothing, as the float does
+label lb1 Hall 1000000 0
+new
+press 999000 300
+call c.releaseMouse d:999978.005 d:-5
 state
 @ the height at the middle of a split wall overflows as a float sum does
 wall w1 0 0 100 0 7.5 3.0E38
