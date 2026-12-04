@@ -2064,7 +2064,7 @@ class HomeController implements Controller {
      */
     public zoomOut() {
         const planController: PlanController = this.getPlanController();
-        const newScale: number = planController.getScale() / 1.5;
+        const newScale: number = Math.fround(planController.getScale() / 1.5);
         planController.setScale(newScale);
         planController.getView().makeSelectionVisible();
     }
@@ -2074,7 +2074,7 @@ class HomeController implements Controller {
      */
     public zoomIn() {
         const planController: PlanController = this.getPlanController();
-        const newScale: number = planController.getScale() * 1.5;
+        const newScale: number = Math.fround(planController.getScale() * 1.5);
         planController.setScale(newScale);
         planController.getView().makeSelectionVisible();
     }

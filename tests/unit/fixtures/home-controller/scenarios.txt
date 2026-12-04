@@ -1418,3 +1418,42 @@ call c.drop list:w1 v:plan i:l1 1 2 3
 call c.drop list:p1,p2 v:plan i:l1 1 2 3
 call c.drop list:p1 v:plan i:l1 1 2 null
 pieces
+# defect 440
+@ zoomIn and zoomOut multiply and divide the scale in floats
+new app
+quiet on
+call c.getView
+call c.zoomOut
+state
+call c.zoomOut
+state
+call c.zoomOut
+state
+call c.zoomIn
+state
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+state
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+call c.zoomIn
+state
+call c.zoomOut
+call c.zoomOut
+call c.zoomOut
+call c.zoomOut
+call c.zoomOut
+call c.zoomOut
+call c.zoomOut
+state

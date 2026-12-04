@@ -7647,3 +7647,97 @@ A pieces
 P p1 name='Chair' 12.0 -26.75 0.0 w=40.0 d=50.0 h=90.0 angle=3.1415927 lvl=l1 color=null tex=null shin=null mats=null
 P p2 name='Chair' 11.0 12.0 0.0 w=40.0 d=50.0 h=90.0 angle=0.0 lvl=l1 color=null tex=null shin=null mats=null
 P p1 name='Chair' 12.0 -26.75 0.0 w=40.0 d=50.0 h=90.0 angle=3.1415927 lvl=l1 color=null tex=null shin=null mats=null
+@ zoomIn and zoomOut multiply and divide the scale in floats
+A new app
+A quiet on
+A call c.getView
+F createHomeView home preferences controller
+F createPlanView home preferences controller
+R view:home
+A call c.zoomOut
+V plan setScale 0.6666667
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=0.6666667 recent=[] magnetism=false homes=[] SEL
+A call c.zoomOut
+V plan setScale 0.44444445
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=0.44444445 recent=[] magnetism=false homes=[] SEL
+A call c.zoomOut
+V plan setScale 0.2962963
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=0.2962963 recent=[] magnetism=false homes=[] SEL
+A call c.zoomIn
+V plan setScale 0.44444445
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=0.44444445 recent=[] magnetism=false homes=[] SEL
+A call c.zoomIn
+V plan setScale 0.6666667
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan setScale 1.0
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan setScale 1.5
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=1.5 recent=[] magnetism=false homes=[] SEL
+A call c.zoomIn
+V plan setScale 2.25
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan setScale 3.375
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan setScale 5.0625
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan setScale 7.59375
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan setScale 10.0
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A call c.zoomIn
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=10.0 recent=[] magnetism=false homes=[] SEL
+A call c.zoomOut
+V plan setScale 6.6666665
+V plan makeSelectionVisible
+A call c.zoomOut
+V plan setScale 4.444444
+V plan makeSelectionVisible
+A call c.zoomOut
+V plan setScale 2.9629629
+V plan makeSelectionVisible
+A call c.zoomOut
+V plan setScale 1.9753085
+V plan makeSelectionVisible
+A call c.zoomOut
+V plan setScale 1.3168724
+V plan makeSelectionVisible
+A call c.zoomOut
+V plan setScale 0.8779149
+V plan makeSelectionVisible
+A call c.zoomOut
+V plan setScale 0.5852766
+V plan makeSelectionVisible
+A state
+S modified=false saveUndoLevel=0 notUndoable=false name=null level=null allLevels=false mode='SELECTION' scale=0.5852766 recent=[] magnetism=false homes=[] SEL
