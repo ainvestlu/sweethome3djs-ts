@@ -203,6 +203,9 @@ class ObserverCamera extends Camera implements Selectable {
      * <code>margin</code> around it, computed in floats as Java's (defect 103).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
+        x = Math.fround(x); // Java's float parameters (ObserverCamera.java:243, defect 491)
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (margin === 0) {
             return this.getShape().contains(x, y);
         } else {

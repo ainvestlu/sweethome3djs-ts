@@ -62477,3 +62477,24 @@ V setCursor SELECTION
 V setResizeIndicatorVisible false
 A call compass.containsPoint -112.2413101196289 39.427791595458984 d:-8.758115402030107e-47
 R true
+@ ObserverCamera.containsPoint rounds its abscissa at entry: a double between two floats answers as Java's float parameter (defect 491)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call obs.containsPoint d:28.166292548179626 65.8022232055664 3.3333332538604736
+R false
+@ ObserverCamera.containsPoint rounds its ordinate at entry: a double between two floats answers as Java's float parameter (defect 491)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call obs.containsPoint 66.44631958007812 d:52.83781719207764 3.3333332538604736
+R false
+@ ObserverCamera.containsPoint rounds its margin at entry: a double between two floats answers as Java's float parameter (defect 491)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call obs.containsPoint 32.834197998046875 62.57482147216797 d:-8.758115402030107e-47
+R true
