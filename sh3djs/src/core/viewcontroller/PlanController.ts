@@ -2365,6 +2365,8 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      */
     public startDraggedItems(draggedItems: Array<Selectable>, x: number, y: number) {
+        x = Math.fround(x);
+        y = Math.fround(y);
         this.draggedItems = draggedItems;
         if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()){
             {
@@ -2373,14 +2375,14 @@ class PlanController extends FurnitureController implements Controller {
                     let piece = array[index];
                     {
                         if (piece.isResizable()){
-                            piece.setWidth(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getWidth(), 0.1));
+                            piece.setWidth(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getWidth(), Math.fround(0.1)));
                             piece.setWidthInPlan(piece.getWidth());
-                            piece.setDepth(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getDepth(), 0.1));
+                            piece.setDepth(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getDepth(), Math.fround(0.1)));
                             piece.setDepthInPlan(piece.getDepth());
-                            piece.setHeight(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getHeight(), 0.1));
+                            piece.setHeight(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getHeight(), Math.fround(0.1)));
                             piece.setHeightInPlan(piece.getHeight());
                         }
-                        piece.setElevation(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getElevation(), 0.1));
+                        piece.setElevation(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(piece.getElevation(), Math.fround(0.1)));
                     }
                 }
             }
@@ -3747,6 +3749,10 @@ class PlanController extends FurnitureController implements Controller {
      * @return {Wall}
      */
     createWall(xStart: number, yStart: number, xEnd: number, yEnd: number, wallStartAtStart: Wall, wallEndAtStart: Wall): Wall {
+        xStart = Math.fround(xStart);
+        yStart = Math.fround(yStart);
+        xEnd = Math.fround(xEnd);
+        yEnd = Math.fround(yEnd);
         const newWall: Wall = new Wall(xStart, yStart, xEnd, yEnd, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewWallThickness(), this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewWallHeight(), this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewWallPattern());
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addWall(newWall);
         if (wallStartAtStart != null){
@@ -3791,7 +3797,9 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getWallStartAt(x: number, y: number, ignoredWall: Wall): Wall {
-        const margin: number = PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale();
+        x = Math.fround(x);
+        y = Math.fround(y);
+        const margin: number = Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale());
         {
             let array = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getWalls();
             for(let index = 0; index < array.length; index++) {
@@ -3816,7 +3824,9 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getWallEndAt(x: number, y: number, ignoredWall: Wall): Wall {
-        const margin: number = PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale();
+        x = Math.fround(x);
+        y = Math.fround(y);
+        const margin: number = Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale());
         {
             let array = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getWalls();
             for(let index = 0; index < array.length; index++) {
@@ -3841,7 +3851,7 @@ class PlanController extends FurnitureController implements Controller {
         if (this.getPointerTypeLastMousePress() === View.PointerType.TOUCH){
             indicatorPixelMagin *= 3;
         }
-        return indicatorPixelMagin / this.getScale();
+        return Math.fround(indicatorPixelMagin / this.getScale());
     }
 
     /**
@@ -3853,6 +3863,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedWallStartAt(x: number, y: number): Wall {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Wall) && this.isItemResizable(/* get */selectedItems[0])){
             const wall: Wall = <Wall><any>/* get */selectedItems[0];
@@ -3872,6 +3884,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedWallEndAt(x: number, y: number): Wall {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Wall) && this.isItemResizable(/* get */selectedItems[0])){
             const wall: Wall = <Wall><any>/* get */selectedItems[0];
@@ -3891,6 +3905,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getArcExtentWallAt(x: number, y: number): Wall {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Wall) && this.isItemResizable(/* get */selectedItems[0])){
             const wall: Wall = <Wall><any>/* get */selectedItems[0];
@@ -3909,6 +3925,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {Room}
      */
     createRoom(roomPoints: number[][]): Room {
+        roomPoints = Float.toFloatArray2D(roomPoints);
         const newRoom: Room = new Room(roomPoints);
         newRoom.setFloorColor(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewRoomFloorColor());
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom(newRoom);
@@ -4098,6 +4115,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getResizedRoomAt(x: number, y: number): Room {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemResizable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
@@ -4117,6 +4136,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRoomNameAt(x: number, y: number): Room {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemMovable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
@@ -4137,11 +4158,13 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRoomRotatedNameAt(x: number, y: number): Room {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemMovable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
             const margin: number = this.getIndicatorMargin();
-            if (room.isAtLevel(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()).length > 0 && this.isTextAnglePointAt(room, room.getName(), room.getNameStyle(), room.getXCenter() + room.getNameXOffset(), room.getYCenter() + room.getNameYOffset(), room.getNameAngle(), x, y, margin)){
+            if (room.isAtLevel(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()).length > 0 && this.isTextAnglePointAt(room, room.getName(), room.getNameStyle(), Math.fround(room.getXCenter() + room.getNameXOffset()), Math.fround(room.getYCenter() + room.getNameYOffset()), room.getNameAngle(), x, y, margin)){
                 return room;
             }
         }
@@ -4156,6 +4179,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRoomAreaAt(x: number, y: number): Room {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemMovable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
@@ -4176,6 +4201,8 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getRoomRotatedAreaAt(x: number, y: number): Room {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
         if (/* size */(<number>selectedItems.length) === 1 && (/* get */selectedItems[0] != null && /* get */selectedItems[0] instanceof <any>Room) && this.isItemMovable(/* get */selectedItems[0])){
             const room: Room = <Room><any>/* get */selectedItems[0];
@@ -4184,7 +4211,7 @@ class PlanController extends FurnitureController implements Controller {
                 const area: number = room.getArea();
                 if (area > 0.01){
                     const areaText: string = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getAreaFormatWithUnit().format(area);
-                    if (this.isTextAnglePointAt(room, areaText, room.getAreaStyle(), room.getXCenter() + room.getAreaXOffset(), room.getYCenter() + room.getAreaYOffset(), room.getAreaAngle(), x, y, margin)){
+                    if (this.isTextAnglePointAt(room, areaText, room.getAreaStyle(), Math.fround(room.getXCenter() + room.getAreaXOffset()), Math.fround(room.getYCenter() + room.getAreaYOffset()), room.getAreaAngle(), x, y, margin)){
                         return room;
                     }
                 }

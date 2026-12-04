@@ -71,10 +71,3 @@ undo
 state
 redo
 state
-@ the text bounds asked at a selected room's name are given the float sum of its centre and its name offset
-room r1 0,0;4232008.2,0;4232008.2,100;0,100
-call r1.setName s:Room0
-call r1.setNameXOffset 5.93
-new
-select r1
-move 10 10

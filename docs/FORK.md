@@ -705,6 +705,7 @@ the 15 counted are, in order:
 | 465 | viewcontroller wave, plan 4, Task 3 (V4-T3): the dimension lines along a wall and between points, and the selection margin, computed floats in doubles (items 10 and 11, one half each) | `git log --grep "(V4-T3, defect 465)"` |
 | 466 | viewcontroller wave, plan 4, Task 3 (V4-T3): `computeRoomPointsAt` computed the door steps of a room in doubles | `git log --grep "(V4-T3, defect 466)"` |
 | 467 | viewcontroller wave, plan 4, Task 3 (V4-T3): `getRoomNameAt` and `getRoomRotatedNameAt` trimmed the name with JavaScript's `trim` | `git log --grep "(V4-T3, defect 467)"` |
+| 468 | viewcontroller wave, plan 4, Task 3 (V4-T3): the hit tests of walls and rooms, the room text sums and the dragged items kept doubles (items 24 and 71, first half) | `git log --grep "(V4-T3, defect 468)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6798,6 +6799,13 @@ the hit-test queries, item 24, are out of scope).
 - Before: JavaScript's `trim` also removes U+00A0 and U+2003 and keeps U+0001, so a room named with a non-breaking space had no name for the hit test and one named `\u0001` had one.
 - After: `JavaString.trim` (defect 370). The same idiom is in the piece name tests `:4997` and `:5016`, in Task 4's region, which the next task fixes under this number.
 - Proof: the scenarios below. 1 scenarios are added by this commit, 1 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+
+### The hit tests of walls and rooms in PlanController kept doubles (2026-12-05, viewcontroller wave, plan 4, Task 3; defect 468)
+
+- Java: the margins of the hit tests are floats (`WALL_ENDS_PIXEL_MARGIN / getScale()`, `getIndicatorMargin()`), the hit tests take float coordinates, `getRoomRotatedNameAt` and `getRoomRotatedAreaAt` give `isTextAnglePointAt` the float sums `room.getXCenter() + room.getNameXOffset()` (`:4547-4548`, `:4591-4592`; item 71's first half), `createWall`, `createRoom` and `startDraggedItems` take float parameters and `0.1f` (`:2607-2630`).
+- Before: the margins were doubles, a hit test at the float margin answered the other way, and the text bounds asked of the view at a room's name or area held the double sum (`2116009.9299998283` where Java gives `2116010.0`).
+- After: float margins, entry rounds, float sums; the divergence scenario of item 71 for the room's name moves to `scenarios.txt`.
+- Proof: 14 of the 37 float steps and bridge calls of the defect's methods are pinned, each by a scenario that is red when that step alone is reverted (a mutation run over about 14 000 random scenarios and the hand-written ones); the 23 left are the entry rounds of private methods whose callers pass floats, and float steps no scenario of that run reached (ruling V4-T3-9). 8 scenarios are added by this commit, 8 of them red before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

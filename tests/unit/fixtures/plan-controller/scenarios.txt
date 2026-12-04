@@ -2723,3 +2723,497 @@ call c.getRoomRotatedNameAt 200 150
 call r1.setName s:\u2003
 call c.getRoomNameAt 200 150
 call c.getRoomRotatedNameAt 200 150
+@ defect 468, getWallStartAt: a witness of the float steps (46)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 1000 1000 1400 1000 7.5 250 arc=0.8
+room r1 2000,2000;2400,2000;2400,2300;2000,2300
+new
+call c.setScale 0.10664670914411545
+call c.getWallStartAt -18.75350570678711 0 null
+call c.getWallEndAt 418.7535057067871 0 null
+call c.getWallStartAt 18.75350570678711 0 null
+call c.getWallStartAt -18.753507614135742 0 null
+call c.getWallEndAt 418.75350761413574 0 null
+call c.getWallStartAt 18.753507614135742 0 null
+call c.getWallStartAt -18.753509521484375 0 null
+call c.getWallEndAt 418.7535095214844 0 null
+call c.getWallStartAt 18.753509521484375 0 null
+call c.getWallStartAt -18.753511428833008 0 null
+call c.getWallEndAt 418.753511428833 0 null
+call c.getWallStartAt 18.753511428833008 0 null
+call c.getWallStartAt -18.75351333618164 0 null
+call c.getWallEndAt 418.75351333618164 0 null
+call c.getWallStartAt 18.75351333618164 0 null
+call c.getWallStartAt d:-18.753510084 0 null
+call c.getWallEndAt d:418.753510084 0 null
+call c.getWallStartAt d:-18.753508959 0 null
+call c.getWallEndAt d:418.753508959 0 null
+call c.getWallStartAt d:-18.753508814766 0 null
+call c.getWallEndAt d:418.753508814766 0 null
+select w1
+call c.getResizedWallStartAt -46.883766174316406 0
+call c.getResizedWallEndAt 446.8837661743164 0
+call c.getResizedWallStartAt -46.88376998901367 0
+call c.getResizedWallEndAt 446.8837699890137 0
+call c.getResizedWallStartAt -46.88377380371094 0
+call c.getResizedWallEndAt 446.88377380371094 0
+call c.getResizedWallStartAt -46.8837776184082 0
+call c.getResizedWallEndAt 446.8837776184082 0
+call c.getResizedWallStartAt -46.88378143310547 0
+call c.getResizedWallEndAt 446.88378143310547 0
+call c.getResizedWallStartAt d:-46.88377521 0
+call c.getResizedWallEndAt d:446.88377521 0
+call c.getResizedWallStartAt d:-46.883772397 0
+call c.getResizedWallEndAt d:446.88377239700003 0
+call c.getResizedWallStartAt d:-46.883772036916 0
+call c.getResizedWallEndAt d:446.883772036916 0
+select w2
+call c.getArcExtentWallAt 1246.8837661743164 1000
+call c.getArcExtentWallAt 1246.8837699890137 1000
+call c.getArcExtentWallAt 1246.883773803711 1000
+call c.getArcExtentWallAt 1246.8837776184082 1000
+call c.getArcExtentWallAt 1246.8837814331055 1000
+call c.getArcExtentWallAt d:1246.88377521 d:1000
+call c.getArcExtentWallAt d:1246.883772397 d:1000
+call c.getArcExtentWallAt d:1246.883772036916 d:1000
+select r1
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call c.getResizedRoomAt d:1953.11622479 2000
+call c.getRoomNameAt d:2153.11622479 2150
+call c.getRoomAreaAt d:2246.88377521 2150
+call c.getResizedRoomAt d:1953.116227603 2000
+call c.getRoomNameAt d:2153.116227603 2150
+call c.getRoomAreaAt d:2246.883772397 2150
+call c.getResizedRoomAt d:1953.116227963084 2000
+call c.getRoomNameAt d:2153.116227963084 2150
+call c.getRoomAreaAt d:2246.883772036916 2150
+call c.getMeasuringDimensionLineAt 2200 d:2037.507020168 false
+call c.getMeasuringDimensionLineAt d:1862.492979832 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:37.507020168 d:37.50701904296875  false
+call c.getMeasuringDimensionLineAt 2200 d:2037.507017918 false
+call c.getMeasuringDimensionLineAt d:1862.492982082 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:37.507017918 d:37.50701904296875  false
+call c.getMeasuringDimensionLineAt 2200 d:2037.507017629533 false
+call c.getMeasuringDimensionLineAt d:1862.492982370467 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:37.507017629533 d:37.50701904296875  false
+call c.getResizedRoomAt 1953.1162338256836 2000
+call c.getRoomNameAt 2153.1162338256836 2150
+call c.getRoomAreaAt 2246.8837661743164 2150
+call c.getResizedRoomAt 1953.1162300109863 2000
+call c.getRoomNameAt 2153.1162300109863 2150
+call c.getRoomAreaAt 2246.8837699890137 2150
+call c.getResizedRoomAt 1953.116226196289 2000
+call c.getRoomNameAt 2153.116226196289 2150
+call c.getRoomAreaAt 2246.883773803711 2150
+call c.getResizedRoomAt 1953.1162223815918 2000
+call c.getRoomNameAt 2153.116222381592 2150
+call c.getRoomAreaAt 2246.883777618408 2150
+call c.getResizedRoomAt 1953.1162185668945 2000
+call c.getRoomNameAt 2153.1162185668945 2150
+call c.getRoomAreaAt 2246.8837814331055 2150
+call c.getMeasuringDimensionLineAt 2200 2037.5070114135742 false
+call c.getMeasuringDimensionLineAt 1862.4929885864258 2150 false
+call c.getMeasuringDimensionLineAt 2200 2037.5070152282715 false
+call c.getMeasuringDimensionLineAt 1862.4929847717285 2150 false
+call c.getMeasuringDimensionLineAt 2200 2037.5070190429688 false
+call c.getMeasuringDimensionLineAt 1862.4929809570312 2150 false
+call c.getMeasuringDimensionLineAt 2200 2037.507022857666 false
+call c.getMeasuringDimensionLineAt 1862.492977142334 2150 false
+call c.getMeasuringDimensionLineAt 2200 2037.5070266723633 false
+call c.getMeasuringDimensionLineAt 1862.4929733276367 2150 false
+@ room names and areas hit by their indicators
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+room r1 0,0;400,0;400,300;0,300
+new
+select r1
+call c.getRoomNameAt 200 150
+call c.getRoomRotatedNameAt 200 150
+call c.getRoomAreaAt 200 150
+call c.getRoomRotatedAreaAt 200 150
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call c.getRoomNameAt 200 150
+call c.getRoomRotatedNameAt 200 125
+call c.getRoomAreaAt 200 150
+call c.getRoomRotatedAreaAt 200 175
+call r1.setNameYOffset -40.3
+call r1.setAreaYOffset 33.3
+call c.getRoomNameAt 200 109.7
+call c.getRoomRotatedNameAt 200 70
+call c.getRoomAreaAt 200 183.3
+call c.getRoomRotatedAreaAt 200 205
+call r1.setName s:_
+call c.getRoomNameAt 200 109.7
+call c.getRoomRotatedNameAt 200 70
+call r1.setName null
+call c.getRoomNameAt 200 109.7
+call r1.setName s:
+call c.getRoomNameAt 200 109.7
+@ defect 468, getWallStartAt: a witness of the float steps (47)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+wall w1 0 0 400 0 7.5 250
+wall w2 1000 1000 1400 1000 7.5 250 arc=0.8
+room r1 2000,2000;2400,2000;2400,2300;2000,2300
+new
+call c.setScale 1.4970827102661133
+call c.getWallStartAt 0 -1.335931420326233 null
+call c.getWallEndAt 400 1.335931420326233 null
+call c.getWallStartAt 0 -1.3359315395355225 null
+call c.getWallEndAt 400 1.3359315395355225 null
+call c.getWallStartAt 0 -1.335931658744812 null
+call c.getWallEndAt 400 1.335931658744812 null
+call c.getWallStartAt 0 d:-1.33593158 null
+call c.getWallEndAt 400 d:1.33593158 null
+call c.getWallStartAt 0 d:-1.335931499 null
+call c.getWallEndAt 400 d:1.335931499 null
+select w1
+call c.getResizedWallStartAt 0 -3.3398284912109375
+call c.getResizedWallEndAt 400 3.3398284912109375
+call c.getResizedWallStartAt 0 -3.3398287296295166
+call c.getResizedWallEndAt 400 3.3398287296295166
+call c.getResizedWallStartAt 0 -3.3398289680480957
+call c.getResizedWallEndAt 400 3.3398289680480957
+call c.getResizedWallStartAt 0 d:-3.33982883
+call c.getResizedWallEndAt 400 d:3.33982883
+call c.getResizedWallStartAt 0 d:-3.339828629
+call c.getResizedWallEndAt 400 d:3.339828629
+select w2
+call c.getArcExtentWallAt 1200 1003.3398284912109
+call c.getArcExtentWallAt 1200 1003.3398287296295
+call c.getArcExtentWallAt 1200 1003.3398289680481
+call c.getArcExtentWallAt 1200 d:1003.33982883
+call c.getArcExtentWallAt 1200 d:1003.339828629
+select r1
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call c.getResizedRoomAt 2000 1996.660171508789
+call c.getRoomNameAt 2200 2146.660171508789
+call c.getRoomAreaAt 2200 2153.339828491211
+call c.getResizedRoomAt 2000 1996.6601712703705
+call c.getRoomNameAt 2200 2146.6601712703705
+call c.getRoomAreaAt 2200 2153.3398287296295
+call c.getResizedRoomAt 2000 1996.660171031952
+call c.getRoomNameAt 2200 2146.660171031952
+call c.getRoomAreaAt 2200 2153.339828968048
+call c.getResizedRoomAt 2000 d:1996.66017117
+call c.getRoomNameAt 2200 d:2146.66017117
+call c.getRoomAreaAt 2200 d:2153.33982883
+call c.getResizedRoomAt 2000 d:1996.660171371
+call c.getRoomNameAt 2200 d:2146.660171371
+call c.getRoomAreaAt 2200 d:2153.339828629
+@ the text bounds asked at a selected room's name are given the float sum of its centre and its name offset
+room r1 0,0;4232008.2,0;4232008.2,100;0,100
+call r1.setName s:Room0
+call r1.setNameXOffset 5.93
+new
+select r1
+move 10 10
+@ the text bounds asked at a selected room's area are given the float sum of its centre and its area offset
+room r1 0,0;4232008.2,0;4232008.2,100;0,100
+call r1.setAreaVisible true
+call r1.setAreaXOffset 5.93
+new
+select r1
+move 10 10
+@ defect 468, getWallStartAt: a witness of the float steps (48)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 1000 1000 1400 1000 7.5 250 arc=0.8
+room r1 2000,2000;2400,2000;2400,2300;2000,2300
+new
+call c.setScale 2.0283217430114746
+call c.getWallStartAt -0.9860367178916931 0 null
+call c.getWallEndAt 400.9860367178917 0 null
+call c.getWallStartAt 0.9860367178916931 0 null
+call c.getWallStartAt -0.9860367774963379 0 null
+call c.getWallEndAt 400.98603677749634 0 null
+call c.getWallStartAt 0.9860367774963379 0 null
+call c.getWallStartAt -0.9860368371009827 0 null
+call c.getWallEndAt 400.986036837101 0 null
+call c.getWallStartAt 0.9860368371009827 0 null
+call c.getWallStartAt -0.9860368967056274 0 null
+call c.getWallEndAt 400.9860368967056 0 null
+call c.getWallStartAt 0.9860368967056274 0 null
+call c.getWallStartAt -0.9860369563102722 0 null
+call c.getWallEndAt 400.9860369563103 0 null
+call c.getWallStartAt 0.9860369563102722 0 null
+call c.getWallStartAt d:-0.986036867 0 null
+call c.getWallEndAt d:400.986036867 0 null
+call c.getWallStartAt d:-0.986036808 0 null
+call c.getWallEndAt d:400.986036808 0 null
+call c.getWallStartAt d:-0.986036858743 0 null
+call c.getWallEndAt d:400.986036858743 0 null
+select w1
+call c.getResizedWallStartAt -2.4650917053222656 0
+call c.getResizedWallEndAt 402.46509170532227 0
+call c.getResizedWallStartAt -2.4650919437408447 0
+call c.getResizedWallEndAt 402.46509194374084 0
+call c.getResizedWallStartAt -2.465092182159424 0
+call c.getResizedWallEndAt 402.4650921821594 0
+call c.getResizedWallStartAt -2.465092420578003 0
+call c.getResizedWallEndAt 402.465092420578 0
+call c.getResizedWallStartAt -2.465092658996582 0
+call c.getResizedWallEndAt 402.4650926589966 0
+call c.getResizedWallStartAt d:-2.465092256 0
+call c.getResizedWallEndAt d:402.465092256 0
+call c.getResizedWallStartAt d:-2.465092108 0
+call c.getResizedWallEndAt d:402.465092108 0
+call c.getResizedWallStartAt d:-2.465092146859 0
+call c.getResizedWallEndAt d:402.465092146859 0
+select w2
+call c.getArcExtentWallAt 1202.4650917053223 1000
+call c.getArcExtentWallAt 1202.4650919437408 1000
+call c.getArcExtentWallAt 1202.4650921821594 1000
+call c.getArcExtentWallAt 1202.465092420578 1000
+call c.getArcExtentWallAt 1202.4650926589966 1000
+call c.getArcExtentWallAt d:1202.465092256 d:1000
+call c.getArcExtentWallAt d:1202.465092108 d:1000
+call c.getArcExtentWallAt d:1202.465092146859 d:1000
+select r1
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call c.getResizedRoomAt d:1997.534907744 2000
+call c.getRoomNameAt d:2197.534907744 2150
+call c.getRoomAreaAt d:2202.465092256 2150
+call c.getResizedRoomAt d:1997.534907892 2000
+call c.getRoomNameAt d:2197.534907892 2150
+call c.getRoomAreaAt d:2202.465092108 2150
+call c.getResizedRoomAt d:1997.534907853141 2000
+call c.getRoomNameAt d:2197.534907853141 2150
+call c.getRoomAreaAt d:2202.465092146859 2150
+call c.getMeasuringDimensionLineAt 2200 d:2001.972073733 false
+call c.getMeasuringDimensionLineAt d:1898.027926267 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:1.972073733 d:1.9720736742019653  false
+call c.getMeasuringDimensionLineAt 2200 d:2001.972073615 false
+call c.getMeasuringDimensionLineAt d:1898.027926385 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:1.972073615 d:1.9720736742019653  false
+call c.getMeasuringDimensionLineAt 2200 d:2001.972073717487 false
+call c.getMeasuringDimensionLineAt d:1898.027926282513 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:1.972073717487 d:1.9720736742019653  false
+call c.getResizedRoomAt 1997.5349082946777 2000
+call c.getRoomNameAt 2197.5349082946777 2150
+call c.getRoomAreaAt 2202.4650917053223 2150
+call c.getResizedRoomAt 1997.5349080562592 2000
+call c.getRoomNameAt 2197.534908056259 2150
+call c.getRoomAreaAt 2202.465091943741 2150
+call c.getResizedRoomAt 1997.5349078178406 2000
+call c.getRoomNameAt 2197.5349078178406 2150
+call c.getRoomAreaAt 2202.4650921821594 2150
+call c.getResizedRoomAt 1997.534907579422 2000
+call c.getRoomNameAt 2197.534907579422 2150
+call c.getRoomAreaAt 2202.465092420578 2150
+call c.getResizedRoomAt 1997.5349073410034 2000
+call c.getRoomNameAt 2197.5349073410034 2150
+call c.getRoomAreaAt 2202.4650926589966 2150
+call c.getMeasuringDimensionLineAt 2200 2001.9720734357834 false
+call c.getMeasuringDimensionLineAt 1898.0279265642166 2150 false
+call c.getMeasuringDimensionLineAt 2200 2001.9720735549927 false
+call c.getMeasuringDimensionLineAt 1898.0279264450073 2150 false
+call c.getMeasuringDimensionLineAt 2200 2001.972073674202 false
+call c.getMeasuringDimensionLineAt 1898.027926325798 2150 false
+call c.getMeasuringDimensionLineAt 2200 2001.9720737934113 false
+call c.getMeasuringDimensionLineAt 1898.0279262065887 2150 false
+call c.getMeasuringDimensionLineAt 2200 2001.9720739126205 false
+call c.getMeasuringDimensionLineAt 1898.0279260873795 2150 false
+@ defect 468, getWallStartAt: a witness of the float steps (49)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 1000 1000 1400 1000 7.5 250 arc=0.8
+room r1 2000,2000;2400,2000;2400,2300;2000,2300
+new
+call c.setScale 1.2592171430587769
+call c.getWallStartAt -1.5882881879806519 0 null
+call c.getWallEndAt 401.58828818798065 0 null
+call c.getWallStartAt 1.5882881879806519 0 null
+call c.getWallStartAt -1.5882883071899414 0 null
+call c.getWallEndAt 401.58828830718994 0 null
+call c.getWallStartAt 1.5882883071899414 0 null
+call c.getWallStartAt -1.588288426399231 0 null
+call c.getWallEndAt 401.58828842639923 0 null
+call c.getWallStartAt 1.588288426399231 0 null
+call c.getWallStartAt -1.5882885456085205 0 null
+call c.getWallEndAt 401.5882885456085 0 null
+call c.getWallStartAt 1.5882885456085205 0 null
+call c.getWallStartAt -1.58828866481781 0 null
+call c.getWallEndAt 401.5882886648178 0 null
+call c.getWallStartAt 1.58828866481781 0 null
+call c.getWallStartAt d:-1.588288474 0 null
+call c.getWallEndAt d:401.588288474 0 null
+call c.getWallStartAt d:-1.588288379 0 null
+call c.getWallEndAt d:401.588288379 0 null
+call c.getWallStartAt d:-1.58828841477 0 null
+call c.getWallEndAt d:401.58828841477 0 null
+select w1
+call c.getResizedWallStartAt -3.9707205295562744 0
+call c.getResizedWallEndAt 403.9707205295563 0
+call c.getResizedWallStartAt -3.9707207679748535 0
+call c.getResizedWallEndAt 403.97072076797485 0
+call c.getResizedWallStartAt -3.9707210063934326 0
+call c.getResizedWallEndAt 403.97072100639343 0
+call c.getResizedWallStartAt -3.9707212448120117 0
+call c.getResizedWallEndAt 403.970721244812 0
+call c.getResizedWallStartAt -3.970721483230591 0
+call c.getResizedWallEndAt 403.9707214832306 0
+call c.getResizedWallStartAt d:-3.970721126 0
+call c.getResizedWallEndAt d:403.970721126 0
+call c.getResizedWallStartAt d:-3.970720887 0
+call c.getResizedWallEndAt d:403.970720887 0
+call c.getResizedWallStartAt d:-3.970721036925 0
+call c.getResizedWallEndAt d:403.970721036925 0
+select w2
+call c.getArcExtentWallAt 1203.9707205295563 1000
+call c.getArcExtentWallAt 1203.9707207679749 1000
+call c.getArcExtentWallAt 1203.9707210063934 1000
+call c.getArcExtentWallAt 1203.970721244812 1000
+call c.getArcExtentWallAt 1203.9707214832306 1000
+call c.getArcExtentWallAt d:1203.970721126 d:1000
+call c.getArcExtentWallAt d:1203.970720887 d:1000
+call c.getArcExtentWallAt d:1203.970721036925 d:1000
+select r1
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call c.getResizedRoomAt d:1996.029278874 2000
+call c.getRoomNameAt d:2196.029278874 2150
+call c.getRoomAreaAt d:2203.970721126 2150
+call c.getResizedRoomAt d:1996.029279113 2000
+call c.getRoomNameAt d:2196.029279113 2150
+call c.getRoomAreaAt d:2203.970720887 2150
+call c.getResizedRoomAt d:1996.029278963075 2000
+call c.getRoomNameAt d:2196.029278963075 2150
+call c.getRoomAreaAt d:2203.970721036925 2150
+call c.getMeasuringDimensionLineAt 2200 d:2003.176576948 false
+call c.getMeasuringDimensionLineAt d:1896.823423052 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:3.176576948 d:3.176576852798462  false
+call c.getMeasuringDimensionLineAt 2200 d:2003.176576758 false
+call c.getMeasuringDimensionLineAt d:1896.823423242 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:3.176576758 d:3.176576852798462  false
+call c.getMeasuringDimensionLineAt 2200 d:2003.17657682954 false
+call c.getMeasuringDimensionLineAt d:1896.82342317046 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:3.17657682954 d:3.176576852798462  false
+call c.getResizedRoomAt 1996.0292794704437 2000
+call c.getRoomNameAt 2196.0292794704437 2150
+call c.getRoomAreaAt 2203.9707205295563 2150
+call c.getResizedRoomAt 1996.0292792320251 2000
+call c.getRoomNameAt 2196.029279232025 2150
+call c.getRoomAreaAt 2203.970720767975 2150
+call c.getResizedRoomAt 1996.0292789936066 2000
+call c.getRoomNameAt 2196.0292789936066 2150
+call c.getRoomAreaAt 2203.9707210063934 2150
+call c.getResizedRoomAt 1996.029278755188 2000
+call c.getRoomNameAt 2196.029278755188 2150
+call c.getRoomAreaAt 2203.970721244812 2150
+call c.getResizedRoomAt 1996.0292785167694 2000
+call c.getRoomNameAt 2196.0292785167694 2150
+call c.getRoomAreaAt 2203.9707214832306 2150
+call c.getMeasuringDimensionLineAt 2200 2003.1765763759613 false
+call c.getMeasuringDimensionLineAt 1896.8234236240387 2150 false
+call c.getMeasuringDimensionLineAt 2200 2003.1765766143799 false
+call c.getMeasuringDimensionLineAt 1896.8234233856201 2150 false
+call c.getMeasuringDimensionLineAt 2200 2003.1765768527985 false
+call c.getMeasuringDimensionLineAt 1896.8234231472015 2150 false
+call c.getMeasuringDimensionLineAt 2200 2003.176577091217 false
+call c.getMeasuringDimensionLineAt 1896.823422908783 2150 false
+call c.getMeasuringDimensionLineAt 2200 2003.1765773296356 false
+call c.getMeasuringDimensionLineAt 1896.8234226703644 2150 false
+@ defect 468, getWallStartAt: a witness of the float steps (50)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 7.5 250
+wall w2 1000 1000 1400 1000 7.5 250 arc=0.8
+room r1 2000,2000;2400,2000;2400,2300;2000,2300
+new
+call c.setScale 0.026445236057043076
+call c.getWallStartAt -75.62797546386719 0 null
+call c.getWallEndAt 475.6279754638672 0 null
+call c.getWallStartAt 75.62797546386719 0 null
+call c.getWallStartAt -75.62798309326172 0 null
+call c.getWallEndAt 475.6279830932617 0 null
+call c.getWallStartAt 75.62798309326172 0 null
+call c.getWallStartAt -75.62799072265625 0 null
+call c.getWallEndAt 475.62799072265625 0 null
+call c.getWallStartAt 75.62799072265625 0 null
+call c.getWallStartAt -75.62799835205078 0 null
+call c.getWallEndAt 475.6279983520508 0 null
+call c.getWallStartAt 75.62799835205078 0 null
+call c.getWallStartAt -75.62800598144531 0 null
+call c.getWallEndAt 475.6280059814453 0 null
+call c.getWallStartAt 75.62800598144531 0 null
+call c.getWallStartAt d:-75.627992991 0 null
+call c.getWallEndAt d:475.627992991 0 null
+call c.getWallStartAt d:-75.627988454 0 null
+call c.getWallEndAt d:475.627988454 0 null
+call c.getWallStartAt d:-75.627988182293 0 null
+call c.getWallEndAt d:475.627988182293 0 null
+select w1
+call c.getResizedWallStartAt -189.0699462890625 0
+call c.getResizedWallEndAt 589.0699462890625 0
+call c.getResizedWallStartAt -189.06996154785156 0
+call c.getResizedWallEndAt 589.0699615478516 0
+call c.getResizedWallStartAt -189.06997680664062 0
+call c.getResizedWallEndAt 589.0699768066406 0
+call c.getResizedWallStartAt -189.0699920654297 0
+call c.getResizedWallEndAt 589.0699920654297 0
+call c.getResizedWallStartAt -189.07000732421875 0
+call c.getResizedWallEndAt 589.0700073242188 0
+call c.getResizedWallStartAt d:-189.069982479 0
+call c.getResizedWallEndAt d:589.069982479 0
+call c.getResizedWallStartAt d:-189.069971135 0
+call c.getResizedWallEndAt d:589.0699711350001 0
+call c.getResizedWallStartAt d:-189.069970455732 0
+call c.getResizedWallEndAt d:589.069970455732 0
+select w2
+call c.getArcExtentWallAt 1389.0699462890625 1000
+call c.getArcExtentWallAt 1389.0699615478516 1000
+call c.getArcExtentWallAt 1389.0699768066406 1000
+call c.getArcExtentWallAt 1389.0699920654297 1000
+call c.getArcExtentWallAt 1389.0700073242188 1000
+call c.getArcExtentWallAt d:1389.069982479 d:1000
+call c.getArcExtentWallAt d:1389.069971135 d:1000
+call c.getArcExtentWallAt d:1389.069970455732 d:1000
+select r1
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call c.getResizedRoomAt d:1810.930017521 2000
+call c.getRoomNameAt d:2010.930017521 2150
+call c.getRoomAreaAt d:2389.069982479 2150
+call c.getResizedRoomAt d:1810.930028865 2000
+call c.getRoomNameAt d:2010.930028865 2150
+call c.getRoomAreaAt d:2389.069971135 2150
+call c.getResizedRoomAt d:1810.930029544268 2000
+call c.getRoomNameAt d:2010.930029544268 2150
+call c.getRoomAreaAt d:2389.069970455732 2150
+call c.getMeasuringDimensionLineAt 2200 d:2151.255985983 false
+call c.getMeasuringDimensionLineAt d:1748.744014017 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:151.255985983 d:151.2559814453125  false
+call c.getMeasuringDimensionLineAt 2200 d:2151.255976908 false
+call c.getMeasuringDimensionLineAt d:1748.744023092 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:151.255976908 d:151.2559814453125  false
+call c.getMeasuringDimensionLineAt 2200 d:2151.255976364586 false
+call c.getMeasuringDimensionLineAt d:1748.7440236354141 2150 false
+call c.getDimensionLineBetweenPointsAt fa2:0,0;100,0;100,100;0,100 d:50 d:151.255976364586 d:151.2559814453125  false
+call c.getResizedRoomAt 1810.9300537109375 2000
+call c.getRoomNameAt 2010.9300537109375 2150
+call c.getRoomAreaAt 2389.0699462890625 2150
+call c.getResizedRoomAt 1810.9300384521484 2000
+call c.getRoomNameAt 2010.9300384521484 2150
+call c.getRoomAreaAt 2389.0699615478516 2150
+call c.getResizedRoomAt 1810.9300231933594 2000
+call c.getRoomNameAt 2010.9300231933594 2150
+call c.getRoomAreaAt 2389.0699768066406 2150
+call c.getResizedRoomAt 1810.9300079345703 2000
+call c.getRoomNameAt 2010.9300079345703 2150
+call c.getRoomAreaAt 2389.0699920654297 2150
+call c.getResizedRoomAt 1810.9299926757812 2000
+call c.getRoomNameAt 2010.9299926757812 2150
+call c.getRoomAreaAt 2389.0700073242188 2150
+call c.getMeasuringDimensionLineAt 2200 2151.2559509277344 false
+call c.getMeasuringDimensionLineAt 1748.7440490722656 2150 false
+call c.getMeasuringDimensionLineAt 2200 2151.2559661865234 false
+call c.getMeasuringDimensionLineAt 1748.7440338134766 2150 false
+call c.getMeasuringDimensionLineAt 2200 2151.2559814453125 false
+call c.getMeasuringDimensionLineAt 1748.7440185546875 2150 false
+call c.getMeasuringDimensionLineAt 2200 2151.2559967041016 false
+call c.getMeasuringDimensionLineAt 1748.7440032958984 2150 false
+call c.getMeasuringDimensionLineAt 2200 2151.2560119628906 false
+call c.getMeasuringDimensionLineAt 1748.7439880371094 2150 false
