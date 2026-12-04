@@ -12605,3 +12605,100 @@ undo
 call c.postPieceOfFurnitureMove i:p1 0 0 0.5 40 20 false
 undo
 state
+@ the text of a room is hit with the float difference of the point and the margin, as Java computes it (defect 474)
+room r1 99999,99999;100001,99999;100001,100001;99999,100001
+call r1.setName s:AB
+call r1.setAreaVisible true
+call r1.setAreaYOffset 60
+new
+call c.setScale 3
+call c.getSelectableItemAt 100010.640625 99955.0
+call c.getSelectableItemAt 99989.3125 99955.0
+call c.getSelectableItemAt 100000.0 99960.640625
+call c.getSelectableItemAt 100000.0 99949.3125
+call c.getSelectableItemAt 100010.6484375 99955.0
+call c.getSelectableItemAt 99989.3203125 99955.0
+call c.getSelectableItemAt 100000.0 99960.6484375
+call c.getSelectableItemAt 100000.0 99949.3203125
+call c.getSelectableItemAt 100010.65625 99955.0
+call c.getSelectableItemAt 99989.328125 99955.0
+call c.getSelectableItemAt 100000.0 99960.65625
+call c.getSelectableItemAt 100000.0 99949.328125
+call c.getSelectableItemAt 100010.6640625 99955.0
+call c.getSelectableItemAt 99989.3359375 99955.0
+call c.getSelectableItemAt 100000.0 99960.6640625
+call c.getSelectableItemAt 100000.0 99949.3359375
+call c.getSelectableItemAt 100010.671875 99955.0
+call c.getSelectableItemAt 99989.34375 99955.0
+call c.getSelectableItemAt 100000.0 99960.671875
+call c.getSelectableItemAt 100000.0 99949.34375
+call c.getSelectableItemAt 100010.6796875 99955.0
+call c.getSelectableItemAt 99989.3515625 99955.0
+call c.getSelectableItemAt 100000.0 99960.6796875
+call c.getSelectableItemAt 100000.0 99949.3515625
+call c.getSelectableItemAt 100010.6875 99955.0
+call c.getSelectableItemAt 99989.359375 99955.0
+call c.getSelectableItemAt 100000.0 99960.6875
+call c.getSelectableItemAt 100000.0 99949.359375
+call c.getSelectableItemAt d:100010.6640626 d:99955.0
+call c.getSelectableItemAt d:100000.0 d:99960.6640626
+call c.getSelectableItemAt d:100010.6640624 d:99955.0
+call c.getSelectableItemAt d:100000.0 d:99960.6640624
+call c.getSelectableItemAt d:100010.6640655 d:99955.0
+call c.getSelectableItemAt d:100000.0 d:99960.6640655
+call c.getSelectableItemAt d:100010.6640595 d:99955.0
+call c.getSelectableItemAt d:100000.0 d:99960.6640595
+call c.getSelectableItemAt d:100010.66112150067 d:99955
+call c.getSelectableItemAt d:100010.66267703442 d:99955
+call c.getSelectableItemAt d:100000 d:99960.66049212342
+call c.getSelectableItemAt d:100000 d:99960.66198107808
+@ the angle point of a label is found with the float difference of the point and the anchor, the point rounded to a float (defect 474)
+label lb1 AB 100000 100000
+call lb1.setAngle 0.4
+new
+call c.setScale 3
+select lb1
+call c.getRotatedLabelAt d:100001.66667 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66667
+call c.getRotatedLabelAt d:99998.33333 d:99990
+call c.getRotatedLabelAt d:100001.66677000001 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66677000001
+call c.getRotatedLabelAt d:99998.33322999999 d:99990
+call c.getRotatedLabelAt d:100001.66687 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66687
+call c.getRotatedLabelAt d:99998.33313 d:99990
+call c.getRotatedLabelAt d:100001.66697 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66697
+call c.getRotatedLabelAt d:99998.33303 d:99990
+call c.getRotatedLabelAt d:100001.66707000001 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66707000001
+call c.getRotatedLabelAt d:99998.33292999999 d:99990
+call c.getRotatedLabelAt d:100001.66717 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66717
+call c.getRotatedLabelAt d:99998.33283 d:99990
+call c.getRotatedLabelAt d:100001.66727 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66727
+call c.getRotatedLabelAt d:99998.33273 d:99990
+call c.getRotatedLabelAt d:100001.66737000001 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66737000001
+call c.getRotatedLabelAt d:99998.33262999999 d:99990
+call c.getRotatedLabelAt d:100001.66747 d:99990
+call c.getRotatedLabelAt d:100000 d:99991.66747
+call c.getRotatedLabelAt d:99998.33253 d:99990
+@ the text of a piece of furniture is placed at the float sum of its position and its name offset (the text bounds are asked with floats, defect 474)
+piece p1 60 40 80 0.1 0.2 0 0
+call p1.setName s:Lamp
+call p1.setNameVisible true
+call p1.setNameXOffset 0.2
+call p1.setNameYOffset -50.3
+piece p2 60 40 80 300.1 100.3 0 0
+call p2.setName s:Chair
+call p2.setNameVisible true
+call p2.setNameXOffset 0.7
+call p2.setNameYOffset 0.1
+new
+call c.getSelectableItemAt 500 500
+select p2
+call c.getPieceOfFurnitureRotatedNameAt 300 50
+call c.getPieceOfFurnitureNameAt 300 50
+call c.getPieceOfFurnitureRotatedNameAt 300.5 50

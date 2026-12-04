@@ -4792,11 +4792,17 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     isItemTextAt(item: Selectable, text: string, textStyle: TextStyle, xText: number, yText: number, textAngle: number, x: number, y: number, textMargin: number): boolean {
+        xText = Math.fround(xText);
+        yText = Math.fround(yText);
+        textAngle = Math.fround(textAngle);
+        x = Math.fround(x);
+        y = Math.fround(y);
+        textMargin = Math.fround(textMargin);
         if (textStyle == null){
             textStyle = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getDefaultTextStyle((<any>item.constructor));
         }
         const textBounds: number[][] = this.getView().getTextBounds(text, textStyle, xText, yText, textAngle);
-        return this.getPath$float_A_A(textBounds).intersects(x - textMargin, y - textMargin, 2 * textMargin, 2 * textMargin);
+        return this.getPath$float_A_A(textBounds).intersects(Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin);
     }
 
     /**
@@ -5062,6 +5068,12 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     isTextAnglePointAt(item: Selectable, text: string, textStyle: TextStyle, xText: number, yText: number, textAngle: number, x: number, y: number, margin: number): boolean {
+        xText = Math.fround(xText);
+        yText = Math.fround(yText);
+        textAngle = Math.fround(textAngle);
+        x = Math.fround(x);
+        y = Math.fround(y);
+        margin = Math.fround(margin);
         if (textStyle == null){
             textStyle = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getDefaultTextStyle((<any>item.constructor));
         }
@@ -5075,10 +5087,10 @@ class PlanController extends FurnitureController implements Controller {
             anglePointX = textBounds[1][0];
             anglePointY = textBounds[1][1];
         } else {
-            anglePointX = (textBounds[0][0] + textBounds[1][0]) / 2;
-            anglePointY = (textBounds[0][1] + textBounds[1][1]) / 2;
+            anglePointX = Math.fround(textBounds[0][0] + textBounds[1][0]) / 2;
+            anglePointY = Math.fround(textBounds[0][1] + textBounds[1][1]) / 2;
         }
-        return Math.abs(x - anglePointX) <= margin && Math.abs(y - anglePointY) <= margin;
+        return Math.abs(Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - anglePointY)) <= margin;
     }
 
     /**

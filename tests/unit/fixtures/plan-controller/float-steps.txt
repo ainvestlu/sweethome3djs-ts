@@ -300,3 +300,21 @@
 # pinned   473 :6708 Math.fround(oldY); | killed by 1 scenario(s)
 # pinned   473 :6724 Math.fround(oldNorthDirection); | killed by 1 scenario(s)
 # pinned   473 :6738 Math.fround(oldDiameter); | killed by 1 scenario(s)
+# pinned   474 :4795 Math.fround(xText); | killed by 1 scenario(s)
+# pinned   474 :4796 Math.fround(yText); | killed by 1 scenario(s)
+# unpinned 474 :4797 Math.fround(textAngle); | entry round (V4-T2-F1): the callers pass a float (an item's angle); no scenario can tell
+# pinned   474 :4798 Math.fround(x); | killed by 1 scenario(s)
+# pinned   474 :4799 Math.fround(y); | killed by 1 scenario(s)
+# unpinned 474 :4800 Math.fround(textMargin); | entry round (V4-T2-F1): the callers pass a float (the selection margin halved, an exact halving); no scenario can tell
+# pinned   474 :4805 Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMarg | killed by 1 scenario(s)
+# pinned   474 :4805 Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin); | killed by 1 scenario(s)
+# pinned   474 :5071 Math.fround(xText); | killed by 1 scenario(s)
+# pinned   474 :5072 Math.fround(yText); | killed by 1 scenario(s)
+# unpinned 474 :5073 Math.fround(textAngle); | entry round (V4-T2-F1): the callers pass a float (an item's angle); no scenario can tell
+# pinned   474 :5074 Math.fround(x); | killed by 1 scenario(s)
+# pinned   474 :5075 Math.fround(y); | killed by 1 scenario(s)
+# unpinned 474 :5076 Math.fround(margin); | entry round (V4-T2-F1): the callers pass a float (the indicator margin, rounded in getIndicatorMargin); no scenario can tell
+# unpinned 474 :5090 Math.fround(textBounds[0][0] + textBounds[1][0]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
+# unpinned 474 :5091 Math.fround(textBounds[0][1] + textBounds[1][1]) / 2; | unobservable with the harness's text bounds: they are x +/- w/2 of one float, so the sum of the two x is a float; a real view answers floats (page code)
+# unpinned 474 :5093 Math.fround(x - anglePointX)) <= margin && Math.abs(Math.fround(y - an | Sterbenz: x and the anchor are floats within a factor 2 of each other (the test is on a difference of about a margin), so the difference is exact
+# unpinned 474 :5093 Math.fround(y - anglePointY)) <= margin; | entry round (V4-T2-F1): the receiver rounds the value again; no scenario can tell

@@ -711,6 +711,7 @@ the 15 counted are, in order:
 | 471 | viewcontroller wave, plan 4, Task 4 (V4-T4): the room point edits of `PlanController` (`addPointToSelectedRoom` and its four neighbours) kept the doubles they were given | `git log --grep "(V4-T4, defect 471)"` |
 | 472 | viewcontroller wave, plan 4, Task 4 (V4-T4): `isRoomPointsComputableAt` compared the room points with `JSON.stringify` where Java's `Arrays.deepEquals` compares float bits | `git log --grep "(V4-T4, defect 472)"` |
 | 473 | viewcontroller wave, plan 4, Task 4 (V4-T4): the `post*` methods of the edits kept the old values they were given as doubles, and `postWallArcExtent` compared Floats with `===` | `git log --grep "(V4-T4, defect 473)"` |
+| 474 | viewcontroller wave, plan 4, Task 4 (V4-T4): the text hit tests of `PlanController` (`isItemTextAt`, `isTextAnglePointAt`) kept doubles where Java works in floats (item 71, the `:5273` and `:5511` halves) | `git log --grep "(V4-T4, defect 474)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6869,6 +6870,22 @@ the hit-test queries, item 24, are out of scope).
   `tests/unit/fixtures/plan-controller/float-steps.txt`). 30 scenarios are added (28 generated, two per method: a changed value, undone and redone, and a value equal to the float one, which
   posts nothing; one for `postWallArcExtent` with a zero and its negative and NaN; one for `postItemsMove` and `postPieceOfFurnitureMove` with moves of 1e-50, the float 0), 28 of them red
   before the fix (seen: run on the previous commit's core), all printed by OpenJDK 21.
+
+### PlanController's text hit tests computed their floats in doubles (2026-12-04, viewcontroller wave, plan 4, Task 4; defect 474)
+
+- Java: `isItemTextAt` (`PlanController.java:5262-5276`) takes `float xText, yText, textAngle, x, y, textMargin` and tests
+  `getPath(textBounds).intersects(x - textMargin, y - textMargin, 2 * textMargin, 2 * textMargin)`: the two differences are float subtractions (item 71, the `:5273` half); `isTextAnglePointAt`
+  (`:5496-5522`) takes six floats, averages the bounds as `(textBounds[0][0] + textBounds[1][0]) / 2` and tests `Math.abs(x - anglePointX) <= margin` in floats (item 71, the `:5511` half). The
+  callers pass float sums such as `piece.getX() + piece.getNameXOffset()`.
+- Before: all six parameters stayed doubles, the sums given to the view's `getTextBounds` were doubles (`double(0.30000000447034836)` where Java passes 0.3), and `x - textMargin` was a double
+  subtraction: a point whose float difference with the margin crosses the edge of the text bounds (a room name at 100000, 99960 hit at x = 100010.6640625) was inside the text for Java and
+  outside for the core, or the other way round.
+- After: `Math.fround` of the six parameters of both methods at their entry, of `x - textMargin` and `y - textMargin`, of the sum of the bounds of the angle point and of the two differences
+  (`2 * textMargin` is an exact doubling and `/ 2` an exact halving, neither needs a round).
+- Proof: of the 18 float steps of the defect's methods (each `Math.fround(` added by this commit), 10 are pinned (reverting one alone turns a scenario red); the other 8 are listed one by one
+  with their reason in `tests/unit/fixtures/plan-controller/float-steps.txt`: the angles and margins the callers pass are floats already, the bounds of the harness's view are x +/- w/2 of one
+  float (their sum is a float) and the two differences of the angle test are exact (Sterbenz). 3 scenarios are added (the edges of a room's name given as floats and as doubles, the angle point
+  of a label given as doubles, the sums of a piece's name position), each red before the fix (seen: run on the previous commit's core), printed by OpenJDK 21.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
