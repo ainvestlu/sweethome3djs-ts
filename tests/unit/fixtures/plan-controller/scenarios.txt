@@ -3258,3 +3258,140 @@ call p2.setWidth 10
 call home.addPieceOfFurniture i:g1
 call p2.setWidth 15
 state
+@ coverage witness 1: adjustMagnetizedPieceOfFurniture (a scenario of the random run)
+prefs unit=CENTIMETER magnetism=true wallthickness=6.068 wallheight=250
+wall w0 -26.8534 -52.9195 11.0689 -291.6387 5.072 250 arc=-1.3993
+wall w1 103.1489 -52.5281 498.2591 149.8111 5.467 250 arc=-1.0464 start=w0
+piece p0 92.672 56.423 134.629 40.5054 -18.0598 0 1.5708 kind=door wallthickness=0.9124 walldistance=0.0243
+piece p1 89.439 21.481 78.651 112.8896 -62.3939 39.325 0 kind=shelf shelves=0.2,0.6  pitch=1.5708
+new
+call c.setScale 0.51825
+call c.adjustMagnetizedPieceOfFurniture i:p0 31.028 d:-76.433776265
+state
+call c.isIntersectionEmpty i:p0 i:w0 d:-24.203452743 -28.2249
+state
+call c.adjustPieceOfFurnitureOnWallAt i:p1 24.448 -52.458 true
+state
+@ coverage witness 2: adjustMagnetizedPieceOfFurniture (a scenario of the random run)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.751 wallheight=250
+wall w0 -31.7863 72.8769 -222.5878 265.5909 7.390 250
+wall w1 -60.5246 -34.1440 -113.1747 392.7859 13.600 250 start=w0
+wall w2 -57.8401 66.1366 -299.1802 177.3654 23.964 250 arc=1.9219 start=w1
+piece p0 94.757 52.175 168.499 -32.2338 -52.3947 84.249 0.67481
+piece p1 113.133 57.912 45.647 -34.4677 9.3496 52.547 1.5708
+piece p2 93.328 40.675 104.96 -61.9433 -21.8023 52.48 5.22471 kind=shelf shelves=0.2,0.6  mirrored=true
+piece p3 66.127 63.2 128.574 -85.4864 48.1934 64.287 5.55562 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+new
+call c.setScale 0.5
+call c.adjustMagnetizedPieceOfFurniture i:p3 -79.012 -33.592
+state
+@ coverage witness 3: adjustMagnetizedPieceOfFurniture (a scenario of the random run)
+prefs unit=CENTIMETER magnetism=true wallthickness=8.58 wallheight=250
+wall w0 47.62 92.56 -50.94 -53.32 15.60 250
+piece p0 81.88 31.19 78.79 -16.15 3.25 55.44 0
+piece p1 106.40 66.43 55.08 -34.97 -26.94 0 3.9196 kind=shelf shelves=0,65.42,0.74 boxes=0.1,0.1,0.1,0.9,0.9,0.4;0.1,0.1,0.5,0.9,0.9,0.9
+piece p2 41.37 22.66 186.48 -53.93 -49.57 84.86 1.3355 kind=door wallthickness=0.523 walldistance=0.287
+new
+listen home
+call c.adjustMagnetizedPieceOfFurniture i:p2 -17.78 -8.10
+state
+call c.adjustMagnetizedPieceOfFurniture i:p1 -42.73 -9.57
+state
+@ coverage witness 4: adjustPieceOfFurnitureInShelfBox (a scenario of the random run)
+prefs unit=CENTIMETER magnetism=true wallthickness=5.167 wallheight=250
+piece s0 144.305 43.66 114.796 18.6100 9.3456 0 0.19289 kind=shelf shelves=0.3 boxes=0.05,0.1,0.3,0.95,0.9,0.6
+piece p0 43.127 28.475 11.567 66.8612 24.1639 34.3688 0.19289
+new
+call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+state
+call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+state
+@ coverage witness 5: getDimensionLinesAlongWall (a scenario of the random run)
+prefs unit=METER magnetism=false wallthickness=14.556 wallheight=250
+wall w0 1.530 -25.376 -281.191 370.220 12.566 250
+wall w1 -281.191 370.220 -522.920 197.463 12.566 250 start=w0
+wall w2 -522.920 197.463 -240.199 -198.133 12.566 250 start=w1
+wall w3 -240.199 -198.133 1.530 -25.376 12.566 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 70.819 66.858 153.145 -48.210 -111.001 0 3.76210 kind=door wallthickness=0.3477 walldistance=0.1301
+piece p1 100.705 16.69 161.829 -476.984 227.764 0 3.76311 kind=door wallthickness=0.8068 walldistance=0.1038
+piece p2 54.712 13.09 109.823 -479.176 247.024 0 3.76211
+new
+call c.getDimensionLinesAlongWall i:p2 i:w1
+call c.getMeasuringDimensionLineAt -516.252 197.725 false
+call c.getMeasuringDimensionLineAt -260.624 83.369 false
+call c.computeRoomPointsAt 274.292 154.891
+call c.getDimensionLinesAlongWall i:p2 i:w1
+call c.getMeasuringDimensionLineAt -283.884 375.049 false
+call c.getMeasuringDimensionLineAt 3.264 -22.317 false
+call c.computeRoomPointsAt 15.643 61.263
+call c.getDimensionLinesAlongWall i:p1 i:w1
+call c.getMeasuringDimensionLineAt 5.265 -29.193 false
+call c.getMeasuringDimensionLineAt -239.369 -198.520 false
+call c.computeRoomPointsAt 278.579 183.800
+@ coverage witness 6: getDimensionLinesAlongWall (a scenario of the random run)
+prefs unit=INCH magnetism=false wallthickness=11.654 wallheight=250
+wall w0 -29.005 37.127 427.660 37.127 9.941 250
+wall w1 427.660 37.127 427.660 273.937 9.941 250 start=w0
+wall w2 427.660 273.937 -29.005 273.937 9.941 250 start=w1
+wall w3 -29.005 273.937 -29.005 37.127 9.941 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 77.257 28.574 145.843 449.690 177.123 0 4.71239
+piece p1 97.340 69.524 148.214 429.025 83.125 0 1.57080 kind=door wallthickness=0.7757 walldistance=0.0962
+piece p2 92.911 47.132 64.133 107.139 7.312 0 3.14159 kind=door wallthickness=0.9964 walldistance=0.0227
+piece p3 104.812 58.977 189.093 -31.777 186.072 0 1.57080 kind=door wallthickness=0.4861 walldistance=0.2213
+new
+call c.getDimensionLinesAlongWall i:p2 i:w0
+call c.getMeasuringDimensionLineAt 422.576 47.116 false
+call c.getMeasuringDimensionLineAt 197.666 39.910 false
+call c.computeRoomPointsAt 68.705 72.194
+call c.getDimensionLinesAlongWall i:p3 i:w3
+call c.getMeasuringDimensionLineAt -35.141 270.368 false
+call c.getMeasuringDimensionLineAt 203.098 152.077 false
+call c.computeRoomPointsAt 110.213 -4.357
+call c.getDimensionLinesAlongWall i:p2 i:w0
+call c.getMeasuringDimensionLineAt 424.578 27.432 false
+call c.getMeasuringDimensionLineAt 424.417 277.394 false
+call c.computeRoomPointsAt 332.323 124.803
+@ coverage witness 7: getDimensionLinesAlongWall (a scenario of the random run)
+prefs unit=CENTIMETER magnetism=false wallthickness=13.851 wallheight=250
+wall w0 -31.133 42.590 301.855 23.190 9.380 250
+wall w1 301.855 23.190 324.759 416.305 9.380 250 start=w0
+wall w2 324.759 416.305 -8.229 435.706 9.380 250 start=w1
+wall w3 -8.229 435.706 -31.133 42.590 9.380 250 start=w2
+call w0.setWallAtStart i:w3
+call w3.setWallAtEnd i:w0
+piece p0 52.045 16.303 107.438 -24.375 190.060 0 4.65421 kind=door wallthickness=0.5916 walldistance=0.2644
+piece p1 90.279 25.713 89.685 48.549 35.756 0 3.08340 kind=door wallthickness=0.6005 walldistance=0.0052
+new
+call c.getDimensionLinesAlongWall i:p0 i:w3
+call c.getMeasuringDimensionLineAt 323.677 420.805 false
+call c.getMeasuringDimensionLineAt 143.996 230.458 false
+call c.computeRoomPointsAt 183.092 89.196
+call c.getDimensionLinesAlongWall i:p0 i:w3
+call c.getMeasuringDimensionLineAt 0.793 429.267 false
+call c.getMeasuringDimensionLineAt 162.062 429.359 false
+call c.computeRoomPointsAt 115.156 31.052
+call c.getDimensionLinesAlongWall i:p0 i:w3
+call c.getMeasuringDimensionLineAt 325.960 419.120 false
+call c.getMeasuringDimensionLineAt 305.726 20.396 false
+call c.computeRoomPointsAt 24.391 253.911
+@ a chair dropped on a wall that lies inside a thicker wall is not placed
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+wall w1 0 0 400 0 10 250
+wall w2 0 10 400 10 100 250
+piece p1 60 20 80 100 10 0 0
+new
+listen home
+call c.adjustPieceOfFurnitureOnWallAt i:p1 100 2 true
+state
+@ the angle indicator of the name of a selected room is found above its centre
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+new
+select r1
+call c.getRoomRotatedNameAt 200 100
+call c.getRoomRotatedNameAt 200 140

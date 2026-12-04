@@ -10108,3 +10108,274 @@ M g1 HEIGHT_IN_PLAN 40.0 60.0
 A state
 P g1 145.0 0.0 elev=0.0 angle=0.0 150.0x60.0x60.0 lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ coverage witness 1: adjustMagnetizedPieceOfFurniture (a scenario of the random run)
+A prefs unit=CENTIMETER magnetism=true wallthickness=6.068 wallheight=250
+A wall w0 -26.8534 -52.9195 11.0689 -291.6387 5.072 250 arc=-1.3993
+A wall w1 103.1489 -52.5281 498.2591 149.8111 5.467 250 arc=-1.0464 start=w0
+A piece p0 92.672 56.423 134.629 40.5054 -18.0598 0 1.5708 kind=door wallthickness=0.9124 walldistance=0.0243
+A piece p1 89.439 21.481 78.651 112.8896 -62.3939 39.325 0 kind=shelf shelves=0.2,0.6  pitch=1.5708
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.51825
+V setScale 0.51825
+V setCursor SELECTION
+A call c.adjustMagnetizedPieceOfFurniture i:p0 31.028 d:-76.433776265
+A state
+W w0 -26.8534 -52.9195 11.0689 -291.6387 th=5.072 h=250.0 arc=-1.3993 start=null end=null lvl=null
+W w1 103.1489 -52.5281 498.2591 149.8111 th=5.467 h=250.0 arc=-1.0464 start=w0 end=null lvl=null
+P p0 40.5054 -23.441898 elev=0.0 angle=0.0 92.672x56.423x134.629 lvl=null
+P p1 112.8896 -62.3939 elev=39.325 angle=0.0 89.439x21.481x78.651 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=0.51825
+A call c.isIntersectionEmpty i:p0 i:w0 d:-24.203452743 -28.2249
+R false
+A state
+W w0 -26.8534 -52.9195 11.0689 -291.6387 th=5.072 h=250.0 arc=-1.3993 start=null end=null lvl=null
+W w1 103.1489 -52.5281 498.2591 149.8111 th=5.467 h=250.0 arc=-1.0464 start=w0 end=null lvl=null
+P p0 40.5054 -23.441898 elev=0.0 angle=0.0 92.672x56.423x134.629 lvl=null
+P p1 112.8896 -62.3939 elev=39.325 angle=0.0 89.439x21.481x78.651 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=0.51825
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 24.448 -52.458 true
+R Wall(84.537384 -84.070145 84.11861 -84.853676 5.467)
+A state
+W w0 -26.8534 -52.9195 11.0689 -291.6387 th=5.072 h=250.0 arc=-1.3993 start=null end=null lvl=null
+W w1 103.1489 -52.5281 498.2591 149.8111 th=5.467 h=250.0 arc=-1.0464 start=w0 end=null lvl=null
+P p0 40.5054 -23.441898 elev=0.0 angle=0.0 92.672x56.423x134.629 lvl=null
+P p1 72.91478 -77.23134 elev=39.325 angle=1.0799509 89.439x21.481x78.651 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=0.51825
+@ coverage witness 2: adjustMagnetizedPieceOfFurniture (a scenario of the random run)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.751 wallheight=250
+A wall w0 -31.7863 72.8769 -222.5878 265.5909 7.390 250
+A wall w1 -60.5246 -34.1440 -113.1747 392.7859 13.600 250 start=w0
+A wall w2 -57.8401 66.1366 -299.1802 177.3654 23.964 250 arc=1.9219 start=w1
+A piece p0 94.757 52.175 168.499 -32.2338 -52.3947 84.249 0.67481
+A piece p1 113.133 57.912 45.647 -34.4677 9.3496 52.547 1.5708
+A piece p2 93.328 40.675 104.96 -61.9433 -21.8023 52.48 5.22471 kind=shelf shelves=0.2,0.6  mirrored=true
+A piece p3 66.127 63.2 128.574 -85.4864 48.1934 64.287 5.55562 kind=shelf shelves=0.3 boxes=0.05,0.1,0.1,0.95,0.9,0.4;0.05,0.1,0.5,0.95,0.9,0.9
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A call c.adjustMagnetizedPieceOfFurniture i:p3 -79.012 -33.592
+A state
+W w0 -31.7863 72.8769 -222.5878 265.5909 th=7.39 h=250.0 arc=null start=null end=null lvl=null
+W w1 -60.5246 -34.144 -113.1747 392.7859 th=13.6 h=250.0 arc=null start=w0 end=null lvl=null
+W w2 -57.8401 66.1366 -299.1802 177.3654 th=23.964 h=250.0 arc=1.9219 start=w1 end=null lvl=null
+P p0 -32.2338 -52.3947 elev=84.249 angle=0.67481 94.757x52.175x168.499 lvl=null
+P p1 -34.4677 9.3496 elev=52.547 angle=1.5708 113.133x57.912x45.647 lvl=null
+P p2 -61.9433 -21.8023 elev=52.48 angle=5.22471 93.328x40.675x104.96 lvl=null
+P p3 -106.22897 22.72691 elev=64.287 angle=1.6934993 66.127x63.2x128.574 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ coverage witness 3: adjustMagnetizedPieceOfFurniture (a scenario of the random run)
+A prefs unit=CENTIMETER magnetism=true wallthickness=8.58 wallheight=250
+A wall w0 47.62 92.56 -50.94 -53.32 15.60 250
+A piece p0 81.88 31.19 78.79 -16.15 3.25 55.44 0
+A piece p1 106.40 66.43 55.08 -34.97 -26.94 0 3.9196 kind=shelf shelves=0,65.42,0.74 boxes=0.1,0.1,0.1,0.9,0.9,0.4;0.1,0.1,0.5,0.9,0.9,0.9
+A piece p2 41.37 22.66 186.48 -53.93 -49.57 84.86 1.3355 kind=door wallthickness=0.523 walldistance=0.287
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustMagnetizedPieceOfFurniture i:p2 -17.78 -8.10
+M p2 ELEVATION 84.86 27.54
+V getPieceOfFurnitureSizeInPlan p2
+M p2 DEPTH_IN_PLAN 22.66 29.828667
+M p2 DEPTH 22.66 29.828667
+M p2 ANGLE 1.3355 4.118211
+M p2 X -53.93 -48.06413
+M p2 Y -49.57 -46.4789
+M p2 BOUND_TO_WALL false true
+M p2 X -48.06413 -45.427284
+M p2 Y -46.4789 -43.88075
+A state
+W w0 47.62 92.56 -50.94 -53.32 th=15.6 h=250.0 arc=null start=null end=null lvl=null
+P p0 -16.15 3.25 elev=55.44 angle=0.0 81.88x31.19x78.79 lvl=null
+P p1 -34.97 -26.94 elev=0.0 angle=3.9196 106.4x66.43x55.08 lvl=null
+P p2 -45.427284 -43.88075 elev=27.54 angle=4.118211 41.37x29.828667x186.48 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.adjustMagnetizedPieceOfFurniture i:p1 -42.73 -9.57
+M p1 ANGLE 3.9196 0.9766183
+M p1 X -34.97 -65.788216
+M p1 Y -26.94 -2.0334582
+A state
+W w0 47.62 92.56 -50.94 -53.32 th=15.6 h=250.0 arc=null start=null end=null lvl=null
+P p0 -16.15 3.25 elev=55.44 angle=0.0 81.88x31.19x78.79 lvl=null
+P p1 -65.788216 -2.0334582 elev=0.0 angle=0.9766183 106.4x66.43x55.08 lvl=null
+P p2 -45.427284 -43.88075 elev=27.54 angle=4.118211 41.37x29.828667x186.48 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ coverage witness 4: adjustPieceOfFurnitureInShelfBox (a scenario of the random run)
+A prefs unit=CENTIMETER magnetism=true wallthickness=5.167 wallheight=250
+A piece s0 144.305 43.66 114.796 18.6100 9.3456 0 0.19289 kind=shelf shelves=0.3 boxes=0.05,0.1,0.3,0.95,0.9,0.6
+A piece p0 43.127 28.475 11.567 66.8612 24.1639 34.3688 0.19289
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.adjustPieceOfFurnitureInShelfBox i:p0 false
+R s0
+A state
+P s0 18.61 9.3456 elev=0.0 angle=0.19289 144.305x43.66x114.796 lvl=null
+P p0 60.560837 20.826836 elev=34.3688 angle=0.19289 43.127x28.475x11.567 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A call c.adjustPieceOfFurnitureInShelfBox i:p0 true
+R null
+A state
+P s0 18.61 9.3456 elev=0.0 angle=0.19289 144.305x43.66x114.796 lvl=null
+P p0 60.560837 20.826836 elev=34.3688 angle=0.19289 43.127x28.475x11.567 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ coverage witness 5: getDimensionLinesAlongWall (a scenario of the random run)
+A prefs unit=METER magnetism=false wallthickness=14.556 wallheight=250
+A wall w0 1.530 -25.376 -281.191 370.220 12.566 250
+A wall w1 -281.191 370.220 -522.920 197.463 12.566 250 start=w0
+A wall w2 -522.920 197.463 -240.199 -198.133 12.566 250 start=w1
+A wall w3 -240.199 -198.133 1.530 -25.376 12.566 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 70.819 66.858 153.145 -48.210 -111.001 0 3.76210 kind=door wallthickness=0.3477 walldistance=0.1301
+A piece p1 100.705 16.69 161.829 -476.984 227.764 0 3.76311 kind=door wallthickness=0.8068 walldistance=0.1038
+A piece p2 54.712 13.09 109.823 -479.176 247.024 0 3.76211
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p2 i:w1
+R []
+A call c.getMeasuringDimensionLineAt -516.252 197.725 false
+R DL(-522.7795 205.22972 -513.0614 191.66081 0.0)
+A call c.getMeasuringDimensionLineAt -260.624 83.369 false
+R null
+A call c.computeRoomPointsAt 274.292 154.891
+R null
+A call c.getDimensionLinesAlongWall i:p2 i:w1
+R []
+A call c.getMeasuringDimensionLineAt -283.884 375.049 false
+R DL(-526.5732 202.57475 -284.84424 375.33176 0.0)
+A call c.getMeasuringDimensionLineAt 3.264 -22.317 false
+R DL(-276.07925 373.87323 10.294982 -26.834526 0.0)
+A call c.computeRoomPointsAt 15.643 61.263
+R null
+A call c.getDimensionLinesAlongWall i:p1 i:w1
+R [DL(-433.55722 253.6055 -282.64954 361.45502 -14.0679455)]
+A call c.getMeasuringDimensionLineAt 5.265 -29.193 false
+R DL(-236.54578 -203.24475 10.294982 -26.834526 -0.0)
+A call c.getMeasuringDimensionLineAt -239.369 -198.520 false
+R DL(-240.199 -198.133 -236.54578 -203.24475 -0.0)
+A call c.computeRoomPointsAt 278.579 183.800
+R null
+@ coverage witness 6: getDimensionLinesAlongWall (a scenario of the random run)
+A prefs unit=INCH magnetism=false wallthickness=11.654 wallheight=250
+A wall w0 -29.005 37.127 427.660 37.127 9.941 250
+A wall w1 427.660 37.127 427.660 273.937 9.941 250 start=w0
+A wall w2 427.660 273.937 -29.005 273.937 9.941 250 start=w1
+A wall w3 -29.005 273.937 -29.005 37.127 9.941 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 77.257 28.574 145.843 449.690 177.123 0 4.71239
+A piece p1 97.340 69.524 148.214 429.025 83.125 0 1.57080 kind=door wallthickness=0.7757 walldistance=0.0962
+A piece p2 92.911 47.132 64.133 107.139 7.312 0 3.14159 kind=door wallthickness=0.9964 walldistance=0.0227
+A piece p3 104.812 58.977 189.093 -31.777 186.072 0 1.57080 kind=door wallthickness=0.4861 walldistance=0.2213
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p2 i:w0
+R [DL(153.59456 32.156498 427.66 32.156498 -58.410618),DL(-33.9755 32.156498 60.683563 32.156498 -58.41038)]
+A call c.getMeasuringDimensionLineAt 422.576 47.116 false
+R DL(422.6895 268.96652 422.6895 42.0975 -0.0)
+A call c.getMeasuringDimensionLineAt 197.666 39.910 false
+R DL(-24.0345 42.0975 422.6895 42.0975 0.0)
+A call c.computeRoomPointsAt 68.705 72.194
+R [[-24.0345, 42.0975], [-24.0345, 133.20145], [-29.699284, 133.20143], [-29.699665, 238.9426], [-24.0345, 238.94261], [-24.0345, 268.96652], [422.6895, 268.96652], [422.6895, 42.0975]]
+A call c.getDimensionLinesAlongWall i:p3 i:w3
+R [DL(-33.9755 133.66602 -33.9755 32.156498 -37.28982),DL(-33.9755 273.937 -33.9755 238.47801 -37.290203)]
+A call c.getMeasuringDimensionLineAt -35.141 270.368 false
+R DL(-33.9755 273.937 -33.9755 32.156498 -0.0)
+A call c.getMeasuringDimensionLineAt 203.098 152.077 false
+R null
+A call c.computeRoomPointsAt 110.213 -4.357
+R null
+A call c.getDimensionLinesAlongWall i:p2 i:w0
+R [DL(153.59456 32.156498 427.66 32.156498 -58.410618),DL(-33.9755 32.156498 60.683563 32.156498 -58.41038)]
+A call c.getMeasuringDimensionLineAt 424.578 27.432 false
+R null
+A call c.getMeasuringDimensionLineAt 424.417 277.394 false
+R DL(-29.005 278.9075 427.66 278.9075 0.0)
+A call c.computeRoomPointsAt 332.323 124.803
+R [[-24.0345, 42.0975], [-24.0345, 133.20145], [-29.699284, 133.20143], [-29.699665, 238.9426], [-24.0345, 238.94261], [-24.0345, 268.96652], [422.6895, 268.96652], [422.6895, 42.0975]]
+@ coverage witness 7: getDimensionLinesAlongWall (a scenario of the random run)
+A prefs unit=CENTIMETER magnetism=false wallthickness=13.851 wallheight=250
+A wall w0 -31.133 42.590 301.855 23.190 9.380 250
+A wall w1 301.855 23.190 324.759 416.305 9.380 250 start=w0
+A wall w2 324.759 416.305 -8.229 435.706 9.380 250 start=w1
+A wall w3 -8.229 435.706 -31.133 42.590 9.380 250 start=w2
+A call w0.setWallAtStart i:w3
+A call w3.setWallAtEnd i:w0
+A piece p0 52.045 16.303 107.438 -24.375 190.060 0 4.65421 kind=door wallthickness=0.5916 walldistance=0.2644
+A piece p1 90.279 25.713 89.685 48.549 35.756 0 3.08340 kind=door wallthickness=0.6005 walldistance=0.0052
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.getDimensionLinesAlongWall i:p0 i:w3
+R [DL(-16.35156 215.6593 -3.8197296 430.75113 -11.630123),DL(-26.17815 46.999268 -19.378712 163.70236 -11.631062)]
+A call c.getMeasuringDimensionLineAt 323.677 420.805 false
+R DL(-7.9562078 440.38806 325.0318 420.98706 0.0)
+A call c.getMeasuringDimensionLineAt 143.996 230.458 false
+R null
+A call c.computeRoomPointsAt 183.092 89.196
+R [[297.44574, 28.144838], [94.238945, 39.98373], [93.965485, 35.28989], [3.3856406, 40.567104], [3.659096, 45.26094], [-26.17815, 46.999268], [-19.388527, 163.5339], [-24.085777, 163.8075], [-21.038996, 216.10136], [-16.341745, 215.82777], [-3.8197296, 430.75113], [319.80414, 411.89572]]
+A call c.getDimensionLinesAlongWall i:p0 i:w3
+R [DL(-16.35156 215.6593 -3.8197296 430.75113 -11.630123),DL(-26.17815 46.999268 -19.378712 163.70236 -11.631062)]
+A call c.getMeasuringDimensionLineAt 0.793 429.267 false
+R DL(-3.8197296 430.75113 319.80414 411.89572 -0.0)
+A call c.getMeasuringDimensionLineAt 162.062 429.359 false
+R DL(-7.9562078 440.38806 325.0318 420.98706 0.0)
+A call c.computeRoomPointsAt 115.156 31.052
+R [[301.58224, 18.50794], [93.693405, 30.619621], [93.69272, 30.607838], [3.112872, 35.88505], [3.1135585, 35.896835], [-36.087852, 38.180725], [-28.746323, 164.1881], [-28.767843, 164.18935], [-27.247313, 190.28722], [-27.22579, 190.28596], [-12.91106, 435.9788], [-8.229, 435.706], [-7.9562078, 440.38806], [325.0318, 420.98706], [324.759, 416.305], [329.44107, 416.0322], [306.53708, 22.91721], [301.855, 23.19]]
+A call c.getDimensionLinesAlongWall i:p0 i:w3
+R [DL(-16.35156 215.6593 -3.8197296 430.75113 -11.630123),DL(-26.17815 46.999268 -19.378712 163.70236 -11.631062)]
+A call c.getMeasuringDimensionLineAt 325.960 419.120 false
+R DL(-7.9562078 440.38806 325.0318 420.98706 0.0)
+A call c.getMeasuringDimensionLineAt 305.726 20.396 false
+R DL(306.53708 22.91721 329.44107 416.0322 -0.0)
+A call c.computeRoomPointsAt 24.391 253.911
+R [[297.44574, 28.144838], [94.238945, 39.98373], [93.965485, 35.28989], [3.3856406, 40.567104], [3.659096, 45.26094], [-26.17815, 46.999268], [-19.388527, 163.5339], [-24.085777, 163.8075], [-21.038996, 216.10136], [-16.341745, 215.82777], [-3.8197296, 430.75113], [319.80414, 411.89572]]
+@ a chair dropped on a wall that lies inside a thicker wall is not placed
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A wall w1 0 0 400 0 10 250
+A wall w2 0 10 400 10 100 250
+A piece p1 60 20 80 100 10 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.adjustPieceOfFurnitureOnWallAt i:p1 100 2 true
+R null
+A state
+W w1 0.0 0.0 400.0 0.0 th=10.0 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 10.0 400.0 10.0 th=100.0 h=250.0 arc=null start=null end=null lvl=null
+P p1 100.0 10.0 elev=0.0 angle=0.0 60.0x20.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the angle indicator of the name of a selected room is found above its centre
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A room r1 0,0;400,0;400,300;0,300
+A call r1.setName s:Kitchen
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getRoomRotatedNameAt 200 100
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+R r1
+A call c.getRoomRotatedNameAt 200 140
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+R null
