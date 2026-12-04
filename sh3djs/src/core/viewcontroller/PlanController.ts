@@ -173,7 +173,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /*private*/ roomPathsCache: Array<java.awt.geom.GeneralPath>;
 
-    /*private*/ furnitureSidesCache: any;
+    /*private*/ furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area>;
 
     /*private*/ draggedItems: Array<Selectable>;
 
@@ -258,7 +258,7 @@ class PlanController extends FurnitureController implements Controller {
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_contentManager = contentManager;
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport = undoSupport;
         this.propertyChangeSupport = new PropertyChangeSupport(this);
-        this.furnitureSidesCache = <any>({});
+        this.furnitureSidesCache = new Map<HomePieceOfFurniture, java.awt.geom.Area>();
         this.selectionState = new PlanController.SelectionState(this);
         this.selectionMoveState = new PlanController.SelectionMoveState(this);
         this.rectangleSelectionState = new PlanController.RectangleSelectionState(this);
@@ -2112,7 +2112,7 @@ class PlanController extends FurnitureController implements Controller {
         scale = Math.max(this.getMinimumScale(), Math.min(scale, this.getMaximumScale()));
         if (scale !== this.getView().getScale()){
             const oldScale: number = this.getView().getScale();
-            /* clear */(<any>this.furnitureSidesCache).entries=[];
+            this.furnitureSidesCache.clear();
             if (this.getView() != null){
                 const x: number = this.getView().convertXModelToScreen(this.getXLastMouseMove());
                 const y: number = this.getView().convertXModelToScreen(this.getYLastMouseMove());
@@ -2319,7 +2319,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             } else if (ev.getType() === CollectionEvent.Type.DELETE){
                 piece.removePropertyChangeListener(furnitureChangeListener);
-                /* remove */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries.splice(i,1)[0]; } })(<any>this.furnitureSidesCache, piece);
+                this.furnitureSidesCache.delete(piece);
                 piece.removePropertyChangeListener(this.furnitureSizeChangeListener);
                 if (piece != null && piece instanceof <any>HomeFurnitureGroup){
                     {
@@ -2976,7 +2976,7 @@ class PlanController extends FurnitureController implements Controller {
                             marginArea = new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[1][0], points[1][1], points[2][0], points[2][1], margin, 0).getPoints()));
                             marginArea.add(new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[3][0], points[3][1], points[0][0], points[0][1], margin, 0).getPoints())));
                         } else {
-                            marginArea = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>this.furnitureSidesCache, homePiece);
+                            marginArea = this.furnitureSidesCache.get(homePiece);
                             if (marginArea == null){
                                 const pieceSideWalls: Wall[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(points.length);
                                 for(let i: number = 0; i < pieceSideWalls.length; i++) {{
@@ -2996,7 +2996,7 @@ class PlanController extends FurnitureController implements Controller {
                                 pieceSidePoints[(pieceSidePoints.length / 2|0) - 1] = pieceSideWallPoints[1];
                                 pieceSidePoints[(pieceSidePoints.length / 2|0)] = pieceSideWallPoints[2];
                                 marginArea = new java.awt.geom.Area(this.getPath$float_A_A(pieceSidePoints));
-                                /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>this.furnitureSidesCache, homePiece, marginArea);
+                                this.furnitureSidesCache.set(homePiece, marginArea);
                             }
                         }
                         const intersection: java.awt.geom.Area = new java.awt.geom.Area(marginArea);
@@ -19155,7 +19155,7 @@ namespace PlanController {
         public propertyChange(ev: PropertyChangeEvent) {
             const propertyName: string = ev.getPropertyName();
             if ((/* name */"X" === propertyName) || (/* name */"Y" === propertyName) || (/* name */"WIDTH_IN_PLAN" === propertyName) || (/* name */"DEPTH_IN_PLAN" === propertyName)){
-                /* remove */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries.splice(i,1)[0]; } })(<any>this.__parent.furnitureSidesCache, <HomePieceOfFurniture>ev.getSource());
+                this.__parent.furnitureSidesCache.delete(<HomePieceOfFurniture>ev.getSource());
             }
         }
 
