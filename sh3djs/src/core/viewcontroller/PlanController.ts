@@ -11936,7 +11936,7 @@ namespace PlanController {
                 const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt(x, y, false);
                 if (itemUnderCursor != null){
                     if (/* contains */(this.selectedItemsMousePressed.indexOf(<any>(itemUnderCursor)) >= 0)){
-                        /* remove */(a => { let index = a.indexOf(itemUnderCursor); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.selectedItemsMousePressed);
+                        this.selectedItemsMousePressed.splice(this.selectedItemsMousePressed.indexOf(itemUnderCursor), 1); // List.remove of an item it contains (V4-T5-10)
                     } else {
                         for(let i: number = /* size */(<number>this.selectedItemsMousePressed.length) - 1; i >= 0; i--) {{
                             const item: Selectable = /* get */this.selectedItemsMousePressed[i];
@@ -11996,7 +11996,7 @@ namespace PlanController {
                         if (!(item != null && item instanceof <any>Camera)){
                             if (shiftDown){
                                 if (/* contains */(selectedItemsMousePressed.indexOf(<any>(item)) >= 0)){
-                                    /* remove */(a => { let index = a.indexOf(item); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems);
+                                    selectedItems.splice(selectedItems.indexOf(item), 1); // List.remove of an item the copy contains (V4-T5-10)
                                 } else {
                                     /* add */(selectedItems.push(item)>0);
                                 }
