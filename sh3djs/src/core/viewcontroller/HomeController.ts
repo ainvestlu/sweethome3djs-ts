@@ -1847,6 +1847,8 @@ namespace HomeController {
      * An undoable edit support that ignores the compound edits that are not significant.
      */
     export class SignificantEditSupport extends javax.swing.undo.UndoableEditSupport {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.SignificantEditSupport";
+
         _postEdit(edit: javax.swing.undo.UndoableEdit): void {
             if (!(edit instanceof javax.swing.undo.CompoundEdit) || edit.isSignificant()) {
                 super._postEdit(edit);
@@ -1858,6 +1860,8 @@ namespace HomeController {
      * Base class of the listeners that write the preferences when they change.
      */
     export abstract class UserPreferencesChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.UserPreferencesChangeListener";
+
         // The preferences being written, as Java's static set
         private static readonly writingPreferences: Array<UserPreferences> = [];
 
@@ -1885,6 +1889,10 @@ namespace HomeController {
      * Writes the preferences when the furniture catalog changes.
      */
     export class FurnitureCatalogChangeListener extends UserPreferencesChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.FurnitureCatalogChangeListener";
+
+        public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.CollectionListener"];
+
         private readonly homeController: HomeController;
 
         public constructor(homeController: HomeController) {
@@ -1901,6 +1909,10 @@ namespace HomeController {
      * Writes the preferences when the textures catalog changes.
      */
     export class TexturesCatalogChangeListener extends UserPreferencesChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.TexturesCatalogChangeListener";
+
+        public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.CollectionListener"];
+
         private readonly homeController: HomeController;
 
         public constructor(homeController: HomeController) {
@@ -1917,6 +1929,8 @@ namespace HomeController {
      * Writes the preferences when one of them changes.
      */
     export class UserPreferencesPropertiesChangeListener extends UserPreferencesChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.UserPreferencesPropertiesChangeListener";
+
         private readonly homeController: HomeController;
 
         public constructor(homeController: HomeController) {
@@ -1933,6 +1947,8 @@ namespace HomeController {
      * Updates the undo and redo names of the view when the language changes.
      */
     export class LanguageChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.LanguageChangeListener";
+
         private readonly homeController: HomeController;
 
         public constructor(homeController: HomeController) {
@@ -1950,6 +1966,10 @@ namespace HomeController {
      * Undoable edit of the level selected by a drop.
      */
     export class LevelModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.LevelModificationUndoableEdit";
+
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+
         private readonly home: Home;
 
         private readonly oldSelectedLevel: Level | null;
@@ -1989,6 +2009,10 @@ namespace HomeController {
      * Undoable edit that selects the furniture imported by a drop of files when it is redone.
      */
     export class DroppingEndUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.DroppingEndUndoableEdit";
+
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+
         private readonly home: Home;
 
         private readonly importedFurniture: HomePieceOfFurniture[];
@@ -2009,6 +2033,10 @@ namespace HomeController {
      * Undoable edit that selects the items whose style was pasted when it is redone.
      */
     export class PastingStyleEndUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.PastingStyleEndUndoableEdit";
+
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+
         private readonly home: Home;
 
         private readonly selectedItems: Selectable[];
@@ -2029,6 +2057,10 @@ namespace HomeController {
      * Undoable edit of the visibility of a background image.
      */
     export class BackgroundImageVisibilityTogglingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.BackgroundImageVisibilityTogglingUndoableEdit";
+
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+
         private readonly home: Home;
 
         private readonly selectedLevel: Level | null;
@@ -2056,6 +2088,10 @@ namespace HomeController {
      * Undoable edit of the deletion of a background image.
      */
     export class BackgroundImageDeletionUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.BackgroundImageDeletionUndoableEdit";
+
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+
         private readonly home: Home;
 
         private readonly selectedLevel: Level | null;

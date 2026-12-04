@@ -2641,8 +2641,8 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2092,
-      "total": 2092
+      "covered": 2128,
+      "total": 2128
     },
     "branches": {
       "covered": 549,
