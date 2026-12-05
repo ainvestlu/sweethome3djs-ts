@@ -35,8 +35,8 @@ test('the harness refuses the ids of its own names, the n<digits> ones and an id
   assert.ok(refused.every((line) => /^X IllegalArgumentException: id \S+ is reserved or already used$/.test(line)));
 });
 
-// The divergences: scenarios the core cannot pass yet (docs/REFACTOR.md, plan 4, Task 1's findings: the core passes doubles where Java passes floats to the
-// plan view's feedback calls; Task 1's magnetised room point and wall ends went with defect 479). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
+// The divergences: scenarios the core cannot pass yet (docs/REFACTOR.md, plan 4, Task 1's findings: Task 1's magnetised room point and wall ends went with
+// defect 479, the typed wall's double points with defect 495). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
 // are the same but for the ones each scenario names, asserted here so that neither side can move unnoticed. The task that fixes one moves its scenario to scenarios.txt.
 const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/divergences.txt', import.meta.url), 'utf8'));
 const javaDivergences = fs.readFileSync(new URL('../../fixtures/plan-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
@@ -48,21 +48,7 @@ const javaDivergence = (title) => {
 };
 /** The lines of Java with each [java text, core text] pair replaced. */
 const swap = (java, pairs) => java.map((line) => pairs.reduce((text, [from, to]) => text.replace(from, to), line));
-/** The lines of Java with the first line that holds <code>from</code> changed to hold <code>to</code>. */
-const swapFirst = (java, [from, to]) => {
-  const at = java.findIndex((line) => line.includes(from));
-  assert.ok(at >= 0, `no line holds ${from}`);
-  return java.map((line, i) => (i === at ? line.replace(from, to) : line));
-};
-const TYPED_WALL = [['Wall n1 216.50635 -125.0 false', 'Wall n1 double(216.50635094610968) double(-124.99999999999999) false'],
-  ['makePointVisible 216.50635 -125.0', 'makePointVisible double(216.50635094610968) double(-124.99999999999999)']];
 const DIVERGENCES = {
-  // the point a typed length and angle give is given to the view as a double (-125.0 is -124.99999999999999 in the core)
-  'a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo': (java) => swap(java, TYPED_WALL),
-  // the same, at the first line that holds each text (the committed wall's second makePointVisible of 216.50635 -125.0 is a float on both sides): the first point of the wall, then the one the committed wall's next wall starts from
-  'a wall lengthened by typing its length and its angle and committed by a click, then undo and redo': (java) => [...TYPED_WALL,
-    ['Wall n2 341.50635 91.50635 false', 'Wall n2 double(341.50634908080104) double(91.50635012364475) false'],
-    ['makePointVisible 341.50635 91.50635', 'makePointVisible double(341.50634908080104) double(91.50635012364475)']].reduce((lines, pair) => swapFirst(lines, pair), java),
   // the area text of a room: page code (LengthUnit.js, item 72) formats 51.235 m2 as 51.24 where Java's DecimalFormat, which rounds the double 51.235 (51.23499999999999943...) half even, prints 51.23
   'the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235': (java) => swap(java, [["'51.23 m²'", "'51.24 m²'"]]),
 };

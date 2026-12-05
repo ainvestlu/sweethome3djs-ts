@@ -732,6 +732,7 @@ the 15 counted are, in order:
 | 492 | viewcontroller wave, plan 4, Task 5 fix round 1 (V4-T5-F1): the panning state divided the pixel difference by the scale without Java's int wrap and float widening | `git log --grep "(V4-T5, defect 492)"` |
 | 493 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall creation state called its own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T6, defect 493)"` |
 | 494 | viewcontroller wave, plan 4, Task 6 (V4-T6): `AbstractWallState` computed the wall angle and the arc extent of the wall states in doubles | `git log --grep "(V4-T6, defect 494)"` |
+| 495 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall drawing state computed its typed, next and around-a-room points and its arc extents in doubles | `git log --grep "(V4-T6, defect 495)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7168,6 +7169,21 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a wall resized, bent or drawn with the mouse (the tool tip's angle, the angle feedback, the arc extent).
 - Proof: 8 scenarios printed by OpenJDK 21 ("defect 494, a wall resized or bent by the mouse: a witness of AbstractWallState's float steps (1-8)"), 7 of them red before the fix; 21 of the 48 steps
   are each red alone, the other 27 have their reason in `float-steps.txt` (entry rounds of callers that pass floats, the exact halving, the cap, and steps absorbed by the setter or the degree rounding).
+
+### PlanController's wall drawing state computed its points and arc extents in doubles (2026-12-05, viewcontroller wave, plan 4, Task 6; defect 495)
+
+- Java: `WallDrawingState` (`PlanController.java:10564-11173`) keeps its points and its arc extent in float fields: a typed value is `((Number)value).floatValue()`, clamped by the float maximum
+  length and the float `0.001f`; the next point after a typed length or angle, after the default length of a typed start, and of the next wall (`createNextWall`) is the float cast of the
+  start plus the distance times the cosine, with the angle of float differences; the magnetised arc extent is the float cast of its rounded degrees in radians, and a round wall starts at
+  `(float)Math.PI`; the walls around a room take the float half thickness, float offsets and points, the float halves of the path's sides and the float differences compared with `0.05`.
+- Before: all of it in doubles: the point of a wall typed 250 cm long at 30 degrees was `double(216.50635094610968)`, `double(-124.99999999999999)` in the feedback where Java gives the
+  float `216.50635`, `-125.0` (Task 1's two divergences "a wall lengthened by typing ..."), a typed Double reached the points unrounded, an arc extent typed as 45.5 degrees was edited back as
+  46 where Java shows 45, and the walls around a room were placed at other floats.
+- After: `Math.fround` of each float step and of the typed values (V4-T2-F1). The typed thickness takes no round: `setThickness` rounds first and the round commutes with its clamp (V4-T3-F2).
+- Reach: walls drawn by the mouse, by typed values (the page's tool tip fields), around a room by a double click.
+- Proof: 6 scenarios printed by OpenJDK 21 ("defect 495, walls drawn ...: a witness of WallDrawingState's float steps (1-6)"), red before the fix; Task 1's two typed-wall divergences pass and
+  move to `scenarios.txt`; 56 of the 61 steps are each red alone, the 5 others have their reason in `float-steps.txt` (the float of `Math.PI` and of whole degrees, unobservable; the maximum
+  length, a float in the page's metric units, a page-code double in inches).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

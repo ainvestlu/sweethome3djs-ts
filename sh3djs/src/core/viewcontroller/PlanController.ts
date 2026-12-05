@@ -17205,7 +17205,8 @@ namespace PlanController {
             } else if (this.wallArcExtent != null){
                 this.wallArcExtent = this.getArcExtent(this.newWall.getXStart(), this.newWall.getXEnd(), this.newWall.getYStart(), this.newWall.getYEnd(), x, y);
                 if (this.alignmentActivated || this.magnetismEnabled){
-                    this.wallArcExtent = <number>/* toRadians */(x => x * Math.PI / 180)(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent)));
+                    // Java's float cast (PlanController.java:10694, defect 495)
+                    this.wallArcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent))));
                 }
                 this.newWall.setArcExtent(this.wallArcExtent);
             } else {
@@ -17259,7 +17260,7 @@ namespace PlanController {
             } else {
                 if (this.newWall != null && this.newWall.getStartPointToEndPointDistance() > 0){
                     if (this.roundWall && this.wallArcExtent == null){
-                        this.wallArcExtent = <number>Math.PI;
+                        this.wallArcExtent = Math.fround(Math.PI); // Java's (float)Math.PI (PlanController.java:10757, defect 495)
                         this.newWall.setArcExtent(this.wallArcExtent);
                         if (this.__parent.feedbackDisplayed){
                             this.__parent.getView().setToolTipFeedback(this.getToolTipFeedbackText(this.newWall, false), x, y);
@@ -17295,22 +17296,23 @@ namespace PlanController {
                     }
                 };}
                 roomPoints = /* toArray */pointsList.slice(0);
-                const halfWallThickness: number = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewWallThickness() / 2;
+                // Java's float half thickness, differences, casts and halves (PlanController.java:10795-10882, defect 495)
+                const halfWallThickness: number = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewWallThickness() / 2);
                 const largerRoomPoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(roomPoints.length);
                 for(let i: number = 0; i < roomPoints.length; i++) {{
                     const point: number[] = roomPoints[i];
                     const previousPoint: number[] = roomPoints[(i + roomPoints.length - 1) % roomPoints.length];
                     const nextPoint: number[] = roomPoints[(i + 1) % roomPoints.length];
-                    const previousAngle: number = Math.atan2(point[0] - previousPoint[0], previousPoint[1] - point[1]);
-                    let deltaX: number = <number>(Math.cos(previousAngle) * halfWallThickness);
-                    let deltaY: number = <number>(Math.sin(previousAngle) * halfWallThickness);
-                    const point1: number[] = [previousPoint[0] - deltaX, previousPoint[1] - deltaY];
-                    const point2: number[] = [point[0] - deltaX, point[1] - deltaY];
-                    const nextAngle: number = Math.atan2(nextPoint[0] - point[0], point[1] - nextPoint[1]);
-                    deltaX = <number>(Math.cos(nextAngle) * halfWallThickness);
-                    deltaY = <number>(Math.sin(nextAngle) * halfWallThickness);
-                    const point3: number[] = [point[0] - deltaX, point[1] - deltaY];
-                    const point4: number[] = [nextPoint[0] - deltaX, nextPoint[1] - deltaY];
+                    const previousAngle: number = Math.atan2(Math.fround(point[0] - previousPoint[0]), Math.fround(previousPoint[1] - point[1]));
+                    let deltaX: number = Math.fround(Math.cos(previousAngle) * halfWallThickness);
+                    let deltaY: number = Math.fround(Math.sin(previousAngle) * halfWallThickness);
+                    const point1: number[] = [Math.fround(previousPoint[0] - deltaX), Math.fround(previousPoint[1] - deltaY)];
+                    const point2: number[] = [Math.fround(point[0] - deltaX), Math.fround(point[1] - deltaY)];
+                    const nextAngle: number = Math.atan2(Math.fround(nextPoint[0] - point[0]), Math.fround(point[1] - nextPoint[1]));
+                    deltaX = Math.fround(Math.cos(nextAngle) * halfWallThickness);
+                    deltaY = Math.fround(Math.sin(nextAngle) * halfWallThickness);
+                    const point3: number[] = [Math.fround(point[0] - deltaX), Math.fround(point[1] - deltaY)];
+                    const point4: number[] = [Math.fround(nextPoint[0] - deltaX), Math.fround(nextPoint[1] - deltaY)];
                     largerRoomPoints[i] = PlanController.computeIntersection(point1, point2, point3, point4);
                 };}
                 let lastWall: Wall = null;
@@ -17333,11 +17335,11 @@ namespace PlanController {
                             let point1: number[];
                             let point2: number[];
                             if (java.awt.geom.Point2D.distanceSq(newWallPoints[0][0], newWallPoints[0][1], newWallPoints[1][0], newWallPoints[1][1]) < java.awt.geom.Point2D.distanceSq(newWallPoints[0][0], newWallPoints[0][1], newWallPoints[3][0], newWallPoints[3][1])){
-                                point1 = [(newWallPoints[0][0] + newWallPoints[1][0]) / 2, (newWallPoints[0][1] + newWallPoints[1][1]) / 2];
-                                point2 = [(newWallPoints[2][0] + newWallPoints[3][0]) / 2, (newWallPoints[2][1] + newWallPoints[3][1]) / 2];
+                                point1 = [Math.fround(Math.fround(newWallPoints[0][0] + newWallPoints[1][0]) / 2), Math.fround(Math.fround(newWallPoints[0][1] + newWallPoints[1][1]) / 2)];
+                                point2 = [Math.fround(Math.fround(newWallPoints[2][0] + newWallPoints[3][0]) / 2), Math.fround(Math.fround(newWallPoints[2][1] + newWallPoints[3][1]) / 2)];
                             } else {
-                                point1 = [(newWallPoints[0][0] + newWallPoints[3][0]) / 2, (newWallPoints[0][1] + newWallPoints[3][1]) / 2];
-                                point2 = [(newWallPoints[1][0] + newWallPoints[2][0]) / 2, (newWallPoints[1][1] + newWallPoints[2][1]) / 2];
+                                point1 = [Math.fround(Math.fround(newWallPoints[0][0] + newWallPoints[3][0]) / 2), Math.fround(Math.fround(newWallPoints[0][1] + newWallPoints[3][1]) / 2)];
+                                point2 = [Math.fround(Math.fround(newWallPoints[1][0] + newWallPoints[2][0]) / 2), Math.fround(Math.fround(newWallPoints[1][1] + newWallPoints[2][1]) / 2)];
                             }
                             let startPoint: number[];
                             let endPoint: number[];
@@ -17362,7 +17364,7 @@ namespace PlanController {
                             for(let index = 0; index < array.length; index++) {
                                 let wall = array[index];
                                 {
-                                    if (wall.isAtLevel(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && Math.abs(wall.getXStart() - sidePoint[0]) < 0.05 && Math.abs(wall.getYStart() - sidePoint[1]) < 0.05 && Math.abs(wall.getXEnd() - nextSidePoint[0]) < 0.05 && Math.abs(wall.getYEnd() - nextSidePoint[1]) < 0.05 && (wall.getArcExtent() == null || wall.getArcExtent() === 0)){
+                                    if (wall.isAtLevel(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel()) && Math.abs(Math.fround(wall.getXStart() - sidePoint[0])) < 0.05 && Math.abs(Math.fround(wall.getYStart() - sidePoint[1])) < 0.05 && Math.abs(Math.fround(wall.getXEnd() - nextSidePoint[0])) < 0.05 && Math.abs(Math.fround(wall.getYEnd() - nextSidePoint[1])) < 0.05 && (wall.getArcExtent() == null || wall.getArcExtent() === 0)){
                                         existingWall = wall;
                                         break;
                                     }
@@ -17434,15 +17436,16 @@ namespace PlanController {
             } else {
                 if (this.newWall == null){
                     const lengthUnit: any = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit();
-                    const defaultLength: number = !lengthUnit.isMetric() ? 300 : LengthUnit.footToCentimeter(10);
-                    this.xLastEnd = this.xStart + defaultLength;
+                    // Java's float length and sum (PlanController.java:10977-10978, defect 495)
+                    const defaultLength: number = !lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
+                    this.xLastEnd = Math.fround(this.xStart + defaultLength);
                     this.yLastEnd = this.yStart;
                     this.newWall = this.__parent.createWall(this.xStart, this.yStart, this.xLastEnd, this.yLastEnd, this.wallStartAtStart, this.wallEndAtStart);
                     /* add */(this.newWalls.push(this.newWall)>0);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
                 } else if (this.roundWall && this.wallArcExtent == null){
-                    this.wallArcExtent = <number>Math.PI;
+                    this.wallArcExtent = Math.fround(Math.PI); // Java's (float)Math.PI (PlanController.java:10988, defect 495)
                     this.newWall.setArcExtent(this.wallArcExtent);
                     this.setEditionActivated(true);
                 } else if (/* currentTimeMillis */Date.now() - this.lastWallCreationTime < 300){
@@ -17467,11 +17470,12 @@ namespace PlanController {
 
         createNextWall() {
             const previousWall: Wall = this.wallEndAtStart != null ? this.wallEndAtStart : this.wallStartAtStart;
-            let previousWallAngle: number = Math.PI - Math.atan2(previousWall.getYStart() - previousWall.getYEnd(), previousWall.getXStart() - previousWall.getXEnd());
+            // Java's float differences and casts (PlanController.java:11020-11026, defect 495)
+            let previousWallAngle: number = Math.PI - Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
             previousWallAngle -= Math.PI / 2;
             const previousWallSegmentDistance: number = previousWall.getStartPointToEndPointDistance();
-            this.xLastEnd = <number>(this.xStart + previousWallSegmentDistance * Math.cos(previousWallAngle));
-            this.yLastEnd = <number>(this.yStart - previousWallSegmentDistance * Math.sin(previousWallAngle));
+            this.xLastEnd = Math.fround(this.xStart + previousWallSegmentDistance * Math.cos(previousWallAngle));
+            this.yLastEnd = Math.fround(this.yStart - previousWallSegmentDistance * Math.sin(previousWallAngle));
             this.newWall = this.__parent.createWall(this.xStart, this.yStart, this.xLastEnd, this.yLastEnd, this.wallStartAtStart, previousWall);
             this.newWall.setThickness(previousWall.getThickness());
             /* add */(this.newWalls.push(this.newWall)>0);
@@ -17485,26 +17489,28 @@ namespace PlanController {
          * @param {Object} value
          */
         public updateEditableProperty(editableProperty: any, value: any) {
+            // Java's floatValue, float maximum length and minimum, differences and casts (PlanController.java:11036-11082, defect 495)
             if (this.newWall == null){
-                const maximumLength: number = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength();
+                const maximumLength: number = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
                 switch((editableProperty)) {
                 case "X":
-                    this.xStart = value != null ? /* floatValue */(<number>value) : 0;
+                    this.xStart = value != null ? Math.fround(<number>value) : 0;
                     this.xStart = Math.max(-maximumLength, Math.min(this.xStart, maximumLength));
                     break;
                 case "Y":
-                    this.yStart = value != null ? /* floatValue */(<number>value) : 0;
+                    this.yStart = value != null ? Math.fround(<number>value) : 0;
                     this.yStart = Math.max(-maximumLength, Math.min(this.yStart, maximumLength));
                     break;
                 }
             } else {
                 if (editableProperty === "THICKNESS"){
-                    let thickness: number = value != null ? Math.abs(/* floatValue */(<number>value)) : 0;
+                    // Java's floatValue: setThickness rounds first, and the round commutes with this clamp (fround(0.01) is 0.01f, 1000 a float; V4-T3-F2)
+                    let thickness: number = value != null ? Math.abs(<number>value) : 0;
                     thickness = Math.max(0.01, Math.min(thickness, 1000));
                     this.newWall.setThickness(thickness);
                 } else if (editableProperty === "ARC_EXTENT"){
                     const arcExtent: number = /* toRadians */(x => x * Math.PI / 180)(value != null ? /* doubleValue */(<number>value) : 0);
-                    this.wallArcExtent = <number>(/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
+                    this.wallArcExtent = Math.fround(/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
                     this.newWall.setArcExtent(this.wallArcExtent);
                     if (this.__parent.feedbackDisplayed){
                         this.showWallAngleFeedback(this.newWall, false);
@@ -17513,21 +17519,21 @@ namespace PlanController {
                 } else {
                     switch((editableProperty)) {
                     case "LENGTH":
-                        let length: number = value != null ? /* floatValue */(<number>value) : 0;
-                        length = Math.max(0.001, Math.min(length, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength()));
-                        let wallAngle: number = Math.PI - Math.atan2(this.yStart - this.yLastEnd, this.xStart - this.xLastEnd);
-                        this.xLastEnd = <number>(this.xStart + length * Math.cos(wallAngle));
-                        this.yLastEnd = <number>(this.yStart - length * Math.sin(wallAngle));
+                        let length: number = value != null ? Math.fround(<number>value) : 0;
+                        length = Math.max(Math.fround(0.001), Math.min(length, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength())));
+                        let wallAngle: number = Math.PI - Math.atan2(Math.fround(this.yStart - this.yLastEnd), Math.fround(this.xStart - this.xLastEnd));
+                        this.xLastEnd = Math.fround(this.xStart + length * Math.cos(wallAngle));
+                        this.yLastEnd = Math.fround(this.yStart - length * Math.sin(wallAngle));
                         break;
                     case "ANGLE":
                         wallAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? /* doubleValue */(<number>value) : 0);
                         const previousWall: Wall = this.newWall.getWallAtStart();
                         if (previousWall != null && previousWall.getStartPointToEndPointDistance() > 0){
-                            wallAngle -= Math.atan2(previousWall.getYStart() - previousWall.getYEnd(), previousWall.getXStart() - previousWall.getXEnd());
+                            wallAngle -= Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
                         }
                         const startPointToEndPointDistance: number = this.newWall.getStartPointToEndPointDistance();
-                        this.xLastEnd = <number>(this.xStart + startPointToEndPointDistance * Math.cos(wallAngle));
-                        this.yLastEnd = <number>(this.yStart - startPointToEndPointDistance * Math.sin(wallAngle));
+                        this.xLastEnd = Math.fround(this.xStart + startPointToEndPointDistance * Math.cos(wallAngle));
+                        this.yLastEnd = Math.fround(this.yStart - startPointToEndPointDistance * Math.sin(wallAngle));
                         break;
                     default:
                         return;

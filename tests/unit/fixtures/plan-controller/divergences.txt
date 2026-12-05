@@ -2,39 +2,6 @@
 # Java's are floats (docs/REFACTOR.md, plan 4, Task 1's findings). java-divergences.txt is what OpenJDK 21 prints for them, and
 # PlanControllerScenarios.test.mjs asserts the lines the core prints instead, so that neither side can move unnoticed. A later task fixes each one and moves its
 # scenario to scenarios.txt.
-@ a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo
-prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
-new
-listen home
-mode WALL_CREATION
-click 0 0
-move 100 0
-call c.setEditionActivated true
-call c.updateEditableProperty e:LENGTH 250
-call c.updateEditableProperty e:ANGLE n:30
-call c.setEditionActivated true
-state
-call c.escape
-state
-undo
-state
-@ a wall lengthened by typing its length and its angle and committed by a click, then undo and redo
-prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
-new
-listen home
-mode WALL_CREATION
-click 0 0
-move 100 0
-call c.setEditionActivated true
-call c.updateEditableProperty e:LENGTH 250
-call c.updateEditableProperty e:ANGLE n:30
-call c.setEditionActivated false
-state
-undo
-state
-redo
-state
-
 @ the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235
 room r1 359389.95,281471.26;359589.95,281471.26;359589.95,281621.26;359389.95,281621.26
 call r1.addPoint 383488.16 276647.75 1

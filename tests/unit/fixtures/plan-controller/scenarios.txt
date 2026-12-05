@@ -23255,3 +23255,317 @@ select w1
 press 5183.84912109375 -4308.65478515625
 release 5183.84912109375 -4308.65478515625
 state
+@ a wall lengthened by typing its length and its angle, escaped, then an undo with nothing to undo
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 250
+call c.updateEditableProperty e:ANGLE n:30
+call c.setEditionActivated true
+state
+call c.escape
+state
+undo
+state
+@ a wall lengthened by typing its length and its angle and committed by a click, then undo and redo
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 250
+call c.updateEditableProperty e:ANGLE n:30
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+
+@ defect 495, walls drawn by the mouse, typed or around a room: a witness of WallDrawingState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+room r0 0,0;351.3555603027344,0;359.9212341308594,277.46905517578125;0,204.02215576171875
+new
+call c.setScale 1
+listen home
+mode WALL_CREATION
+dblclick 99.1246109008789 99.2019271850586
+move 135.03875732421875 284.0967712402344
+press 135.03875732421875 284.0967712402344 align
+release 135.03875732421875 284.0967712402344
+move 187.50428771972656 421.5843200683594
+move 195.0504608154297 412.76190185546875
+move 102.61637878417969 422.8280029296875
+call c.setAlignmentActivated true
+move 106.2658920288086 423.6980285644531
+move 129.69122314453125 471.6403503417969
+call c.setDuplicationActivated true
+move 145.6746368408203 480.9483337402344
+move 143.3680419921875 545.0369262695312
+click 143.3680419921875 545.0369262695312
+escape
+state
+undo
+state
+redo
+state
+@ defect 495, walls drawn by the mouse, typed or around a room: a witness of WallDrawingState's float steps (2)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 1
+listen home
+mode WALL_CREATION
+move 157.88426208496094 307.67529296875
+press 157.88426208496094 307.67529296875 align magnet
+release 157.88426208496094 307.67529296875
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0.0013986658304929733
+call c.updateEditableProperty e:Y n:117
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -0.0
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:0.0002754956497810781
+call c.setEditionActivated false
+escape
+state
+undo
+state
+redo
+state
+@ defect 495, walls drawn by the mouse, typed or around a room: a witness of WallDrawingState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+wall w0 207.94769287109375 214.19473266601562 267.3668212890625 243.60939025878906 17.86260986328125 250
+room r0 0,0;243.82981872558594,0;270.2532958984375,158.5541229248047;0,156.42295837402344
+new
+call c.setScale 2
+listen home
+mode WALL_CREATION
+move -0.0287901870906353 -0.04195024445652962
+press -0.0287901870906353 -0.04195024445652962
+release -0.0287901870906353 -0.04195024445652962
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0
+call c.updateEditableProperty e:Y d:0.0014443320343270898
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:-57.35189454630017
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT d:74.42017218098044
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -119.3987808227539
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:0.0014860890447162092
+escape
+state
+undo
+state
+redo
+state
+@ defect 495, walls drawn by the mouse, typed or around a room: a witness of WallDrawingState's float steps (4)
+prefs unit=CENTIMETER magnetism=true
+wall w0 93.97550201416016 143.59109497070312 146.1228790283203 251.723876953125 8.426321029663086 250
+room r0 0,0;282.6544494628906,0;265.3576965332031,333.3313293457031;0,177.54476928710938
+new
+call c.setScale 1
+listen home
+mode WALL_CREATION
+move 388.1370849609375 60.696006774902344
+press 388.1370849609375 60.696006774902344 align dup
+release 388.1370849609375 60.696006774902344
+call c.setEditionActivated true
+call c.updateEditableProperty e:X d:0.0008292792276479304
+call c.updateEditableProperty e:Y 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:103
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:-81.94592144340277
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH n:36
+call c.setEditionActivated true
+call c.updateEditableProperty e:THICKNESS n:343
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ defect 495, walls drawn by the mouse, typed or around a room: a witness of WallDrawingState's float steps (5)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 2
+listen home
+mode WALL_CREATION
+move -0.0038613819051533937 2589.829345703125
+press -0.0038613819051533937 2589.829345703125 magnet
+release -0.0038613819051533937 2589.829345703125
+call c.setEditionActivated true
+call c.updateEditableProperty e:X n:254
+call c.updateEditableProperty e:Y -0.44633954763412476
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT -0.0
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -164.94906616210938
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -11.852143287658691
+dblclick -0.0038613819051533937 2589.829345703125
+state
+undo
+state
+redo
+state
+@ defect 495, walls drawn by the mouse, typed or around a room: a witness of WallDrawingState's float steps (6)
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.setDuplicationActivated true
+call c.setEditionActivated false
+call c.updateEditableProperty e:ARC_EXTENT 45.5
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT d:60.5
+call c.setEditionActivated true
+call c.escape
+state
+@ a wall being drawn is escaped by each mode change, and the mode is the one asked for
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode PANNING
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode ROOM_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode POLYLINE_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode DIMENSION_LINE_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode LABEL_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode SELECTION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode WALL_CREATION
+state
+@ walls are drawn around a counter-clockwise room with a repeated point, leaving out an existing wall on one side and one across another
+prefs magnetism=false
+wall w0 0 300 400 300 7.5 250
+wall w9 150 -50 250 50 20 250
+room r1 0,0;0,300;0,300;400,300;400,0
+new
+listen home
+mode WALL_CREATION
+dblclick 200 150
+state
+undo
+state
+redo
+state
+@ walls are drawn around a room but on the side that is already a wall
+prefs magnetism=false
+room r1 0,0;400,0;400,300;0,300
+wall w0 -3.75 -3.75 403.75 -3.75 7.5 250
+new
+listen home
+mode WALL_CREATION
+dblclick 200 150
+state
+@ walls are drawn around a room whose sides existing walls cut into short pieces
+prefs magnetism=false
+room r1 0,0;400,0;400,300;0,300
+wall w0 -10 -3.75 410 -3.75 7.5 250
+wall w1 403.75 -10 403.75 310 7.5 250
+wall w2 -10 303.75 410 303.75 7.5 250
+wall w3 -3.75 -10 -3.75 310 7.5 250
+wall w4 200 -50 200.02 50 30 250
+new
+listen home
+mode WALL_CREATION
+dblclick 200 150
+state
+@ walls drawn by touch end in the selection mode
+new
+listen home
+mode WALL_CREATION
+call c.pressMouse 0 0 1 false false false false e:TOUCH
+call c.releaseMouse 0 0
+call c.moveMouse 100 0
+call c.pressMouse 100 0 2 false false false false e:TOUCH
+call c.releaseMouse 100 0
+state
+@ walls typed from a typed start: the default length in inches, null values and a property the wall does not edit
+prefs unit=INCH
+new
+listen home
+mode WALL_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X null
+call c.updateEditableProperty e:Y null
+call c.updateEditableProperty e:X d:12.345678901
+call c.updateEditableProperty e:Y d:-7.000000001
+call c.setEditionActivated false
+call c.updateEditableProperty e:THICKNESS null
+call c.updateEditableProperty e:LENGTH null
+call c.updateEditableProperty e:ANGLE null
+call c.updateEditableProperty e:OFFSET 3
+call c.updateEditableProperty e:ARC_EXTENT null
+state
+call c.escape
+state
+@ walls typed 400 ms apart close a loop: the last is joined to the first and the walls are validated
+prefs unit=CENTIMETER
+new
+listen home
+mode WALL_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0
+call c.updateEditableProperty e:Y 0
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:0
+wait 400
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:90
+wait 400
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:90
+wait 400
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:90
+wait 400
+call c.setEditionActivated false
+state
