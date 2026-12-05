@@ -12330,19 +12330,22 @@ namespace PlanController {
         }
 
         public getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(wall: Wall, startPointToEndPointDistance: number): number {
+            // Java's float parameter, differences, quotients, products and sums (PlanController.java:10445-10475, defect 494)
+            startPointToEndPointDistance = Math.fround(startPointToEndPointDistance);
             const wallAtStart: Wall = wall.getWallAtStart();
             if (wallAtStart != null){
                 const wallAtStartSegmentDistance: number = wallAtStart.getStartPointToEndPointDistance();
                 if (startPointToEndPointDistance !== 0 && wallAtStartSegmentDistance !== 0){
-                    const xWallVector: number = (wall.getXEnd() - wall.getXStart()) / startPointToEndPointDistance;
-                    const yWallVector: number = (wall.getYEnd() - wall.getYStart()) / startPointToEndPointDistance;
-                    let xWallAtStartVector: number = (wallAtStart.getXEnd() - wallAtStart.getXStart()) / wallAtStartSegmentDistance;
-                    let yWallAtStartVector: number = (wallAtStart.getYEnd() - wallAtStart.getYStart()) / wallAtStartSegmentDistance;
+                    const xWallVector: number = Math.fround(Math.fround(wall.getXEnd() - wall.getXStart()) / startPointToEndPointDistance);
+                    const yWallVector: number = Math.fround(Math.fround(wall.getYEnd() - wall.getYStart()) / startPointToEndPointDistance);
+                    let xWallAtStartVector: number = Math.fround(Math.fround(wallAtStart.getXEnd() - wallAtStart.getXStart()) / wallAtStartSegmentDistance);
+                    let yWallAtStartVector: number = Math.fround(Math.fround(wallAtStart.getYEnd() - wallAtStart.getYStart()) / wallAtStartSegmentDistance);
                     if (wallAtStart.getWallAtStart() === wall){
                         xWallAtStartVector = -xWallAtStartVector;
                         yWallAtStartVector = -yWallAtStartVector;
                     }
-                    let wallAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(yWallVector * xWallAtStartVector - xWallVector * yWallAtStartVector, xWallVector * xWallAtStartVector + yWallVector * yWallAtStartVector)))|0);
+                    let wallAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
+                        Math.fround(Math.fround(xWallVector * xWallAtStartVector) + Math.fround(yWallVector * yWallAtStartVector)))))|0);
                     if (wallAngle > 180){
                         wallAngle -= 360;
                     }
@@ -12352,7 +12355,7 @@ namespace PlanController {
             if (startPointToEndPointDistance === 0){
                 return 0;
             } else {
-                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(wall.getYStart() - wall.getYEnd(), wall.getXEnd() - wall.getXStart())))|0);
+                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))))|0);
             }
         }
 
@@ -12376,6 +12379,13 @@ namespace PlanController {
          * @return {number}
          */
         getArcExtent(x1: number, y1: number, x2: number, y2: number, x: number, y: number): number {
+            // Java's float parameters, casts and minimum (PlanController.java:10481-10498, defect 494)
+            x1 = Math.fround(x1);
+            y1 = Math.fround(y1);
+            x2 = Math.fround(x2);
+            y2 = Math.fround(y2);
+            x = Math.fround(x);
+            y = Math.fround(y);
             const arcCenter: number[] = this.getCircumscribedCircleCenter(x1, y1, x2, y2, x, y);
             const startPointToBissectorLine1Distance: number = java.awt.geom.Point2D.distance(x1, y1, x2, y2) / 2;
             const arcCenterToWallDistance: number = /* isInfinite */((value) => Number.NEGATIVE_INFINITY === value || Number.POSITIVE_INFINITY === value)(arcCenter[0]) || /* isInfinite */((value) => Number.NEGATIVE_INFINITY === value || Number.POSITIVE_INFINITY === value)(arcCenter[1]) ? Infinity : java.awt.geom.Line2D.ptLineDist(x1, y1, x2, y2, arcCenter[0], arcCenter[1]);
@@ -12383,11 +12393,11 @@ namespace PlanController {
             const centerPosition: number = java.awt.geom.Line2D.relativeCCW(x1, y1, x2, y2, arcCenter[0], arcCenter[1]);
             let arcExtent: number;
             if (centerPosition === mousePosition){
-                arcExtent = <number>(Math.PI + 2 * Math.atan2(arcCenterToWallDistance, startPointToBissectorLine1Distance));
+                arcExtent = Math.fround(Math.PI + 2 * Math.atan2(arcCenterToWallDistance, startPointToBissectorLine1Distance));
             } else {
-                arcExtent = <number>(2 * Math.atan2(startPointToBissectorLine1Distance, arcCenterToWallDistance));
+                arcExtent = Math.fround(2 * Math.atan2(startPointToBissectorLine1Distance, arcCenterToWallDistance));
             }
-            arcExtent = Math.min(arcExtent, 3 * <number>Math.PI / 2);
+            arcExtent = Math.min(arcExtent, Math.fround(Math.fround(3 * Math.fround(Math.PI)) / 2));
             arcExtent *= mousePosition;
             return arcExtent;
         }
@@ -12404,6 +12414,13 @@ namespace PlanController {
          * @private
          */
         getCircumscribedCircleCenter(x1: number, y1: number, x2: number, y2: number, x: number, y: number): number[] {
+            // Java's float parameters (PlanController.java:10503, defect 494)
+            x1 = Math.fround(x1);
+            y1 = Math.fround(y1);
+            x2 = Math.fround(x2);
+            y2 = Math.fround(y2);
+            x = Math.fround(x);
+            y = Math.fround(y);
             const bissectorLine1: number[][] = this.getBissectorLine(x1, y1, x2, y2);
             const bissectorLine2: number[][] = this.getBissectorLine(x1, y1, x, y);
             const arcCenter: number[] = PlanController.computeIntersection(bissectorLine1[0], bissectorLine1[1], bissectorLine2[0], bissectorLine2[1]);
@@ -12411,13 +12428,18 @@ namespace PlanController {
         }
 
         getBissectorLine(x1: number, y1: number, x2: number, y2: number): number[][] {
-            const xMiddlePoint: number = (x1 + x2) / 2;
-            const yMiddlePoint: number = (y1 + y2) / 2;
-            const bissectorLineAlpha: number = (x1 - x2) / (y2 - y1);
+            // Java's float parameters, sums, halves, differences and quotient (PlanController.java:10511-10521, defect 494)
+            x1 = Math.fround(x1);
+            y1 = Math.fround(y1);
+            x2 = Math.fround(x2);
+            y2 = Math.fround(y2);
+            const xMiddlePoint: number = Math.fround(Math.fround(x1 + x2) / 2);
+            const yMiddlePoint: number = Math.fround(Math.fround(y1 + y2) / 2);
+            const bissectorLineAlpha: number = Math.fround(Math.fround(x1 - x2) / Math.fround(y2 - y1));
             if (bissectorLineAlpha > 1.0E10){
-                return [[xMiddlePoint, yMiddlePoint], [xMiddlePoint, yMiddlePoint + 1]];
+                return [[xMiddlePoint, yMiddlePoint], [xMiddlePoint, Math.fround(yMiddlePoint + 1)]];
             } else {
-                return [[xMiddlePoint, yMiddlePoint], [xMiddlePoint + 1, bissectorLineAlpha + yMiddlePoint]];
+                return [[xMiddlePoint, yMiddlePoint], [Math.fround(xMiddlePoint + 1), Math.fround(bissectorLineAlpha + yMiddlePoint)]];
             }
         }
 

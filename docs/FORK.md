@@ -731,6 +731,7 @@ the 15 counted are, in order:
 | 491 | viewcontroller wave, plan 4, Task 5 (V4-T5): `ObserverCamera`'s hit-test queries (`containsPoint`) took their Java float parameters as doubles (item 24) | `git log --grep "(V4-T5, defect 491)"` |
 | 492 | viewcontroller wave, plan 4, Task 5 fix round 1 (V4-T5-F1): the panning state divided the pixel difference by the scale without Java's int wrap and float widening | `git log --grep "(V4-T5, defect 492)"` |
 | 493 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall creation state called its own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T6, defect 493)"` |
+| 494 | viewcontroller wave, plan 4, Task 6 (V4-T6): `AbstractWallState` computed the wall angle and the arc extent of the wall states in doubles | `git log --grep "(V4-T6, defect 494)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7154,6 +7155,19 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the edition (Enter, or a typed digit, in the page) activated in the wall creation mode before the first click. The same JSweet slip is in `DimensionLineCreationState`,
   `RoomCreationState` and `PolylineCreationState` (`PlanController.java:12739`, `:13810`, `:14911`), Task 7's region.
 - Proof: the scenario "the edition activated in the wall creation mode goes to the wall drawing state ... (defect 493)", printed by OpenJDK 21, red before the fix.
+
+### PlanController's wall states computed the wall angle and the arc extent in doubles (2026-12-05, viewcontroller wave, plan 4, Task 6; defect 494)
+
+- Java: `AbstractWallState` (`PlanController.java:10441-10521`): `getWallAngleInDegrees(Wall, float)` takes a float distance and divides the float differences of the wall's points by it
+  (float vectors), then gives `atan2` the float cross and dot products; without a wall at start, `atan2` of the float differences. `getArcExtent` takes six floats and casts its two arc formulas
+  to float, capped by the float `3 * (float)Math.PI / 2`; `getCircumscribedCircleCenter` and `getBissectorLine` take floats, and the bissector's middle point, slope and second point are float
+  sums, halves, differences and quotients.
+- Before: every step in doubles: the angle of a wall joined to another at 87.5 degrees and a few ulps (the wall tool tip and the edited angle, `Math.round` of the degrees) came out a degree
+  off, and the arc extent of a wall bent by the mouse came out another float (`M w1 ARC_EXTENT`).
+- After: `Math.fround` of the float parameters at entry and of each float step (V4-T2-F1).
+- Reach: a wall resized, bent or drawn with the mouse (the tool tip's angle, the angle feedback, the arc extent).
+- Proof: 8 scenarios printed by OpenJDK 21 ("defect 494, a wall resized or bent by the mouse: a witness of AbstractWallState's float steps (1-8)"), 7 of them red before the fix; 21 of the 48 steps
+  are each red alone, the other 27 have their reason in `float-steps.txt` (entry rounds of callers that pass floats, the exact halving, the cap, and steps absorbed by the setter or the degree rounding).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
