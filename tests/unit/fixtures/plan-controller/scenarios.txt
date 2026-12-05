@@ -23745,3 +23745,40 @@ undo
 state
 redo
 state
+@ defect 499, a piece turned by the mouse: a witness of PieceOfFurnitureRotationState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+piece p1 80.39089965820312 109.11270904541016 127.14695739746094 104.96510314941406 24.65508460998535 0 3.283374786376953
+new
+call c.setScale 2
+listen home
+select p1
+press 137.403076171875 85.0045394897461 align dup
+move 121.95132446289062 58.31312561035156
+move 155.63885498046875 83.18965911865234
+move 122.48925018310547 56.7725830078125
+call c.setAlignmentActivated false
+call c.setDuplicationActivated false
+release 106.5605239868164 59.27667236328125
+state
+undo
+state
+redo
+state
+@ defect 499, a piece turned by the mouse: a witness of PieceOfFurnitureRotationState's float steps (2)
+prefs unit=CENTIMETER magnetism=true
+piece p1 61.90004348754883 114.8183364868164 57.990272521972656 -0.00013248634058982134 -217895.3125 83.07527160644531 0.9345672130584717
+new
+call c.setScale 0.1
+listen home
+select p1
+press 34.17561721801758 -217967.875 magnet
+move 33.49208450317383 -217969.671875
+call c.setDuplicationActivated false
+move 50.072357177734375 -217949.171875
+move 9.36052131652832 -217956.546875
+release 29.533756256103516 -217939.421875
+state
+undo
+state
+redo
+state

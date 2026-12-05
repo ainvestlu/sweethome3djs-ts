@@ -66289,3 +66289,125 @@ V makeSelectionVisible
 A state
 W w1 0.012450872 9862.003 7.140746 10157.569 th=23.661034 h=250.0 arc=0.33331397 start=null end=null lvl=null
 S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+@ defect 499, a piece turned by the mouse: a witness of PieceOfFurnitureRotationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 80.39089965820312 109.11270904541016 127.14695739746094 104.96510314941406 24.65508460998535 0 3.283374786376953
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 137.403076171875 85.0045394897461 align dup
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'rotationToolTipFeedback=188' 137.40308 85.00454
+A move 121.95132446289062 58.31312561035156
+M p1 ANGLE 3.2833748 3.403392
+V makePointVisible 121.951324 58.313126
+V setToolTipFeedback 'rotationToolTipFeedback=195' 121.951324 58.313126
+A move 155.63885498046875 83.18965911865234
+M p1 ANGLE 3.403392 3.1415927
+V makePointVisible 155.63885 83.18966
+V setToolTipFeedback 'rotationToolTipFeedback=180' 155.63885 83.18966
+A move 122.48925018310547 56.7725830078125
+M p1 ANGLE 3.1415927 3.403392
+V makePointVisible 122.48925 56.772583
+V setToolTipFeedback 'rotationToolTipFeedback=195' 122.48925 56.772583
+A call c.setAlignmentActivated false
+M p1 ANGLE 3.403392 3.2770934
+V makePointVisible 122.48925 56.772583
+V setToolTipFeedback 'rotationToolTipFeedback=188' 122.48925 56.772583
+A call c.setDuplicationActivated false
+A release 106.5605239868164 59.27667236328125
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 104.9651 24.655085 elev=0.0 angle=3.2770934 80.3909x109.11271x127.14696 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+U undo Undo undoPieceOfFurnitureRotationName
+M p1 ANGLE 3.2770934 3.2833748
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 104.9651 24.655085 elev=0.0 angle=3.2833748 80.3909x109.11271x127.14696 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A redo
+U redo Redo undoPieceOfFurnitureRotationName
+M p1 ANGLE 3.2833748 3.2770934
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 104.9651 24.655085 elev=0.0 angle=3.2770934 80.3909x109.11271x127.14696 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+@ defect 499, a piece turned by the mouse: a witness of PieceOfFurnitureRotationState's float steps (2)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 61.90004348754883 114.8183364868164 57.990272521972656 -0.00013248634058982134 -217895.3125 83.07527160644531 0.9345672130584717
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.1
+V setScale 0.1
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 34.17561721801758 -217967.875 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'rotationToolTipFeedback=54' 34.175617 -217967.88
+A move 33.49208450317383 -217969.671875
+M p1 ANGLE 0.9345672 0.91759586
+V makePointVisible 33.492085 -217969.67
+V setToolTipFeedback 'rotationToolTipFeedback=53' 33.492085 -217969.67
+A call c.setDuplicationActivated false
+A move 50.072357177734375 -217949.171875
+M p1 ANGLE 0.91759586 1.2433789
+V makePointVisible 50.072357 -217949.17
+V setToolTipFeedback 'rotationToolTipFeedback=71' 50.072357 -217949.17
+A move 9.36052131652832 -217956.546875
+M p1 ANGLE 1.2433789 0.64609265
+V makePointVisible 9.360521 -217956.55
+V setToolTipFeedback 'rotationToolTipFeedback=37' 9.360521 -217956.55
+A release 29.533756256103516 -217939.421875
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 -1.3248634E-4 -217895.31 elev=83.07527 angle=0.64609265 61.900043x114.81834x57.990273 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+A undo
+U undo Undo undoPieceOfFurnitureRotationName
+M p1 ANGLE 0.64609265 0.9345672
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 -1.3248634E-4 -217895.31 elev=83.07527 angle=0.9345672 61.900043x114.81834x57.990273 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+A redo
+U redo Redo undoPieceOfFurnitureRotationName
+M p1 ANGLE 0.9345672 0.64609265
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 -1.3248634E-4 -217895.31 elev=83.07527 angle=0.64609265 61.900043x114.81834x57.990273 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1

@@ -12536,7 +12536,8 @@ namespace PlanController {
         public enter() {
             this.rotationToolTipFeedback = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
             this.selectedPiece = <HomePieceOfFurniture><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
-            this.angleMousePress = <number>Math.atan2(this.selectedPiece.getY() - this.__parent.getYLastMousePress(), this.__parent.getXLastMousePress() - this.selectedPiece.getX());
+            // Java's float differences and cast (PlanController.java:11497-11498, defect 499)
+            this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedPiece.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedPiece.getX())));
             this.oldAngle = this.selectedPiece.getAngle();
             this.doorOrWindowBoundToWall = (this.selectedPiece != null && this.selectedPiece instanceof <any>HomeDoorOrWindow) && (<HomeDoorOrWindow>this.selectedPiece).isBoundToWall();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
@@ -12555,11 +12556,12 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             if (x !== this.selectedPiece.getX() || y !== this.selectedPiece.getY()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedPiece.getY() - y, x - this.selectedPiece.getX());
-                let newAngle: number = this.oldAngle - angleMouseMove + this.angleMousePress;
+                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:11517-11525, defect 499)
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedPiece.getY() - y), Math.fround(x - this.selectedPiece.getX())));
+                let newAngle: number = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled){
-                    const angleStep: number = 2 * <number>Math.PI / PieceOfFurnitureRotationState.STEP_COUNT;
-                    newAngle = Math.round(newAngle / angleStep) * angleStep;
+                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureRotationState.STEP_COUNT);
+                    newAngle = Math.fround(Math.round(Math.fround(newAngle / angleStep)) * angleStep);
                 }
                 this.selectedPiece.setAngle(newAngle);
                 const planView: PlanView = this.__parent.getView();
