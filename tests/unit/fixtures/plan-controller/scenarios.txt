@@ -23586,3 +23586,124 @@ call c.setEditionActivated true
 call c.updateEditableProperty e:ARC_EXTENT n:0
 call c.escape
 state
+@ defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+wall w1 -106723.5859375 0.07244984805583954 -106550.515625 22.878480911254883 18.71921730041504 250 arc=-0.46043720841407776
+new
+call c.setScale 0.01
+listen home
+select w1
+press -106637.046875 11.475465774536133
+move -106670.6484375 -0.9244785308837891
+move -106636.453125 49.638694763183594
+move -106614.7109375 23.523147583007812
+release -106602.921875 24.23845672607422
+state
+undo
+state
+redo
+state
+@ defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+wall w1 1.1802114248275757 -0.004111408721655607 60.699058532714844 79.16962432861328 21.895151138305664 250
+wall w2 60.699058532714844 79.16962432861328 97.82472229003906 363.02081298828125 20.452653884887695 250 start=w1
+new
+call c.setScale 0.1
+listen home
+select w1
+press 30.939634323120117 39.58275604248047
+move 19.760520935058594 30.773080825805664
+move -4.575857162475586 4.400154113769531
+call c.toggleMagnetism false
+move 38.45588684082031 64.75910949707031
+escape
+state
+undo
+@ defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+wall w1 -0.09978532791137695 -1067468.5 194.71360778808594 -1067536.125 23.463104248046875 250
+wall w2 194.71360778808594 -1067536.125 252.16891479492188 -1067323.125 7.781166076660156 250 start=w1
+room r1 -0.09978532791137695,-1067468.5;194.71360778808594,-1067536.125;189.00439453125,-1067336.125;-24.895750045776367,-1067268.5
+new
+call c.setScale 0.1
+listen home
+select w1
+press -0.09978532791137695 -1067468.5
+move -19.80708122253418 -1067439.125
+move 14.970088958740234 -1067507.375
+move -31.413454055786133 -1067482.375
+call c.toggleMagnetism true
+release -24.004117965698242 -1067506
+state
+undo
+state
+redo
+state
+@ a dimension line of 0.01 centimetre along a resized wall is kept, as Java compares its length with the float 0.01f (defect 497, item 11)
+prefs unit=CENTIMETER magnetism=false
+wall w0 0 0 0.2 0 0.0078125 250
+wall w1 0.2 0 0.2 0.2 0.0078125 250 start=w0
+wall w2 0.2 0.2 0 0.2 0.0078125 250 start=w1
+wall w3 0 0.2 0 0 0.0078125 250 start=w2 end=w0
+wall w4 0.017812499776482582 0 0.017812499776482582 0.2 0.0078125 250
+new
+call w0.setWallAtStart i:w3
+call c.setScale 10
+listen home
+select w4
+press 0.017812499776482582 0
+escape
+state
+@ a round wall and a wall of a zero arc extent resized show no dimension line
+prefs magnetism=false
+wall w1 0 0 400 0 10 250 arc=1
+wall w2 0 100 400 100 10 250 arc=0
+new
+listen home
+select w1
+press 400 0
+move 420 10
+release 420 10
+select w2
+press 400 100
+move 420 110
+release 420 110
+state
+@ the walls of rooms drawn clockwise and counter-clockwise resized show the dimension lines of either side
+prefs magnetism=false
+wall w0 0 0 400 0 10 250
+wall w1 400 0 400 300 10 250 start=w0
+wall w2 400 300 0 300 10 250 start=w1
+wall w3 0 300 0 0 10 250 start=w2 end=w0
+wall v0 1000 0 1000 300 10 250
+wall v1 1000 300 1400 300 10 250 start=v0
+wall v2 1400 300 1400 0 10 250 start=v1
+wall v3 1400 0 1000 0 10 250 start=v2 end=v0
+new
+call w0.setWallAtStart i:w3
+call v0.setWallAtStart i:v3
+listen home
+select w0
+press 400 0
+move 410 5
+release 410 5
+select v0
+press 1000 300
+move 1010 305
+release 1010 305
+state
+@ a dimension line shorter than 0.01 centimetre along a resized wall is removed
+prefs unit=CENTIMETER magnetism=false
+wall w0 0 0 0.2 0 0.0078125 250
+wall w1 0.2 0 0.2 0.2 0.0078125 250 start=w0
+wall w2 0.2 0.2 0 0.2 0.0078125 250 start=w1
+wall w3 0 0.2 0 0 0.0078125 250 start=w2 end=w0
+wall w4 0.012812499888241291 0 0.012812499888241291 0.2 0.0078125 250
+new
+call w0.setWallAtStart i:w3
+call c.setScale 10
+listen home
+select w4
+press 0.012812499888241291 0
+escape
+state

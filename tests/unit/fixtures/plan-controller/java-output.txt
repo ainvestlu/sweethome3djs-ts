@@ -65682,3 +65682,474 @@ V setCursor DRAW
 V setAlignmentFeedback Wall null 100.0 0.0 false
 A state
 S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A wall w1 -106723.5859375 0.07244984805583954 -106550.515625 22.878480911254883 18.71921730041504 250 arc=-0.46043720841407776
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press -106637.046875 11.475465774536133
+V setResizeIndicatorVisible false
+M w1 Y_START 0.07244985 0.072449684
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=174.6 cm<br>wallAngleToolTipFeedback=-8<br>wallThicknessToolTipFeedback=18.7 cm' -106637.05 11.475466
+V setAlignmentFeedback Wall w1 -106723.586 0.072449684 false
+V setDimensionLinesFeedback []
+V makePointVisible -106637.05 11.475466
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=174.6 cm<br>wallAngleToolTipFeedback=-8<br>wallThicknessToolTipFeedback=18.7 cm' -106637.05 11.475466
+V setAlignmentFeedback Wall w1 -106723.586 0.07244985 false
+V setDimensionLinesFeedback []
+A move -106670.6484375 -0.9244785308837891
+M w1 X_START -106723.586 -106757.19
+M w1 Y_START 0.072449684 -12.327495
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=209.6 cm<br>wallAngleToolTipFeedback=-10<br>wallThicknessToolTipFeedback=18.7 cm' -106670.65 -0.92447853
+V setAlignmentFeedback Wall w1 -106757.19 -12.327495 false
+V setDimensionLinesFeedback []
+V makePointVisible -106670.65 -0.92447853
+A move -106636.453125 49.638694763183594
+M w1 X_START -106757.19 -106722.99
+M w1 Y_START -12.327495 38.23568
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=173.2 cm<br>wallAngleToolTipFeedback=5<br>wallThicknessToolTipFeedback=18.7 cm' -106636.45 49.638695
+V setAlignmentFeedback Wall w1 -106722.99 38.23568 false
+V setDimensionLinesFeedback []
+V makePointVisible -106636.45 49.638695
+A move -106614.7109375 23.523147583007812
+M w1 X_START -106722.99 -106701.25
+M w1 Y_START 38.23568 12.1201315
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=151.1 cm<br>wallAngleToolTipFeedback=-4<br>wallThicknessToolTipFeedback=18.7 cm' -106614.71 23.523148
+V setAlignmentFeedback Wall w1 -106701.25 12.1201315 false
+V setDimensionLinesFeedback []
+V makePointVisible -106614.71 23.523148
+A release -106602.921875 24.23845672607422
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w1 -106701.25 12.1201315 -106550.516 22.87848 th=18.719217 h=250.0 arc=-0.4604372 start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+U undo Undo undoWallResizeName
+M w1 X_START -106701.25 -106723.586
+M w1 Y_START 12.1201315 0.07244985
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 -106723.586 0.07244985 -106550.516 22.87848 th=18.719217 h=250.0 arc=-0.4604372 start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A redo
+U redo Redo undoWallResizeName
+M w1 X_START -106723.586 -106701.25
+M w1 Y_START 0.07244985 12.1201315
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 -106701.25 12.1201315 -106550.516 22.87848 th=18.719217 h=250.0 arc=-0.4604372 start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+@ defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A wall w1 1.1802114248275757 -0.004111408721655607 60.699058532714844 79.16962432861328 21.895151138305664 250
+A wall w2 60.699058532714844 79.16962432861328 97.82472229003906 363.02081298828125 20.452653884887695 250 start=w1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.1
+V setScale 0.1
+V setCursor SELECTION
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press 30.939634323120117 39.58275604248047
+V setResizeIndicatorVisible false
+M w1 X_START 1.1802114 1.180212
+M w1 Y_START -0.0041114087 -0.0041122437
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=99.1 cm<br>wallAngleToolTipFeedback=-53<br>wallThicknessToolTipFeedback=21.9 cm' 30.939634 39.582756
+V setAlignmentFeedback Wall w1 1.180212 -0.0041122437 false
+V setDimensionLinesFeedback [DL(-7.5704937 6.5742292 51.0981 84.61693 200.0),DL(9.930918 -6.5824537 69.44977 72.591286 -200.0)]
+V makePointVisible 30.939634 39.582756
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=99.1 cm<br>wallAngleToolTipFeedback=-53<br>wallThicknessToolTipFeedback=21.9 cm' 30.939634 39.582756
+V setAlignmentFeedback Wall w1 1.1802114 -0.0041114087 false
+V setDimensionLinesFeedback [DL(-7.5704937 6.5742292 51.0981 84.61693 200.0),DL(9.930918 -6.5824537 69.44977 72.591286 -200.0)]
+A move 19.760520935058594 30.773080825805664
+M w1 X_START 1.180212 -9.998901
+M w1 Y_START -0.0041122437 -8.813787
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=112.9 cm<br>wallAngleToolTipFeedback=-51<br>wallThicknessToolTipFeedback=21.9 cm' 19.76052 30.77308
+V setAlignmentFeedback Wall w1 -9.998901 -8.813787 false
+V setDimensionLinesFeedback [DL(-18.532776 -1.9565 51.11091 84.71487 200.0),DL(-1.4650269 -15.671075 69.23293 72.31234 -200.0)]
+V makePointVisible 19.76052 30.77308
+A move -4.575857162475586 4.400154113769531
+M w1 X_START -9.998901 -34.33528
+M w1 Y_START -8.813787 -35.186714
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=148.7 cm<br>wallAngleToolTipFeedback=-50<br>wallThicknessToolTipFeedback=21.9 cm' -4.575857 4.400154
+V setAlignmentFeedback Wall w1 -34.33528 -35.186714 false
+V setDimensionLinesFeedback [DL(-42.754944 -28.189665 51.11801 84.76916 200.0),DL(-25.915619 -42.183765 69.11872 72.17258 -200.0)]
+V makePointVisible -4.575857 4.400154
+A call c.toggleMagnetism false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=148.7 cm<br>wallAngleToolTipFeedback=-50<br>wallThicknessToolTipFeedback=21.9 cm' -4.575857 4.400154
+V setAlignmentFeedback Wall w1 -34.33528 -35.186714 false
+V setDimensionLinesFeedback [DL(-42.754944 -28.189665 51.11801 84.76916 200.0),DL(-25.915619 -42.183765 69.11872 72.17258 -200.0)]
+V makePointVisible -4.575857 4.400154
+A move 38.45588684082031 64.75910949707031
+M w1 X_START -34.33528 8.696465
+M w1 Y_START -35.186714 25.172241
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=75 cm<br>wallAngleToolTipFeedback=-46<br>wallThicknessToolTipFeedback=21.9 cm' 38.455887 64.75911
+V setAlignmentFeedback Wall w1 8.696465 25.172241 false
+V setDimensionLinesFeedback [DL(0.8110776 32.766323 51.1534 85.03976 200.0),DL(16.581852 17.57816 68.58444 71.57554 -200.0)]
+V makePointVisible 38.455887 64.75911
+A escape
+M w1 X_START 8.696465 1.1802114
+M w1 Y_START 25.172241 -0.0041114087
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w1 1.1802114 -0.0041114087 60.69906 79.169624 th=21.895151 h=250.0 arc=null start=null end=null lvl=null
+W w2 60.69906 79.169624 97.82472 363.0208 th=20.452654 h=250.0 arc=null start=w1 end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (3)
+A prefs unit=CENTIMETER magnetism=false
+A wall w1 -0.09978532791137695 -1067468.5 194.71360778808594 -1067536.125 23.463104248046875 250
+A wall w2 194.71360778808594 -1067536.125 252.16891479492188 -1067323.125 7.781166076660156 250 start=w1
+A room r1 -0.09978532791137695,-1067468.5;194.71360778808594,-1067536.125;189.00439453125,-1067336.125;-24.895750045776367,-1067268.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.1
+V setScale 0.1
+V setCursor SELECTION
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press -0.09978532791137695 -1067468.5
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=206.2 cm<br>wallAngleToolTipFeedback=19<br>wallThicknessToolTipFeedback=23.5 cm' -0.09978533 -1067468.5
+V setAlignmentFeedback Wall w1 -0.09978533 -1067468.5 false
+V setDimensionLinesFeedback [DL(-3.94693 -1067479.6 190.86647 -1067547.2 200.0)]
+V makePointVisible -0.09978533 -1067468.5
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=206.2 cm<br>wallAngleToolTipFeedback=19<br>wallThicknessToolTipFeedback=23.5 cm' -0.09978533 -1067468.5
+V setAlignmentFeedback Wall w1 -0.09978533 -1067468.5 false
+V setDimensionLinesFeedback [DL(-3.94693 -1067479.6 190.86647 -1067547.2 200.0)]
+A move -19.80708122253418 -1067439.125
+M w1 X_START -0.09978533 -19.807081
+M w1 Y_START -1067468.5 -1067439.1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=235.4 cm<br>wallAngleToolTipFeedback=24<br>wallThicknessToolTipFeedback=23.5 cm' -19.807081 -1067439.1
+V setAlignmentFeedback Wall w1 -19.807081 -1067439.1 false
+V setDimensionLinesFeedback [DL(-24.640585 -1067449.9 189.8801 -1067546.9 200.0)]
+V makePointVisible -19.807081 -1067439.1
+A move 14.970088958740234 -1067507.375
+M w1 X_START -19.807081 14.970089
+M w1 Y_START -1067439.1 -1067507.4
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=182 cm<br>wallAngleToolTipFeedback=9<br>wallThicknessToolTipFeedback=23.5 cm' 14.970089 -1067507.4
+V setAlignmentFeedback Wall w1 14.970089 -1067507.4 false
+V setDimensionLinesFeedback [DL(13.117178 -1067519.0 192.8607 -1067547.8 -200.0)]
+V makePointVisible 14.970089 -1067507.4
+A move -31.413454055786133 -1067482.375
+M w1 X_START 14.970089 -31.413454
+M w1 Y_START -1067507.4 -1067482.4
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=232.4 cm<br>wallAngleToolTipFeedback=13<br>wallThicknessToolTipFeedback=23.5 cm' -31.413454 -1067482.4
+V setAlignmentFeedback Wall w1 -31.413454 -1067482.4 false
+V setDimensionLinesFeedback [DL(-34.126434 -1067493.8 192.00063 -1067547.5 200.0)]
+V makePointVisible -31.413454 -1067482.4
+A call c.toggleMagnetism true
+M w1 X_START -31.413454 -8.130814
+M w1 Y_START -1067482.4 -1067481.8
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=210 cm<br>wallAngleToolTipFeedback=15<br>wallThicknessToolTipFeedback=23.5 cm' -31.413454 -1067482.4
+V setAlignmentFeedback Wall w1 -8.130814 -1067481.8 false
+V setDimensionLinesFeedback [DL(-11.168362 -1067493.1 191.67606 -1067547.5 -200.0),DL(-5.0932655 -1067470.4 194.02528 -1067523.8 -200.0)]
+V makePointVisible -31.413454 -1067482.4
+A release -24.004117965698242 -1067506
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w1 -8.130814 -1067481.8 194.71361 -1067536.1 th=23.463104 h=250.0 arc=null start=null end=null lvl=null
+W w2 194.71361 -1067536.1 252.16891 -1067323.1 th=7.781166 h=250.0 arc=null start=w1 end=null lvl=null
+RM r1 [[-0.09978533, -1067468.5], [194.71361, -1067536.1], [189.0044, -1067336.1], [-24.89575, -1067268.5]] lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+A undo
+U undo Undo undoWallResizeName
+M w1 X_START -8.130814 -0.09978533
+M w1 Y_START -1067481.8 -1067468.5
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 -0.09978533 -1067468.5 194.71361 -1067536.1 th=23.463104 h=250.0 arc=null start=null end=null lvl=null
+W w2 194.71361 -1067536.1 252.16891 -1067323.1 th=7.781166 h=250.0 arc=null start=w1 end=null lvl=null
+RM r1 [[-0.09978533, -1067468.5], [194.71361, -1067536.1], [189.0044, -1067336.1], [-24.89575, -1067268.5]] lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+A redo
+U redo Redo undoWallResizeName
+M w1 X_START -0.09978533 -8.130814
+M w1 Y_START -1067468.5 -1067481.8
+M selection w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+W w1 -8.130814 -1067481.8 194.71361 -1067536.1 th=23.463104 h=250.0 arc=null start=null end=null lvl=null
+W w2 194.71361 -1067536.1 252.16891 -1067323.1 th=7.781166 h=250.0 arc=null start=w1 end=null lvl=null
+RM r1 [[-0.09978533, -1067468.5], [194.71361, -1067536.1], [189.0044, -1067336.1], [-24.89575, -1067268.5]] lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.1
+@ a dimension line of 0.01 centimetre along a resized wall is kept, as Java compares its length with the float 0.01f (defect 497, item 11)
+A prefs unit=CENTIMETER magnetism=false
+A wall w0 0 0 0.2 0 0.0078125 250
+A wall w1 0.2 0 0.2 0.2 0.0078125 250 start=w0
+A wall w2 0.2 0.2 0 0.2 0.0078125 250 start=w1
+A wall w3 0 0.2 0 0 0.0078125 250 start=w2 end=w0
+A wall w4 0.017812499776482582 0 0.017812499776482582 0.2 0.0078125 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w0.setWallAtStart i:w3
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A listen home
+A select w4
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w4
+A press 0.017812499776482582 0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0.2 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=0 cm' 0.0178125 0.0
+V setAlignmentFeedback Wall w4 0.0178125 0.0 false
+V setDimensionLinesFeedback [DL(0.00390625 0.00390625 0.01390625 0.00390625 -2.0),DL(0.00390625 0.00390625 0.01390625 0.00390625 2.0),DL(0.02171875 0.19609375 0.02171875 0.00390625 2.0)]
+V makePointVisible 0.0178125 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0.2 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=0 cm' 0.0178125 0.0
+V setAlignmentFeedback Wall w4 0.0178125 0.0 false
+V setDimensionLinesFeedback [DL(0.00390625 0.00390625 0.01390625 0.00390625 -2.0),DL(0.00390625 0.00390625 0.01390625 0.00390625 2.0),DL(0.02171875 0.19609375 0.02171875 0.00390625 2.0)]
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w0 0.0 0.0 0.2 0.0 th=0.0078125 h=250.0 arc=null start=w3 end=null lvl=null
+W w1 0.2 0.0 0.2 0.2 th=0.0078125 h=250.0 arc=null start=w0 end=null lvl=null
+W w2 0.2 0.2 0.0 0.2 th=0.0078125 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 0.0 0.2 0.0 0.0 th=0.0078125 h=250.0 arc=null start=w2 end=w0 lvl=null
+W w4 0.0178125 0.0 0.0178125 0.2 th=0.0078125 h=250.0 arc=null start=null end=null lvl=null
+S SEL w4 selLevel=null locked=false allLevels=false mode=SELECTION scale=10.0
+@ a round wall and a wall of a zero arc extent resized show no dimension line
+A prefs magnetism=false
+A wall w1 0 0 400 0 10 250 arc=1
+A wall w2 0 100 400 100 10 250 arc=0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press 400 0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 400.0 0.0
+V setAlignmentFeedback Wall w1 400.0 0.0 false
+V setDimensionLinesFeedback []
+V makePointVisible 400.0 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 400.0 0.0
+V setAlignmentFeedback Wall w1 400.0 0.0 false
+V setDimensionLinesFeedback []
+A move 420 10
+M w1 X_END 400.0 420.0
+M w1 Y_END 0.0 10.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=420.1 cm<br>wallAngleToolTipFeedback=-1<br>wallThicknessToolTipFeedback=10 cm' 420.0 10.0
+V setAlignmentFeedback Wall w1 420.0 10.0 false
+V setDimensionLinesFeedback []
+V makePointVisible 420.0 10.0
+A release 420 10
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A select w2
+V makeSelectionVisible
+M selection w2
+V setResizeIndicatorVisible true
+A press 400 100
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 400.0 100.0
+V setAlignmentFeedback Wall w2 400.0 100.0 false
+V setDimensionLinesFeedback [DL(0.0 105.0 400.0 105.0 20.0)]
+V makePointVisible 400.0 100.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=10 cm' 400.0 100.0
+V setAlignmentFeedback Wall w2 400.0 100.0 false
+V setDimensionLinesFeedback [DL(0.0 105.0 400.0 105.0 20.0)]
+A move 420 110
+M w2 X_END 400.0 420.0
+M w2 Y_END 100.0 110.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=420.1 cm<br>wallAngleToolTipFeedback=-1<br>wallThicknessToolTipFeedback=10 cm' 420.0 110.0
+V setAlignmentFeedback Wall w2 420.0 110.0 false
+V setDimensionLinesFeedback [DL(-0.11901389 104.99858 419.88098 114.99858 20.0)]
+V makePointVisible 420.0 110.0
+A release 420 110
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 420.0 10.0 th=10.0 h=250.0 arc=1.0 start=null end=null lvl=null
+W w2 0.0 100.0 420.0 110.0 th=10.0 h=250.0 arc=0.0 start=null end=null lvl=null
+S SEL w2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the walls of rooms drawn clockwise and counter-clockwise resized show the dimension lines of either side
+A prefs magnetism=false
+A wall w0 0 0 400 0 10 250
+A wall w1 400 0 400 300 10 250 start=w0
+A wall w2 400 300 0 300 10 250 start=w1
+A wall w3 0 300 0 0 10 250 start=w2 end=w0
+A wall v0 1000 0 1000 300 10 250
+A wall v1 1000 300 1400 300 10 250 start=v0
+A wall v2 1400 300 1400 0 10 250 start=v1
+A wall v3 1400 0 1000 0 10 250 start=v2 end=v0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w0.setWallAtStart i:w3
+A call v0.setWallAtStart i:v3
+A listen home
+A select w0
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w0
+A press 400 0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=90<br>wallThicknessToolTipFeedback=10 cm' 400.0 0.0
+V setAlignmentFeedback Wall w0 400.0 0.0 false
+V setAngleFeedback 0.0 0.0 0.0 300.0 400.0 0.0
+V setDimensionLinesFeedback [DL(5.0 5.0 395.0 5.0 20.0),DL(-5.0 -5.0 400.0 -5.0 -20.0)]
+V makePointVisible 400.0 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=400 cm<br>wallAngleToolTipFeedback=90<br>wallThicknessToolTipFeedback=10 cm' 400.0 0.0
+V setAlignmentFeedback Wall w0 400.0 0.0 false
+V setAngleFeedback 0.0 0.0 0.0 300.0 400.0 0.0
+V setDimensionLinesFeedback [DL(5.0 5.0 395.0 5.0 20.0),DL(-5.0 -5.0 400.0 -5.0 -20.0)]
+A move 410 5
+M w0 X_END 400.0 410.0
+M w0 Y_END 0.0 5.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=410 cm<br>wallAngleToolTipFeedback=89<br>wallThicknessToolTipFeedback=10 cm' 410.0 5.0
+V setAlignmentFeedback Wall w0 410.0 5.0 false
+V setAngleFeedback 0.0 0.0 0.0 300.0 410.0 5.0
+V setDimensionLinesFeedback [DL(5.0 5.061348 395.0 9.817445 20.0),DL(405.0 9.939396 409.93903 9.999628 20.0),DL(-5.0 -5.0613475 410.06097 3.7145615E-4 -20.0)]
+V makePointVisible 410.0 5.0
+A release 410 5
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A select v0
+V makeSelectionVisible
+M selection v0
+V setResizeIndicatorVisible true
+A press 1000 300
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=10 cm' 1000.0 300.0
+V setAlignmentFeedback Wall v0 1000.0 300.0 false
+V setAngleFeedback 1000.0 0.0 1000.0 300.0 1400.0 0.0
+V setDimensionLinesFeedback [DL(1005.0 295.0 1005.0 5.0 20.0),DL(995.0 300.0 995.0 -5.0 -20.0)]
+V makePointVisible 1000.0 300.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=10 cm' 1000.0 300.0
+V setAlignmentFeedback Wall v0 1000.0 300.0 false
+V setAngleFeedback 1000.0 0.0 1000.0 300.0 1400.0 0.0
+V setDimensionLinesFeedback [DL(1005.0 295.0 1005.0 5.0 20.0),DL(995.0 300.0 995.0 -5.0 -20.0)]
+A move 1010 305
+M v0 X_END 1000.0 1010.0
+M v0 Y_END 300.0 305.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=305.2 cm<br>wallAngleToolTipFeedback=-88<br>wallThicknessToolTipFeedback=10 cm' 1010.0 305.0
+V setAlignmentFeedback Wall v0 1010.0 305.0 false
+V setAngleFeedback 1000.0 0.0 1010.0 305.0 1400.0 0.0
+V setDimensionLinesFeedback [DL(1005.1666 5.0 1014.6748 295.0 -20.0),DL(994.8334 -5.0 1004.66943 295.0 20.0),DL(1004.9973 305.0 1005.0027 305.16385 20.0)]
+V makePointVisible 1010.0 305.0
+A release 1010 305
+U posted undoWallResizeName undo=Undo undoWallResizeName redo=Redo undoWallResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w0 0.0 0.0 410.0 5.0 th=10.0 h=250.0 arc=null start=w3 end=null lvl=null
+W w1 400.0 0.0 400.0 300.0 th=10.0 h=250.0 arc=null start=w0 end=null lvl=null
+W w2 400.0 300.0 0.0 300.0 th=10.0 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 0.0 300.0 0.0 0.0 th=10.0 h=250.0 arc=null start=w2 end=w0 lvl=null
+W v0 1000.0 0.0 1010.0 305.0 th=10.0 h=250.0 arc=null start=v3 end=null lvl=null
+W v1 1000.0 300.0 1400.0 300.0 th=10.0 h=250.0 arc=null start=v0 end=null lvl=null
+W v2 1400.0 300.0 1400.0 0.0 th=10.0 h=250.0 arc=null start=v1 end=null lvl=null
+W v3 1400.0 0.0 1000.0 0.0 th=10.0 h=250.0 arc=null start=v2 end=v0 lvl=null
+S SEL v0 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line shorter than 0.01 centimetre along a resized wall is removed
+A prefs unit=CENTIMETER magnetism=false
+A wall w0 0 0 0.2 0 0.0078125 250
+A wall w1 0.2 0 0.2 0.2 0.0078125 250 start=w0
+A wall w2 0.2 0.2 0 0.2 0.0078125 250 start=w1
+A wall w3 0 0.2 0 0 0.0078125 250 start=w2 end=w0
+A wall w4 0.012812499888241291 0 0.012812499888241291 0.2 0.0078125 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call w0.setWallAtStart i:w3
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A listen home
+A select w4
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w4
+A press 0.012812499888241291 0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0.2 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=0 cm' 0.0128125 0.0
+V setAlignmentFeedback Wall w4 0.0128125 0.0 false
+V setDimensionLinesFeedback [DL(0.016718749 0.19609375 0.016718749 0.00390625 2.0)]
+V makePointVisible 0.0128125 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=0.2 cm<br>wallAngleToolTipFeedback=-90<br>wallThicknessToolTipFeedback=0 cm' 0.0128125 0.0
+V setAlignmentFeedback Wall w4 0.0128125 0.0 false
+V setDimensionLinesFeedback [DL(0.016718749 0.19609375 0.016718749 0.00390625 2.0)]
+A escape
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+W w0 0.0 0.0 0.2 0.0 th=0.0078125 h=250.0 arc=null start=w3 end=null lvl=null
+W w1 0.2 0.0 0.2 0.2 th=0.0078125 h=250.0 arc=null start=w0 end=null lvl=null
+W w2 0.2 0.2 0.0 0.2 th=0.0078125 h=250.0 arc=null start=w1 end=null lvl=null
+W w3 0.0 0.2 0.0 0.0 th=0.0078125 h=250.0 arc=null start=w2 end=w0 lvl=null
+W w4 0.0128125 0.0 0.0128125 0.2 th=0.0078125 h=250.0 arc=null start=null end=null lvl=null
+S SEL w4 selLevel=null locked=false allLevels=false mode=SELECTION scale=10.0

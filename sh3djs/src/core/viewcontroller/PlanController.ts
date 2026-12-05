@@ -17728,8 +17728,9 @@ namespace PlanController {
                 this.oldX = this.selectedWall.getXEnd();
                 this.oldY = this.selectedWall.getYEnd();
             }
-            this.deltaXToResizePoint = this.__parent.getXLastMousePress() - this.oldX;
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - this.oldY;
+            // Java's float differences (PlanController.java:11214-11215, defect 497)
+            this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - this.oldX);
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -17749,8 +17750,9 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
-            let newX: number = x - this.deltaXToResizePoint;
-            let newY: number = y - this.deltaYToResizePoint;
+            // Java's float differences (PlanController.java:11232-11233, defect 497)
+            let newX: number = Math.fround(x - this.deltaXToResizePoint);
+            let newY: number = Math.fround(y - this.deltaYToResizePoint);
             const opositeEndX: number = this.startPoint ? this.selectedWall.getXEnd() : this.selectedWall.getXStart();
             const opositeEndY: number = this.startPoint ? this.selectedWall.getYEnd() : this.selectedWall.getYStart();
             if (this.alignmentActivated){
@@ -17775,6 +17777,8 @@ namespace PlanController {
         getDimensionLinesAlongWall(wall: Wall): Array<DimensionLine> {
             const dimensionLines: Array<DimensionLine> = <any>([]);
             if (wall.getArcExtent() == null || wall.getArcExtent() === 0){
+                // the float 0.01f the lengths are compared with (PlanController.java:11299-11304, defect 497; item 11's :11299 half); the float offset is rounded by
+                // getDimensionLineBetweenPoints, its only receiver (V4-T3-F2)
                 const offset: number = 20 / this.__parent.getView().getScale();
                 const wallPoints: number[][] = wall.getPoints();
                 const roomPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getRoomPathsFromWalls();
@@ -17796,11 +17800,11 @@ namespace PlanController {
                     };}
                 };}
                 for(let i: number = /* size */(<number>dimensionLines.length) - 1; i >= 0; i--) {{
-                    if (/* get */dimensionLines[i].getLength() < 0.01){
+                    if (/* get */dimensionLines[i].getLength() < Math.fround(0.01)){
                         /* remove */dimensionLines.splice(i, 1)[0];
                     }
                 };}
-                if (/* size */(<number>dimensionLines.length) === 2 && Math.abs(/* get */dimensionLines[0].getLength() - /* get */dimensionLines[1].getLength()) < 0.01){
+                if (/* size */(<number>dimensionLines.length) === 2 && Math.abs(Math.fround(/* get */dimensionLines[0].getLength() - /* get */dimensionLines[1].getLength())) < Math.fround(0.01)){
                     /* remove */dimensionLines.splice(1, 1)[0];
                 }
             }
@@ -17808,8 +17812,9 @@ namespace PlanController {
         }
 
         isDimensionInsideWall(wall: Wall, point1: number[], point2: number[]): boolean {
-            const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(point2[1] - point1[1], point2[0] - point1[0]), point1[0], point1[1]);
-            const dimensionPoint: number[] = [<number>(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), point1[1] + 0.01];
+            // Java's float differences, cast and sum (PlanController.java:11313-11315, defect 497)
+            const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
+            const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + Math.fround(0.01))];
             rotation.transform(dimensionPoint, 0, dimensionPoint, 0, 1);
             return wall.containsPoint(dimensionPoint[0], dimensionPoint[1], 0);
         }
