@@ -733,6 +733,7 @@ the 15 counted are, in order:
 | 493 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall creation state called its own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T6, defect 493)"` |
 | 494 | viewcontroller wave, plan 4, Task 6 (V4-T6): `AbstractWallState` computed the wall angle and the arc extent of the wall states in doubles | `git log --grep "(V4-T6, defect 494)"` |
 | 495 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall drawing state computed its typed, next and around-a-room points and its arc extents in doubles | `git log --grep "(V4-T6, defect 495)"` |
+| 496 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall drawing state took the sign of a typed arc extent with JSweet's signum, which loses the sign of -0 | `git log --grep "(V4-T6, defect 496)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7184,6 +7185,16 @@ the hit-test queries, item 24, are out of scope).
 - Proof: 6 scenarios printed by OpenJDK 21 ("defect 495, walls drawn ...: a witness of WallDrawingState's float steps (1-6)"), red before the fix; Task 1's two typed-wall divergences pass and
   move to `scenarios.txt`; 56 of the 61 steps are each red alone, the 5 others have their reason in `float-steps.txt` (the float of `Math.PI` and of whole degrees, unobservable; the maximum
   length, a float in the page's metric units, a page-code double in inches).
+
+### PlanController's wall drawing state took the sign of a typed arc extent with JSweet's signum (2026-12-05, viewcontroller wave, plan 4, Task 6; defect 496)
+
+- Java: a typed arc extent (`PlanController.java:11054-11056`) is `(float)(Math.signum(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2))` with `arcExtent` the radians of the typed
+  degrees, a double: `Math.signum(-0.0)` is `-0.0`, so -0 degrees give the arc extent `-0.0f`, which `Wall.setArcExtent` stores as another value than 0 (`Float.equals`).
+- Before: JSweet's inline signum answers 0 for -0 and for NaN, so the arc extent typed as -0 was `0.0`: the wall fired `ARC_EXTENT 3.1415927 0.0` where Java fires `-0.0`, and the next
+  typed 0 fired nothing where Java fires `-0.0 0.0`.
+- After: `Math.signum` (the bridge of `src/core.js`, Java's `Math.signum`; for NaN both give a NaN product).
+- Reach: an arc extent typed as -0 (or -0.0) in the page's tool tip field.
+- Proof: the scenario "an arc extent typed as -0 degrees ... (defect 496)", printed by OpenJDK 21, red before the fix and red again with the JSweet signum put back.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

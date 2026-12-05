@@ -65613,3 +65613,72 @@ W n2 100.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=null
 W n3 100.0 100.0 0.0 100.0 th=7.5 h=250.0 arc=null start=n2 end=n4 lvl=null
 W n4 0.0 100.0 0.0 0.0 th=7.5 h=250.0 arc=null start=n3 end=n1 lvl=null
 S SEL n1 n2 n3 n4 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ an arc extent typed as -0 degrees is Java's Math.signum(-0.0) times zero, a negative zero (defect 496)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 100 0
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+M selection
+V makePointVisible 100.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [100.0,0.0,7.5] 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+M selection
+A call c.setDuplicationActivated true
+A call c.setEditionActivated false
+M n1 ARC_EXTENT null 3.1415927
+V deleteFeedback
+V setToolTipEditedProperties [ARC_EXTENT] [180.0] 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V setAngleFeedback 50.0 -2.1855694E-6 100.0 0.0 0.0 0.0
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+M selection
+A call c.updateEditableProperty e:ARC_EXTENT -0.0
+M n1 ARC_EXTENT 3.1415927 -0.0
+V setAngleFeedback -1.968883E-6 8.16562E17 100.0 0.0 0.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [ARC_EXTENT] [0.0] 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V setAngleFeedback -1.968883E-6 8.16562E17 100.0 0.0 0.0 0.0
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+M selection
+A call c.updateEditableProperty e:ARC_EXTENT d:-0.0
+V setAngleFeedback -1.968883E-6 8.16562E17 100.0 0.0 0.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [ARC_EXTENT] [0.0] 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V setAngleFeedback -1.968883E-6 8.16562E17 100.0 0.0 0.0 0.0
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+M selection
+A call c.updateEditableProperty e:ARC_EXTENT n:0
+M n1 ARC_EXTENT -0.0 0.0
+V setAngleFeedback -1.968883E-6 8.16562E17 100.0 0.0 0.0 0.0
+A call c.escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.0 0.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0

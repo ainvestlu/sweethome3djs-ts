@@ -23569,3 +23569,20 @@ call c.updateEditableProperty e:ANGLE n:90
 wait 400
 call c.setEditionActivated false
 state
+@ an arc extent typed as -0 degrees is Java's Math.signum(-0.0) times zero, a negative zero (defect 496)
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.setDuplicationActivated true
+call c.setEditionActivated false
+call c.updateEditableProperty e:ARC_EXTENT -0.0
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT d:-0.0
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT n:0
+call c.escape
+state

@@ -17510,7 +17510,8 @@ namespace PlanController {
                     this.newWall.setThickness(thickness);
                 } else if (editableProperty === "ARC_EXTENT"){
                     const arcExtent: number = /* toRadians */(x => x * Math.PI / 180)(value != null ? /* doubleValue */(<number>value) : 0);
-                    this.wallArcExtent = Math.fround(/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
+                    // Java's Math.signum(double), which keeps a zero's sign (PlanController.java:11056, defect 496)
+                    this.wallArcExtent = Math.fround(Math.signum(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
                     this.newWall.setArcExtent(this.wallArcExtent);
                     if (this.__parent.feedbackDisplayed){
                         this.showWallAngleFeedback(this.newWall, false);
