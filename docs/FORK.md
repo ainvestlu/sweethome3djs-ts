@@ -735,6 +735,7 @@ the 15 counted are, in order:
 | 495 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall drawing state computed its typed, next and around-a-room points and its arc extents in doubles | `git log --grep "(V4-T6, defect 495)"` |
 | 496 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall drawing state took the sign of a typed arc extent with JSweet's signum, which loses the sign of -0 | `git log --grep "(V4-T6, defect 496)"` |
 | 497 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall resize state computed its point and its dimension lines in doubles, and dropped those of exactly 0.01f (item 11) | `git log --grep "(V4-T6, defect 497)"` |
+| 498 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall arc extent state computed its middle point and its press offsets in doubles | `git log --grep "(V4-T6, defect 498)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7208,6 +7209,17 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a wall resized by the mouse, with the room paths beside it.
 - Proof: 4 scenarios printed by OpenJDK 21 ("defect 497, a wall resized or bent by the mouse: a witness of WallResizeState's float steps (1-3)" and "a dimension line of 0.01 centimetre along
   a resized wall is kept ... (defect 497, item 11)"), red before the fix; 8 of the 12 steps are each red alone, the 4 others have their reason in `float-steps.txt`.
+
+### PlanController's wall arc extent state computed its middle point and its offsets in doubles (2026-12-05, viewcontroller wave, plan 4, Task 6; defect 498)
+
+- Java: `WallArcExtentState` (`PlanController.java:11358-11461`) takes the float middle of the wall's two side points (float sum, then half) and keeps the float differences between the press and
+  that middle; the magnetised arc extent is the float cast of its rounded degrees in radians.
+- Before: doubles: the press offset of a wall bent by the mouse was not Java's float, so the point handed to `getArcExtent` and the wall's arc extent came out another float.
+- After: `Math.fround` of the middle point's sums and halves, of the two offsets and of the magnetised cast; `x - deltaXToMiddlePoint` and `y - deltaYToMiddlePoint` take none, `getArcExtent`
+  rounds them at entry, their only use (V4-T3-F2).
+- Reach: a wall bent by the mouse at its middle indicator.
+- Proof: the scenario "defect 498, a wall bent by the mouse: a witness of WallArcExtentState's float steps (1-2)", printed by OpenJDK 21, red before the fix; the other steps' reasons are in
+  `float-steps.txt`.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

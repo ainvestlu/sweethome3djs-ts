@@ -17937,10 +17937,11 @@ namespace PlanController {
             if (wallPoints.length % 4 === 0){
                 leftSideMiddlePointIndex--;
             }
-            const middleX: number = (wallPoints[leftSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex][0]) / 2;
-            const middleY: number = (wallPoints[leftSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex][1]) / 2;
-            this.deltaXToMiddlePoint = this.__parent.getXLastMousePress() - middleX;
-            this.deltaYToMiddlePoint = this.__parent.getYLastMousePress() - middleY;
+            // Java's float sums, halves and differences (PlanController.java:11392-11395, defect 498)
+            const middleX: number = Math.fround(Math.fround(wallPoints[leftSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex][0]) / 2);
+            const middleY: number = Math.fround(Math.fround(wallPoints[leftSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex][1]) / 2);
+            this.deltaXToMiddlePoint = Math.fround(this.__parent.getXLastMousePress() - middleX);
+            this.deltaYToMiddlePoint = Math.fround(this.__parent.getYLastMousePress() - middleY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -17958,11 +17959,12 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
+            // Java's float cast (PlanController.java:11417, defect 498); the float differences newX and newY are rounded by getArcExtent's entry, their only receiver (V4-T3-F2)
             const newX: number = x - this.deltaXToMiddlePoint;
             const newY: number = y - this.deltaYToMiddlePoint;
             let arcExtent: number = this.getArcExtent(this.selectedWall.getXStart(), this.selectedWall.getYStart(), this.selectedWall.getXEnd(), this.selectedWall.getYEnd(), newX, newY);
             if (this.alignmentActivated || this.magnetismEnabled){
-                arcExtent = <number>/* toRadians */(x => x * Math.PI / 180)(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent)));
+                arcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent))));
             }
             this.selectedWall.setArcExtent(arcExtent);
             if (this.__parent.feedbackDisplayed){
