@@ -73792,3 +73792,115 @@ X javax.swing.undo.CannotRedoException: null
 A state
 D d2 20.997221 139.38795 20.997221 139.38795 offset=24.30502 lvl=null
 S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A elevdim d2 156.27096557617188 56.06068420410156 19.356529235839844 168.02760314941406 27.085453033447266
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 162.27096557617188 83.14613342285156
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 152.45046997070312 62.80665588378906
+M d2 ELEVATION_END 168.0276 188.3671
+V makePointVisible 152.45047 62.806656
+A move 164.05560302734375 92.6389389038086
+M d2 ELEVATION_END 188.3671 158.53482
+V makePointVisible 164.0556 92.63894
+A move 142.689453125 73.32744598388672
+M d2 ELEVATION_END 158.53482 177.84631
+V makePointVisible 142.68945 73.327446
+A escape
+M d2 ELEVATION_END 177.84631 168.02762
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 156.27097 56.060684 156.27097 56.060684 offset=27.085453 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (2)
+A prefs unit=CENTIMETER magnetism=true
+A elevdim d2 189.82809448242188 81.91722106933594 64.72298431396484 201.60626220703125 11.409320831298828
+A call d2.setPitch 0.14619062840938568
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 193.23741149902344 93.91722106933594 dup
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 182.04978942871094 122.37702941894531
+M d2 ELEVATION_END 201.60626 173.12299
+V makePointVisible 182.04979 122.37703
+A move 190.3367156982422 94.1733627319336
+M d2 ELEVATION_END 173.12299 201.323
+V makePointVisible 190.33672 94.17336
+A move 215.69998168945312 106.0483169555664
+M d2 ELEVATION_END 201.323 189.52298
+V makePointVisible 215.69998 106.04832
+A call c.setAlignmentActivated false
+A escape
+M d2 ELEVATION_END 189.52298 201.60626
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 189.8281 81.91722 189.8281 81.91722 offset=11.409321 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=10.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (3)
+A prefs unit=CENTIMETER magnetism=false
+A elevdim d2 87.5695571899414 166.00120544433594 286.1117858886719 379.99591064453125 11.038897514343262
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 93.5306625366211 177.00120544433594
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 93.5306625366211 677.001220703125
+M d2 ELEVATION_END 379.9959 286.2118
+V makePointVisible 93.53066 677.0012
+A move 93.5306625366211 -322.998779296875
+M d2 ELEVATION_END 286.2118 879.996
+V makePointVisible 93.53066 -322.99878
+A release 93.5306625366211 -322.998779296875
+U posted undoDimensionLineHeightResizeName undo=Undo undoDimensionLineHeightResizeName redo=Redo undoDimensionLineHeightResizeName significant=true
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 87.56956 166.0012 87.56956 166.0012 offset=11.0388975 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineHeightResizeName
+M d2 ELEVATION_END 879.996 379.9959
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 87.56956 166.0012 87.56956 166.0012 offset=11.0388975 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

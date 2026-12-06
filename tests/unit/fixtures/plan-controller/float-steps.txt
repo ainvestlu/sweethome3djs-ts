@@ -978,3 +978,8 @@
 # pinned   task7 :14967 Math.fround(newPitch / angleStep)) * angleStep); | killed by 1 scenario(s) (defect 525)
 # pinned   task7 :14967 Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep | killed by 4 scenario(s) (defect 526)
 # pinned   task7 :14967 Math.fround(newPitch / angleStep)) * angleStep); // Java's i | killed by 4 scenario(s) (defect 526)
+# pinned   task7 :15073 Math.fround(this.selectedDimensionLine.getElevationEnd() - t | killed by 1 scenario(s) (defect 527)
+# pinned   task7 :15086 Math.fround(y - this.__parent.getYLastMousePress()); | killed by 1 scenario(s) (defect 527)
+# pinned   task7 :15087 Math.fround(this.oldHeight - deltaY), 0.0); | killed by 2 scenario(s) (defect 527)
+# pinned   task7 :15089 Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontro | killed by 1 scenario(s) (defect 527)
+# unpinned task7 :15091 Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontro | no witness while the page's getMagnetizedLength answers a double (item 61: the harness's Java unit that a witness must agree with already returns floats, so the round is the identity there); as the piece height state's magnetised height (defect 518) (defect 527)

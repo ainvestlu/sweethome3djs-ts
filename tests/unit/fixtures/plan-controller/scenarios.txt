@@ -25918,3 +25918,46 @@ undo
 state
 redo
 state
+@ a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+elevdim d2 156.27096557617188 56.06068420410156 19.356529235839844 168.02760314941406 27.085453033447266
+new
+call c.setScale 1
+listen home
+select d2
+press 162.27096557617188 83.14613342285156 
+move 152.45046997070312 62.80665588378906
+move 164.05560302734375 92.6389389038086
+move 142.689453125 73.32744598388672
+escape
+state
+undo
+@ a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (2)
+prefs unit=CENTIMETER magnetism=true
+elevdim d2 189.82809448242188 81.91722106933594 64.72298431396484 201.60626220703125 11.409320831298828
+call d2.setPitch 0.14619062840938568
+new
+call c.setScale 10
+listen home
+select d2
+press 193.23741149902344 93.91722106933594 dup
+move 182.04978942871094 122.37702941894531
+move 190.3367156982422 94.1733627319336
+move 215.69998168945312 106.0483169555664
+call c.setAlignmentActivated false
+escape
+state
+undo
+@ a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+elevdim d2 87.5695571899414 166.00120544433594 286.1117858886719 379.99591064453125 11.038897514343262
+new
+listen home
+select d2
+press 93.5306625366211 177.00120544433594
+move 93.5306625366211 677.001220703125
+move 93.5306625366211 -322.998779296875
+release 93.5306625366211 -322.998779296875
+state
+undo
+state

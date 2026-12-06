@@ -764,6 +764,7 @@ the 15 counted are, in order:
 | 524 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line offset state computed its middle point, its offsets and its angle in doubles | `git log --grep "(V4-T7, defect 524)"` |
 | 525 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 525)"` |
 | 526 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state rounded the magnetised pitch with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 526)"` |
+| 527 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line height state computed its heights in doubles | `git log --grep "(V4-T7, defect 527)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7546,6 +7547,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` (the bridge of defect 500, V4-T5-F1).
 - Reach: an elevation dimension line turned with the mouse when the mouse point is NaN (or infinite) with magnetism or alignment on. The saturation and the -0 classes have no gesture: the quotient `newPitch / angleStep` of a pitch in [0, 2*PI) is at most 24, and a negative remainder in (-0.13, 0) needs an old pitch below the angle sum, which no scenario of the generated pools reached.
 - Proof: the scenario "a dimension line pitch magnetised by the mouse rounds its steps as Java's int Math.round: a witness of defect 526 (1)", printed by OpenJDK 21, red before the fix (the pitch is NaN, Java's 0.0); 22 of the 1 709 scenarios of the pools of defect 525 are red before and green after, all NaN.
+
+### PlanController's dimension line height state computed its heights in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 527)
+
+- Java: `DimensionLineHeightState` (`PlanController.java:13590-13668`): the old height is the float `getElevationEnd() - getElevationStart()`, the offset `deltaY = y - getYLastMousePress()` and the new height `oldHeight - deltaY` are float differences, and the length unit's magnetised and minimum lengths are floats; the elevation end is the float sum of the start and the new height.
+- Before: the core computed the differences in doubles and took the page's double minimum length (0.1) and magnetised length, so the height of an elevation dimension line differed from Java's by ulps (the minimum 0.1 against 0.1f).
+- After: `Math.fround` at each float step and at the unit's minimum and magnetised lengths (as defect 518); none for the sum with the start (`setElevationEnd` rounds).
+- Reach: an elevation dimension line resized in height with the mouse.
+- Proof: the scenarios "a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (1-3)", printed by OpenJDK 21, red before the fix, from a differential search of 3169 scenarios (`witness-search-task7.txt`); 4 of the 5 steps each red alone, the other with its reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
