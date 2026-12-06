@@ -16176,7 +16176,8 @@ namespace PlanController {
             this.selectedLabel = <Label><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             const textStyle: TextStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
-            this.deltaYToElevationPoint = this.__parent.getYLastMousePress() - (textBounds[2][1] + textBounds[3][1]) / 2;
+            // Java's float sum, quotient and difference (PlanController.java:15657, defect 543)
+            this.deltaYToElevationPoint = Math.fround(this.__parent.getYLastMousePress() - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
             this.oldElevation = this.selectedLabel.getElevation();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -16195,11 +16196,12 @@ namespace PlanController {
             const planView: PlanView = this.__parent.getView();
             const textStyle: TextStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
-            const deltaY: number = y - this.deltaYToElevationPoint - (textBounds[2][1] + textBounds[3][1]) / 2;
-            let newElevation: number = this.oldElevation - deltaY;
+            // Java's float differences and its length unit's floats (PlanController.java:15675-15680, defect 543)
+            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
+            let newElevation: number = Math.fround(this.oldElevation - deltaY);
             newElevation = Math.min(Math.max(newElevation, 0.0), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumElevation());
             if (this.magnetismEnabled){
-                newElevation = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength());
+                newElevation = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength()));
             }
             this.selectedLabel.setElevation(newElevation);
             planView.makePointVisible(x, y);

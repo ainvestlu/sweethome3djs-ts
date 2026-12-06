@@ -26842,3 +26842,43 @@ move 92.89053344726562 216.9730682373047
 escape
 state
 undo
+@ a label elevated by the mouse: a witness of LabelElevationState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+label lb1 Note 51.387916564941406 5.265253067016602
+call lb1.setAngle 0
+call lb1.setPitch 0.6290993690490723
+new
+call c.setScale 1
+listen home
+select lb1
+press 47.387916564941406 1.2652530670166016 
+move 30.638599395751953 0.038698554039001465
+move 87.17988586425781 -8.581801414489746
+move 15.068897247314453 -37.94361114501953
+call c.setDuplicationActivated true
+release 59.33470153808594 33.24346923828125
+state
+undo
+state
+redo
+state
+@ a label elevated by the mouse: a witness of LabelElevationState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+label lb1 Note 145.58213806152344 2.6946537494659424
+call lb1.setAngle 3.648379325866699
+call lb1.setPitch 0.6527820229530334
+new
+call c.setScale 0.5
+listen home
+select lb1
+press 139.58213806152344 8.694653511047363 
+move 107.5028305053711 32.312557220458984
+call c.toggleMagnetism false
+move 144.91773986816406 -23.299518585205078
+move 119.36309814453125 2.406585216522217
+release 171.0074005126953 11.589338302612305
+state
+undo
+state
+redo
+state

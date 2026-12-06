@@ -780,6 +780,7 @@ the 15 counted are, in order:
 | 540 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline resize state took the mouse's offsets in doubles | `git log --grep "(V4-T7, defect 540)"` |
 | 541 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 541)"` |
 | 542 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 542)"` |
+| 543 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 543)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7690,6 +7691,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` (defect 500's bridge, V4-T5-F1).
 - Reach: the angle turned with the mouse when the mouse point is NaN or infinite with magnetism or alignment on. The -0 and saturation classes have no gesture here (as defect 526).
 - Proof: the scenario "a label rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 542 (1)", printed by OpenJDK 21, red before the fix; 21 of the 1500 scenarios of the pools of the float defect are red before and green after, all NaN.
+
+### PlanController's label elevation state computed its elevations in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 543)
+
+- Java: `LabelElevationState` (`PlanController.java:15632-15735`): `deltaYToElevationPoint` is the float `getYLastMousePress() - (textBounds[2][1] + textBounds[3][1]) / 2`, `deltaY` and the new elevation are float differences, and the length unit's magnetised length is a float.
+- Before: the core computed the sums and the differences in doubles and took the page's double magnetised length.
+- After: `Math.fround` at each float step and at the unit's magnetised length (as defects 505, 518 and 528).
+- Reach: a label elevated with the mouse.
+- Proof: the scenarios "a label elevated by the mouse: a witness of LabelElevationState's float steps (1-2)", printed by OpenJDK 21, red before the fix, from a differential search of 1500 scenarios (`witness-search-task7.txt`); 2 of the 7 steps each red alone, the 5 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

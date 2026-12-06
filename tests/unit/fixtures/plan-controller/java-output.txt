@@ -77048,3 +77048,141 @@ LB lb1 'Note' 86.68592 198.39182 0.0 lvl=null
 S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
 A undo
 X javax.swing.undo.CannotUndoException: null
+@ a label elevated by the mouse: a witness of LabelElevationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A label lb1 Note 51.387916564941406 5.265253067016602
+A call lb1.setAngle 0
+A call lb1.setPitch 0.6290993690490723
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lb1
+A press 47.387916564941406 1.2652530670166016
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+V setResizeIndicatorVisible false
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 47.387917 1.2652531
+A move 30.638599395751953 0.038698554039001465
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+M lb1 ELEVATION 0.0 1.2265544
+V makePointVisible 30.6386 0.038698554
+V setToolTipFeedback 'elevationToolTipFeedback=1.2 cm' 30.6386 0.038698554
+A move 87.17988586425781 -8.581801414489746
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+M lb1 ELEVATION 1.2265544 9.8470545
+V makePointVisible 87.179886 -8.581801
+V setToolTipFeedback 'elevationToolTipFeedback=9.8 cm' 87.179886 -8.581801
+A move 15.068897247314453 -37.94361114501953
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+M lb1 ELEVATION 9.8470545 39.208862
+V makePointVisible 15.068897 -37.94361
+V setToolTipFeedback 'elevationToolTipFeedback=39.2 cm' 15.068897 -37.94361
+A call c.setDuplicationActivated true
+A release 59.33470153808594 33.24346923828125
+U posted undoLabelRaiseName undo=Undo undoLabelRaiseName redo=Redo undoLabelRaiseName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 51.387917 5.265253 0.0
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+LB lb1 'Note' 51.387917 5.265253 0.0 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoLabelRaiseName
+M lb1 ELEVATION 39.208862 0.0
+M selection lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+LB lb1 'Note' 51.387917 5.265253 0.0 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoLabelRaiseName
+M lb1 ELEVATION 0.0 39.208862
+M selection lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+LB lb1 'Note' 51.387917 5.265253 0.0 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a label elevated by the mouse: a witness of LabelElevationState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A label lb1 Note 145.58213806152344 2.6946537494659424
+A call lb1.setAngle 3.648379325866699
+A call lb1.setPitch 0.6527820229530334
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lb1
+A press 139.58213806152344 8.694653511047363
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V setResizeIndicatorVisible false
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 139.58214 8.6946535
+A move 107.5028305053711 32.312557220458984
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V makePointVisible 107.50283 32.312557
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 107.50283 32.312557
+A call c.toggleMagnetism false
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V makePointVisible 107.50283 32.312557
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 107.50283 32.312557
+A move 144.91773986816406 -23.299518585205078
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+M lb1 ELEVATION 0.0 31.994173
+V makePointVisible 144.91774 -23.299519
+V setToolTipFeedback 'elevationToolTipFeedback=32 cm' 144.91774 -23.299519
+A move 119.36309814453125 2.406585216522217
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+M lb1 ELEVATION 31.994173 6.288069
+V makePointVisible 119.3631 2.4065852
+V setToolTipFeedback 'elevationToolTipFeedback=6.3 cm' 119.3631 2.4065852
+A release 171.0074005126953 11.589338302612305
+U posted undoLabelRaiseName undo=Undo undoLabelRaiseName redo=Redo undoLabelRaiseName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 145.58214 2.6946537 3.6483793
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+LB lb1 'Note' 145.58214 2.6946537 3.6483793 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoLabelRaiseName
+M lb1 ELEVATION 6.288069 0.0
+M selection lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+LB lb1 'Note' 145.58214 2.6946537 3.6483793 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoLabelRaiseName
+M lb1 ELEVATION 0.0 6.288069
+M selection lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+LB lb1 'Note' 145.58214 2.6946537 3.6483793 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
