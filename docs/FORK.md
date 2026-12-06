@@ -738,6 +738,7 @@ the 15 counted are, in order:
 | 498 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall arc extent state computed its middle point and its press offsets in doubles | `git log --grep "(V4-T6, defect 498)"` |
 | 499 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece rotation state computed its angles in doubles | `git log --grep "(V4-T6, defect 499)"` |
 | 500 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece rotation state rounded with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T6, defect 500)"` |
+| 501 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece pitch state took the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 501)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7243,6 +7244,16 @@ the hit-test queries, item 24, are out of scope).
   `BigInt.asIntN(64, ...)` for the long sum and `%` for its remainder in the tool tip. Tested on its own in `tests/unit/core/Math.test.mjs` (values printed by OpenJDK 21).
 - Reach: a piece turned by the mouse to a point the view gives as NaN.
 - Proof: the scenario "a piece turned by the mouse to a NaN point ... (defect 500)", printed by OpenJDK 21, red before the fix.
+
+### PlanController's piece pitch state took the mouse's offsets as doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 501)
+
+- Java: `PieceOfFurniturePitchRotationState.moveMouse` (`PlanController.java:11629-11636`) computes `(float)(oldPitch - (y - yPress) * cos(angle) * PI / 360 + (x - xPress) * sin(angle) * PI / 360)`:
+  `y - getYLastMousePress()` and `x - getXLastMousePress()` are float differences, the rest double, then cast.
+- Before: the differences and the result were doubles: a piece pitched by the mouse got another float pitch (`M p1 PITCH`) and another tool tip.
+- After: `Math.fround` of the two differences and of the result (the pitch also goes to the tool tip and to the `1E-8` test, not only to `setPitch`).
+- Reach: a piece pitched by the mouse at its pitch indicator.
+- Proof: 2 scenarios printed by OpenJDK 21 ("defect 501, a piece pitched by the mouse: a witness ... (1-2)"), red before the fix; each of the 3 steps red alone (`float-steps.txt`). A coverage
+  scenario pitches a piece back under 1E-8.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

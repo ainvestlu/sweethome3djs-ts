@@ -66447,3 +66447,155 @@ V setResizeIndicatorVisible true
 A state
 P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 501, a piece pitched by the mouse: a witness of PieceOfFurniturePitchRotationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 49.3013916015625 42.28566360473633 157.61190795898438 276.13787841796875 135.08184814453125 0 4.83799934387207
+A call p1.setPitch 1.9655731916427612
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 295.6783142089844 164.69100952148438
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'pitchRotationToolTipFeedback=113' 295.6783 164.69101
+A move 306.9991149902344 137.50958251953125
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 1.9655732 1.8972757
+V setToolTipFeedback 'pitchRotationToolTipFeedback=109' 306.9991 137.50958
+A move 255.7803955078125 148.72357177734375
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 1.8972757 2.328462
+V setToolTipFeedback 'pitchRotationToolTipFeedback=133' 255.7804 148.72357
+A move 1.6777217E7 191.65188598632812
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 2.328462 3.8498063
+V setToolTipFeedback 'pitchRotationToolTipFeedback=-139' 1.6777216E7 191.65189
+A release 283.6177673339844 161.052001953125
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 276.13788 135.08185 elev=0.0 angle=4.8379993 49.30139x42.285664x157.61191 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoPieceOfFurnitureRotationName
+M p1 PITCH 3.8498063 1.9655732
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 276.13788 135.08185 elev=0.0 angle=4.8379993 49.30139x42.285664x157.61191 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoPieceOfFurnitureRotationName
+M p1 PITCH 1.9655732 3.8498063
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 276.13788 135.08185 elev=0.0 angle=4.8379993 49.30139x42.285664x157.61191 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ defect 501, a piece pitched by the mouse: a witness of PieceOfFurniturePitchRotationState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 22.837371826171875 20.1395320892334 177.01132202148438 1.3450889587402344 0.00020051781029906124 74.32101440429688 1.0021530389785767
+A call p1.setPitch 0.3341585099697113
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press -14.730673789978027 -4.612827777862549
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'pitchRotationToolTipFeedback=19' -14.730674 -4.612828
+A move -42.03289031982422 14.923954010009766
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.3341585 0.041588288
+V setToolTipFeedback 'pitchRotationToolTipFeedback=2' -42.03289 14.923954
+A call c.toggleMagnetism false
+A move 12.066485404968262 17.14923858642578
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.041588288 0.4289431
+V setToolTipFeedback 'pitchRotationToolTipFeedback=25' 12.066485 17.149239
+A call c.setAlignmentActivated true
+A move -12.246261596679688 18.275428771972656
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.4289431 0.24487065
+V setToolTipFeedback 'pitchRotationToolTipFeedback=14' -12.246262 18.275429
+A escape
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.24487065 0.3341585
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 1.345089 2.0051781E-4 elev=74.321014 angle=1.002153 22.837372x20.139532x177.01132 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a piece pitched back to a pitch under 1E-8 has a zero pitch
+A piece p1 60 40 80 100 100 0 0
+A call p1.setPitch 5.0E-9
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 68.75192260742188 120.83204650878906
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'pitchRotationToolTipFeedback=0' 68.75192 120.83205
+A move 78.75192260742188 120.83204650878906
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 5.0000004E-9 0.0
+V setToolTipFeedback 'pitchRotationToolTipFeedback=0' 78.75192 120.83205
+A move 68.75192260742188 120.83204650878906
+V setToolTipFeedback 'pitchRotationToolTipFeedback=0' 68.75192 120.83205
+A release 68.75192260742188 120.83204650878906
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor HEIGHT
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureRotationName
+M p1 PITCH 0.0 5.0000004E-9
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoPieceOfFurnitureRotationName
+M p1 PITCH 5.0000004E-9 0.0
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

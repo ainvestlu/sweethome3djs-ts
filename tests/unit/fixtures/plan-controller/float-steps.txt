@@ -795,3 +795,6 @@
 # pinned   task6 :12564 Math.fround(newAngle / angleStep)) * angleStep); | killed by 3 scenario(s) (defect 499)
 # pinned   task6 :12564 Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep | killed by 4 scenario(s) (defect 500)
 # pinned   task6 :12564 Math.fround(newAngle / angleStep)) * angleStep); // Java's i | killed by 4 scenario(s) (defect 500)
+# pinned   task6 :12712 Math.fround(this.oldPitch - Math.fround(y - this.__parent.ge | killed by 1 scenario(s) (defect 501)
+# pinned   task6 :12712 Math.fround(y - this.__parent.getYLastMousePress()) * Math.c | killed by 1 scenario(s) (defect 501)
+# pinned   task6 :12712 Math.fround(x - this.__parent.getXLastMousePress()) * Math.s | killed by 1 scenario(s) (defect 501)

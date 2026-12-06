@@ -23794,3 +23794,53 @@ call c.toggleMagnetism true
 move 90 NaN
 release 90 90
 state
+@ defect 501, a piece pitched by the mouse: a witness of PieceOfFurniturePitchRotationState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+piece p1 49.3013916015625 42.28566360473633 157.61190795898438 276.13787841796875 135.08184814453125 0 4.83799934387207
+call p1.setPitch 1.9655731916427612
+new
+call c.setScale 0.5
+listen home
+select p1
+press 295.6783142089844 164.69100952148438
+move 306.9991149902344 137.50958251953125
+move 255.7803955078125 148.72357177734375
+move 1.6777217E7 191.65188598632812
+release 283.6177673339844 161.052001953125
+state
+undo
+state
+redo
+state
+@ defect 501, a piece pitched by the mouse: a witness of PieceOfFurniturePitchRotationState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+piece p1 22.837371826171875 20.1395320892334 177.01132202148438 1.3450889587402344 0.00020051781029906124 74.32101440429688 1.0021530389785767
+call p1.setPitch 0.3341585099697113
+new
+call c.setScale 1
+listen home
+select p1
+press -14.730673789978027 -4.612827777862549
+move -42.03289031982422 14.923954010009766
+call c.toggleMagnetism false
+move 12.066485404968262 17.14923858642578
+call c.setAlignmentActivated true
+move -12.246261596679688 18.275428771972656
+escape
+state
+undo
+@ a piece pitched back to a pitch under 1E-8 has a zero pitch
+piece p1 60 40 80 100 100 0 0
+call p1.setPitch 5.0E-9
+new
+listen home
+select p1
+press 68.75192260742188 120.83204650878906
+move 78.75192260742188 120.83204650878906
+move 68.75192260742188 120.83204650878906
+release 68.75192260742188 120.83204650878906
+state
+undo
+state
+redo
+state
