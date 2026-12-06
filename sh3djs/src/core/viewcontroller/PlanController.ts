@@ -14052,9 +14052,10 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            let newElevation: number = <number>(this.oldElevation - (y - this.__parent.getYLastMousePress()));
+            // Java's float difference and cast and the float minimum (PlanController.java:12646-12650, defect 517)
+            let newElevation: number = Math.fround(this.oldElevation - Math.fround(y - this.__parent.getYLastMousePress()));
             const levels: Array<Level> = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getLevels();
-            const minimumElevation: number = /* size */(<number>levels.length) === 0 ? 10 : 10 + /* get */levels[0].getElevation();
+            const minimumElevation: number = /* size */(<number>levels.length) === 0 ? 10 : Math.fround(10 + /* get */levels[0].getElevation());
             newElevation = Math.min(Math.max(newElevation, minimumElevation), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumElevation());
             this.selectedCamera.setZ(newElevation);
             if (this.__parent.feedbackDisplayed){
@@ -14092,7 +14093,7 @@ namespace PlanController {
         getToolTipFeedbackText(elevation: number): string {
             let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.cameraElevationToolTipFeedback, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getFormatWithUnit().format(elevation));
             if (!this.selectedCamera.isFixedSize() && elevation >= 70 && elevation <= 218.75){
-                toolTipFeedbackText += "<br>" + CoreTools.format(this.observerHeightToolTipFeedback, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getFormatWithUnit().format(elevation * 15 / 14));
+                toolTipFeedbackText += "<br>" + CoreTools.format(this.observerHeightToolTipFeedback, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getFormatWithUnit().format(Math.fround(Math.fround(elevation * 15) / 14))); // Java's float product and quotient (PlanController.java:12683, defect 517)
             }
             return toolTipFeedbackText;
         }

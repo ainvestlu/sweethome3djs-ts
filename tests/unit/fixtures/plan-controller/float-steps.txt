@@ -885,3 +885,8 @@
 # pinned   task6 :13951 Math.fround(this.oldPitch + Math.fround(y - this.__parent.ge | killed by 1 scenario(s) (defect 515)
 # pinned   task6 :13951 Math.fround(y - this.__parent.getYLastMousePress()) * Math.c | killed by 1 scenario(s) (defect 515)
 # pinned   task6 :13951 Math.fround(x - this.__parent.getXLastMousePress()) * Math.s | killed by 1 scenario(s) (defect 515)
+# pinned   task6 :14056 Math.fround(this.oldElevation - Math.fround(y - this.__paren | killed by 1 scenario(s) (defect 517)
+# pinned   task6 :14056 Math.fround(y - this.__parent.getYLastMousePress())); | killed by 1 scenario(s) (defect 517)
+# pinned   task6 :14058 Math.fround(10 + /* get */levels[0].getElevation()); | killed by 1 scenario(s) (defect 517)
+# pinned   task6 :14096 Math.fround(Math.fround(elevation * 15) / 14))); // Java's f | killed by 1 scenario(s) (defect 517)
+# pinned   task6 :14096 Math.fround(elevation * 15) / 14))); // Java's float product | killed by 1 scenario(s) (defect 517)

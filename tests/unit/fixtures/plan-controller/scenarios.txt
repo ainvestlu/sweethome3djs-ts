@@ -24600,3 +24600,75 @@ move NaN 230
 move 230 240
 release 230 240
 state
+@ defect 517, the observer's elevation changed by the mouse: a witness (1)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 219.7389373779297
+call obs.setY 1.5367101430892944
+call obs.setYaw 1.658983826637268
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 230.90965270996094 2.524380683898926
+move 225.43272399902344 -25.85062026977539
+move 223.4416961669922 26.277942657470703
+call c.setAlignmentActivated true
+move 214.40328979492188 31.934471130371094
+escape
+state
+undo
+@ defect 517, the observer's elevation changed by the mouse: a witness (2)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0
+level l0 L0 14.949999809265137 12 250
+call obs.setZ 150
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 200 188.7857208251953
+move 200 1088.7857666015625
+release 200 1088.7857666015625
+state
+@ defect 517, the observer's elevation changed by the mouse: a witness (3)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0
+call obs.setZ 150.22000122070312
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 200 188.7857208251953
+release 200 188.7857208251953
+state
+@ defect 517, the observer's elevation changed by the mouse: a witness (4)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0
+call obs.setZ 153.2066650390625
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 200 188.7857208251953
+release 200 188.7857208251953
+state
+@ defect 517, the observer's elevation dragged by the mouse to a sum that shows as another tenth as a double: the tool tip (5)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0
+call obs.setZ 127.58379364013672
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 200 188.7857208251953
+move 200 179.51951599121094
+release 200 179.51951599121094
+state

@@ -754,6 +754,7 @@ the 15 counted are, in order:
 | 514 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer yaw state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 514)"` |
 | 515 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer pitch state took the mouse's offsets and its sum as doubles | `git log --grep "(V4-T6, defect 515)"` |
 | 516 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer pitch state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 516)"` |
+| 517 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer elevation state computed its elevation, its minimum and its observer height as doubles | `git log --grep "(V4-T6, defect 517)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
@@ -7415,6 +7416,16 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToLong` and `%` on the BigInt (as defects 500, 502, 504 and 514; no sum here).
 - Reach: the observer camera pitched by the mouse to a point the view gives as NaN.
 - Proof: the scenario "the observer's pitch changed by the mouse to a NaN point ... (defect 516)", printed by OpenJDK 21 (Java prints `0`), red before the fix.
+
+### PlanController's observer elevation state computed its elevation, its minimum and its observer height as doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 517)
+
+- Java: `CameraElevationState.moveMouse` (`PlanController.java:12646-12650`) computes `(float)(oldElevation - (y - yPress))`, the minimum `10 + levels.get(0).getElevation()` (a float sum) and clamps; the tool tip
+  (`:12683`) prints the observer height `elevation * 15 / 14`: floats all along.
+- Before: doubles: the elevation, the minimum above the lowest level and the observer height of the tool tip differed from Java's floats in the tenth the tool tip prints.
+- After: `Math.fround` of the difference, of the sum and, in the tool tip, of the product and of the quotient. The maximum elevation keeps the page's answer (it only goes to `setZ`, which rounds).
+- Reach: the observer camera raised or lowered by the mouse at its elevation indicator.
+- Proof: scenarios printed by OpenJDK 21 ("defect 517, the observer's elevation changed by the mouse: a witness ..."), red before the fix; the tool tip's rounds are pinned by elevations chosen so that the double and the float
+  show another tenth (`gentie12.mjs`, `gentie13.mjs`); each of the 5 steps red alone (`float-steps.txt`).
 
 ### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
 

@@ -69035,3 +69035,200 @@ V setCursor SELECTION
 V setResizeIndicatorVisible true
 A state
 S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 517, the observer's elevation changed by the mouse: a witness (1)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 219.7389373779297
+A call obs.setY 1.5367101430892944
+A call obs.setYaw 1.658983826637268
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 230.90965270996094 2.524380683898926
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=170 cm<br>observerHeightToolTipFeedback=182.1 cm' 230.90965 2.5243807
+A move 225.43272399902344 -25.85062026977539
+V makeSelectionVisible
+M obs Z 170.0 198.375
+V makeSelectionVisible
+M obs WIDTH 48.57143 56.67857
+V makeSelectionVisible
+M obs DEPTH 19.428572 22.671429
+V makeSelectionVisible
+M obs HEIGHT 182.14285 212.54465
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=198.4 cm<br>observerHeightToolTipFeedback=212.5 cm' 225.43272 -25.85062
+A move 223.4416961669922 26.277942657470703
+V makeSelectionVisible
+M obs Z 198.375 146.24643
+V makeSelectionVisible
+M obs WIDTH 56.67857 41.784695
+V makeSelectionVisible
+M obs DEPTH 22.671429 16.713877
+V makeSelectionVisible
+M obs HEIGHT 212.54465 156.69261
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=146.2 cm<br>observerHeightToolTipFeedback=156.7 cm' 223.4417 26.277943
+A call c.setAlignmentActivated true
+A move 214.40328979492188 31.934471130371094
+V makeSelectionVisible
+M obs Z 146.24643 140.5899
+V makeSelectionVisible
+M obs WIDTH 41.784695 40.168545
+V makeSelectionVisible
+M obs DEPTH 16.713877 16.067417
+V makeSelectionVisible
+M obs HEIGHT 156.69261 150.63205
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=140.6 cm<br>observerHeightToolTipFeedback=150.6 cm' 214.40329 31.934471
+A escape
+V makeSelectionVisible
+M obs Z 140.5899 170.0
+V makeSelectionVisible
+M obs WIDTH 40.168545 48.57143
+V makeSelectionVisible
+M obs DEPTH 16.067417 19.428572
+V makeSelectionVisible
+M obs HEIGHT 150.63205 182.14285
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ defect 517, the observer's elevation changed by the mouse: a witness (2)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0
+A level l0 L0 14.949999809265137 12 250
+A call obs.setZ 150
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 200 188.7857208251953
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=150 cm<br>observerHeightToolTipFeedback=160.7 cm' 200.0 188.78572
+A move 200 1088.7857666015625
+V makeSelectionVisible
+M obs Z 150.0 24.95
+V makeSelectionVisible
+M obs WIDTH 42.857143 20.0
+V makeSelectionVisible
+M obs DEPTH 17.142857 8.0
+V makeSelectionVisible
+M obs HEIGHT 160.71428 26.732143
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=25 cm' 200.0 1088.7858
+A release 200 1088.7857666015625
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+LV l0 14.95 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 517, the observer's elevation changed by the mouse: a witness (3)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0
+A call obs.setZ 150.22000122070312
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 200 188.7857208251953
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=150.2 cm<br>observerHeightToolTipFeedback=160.9 cm' 200.0 188.78572
+A release 200 188.7857208251953
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ELEVATION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 517, the observer's elevation changed by the mouse: a witness (4)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0
+A call obs.setZ 153.2066650390625
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 200 188.7857208251953
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=153.2 cm<br>observerHeightToolTipFeedback=164.2 cm' 200.0 188.78572
+A release 200 188.7857208251953
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ELEVATION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 517, the observer's elevation dragged by the mouse to a sum that shows as another tenth as a double: the tool tip (5)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0
+A call obs.setZ 127.58379364013672
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 200 188.7857208251953
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=127.6 cm<br>observerHeightToolTipFeedback=136.7 cm' 200.0 188.78572
+A move 200 179.51951599121094
+V makeSelectionVisible
+M obs Z 127.58379 136.85
+V makeSelectionVisible
+M obs WIDTH 36.45251 39.100002
+V makeSelectionVisible
+M obs DEPTH 14.581005 15.64
+V makeSelectionVisible
+M obs HEIGHT 136.69693 146.625
+V setToolTipFeedback '<html>cameraElevationToolTipFeedback=136.9 cm<br>observerHeightToolTipFeedback=146.6 cm' 200.0 179.51952
+A release 200 179.51951599121094
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
