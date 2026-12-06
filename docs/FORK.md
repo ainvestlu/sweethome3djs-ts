@@ -777,6 +777,7 @@ the 15 counted are, in order:
 | 537 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 537)"` |
 | 538 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline states computed their segment lengths and angles in doubles | `git log --grep "(V4-T7, defect 538)"` |
 | 539 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline drawing state computed its typed values, its angles and its default length in doubles | `git log --grep "(V4-T7, defect 539)"` |
+| 540 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline resize state took the mouse's offsets in doubles | `git log --grep "(V4-T7, defect 540)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7663,6 +7664,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step; none where the receiver rounds (`setPoint`, `addPoint`, the polyline's constructor: V4-T3-F2).
 - Reach: a polyline drawn with the mouse and typed with the keyboard (X, Y, LENGTH, ANGLE), in centimetre or inches.
 - Proof: the scenarios "a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (1-7)", printed by OpenJDK 21, red before the fix, from a differential search of 1507 scenarios (`witness-search-task7.txt`); 12 of the 13 steps each red alone, the other with its reason (`float-steps.txt`).
+
+### PlanController's polyline resize state took the mouse's offsets in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 540)
+
+- Java: `PolylineResizeState` (`PlanController.java:15389-15512`): `deltaXToResizePoint` and `deltaYToResizePoint` are the float differences of the press and the point; the dragged point `x - deltaXToResizePoint` is a float.
+- Before: the core kept the offsets in doubles (the same as defect 531's room point).
+- After: `Math.fround` of the two differences; none for the dragged point, whose receivers round (`PointWithAngleMagnetism` and `setPoint`: V4-T3-F2).
+- Reach: a polyline point dragged with the mouse.
+- Proof: the scenarios "a polyline point resized by the mouse: a witness of PolylineResizeState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1200 scenarios (`witness-search-task7.txt`); 1 of the 2 steps each red alone, the other with its reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

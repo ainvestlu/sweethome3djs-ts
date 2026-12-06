@@ -26785,3 +26785,24 @@ move 114.01887512207031 100
 press 114.01887512207031 100
 call c.setEditionActivated false
 state
+@ a polyline point resized by the mouse: a witness of PolylineResizeState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+poly pl1 1.2385873794555664,207.51649475097656;60.26810836791992,276.5990295410156;126.1953125,206.27516174316406;187.61895751953125,273.0693054199219;246.75743103027344,204.31097412109375 thickness=5.452733993530273 closed=false
+new
+call c.setScale 0.01
+listen home
+select pl1
+press 56.26810836791992 278.5990295410156 
+move 63.90134048461914 310.35443115234375
+call c.setAlignmentActivated true
+move 32.84220886230469 251.0173797607422
+call c.toggleMagnetism true
+call c.setDuplicationActivated false
+move 21.266315460205078 287.8636779785156
+call c.setAlignmentActivated true
+release 58.10095977783203 294.4929504394531
+state
+undo
+state
+redo
+state

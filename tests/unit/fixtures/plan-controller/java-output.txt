@@ -76878,3 +76878,75 @@ V makePointVisible 418.81885 100.0
 A state
 PL n1 [[114.018875, 100.0], [418.81885, 100.0]] closed=false th=2.54 lvl=null
 S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a polyline point resized by the mouse: a witness of PolylineResizeState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A poly pl1 1.2385873794555664,207.51649475097656;60.26810836791992,276.5990295410156;126.1953125,206.27516174316406;187.61895751953125,273.0693054199219;246.75743103027344,204.31097412109375 thickness=5.452733993530273 closed=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection pl1
+A press 56.26810836791992 278.5990295410156
+V setResizeIndicatorVisible false
+M pl1 POINTS [[1.2385874, 207.5165], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[1.2385864, 207.5165], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90.9 cm<br>polylineSegmentAngleToolTipFeedback=-50' 56.26811 278.59903
+V makePointVisible 56.26811 278.59903
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90.9 cm<br>polylineSegmentAngleToolTipFeedback=-50' 56.26811 278.59903
+A move 63.90134048461914 310.35443115234375
+M pl1 POINTS [[1.2385864, 207.5165], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[8.871819, 239.2719], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=63.5 cm<br>polylineSegmentAngleToolTipFeedback=-44' 63.90134 310.35443
+V makePointVisible 63.90134 310.35443
+A call c.setAlignmentActivated true
+M pl1 POINTS [[8.871819, 239.2719], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-35' 63.90134 310.35443
+V makePointVisible 63.90134 310.35443
+A move 32.84220886230469 251.0173797607422
+M pl1 POINTS [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[-10.44257, 205.88835], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-45' 32.84221 251.01738
+V makePointVisible 32.84221 251.01738
+A call c.toggleMagnetism true
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-45' 32.84221 251.01738
+V makePointVisible 32.84221 251.01738
+A call c.setDuplicationActivated false
+A move 21.266315460205078 287.8636779785156
+M pl1 POINTS [[-10.44257, 205.88835], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-35' 21.266315 287.86368
+V makePointVisible 21.266315 287.86368
+A call c.setAlignmentActivated true
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-35' 21.266315 287.86368
+V makePointVisible 21.266315 287.86368
+A release 58.10095977783203 294.4929504394531
+U posted undoPolylineResizeName undo=Undo undoPolylineResizeName redo=Redo undoPolylineResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+PL pl1 [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] closed=false th=5.452734 lvl=null
+S SEL pl1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+U undo Undo undoPolylineResizeName
+M pl1 POINTS [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[1.2385874, 207.5165], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+M selection pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+PL pl1 [[1.2385874, 207.5165], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] closed=false th=5.452734 lvl=null
+S SEL pl1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A redo
+U redo Redo undoPolylineResizeName
+M pl1 POINTS [[1.2385874, 207.5165], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]]
+M selection pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+PL pl1 [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] closed=false th=5.452734 lvl=null
+S SEL pl1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01

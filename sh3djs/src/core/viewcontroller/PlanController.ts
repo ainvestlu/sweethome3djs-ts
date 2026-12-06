@@ -19144,8 +19144,9 @@ namespace PlanController {
             const polylinePoints: number[][] = this.selectedPolyline.getPoints();
             this.oldX = polylinePoints[this.polylinePointIndex][0];
             this.oldY = polylinePoints[this.polylinePointIndex][1];
-            this.deltaXToResizePoint = this.__parent.getXLastMousePress() - this.oldX;
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - this.oldY;
+            // Java's float differences (PlanController.java:15432-15433, defect 540)
+            this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - this.oldX);
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
