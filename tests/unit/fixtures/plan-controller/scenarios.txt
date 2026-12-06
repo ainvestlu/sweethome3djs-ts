@@ -24587,3 +24587,16 @@ undo
 state
 redo
 state
+@ the observer's pitch changed by the mouse to a NaN point: the tool tip shows Java's long Math.round of NaN degrees, 0, and the remainder of 360 (defect 516)
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0.5
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 222.63 212.36
+move NaN 230
+move 230 240
+release 230 240
+state

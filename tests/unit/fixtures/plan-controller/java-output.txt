@@ -69002,3 +69002,36 @@ A redo
 X javax.swing.undo.CannotRedoException: null
 A state
 S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the observer's pitch changed by the mouse to a NaN point: the tool tip shows Java's long Math.round of NaN degrees, 0, and the remainder of 360 (defect 516)
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 222.63 212.36
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=11' 222.63 212.36
+A move NaN 230
+V makeSelectionVisible
+M obs PITCH 0.19634955 NaN
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=0' NaN 230.0
+A move 230 240
+V makeSelectionVisible
+M obs PITCH NaN 0.377192
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=22' 230.0 240.0
+A release 230 240
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

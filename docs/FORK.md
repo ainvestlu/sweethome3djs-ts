@@ -753,6 +753,7 @@ the 15 counted are, in order:
 | 513 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer yaw state computed its angles in doubles | `git log --grep "(V4-T6, defect 513)"` |
 | 514 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer yaw state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 514)"` |
 | 515 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer pitch state took the mouse's offsets and its sum as doubles | `git log --grep "(V4-T6, defect 515)"` |
+| 516 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer pitch state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 516)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
@@ -7406,6 +7407,14 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the observer camera pitched by the mouse at its pitch indicator.
 - Proof: 3 scenarios printed by OpenJDK 21 ("defect 515, the observer's pitch changed by the mouse: a witness ... (1-3)"), red before the fix; the sum is pinned by old pitches chosen next to a half degree
   (`gentie11.mjs`); each of the 3 steps red alone (`float-steps.txt`).
+
+### PlanController's observer pitch state rounded its tool tip with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 516)
+
+- Java: the pitch tool tip (`PlanController.java:12603-12604`) prints `Math.round(Math.toDegrees(angle)) % 360`: `Math.round(double)` is a long (0 for NaN), its remainder keeps the sign.
+- Before: JavaScript's `Math.round`: a camera pitched by the mouse to a NaN point (the clamps keep NaN) printed `NaN` where Java prints `0`.
+- After: `Math.roundToLong` and `%` on the BigInt (as defects 500, 502, 504 and 514; no sum here).
+- Reach: the observer camera pitched by the mouse to a point the view gives as NaN.
+- Proof: the scenario "the observer's pitch changed by the mouse to a NaN point ... (defect 516)", printed by OpenJDK 21 (Java prints `0`), red before the fix.
 
 ### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
 
