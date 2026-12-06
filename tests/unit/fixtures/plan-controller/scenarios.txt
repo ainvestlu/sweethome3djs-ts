@@ -26607,3 +26607,181 @@ undo
 state
 redo
 state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+wall w0 186.77186584472656 118.90923309326172 57.257205963134766 23.292261123657227 13.092599868774414 250
+new
+call c.setScale 3
+listen home
+mode POLYLINE_CREATION
+dblclick 101.9117202758789 101.69583892822266
+move 6.340865135192871 354.11614990234375
+press 6.340865135192871 354.11614990234375 
+release 6.340865135192871 354.11614990234375
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0.4271761476993561
+call c.updateEditableProperty e:Y 97.52184295654297
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:0.0015028899698518218
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT d:0.0008677607262507081
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:12.301833741366863
+call c.setEditionActivated false
+escape
+state
+undo
+state
+redo
+state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (2)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 1
+listen home
+mode POLYLINE_CREATION
+move 395.3351745605469 267.2584533691406
+press 395.3351745605469 267.2584533691406 dup
+release 395.3351745605469 267.2584533691406
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0.0004011860291939229
+call c.updateEditableProperty e:Y -0.36066654324531555
+call c.setEditionActivated true
+call c.updateEditableProperty e:THICKNESS 0.0017360650235787034
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0.00015196263848338276
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE 61.96430587768555
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+escape
+state
+undo
+state
+redo
+state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 0.5
+listen home
+mode POLYLINE_CREATION
+move 69.24093627929688 60.26561737060547
+press 69.24093627929688 60.26561737060547 magnet
+release 69.24093627929688 60.26561737060547
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 219.7653045654297
+call c.updateEditableProperty e:Y 0.000017297610611421987
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH n:54
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:7.600680626928806
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:0.0018596616541035475
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:THICKNESS 0.00002529746780055575
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (4)
+prefs unit=CENTIMETER magnetism=false
+wall w0 197.90777587890625 11.417171478271484 138.67442321777344 225.12115478515625 9.44212818145752 250
+new
+call c.setScale 2
+listen home
+mode POLYLINE_CREATION
+move 14.492318153381348 395.3673095703125
+press 14.492318153381348 395.3673095703125 dup
+release 14.492318153381348 395.3673095703125
+call c.setEditionActivated true
+call c.updateEditableProperty e:X d:0.000498632840346545
+call c.updateEditableProperty e:Y d:291.3696519099176
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 297.81298828125
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:138.99255604483187
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:THICKNESS d:0.0015961012290790677
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+dblclick 14.492318153381348 395.3673095703125
+state
+undo
+state
+redo
+state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (5)
+prefs unit=CENTIMETER magnetism=true
+wall w0 159.31455993652344 232.26380920410156 194.2010040283203 107.10684204101562 17.477861404418945 250
+new
+call c.setScale 0.5
+listen home
+mode POLYLINE_CREATION
+dblclick 100.14015197753906 99.12803649902344
+move 37.69865798950195 119.93954467773438
+press 37.69865798950195 119.93954467773438 magnet
+release 37.69865798950195 119.93954467773438
+call c.setEditionActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH n:42
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:42.27500128559768
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:-5.4819870460778475
+dblclick 37.69865798950195 119.93954467773438
+state
+undo
+state
+redo
+state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (6)
+prefs unit=CENTIMETER magnetism=true
+wall w0 90.73335266113281 206.11741638183594 154.8375244140625 92.75442504882812 13.57125186920166 250
+new
+call c.setScale 2
+listen home
+mode POLYLINE_CREATION
+move 234.73757934570312 160.77297973632812
+press 234.73757934570312 160.77297973632812 
+release 234.73757934570312 160.77297973632812
+call c.setEditionActivated true
+call c.updateEditableProperty e:X d:43.82511414587498
+call c.updateEditableProperty e:Y 1.0337605476379395
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0.0003086076467297971
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:75
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 311.5913391113281
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (7)
+prefs unit=INCH magnetism=false
+new
+listen home
+mode POLYLINE_CREATION
+move 114.01887512207031 100
+press 114.01887512207031 100
+call c.setEditionActivated false
+state

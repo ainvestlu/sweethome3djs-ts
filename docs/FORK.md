@@ -776,6 +776,7 @@ the 15 counted are, in order:
 | 536 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 536)"` |
 | 537 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 537)"` |
 | 538 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline states computed their segment lengths and angles in doubles | `git log --grep "(V4-T7, defect 538)"` |
+| 539 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline drawing state computed its typed values, its angles and its default length in doubles | `git log --grep "(V4-T7, defect 539)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7654,6 +7655,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step.
 - Reach: a polyline drawn or resized with the mouse or the keyboard: its tool tip and its angle feedback.
 - Proof: the scenarios "a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (1-5)", printed by OpenJDK 21, red before the fix, from a differential search of 3406 scenarios (`witness-search-task7.txt`); 16 of the 19 steps each red alone, the 3 others with their reason (`float-steps.txt`).
+
+### PlanController's polyline drawing state computed its typed values, its angles and its default length in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 539)
+
+- Java: `PolylineDrawingState` (`PlanController.java:15018-15388`): the typed X, Y, LENGTH and ANGLE are `floatValue()`, clamped with `100000f`, the float maximum length and `0.001f`, the new segment takes its angle from float differences, and the default length in inches is the float `LengthUnit.footToCentimeter(10)`.
+- Before: the core assigned the typed values without rounding, subtracted in doubles, and used the page's double for 10 feet.
+- After: `Math.fround` at each float step; none where the receiver rounds (`setPoint`, `addPoint`, the polyline's constructor: V4-T3-F2).
+- Reach: a polyline drawn with the mouse and typed with the keyboard (X, Y, LENGTH, ANGLE), in centimetre or inches.
+- Proof: the scenarios "a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (1-7)", printed by OpenJDK 21, red before the fix, from a differential search of 1507 scenarios (`witness-search-task7.txt`); 12 of the 13 steps each red alone, the other with its reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -18908,7 +18908,8 @@ namespace PlanController {
             } else {
                 if (this.newPolyline == null){
                     const lengthUnit: any = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit();
-                    const defaultLength: number = lengthUnit.isMetric() ? 300 : LengthUnit.footToCentimeter(10);
+                    // Java's float length (PlanController.java:15225-15227, defect 539); the sum takes no round: the Polyline rounds its points (V4-T3-F2)
+                    const defaultLength: number = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.newPolyline = this.createAndSelectPolyline(this.xPreviousPoint, this.yPreviousPoint, this.xPreviousPoint + defaultLength, this.yPreviousPoint);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
@@ -18934,7 +18935,8 @@ namespace PlanController {
             const points: number[][] = this.newPolyline.getPoints();
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
-            let previousSegmentAngle: number = Math.PI - Math.atan2(points[points.length - 2][1] - points[points.length - 1][1], points[points.length - 2][0] - points[points.length - 1][0]);
+            // Java's float differences (PlanController.java:15247-15248, defect 539)
+            let previousSegmentAngle: number = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
             previousSegmentAngle -= Math.PI / 2;
             const previousSegmentLength: number = this.getPolylineSegmentLength(this.newPolyline, points.length - 1);
             this.newPolyline.addPoint(<number>(this.xPreviousPoint + previousSegmentLength * Math.cos(previousSegmentAngle)), <number>(this.yPreviousPoint - previousSegmentLength * Math.sin(previousSegmentAngle)));
@@ -18951,11 +18953,12 @@ namespace PlanController {
             if (this.newPolyline == null){
                 switch((editableProperty)) {
                 case "X":
-                    this.xPreviousPoint = value != null ? /* floatValue */(<number>value) : 0;
+                    // Java's floatValue, minimum, differences and products (PlanController.java:15262-15305, defect 539); the new points take no round: setPoint rounds
+                    this.xPreviousPoint = value != null ? Math.fround(<number>value) : 0;
                     this.xPreviousPoint = Math.max(-100000.0, Math.min(this.xPreviousPoint, 100000.0));
                     break;
                 case "Y":
-                    this.yPreviousPoint = value != null ? /* floatValue */(<number>value) : 0;
+                    this.yPreviousPoint = value != null ? Math.fround(<number>value) : 0;
                     this.yPreviousPoint = Math.max(-100000.0, Math.min(this.yPreviousPoint, 100000.0));
                     break;
                 }
@@ -18967,20 +18970,20 @@ namespace PlanController {
                 let newY: number;
                 switch((editableProperty)) {
                 case "LENGTH":
-                    let length: number = value != null ? /* floatValue */(<number>value) : 0;
-                    length = Math.max(0.001, Math.min(length, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength()));
-                    let segmentAngle: number = Math.PI - Math.atan2(previousPoint[1] - point[1], previousPoint[0] - point[0]);
-                    newX = <number>(previousPoint[0] + length * Math.cos(segmentAngle));
-                    newY = <number>(previousPoint[1] - length * Math.sin(segmentAngle));
+                    let length: number = value != null ? Math.fround(<number>value) : 0;
+                    length = Math.max(Math.fround(0.001), Math.min(length, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength())));
+                    let segmentAngle: number = Math.PI - Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(previousPoint[0] - point[0]));
+                    newX = previousPoint[0] + length * Math.cos(segmentAngle);
+                    newY = previousPoint[1] - length * Math.sin(segmentAngle);
                     break;
                 case "ANGLE":
-                    segmentAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? /* floatValue */(<number>value) : 0);
+                    segmentAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? Math.fround(<number>value) : 0);
                     if (points.length > 2){
-                        segmentAngle -= Math.atan2(points[points.length - 3][1] - previousPoint[1], points[points.length - 3][0] - previousPoint[0]);
+                        segmentAngle -= Math.atan2(Math.fround(points[points.length - 3][1] - previousPoint[1]), Math.fround(points[points.length - 3][0] - previousPoint[0]));
                     }
                     const segmentLength: number = this.getPolylineSegmentLength(this.newPolyline, points.length - 1);
-                    newX = <number>(previousPoint[0] + segmentLength * Math.cos(segmentAngle));
-                    newY = <number>(previousPoint[1] - segmentLength * Math.sin(segmentAngle));
+                    newX = previousPoint[0] + segmentLength * Math.cos(segmentAngle);
+                    newY = previousPoint[1] - segmentLength * Math.sin(segmentAngle);
                     break;
                 default:
                     return;

@@ -76233,3 +76233,648 @@ V makeSelectionVisible
 A state
 PL n1 [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395]] closed=true th=2.0 lvl=null
 S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.01
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (1)
+A prefs unit=CENTIMETER magnetism=true
+A wall w0 186.77186584472656 118.90923309326172 57.257205963134766 23.292261123657227 13.092599868774414 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A dblclick 101.9117202758789 101.69583892822266
+M selection
+V deleteFeedback
+V setCursor DRAW
+A move 6.340865135192871 354.11614990234375
+A press 6.340865135192871 354.11614990234375
+M selection
+A release 6.340865135192871 354.11614990234375
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [6.340865,354.11615] 6.340865 354.11615
+V setAlignmentFeedback Polyline null 6.340865 354.11615 true
+V makePointVisible 6.340865 354.11615
+A call c.updateEditableProperty e:X 0.4271761476993561
+V setAlignmentFeedback Polyline null 0.42717615 354.11615 true
+V makePointVisible 0.42717615 354.11615
+A call c.updateEditableProperty e:Y 97.52184295654297
+V setAlignmentFeedback Polyline null 0.42717615 97.52184 true
+V makePointVisible 0.42717615 97.52184
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.42717615,97.52184] 0.42717615 97.52184
+V setAlignmentFeedback Polyline null 0.42717615 97.52184 true
+V makePointVisible 0.42717615 97.52184
+A call c.updateEditableProperty e:LENGTH d:0.0015028899698518218
+V setAlignmentFeedback Polyline null 0.42717615 97.52184 true
+V makePointVisible 0.42717615 97.52184
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.4272 97.52184
+V setAlignmentFeedback Polyline null 300.4272 97.52184 false
+V makePointVisible 0.42717615 97.52184
+V makePointVisible 300.4272 97.52184
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.4272 97.52184
+V setAlignmentFeedback Polyline null 300.4272 97.52184 false
+V makePointVisible 0.42717615 97.52184
+V makePointVisible 300.4272 97.52184
+A call c.updateEditableProperty e:ARC_EXTENT d:0.0008677607262507081
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.4272 97.52184
+V setAlignmentFeedback Polyline null 300.4272 97.52184 false
+V makePointVisible 0.42717615 97.52184
+V makePointVisible 300.4272 97.52184
+A call c.updateEditableProperty e:LENGTH d:12.301833741366863
+M n1 POINTS [[0.42717615, 97.52184], [300.4272, 97.52184]] [[0.42717615, 97.52184], [12.729011, 97.52184]]
+V setAlignmentFeedback Polyline null 12.729011 97.52184 false
+V makePointVisible 0.42717615 97.52184
+V makePointVisible 12.729011 97.52184
+A call c.setEditionActivated false
+M n1 POINTS [[0.42717615, 97.52184], [12.729011, 97.52184]] [[0.42717615, 97.52184], [12.729011, 97.52184], [12.729011, 109.82368]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [12.301834,90.0] 12.729011 109.82368
+V setAngleFeedback 12.729011 97.52184 0.42717615 97.52184 12.729011 109.82368
+V setAlignmentFeedback Polyline null 12.729011 109.82368 false
+V makePointVisible 12.729011 97.52184
+V makePointVisible 12.729011 109.82368
+A escape
+M n1 POINTS [[0.42717615, 97.52184], [12.729011, 97.52184], [12.729011, 109.82368]] [[0.42717615, 97.52184], [12.729011, 97.52184]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+W w0 186.77187 118.90923 57.257206 23.292261 th=13.0926 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[0.42717615, 97.52184], [12.729011, 97.52184]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=3.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+W w0 186.77187 118.90923 57.257206 23.292261 th=13.0926 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=3.0
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+W w0 186.77187 118.90923 57.257206 23.292261 th=13.0926 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[0.42717615, 97.52184], [12.729011, 97.52184]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=3.0
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (2)
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 395.3351745605469 267.2584533691406
+A press 395.3351745605469 267.2584533691406 dup
+M selection
+A release 395.3351745605469 267.2584533691406
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [395.33517,267.25845] 395.33517 267.25845
+V setAlignmentFeedback Polyline null 395.33517 267.25845 true
+V makePointVisible 395.33517 267.25845
+A call c.updateEditableProperty e:X 0.0004011860291939229
+V setAlignmentFeedback Polyline null 4.0118603E-4 267.25845 true
+V makePointVisible 4.0118603E-4 267.25845
+A call c.updateEditableProperty e:Y -0.36066654324531555
+V setAlignmentFeedback Polyline null 4.0118603E-4 -0.36066654 true
+V makePointVisible 4.0118603E-4 -0.36066654
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [4.0118603E-4,-0.36066654] 4.0118603E-4 -0.36066654
+V setAlignmentFeedback Polyline null 4.0118603E-4 -0.36066654 true
+V makePointVisible 4.0118603E-4 -0.36066654
+A call c.updateEditableProperty e:THICKNESS 0.0017360650235787034
+V setAlignmentFeedback Polyline null 4.0118603E-4 -0.36066654 true
+V makePointVisible 4.0118603E-4 -0.36066654
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M n1 JOIN_STYLE MITER CURVED
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0004 -0.36066654
+V setAlignmentFeedback Polyline null 300.0004 -0.36066654 false
+V makePointVisible 4.0118603E-4 -0.36066654
+V makePointVisible 300.0004 -0.36066654
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0004 -0.36066654
+V setAlignmentFeedback Polyline null 300.0004 -0.36066654 false
+V makePointVisible 4.0118603E-4 -0.36066654
+V makePointVisible 300.0004 -0.36066654
+A call c.updateEditableProperty e:LENGTH 0.00015196263848338276
+M n1 POINTS [[4.0118603E-4, -0.36066654], [300.0004, -0.36066654]] [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654]]
+V setAlignmentFeedback Polyline null 0.0014011861 -0.36066654 false
+V makePointVisible 4.0118603E-4 -0.36066654
+V makePointVisible 0.0014011861 -0.36066654
+A call c.setEditionActivated false
+M n1 POINTS [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654]] [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654], [0.0014011861, -0.35966656]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [9.999871E-4,90.0] 0.0014011861 -0.35966656
+V setAlignmentFeedback Polyline null 0.0014011861 -0.35966656 false
+V makePointVisible 0.0014011861 -0.36066654
+V makePointVisible 0.0014011861 -0.35966656
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [9.999871E-4,90.0] 0.0014011861 -0.35966656
+V setAlignmentFeedback Polyline null 0.0014011861 -0.35966656 false
+V makePointVisible 0.0014011861 -0.36066654
+V makePointVisible 0.0014011861 -0.35966656
+A call c.updateEditableProperty e:ANGLE 61.96430587768555
+M n1 POINTS [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654], [0.0014011861, -0.35966656]] [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654], [9.3117065E-4, -0.3597839]]
+V setAlignmentFeedback Polyline null 9.3117065E-4 -0.3597839 false
+V makePointVisible 0.0014011861 -0.36066654
+V makePointVisible 9.3117065E-4 -0.3597839
+A call c.setEditionActivated false
+M n1 POINTS [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654], [9.3117065E-4, -0.3597839]] [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A call c.setDuplicationActivated true
+A escape
+A state
+PL n1 [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+PL n1 [[4.0118603E-4, -0.36066654], [0.0014011861, -0.36066654]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (3)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 69.24093627929688 60.26561737060547
+A press 69.24093627929688 60.26561737060547 magnet
+M selection
+A release 69.24093627929688 60.26561737060547
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [69.24094,60.265617] 69.24094 60.265617
+V setAlignmentFeedback Polyline null 69.24094 60.265617 true
+V makePointVisible 69.24094 60.265617
+A call c.updateEditableProperty e:X 219.7653045654297
+V setAlignmentFeedback Polyline null 219.7653 60.265617 true
+V makePointVisible 219.7653 60.265617
+A call c.updateEditableProperty e:Y 0.000017297610611421987
+V setAlignmentFeedback Polyline null 219.7653 1.729761E-5 true
+V makePointVisible 219.7653 1.729761E-5
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [219.7653,1.729761E-5] 219.7653 1.729761E-5
+V setAlignmentFeedback Polyline null 219.7653 1.729761E-5 true
+V makePointVisible 219.7653 1.729761E-5
+A call c.updateEditableProperty e:LENGTH n:54
+V setAlignmentFeedback Polyline null 219.7653 1.729761E-5 true
+V makePointVisible 219.7653 1.729761E-5
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 519.7653 1.729761E-5
+V setAlignmentFeedback Polyline null 519.7653 1.729761E-5 false
+V makePointVisible 219.7653 1.729761E-5
+V makePointVisible 519.7653 1.729761E-5
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 519.7653 1.729761E-5
+V setAlignmentFeedback Polyline null 519.7653 1.729761E-5 false
+V makePointVisible 219.7653 1.729761E-5
+V makePointVisible 519.7653 1.729761E-5
+A call c.updateEditableProperty e:ANGLE d:7.600680626928806
+M n1 POINTS [[219.7653, 1.729761E-5], [519.7653, 1.729761E-5]] [[219.7653, 1.729761E-5], [517.1295, -39.68043]]
+V setAlignmentFeedback Polyline null 517.1295 -39.68043 false
+V makePointVisible 219.7653 1.729761E-5
+V makePointVisible 517.1295 -39.68043
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.00003,8.0] 517.1295 -39.68043
+V setAlignmentFeedback Polyline null 517.1295 -39.68043 false
+V makePointVisible 219.7653 1.729761E-5
+V makePointVisible 517.1295 -39.68043
+A call c.updateEditableProperty e:LENGTH d:0.0018596616541035475
+M n1 POINTS [[219.7653, 1.729761E-5], [517.1295, -39.68043]] [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4]]
+V setAlignmentFeedback Polyline null 219.76715 -2.2867642E-4 false
+V makePointVisible 219.7653 1.729761E-5
+V makePointVisible 219.76715 -2.2867642E-4
+A call c.setEditionActivated false
+M n1 POINTS [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4]] [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4], [219.7674, 0.0016176371]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [0.0018623851,90.0] 219.7674 0.0016176371
+V setAngleFeedback 219.76715 -2.2867642E-4 219.7653 1.729761E-5 219.7674 0.0016176371
+V setAlignmentFeedback Polyline null 219.7674 0.0016176371 false
+V makePointVisible 219.76715 -2.2867642E-4
+V makePointVisible 219.7674 0.0016176371
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [0.0018623851,90.0] 219.7674 0.0016176371
+V setAngleFeedback 219.76715 -2.2867642E-4 219.7653 1.729761E-5 219.7674 0.0016176371
+V setAlignmentFeedback Polyline null 219.7674 0.0016176371 false
+V makePointVisible 219.76715 -2.2867642E-4
+V makePointVisible 219.7674 0.0016176371
+A call c.updateEditableProperty e:THICKNESS 0.00002529746780055575
+A call c.setEditionActivated false
+M n1 POINTS [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4], [219.7674, 0.0016176371]] [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A call c.setDuplicationActivated true
+A call c.setEditionActivated false
+A state
+PL n1 [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.5
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.5
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+PL n1 [[219.7653, 1.729761E-5], [219.76715, -2.2867642E-4]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.5
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (4)
+A prefs unit=CENTIMETER magnetism=false
+A wall w0 197.90777587890625 11.417171478271484 138.67442321777344 225.12115478515625 9.44212818145752 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 14.492318153381348 395.3673095703125
+A press 14.492318153381348 395.3673095703125 dup
+M selection
+A release 14.492318153381348 395.3673095703125
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [14.492318,395.3673] 14.492318 395.3673
+V setAlignmentFeedback Polyline null 14.492318 395.3673 true
+V makePointVisible 14.492318 395.3673
+A call c.updateEditableProperty e:X d:0.000498632840346545
+V setAlignmentFeedback Polyline null 4.9863284E-4 395.3673 true
+V makePointVisible 4.9863284E-4 395.3673
+A call c.updateEditableProperty e:Y d:291.3696519099176
+V setAlignmentFeedback Polyline null 4.9863284E-4 291.36966 true
+V makePointVisible 4.9863284E-4 291.36966
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [4.9863284E-4,291.36966] 4.9863284E-4 291.36966
+V setAlignmentFeedback Polyline null 4.9863284E-4 291.36966 true
+V makePointVisible 4.9863284E-4 291.36966
+A call c.updateEditableProperty e:LENGTH 297.81298828125
+V setAlignmentFeedback Polyline null 4.9863284E-4 291.36966 true
+V makePointVisible 4.9863284E-4 291.36966
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M n1 JOIN_STYLE MITER CURVED
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0005 291.36966
+V setAlignmentFeedback Polyline null 300.0005 291.36966 false
+V makePointVisible 4.9863284E-4 291.36966
+V makePointVisible 300.0005 291.36966
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0005 291.36966
+V setAlignmentFeedback Polyline null 300.0005 291.36966 false
+V makePointVisible 4.9863284E-4 291.36966
+V makePointVisible 300.0005 291.36966
+A call c.updateEditableProperty e:ANGLE d:138.99255604483187
+M n1 POINTS [[4.9863284E-4, 291.36966], [300.0005, 291.36966]] [[4.9863284E-4, 291.36966], [-226.3868, 94.52253]]
+V setAlignmentFeedback Polyline null -226.3868 94.52253 false
+V makePointVisible 4.9863284E-4 291.36966
+V makePointVisible -226.3868 94.52253
+A call c.setEditionActivated false
+M n1 POINTS [[4.9863284E-4, 291.36966], [-226.3868, 94.52253]] [[4.9863284E-4, 291.36966], [-226.3868, 94.52253], [-29.539663, -131.86476]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,90.0] -29.539663 -131.86476
+V setAlignmentFeedback Polyline null -29.539663 -131.86476 false
+V makePointVisible -226.3868 94.52253
+V makePointVisible -29.539663 -131.86476
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,90.0] -29.539663 -131.86476
+V setAlignmentFeedback Polyline null -29.539663 -131.86476 false
+V makePointVisible -226.3868 94.52253
+V makePointVisible -29.539663 -131.86476
+A call c.updateEditableProperty e:THICKNESS d:0.0015961012290790677
+A call c.setEditionActivated false
+M n1 POINTS [[4.9863284E-4, 291.36966], [-226.3868, 94.52253], [-29.539663, -131.86476]] [[4.9863284E-4, 291.36966], [-226.3868, 94.52253]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A call c.setDuplicationActivated true
+A dblclick 14.492318153381348 395.3673095703125
+M selection
+V deleteFeedback
+V setCursor DRAW
+A state
+W w0 197.90778 11.4171715 138.67442 225.12115 th=9.442128 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[4.9863284E-4, 291.36966], [-226.3868, 94.52253]] closed=false th=2.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=2.0
+A undo
+U undo Undo undoCreatePolylinesName
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+W w0 197.90778 11.4171715 138.67442 225.12115 th=9.442128 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=2.0
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+W w0 197.90778 11.4171715 138.67442 225.12115 th=9.442128 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[4.9863284E-4, 291.36966], [-226.3868, 94.52253]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=2.0
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (5)
+A prefs unit=CENTIMETER magnetism=true
+A wall w0 159.31455993652344 232.26380920410156 194.2010040283203 107.10684204101562 17.477861404418945 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A dblclick 100.14015197753906 99.12803649902344
+M selection
+V deleteFeedback
+V setCursor DRAW
+A move 37.69865798950195 119.93954467773438
+A press 37.69865798950195 119.93954467773438 magnet
+M selection
+A release 37.69865798950195 119.93954467773438
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [37.698658,119.939545] 37.698658 119.939545
+V setAlignmentFeedback Polyline null 37.698658 119.939545 true
+V makePointVisible 37.698658 119.939545
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [37.698658,119.939545] 37.698658 119.939545
+V setAlignmentFeedback Polyline null 37.698658 119.939545 true
+V makePointVisible 37.698658 119.939545
+A call c.updateEditableProperty e:LENGTH n:42
+V setAlignmentFeedback Polyline null 37.698658 119.939545 true
+V makePointVisible 37.698658 119.939545
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 337.69867 119.939545
+V setAlignmentFeedback Polyline null 337.69867 119.939545 false
+V makePointVisible 37.698658 119.939545
+V makePointVisible 337.69867 119.939545
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 337.69867 119.939545
+V setAlignmentFeedback Polyline null 337.69867 119.939545 false
+V makePointVisible 37.698658 119.939545
+V makePointVisible 337.69867 119.939545
+A call c.updateEditableProperty e:ANGLE d:42.27500128559768
+M n1 POINTS [[37.698658, 119.939545], [337.69867, 119.939545]] [[37.698658, 119.939545], [259.67606, -81.86738]]
+V setAlignmentFeedback Polyline null 259.67606 -81.86738 false
+V makePointVisible 37.698658 119.939545
+V makePointVisible 259.67606 -81.86738
+A call c.setEditionActivated false
+M n1 JOIN_STYLE MITER CURVED
+M n1 POINTS [[37.698658, 119.939545], [259.67606, -81.86738]] [[37.698658, 119.939545], [259.67606, -81.86738], [461.48297, 140.11003]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,90.0] 461.48297 140.11003
+V setAlignmentFeedback Polyline null 461.48297 140.11003 false
+V makePointVisible 259.67606 -81.86738
+V makePointVisible 461.48297 140.11003
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,90.0] 461.48297 140.11003
+V setAlignmentFeedback Polyline null 461.48297 140.11003 false
+V makePointVisible 259.67606 -81.86738
+V makePointVisible 461.48297 140.11003
+A call c.updateEditableProperty e:ANGLE d:-5.4819870460778475
+M n1 POINTS [[37.698658, 119.939545], [259.67606, -81.86738], [461.48297, 140.11003]] [[37.698658, 119.939545], [259.67606, -81.86738], [19.434732, 97.81041]]
+V setAlignmentFeedback Polyline null 19.434732 97.81041 false
+V makePointVisible 259.67606 -81.86738
+V makePointVisible 19.434732 97.81041
+A dblclick 37.69865798950195 119.93954467773438
+M n1 POINTS [[37.698658, 119.939545], [259.67606, -81.86738], [19.434732, 97.81041]] [[37.698658, 119.939545], [259.67606, -81.86738]]
+M n1 CLOSED_PATH false true
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+W w0 159.31456 232.26381 194.201 107.10684 th=17.477861 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[37.698658, 119.939545], [259.67606, -81.86738]] closed=true th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.5
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+W w0 159.31456 232.26381 194.201 107.10684 th=17.477861 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.5
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+W w0 159.31456 232.26381 194.201 107.10684 th=17.477861 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[37.698658, 119.939545], [259.67606, -81.86738]] closed=true th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.5
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (6)
+A prefs unit=CENTIMETER magnetism=true
+A wall w0 90.73335266113281 206.11741638183594 154.8375244140625 92.75442504882812 13.57125186920166 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 234.73757934570312 160.77297973632812
+A press 234.73757934570312 160.77297973632812
+M selection
+A release 234.73757934570312 160.77297973632812
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [234.73758,160.77298] 234.73758 160.77298
+V setAlignmentFeedback Polyline null 234.73758 160.77298 true
+V makePointVisible 234.73758 160.77298
+A call c.updateEditableProperty e:X d:43.82511414587498
+V setAlignmentFeedback Polyline null 43.825115 160.77298 true
+V makePointVisible 43.825115 160.77298
+A call c.updateEditableProperty e:Y 1.0337605476379395
+V setAlignmentFeedback Polyline null 43.825115 1.0337605 true
+V makePointVisible 43.825115 1.0337605
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [43.825115,1.0337605] 43.825115 1.0337605
+V setAlignmentFeedback Polyline null 43.825115 1.0337605 true
+V makePointVisible 43.825115 1.0337605
+A call c.updateEditableProperty e:LENGTH 0.0003086076467297971
+V setAlignmentFeedback Polyline null 43.825115 1.0337605 true
+V makePointVisible 43.825115 1.0337605
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 343.8251 1.0337605
+V setAlignmentFeedback Polyline null 343.8251 1.0337605 false
+V makePointVisible 43.825115 1.0337605
+V makePointVisible 343.8251 1.0337605
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 343.8251 1.0337605
+V setAlignmentFeedback Polyline null 343.8251 1.0337605 false
+V makePointVisible 43.825115 1.0337605
+V makePointVisible 343.8251 1.0337605
+A call c.updateEditableProperty e:ANGLE n:75
+M n1 POINTS [[43.825115, 1.0337605], [343.8251, 1.0337605]] [[43.825115, 1.0337605], [121.470825, -288.744]]
+V setAlignmentFeedback Polyline null 121.470825 -288.744 false
+V makePointVisible 43.825115 1.0337605
+V makePointVisible 121.470825 -288.744
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,75.0] 121.470825 -288.744
+V setAlignmentFeedback Polyline null 121.470825 -288.744 false
+V makePointVisible 43.825115 1.0337605
+V makePointVisible 121.470825 -288.744
+A call c.updateEditableProperty e:LENGTH 311.5913391113281
+M n1 POINTS [[43.825115, 1.0337605], [121.470825, -288.744]] [[43.825115, 1.0337605], [124.47089, -299.94037]]
+V setAlignmentFeedback Polyline null 124.47089 -299.94037 false
+V makePointVisible 43.825115 1.0337605
+V makePointVisible 124.47089 -299.94037
+A call c.setEditionActivated false
+M n1 JOIN_STYLE MITER CURVED
+M n1 POINTS [[43.825115, 1.0337605], [124.47089, -299.94037]] [[43.825115, 1.0337605], [124.47089, -299.94037], [425.445, -219.2946]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [311.59134,90.0] 425.445 -219.2946
+V setAlignmentFeedback Polyline null 425.445 -219.2946 false
+V makePointVisible 124.47089 -299.94037
+V makePointVisible 425.445 -219.2946
+A state
+W w0 90.73335 206.11742 154.83752 92.754425 th=13.571252 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[43.825115, 1.0337605], [124.47089, -299.94037], [425.445, -219.2946]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=2.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+W w0 90.73335 206.11742 154.83752 92.754425 th=13.571252 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[43.825115, 1.0337605], [124.47089, -299.94037], [425.445, -219.2946]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=2.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+W w0 90.73335 206.11742 154.83752 92.754425 th=13.571252 h=250.0 arc=null start=null end=null lvl=null
+PL n1 [[43.825115, 1.0337605], [124.47089, -299.94037], [425.445, -219.2946]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=2.0
+@ a polyline drawn by the mouse or by typed values: a witness of PolylineDrawingState's float steps (7)
+A prefs unit=INCH magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 114.01887512207031 100
+A press 114.01887512207031 100
+M selection
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [304.8,0.0] 418.81885 100.0
+V setAlignmentFeedback Polyline null 418.81885 100.0 false
+V makePointVisible 114.018875 100.0
+V makePointVisible 418.81885 100.0
+A state
+PL n1 [[114.018875, 100.0], [418.81885, 100.0]] closed=false th=2.54 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
