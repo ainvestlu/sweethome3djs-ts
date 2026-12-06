@@ -16309,7 +16309,8 @@ namespace PlanController {
         public enter() {
             this.rotationToolTipFeedback = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
             this.selectedCompass = <Compass><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
-            this.angleMousePress = <number>Math.atan2(this.selectedCompass.getY() - this.__parent.getYLastMousePress(), this.__parent.getXLastMousePress() - this.selectedCompass.getX());
+            // Java's float differences and cast (PlanController.java:15755-15756, defect 544)
+            this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedCompass.getX())));
             this.oldNorthDirection = this.selectedCompass.getNorthDirection();
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
@@ -16325,11 +16326,12 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             if (x !== this.selectedCompass.getX() || y !== this.selectedCompass.getY()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedCompass.getY() - y, x - this.selectedCompass.getX());
-                let newNorthDirection: number = this.oldNorthDirection - angleMouseMove + this.angleMousePress;
-                const angleStep: number = <number>Math.PI / 180;
-                newNorthDirection = Math.round(newNorthDirection / angleStep) * angleStep;
-                newNorthDirection = <number>((newNorthDirection + 2 * Math.PI) % (2 * Math.PI));
+                // Java's float differences, cast, sums, step, quotient, product and remainder (PlanController.java:15774-15780, defect 544)
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - y), Math.fround(x - this.selectedCompass.getX())));
+                let newNorthDirection: number = Math.fround(Math.fround(this.oldNorthDirection - angleMouseMove) + this.angleMousePress);
+                const angleStep: number = Math.fround(Math.fround(Math.PI) / 180);
+                newNorthDirection = Math.fround(Math.round(Math.fround(newNorthDirection / angleStep)) * angleStep);
+                newNorthDirection = Math.fround((newNorthDirection + 2 * Math.PI) % (2 * Math.PI));
                 this.selectedCompass.setNorthDirection(newNorthDirection);
                 const planView: PlanView = this.__parent.getView();
                 planView.makePointVisible(x, y);

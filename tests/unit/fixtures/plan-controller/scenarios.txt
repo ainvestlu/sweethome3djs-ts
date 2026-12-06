@@ -26882,3 +26882,24 @@ undo
 state
 redo
 state
+@ a compass rotated by the mouse: a witness of CompassRotationState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+call compass.setX 62.446598052978516
+call compass.setY 126.14446258544922
+call compass.setDiameter 72.13260650634766
+call compass.setNorthDirection 1.6013222932815552
+new
+call c.setScale 1
+listen home
+select compass
+press 22.446598052978516 120.14446258544922 align
+move -1.2306995391845703 158.91281127929688
+call c.toggleMagnetism true
+move 25.80712890625 153.54208374023438
+move -10.743694305419922 158.27891540527344
+release 25.678550720214844 148.99147033691406
+state
+undo
+state
+redo
+state

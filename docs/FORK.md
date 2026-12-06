@@ -781,6 +781,7 @@ the 15 counted are, in order:
 | 541 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 541)"` |
 | 542 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 542)"` |
 | 543 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 543)"` |
+| 544 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 544)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7699,6 +7700,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step and at the unit's magnetised length (as defects 505, 518 and 528).
 - Reach: a label elevated with the mouse.
 - Proof: the scenarios "a label elevated by the mouse: a witness of LabelElevationState's float steps (1-2)", printed by OpenJDK 21, red before the fix, from a differential search of 1500 scenarios (`witness-search-task7.txt`); 2 of the 7 steps each red alone, the 5 others with their reason (`float-steps.txt`).
+
+### PlanController's compass rotation state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 544)
+
+- Java: `CompassRotationState` (`PlanController.java:15736-15822`): the press angle and the mouse angle are `(float)Math.atan2` of float differences, the new north direction is the float `oldNorthDirection - angleMouseMove + angleMousePress`, quantised by the float step `(float)Math.PI / 180` and brought into [0, 2*PI) by a `(float)` remainder.
+- Before: the core took the differences, the sums and the angle in doubles, so the north direction of the compass turned with the mouse differed by ulps.
+- After: `Math.fround` at each float step (as defects 499, 511 and 541).
+- Reach: the compass turned with the mouse.
+- Proof: the scenarios "a compass rotated by the mouse: a witness of CompassRotationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1423 scenarios (`witness-search-task7.txt`); 2 of the 13 steps each red alone, the 11 others with their reason (the steps cover for each other: the direction is quantised to whole degrees) (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

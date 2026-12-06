@@ -77186,3 +77186,60 @@ V makeSelectionVisible
 A state
 LB lb1 'Note' 145.58214 2.6946537 3.6483793 lvl=null
 S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ a compass rotated by the mouse: a witness of CompassRotationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A call compass.setX 62.446598052978516
+A call compass.setY 126.14446258544922
+A call compass.setDiameter 72.13260650634766
+A call compass.setNorthDirection 1.6013222932815552
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection compass
+A press 22.446598052978516 120.14446258544922 align
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'rotationToolTipFeedback=92' 22.446598 120.14446
+A move -1.2306995391845703 158.91281127929688
+M compass NORTH_DIRECTION 1.6013223 0.97738427
+V makePointVisible -1.2306995 158.91281
+V setToolTipFeedback 'rotationToolTipFeedback=56' -1.2306995 158.91281
+A call c.toggleMagnetism true
+A move 25.80712890625 153.54208374023438
+M compass NORTH_DIRECTION 0.97738427 0.8028514
+V makePointVisible 25.807129 153.54208
+V setToolTipFeedback 'rotationToolTipFeedback=46' 25.807129 153.54208
+A move -10.743694305419922 158.27891540527344
+M compass NORTH_DIRECTION 0.8028514 1.0471975
+V makePointVisible -10.743694 158.27892
+V setToolTipFeedback 'rotationToolTipFeedback=60' -10.743694 158.27892
+A release 25.678550720214844 148.99147033691406
+U posted undoCompassRotationName undo=Undo undoCompassRotationName redo=Redo undoCompassRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCompassRotationName
+M compass NORTH_DIRECTION 1.0471975 1.6013223
+M selection compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoCompassRotationName
+M compass NORTH_DIRECTION 1.6013223 1.0471975
+M selection compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
