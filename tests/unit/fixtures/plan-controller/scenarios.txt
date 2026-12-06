@@ -24168,3 +24168,19 @@ call c.setDuplicationActivated true
 move 0.00021342669788282365 0.00021342663967516273
 release 0.00021342669788282365 0.00021342663967516273
 state
+@ defect 518, a piece resized in height by the mouse to below the minimum: a witness (1)
+prefs unit=CENTIMETER magnetism=true
+piece p1 23.303789138793945 83.7253189086914 31.18186378479004 347.572998046875 135.1815643310547 11.288630485534668 6.093729496002197 deformable=false
+new
+call c.setScale 3
+listen home
+select p1
+press 343.972412109375 178.98782348632812
+move 331.65966796875 193.69491577148438
+move 317.0105895996094 211.6577606201172
+move 323.7334289550781 199.8114776611328
+call c.setAlignmentActivated false
+call c.setDuplicationActivated true
+escape
+state
+undo

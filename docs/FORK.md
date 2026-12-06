@@ -745,6 +745,7 @@ the 15 counted are, in order:
 | 505 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece elevation state computed the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 505)"` |
 | 506 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state computed its offsets and its scale as doubles | `git log --grep "(V4-T6, defect 506)"` |
 | 507 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece size state computed its offsets, its scale and its sizes as doubles | `git log --grep "(V4-T6, defect 507)"` |
+| 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7302,8 +7303,8 @@ the hit-test queries, item 24, are out of scope).
 - Java: `PieceOfFurnitureHeightState` stores `getYLastMousePress() - resizePoint[1]` (`PlanController.java:11896`) and `moveMouse` computes `y - deltaYToResizePoint - resizePoint[1]`, `getHeight() - deltaY`
   (`:11913-11914`) and, for a piece that is not deformable, rotated horizontally or transformed, the proportional `scale = newHeight / getHeight()` and the two products (`:11930-11932`): floats.
 - Before: the core computed all of them in doubles: the height, the width and the depth a piece got from the mouse differed by an ulp.
-- After: `Math.fround` of the stored offset, of the two differences, of the height, of the scale and of the two products. The length unit's minimum, maximum and magnetised answers carry no round: they reach
-  `setPieceOfFurnitureSize` (which rounds) and the tool tip, where the page's own doubles (item 61) hide a round.
+- After: `Math.fround` of the stored offset, of the two differences, of the height, of the scale and of the two products. (This commit left the length unit's minimum and magnetised answers
+  unrounded, believing they reached only `setPieceOfFurnitureSize` and the tool tip; they reach the proportional scale: defect 518.)
 - Reach: a piece resized in height by the mouse at its height indicator.
 - Proof: 5 scenarios printed by OpenJDK 21 ("defect 506, a piece resized in height by the mouse: a witness ... (1-5)"), four red before the fix and the fifth pinning the outer round of `deltaY`; each of the 7 steps red alone (`float-steps.txt`).
 
@@ -7320,6 +7321,18 @@ the hit-test queries, item 24, are out of scope).
 - Proof: scenarios printed by OpenJDK 21 ("defect 507, a piece resized by the mouse: a witness ..."), red before the fix; the tool tip products are pinned by directed scenarios whose float and double products format differently
   (the generators `gentie.mjs` to `gentie5.mjs`, kept in `witness-search-task6.txt`), the `relativeCCW` arguments by pieces whose top left corner is the origin, so that a double and its float lie on both sides of the diagonal.
   18 of the 20 steps are red alone (`float-steps.txt`), the two others carry their reasons.
+
+### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
+
+- Java: `moveMouse` of `PieceOfFurnitureHeightState` (`PlanController.java:11913-11932`) clamps the new height with `getLengthUnit().getMinimumLength()`, a float (0.1f), after
+  `getMagnetizedLength`, a float, and then uses it in float arithmetic: `scale = newHeight / getHeight()` and the products of a piece that is not deformable, rotated horizontally or transformed.
+- Before: defect 506 left both answers as the page's doubles (`LengthUnit.js` answers the double 0.1 where Java's is 0.1f), believing they reached only `setPieceOfFurnitureSize`, which rounds, and the tool
+  tip; the test of defect 507's size state (a width dragged under the minimum, 3 scenarios that differed from Java by one ulp of the sizes) showed that they reach the scale.
+- After: `Math.fround` of the magnetised height and of the minimum. The maximum keeps the page's answer: it is a float in the metric units, and in inches the page's double differs from Java's float whatever the core
+  does (item 73).
+- Reach: a non-deformable piece resized in height by the mouse below the unit's minimum.
+- Proof: the scenarios "defect 518, a piece resized in height by the mouse to below the minimum: a witness" printed by OpenJDK 21, red before the fix; the minimum is red alone, the magnetised round carries its reason
+  (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -67900,3 +67900,75 @@ V setResizeIndicatorVisible true
 A state
 P p1 52.862156 0.05 elev=0.0 angle=0.0 105.72431x0.1x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 518, a piece resized in height by the mouse to below the minimum: a witness (1)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 23.303789138793945 83.7253189086914 31.18186378479004 347.572998046875 135.1815643310547 11.288630485534668 6.093729496002197 deformable=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 343.972412109375 178.98782348632812
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'heightResizeToolTipFeedback=31.2 cm' 343.9724 178.98782
+A move 331.65966796875 193.69491577148438
+M p1 X 347.573 338.4729
+M p1 Y 135.18156 116.856575
+M p1 WIDTH 23.30379 12.331287
+M p1 WIDTH_IN_PLAN 23.30379 12.331287
+M p1 DEPTH 83.72532 44.303566
+M p1 DEPTH_IN_PLAN 83.72532 44.303566
+M p1 HEIGHT 31.181864 16.5
+M p1 HEIGHT_IN_PLAN 31.181864 16.5
+V makePointVisible 331.65967 193.69492
+V setToolTipFeedback 'heightResizeToolTipFeedback=16.5 cm' 331.65967 193.69492
+A move 317.0105895996094 211.6577606201172
+M p1 X 338.4729 328.30783
+M p1 Y 116.856575 96.387115
+M p1 WIDTH 12.331287 0.074735075
+M p1 WIDTH_IN_PLAN 12.331287 0.074735075
+M p1 DEPTH 44.303566 0.26850647
+M p1 DEPTH_IN_PLAN 44.303566 0.26850647
+M p1 HEIGHT 16.5 0.1
+M p1 HEIGHT_IN_PLAN 16.5 0.1
+V makePointVisible 317.0106 211.65776
+V setToolTipFeedback 'heightResizeToolTipFeedback=0.1 cm' 317.0106 211.65776
+A move 323.7334289550781 199.8114776611328
+M p1 X 328.30783 334.75397
+M p1 Y 96.387115 109.367744
+M p1 WIDTH 0.074735075 7.8471828
+M p1 WIDTH_IN_PLAN 0.074735075 7.847183
+M p1 DEPTH 0.26850647 28.193178
+M p1 DEPTH_IN_PLAN 0.26850647 28.193178
+M p1 HEIGHT 0.1 10.5
+M p1 HEIGHT_IN_PLAN 0.1 10.500001
+V makePointVisible 323.73343 199.81148
+V setToolTipFeedback 'heightResizeToolTipFeedback=10.5 cm' 323.73343 199.81148
+A call c.setAlignmentActivated false
+A call c.setDuplicationActivated true
+A escape
+M p1 X 334.75397 347.573
+M p1 Y 109.367744 135.18156
+M p1 WIDTH 7.8471828 23.30379
+M p1 WIDTH_IN_PLAN 7.847183 23.303791
+M p1 DEPTH 28.193178 83.72532
+M p1 DEPTH_IN_PLAN 28.193178 83.72532
+M p1 HEIGHT 10.5 31.181864
+M p1 HEIGHT_IN_PLAN 10.500001 31.181868
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 347.573 135.18156 elev=11.2886305 angle=6.0937295 23.30379x83.72532x31.181864 lvl=null plan=23.303791x83.72532x31.181868
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A undo
+X javax.swing.undo.CannotUndoException: null
