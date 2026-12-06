@@ -824,6 +824,11 @@ class Wall extends HomeObject implements Selectable, Elevatable {
                     }
                 }
             }
+            // Java's new ArrayList<float[]>((angleStepCount + 2) * 2): the int product wraps, and a negative capacity throws at once (defect 520)
+            const initialCapacity = (((angleStepCount + 2) | 0) * 2) | 0;
+            if (initialCapacity < 0) {
+                throw new IllegalArgumentException("Illegal Capacity: " + initialCapacity);
+            }
             const wallPoints: number[][] = [];
             // Wall.java:971-978, the symmetric arc of every wall built. Java's other branch (Wall.java:979-989), for a wall of version
             // 3.0 read by Java's serialization, which the JS edition never does, is left out with its field (ruling PR-9)
@@ -972,12 +977,12 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
         const middleLine = wallPoints.length % 4 === 0
             ? new java.awt.geom.Line2D.Float(
-                Wall.floatHalfSum(wallPoints[leftSideMiddlePointIndex - 1][0], wallPoints[leftSideMiddlePointIndex][0]),
-                Wall.floatHalfSum(wallPoints[leftSideMiddlePointIndex - 1][1], wallPoints[leftSideMiddlePointIndex][1]),
-                Wall.floatHalfSum(wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex + 1][0]),
-                Wall.floatHalfSum(wallPoints[rightSideMiddlePointIndex][1], wallPoints[rightSideMiddlePointIndex + 1][1]))
-            : new java.awt.geom.Line2D.Float(wallPoints[leftSideMiddlePointIndex][0], wallPoints[leftSideMiddlePointIndex][1],
-                wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex][1]);
+                Wall.floatHalfSum(Wall.at(wallPoints, leftSideMiddlePointIndex - 1)[0], Wall.at(wallPoints, leftSideMiddlePointIndex)[0]),
+                Wall.floatHalfSum(Wall.at(wallPoints, leftSideMiddlePointIndex - 1)[1], Wall.at(wallPoints, leftSideMiddlePointIndex)[1]),
+                Wall.floatHalfSum(Wall.at(wallPoints, rightSideMiddlePointIndex)[0], Wall.at(wallPoints, rightSideMiddlePointIndex + 1)[0]),
+                Wall.floatHalfSum(Wall.at(wallPoints, rightSideMiddlePointIndex)[1], Wall.at(wallPoints, rightSideMiddlePointIndex + 1)[1]))
+            : new java.awt.geom.Line2D.Float(Wall.at(wallPoints, leftSideMiddlePointIndex)[0], Wall.at(wallPoints, leftSideMiddlePointIndex)[1],
+                Wall.at(wallPoints, rightSideMiddlePointIndex)[0], Wall.at(wallPoints, rightSideMiddlePointIndex)[1]);
         return Wall.containsShapeAtWithMargin(middleLine, x, y, margin);
     }
 

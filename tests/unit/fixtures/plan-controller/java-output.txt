@@ -72289,3 +72289,31 @@ W n3 103.75 103.75 -3.75 103.75 th=7.5 h=250.0 arc=null start=n2 end=n4 lvl=l1
 W n4 -3.75 103.75 -3.75 -3.75 th=7.5 h=250.0 arc=null start=n3 end=n1 lvl=l1
 RM r0 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=l1
 S SEL n1 n2 n3 n4 selLevel=l1 locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a half-round wall of length 1.0E18: Java's ArrayList capacity (angleStepCount + 2) * 2 wraps negative and throws IllegalArgumentException at once (defect 520)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A wall w1 0 0 1.0E18 0 10 250 arc=3.1415927
+A call w1.getPoints
+X java.lang.IllegalArgumentException: Illegal Capacity: -1788338940
+@ a half-round wall of length 2.0E18: the same, another capacity (defect 520)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A wall w1 0 0 2.0E18 0 10 250 arc=3.1415927
+A call w1.getPoints
+X java.lang.IllegalArgumentException: Illegal Capacity: -750059516
+@ a round wall to 3.0E38: the model's query of its middle point reads the empty shape at -1, an ArrayIndexOutOfBoundsException in Java (defect 520)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A wall w1 0 0 3.0E38 0 10 250 arc=3.1415927
+A call w1.isMiddlePointAt 0 0 1
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+A call w1.containsWallStartAt 0 0 1
+X java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+A call w1.containsWallEndAt 0 0 1
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0

@@ -7463,6 +7463,11 @@ the hit-test queries, item 24, are out of scope).
   `NullPointerException`) where Java throws. Found by the Task 6 search as "item 75" and carried to Task 9; the review made it a defect of this task.
 - After: `toInt` saturates (NaN gives 0, the quotient is never negative), the increment wraps with `| 0`, the three first-point reads of `Wall` and the reads of `computeIntersection`'s sixteen arguments go through `Objects.checkArrayIndex`
   (`Wall.at`), and `PlanController.getPath`'s first point likewise.
+- Completed by the re-review (the same defect, a second commit): `Wall.isMiddlePointAt` (`Wall.java:1114-1125`, reached by `PlanController.getArcExtentWallAt`) reads index -1 of the empty shape and throws, and Java
+  builds the arc's list as `new ArrayList<float[]>((angleStepCount + 2) * 2)` (`Wall.java:970`): for an `angleStepCount` from 1 073 741 822 to 2 147 483 645 the int product wraps negative and Java throws
+  `IllegalArgumentException: Illegal Capacity: <n>` at once (a half-round wall of length 1.0E18 gives -1788338940, 2.0E18 gives -750059516), where the core looped about 1.8e9 times. The capacity is computed with the
+  wrapping int product and thrown before the loop; `isMiddlePointAt` reads through `Wall.at`. No other `new ArrayList(n)` or array allocation of `Wall` or of the region has a computed size (the others are `size()`
+  or `length` of an existing list).
 - Reach: a round wall drawn to a far point (3.0E38) and ended or joined.
 - Proof: three scenarios printed by OpenJDK 21 (`Index 0 out of bounds for length 0` at the double click; `Index -1 out of bounds for length 0` for the joined walls; a wall with a NaN thickness, whose quotient
   is NaN and `(int)` 0), the first two red before the fix.

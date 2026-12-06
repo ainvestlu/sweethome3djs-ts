@@ -25476,3 +25476,17 @@ call home.setSelectedLevel i:l1
 mode WALL_CREATION
 dblclick 50 50
 state
+@ a half-round wall of length 1.0E18: Java's ArrayList capacity (angleStepCount + 2) * 2 wraps negative and throws IllegalArgumentException at once (defect 520)
+new
+wall w1 0 0 1.0E18 0 10 250 arc=3.1415927
+call w1.getPoints
+@ a half-round wall of length 2.0E18: the same, another capacity (defect 520)
+new
+wall w1 0 0 2.0E18 0 10 250 arc=3.1415927
+call w1.getPoints
+@ a round wall to 3.0E38: the model's query of its middle point reads the empty shape at -1, an ArrayIndexOutOfBoundsException in Java (defect 520)
+new
+wall w1 0 0 3.0E38 0 10 250 arc=3.1415927
+call w1.isMiddlePointAt 0 0 1
+call w1.containsWallStartAt 0 0 1
+call w1.containsWallEndAt 0 0 1
