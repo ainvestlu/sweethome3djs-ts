@@ -68237,3 +68237,52 @@ V setResizeIndicatorVisible true
 A state
 P lt1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
 S SEL lt1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 510, a piece's name moved by the mouse: a witness (1)
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 45.09188461303711 111.75406646728516 139.51084899902344 105.07611846923828 284.4656066894531 59.319679260253906 0.24038146436214447
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameXOffset -14.123485565185547
+A call p1.setNameYOffset -22.486827850341797
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 90.95263671875 261.9787902832031 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 126.49559020996094 272.7956237792969
+M p1 NAME_X_OFFSET -14.123486 21.419464
+M p1 NAME_Y_OFFSET -22.486828 -11.669998
+V makePointVisible 126.49559 272.79562
+A move 122.77384948730469 251.48239135742188
+M p1 NAME_X_OFFSET 21.419464 17.697723
+M p1 NAME_Y_OFFSET -11.669998 -32.98323
+V makePointVisible 122.77385 251.48239
+A move 75.97594451904297 285.4825439453125
+M p1 NAME_X_OFFSET 17.697723 -29.100182
+M p1 NAME_Y_OFFSET -32.98323 1.016922
+V makePointVisible 75.975945 285.48254
+A call c.setAlignmentActivated false
+M p1 NAME_Y_OFFSET 1.016922 1.0169067
+V makePointVisible 75.975945 285.48254
+A escape
+M p1 NAME_X_OFFSET -29.100182 -14.123486
+M p1 NAME_Y_OFFSET 1.0169067 -22.486828
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 90.95264 261.9788 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 105.07612 284.4656 elev=59.31968 angle=0.24038146 45.091885x111.75407x139.51085 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+X javax.swing.undo.CannotUndoException: null

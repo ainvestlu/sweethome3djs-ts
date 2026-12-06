@@ -24272,3 +24272,22 @@ move NaN 115
 move 85 125
 release 85 125
 state
+@ defect 510, a piece's name moved by the mouse: a witness (1)
+prefs unit=CENTIMETER magnetism=false
+piece p1 45.09188461303711 111.75406646728516 139.51084899902344 105.07611846923828 284.4656066894531 59.319679260253906 0.24038146436214447
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameXOffset -14.123485565185547
+call p1.setNameYOffset -22.486827850341797
+new
+call c.setScale 0.5
+listen home
+select p1
+press 90.95263671875 261.9787902832031 magnet
+move 126.49559020996094 272.7956237792969
+move 122.77384948730469 251.48239135742188
+move 75.97594451904297 285.4825439453125
+call c.setAlignmentActivated false
+escape
+state
+undo
