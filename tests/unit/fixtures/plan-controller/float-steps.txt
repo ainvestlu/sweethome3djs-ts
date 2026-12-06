@@ -1036,3 +1036,7 @@
 # pinned   task7 :18408 Math.fround(<number>value) : 0); | killed by 1 scenario(s) (defect 530)
 # pinned   task7 :18410 Math.fround(roomPoints[roomPoints.length - 3][1] - previousP | killed by 1 scenario(s) (defect 530)
 # pinned   task7 :18410 Math.fround(roomPoints[roomPoints.length - 3][0] - previousP | killed by 2 scenario(s) (defect 530)
+# pinned   task7 :18565 Math.fround(this.__parent.getXLastMousePress() - this.oldX); | killed by 1 scenario(s) (defect 531)
+# unpinned task7 :18566 Math.fround(this.__parent.getYLastMousePress() - this.oldY); | no witness found: the press is within the margin of the point, so the float difference is exact unless the two floats straddle a power of two near 0 (the X difference of the same state is pinned) (defect 531)
+# pinned   task7 :18586 Math.fround(x - this.deltaXToResizePoint); | killed by 1 scenario(s) (defect 531)
+# pinned   task7 :18587 Math.fround(y - this.deltaYToResizePoint); | killed by 1 scenario(s) (defect 531)

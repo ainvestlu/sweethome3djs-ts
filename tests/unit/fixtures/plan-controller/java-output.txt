@@ -75234,3 +75234,148 @@ A redo
 X javax.swing.undo.CannotRedoException: null
 A state
 S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
+@ a room point resized by the mouse: a witness of RoomResizeState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A room r1 0.4508557617664337,85.8053207397461;334.6291809082031,85.8053207397461;334.6291809082031,228.044189453125;0.4508557617664337,228.044189453125
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 4.450855731964111 82.8053207397461
+V getTextBounds '4.75 m²' TextStyle(24.0 false false CENTER) 167.54002 156.92476 0.0
+V setResizeIndicatorVisible false
+M r1 POINTS [[0.45085576, 85.80532], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]] [[0.45085573, 85.80532], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=142.2 cm<br>roomDiagonalLengthToolTipFeedback=363.2 cm<br>roomSideAngleToolTipFeedback=90' 4.4508557 82.80532
+V setAlignmentFeedback Room r1 0.45085573 85.80532 false
+V setAngleFeedback 0.45085576 228.04419 334.62918 228.04419 0.45085573 85.80532
+V setDimensionLinesFeedback [DL(0.45085573 85.80532 0.45085576 228.04419 20.0),DL(0.45085573 85.80532 334.62918 85.80532 -20.0),DL(0.45085573 85.80532 334.62918 228.04419 0.0)]
+V makePointVisible 4.4508557 82.80532
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=142.2 cm<br>roomDiagonalLengthToolTipFeedback=363.2 cm<br>roomSideAngleToolTipFeedback=90' 4.4508557 82.80532
+V setAngleFeedback 0.45085576 228.04419 334.62918 228.04419 0.45085573 85.80532
+V setDimensionLinesFeedback [DL(0.45085573 85.80532 0.45085576 228.04419 20.0),DL(0.45085573 85.80532 334.62918 85.80532 -20.0),DL(0.45085573 85.80532 334.62918 228.04419 0.0)]
+A move -32.20671081542969 101.69438934326172
+M r1 POINTS [[0.45085573, 85.80532], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]] [[-36.20671, 104.69439], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=128.7 cm<br>roomDiagonalLengthToolTipFeedback=390.8 cm<br>roomSideAngleToolTipFeedback=107' -32.20671 101.69439
+V setAlignmentFeedback Room r1 -36.20671 104.69439 false
+V setAngleFeedback 0.45085576 228.04419 334.62918 228.04419 -36.20671 104.69439
+V setDimensionLinesFeedback [DL(-36.20671 104.69439 0.45085576 228.04419 20.0),DL(-36.20671 104.69439 334.62918 85.80532 -20.0),DL(-36.20671 104.69439 334.62918 228.04419 0.0)]
+V makePointVisible -32.20671 101.69439
+A call c.toggleMagnetism false
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=128.7 cm<br>roomDiagonalLengthToolTipFeedback=390.8 cm<br>roomSideAngleToolTipFeedback=107' -32.20671 101.69439
+V setAlignmentFeedback Room r1 -36.20671 104.69439 false
+V setAngleFeedback 0.45085576 228.04419 334.62918 228.04419 -36.20671 104.69439
+V setDimensionLinesFeedback [DL(-36.20671 104.69439 0.45085576 228.04419 20.0),DL(-36.20671 104.69439 334.62918 85.80532 -20.0),DL(-36.20671 104.69439 334.62918 228.04419 0.0)]
+V makePointVisible -32.20671 101.69439
+A move 16.3678035736084 50.322998046875
+M r1 POINTS [[-36.20671, 104.69439], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]] [[12.367804, 53.322998], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=175.1 cm<br>roomDiagonalLengthToolTipFeedback=366.6 cm<br>roomSideAngleToolTipFeedback=86' 16.367804 50.322998
+V setAlignmentFeedback Room r1 12.367804 53.322998 false
+V setAngleFeedback 0.45085576 228.04419 334.62918 228.04419 12.367804 53.322998
+V setDimensionLinesFeedback [DL(0.45085576 228.04419 12.367804 53.322998 -20.0),DL(12.367804 53.322998 334.62918 85.80532 -20.0),DL(12.367804 53.322998 334.62918 228.04419 0.0)]
+V makePointVisible 16.367804 50.322998
+A move 29.738985061645508 104.87846374511719
+M r1 POINTS [[12.367804, 53.322998], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]] [[25.738985, 107.87846], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=122.8 cm<br>roomDiagonalLengthToolTipFeedback=331.4 cm<br>roomSideAngleToolTipFeedback=78' 29.738985 104.87846
+V setAlignmentFeedback Room r1 25.738985 107.87846 false
+V setAngleFeedback 0.45085576 228.04419 334.62918 228.04419 25.738985 107.87846
+V setDimensionLinesFeedback [DL(0.45085576 228.04419 25.738985 107.87846 -20.0),DL(25.738985 107.87846 334.62918 85.80532 -20.0),DL(25.738985 107.87846 334.62918 228.04419 0.0)]
+V makePointVisible 29.738985 104.87846
+A escape
+M r1 POINTS [[25.738985, 107.87846], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]] [[0.45085576, 85.80532], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]]
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds '4.75 m²' TextStyle(24.0 false false CENTER) 167.54002 156.92476 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[0.45085576, 85.80532], [334.62918, 85.80532], [334.62918, 228.04419], [0.45085576, 228.04419]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a room point resized by the mouse: a witness of RoomResizeState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A room r1 28.09333610534668,84.24716186523438;409.07177734375,84.24716186523438;381.9463806152344,253.25038146972656;409.07177734375,422.25360107421875;28.09333610534668,422.25360107421875
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 383.9463806152344 256.2503662109375
+V getTextBounds '12.42 m²' TextStyle(24.0 false false CENTER) 218.58255 253.25038 0.0
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=171.2 cm<br>roomDiagonalLengthToolTipFeedback=392.1 cm<br>roomSideAngleToolTipFeedback=81' 383.94638 256.25037
+V setAlignmentFeedback Room r1 381.94638 253.25038 false
+V setAngleFeedback 409.07178 84.24716 28.093336 84.24716 381.94638 253.25038
+V setDimensionLinesFeedback [DL(381.94638 253.25038 409.07178 84.24716 20.0),DL(381.94638 253.25038 409.07178 422.2536 -20.0),DL(28.093336 84.24716 381.94638 253.25038 -0.0)]
+V makePointVisible 383.94638 256.25037
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=171.2 cm<br>roomDiagonalLengthToolTipFeedback=392.1 cm<br>roomSideAngleToolTipFeedback=81' 383.94638 256.25037
+V setAngleFeedback 409.07178 84.24716 28.093336 84.24716 381.94638 253.25038
+V setDimensionLinesFeedback [DL(381.94638 253.25038 409.07178 84.24716 20.0),DL(381.94638 253.25038 409.07178 422.2536 -20.0),DL(28.093336 84.24716 381.94638 253.25038 -0.0)]
+A move 1.0E10 271.1065979003906
+M r1 POINTS [[28.093336, 84.24716], [409.07178, 84.24716], [381.94638, 253.25038], [409.07178, 422.2536], [28.093336, 422.2536]] [[28.093336, 84.24716], [409.07178, 84.24716], [1.0E10, 268.10663], [409.07178, 422.2536], [28.093336, 422.2536]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=10,000,000,000 cm<br>roomDiagonalLengthToolTipFeedback=10,000,000,000 cm<br>roomSideAngleToolTipFeedback=180' 1.0E10 271.1066
+V setAlignmentFeedback Room r1 1.0E10 268.10663 false
+V setAngleFeedback 409.07178 84.24716 28.093336 84.24716 1.0E10 268.10663
+V setDimensionLinesFeedback [DL(409.07178 84.24716 1.0E10 268.10663 -20.0),DL(409.07178 422.2536 1.0E10 268.10663 20.0),DL(28.093336 84.24716 1.0E10 268.10663 -0.0)]
+V makePointVisible 1.0E10 271.1066
+A call c.setAlignmentActivated false
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=10,000,000,000 cm<br>roomDiagonalLengthToolTipFeedback=10,000,000,000 cm<br>roomSideAngleToolTipFeedback=180' 1.0E10 271.1066
+V setAlignmentFeedback Room r1 1.0E10 268.10663 false
+V setAngleFeedback 409.07178 84.24716 28.093336 84.24716 1.0E10 268.10663
+V setDimensionLinesFeedback [DL(409.07178 84.24716 1.0E10 268.10663 -20.0),DL(409.07178 422.2536 1.0E10 268.10663 20.0),DL(28.093336 84.24716 1.0E10 268.10663 -0.0)]
+V makePointVisible 1.0E10 271.1066
+A move 1.0E-40 233.97012329101562
+M r1 POINTS [[28.093336, 84.24716], [409.07178, 84.24716], [1.0E10, 268.10663], [409.07178, 422.2536], [28.093336, 422.2536]] [[28.093336, 84.24716], [409.07178, 84.24716], [-2.0, 230.97014], [409.07178, 422.2536], [28.093336, 422.2536]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=436.5 cm<br>roomDiagonalLengthToolTipFeedback=149.8 cm<br>roomSideAngleToolTipFeedback=20' 1.0E-40 233.97012
+V setAlignmentFeedback Room r1 -2.0 230.97014 false
+V setAngleFeedback 409.07178 84.24716 28.093336 84.24716 -2.0 230.97014
+V setDimensionLinesFeedback [DL(-2.0 230.97014 409.07178 84.24716 20.0),DL(-2.0 230.97014 409.07178 422.2536 -20.0),DL(-2.0 230.97014 28.093336 84.24716 0.0)]
+V makePointVisible 1.0E-40 233.97012
+A move 416.95111083984375 266.0080261230469
+M r1 POINTS [[28.093336, 84.24716], [409.07178, 84.24716], [-2.0, 230.97014], [409.07178, 422.2536], [28.093336, 422.2536]] [[28.093336, 84.24716], [409.07178, 84.24716], [414.9511, 263.00806], [409.07178, 422.2536], [28.093336, 422.2536]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=178.9 cm<br>roomDiagonalLengthToolTipFeedback=426.2 cm<br>roomSideAngleToolTipFeedback=92' 416.9511 266.00803
+V setAlignmentFeedback Room r1 414.9511 263.00806 false
+V setAngleFeedback 409.07178 84.24716 28.093336 84.24716 414.9511 263.00806
+V setDimensionLinesFeedback [DL(409.07178 84.24716 414.9511 263.00806 -20.0),DL(409.07178 422.2536 414.9511 263.00806 20.0),DL(28.093336 84.24716 414.9511 263.00806 -0.0)]
+V makePointVisible 416.9511 266.00803
+A release 347.2121887207031 227.26170349121094
+U posted undoRoomResizeName undo=Undo undoRoomResizeName redo=Redo undoRoomResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V getTextBounds '12.98 m²' TextStyle(24.0 false false CENTER) 221.52222 253.25038 0.0
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[28.093336, 84.24716], [409.07178, 84.24716], [414.9511, 263.00806], [409.07178, 422.2536], [28.093336, 422.2536]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomResizeName
+M r1 POINTS [[28.093336, 84.24716], [409.07178, 84.24716], [414.9511, 263.00806], [409.07178, 422.2536], [28.093336, 422.2536]] [[28.093336, 84.24716], [409.07178, 84.24716], [381.94638, 253.25038], [409.07178, 422.2536], [28.093336, 422.2536]]
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[28.093336, 84.24716], [409.07178, 84.24716], [381.94638, 253.25038], [409.07178, 422.2536], [28.093336, 422.2536]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRoomResizeName
+M r1 POINTS [[28.093336, 84.24716], [409.07178, 84.24716], [381.94638, 253.25038], [409.07178, 422.2536], [28.093336, 422.2536]] [[28.093336, 84.24716], [409.07178, 84.24716], [414.9511, 263.00806], [409.07178, 422.2536], [28.093336, 422.2536]]
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[28.093336, 84.24716], [409.07178, 84.24716], [414.9511, 263.00806], [409.07178, 422.2536], [28.093336, 422.2536]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

@@ -18561,8 +18561,9 @@ namespace PlanController {
             const roomPoints: number[][] = this.selectedRoom.getPoints();
             this.oldX = roomPoints[this.roomPointIndex][0];
             this.oldY = roomPoints[this.roomPointIndex][1];
-            this.deltaXToResizePoint = this.__parent.getXLastMousePress() - this.oldX;
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - this.oldY;
+            // Java's float differences (PlanController.java:14455-14456, defect 531)
+            this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - this.oldX);
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -18581,8 +18582,9 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
-            let newX: number = x - this.deltaXToResizePoint;
-            let newY: number = y - this.deltaYToResizePoint;
+            // Java's float differences, handed to the magnetism as floats (PlanController.java:14478-14479, defect 531)
+            let newX: number = Math.fround(x - this.deltaXToResizePoint);
+            let newY: number = Math.fround(y - this.deltaYToResizePoint);
             const roomPoints: number[][] = this.selectedRoom.getPoints();
             const previousPointIndex: number = this.roomPointIndex === 0 ? roomPoints.length - 1 : this.roomPointIndex - 1;
             const xPreviousPoint: number = roomPoints[previousPointIndex][0];

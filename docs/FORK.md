@@ -768,6 +768,7 @@ the 15 counted are, in order:
 | 528 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 528)"` |
 | 529 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room states computed their side lengths and angles in doubles and compared float points with `==` | `git log --grep "(V4-T7, defect 529)"` |
 | 530 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room drawing state computed its typed values, its angles and its default length in doubles | `git log --grep "(V4-T7, defect 530)"` |
+| 531 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room resize state took the mouse's offsets in doubles and handed doubles to the magnetism | `git log --grep "(V4-T7, defect 531)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7582,6 +7583,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step; none where the receiver rounds (`setPoint`, `addPoint`, the room's constructor: V4-T3-F2), and one round for `2 * sideLength * previousSideLength` because doubling a float is exact.
 - Reach: a room drawn with the mouse and typed with the keyboard (X, Y, LENGTH, DIAGONAL, ANGLE), in centimetre or inches.
 - Proof: the scenarios "a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (1-7)", printed by OpenJDK 21, red before the fix, from a differential search of 3907 scenarios (`witness-search-task7.txt`); 17 of the 24 steps each red alone, the 7 others with their reason (`float-steps.txt`).
+
+### PlanController's room resize state took the mouse's offsets in doubles and handed doubles to the magnetism (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 531)
+
+- Java: `RoomResizeState` (`PlanController.java:14422-14553`): `deltaXToResizePoint` and `deltaYToResizePoint` are the float differences of the press and the point, and the point the mouse drags is the float `x - deltaXToResizePoint`, handed to `PointWithAngleMagnetism`, `PointMagnetizedToClosestWallOrRoomPoint` and `RoomPointWithAngleMagnetism` as floats.
+- Before: the core kept the offsets and the dragged point in doubles (Task 5's note: RoomResizeState handed a double to magnetize).
+- After: `Math.fround` of the two differences and of the dragged point.
+- Reach: a room point dragged with the mouse, magnetism or alignment on or off.
+- Proof: the scenarios "a room point resized by the mouse: a witness of RoomResizeState's float steps (1-2)", printed by OpenJDK 21, red before the fix, from a differential search of 1500 scenarios (`witness-search-task7.txt`); 3 of the 4 steps each red alone, the other with its reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
