@@ -24049,3 +24049,122 @@ undo
 state
 redo
 state
+@ defect 507, a piece resized by the mouse: a witness (1)
+prefs unit=CENTIMETER magnetism=true
+piece p1 80.46549224853516 71.60910034179688 146.0828094482422 -0.0051939524710178375 -0.023880567401647568 71.86617279052734 0.20816466212272644 deformable=false
+new
+call c.setScale 0.01
+listen home
+select p1
+press 120.9849853515625 164.047119140625
+move -3.0E38 174.9048614501953
+call c.toggleMagnetism true
+call c.setDuplicationActivated true
+move 128.44264221191406 167.24034118652344
+move 149.63641357421875 195.62322998046875
+call c.setDuplicationActivated false
+release 152.1619110107422 152.0371856689453
+state
+undo
+state
+redo
+state
+@ defect 507, a piece resized by the mouse: a witness (2)
+prefs unit=CENTIMETER magnetism=false
+piece p1 48.021728515625 110.3139877319336 53.74635696411133 249.37759399414062 177.25469970703125 0 4.276983737945557 kind=door deformable=false
+call p1.setWidthInPlan 75.50556945800781
+new
+call c.setScale 3
+listen home
+select p1
+press 283.7200927734375 119.3302001953125 dup
+move 299.9002380371094 136.60154724121094
+call c.setDuplicationActivated true
+move 320.44561767578125 111.5091323852539
+move 255.04701232910156 125.54110717773438
+call c.toggleMagnetism false
+release 255.90133666992188 108.63331604003906
+state
+undo
+state
+redo
+state
+@ defect 507, a piece resized by the mouse: a witness (3)
+prefs unit=CENTIMETER magnetism=false
+piece p1 74.8463363647461 42.77132797241211 159.13629150390625 -216.5684814453125 -247.50692749023438 0 4.906351566314697
+call p1.setWidthInPlan 36.92194366455078
+new
+call c.setScale 10
+listen home
+select p1
+press -191.8951873779297 -261.5739440917969
+move 3.0E38 -249.5653076171875
+call c.toggleMagnetism true
+call c.setAlignmentActivated true
+move -171.2437744140625 -291.0570983886719
+call c.setAlignmentActivated true
+move -191.50897216796875 -222.0191650390625
+release -180.71446228027344 -288.5820617675781
+state
+undo
+state
+redo
+state
+@ defect 507, a piece resized by the mouse: a witness (4)
+prefs unit=CENTIMETER magnetism=false
+piece p1 50.612606048583984 91.40922546386719 159.6304931640625 207.91819763183594 343.61297607421875 44.8181037902832 4.518942832946777 kind=door
+new
+call c.setScale 2
+listen home
+select p1
+press 248.47940063476562 309.50970458984375 align magnet
+move -3.0E38 318.62615966796875
+move 243.64659118652344 287.98065185546875
+call c.toggleMagnetism true
+move 275.7538146972656 343.2523193359375
+call c.toggleMagnetism false
+call c.setAlignmentActivated false
+release 244.45433044433594 301.5184326171875
+state
+undo
+state
+redo
+state
+@ defect 507, a piece resized by the mouse: a witness (5)
+prefs unit=CENTIMETER magnetism=false
+piece p1 24.85616683959961 53.645835876464844 141.29580688476562 352998.78125 3054281.5 42.060630798339844 2.7869114875793457 kind=door deformable=false
+new
+call c.setScale 3
+listen home
+select p1
+press 352977.4375 3054260.25
+move 352938.1875 3054275.5
+move 352948.71875 3054220.75
+move -0.0 3054251.5
+release 353012.71875 3054275
+state
+undo
+state
+redo
+state
+@ defect 507, a piece resized by the mouse: a witness (6)
+prefs unit=CENTIMETER magnetism=false
+piece p1 55.99214553833008 66.86860656738281 114.4738998413086 100 100 0 5.402437686920166
+new
+listen home
+select p1
+press 143.60663 99.69243
+move 230.19039916992188 202.12611389160156
+release 230.19039916992188 202.12611389160156
+state
+@ defect 507, a piece resized by the mouse: a witness (7)
+prefs unit=CENTIMETER magnetism=false
+piece p1 105.72431182861328 105.72431182861328 80 52.86215591430664 52.86215591430664 0 0
+new
+listen home
+select p1
+press 105.7258071899414 105.7258071899414
+call c.setDuplicationActivated true
+move 0.00021342669788282365 0.00021342663967516273
+release 0.00021342669788282365 0.00021342663967516273
+state

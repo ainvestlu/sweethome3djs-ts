@@ -13250,8 +13250,9 @@ namespace PlanController {
             this.resizedPieceWidthInPlan = selectedPiece.getWidthInPlan();
             const resizedPiecePoints: number[][] = selectedPiece.getPoints();
             this.resizePoint = resizedPiecePoints[2];
-            this.deltaXToResizePoint = this.__parent.getXLastMousePress() - this.resizePoint[0];
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - this.resizePoint[1];
+            // Java's float differences (PlanController.java:12032-12033, defect 507)
+            this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - this.resizePoint[0]);
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.resizePoint[1]);
             this.topLeftPoint = resizedPiecePoints[0];
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
@@ -13274,33 +13275,34 @@ namespace PlanController {
             const angle: number = selectedPiece.getAngle();
             const cos: number = Math.cos(angle);
             const sin: number = Math.sin(angle);
-            const deltaX: number = x - this.deltaXToResizePoint - this.topLeftPoint[0];
-            const deltaY: number = y - this.deltaYToResizePoint - this.topLeftPoint[1];
-            let newWidth: number = <number>(deltaY * sin + deltaX * cos);
+            // Java's float differences, casts, quotient and products, and the float magnetised and minimum lengths its unit answers (PlanController.java:12056-12099, defect 507)
+            const deltaX: number = Math.fround(Math.fround(x - this.deltaXToResizePoint) - this.topLeftPoint[0]);
+            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToResizePoint) - this.topLeftPoint[1]);
+            let newWidth: number = Math.fround(deltaY * sin + deltaX * cos);
             if (this.magnetismEnabled){
-                newWidth = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newWidth, planView.getPixelLength());
+                newWidth = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newWidth, planView.getPixelLength()));
             }
-            newWidth = Math.min(Math.max(newWidth, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength()), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
+            newWidth = Math.min(Math.max(newWidth, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength())), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
             let newDepth: number = this.resizedPiece.getDepth();
             let newHeight: number = this.resizedPiece.getHeight();
             let doorOrWindowBoundToWall: boolean = this.resizedPiece.isDoorOrWindowBoundToWall();
             if (this.isProprortionallyResized(selectedPiece)){
-                const scale: number = newWidth / this.resizedPieceWidthInPlan;
-                newWidth = this.resizedPiece.getWidth() * scale;
-                newDepth = this.resizedPiece.getDepth() * scale;
-                newHeight = this.resizedPiece.getHeight() * scale;
+                const scale: number = Math.fround(newWidth / this.resizedPieceWidthInPlan);
+                newWidth = Math.fround(this.resizedPiece.getWidth() * scale);
+                newDepth = Math.fround(this.resizedPiece.getDepth() * scale);
+                newHeight = Math.fround(this.resizedPiece.getHeight() * scale);
                 doorOrWindowBoundToWall = newDepth === this.resizedPiece.getDepth();
             } else if (!selectedPiece.isWidthDepthDeformable()){
-                newDepth = this.resizedPiece.getDepth() * newWidth / this.resizedPiece.getWidth();
+                newDepth = Math.fround(Math.fround(this.resizedPiece.getDepth() * newWidth) / this.resizedPiece.getWidth());
             } else if (!this.resizedPiece.isDoorOrWindowBoundToWall() || !this.magnetismEnabled || this.widthOrDepthResizingActivated){
-                newDepth = <number>(deltaY * cos - deltaX * sin);
+                newDepth = Math.fround(deltaY * cos - deltaX * sin);
                 if (this.magnetismEnabled){
-                    newDepth = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newDepth, planView.getPixelLength());
+                    newDepth = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newDepth, planView.getPixelLength()));
                 }
-                newDepth = Math.min(Math.max(newDepth, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength()), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
+                newDepth = Math.min(Math.max(newDepth, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength())), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
                 doorOrWindowBoundToWall = newDepth === this.resizedPiece.getDepth();
                 if (this.widthOrDepthResizingActivated){
-                    if (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(java.awt.geom.Line2D.relativeCCW(this.topLeftPoint[0], this.topLeftPoint[1], this.resizePoint[0], this.resizePoint[1], x - this.deltaXToResizePoint, y - this.deltaYToResizePoint)) >= 0){
+                    if (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(java.awt.geom.Line2D.relativeCCW(this.topLeftPoint[0], this.topLeftPoint[1], this.resizePoint[0], this.resizePoint[1], Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) >= 0){
                         newDepth = this.resizedPiece.getDepth();
                     } else {
                         newWidth = this.resizedPiece.getWidth();
