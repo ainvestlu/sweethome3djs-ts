@@ -12748,7 +12748,8 @@ namespace PlanController {
         }
 
         getToolTipFeedbackText(pitch: number): string {
-            return CoreTools.format(this.pitchRotationToolTipFeedback, (Math.round(/* toDegrees */(x => x * 180 / Math.PI)(pitch)) + 360) % 360);
+            // Java's long Math.round(double), its long sum and remainder (PlanController.java:11665, defect 502)
+            return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(pitch)) + BigInt(360)) % BigInt(360));
         }
 
         constructor(__parent: any) {

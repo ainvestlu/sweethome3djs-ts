@@ -66599,3 +66599,40 @@ V makeSelectionVisible
 A state
 P p1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a piece pitched by the mouse to a far point: the tool tip shows Java's long Math.round of the degrees, saturated, its long sum wrapped, the remainder of 360 (defect 502)
+A piece p1 60 40 80 100 100 0 0.4
+A call p1.setPitch 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 65 105
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'pitchRotationToolTipFeedback=17' 65.0 105.0
+A move 75 3.0E38
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.3 0.7348886
+V setToolTipFeedback 'pitchRotationToolTipFeedback=-8' 75.0 3.0E38
+A move 75 1.0E20
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 0.7348886 3.6130857
+V setToolTipFeedback 'pitchRotationToolTipFeedback=-8' 75.0 1.0E20
+A move NaN 100
+V getPieceOfFurnitureSizeInPlan p1
+M p1 PITCH 3.6130857 NaN
+V setToolTipFeedback 'pitchRotationToolTipFeedback=0' NaN 100.0
+A release 75 115
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

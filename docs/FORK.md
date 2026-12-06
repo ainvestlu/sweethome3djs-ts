@@ -739,6 +739,7 @@ the 15 counted are, in order:
 | 499 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece rotation state computed its angles in doubles | `git log --grep "(V4-T6, defect 499)"` |
 | 500 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece rotation state rounded with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T6, defect 500)"` |
 | 501 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece pitch state took the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 501)"` |
+| 502 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece pitch state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 502)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7254,6 +7255,15 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a piece pitched by the mouse at its pitch indicator.
 - Proof: 2 scenarios printed by OpenJDK 21 ("defect 501, a piece pitched by the mouse: a witness ... (1-2)"), red before the fix; each of the 3 steps red alone (`float-steps.txt`). A coverage
   scenario pitches a piece back under 1E-8.
+
+### PlanController's piece pitch state rounded its tool tip with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 502)
+
+- Java: the pitch tool tip (`PlanController.java:11665`) prints `(Math.round(Math.toDegrees(pitch)) + 360) % 360`: `Math.round(double)` is a long (0 for NaN, saturated at the long
+  range), the sum is long arithmetic (it wraps), the remainder keeps the sign.
+- Before: JavaScript's `Math.round` and doubles: a piece pitched to a far point printed a different number where Java prints `-8`.
+- After: `Math.roundToLong` (defect 500's bridge), `BigInt.asIntN(64, ...)` for the sum and `%` for the remainder.
+- Reach: a piece pitched by the mouse to a point the view gives as huge.
+- Proof: the scenario "a piece pitched by the mouse to a far point ... (defect 502)", printed by OpenJDK 21 (Java prints `-8`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

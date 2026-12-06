@@ -23844,3 +23844,15 @@ undo
 state
 redo
 state
+@ a piece pitched by the mouse to a far point: the tool tip shows Java's long Math.round of the degrees, saturated, its long sum wrapped, the remainder of 360 (defect 502)
+piece p1 60 40 80 100 100 0 0.4
+call p1.setPitch 0.3
+new
+listen home
+select p1
+press 65 105
+move 75 3.0E38
+move 75 1.0E20
+move NaN 100
+release 75 115
+state
