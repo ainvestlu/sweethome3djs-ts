@@ -14964,7 +14964,7 @@ namespace PlanController {
                 let newPitch: number = Math.fround((Math.fround(Math.fround(this.oldPitch - angleMouseMove) + this.pitchMousePress) + 2 * Math.PI) % (2 * Math.PI));
                 if (this.alignmentActivated || this.magnetismEnabled){
                     const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_COUNT);
-                    newPitch = Math.fround(Math.round(Math.fround(newPitch / angleStep)) * angleStep);
+                    newPitch = Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:13545, defect 526)
                 }
                 this.selectedDimensionLine.setPitch(newPitch);
                 this.__parent.planView.makePointVisible(x, y);

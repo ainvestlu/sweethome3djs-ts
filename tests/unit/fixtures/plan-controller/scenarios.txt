@@ -25900,3 +25900,21 @@ move 320 85
 escape
 state
 undo
+@ a dimension line pitch magnetised by the mouse rounds its steps as Java's int Math.round: a witness of defect 526 (1)
+prefs unit=CENTIMETER magnetism=true
+elevdim d2 20.997220993041992 139.38795471191406 64.70948791503906 294.6528625488281 24.30501937866211
+new
+call c.setScale 1
+listen home
+select d2
+press 18.997220993041992 169.38795471191406 dup
+move NaN 159.630126953125
+call c.setAlignmentActivated true
+move 28.61277198791504 132.360107421875
+move 11.278671264648438 196.2689971923828
+release 50.71265411376953 208.7379913330078
+state
+undo
+state
+redo
+state

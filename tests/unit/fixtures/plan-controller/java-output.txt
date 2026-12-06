@@ -73749,3 +73749,46 @@ D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
 S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
 A undo
 X javax.swing.undo.CannotUndoException: null
+@ a dimension line pitch magnetised by the mouse rounds its steps as Java's int Math.round: a witness of defect 526 (1)
+A prefs unit=CENTIMETER magnetism=true
+A elevdim d2 20.997220993041992 139.38795471191406 64.70948791503906 294.6528625488281 24.30501937866211
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 18.997220993041992 169.38795471191406 dup
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move NaN 159.630126953125
+V makePointVisible NaN 159.63013
+A call c.setAlignmentActivated true
+V makePointVisible NaN 159.63013
+A move 28.61277198791504 132.360107421875
+M d2 PITCH 0.0 3.926991
+V makePointVisible 28.612772 132.3601
+A move 11.278671264648438 196.2689971923828
+M d2 PITCH 3.926991 0.0
+V makePointVisible 11.278671 196.269
+A release 50.71265411376953 208.7379913330078
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 20.997221 139.38795 20.997221 139.38795 offset=24.30502 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+D d2 20.997221 139.38795 20.997221 139.38795 offset=24.30502 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+D d2 20.997221 139.38795 20.997221 139.38795 offset=24.30502 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

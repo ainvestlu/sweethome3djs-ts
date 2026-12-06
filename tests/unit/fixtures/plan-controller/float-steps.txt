@@ -976,3 +976,5 @@
 # pinned   task7 :14966 Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_ | killed by 1 scenario(s) (defect 525)
 # pinned   task7 :14967 Math.fround(Math.round(Math.fround(newPitch / angleStep)) *  | killed by 1 scenario(s) (defect 525)
 # pinned   task7 :14967 Math.fround(newPitch / angleStep)) * angleStep); | killed by 1 scenario(s) (defect 525)
+# pinned   task7 :14967 Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep | killed by 4 scenario(s) (defect 526)
+# pinned   task7 :14967 Math.fround(newPitch / angleStep)) * angleStep); // Java's i | killed by 4 scenario(s) (defect 526)

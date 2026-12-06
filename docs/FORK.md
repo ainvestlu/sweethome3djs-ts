@@ -763,6 +763,7 @@ the 15 counted are, in order:
 | 523 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line resize state computed its resize point, its distances and its new end in doubles | `git log --grep "(V4-T7, defect 523)"` |
 | 524 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line offset state computed its middle point, its offsets and its angle in doubles | `git log --grep "(V4-T7, defect 524)"` |
 | 525 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 525)"` |
+| 526 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state rounded the magnetised pitch with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 526)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7537,6 +7538,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step.
 - Reach: an elevation dimension line turned with the mouse, magnetism on or off, alignment.
 - Proof: the scenarios "a dimension line pitch rotated by the mouse: a witness of DimensionLinePitchRotationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1709 scenarios (`witness-search-task7.txt`); 11 of the 13 steps each red alone, the 2 others with their reason (`float-steps.txt`).
+
+### PlanController's dimension line pitch rotation state rounded the magnetised pitch with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 526)
+
+- Java: `DimensionLinePitchRotationState.moveMouse` (`PlanController.java:13545`): `newPitch = Math.round(newPitch / angleStep) * angleStep`, the int `Math.round(float)`: the float quotient rounded half up, saturated at the int bounds, 0 for NaN; the int times the float step is a float.
+- Before: the core used JavaScript's `Math.round`, which answers NaN for NaN (so the pitch of the line became NaN where Java's becomes 0) and -0 for a quotient in (-0.5, 0] (Java's int has no -0).
+- After: `Math.roundToInt` (the bridge of defect 500, V4-T5-F1).
+- Reach: an elevation dimension line turned with the mouse when the mouse point is NaN (or infinite) with magnetism or alignment on. The saturation and the -0 classes have no gesture: the quotient `newPitch / angleStep` of a pitch in [0, 2*PI) is at most 24, and a negative remainder in (-0.13, 0) needs an old pitch below the angle sum, which no scenario of the generated pools reached.
+- Proof: the scenario "a dimension line pitch magnetised by the mouse rounds its steps as Java's int Math.round: a witness of defect 526 (1)", printed by OpenJDK 21, red before the fix (the pitch is NaN, Java's 0.0); 22 of the 1 709 scenarios of the pools of defect 525 are red before and green after, all NaN.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
