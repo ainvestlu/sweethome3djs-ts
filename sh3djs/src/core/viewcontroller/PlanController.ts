@@ -16433,10 +16433,11 @@ namespace PlanController {
             this.resizeToolTipFeedback = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLocalizedString(PlanController, "diameterToolTipFeedback");
             this.selectedCompass = <Compass><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             const compassPoints: number[][] = this.selectedCompass.getPoints();
-            const xMiddleSecondAndThirdPoint: number = (compassPoints[1][0] + compassPoints[2][0]) / 2;
-            const yMiddleSecondAndThirdPoint: number = (compassPoints[1][1] + compassPoints[2][1]) / 2;
-            this.deltaXToResizePoint = this.__parent.getXLastMousePress() - xMiddleSecondAndThirdPoint;
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - yMiddleSecondAndThirdPoint;
+            // Java's float sums, quotients and differences (PlanController.java:15833-15836, defect 546); the halving of a float is exact
+            const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
+            const yMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
+            this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - xMiddleSecondAndThirdPoint);
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - yMiddleSecondAndThirdPoint);
             this.oldDiameter = this.selectedCompass.getDiameter();
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
@@ -16452,9 +16453,10 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
-            let newDiameter: number = <number>java.awt.geom.Point2D.distance(this.selectedCompass.getX(), this.selectedCompass.getY(), x - this.deltaXToResizePoint, y - this.deltaYToResizePoint) * 2;
-            newDiameter = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newDiameter, planView.getPixelLength());
-            newDiameter = Math.min(Math.max(newDiameter, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength()), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength() / 10);
+            // Java's float differences, cast, product and its length unit's floats (PlanController.java:15855-15859, defect 546)
+            let newDiameter: number = Math.fround(Math.fround(java.awt.geom.Point2D.distance(this.selectedCompass.getX(), this.selectedCompass.getY(), Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) * 2);
+            newDiameter = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newDiameter, planView.getPixelLength()));
+            newDiameter = Math.min(Math.max(newDiameter, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength())), Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength() / 10));
             this.selectedCompass.setDiameter(newDiameter);
             planView.makePointVisible(x, y);
             if (this.__parent.feedbackDisplayed){

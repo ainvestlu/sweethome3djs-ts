@@ -26922,3 +26922,15 @@ undo
 state
 redo
 state
+@ the diameter of a compass resized by the mouse: a witness of CompassResizeState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+call compass.setX 268.5636291503906
+call compass.setY 246.21482849121094
+call compass.setDiameter 40.61186981201172
+new
+listen home
+select compass
+press 292.5636291503906 249.9088897705078
+move 310.6248474121094 283.12823486328125
+release 310.6248474121094 283.12823486328125
+state

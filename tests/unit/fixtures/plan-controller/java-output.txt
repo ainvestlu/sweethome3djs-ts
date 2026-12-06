@@ -77291,3 +77291,33 @@ A redo
 X javax.swing.undo.CannotRedoException: null
 A state
 S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+@ the diameter of a compass resized by the mouse: a witness of CompassResizeState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A call compass.setX 268.5636291503906
+A call compass.setY 246.21482849121094
+A call compass.setDiameter 40.61186981201172
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection compass
+A press 292.5636291503906 249.9088897705078
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'diameterToolTipFeedback=40.6 cm' 292.56363 249.90889
+A move 310.6248474121094 283.12823486328125
+M compass DIAMETER 40.61187 101.0
+V makePointVisible 310.62485 283.12823
+V setToolTipFeedback 'diameterToolTipFeedback=101 cm' 310.62485 283.12823
+A release 310.6248474121094 283.12823486328125
+U posted undoCompassResizeName undo=Undo undoCompassResizeName redo=Redo undoCompassResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

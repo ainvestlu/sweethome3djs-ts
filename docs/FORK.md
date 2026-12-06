@@ -783,6 +783,7 @@ the 15 counted are, in order:
 | 543 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 543)"` |
 | 544 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 544)"` |
 | 545 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state rounded its north direction and its tool tip with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T7, defect 545)"` |
+| 546 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass resize state computed its middle point, its offsets and its diameter in doubles | `git log --grep "(V4-T7, defect 546)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7717,6 +7718,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` and `Math.roundToLong` (defect 500's bridges, V4-T5-F1).
 - Reach: the angle turned with the mouse when the mouse point is NaN or infinite with magnetism or alignment on. The -0 and saturation classes have no gesture here (as defect 526).
 - Proof: the scenario "a compass rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 545 (1)", printed by OpenJDK 21, red before the fix; 28 of the 1415 scenarios of the pools of the float defect are red before and green after, all NaN.
+
+### PlanController's compass resize state computed its middle point, its offsets and its diameter in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 546)
+
+- Java: `CompassResizeState` (`PlanController.java:15823-15906`): the middle point of the second and third corners is a float sum halved, the offsets to the press are float differences, the new diameter is the `(float)` distance times 2 with the float differences of the mouse, and the length unit's magnetised, minimum and maximum lengths are floats.
+- Before: the core computed the sums, the differences and the diameter in doubles and took the page's double lengths, so the diameter of a compass resized with the mouse differed by ulps at the magnetisation steps.
+- After: `Math.fround` at each float step and at the unit's lengths (as defects 518, 527 and 543); the halving of a float is exact.
+- Reach: the compass resized with the mouse.
+- Proof: the scenarios "the diameter of a compass resized by the mouse: a witness of the float steps (a scenario of gendiam.mjs)", printed by OpenJDK 21, red before the fix, from a differential search of 1410 scenarios (`witness-search-task7.txt`); 2 of the 11 steps each red alone, the 9 others with their reason (the steps cover for each other: the diameter is magnetised) (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
