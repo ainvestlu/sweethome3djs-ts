@@ -1390,6 +1390,52 @@ and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defe
   panning, drags from outside, escapes, undo and redo, scales 1 to 3) differs from Java in 183 scenes, every one by item 61 (with Java's float length unit in place of the page's, 0 of the 2 000
   differ); the coverage scenarios (21, "the cursor over ...", "a touch on ...", "a door moved ...", "a rectangle ...", "the panning mode ...", commit 888d970) run the region's remaining lines, functions and branches.
 
+## Rulings of viewcontroller plan 4, Task 6 (the fifth region, `PlanController.java:10333-12692`)
+
+Region: `AbstractWallState`, the wall creation, drawing, resize and arc-extent states, the piece's rotation, pitch, roll, elevation, height, size, light power, name offset and name rotation states, and the camera's
+yaw, pitch and elevation states (`PlanController.ts` `AbstractWallState` to `CameraElevationState`, `WallCreationState`, `WallDrawingState` to `WallArcExtentState`). Defects 493-518 (493 to 501 by the first worker,
+502 to 518 by the second; 518 is a correction of 506, found by 507's scenarios and numbered after it, so the index rows of 507 and 518 are in numeric order); `scenarios.txt` holds 811 scenarios at the task's close (722
+after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 913 of 2 913 lines, 187 of 187 functions; the branches left are listed in V4-T6-8).
+
+- **V4-T6-1 (the harness grew four things).** `piece ... deformable=false` for a plain piece; `d:<n>` is a `java.lang.Double` where the parameter is an `Object` (`updateEditableProperty`); `prefs missing=<keys>` and
+  `prefs empty=<keys>` (unknown or empty localized strings, on both interpreters); the verb `wait <ms>` (Java's `Thread.sleep`; the JS interpreter freezes `Date.now` of the page realm during a scenario and only `wait`
+  advances it, so the "less than 300 ms since the last wall" branches of the drawing states are deterministic). Commit 2daf601. Cost if wrong: a scenario that waits makes the Java run slower by that time.
+- **V4-T6-2 (`Math.roundToLong`, an exact BigInt).** Java's `Math.round(double)` is a long (0 for NaN, saturated at the long range) and the tool tips add 360 in long arithmetic, which wraps: `src/core.js` holds the bridge
+  (`Math.roundToLong`, a BigInt; `BigInt` and the bridge are declared in `sweethome3djs.d.ts`; `Math.test.mjs` pins it with values printed by OpenJDK 21), the sums are `BigInt.asIntN(64, ... + BigInt(360))` and the
+  remainders are `%` on BigInts (the remainder keeps the sign, as Java's). Used by the six tool tips (defects 500, 502, 504, 514 and 516 and, for the int `Math.round(float)`, `Math.roundToInt` in 509 and 512). Cost if
+  wrong: a tool tip of an angle beyond 2^63 degrees prints another digit string; none does through the views.
+- **V4-T6-3 (the three long rounds of the arc stay for stage 2).** `AbstractWallState`'s arc tool tip, `WallDrawingState`'s and `WallArcExtentState`'s magnetised arc round a double to a long and then cast to a float or an int:
+  no witness exists (a NaN arc extent is not reached by those gestures; saturation needs arcs of about 1.6E17 radians, whose shapes take about 2^31 steps on both sides and hang both programs). They are rewritten as
+  integer idioms with a ruling in Task 8, not here. Cost if wrong: a NaN or saturated arc extent prints another percent.
+- **V4-T6-4 (a receiver that rounds carries no round, and the length unit's answers are rounded where they reach float arithmetic).** The thickness, the offsets, `newX`, `newY`, the maximum elevation and length and the
+  depth's own magnetised and minimum values go straight to setters that round (defect 290), so they carry none (V4-T3-F2); the magnetised and minimum widths and heights reach the proportional scale (a quotient) and keep a
+  `Math.fround` (defect 507, and 518, which corrects 506). The maximum stays the page's: a float in the metric units, and in inches the page's double 99974.4 differs from Java's float 99974.40625 whatever the core does
+  (item 73). Cost if wrong: a size one ulp off at the unit's limit.
+- **V4-T6-5 (item 61 again).** No scenario can tell a round of a magnetised length until the page's `LengthUnit.js` multiplies in floats (item 61, V4-T3-6): such a step is unpinned with that reason (the magnetised depth of
+  defect 507, the magnetised height of 518). Cost if wrong: a magnetised value that item 61 hides, found when the page code is fixed.
+- **V4-T6-6 (steps whose only observer is a tool tip are pinned by generated scenarios).** A product, sum or quotient whose double and float values only matter to the text of a tool tip (whole degrees, tenths of a
+  centimetre, whole percent) is pinned by a scenario generated so that the two texts differ, never an exact tie of the format (item 73's half-up against Java's half-even decides those): `gentie.mjs` to `gentie13.mjs`,
+  kept as `#` lines in `witness-search-task6.txt`; directed searches found in seconds what 10 000 random gestures did not. Cost if wrong: a step that no scenario kills.
+- **V4-T6-7 (two steps left without a witness are argued).** The 2*PI adjustment of the yaw's `deltaYaw` (defect 513, two steps): it applies only when the angle's sign and the orientation's disagree, that is across the cut
+  (deltaYaw near 2*PI) or opposite the press (near PI), where deltaYaw and the float 2*PI are within a factor of two and their double difference is exact (Sterbenz), so the round of it changes nothing; 120 000 collinear walks
+  (73 873 with a nonzero deltaYaw, `gentie10.mjs`) found no small deltaYaw with the other orientation. The outer difference of the orientation's two products carries no round (only its sign is read, and the sign of a double
+  difference of two floats is the float's). The depth's magnetised and minimum values of defect 507 and the elevation's sum of 505 carry their reasons in `float-steps.txt`. Cost if wrong: a disagreeing orientation with a
+  small deltaYaw, which no gesture of the fuzz reaches.
+- **V4-T6-8 (what the coverage leaves).** Lines and functions are covered by the scenarios of the defects and 39 more (`cx ...` in `scenarios.txt`, found by the random pools and by hand, each green against OpenJDK 21 with
+  and without Java's float length unit) and one assertion of `PlanControllerEdits.test.mjs` (the 2-argument overload of `getWallAngleInDegrees`). 14 branches of the region are open: `superReturn` and `namespaceMerge`
+  (emitted: 17675, 16768, 17649, 17890, 18045), the dispatch of `getWallAngleInDegrees` (12363, 12365, 12367), `getArcExtent`'s infinite-centre operand (12391), the operands of the existing-wall test in
+  `createWallsAroundRoom` (17388: a wall at another level, or a round wall), and the JSweet idioms of `WallDrawingState` that have an arm no program reaches (the sort lambda 17400 and the two `remove` closures 17474 and
+  17626, whose `return false` is unreachable because `newWall` is always in `newWalls`): Task 8 rewrites the two closures as `splice(indexOf(newWall), 1)` and the sort as a plain comparator call. Cost if wrong: none for
+  behaviour.
+- **V4-T6-9 (defect 511 moved two gestures).** The two piece-name gestures of `core-state-gestures.txt` are `scenarios.txt`'s now, the generator at the end of the file is generated again from what stays (6 gestures: the room's
+  name and area and the elevation dimension line, Task 7's) and `STATE_DIFFERENCES` keeps its three kinds, each still needed by one of them. Cost if wrong: none.
+- **V4-T6-10 (the same slip in Task 7's classes).** `WallCreationState.setEditionActivated` called itself (JSweet wrote `PlanController.this.setEditionActivated` as `this.`, defect 493); the same line is in
+  `DimensionLineCreationState`, `RoomCreationState` and `PolylineCreationState` (`PlanController.java:12739`, `:13810`, `:14911`): Task 7's. Cost if wrong: infinite recursion at the first typed edition.
+- **V4-T6-11 (the generated sweeps and the 3D drags at the task's close).** `gensize.mjs` (resizes by the mouse of pieces whose sizes in plan differ from their sizes, 277 of 400 differing from Java at Task 4): seeds 1 and 2,
+  800 scenarios, 0 differ with and without Java's float length unit; `fuzz3d.mjs` (item 64): seeds 64 to 67, 0 of 2 800 drags differ with Java's float unit, 110 of 2 400 without it, all by item 61. The ledger
+  (`float-steps.txt`, task6 block): 190 pinned, 47 unpinned, each unpinned step with its reason; by reason, 17 "the callers pass a float" (the receiver's own entry round, V4-T2-F1), 8 "unobservable", 5 "exact", 8 "no
+  witness found" (searched, V4-T6-5 and V4-T6-7), 6 "absorbed" and 3 argued otherwise (the page's maximum, a gesture reached only by equal ordinates, a repeat). Cost if wrong: a step a later review pins with a witness this task's searches missed.
+
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -1445,7 +1491,7 @@ follows ruling V1-FR-2.
 10. *Closed in viewcontroller plan 4, Task 3 (defects 464 and 465: the piece rectangle widened by the margin, the room path's margin square).* `PlanController`'s own margin squares, in doubles where Java's arguments are floats: `roomPath.intersects(x - margin, ...)`
     (`PlanController.ts:3326`, `PlanController.java:3651`) and the piece rectangle widened by the margin (`:2449`,
     `PlanController.java:2715-2716`); `Math.fround` each argument, as defects 97-103 and 157 did (batch-4 item 39).
-11. *Half closed in plan 4, Task 3 (defect 465, the `:3100` half: a dimension line of exactly `0.01f` is kept, scenario "a dimension line of 0.01 centimetre along a wall is kept"); the `:11299` half (`PlanController.ts:17607`) stays for Task 7.* `PlanController.ts:2768` and `:17607` drop the dimension lines shorter than the double `0.01`, where Java compares with the float
+11. *Closed in plan 4: the `:3100` half in Task 3 (defect 465, a dimension line of exactly `0.01f` is kept, scenario "a dimension line of 0.01 centimetre along a wall is kept"), the `:11299` half in Task 6 (defect 497: `WallResizeState` compares with `Math.fround(0.01)`).* `PlanController.ts:2768` and `:17607` drop the dimension lines shorter than the double `0.01`, where Java compares with the float
     `0.01f` (`PlanController.java:3100`, `:11299`): a line whose float length is `0.01f` is kept by Java and dropped by the JS (found in
     plan 4, Task 2).
 
@@ -1769,7 +1815,7 @@ dialogs are stubs: item 15)
     against `7.2000003`; `5.759587` against `5.7595863`), and the top camera that follows differs the same way. The drag witnesses of defect 413 compare the `PC` lines, not the furniture; plan 4's search finds the causes (items 24 and 48 are
     known doubles of `PlanController`'s). Region 3 done in plan 4, Task 4 (defects 471-476: the room point edits, the post methods, the text hit tests, `moveItems`, the camera, compass and label indicators); the drags themselves (the state classes, regions 4-6) stay. Region 4 done in plan 4, Task 5 (defects 478-483), and the causes found (ruling V4-T5-6, `fuzz3d.mjs`, 800 random drags with Java's harness of `home-controller-3d`): every
     difference is in the furniture, none in the plan controller's calls; the moved and aligned drags differ only by item 61 (the page's magnetised length at the precision 0.1: with Java's float one,
-    they agree), and the raised and turned drags by `PieceOfFurnitureElevationState` and `PieceOfFurnitureRotationState` (Tasks 6-7's regions).
+    they agree), and the raised and turned drags by `PieceOfFurnitureElevationState` and `PieceOfFurnitureRotationState` (Tasks 6-7's regions). Region 5 done in plan 4, Task 6 (defects 499 and 505, the rotation and elevation states; `fuzz3d.mjs`, seeds 64 to 67): 0 of 2 800 random drags differ from Java with Java's float length unit, and the 110 of 2 400 that differ without it differ by item 61 only.
 65. *(Page code; Steps 2 and 3.)* `sh3djs/src/viewHome.js:361` calls `new HomeController3D(home, previewComponent.preferences)` with two arguments, which no constructor of Java takes (the audit lists it as unverified, not live; no
     page loads the file). JSweet's dispatch threw `invalid overload` for it; the form-2 constructor now takes any arity other than six as the five-argument form and builds the controller with an undefined view factory, content manager
     and undo support (`docs/FORK.md`, "HomeController3D, the rest of Task 4"). Fix the call when the page is next edited.
@@ -1799,6 +1845,16 @@ dialogs are stubs: item 15)
     a room of 4232008.2 by 100 named `Room0` with the name offset 5.93, selected, then `move 10 10`: the view's `getTextBounds` gets x `2116010.0` in Java (the float centre 2116004.0 plus 5.93 rounds to a float) and `double(2116009.9299998283)` in the core. The task that fixes it moves the scenario to `scenarios.txt` (the test's `DIVERGENCES` table names the replacement).
 
 72. *(Page code; plan 4, Task 4, ruling V4-T4-5.)* `LengthUnit.js`'s area format (`getAreaFormatWithUnit`, page code) prints the area 51.235 m² (512350 cm²) as `51.24` where Java's `DecimalFormat` rounds the double 51.235 (51.2349999999999994...) half even to `51.23` (and the same at every area whose decimal expansion ends on a tie of the double). Found by the fuzz of Task 4 (3 of 2 700 scenes). Asserted by the divergence "the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235" (`tests/unit/fixtures/plan-controller/divergences.txt`, `java-divergences.txt`, the test's `DIVERGENCES`). Page code, not fixed here: a rewrite of the area format belongs to the page's own plan.
+
+73. *(Page code; plan 4, Task 6.)* `LengthUnit.js` (page code): (a) a length that is an exact tie of the format (a float such as 100.25) prints half up, `100.3`, where Java's `DecimalFormat` rounds half even, `100.2`; (b) NaN
+    prints `NaN cm` where Java prints `NaN`; (c) in inches `footToCentimeter` is a double (the maximum length 99974.4 and the maximum elevation a tenth of it) where Java's is the float product 99974.40625. Found by the
+    searches of Task 6 (the tool tip's ties are excluded from the generators, V4-T6-6); a divergence scenario with OpenJDK's lines is `witness-search-task6.txt`'s `fmt` note, to be added when the page code is fixed.
+74. *(Page code; plan 4, Task 6; the e2e test `the plan view's pixel length is the double 1 / scale where Java's is a float (item 74)` pins it.)* `PlanComponent.prototype.getPixelLength` (`sh3djs/src/PlanComponent.js`)
+    returns the double `1 / getScale()` where Java's is the float `1 / getScale() / resolutionScale` (`PlanComponent.java:5862-5864`): the plan controller's magnetism and its snapping margins read it
+    (`PlanController.java:3729`, `:9004`), through `LengthUnit.getMagnetizedLength`, where item 61 hides it. A fix is a `Math.fround` of the quotient; the e2e test then flips its expectation for the scales whose quotient is
+    not a float (3, 0.7, 1.3 in the test).
+75. *(Model; plan 4, Task 6, for Task 9.)* `Wall.getShapePoints` (`Wall.java:896`) throws `ArrayIndexOutOfBoundsException` (index -1 out of bounds for length 0) for a wall whose unjoined shape is empty (a wall to 3.0E38 that
+    is joined to another): the core reads `undefined`. Witness: wall creation with a move to 3.0E38 and then clicks (kept in `witness-search-task6.txt` as the scenario of `aioobe`).
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

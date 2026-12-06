@@ -29,6 +29,8 @@ interface UpstreamPlanComponent {
   getInsets(): { left: number; top: number };
   getPlanBounds(): UpstreamRectangle;
   getPixelLength(): number;
+  getScale(): number;
+  setScale(scale: number): void;
   isScrolled(): boolean;
   convertXModelToScreen(x: number): number;
   convertYModelToScreen(y: number): number;
@@ -203,31 +205,63 @@ test('the plan view answers int screen pixels, as Java\'s PlanComponent', async 
     const bounds = plan.getPlanBounds();
     const insets = plan.getInsets();
     const pixelLength = plan.getPixelLength();
-    const scrollLeft = plan.isScrolled() ? plan.scrollPane.scrollLeft : 0;
-    const scrollTop = plan.isScrolled() ? plan.scrollPane.scrollTop : 0;
-    const results: { got: number[]; want: number[] }[] = [];
-    for (const [left, top] of [[200 + 1 / 3, 8.5], [77.7, 250 + 2 / 3], [0.1, 123.456789]]) {
-      // the plan view itself, but for a canvas whose offset on screen is fractional
-      const view: UpstreamPlanComponent = Object.create(plan, { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } } });
+    const results: { got: number[]; want: number[]; scroll: number[] | null; scrolled: number[] }[] = [];
+    // three fractional canvas offsets with the plan's own scroll, then the first two with a fractional scroll (a browser gives one under zoom)
+    for (const [left, top, scroll] of [[200 + 1 / 3, 8.5, null], [77.7, 250 + 2 / 3, null], [0.1, 123.456789, null], [200 + 1 / 3, 8.5, [12.4, 30.75]],
+      [77.7, 250 + 2 / 3, [0.5, 7 + 1 / 3]]] as [number, number, number[] | null][]) {
+      // the plan view itself, but for a canvas whose offset on screen is fractional, and a scroll pane whose scroll is
+      const view: UpstreamPlanComponent = Object.create(plan, scroll === null ? { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } } }
+        : { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } }, scrollPane: { value: { scrollLeft: scroll[0], scrollTop: scroll[1] } } });
+      const scrollLeft = view.isScrolled() ? view.scrollPane.scrollLeft : 0;
+      const scrollTop = view.isScrolled() ? view.scrollPane.scrollTop : 0;
       for (let i = 0; i < 400; i++) {
         const model = -300 + i * 7.3;
         results.push({
           got: [view.convertXModelToScreen(model), view.convertYModelToScreen(model)],
           want: [Math.round(left + insets.left - scrollLeft) + Math.round((model - bounds.getMinX() + PlanComponent.MARGIN) / pixelLength),
             Math.round(top + insets.top - scrollTop) + Math.round((model - bounds.getMinY() + PlanComponent.MARGIN) / pixelLength)],
+          scroll,
+          scrolled: [scrollLeft, scrollTop],
         });
       }
     }
     return results;
   });
-  for (const { got, want } of rows) {
+  for (const { got, want, scroll, scrolled } of rows) {
     expect(got).toEqual(want);
     expect(got.every((n) => Number.isInteger(n))).toBe(true);
+    if (scroll !== null) {
+      // the fractional scroll is the one the view reads
+      expect(scrolled).toEqual(scroll);
+    }
   }
+  expect(rows.some(({ scrolled }) => !Number.isInteger(scrolled[0]) || !Number.isInteger(scrolled[1]))).toBe(true);
   // the difference of two screen abscissas is the difference of their pixels, as Java's int subtraction
   for (let i = 1; i < rows.length; i++) {
     expect(rows[i].got[0] - rows[i - 1].got[0]).toBe(rows[i].want[0] - rows[i - 1].want[0]);
   }
+});
+
+// Java's PlanComponent.getPixelLength is a float, 1 / getScale() / resolutionScale (PlanComponent.java:5862-5864), which the plan controller's magnetism and its
+// snapping margins read. The page's is the double 1 / getScale() (page code: docs/REFACTOR.md, item 74, Steps 2 and 3): this test pins the divergence, so that fixing it
+// (a Math.fround of the quotient) shows here and the expectation for the scales whose quotient is not a float flips.
+test('the plan view\'s pixel length is the double 1 / scale where Java\'s is a float (item 74)', async () => {
+  const rows = await page.evaluate(() => {
+    const plan = application.getHomeController(application.getHomes()[0]).getPlanController().getView();
+    const initial = plan.getScale();
+    const results: { scale: number; length: number }[] = [];
+    for (const wanted of [0.5, 1, 3, 0.7, 1.3]) {
+      plan.setScale(wanted);
+      results.push({ scale: plan.getScale(), length: plan.getPixelLength() });
+    }
+    plan.setScale(initial);
+    return results;
+  });
+  for (const { scale, length } of rows) {
+    expect(length).toBe(1 / scale);
+  }
+  // exact quotients are floats on both sides; the others are not floats in the page, and Java's are
+  expect(rows.map(({ scale, length }) => length === Math.fround(1 / scale))).toEqual([true, true, false, false, false]);
 });
 
 test('draw walls and a room', async () => {

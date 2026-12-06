@@ -890,3 +890,4 @@
 # pinned   task6 :14058 Math.fround(10 + /* get */levels[0].getElevation()); | killed by 1 scenario(s) (defect 517)
 # pinned   task6 :14096 Math.fround(Math.fround(elevation * 15) / 14))); // Java's f | killed by 1 scenario(s) (defect 517)
 # pinned   task6 :14096 Math.fround(elevation * 15) / 14))); // Java's float product | killed by 1 scenario(s) (defect 517)
+# Task 6, end-of-task re-measure (wsearch.mjs against 71b30e4, 6 000 plain and edge gestures of draw, typed, wresize and warc, Java's float length unit): of the 232 float steps of the region 62 are killed by those gestures (the others by the piece and camera pools and the directed generators) and 170 are not; every unpinned step of defects 494 to 498 is among those 170 and none of them was killed (their reasons stand).

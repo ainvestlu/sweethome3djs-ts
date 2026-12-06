@@ -1,0 +1,832 @@
+# The searches of Task 6 (viewcontroller wave, plan 4, rulings V4-T6-*): programs, kept as "#" lines, and what they found. Each is a node script run from the repo root (the paths inside name the checkout)
+# on scenario files that are played by OpenJDK 21 (the program of java-output.txt, with the file as its argument) and by the core, whose lines are compared.
+#
+# 1. fuzz6.mjs (node fuzz6.mjs <seed> <count> [kinds] > file; env EDGE=1 adds NaN, 3.0E38, 1.0E-40, -0.0 and 1.6777217E7 to the mouse points, MAG=1 puts the coordinates on a log scale from 1E-4 to 1E7): random gestures of the region's
+#    states (wall drawing with clicks, typed values and round walls, wall resize and arc extent, the piece's rotation, pitch, roll, elevation, height, size, light power, name offset and name rotation, the camera's yaw, pitch
+#    and elevation), each ending in a release, an undo and a redo or an escape.
+# 2. wsearch.mjs (node wsearch.mjs <base ref> <scenario files>; env ONLY=<line>[:<occurrence>],... or DIFF=<diff file>, K, JAVA_LU=1, W/I): the differential search. Each `Math.fround(` added to PlanController.ts since <base ref>
+#    is removed in turn from the method of its nested class, re-evaluated in a second core; the scenarios whose output then differs from the core's are written to w/cand-<line>-<occurrence>.txt (at most K).
+# 3. playcmp.mjs (node playcmp.mjs <file>): the scenarios played on the core and on OpenJDK 21 (the Java output cached beside the file), the scenarios that differ printed; JAVA_LU=1 replaces the page's getMagnetizedMeterLength
+#    by Java's float one (LengthUnit.java:1023-1044), so that item 61 does not hide a controller difference. A witness is kept only if it agrees with Java both ways and differs from the mutant (and, for a defect, from the code before it).
+# 4. gentie.mjs, gentie2.mjs ... gentie13.mjs: directed generators for the steps whose only observer is the text of a tool tip or a sign: products of the proportional resize that format differently as double and as float
+#    (gentie), the size state's depth cast (gentie2), its Line2D.relativeCCW arguments with a top left corner at the origin (gentie3), lights whose power times 100 is exactly k + 0.5 (gentie4) or whose sum differs (gentie7), the
+#    minimum of a height or a width dragged down (gentie5), walks along rays from the camera (gentie6, gentie10), pieces' names near the origin (gentie8), yaws and pitches chosen next to a half degree (gentie9, gentie11) and the
+#    elevations of the camera (gentie12, gentie13). The exact ties of the format are excluded (item 73).
+# 5. gensize.mjs (node gensize.mjs <seed> <count>): resizes by the mouse of pieces whose sizes in plan differ from their sizes (277 of 400 differed from Java at Task 4): seeds 1 and 2, 800 scenarios, 0 differ at the task's close.
+# 6. fuzz3d.mjs of Task 5 (witness-search-task5.txt): seeds 64 to 67 at the task's close, 0 of 2 800 drags differ with Java's float length unit, 110 of 2 400 without it (item 61).
+# 7. numsearch.mjs: direct calls of AbstractWallState's methods with floats chosen at the edges (defect 494); it found the witnesses of its steps.
+#
+# Found and not defects: item 73 (LengthUnit.js), item 74 (the page's pixel length), item 75 (Wall.getShapePoints throws in Java on an empty unjoined shape), the scenarios below.
+#
+# The scenario of item 75 (wall creation with a move to 3.0E38 and then clicks):
+#
+# ---- aioobe.txt
+# @ fuzz6 12-286 draw
+# prefs unit=CENTIMETER magnetism=false
+# new
+# call c.setScale 2
+# listen home
+# mode WALL_CREATION
+# move 29.753042221069336 341.484375
+# press 29.753042221069336 341.484375 dup
+# release 29.753042221069336 341.484375
+# move 3.0E38 293.7804260253906
+# click 171.85499572753906 293.7804260253906 
+# move 68.27536010742188 212.33973693847656
+# click 68.27536010742188 212.33973693847656 align
+# move -25.514205932617188 125.55944061279297
+# call c.setAlignmentActivated false
+# move -23.672761917114258 122.15592193603516
+# move 99.08297729492188 13.059494018554688
+# click 99.08297729492188 13.059494018554688 align
+# dblclick 99.08297729492188 13.059494018554688
+# state
+# undo
+# state
+# redo
+# state
+#
+# The scenario of item 73 (what `LengthUnit.js` and Java print for a tie, NaN and the inch maximum):
+#
+# ---- fmt.txt
+# @ the length of a wall in a tool tip is formatted as Java's DecimalFormat does: NaN without its unit, and a tie rounded half even
+# prefs unit=CENTIMETER magnetism=false
+# new
+# mode WALL_CREATION
+# click 0 0
+# move 100.25 0
+# move NaN 0
+# escape
+#
+# ---- fuzz6.mjs
+# // Task 6 (viewcontroller plan 4, PlanController :10333-12692): random gestures of the region's states (wall drawing with clicks, typed values, round walls; wall resize;
+# // wall arc extent; the piece's rotation, pitch, roll, elevation, height, width and depth resize, light power, name offset and name rotation; the camera's yaw, pitch and
+# // elevation), played on OpenJDK 21 and on the core by playcmp.mjs. usage: node fuzz6.mjs <seed> <count> [kinds,comma,separated] > file
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const KINDS = (process.argv[4] || 'draw,typed,wresize,warc,rot,pitch,roll,elev,height,size,light,noff,nrot,yaw,cpitch,celev').split(',');
+# const EDGE = process.env.EDGE === '1';
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround;
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const fine = (s) => fr((rnd() - 0.5) * s + (rnd() - 0.5) * 2 ** -10);
+# const far = () => (EDGE && rnd() < 0.15 ? pick(['NaN', '3.0E38', '-3.0E38', '1.0E-40', '-0.0', '1.6777217E7', '1.0E10']) : null);
+# const R6 = (x) => fr(x);
+# const MAG = process.env.MAG === '1';
+# const base = (span) => (MAG ? fr((rnd() < 0.5 ? -1 : 1) * 10 ** (rnd() * 11 - 4)) : fr(rnd() * span));
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+#   const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]); return pts;
+# };
+# const out = [];
+# const flags = () => [rnd() < 0.25 ? 'align' : '', rnd() < 0.2 ? 'dup' : '', rnd() < 0.2 ? 'magnet' : ''].filter(Boolean).join(' ');
+# const gestureEnd = (L, px, py, k = 3) => {
+#   for (let i = 0; i < k; i++) {
+#     const f = far();
+#     L.push(f ? `move ${f} ${R6(py + fine(60))}` : `move ${R6(px + fine(80))} ${R6(py + fine(80))}`);
+#     if (rnd() < 0.12) L.push(`call c.toggleMagnetism ${rnd() < 0.5}`);
+#     if (rnd() < 0.12) L.push(`call c.setAlignmentActivated ${rnd() < 0.5}`);
+#     if (rnd() < 0.08) L.push(`call c.setDuplicationActivated ${rnd() < 0.5}`);
+#   }
+#   const ex = R6(px + fine(80)), ey = R6(py + fine(80));
+#   if (rnd() < 0.8) L.push(`release ${ex} ${ey}`, 'state', 'undo', 'state', 'redo', 'state'); else L.push('escape', 'state', 'undo');
+# };
+# const piece = (extra = '') => {
+#   const w = fr(20 + rnd() * 100), d = fr(20 + rnd() * 100), h = fr(20 + rnd() * 200), x = MAG ? base(0) : fr(rnd() * 500 + fine(1)), y = MAG ? base(0) : fr(rnd() * 500 + fine(1)), a = fr(rnd() * 6.28);
+#   return `piece p1 ${w} ${d} ${h} ${x} ${y} ${rnd() < 0.5 ? 0 : fr(rnd() * 100)} ${a}${extra}`;
+# };
+# const outward = (pts, i, by) => {
+#   const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+#   const [px, py] = pts[i]; const dx = px - cx, dy = py - cy, l = Math.hypot(dx, dy) || 1;
+#   return [fr(px + dx / l * by), fr(py + dy / l * by)];
+# };
+# for (let n = 0; n < N; n++) {
+#   const kind = pick(KINDS);
+#   const scale = MAG ? pick([1, 2, 3, 0.5, 0.01, 0.1, 10]) : pick([1, 1, 2, 3, 0.5]);
+#   const L = [`@ fuzz6 ${process.argv[2]}-${n} ${kind}`, `prefs unit=CENTIMETER magnetism=${rnd() < 0.6}`];
+#   const setup = [];
+#   if (kind === 'draw' || kind === 'typed') {
+#     if (rnd() < 0.5) setup.push(`wall w0 ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(5 + rnd() * 20)} 250`);
+#     if (rnd() < 0.3) setup.push(`room r0 0,0;${fr(200 + rnd() * 200)},0;${fr(200 + rnd() * 200)},${fr(150 + rnd() * 200)};0,${fr(150 + rnd() * 200)}`);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'mode WALL_CREATION');
+#     let x = MAG ? base(0) : fr(rnd() * 400 + fine(2)), y = MAG ? base(0) : fr(rnd() * 400 + fine(2));
+#     if (rnd() < 0.15 && setup.length) { L.push(`dblclick ${fr(100 + fine(4))} ${fr(100 + fine(4))}`); }
+#     L.push(`move ${x} ${y}`, `press ${x} ${y} ${flags()}`, `release ${x} ${y}`);
+#     if (kind === 'typed') {
+#       L.push('call c.setEditionActivated true');
+#       const tv = () => pick([`d:${rnd() * 400 - 50}`, `d:${rnd() * 0.002}`, `${fr(rnd() * 400 - 50)}`, `n:${Math.floor(rnd() * 400 - 100)}`, `${fine(4)}`, '0', `${fr(rnd() * 0.002)}`, `n:${Math.floor(rnd() * 400)}`]);
+#       if (rnd() < 0.5) L.push(`call c.updateEditableProperty e:X ${tv()}`, `call c.updateEditableProperty e:Y ${tv()}`);
+#       for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) {
+#         L.push('call c.setEditionActivated true');
+#         const prop = pick(['LENGTH', 'LENGTH', 'ANGLE', 'ANGLE', 'THICKNESS', 'ARC_EXTENT']);
+#         L.push(`call c.updateEditableProperty e:${prop} ${prop === 'ANGLE' || prop === 'ARC_EXTENT' ? pick([`n:${Math.floor(rnd() * 360 - 180)}`, `${fr(rnd() * 360 - 180)}`, '-0.0', `d:${rnd() * 360 - 180}`]) : tv()}`);
+#         if (rnd() < 0.6) L.push('call c.setEditionActivated false');
+#         if (rnd() < 0.15) L.push('call c.setDuplicationActivated true');
+#       }
+#       L.push(pick(['escape', `dblclick ${x} ${y}`, 'call c.setEditionActivated false']), 'state', 'undo', 'state', 'redo', 'state');
+#     } else {
+#       for (let k = 0; k < 2 + Math.floor(rnd() * 4); k++) {
+#         const f = far();
+#         x = fr(x + fine(300)); y = fr(y + fine(300));
+#         L.push(f ? `move ${f} ${y}` : `move ${x} ${y}`);
+#         if (rnd() < 0.15) L.push(`call c.toggleMagnetism ${rnd() < 0.5}`);
+#         if (rnd() < 0.15) L.push(`call c.setAlignmentActivated ${rnd() < 0.5}`);
+#         if (rnd() < 0.15) L.push(`call c.setDuplicationActivated ${rnd() < 0.5}`);
+#         L.push(rnd() < 0.7 ? `click ${x} ${y} ${flags()}` : `move ${fr(x + fine(40))} ${fr(y + fine(40))}`);
+#       }
+#       L.push(pick(['escape', `dblclick ${x} ${y}`]), 'state', 'undo', 'state', 'redo', 'state');
+#     }
+#   } else if (kind === 'wresize' || kind === 'warc') {
+#     const xs = MAG ? base(0) : fr(rnd() * 300 + fine(1)), ys = MAG ? base(0) : fr(rnd() * 300 + fine(1)), xe = fr(xs + 50 + rnd() * 300), ye = fr(ys + fine(300));
+#     setup.push(`wall w1 ${xs} ${ys} ${xe} ${ye} ${fr(5 + rnd() * 20)} 250${kind === 'warc' && rnd() < 0.3 ? ` arc=${fr(rnd() * 3 - 1.5)}` : ''}`);
+#     if (rnd() < 0.5) setup.push(`wall w2 ${xe} ${ye} ${fr(xe + fine(200))} ${fr(ye + 100 + rnd() * 200)} ${fr(5 + rnd() * 20)} 250 start=w1`);
+#     if (rnd() < 0.4) setup.push(`room r1 ${xs},${ys};${xe},${ye};${fr(xe + fine(50))},${fr(ye + 200)};${fr(xs + fine(50))},${fr(ys + 200)}`);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'select w1');
+#     let px, py;
+#     if (kind === 'wresize') { [px, py] = rnd() < 0.5 ? [xs, ys] : [xe, ye]; } else { [px, py] = [fr((xs + xe) / 2), fr((ys + ye) / 2)]; }
+#     L.push(`press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   } else if (kind === 'nrot' || kind === 'noff') {
+#     const p = piece();
+#     setup.push(p, 'call p1.setName s:Chair', 'call p1.setNameVisible true', `call p1.setNameXOffset ${fine(40)}`, `call p1.setNameYOffset ${fr(-30 + fine(20))}`);
+#     if (rnd() < 0.4) setup.push(`call p1.setNameAngle ${fr(rnd() * 6.28)}`);
+#     const parts = p.split(' '); const x = Number(parts[5]), y = Number(parts[6]);
+#     const ox = Number(setup[3].split(' ')[2]), oy = Number(setup[4].split(' ')[2]);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'select p1');
+#     let px = fr(x + ox), py = fr(y + oy);
+#     if (kind === 'nrot') {
+#       const ang = setup.length > 5 ? Number(setup[5].split(' ')[2]) : 0;
+#       px = fr(px + 10 * Math.sin(ang)); py = fr(py - 10 * Math.cos(ang));
+#     }
+#     L.push(`press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   } else if (kind === 'yaw' || kind === 'cpitch' || kind === 'celev') {
+#     const cx = MAG ? base(0) : fr(rnd() * 400 + fine(1)), cy = MAG ? base(0) : fr(rnd() * 400 + fine(1)), yaw = fr(rnd() * 6.28);
+#     setup.push(`call obs.setX ${cx}`, `call obs.setY ${cy}`, `call obs.setYaw ${yaw}`);
+#     if (rnd() < 0.4) setup.push(`call obs.setPitch ${fr(rnd() - 0.5)}`);
+#     if (rnd() < 0.3) setup.push('level l0 L0 0 12 250', `level l1 L1 ${fr(250 + rnd() * 50)} 12 250`);
+#     const pts = pointsOf(setup, 'obs');
+#     const [i0, i1] = kind === 'yaw' ? [0, 3] : kind === 'cpitch' ? [1, 2] : [0, 1];
+#     const mx = (pts[i0][0] + pts[i1][0]) / 2, my = (pts[i0][1] + pts[i1][1]) / 2;
+#     const ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+#     const l = Math.hypot(mx - ccx, my - ccy) || 1;
+#     const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+#     L.push(...setup, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   } else {
+#     const extra = kind === 'light' ? ` kind=light power=${fr(rnd())}` : kind === 'size' && rnd() < 0.3 ? ` kind=door${rnd() < 0.5 ? ' deformable=false' : ''}` : '';
+#     setup.push(piece(extra));
+#     if (kind === 'pitch') setup.push(`call p1.setPitch ${fr(0.1 + rnd() * 2)}`);
+#     if (kind === 'roll') setup.push(`call p1.setRoll ${fr(0.1 + rnd() * 2)}`);
+#     if ((kind === 'size' || kind === 'height') && rnd() < 0.3) setup.push(`call p1.setWidthInPlan ${fr(30 + rnd() * 100)}`);
+#     if ((kind === 'size' || kind === 'height') && rnd() < 0.25) setup[0] += ' deformable=false';
+#     const pts = pointsOf(setup, 'p1');
+#     const idx = { rot: 0, elev: 1, size: 2, height: 3, pitch: 3, roll: 3, light: 3 }[kind];
+#     const [px, py] = outward(pts, idx, 1.5 / scale);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'select p1', `press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   }
+#   // a round wall through a far point has about 2^31 arc steps on both sides (Wall's int count saturates): no round wall with the edge values
+#   out.push(...(EDGE && (kind === 'draw' || kind === 'typed') ? L.filter((l) => !/setDuplicationActivated true/.test(l)).map((l) => l.replace(/ dup\b/, '')) : L));
+# }
+# console.log(out.join('\n'));
+#
+# ---- wsearch.mjs
+# // Differential witness search (Task 6): each float step (a `Math.fround(` added to PlanController.ts since <base ref>, or one given by ONLY=<line>[:<occurrence>]) is
+# // stripped in the vm context of a second core (the method of its nested class re-evaluated without it); the scenario files are played on the core and on that mutant
+# // and the scenarios where they differ are written to w/cand-<line>-<occ>.txt (at most K), to be checked against OpenJDK 21 with playcmp.mjs.
+# // usage: node wsearch.mjs <base ref> <scenario file>... ; env K (default 3), ONLY, W/I (workers), JAVA_LU=1 (Java's float magnetised lengths on both cores)
+# import fs from 'node:fs';
+# import vm from 'node:vm';
+# import { spawnSync } from 'node:child_process';
+# const S = '<scratch>/v4t6';
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario, readScenarios } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const [base, ...files] = process.argv.slice(2);
+# const K = Number(process.env.K || 3), W = Number(process.env.W || 1), I = Number(process.env.I || 0);
+# const rel = 'sh3djs/src/core/viewcontroller/PlanController.ts';
+# const src = fs.readFileSync(`${R}/${rel}`, 'utf8').split('\n');
+# // the steps
+# let steps = [];
+# if (process.env.ONLY) {
+#   steps = process.env.ONLY.split(',').map((s) => { const [ln, occ] = s.split(':').map(Number); return { ln, occ: occ || 0 }; });
+# } else {
+#   const diff = process.env.DIFF ? fs.readFileSync(process.env.DIFF, 'utf8') : spawnSync('git', ['-C', R, 'diff', '-U0', base, '--', rel], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout;
+#   let cur = 0;
+#   for (const l of diff.split('\n')) {
+#     const m = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(l); if (m) { cur = Number(m[1]); continue; }
+#     if (l.startsWith('+') && !l.startsWith('+++')) { const t = src[cur - 1]; if (!t.trim().startsWith('//')) { let k = 0; for (const _ of t.matchAll(/Math\.fround\(/g)) steps.push({ ln: cur, occ: k++ }); } cur++; }
+#   }
+# }
+# // the class and method of each step, and the index of its Math.fround in the method's text
+# for (const s of steps) {
+#   let mi = s.ln - 1; while (mi >= 0 && !/^ {8}(public |private |protected )?(static )?[A-Za-z_$][\w$]*\(.*\)(: [^{]+)? *\{\s*$/.test(src[mi])) mi--;
+#   let ci = mi; while (ci >= 0 && !/^ {4}export (abstract )?class /.test(src[ci])) ci--;
+#   s.cls = /class (\w+)/.exec(src[ci])[1]; s.method = /^ {8}(?:public |private |protected )?(?:static )?([A-Za-z_$][\w$]*)\(/.exec(src[mi])[1];
+#   let n = 0; for (let i = mi; i < s.ln - 1; i++) n += (src[i].match(/Math\.fround\(/g) || []).length;
+#   const pre = src[s.ln - 1]; let at = -1; for (let k = 0; k <= s.occ; k++) at = pre.indexOf('Math.fround(', at + 1);
+#   n += (pre.slice(0, at).match(/Math\.fround\(/g) || []).length;
+#   s.index = n; s.ctx = pre.slice(at, at + 70).trim();
+# }
+# steps = steps.filter((s, i) => i % W === I);
+# const javaLu = (page) => {
+#   if (!process.env.JAVA_LU) return;
+#   const f = Math.fround;
+#   page.LengthUnit.getMagnetizedMeterLength = (length, maxDelta) => {
+#     maxDelta = f(maxDelta * 2); let precision = f(1 / 10);
+#     if (maxDelta > 100) precision = 100; else if (maxDelta > 10) precision = 10; else if (maxDelta > 5) precision = 5; else if (maxDelta > 1) precision = 1; else if (maxDelta > f(0.5)) precision = f(0.5);
+#     const q = f(length / precision); const r = q !== q ? 0 : Math.max(-2147483648, Math.min(2147483647, Math.round(q))); const m = f(r * precision);
+#     return m === 0 && length > 0 ? length : m;
+#   };
+# };
+# const load = () => { const p = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] }); javaLu(p); return p; };
+# const scenarios = files.flatMap((f) => readScenarios(fs.readFileSync(f, 'utf8')).map((s) => ({ ...s, file: f })));
+# const basePage = load();
+# const play = (page, commands) => { try { return playScenario(page, commands).join('\n'); } catch (e) { return 'ERR ' + e.message; } };
+# const baseOut = scenarios.map((s) => play(basePage, s.commands));
+# for (const s of steps) {
+#   const page = load();
+#   const fpath = `PlanController.${s.cls}.prototype.${s.method}`;
+#   const fn = vm.runInContext(fpath + '.toString()', page);
+#   let at = -1; for (let k = 0; k <= s.index; k++) at = fn.indexOf('Math.fround(', at + 1);
+#   if (at < 0) { console.log(`NOTFOUND :${s.ln}:${s.occ} ${s.cls}.${s.method} #${s.index}`); continue; }
+#   const patched = fn.slice(0, at) + fn.slice(at + 'Math.fround'.length);
+#   vm.runInContext(`${fpath} = (function (_super) { return (${patched}); })(Object.getPrototypeOf(PlanController.${s.cls}.prototype).constructor);`, page);
+#   const found = [];
+#   for (let i = 0; i < scenarios.length && found.length < K; i++) {
+#     if (play(page, scenarios[i].commands) !== baseOut[i]) found.push(scenarios[i]);
+#   }
+#   const file = `${S}/w/cand-${s.ln}-${s.occ}.txt`;
+#   if (found.length) fs.writeFileSync(file, found.map((f) => [`@ ${f.name}`, ...f.commands].join('\n')).join('\n') + '\n');
+#   console.log(`${found.length ? 'FOUND   ' : 'none    '} :${s.ln}:${s.occ} ${s.cls}.${s.method} #${s.index} ${s.ctx} | ${found.length} ${found.map((f) => f.name).join(' ; ')}`);
+# }
+#
+# ---- playcmp.mjs
+# // usage: REPO=<repo> node playcmp.mjs <scenario file>: plays the scenarios on the core of REPO and on OpenJDK 21 (cached in <file>.java), prints the scenarios that differ and a count
+# import fs from 'node:fs';
+# import { execFileSync } from 'node:child_process';
+# const R = process.env.REPO || '<repo>';
+# const J = '<scratch>/v4t6/';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario, readScenarios } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { withUndoExceptions, withoutRuntimeNpeMessages } = await import(R + '/tests/unit/support/wizard-trace.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# if (process.env.JAVA_LU) {
+#   // item 61 set aside: the page's getMagnetizedMeterLength replaced by Java's float one (LengthUnit.java:1023-1044)
+#   const f = Math.fround;
+#   page.LengthUnit.getMagnetizedMeterLength = (length, maxDelta) => {
+#     maxDelta = f(maxDelta * 2); let precision = f(1 / 10);
+#     if (maxDelta > 100) precision = 100; else if (maxDelta > 10) precision = 10; else if (maxDelta > 5) precision = 5; else if (maxDelta > 1) precision = 1; else if (maxDelta > f(0.5)) precision = f(0.5);
+#     const q = f(length / precision); const r = q !== q ? 0 : Math.max(-2147483648, Math.min(2147483647, Math.round(q))); const m = f(r * precision);
+#     return m === 0 && length > 0 ? length : m;
+#   };
+# }
+# const file = process.argv[2];
+# const cache = file + '.java';
+# if (!fs.existsSync(cache) || fs.statSync(cache).mtimeMs < fs.statSync(file).mtimeMs) {
+#   fs.writeFileSync(cache, execFileSync('java', ['-cp', J + 'out:' + J + 'probe:' + J + 'src/sh3d/src', 'Probe', file],
+#     { env: { ...process.env, TZ: 'UTC', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }, maxBuffer: 1 << 29 }));
+# }
+# const sections = new Map(); let cur = null;
+# for (const l of fs.readFileSync(cache, 'utf8').split('\n')) { if (l.startsWith('@ ')) { cur = []; sections.set(l.slice(2), cur); } else if (cur && l !== '' && !l.startsWith('#')) cur.push(l); }
+# let bad = 0, n = 0; const max = Number(process.env.MAX || 0); const names = [];
+# for (const { name, commands } of readScenarios(fs.readFileSync(file, 'utf8'))) {
+#   n++;
+#   let core0;
+#   try { core0 = withUndoExceptions(playScenario(page, commands)).map((l) => l.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: ')); }
+#   catch (e) { console.log(`ERR  ${name}: ${e.message}`); bad++; continue; }
+#   const [core, java] = withoutRuntimeNpeMessages(core0, sections.get(name) || []);
+#   let diffs = 0, shown = 0;
+#   for (let i = 0; i < Math.max(core.length, java.length); i++) if (core[i] !== java[i]) { diffs++; if (shown++ < max) console.log(`  [${i}] java: ${java[i]}\n       core: ${core[i]}`); }
+#   if (diffs) { bad++; names.push(name); if (!process.env.QUIET) console.log(`DIFF ${name} (${diffs})`); }
+# }
+# console.log(`${n} scenarios, ${bad} differ`);
+# if (process.env.NAMES_OUT) fs.writeFileSync(process.env.NAMES_OUT, names.join('\n') + (names.length ? '\n' : ''));
+#
+# ---- numsearch.mjs
+# // Direct search for witnesses of AbstractWallState's float steps (Task 6): each step (ONLY=<line>:<occ>, lines of the repo's PlanController.ts) is stripped in a
+# // mutant core; getArcExtent (and through it getCircumscribedCircleCenter and getBissectorLine) or getWallAngleInDegrees is called on the core and the mutant with
+# // random floats until their answers differ, then a scenario reaching that call through a gesture is written (w/num-<line>-<occ>.txt).
+# // usage: ONLY=... N=<tries> node numsearch.mjs <arc|angle>
+# import fs from 'node:fs';
+# import vm from 'node:vm';
+# const S = '<scratch>/v4t6';
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario, planPreferences } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const mode = process.argv[2]; const N = Number(process.env.N || 200000); const K = Number(process.env.K || 2);
+# const src = fs.readFileSync(`${R}/sh3djs/src/core/viewcontroller/PlanController.ts`, 'utf8').split('\n');
+# const steps = process.env.ONLY.split(',').map((s) => { const [ln, occ] = s.split(':').map(Number); return { ln, occ: occ || 0 }; });
+# for (const s of steps) {
+#   let mi = s.ln - 1; while (mi >= 0 && !/^ {8}(public |private |protected )?(static )?[A-Za-z_$][\w$]*\(.*\)(: [^{]+)? *\{\s*$/.test(src[mi])) mi--;
+#   let ci = mi; while (ci >= 0 && !/^ {4}export (abstract )?class /.test(src[ci])) ci--;
+#   s.cls = /class (\w+)/.exec(src[ci])[1]; s.method = /^ {8}(?:public |private |protected )?(?:static )?([A-Za-z_$][\w$]*)\(/.exec(src[mi])[1];
+#   let n = 0; for (let i = mi; i < s.ln - 1; i++) n += (src[i].match(/Math\.fround\(/g) || []).length;
+#   const pre = src[s.ln - 1]; let at = -1; for (let k = 0; k <= s.occ; k++) at = pre.indexOf('Math.fround(', at + 1);
+#   s.index = n + (pre.slice(0, at).match(/Math\.fround\(/g) || []).length;
+# }
+# const load = () => loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.env.SEED || 7);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const mag = () => fr((rnd() < 0.5 ? -1 : 1) * 10 ** (rnd() * (process.env.WIDE ? 9 : 5) - 2));
+# const state = (page) => new page.PlanController.WallArcExtentState({}); // the methods searched read nothing of the controller
+# for (const s of steps) {
+#   const core = load(), mut = load();
+#   const fpath = `PlanController.${s.cls}.prototype.${s.method}`;
+#   const fn = vm.runInContext(fpath + '.toString()', mut);
+#   let at = -1; for (let k = 0; k <= s.index; k++) at = fn.indexOf('Math.fround(', at + 1);
+#   const patched = fn.slice(0, at) + fn.slice(at + 'Math.fround'.length);
+#   vm.runInContext(`${fpath} = (function (_super) { return (${patched}); })(Object.getPrototypeOf(PlanController.${s.cls}.prototype).constructor);`, mut);
+#   const sc = state(core), sm = state(mut);
+#   const out = []; let tries = 0;
+#   for (; tries < N && out.length < K; tries++) {
+#     if (mode === 'arc') {
+#       // a straight wall (x1, y1)-(x2, y2) bent through (x, y)
+#       const x1 = mag(), y1 = process.env.FLAT ? fr((rnd() < 0.5 ? -1 : 1) * 10 ** (5 + rnd() * 4)) : mag(); const len = fr(10 ** (rnd() * 4)); const t = process.env.FLAT ? Math.PI : rnd() * 6.283;
+#       const x2 = fr(x1 + len * Math.cos(t)), y2 = process.env.FLAT ? y1 : fr(y1 + len * Math.sin(t));
+#       const u = rnd(), h = (rnd() - 0.5) * len * 2;
+#       const x = fr(x1 + (x2 - x1) * u - (y2 - y1) / len * h), y = fr(y1 + (y2 - y1) * u + (x2 - x1) / len * h);
+#       const a = sc.getArcExtent(x1, y1, x2, y2, x, y), b = sm.getArcExtent(x1, y1, x2, y2, x, y);
+#       const deg = (v) => Math.round(v * 57.29577951308232);
+#       if (!Object.is(fr(a), fr(b)) || deg(a) !== deg(b)) out.push({ x1, y1, x2, y2, x, y, a, b });
+#     } else {
+#       // a wall (bx, by)-(cx, cy) whose wall at start (ax, ay)-(bx, by) makes an angle near a half degree with it
+#       const bx = mag(), by = mag(); const l1 = fr(10 ** (rnd() * 4)), l2 = fr(10 ** (rnd() * 4)); const t1 = rnd() * 6.283;
+#       const phi = (Math.floor(rnd() * 360) + 0.5 + (rnd() - 0.5) * 1e-4) * Math.PI / 180;
+#       const single = mode === 'angle0';
+#       const ax = fr(bx - l1 * Math.cos(t1)), ay = fr(by - l1 * Math.sin(t1)); const t2 = mode === 'angle0' ? -phi : t1 + Math.PI - phi;
+#       const cx = fr(bx + l2 * Math.cos(t2)), cy = fr(by + l2 * Math.sin(t2));
+#       const angle = (page, st) => {
+#         const w0 = new page.Wall(ax, ay, bx, by, 10, 250), w1 = new page.Wall(bx, by, cx, cy, 10, 250);
+#         if (!single) { w1.setWallAtStart(w0); w0.setWallAtEnd(w1); }
+#         return st.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall(w1);
+#       };
+#       const a = angle(core, sc), b = angle(mut, sm);
+#       if (a !== b) out.push({ ax, ay, bx, by, cx, cy, a, b });
+#     }
+#   }
+#   const lines = [];
+#   out.forEach((o, i) => {
+#     if (mode === 'arc') {
+#       const setup = [`wall w1 ${o.x1} ${o.y1} ${o.x2} ${o.y2} 10 250`];
+#       const pts = playScenario(core, [...setup, 'call w1.getPoints']).find((l) => l.startsWith('R ')).slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+#       // the middle of the two sides (WallArcExtentState.enter, PlanController.java:11387-11393) for the four points of a straight wall
+#       const mx = fr(fr(pts[2] + pts[4]) / 2), my = fr(fr(pts[3] + pts[5]) / 2);
+#       lines.push(`@ arc ${s.ln}:${s.occ} (${i + 1})`, 'prefs magnetism=false', ...setup, 'new', 'listen home', 'select w1', `press ${mx} ${my}`, `move ${o.x} ${o.y}`, `release ${o.x} ${o.y}`, 'state');
+#     } else {
+#       lines.push(`@ angle ${s.ln}:${s.occ} (${i + 1})`, 'prefs magnetism=false', ...(mode === 'angle0' ? [`wall w1 ${o.bx} ${o.by} ${o.cx} ${o.cy} 10 250`] : [`wall w0 ${o.ax} ${o.ay} ${o.bx} ${o.by} 10 250`, `wall w1 ${o.bx} ${o.by} ${o.cx} ${o.cy} 10 250 start=w0`,
+#         'call w0.setWallAtEnd i:w1']), 'new', 'listen home', 'select w1', `press ${o.cx} ${o.cy}`, `release ${o.cx} ${o.cy}`, 'state');
+#     }
+#   });
+#   if (lines.length) fs.writeFileSync(`${S}/w/num-${s.ln}-${s.occ}.txt`, lines.join('\n') + '\n');
+#   console.log(`${out.length ? 'FOUND' : 'none '} :${s.ln}:${s.occ} ${s.cls}.${s.method} #${s.index} after ${tries} tries ${out.length ? JSON.stringify(out[0]) : ''}`);
+# }
+#
+# ---- gensize.mjs
+# // search for setPieceOfFurnitureSize's entry rounds (:6610-6612): its receiver, ResizedPieceOfFurniture.setPieceOfFurnitureSize (PlanController.java:8731),
+# // computes widthInPlan * width / width0 with the width it is given, and the resize states hand it doubles. Pieces whose sizes in the plan differ from their
+# // sizes (set before the controller is made), magnetism off, resized by the mouse in height (point 3) or in width and depth (point 2), the move at a point with
+# // fine bits so that the state's length is not a float. usage: node gensize.mjs <seed> <count> > file
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround; const out = [];
+# for (let n = 0; n < N; n++) {
+#   const w = fr(20 + rnd() * 100), d = fr(20 + rnd() * 100), h = fr(20 + rnd() * 200), x = fr(rnd() * 500), y = fr(rnd() * 500), a = fr(rnd() * 6.28);
+#   const setup = ['prefs magnetism=false', `piece p1 ${w} ${d} ${h} ${x} ${y} 0 ${a}`,
+#     `call p1.setWidthInPlan ${fr(w * (0.3 + rnd() * 1.4))}`, `call p1.setDepthInPlan ${fr(d * (0.3 + rnd() * 1.4))}`, `call p1.setHeightInPlan ${fr(h * (0.3 + rnd() * 1.4))}`];
+#   const pts = playScenario(page, [...setup, 'call p1.getPoints']).find((l) => l.startsWith('R ')).slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+#   const height = n % 2 === 0; const [px, py] = height ? [pts[6], pts[7]] : [pts[4], pts[5]];
+#   const fine = () => (rnd() - 0.5) * 40 + (rnd() - 0.5) * 2 ** -12;
+#   const L = [`@ size ${process.argv[2]}-${n} (${height ? 'height' : 'width and depth'})`, ...setup, 'new', 'listen home', 'select p1', `press ${px} ${py}`];
+#   for (let k = 0; k < 3; k++) L.push(`move ${fr(px + fine())} ${fr(py + fine())}`);
+#   const [ex, ey] = [fr(px + fine()), fr(py + fine())];
+#   L.push(`move ${ex} ${ey}`, `release ${ex} ${ey}`, 'state', 'undo', 'redo', 'state');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- gentie.mjs
+# // gentie.mjs <kind> <seed> <count>: directed scenarios whose tool tip text differs between Java's float product and a double one (predicted with the page's format), for the piece size state's proportional products
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# page.Locale.setDefault('en');
+# const fr = Math.fround;
+# let seed = Number(process.argv[3] || 1); const N = Number(process.argv[4] || 100000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const tie = (v) => Math.abs(v * 10 - Math.floor(v * 10) - 0.5) < 1e-6; // an exact tie of the format: item 73, not the step
+# const fmt = (v) => page.LengthUnit.CENTIMETER.getFormatWithUnit().format(v);
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const out = []; const found = { w: 0, d: 0, h: 0 };
+# for (let t = 0; t < N && (found.w < 3 || found.d < 3 || found.h < 3); t++) {
+#   const W = fr(20 + rnd() * 100), D = fr(20 + rnd() * 100), H = fr(20 + rnd() * 100), Nw = fr(10 + rnd() * 200);
+#   const s = fr(fr(Nw) / W);
+#   const dif = (v) => !tie(fr(v * s)) && fmt(v * s) !== fmt(fr(v * s));
+#   const k = dif(W) ? 'w' : dif(D) ? 'd' : dif(H) ? 'h' : null;
+#   if (!k || found[k] >= 3) continue;
+#   const setup = [`piece p1 ${W} ${D} ${H} 100 100 0 0 deformable=false`];
+#   const pts = pointsOf(setup, 'p1'); const rp = pts[2], tl = pts[0];
+#   const mx = fr(tl[0] + Nw);
+#   // the real newWidth is fr(fr(mx - 0) - tl[0]) when the press is exactly on the resize point
+#   const nw = fr(mx - tl[0]); const s2 = fr(nw / W); const d2 = (v) => !tie(fr(v * s2)) && fmt(v * s2) !== fmt(fr(v * s2));
+#   if (!(k === 'w' ? d2(W) : k === 'd' ? d2(D) : d2(H))) continue;
+#   found[k]++;
+#   out.push(`@ tie size ${k} ${found[k]}`, 'prefs unit=CENTIMETER magnetism=false', ...setup, 'new', 'listen home', 'select p1', `press ${rp[0]} ${rp[1]}`, `move ${mx} ${rp[1]}`, `release ${mx} ${rp[1]}`, 'state');
+# }
+# console.log(out.join('\n')); console.error(JSON.stringify(found));
+#
+# ---- gentie2.mjs
+# // gentie2.mjs <seed> <count>: directed scenarios for the piece size state's depth cast: a rotated deformable piece resized by the mouse so that the depth's tool tip text differs between Java's (float) cast and a double
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# page.Locale.setDefault('en');
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const tie = (v) => Math.abs(v * 10 - Math.floor(v * 10) - 0.5) < 1e-6;
+# const fmt = (v) => page.LengthUnit.CENTIMETER.getFormatWithUnit().format(v);
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const out = []; let found = 0;
+# for (let t = 0; t < N && found < 4; t++) {
+#   const W = fr(20 + rnd() * 100), D = fr(20 + rnd() * 100), H = fr(20 + rnd() * 100), a = fr(rnd() * 6.28);
+#   const setup = [`piece p1 ${W} ${D} ${H} 100 100 0 ${a}`];
+#   const pts = pointsOf(setup, 'p1'); const tl = pts[0], rp = pts[2];
+#   const tx = fr(rnd() * 200 + 10), ty = fr(rnd() * 200 + 10); // the wanted deltas
+#   const mx = fr(tl[0] + tx), my = fr(tl[1] + ty);
+#   const dx = fr(fr(mx - 0) - tl[0]), dy = fr(fr(my - 0) - tl[1]);
+#   const cos = Math.cos(a), sin = Math.sin(a);
+#   const P = dy * cos - dx * sin; const Pf = fr(P);
+#   if (tie(Pf) || fmt(P) === fmt(Pf)) continue;
+#   found++;
+#   out.push(`@ tie size depth cast ${found}`, 'prefs unit=CENTIMETER magnetism=false', ...setup, 'new', 'listen home', 'select p1', `press ${rp[0]} ${rp[1]}`, `move ${mx} ${my}`, `release ${mx} ${my}`, 'state');
+# }
+# console.log(out.join('\n')); console.error(found);
+#
+# ---- gentie3.mjs
+# // gentie3.mjs <seed> <count>: the piece size state with width-or-depth resizing (duplication switched on after the press): the mouse point minus the press offsets, as doubles and as floats, lies on both sides of the line joining the top left and the bottom right corners
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 1000000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const ccw = (x1, y1, x2, y2, px, py) => { x2 -= x1; y2 -= y1; px -= x1; py -= y1; let c = px * y2 - py * x2; if (c === 0) { c = px * x2 + py * y2; if (c > 0) { px -= x2; py -= y2; c = px * x2 + py * y2; if (c < 0) c = 0; } } return c < 0 ? -1 : c > 0 ? 1 : 0; };
+# const out = []; let found = 0;
+# const V = process.argv[4] || 'x'; // x: only the abscissa is unrounded, y: only the ordinate
+# for (let k = 0; k < 40 && found < 3; k++) {
+#   const W = fr(20 + rnd() * 100), c = fr(W / 2); // the top left corner is the origin
+#   const setup = [`piece p1 ${W} ${W} 80 ${c} ${c} 0 0`];
+#   const pts = pointsOf(setup, 'p1'); const tl = pts[0], rp = pts[2];
+#   for (let t = 0; t < N / 40 && found < 3; t++) {
+#     const ox = fr(0.0001 + rnd() * 0.002), oy = rnd() < 0.5 ? ox : fr(0.0001 + rnd() * 0.002); // outside the piece, near its bottom right corner
+#     const pressX = fr(rp[0] + ox), pressY = fr(rp[1] + oy);
+#     const dX = fr(pressX - rp[0]), dY = fr(pressY - rp[1]);
+#     const mx = fr(rnd() * 3e-4);
+#     const my = fr(mx + (rnd() - 0.5) * 6e-6);
+#     const pxd = mx - dX, pyd = my - dY, pxf = fr(pxd), pyf = fr(pyd);
+#     const sd = Math.sign(ccw(tl[0], tl[1], rp[0], rp[1], V === 'x' ? pxd : pxf, V === 'x' ? pyf : pyd)) >= 0, sf = Math.sign(ccw(tl[0], tl[1], rp[0], rp[1], pxf, pyf)) >= 0;
+#     if (sd === sf) continue;
+#     found++;
+#     out.push(`@ tie size ccw ${V} ${found}`, 'prefs unit=CENTIMETER magnetism=false', ...setup, 'new', 'listen home', 'select p1', `press ${pressX} ${pressY}`, 'call c.setDuplicationActivated true', `move ${mx} ${my}`, `release ${mx} ${my}`, 'state');
+#   }
+# }
+# console.log(out.join('\n')); console.error(found);
+#
+# ---- gentie4.mjs
+# // gentie4.mjs: lights whose power*100, as a float product, is exactly k + 0.5 (Math.round gives k + 1) where the double product is just below it (k)
+# const fr = Math.fround; const out = []; let n = 0;
+# const buf = new Float32Array(1), u = new Uint32Array(buf.buffer);
+# for (let k = 3; k < 97 && n < 4; k += 13) {
+#   const base = fr((k + 0.5) / 100); buf[0] = base; const u0 = u[0];
+#   for (let d = -80; d <= 80 && n < 4; d++) {
+#     u[0] = u0 + d; const f = buf[0];
+#     if (f * 100 < k + 0.5 && fr(f * 100) >= k + 0.5) {
+#       n++;
+#       out.push(`@ tie light ${n}`, `piece lt1 60 40 80 100 100 0 0.4 kind=light power=${f}`, 'new', 'listen home', 'select lt1', 'press 65 105', 'release 65 105', 'state');
+#       break;
+#     }
+#   }
+# }
+# console.log(out.join('\n')); console.error(n);
+#
+# ---- gentie5.mjs
+# // gentie5.mjs: non-deformable pieces whose height is dragged below the unit's minimum (0.1f in Java): the proportional scale is the float of 0.1f / height
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const kind = process.argv[3] || 'height'; const out = []; let found = 0;
+# for (let t = 0; t < 100000 && found < 4; t++) {
+#   const W = fr(20 + rnd() * 100), D = fr(20 + rnd() * 100), H = fr(20 + rnd() * 180);
+#   const a = fr(0.1);
+#   if (kind === 'height' ? fr(a / H) === fr(0.1 / H) : fr(a / W) === fr(0.1 / W)) continue;
+#   found++;
+#   const setup = [`piece p1 ${W} ${D} ${H} 100 100 0 0 deformable=false`];
+#   const pts = pointsOf(setup, 'p1');
+#   const [px, py] = kind === 'height' ? [fr(pts[3][0] - 1.5), fr(pts[3][1] + 1.5)] : [fr(pts[2][0] + 1.5), fr(pts[2][1] + 1.5)];
+#   const [mx, my] = kind === 'height' ? [px, fr(py + 900)] : [fr(pts[0][0] - 900), fr(py)];
+#   out.push(`@ min ${kind} ${found}`, 'prefs unit=CENTIMETER magnetism=false', ...setup, 'new', 'listen home', 'select p1', `press ${px} ${py}`, `move ${mx} ${my}`, `release ${mx} ${my}`, 'state');
+# }
+# console.log(out.join('\n')); console.error(found);
+#
+# ---- gentie6.mjs
+# // gentie6.mjs <seed> <count>: the observer's yaw rotated by the mouse along rays from the camera (collinear points: the orientation's float cross product is rounding noise, whose sign decides the 2*PI adjustment)
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 1000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const cx = fr(rnd() * 400), cy = fr(rnd() * 400), yaw = fr(rnd() * 6.28);
+#   const setup = [`call obs.setX ${cx}`, `call obs.setY ${cy}`, `call obs.setYaw ${yaw}`];
+#   const pts = pointsOf(setup, 'obs');
+#   const mx = (pts[0][0] + pts[3][0]) / 2, my = (pts[0][1] + pts[3][1]) / 2, ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+#   const l = Math.hypot(mx - ccx, my - ccy) || 1;
+#   const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+#   const ray = (k) => `move ${fr(cx + k * (px - cx))} ${fr(cy + k * (py - cy))}`;
+#   const ks = [rnd() * 3 + 0.2, rnd() * 3 + 0.2, -(rnd() * 2 + 0.2)];
+#   out.push(`@ tie yaw ${n}`, 'prefs unit=CENTIMETER magnetism=false', ...setup, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, ray(ks[0]), ray(ks[1]), ray(ks[2]), `release ${px} ${py}`, 'state');
+# }
+# console.log(out.join('\n'));
+#
+# ---- gentie7.mjs
+# // gentie7.mjs <seed> <count>: lights whose power the mouse changes to a sum that the tool tip shows as another whole percent as a double than as a float
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 5000000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const setup0 = ['piece lt1 60 40 80 100 100 0 0 kind=light power=0.5'];
+# const bl = pointsOf(setup0, 'lt1')[3];
+# const px = fr(bl[0] - 1.5), py = fr(bl[1] + 1.5); const dXm = fr(px - bl[0]);
+# const out = []; let found = 0;
+# for (let t = 0; t < N && found < 4; t++) {
+#   const o = fr(rnd()), x = fr(bl[0] + dXm + (rnd() - 0.3) * 100);
+#   const dx = fr(fr(x - dXm) - bl[0]);
+#   const tt = fr(fr(dx / 100) * 1);
+#   const P = o + tt; if (P <= 0 || P >= 1) continue;
+#   if (Math.round(fr(fr(P) * 100)) === Math.round(fr(P * 100))) continue;
+#   found++;
+#   out.push(`@ tie light sum ${found}`, 'prefs unit=CENTIMETER magnetism=false', `piece lt1 60 40 80 100 100 0 0 kind=light power=${o}`, 'new', 'listen home', 'select lt1', `press ${px} ${py}`, `move ${x} ${py}`, `release ${x} ${py}`, 'state');
+# }
+# console.log(out.join('\n')); console.error(found);
+#
+# ---- gentie8.mjs
+# // gentie8.mjs <seed> <count>: pieces near the origin whose name is rotated by the mouse (magnetism off): the differences of the press and the name's point are not exact floats when the two have different magnitudes
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 2000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const w = fr(20 + rnd() * 100), d = fr(20 + rnd() * 100), h = fr(20 + rnd() * 100);
+#   const x = fr((rnd() - 0.5) * 6), y = fr((rnd() - 0.5) * 6), a = fr(rnd() * 6.28);
+#   const ox = fr((rnd() - 0.5) * 40), oy = fr((rnd() - 0.5) * 40), na = rnd() < 0.5 ? fr(rnd() * 6.28) : 0;
+#   const px = fr(fr(x + ox) + 10 * Math.sin(na)), py = fr(fr(y + oy) - 10 * Math.cos(na));
+#   const L = [`@ tie nrot ${n}`, 'prefs unit=CENTIMETER magnetism=false', `piece p1 ${w} ${d} ${h} ${x} ${y} 0 ${a}`, 'call p1.setName s:Chair', 'call p1.setNameVisible true', `call p1.setNameXOffset ${ox}`, `call p1.setNameYOffset ${oy}`];
+#   if (na) L.push(`call p1.setNameAngle ${na}`);
+#   L.push('new', 'listen home', 'select p1', `press ${px} ${py}`);
+#   for (let k = 0; k < 3; k++) L.push(`move ${fr(px + (rnd() - 0.5) * 60)} ${fr(py + (rnd() - 0.5) * 60)}`);
+#   L.push('release 0 0', 'state');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- gentie9.mjs
+# // gentie9.mjs <seed> <count>: the observer's yaw rotated by the mouse so that yaw + deltaYaw, as a double, shows another whole degree than its float: the yaw is chosen next to (k + 0.5) degrees - deltaYaw
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 40);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const buf = new Float32Array(1), u = new Uint32Array(buf.buffer);
+# const deg = (x) => Math.round(x * 180 / Math.PI);
+# const out = []; let found = 0;
+# for (let n = 0; n < N && found < 3; n++) {
+#   const cx = fr(100 + rnd() * 300), cy = fr(100 + rnd() * 300), g = fr(0.3 + rnd() * 2.5);
+#   const press = (yaw) => {
+#     const pts = pointsOf([`call obs.setX ${cx}`, `call obs.setY ${cy}`, `call obs.setYaw ${yaw}`], 'obs');
+#     const mx = (pts[0][0] + pts[3][0]) / 2, my = (pts[0][1] + pts[3][1]) / 2, ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+#     const l = Math.hypot(mx - ccx, my - ccy) || 1;
+#     return [fr(mx + (mx - ccx) / l * 1.5), fr(my + (my - ccy) / l * 1.5)];
+#   };
+#   const [px, py] = press(g);
+#   // a move turning the mouse by a small angle around the camera
+#   const r = Math.hypot(px - cx, py - cy), a0 = Math.atan2(cy - py, px - cx), turn = (rnd() - 0.5) * 0.4;
+#   const mxv = fr(cx + r * Math.cos(-(a0 + turn))), myv = fr(cy + r * Math.sin(-(a0 + turn)));
+#   const angleLast = fr(Math.atan2(fr(cy - py), fr(px - cx))), angleMove = fr(Math.atan2(fr(cy - myv), fr(mxv - cx)));
+#   let dY = fr(angleLast - angleMove);
+#   const orientation = Math.sign(fr(fr(fr(myv - cy) * fr(px - cx)) - fr(fr(py - cy) * fr(mxv - cx))));
+#   if (orientation < 0 && dY > 0) dY = fr(dY - fr(Math.PI * 2)); else if (orientation > 0 && dY < 0) dY = fr(dY + fr(Math.PI * 2));
+#   for (let k = 0; k < 360 && found < 3; k++) {
+#     const target = (k + 0.5) * Math.PI / 180 - dY; if (target < 0.1 || target > 6.2 || Math.abs(target - g) > 0.06) continue;
+#     buf[0] = fr(target); const u0 = u[0];
+#     for (let d = -40; d <= 40; d++) {
+#       u[0] = u0 + d; const yaw0 = buf[0];
+#       const P = yaw0 + dY, Pf = fr(P);
+#       if (deg(P) === deg(Pf)) continue;
+#       found++;
+#       out.push(`@ tie yaw sum ${found}`, 'prefs unit=CENTIMETER magnetism=false', `call obs.setX ${cx}`, `call obs.setY ${cy}`, `call obs.setYaw ${yaw0}`, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `move ${mxv} ${myv}`, `release ${mxv} ${myv}`, 'state');
+#       break;
+#     }
+#   }
+# }
+# console.log(out.join('\n')); console.error(found);
+#
+# ---- gentie10.mjs
+# // gentie10.mjs <seed> <count>: the observer's yaw rotated by the mouse along a ray from the camera to a point whose float angle differs by one ulp from the press's while the float cross product has the other sign: the 2*PI adjustment of
+# // deltaYaw (a float in Java) matters for the float yaw. kinds: minus (deltaYaw > 0, orientation < 0), plus (deltaYaw < 0, orientation > 0)
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 200);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const TP = fr(Math.PI * 2);
+# const out = []; const found = { minus: 0, plus: 0 };
+# for (let n = 0; n < N && (found.minus < 3 || found.plus < 3); n++) {
+#   const cx = fr(rnd() * 400), cy = fr(rnd() * 400), yaw0 = fr(0.2 + rnd() * 2.5);
+#   const setup = [`call obs.setX ${cx}`, `call obs.setY ${cy}`, `call obs.setYaw ${yaw0}`];
+#   const pts = pointsOf(setup, 'obs');
+#   const mx = (pts[0][0] + pts[3][0]) / 2, my = (pts[0][1] + pts[3][1]) / 2, ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+#   const l = Math.hypot(mx - ccx, my - ccy) || 1;
+#   const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+#   const angleLast = fr(Math.atan2(fr(cy - py), fr(px - cx)));
+#   for (let t = 0; t < 4000; t++) {
+#     const k = rnd() * 3 + 0.2, x = fr(cx + k * (px - cx)), y = fr(cy + k * (py - cy));
+#     if (x === cx && y === cy) continue;
+#     const angleMove = fr(Math.atan2(fr(cy - y), fr(x - cx))); const dY = fr(angleLast - angleMove);
+#     const orient = Math.sign(fr(fr(fr(y - cy) * fr(px - cx)) - fr(fr(py - cy) * fr(x - cx))));
+#     let kind = null, core, mut;
+#     if (orient < 0 && dY > 0) { kind = 'minus'; core = fr(dY - TP); mut = dY - TP; } else if (orient > 0 && dY < 0) { kind = 'plus'; core = fr(dY + TP); mut = dY + TP; }
+#     if (!kind || found[kind] >= 3) continue;
+#     if (fr(yaw0 + core) === fr(yaw0 + mut)) continue;
+#     found[kind]++;
+#     out.push(`@ tie yaw ${kind} ${found[kind]}`, 'prefs unit=CENTIMETER magnetism=false', ...setup, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `move ${x} ${y}`, `release ${x} ${y}`, 'state');
+#     break;
+#   }
+# }
+# console.log(out.join('\n')); console.error(JSON.stringify(found));
+#
+# ---- gentie11.mjs
+# // gentie11.mjs <seed> <count>: the observer's pitch changed by the mouse (yaw 0: only the y offset counts) so that oldPitch + dy * PI / 360, as a double, shows another whole degree than its float: the old pitch is chosen next to (k + 0.5) degrees - the offset
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const buf = new Float32Array(1), u = new Uint32Array(buf.buffer);
+# const deg = (x) => Math.round(x * 180 / Math.PI);
+# const cx = 200, cy = 200;
+# const pts = pointsOf([`call obs.setX ${cx}`, `call obs.setY ${cy}`, 'call obs.setYaw 0'], 'obs');
+# const mx = (pts[1][0] + pts[2][0]) / 2, my = (pts[1][1] + pts[2][1]) / 2, ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+# const l = Math.hypot(mx - ccx, my - ccy) || 1;
+# const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+# const out = []; let found = 0;
+# for (let n = 0; n < N && found < 3; n++) {
+#   const y = fr(py + (rnd() - 0.5) * 80), dy = fr(y - py);
+#   const A = dy * 1 * Math.PI / 360 - fr(0) * 0; // cos(0) = 1
+#   for (let k = -80; k < 80 && found < 3; k++) {
+#     const target = (k + 0.5) * Math.PI / 180 - A; if (Math.abs(target) > 1.5) continue;
+#     buf[0] = fr(target); const u0 = u[0];
+#     for (let d = -40; d <= 40; d++) {
+#       u[0] = u0 + d; const old = buf[0];
+#       const P = old + (dy * Math.PI / 360), Pf = fr(P);
+#       if (Math.abs(P) >= 1.5707 || deg(P) === deg(Pf)) continue;
+#       found++;
+#       out.push(`@ tie pitch sum ${found}`, 'prefs unit=CENTIMETER magnetism=false', `call obs.setX ${cx}`, `call obs.setY ${cy}`, 'call obs.setYaw 0', `call obs.setPitch ${old}`, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `move ${px} ${y}`, `release ${px} ${y}`, 'state');
+#       break;
+#     }
+#   }
+# }
+# console.log(out.join('\n')); console.error(found);
+#
+# ---- gentie12.mjs
+# // gentie12.mjs <seed>: the observer camera's elevation tool tip: (a) the observer height elevation * 15 / 14 (a float product and quotient) shows another tenth as a double than as a float, for an elevation set before the press;
+# // (b) the camera dragged below the lowest level + 10: that minimum is a float sum, which shows another tenth as a double (a level elevation whose sum with 10 lies just above a format tie, its float just below)
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# page.Locale.setDefault('en');
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const tie = (v) => Math.abs(v * 10 - Math.floor(v * 10) - 0.5) < 1e-6;
+# const fmt = (v) => page.LengthUnit.CENTIMETER.getFormatWithUnit().format(v);
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const base = ['call obs.setX 200', 'call obs.setY 200', 'call obs.setYaw 0'];
+# const pts = pointsOf(base, 'obs');
+# const mx = (pts[0][0] + pts[1][0]) / 2, my = (pts[0][1] + pts[1][1]) / 2, ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+# const l = Math.hypot(mx - ccx, my - ccy) || 1;
+# const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+# const out = []; const found = { noinner: 0, noouter: 0, min: 0 };
+# for (let t = 0; t < 3000000 && (found.noinner < 2 || found.noouter < 2); t++) {
+#   const e = fr(70 + rnd() * 148.75);
+#   const core = fr(fr(e * 15) / 14), noInner = fr(e * 15 / 14), noOuter = fr(e * 15) / 14;
+#   const kind = (!tie(core) && !tie(noInner) && fmt(core) !== fmt(noInner) && found.noinner < 2) ? 'noinner' : (!tie(core) && fmt(core) !== fmt(noOuter) && !tie(noOuter) && found.noouter < 2) ? 'noouter' : null;
+#   if (!kind) continue;
+#   found[kind]++;
+#   out.push(`@ tie camera height ${kind} ${found[kind]}`, 'prefs unit=CENTIMETER magnetism=false', ...base, `call obs.setZ ${e}`, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `release ${px} ${py}`, 'state');
+# }
+# for (let t = 0; t < 2000000 && found.min < 3; t++) {
+#   const e = fr(rnd() * 20), s = 10 + e;
+#   if (tie(fr(s)) || tie(s) || fmt(s) === fmt(fr(s))) continue;
+#   found.min++;
+#   out.push(`@ tie camera minimum ${found.min}`, 'prefs unit=CENTIMETER magnetism=false', ...base, `level l0 L0 ${e} 12 250`, 'call obs.setZ 150', 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `move ${px} ${fr(py + 900)}`, `release ${px} ${fr(py + 900)}`, 'state');
+# }
+# console.log(out.join('\n')); console.error(JSON.stringify(found));
+#
+# ---- gentie13.mjs
+# // gentie13.mjs <seed>: the observer camera's elevation dragged by the mouse: oldElevation - dy (a float difference) shows another tenth as a double than as a float
+# const R = '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# page.Locale.setDefault('en');
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const tie = (v) => Math.abs(v * 10 - Math.floor(v * 10) - 0.5) < 1e-6;
+# const fmt = (v) => page.LengthUnit.CENTIMETER.getFormatWithUnit().format(v);
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number); const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([fr(n[i]), fr(n[i + 1])]); return pts;
+# };
+# const base = ['call obs.setX 200', 'call obs.setY 200', 'call obs.setYaw 0'];
+# const pts = pointsOf(base, 'obs');
+# const mx = (pts[0][0] + pts[1][0]) / 2, my = (pts[0][1] + pts[1][1]) / 2, ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+# const l = Math.hypot(mx - ccx, my - ccy) || 1;
+# const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+# const out = []; let found = 0;
+# for (let t = 0; t < 3000000 && found < 3; t++) {
+#   const old = fr(20 + rnd() * 180), y = fr(py + (rnd() - 0.5) * 100), dy = fr(y - py);
+#   const P = old - dy, Pf = fr(P);
+#   if (P < 10 || P > 10000 || tie(Pf) || tie(P) || fmt(P) === fmt(Pf)) continue;
+#   found++;
+#   out.push(`@ tie camera elevation sum ${found}`, 'prefs unit=CENTIMETER magnetism=false', ...base, `call obs.setZ ${old}`, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `move ${px} ${y}`, `release ${px} ${y}`, 'state');
+# }
+# console.log(out.join('\n')); console.error(found);
