@@ -862,3 +862,5 @@
 # pinned   task6 :13710 Math.fround(Math.PI) / PieceOfFurnitureNameRotationState.STE | killed by 2 scenario(s) (defect 511)
 # pinned   task6 :13711 Math.fround(Math.round(Math.fround(newAngle / angleStep)) *  | killed by 2 scenario(s) (defect 511)
 # pinned   task6 :13711 Math.fround(newAngle / angleStep)) * angleStep); | killed by 2 scenario(s) (defect 511)
+# pinned   task6 :13711 Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep | killed by 5 scenario(s) (defect 512)
+# pinned   task6 :13711 Math.fround(newAngle / angleStep)) * angleStep); // Java's i | killed by 5 scenario(s) (defect 512)

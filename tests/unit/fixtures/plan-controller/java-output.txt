@@ -68568,3 +68568,39 @@ P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
 A undo
 X javax.swing.undo.CannotUndoException: null
+@ a piece's name rotated by the mouse to a NaN point: the magnetised angle is Java's int Math.round of NaN steps, 0 (defect 512)
+A prefs magnetism=true
+A piece p1 60 40 80 100 100 0 0.4
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameXOffset 10
+A call p1.setNameYOffset -30
+A call p1.setNameAngle 0.3
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 112.955 60.447
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 110.0 70.0 0.3
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move NaN 70
+M p1 NAME_ANGLE 0.3 0.0
+V makePointVisible NaN 70.0
+A move 120 80
+M p1 NAME_ANGLE 0.0 2.3561945
+V makePointVisible 120.0 80.0
+A release 120 80
+U posted undoPieceOfFurnitureNameRotationName undo=Undo undoPieceOfFurnitureNameRotationName redo=Redo undoPieceOfFurnitureNameRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 110.0 70.0 2.3561945
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
