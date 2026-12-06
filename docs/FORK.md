@@ -743,7 +743,7 @@ the 15 counted are, in order:
 | 503 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece roll state took the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 503)"` |
 | 504 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece roll state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 504)"` |
 | 505 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece elevation state computed the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 505)"` |
-| 506 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state computed its offsets and its scale as doubles | `git log --grep "(V4-T6, defect 506)"` |
+| 506 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state computed its offsets and its scale as doubles (completed by defect 518) | `git log --grep "(V4-T6, defect 506)"`, and `git log --grep "(V4-T6, defect 518)"` for its completion |
 | 507 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece size state computed its offsets, its scale and its sizes as doubles | `git log --grep "(V4-T6, defect 507)"` |
 | 508 | viewcontroller wave, plan 4, Task 6 (V4-T6): the light power state computed the mouse's offset and the new power as doubles | `git log --grep "(V4-T6, defect 508)"` |
 | 509 | viewcontroller wave, plan 4, Task 6 (V4-T6): the light power state rounded its tool tip with JavaScript's `Math.round` where Java's is an int | `git log --grep "(V4-T6, defect 509)"` |
@@ -7358,6 +7358,7 @@ the hit-test queries, item 24, are out of scope).
 - Before: the core summed in doubles, so the offset a name got differed by an ulp when the float sum and the double sum rounded differently.
 - After: `Math.fround` of the sum (the difference goes to `setNameXOffset`, which rounds: the double difference of two floats and its float are the same, 53 >= 2*24+2).
 - Reach: a piece's name moved by the mouse.
+- Wrong on one point: the commit message of this defect says no line of `PlanController.ts` was gained; four were (coverage.json is exact).
 - Proof: one scenario printed by OpenJDK 21 ("defect 510, a piece's name moved by the mouse: a witness (1)"), red before the fix; each of the 2 steps red alone (`float-steps.txt`).
 
 ### PlanController's piece name rotation state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 511)
@@ -7437,6 +7438,7 @@ the hit-test queries, item 24, are out of scope).
   tip; the test of defect 507's size state (a width dragged under the minimum, 3 scenarios that differed from Java by one ulp of the sizes) showed that they reach the scale.
 - After: `Math.fround` of the magnetised height and of the minimum. The maximum keeps the page's answer: it is a float in the metric units, and in inches the page's double differs from Java's float whatever the core
   does (item 73).
+- Wrong on one point: the commit message of this defect has no body (a path slip of the commit script); this section is its body.
 - Reach: a non-deformable piece resized in height by the mouse below the unit's minimum.
 - Proof: the scenarios "defect 518, a piece resized in height by the mouse to below the minimum: a witness" printed by OpenJDK 21, red before the fix; the minimum is red alone, the magnetised round carries its reason
   (`float-steps.txt`).

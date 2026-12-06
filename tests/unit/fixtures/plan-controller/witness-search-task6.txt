@@ -830,3 +830,58 @@
 #   out.push(`@ tie camera elevation sum ${found}`, 'prefs unit=CENTIMETER magnetism=false', ...base, `call obs.setZ ${old}`, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py}`, `move ${px} ${y}`, `release ${px} ${y}`, 'state');
 # }
 # console.log(out.join('\n')); console.error(found);
+#
+# ---- fix round 1 (the review): the searches that refuted the unpinned steps of getArcExtent and getBissectorLine, and the Java program of Math.test.mjs's roundToLong values
+# gendraw.mjs: round walls drawn with arbitrary floats (WallDrawingState hands getArcExtent (xStart, xEnd, yStart, yEnd, x, y)); arcvar.mjs: the review's model of the arc with one round of getBissectorLine removed.
+# The program of the values quoted in tests/unit/core/Math.test.mjs (javac, java; OpenJDK 21): for each double d of the test's list, System.out.println(Math.round(d)); then
+#   System.out.println((Long.MAX_VALUE + 360) % 360); System.out.println((Long.MIN_VALUE + 360) % 360); System.out.println(Long.MIN_VALUE % 360);
+#   public class RoundLong { public static void main(String[] a) { double[] d = {0.5, -0.5, 1.5, 2.5, -1.5, -2.5, 0.49999999999999994, -0.49999999999999994, 4503599627370495.5, 4503599627370497.0, 9007199254740992.0,
+#     9.223372036854775e18, 9.223372036854776e18, -9.223372036854776e18, -9.223372036854778e18, 1e300, -1e300, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, -0.0, 1e-300};
+#     for (double x : d) System.out.println(Math.round(x)); System.out.println((Long.MAX_VALUE + 360) % 360); System.out.println((Long.MIN_VALUE + 360) % 360); System.out.println(Long.MIN_VALUE % 360); } }
+#
+# ---- gendraw.mjs
+# // gendraw.mjs <seed> <count>: round walls drawn with arbitrary floats: WallDrawingState hands getArcExtent (xStart, xEnd, yStart, yEnd, x, y), so any four floats are a gesture; coordinates of mixed magnitudes, some equal (the degenerate bisectors), the magnetism on, off and toggled
+# const fr = Math.fround;
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 1000);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const sc = pick([1, 10, 100, 1000, 1e5]); const c = () => fr((rnd() * 2 - 1) * sc);
+#   let sx = c(), sy = c(), ex = c(), ey = c(), x = c(), y = c();
+#   const r = rnd();
+#   if (r < 0.15) { ey = ex; } else if (r < 0.25) { ex = sy; } else if (r < 0.3) { ey = sx; } else if (r < 0.4) { sy = sx; ey = ex; } else if (r < 0.45) { y = ex; }
+#   const L = [`@ gendraw ${process.argv[2]}-${n}`, `prefs magnetism=${rnd() < 0.5}`, 'new', 'listen home', 'mode WALL_CREATION', `click ${sx} ${sy}`, 'call c.setDuplicationActivated true', `move ${ex} ${ey}`, `click ${ex} ${ey}`, `move ${x} ${y}`];
+#   if (rnd() < 0.5) L.push(`call c.toggleMagnetism ${rnd() < 0.5}`, `move ${c()} ${c()}`);
+#   L.push(rnd() < 0.5 ? `click ${x} ${y}` : 'escape', 'state');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- arcvar.mjs
+# // arcvar.mjs <variant> <seed>: the review's model of getArcExtent (arcsearch.mjs), with one round of getBissectorLine removed: variants mxin (the inner sum of the x middle), myin (of the y middle), alin (the inner difference of x1 - x2), none.
+# // Prints the (x1, y1, x2, y2, x, y) where the whole degrees of the arc extent differ from the float model's
+# const f = Math.fround;
+# const V = process.argv[2];
+# function relativeCCW(x1,y1,x2,y2,px,py){x2-=x1;y2-=y1;px-=x1;py-=y1;let ccw=px*y2-py*x2;if(ccw==0){ccw=px*x2+py*y2;if(ccw>0){px-=x2;py-=y2;ccw=px*x2+py*y2;if(ccw<0)ccw=0;}}return ccw<0?-1:(ccw>0?1:0);}
+# function ptLineDist(x1,y1,x2,y2,px,py){x2-=x1;y2-=y1;px-=x1;py-=y1;const d=px*x2+py*y2;const p=d*d/(x2*x2+y2*y2);let l=px*px+py*py-p;if(l<0)l=0;return Math.sqrt(l);}
+# const bis = (v) => (x1,y1,x2,y2) => { const xm=f((v==='mxin'?(x1+x2):f(x1+x2))/2), ym=f((v==='myin'?(y1+y2):f(y1+y2))/2), a=f((v==='alin'?(x1-x2):f(x1-x2))/f(y2-y1)); return a>1e10?[[xm,ym],[xm,f(ym+1)]]:[[xm,ym],[f(xm+1),f(a+ym)]]; };
+# function inter(x1,y1,x2,y2,x3,y3,x4,y4){let x=x2,y=y2;const a1=f(f(y2-y1)/f(x2-x1)),a2=f(f(y4-y3)/f(x4-x3));
+#  if(a1!==a2){ if(Math.abs(a1)>4000){ if(Math.abs(a2)<4000){x=x1;const b2=f(y4-f(a2*x4));y=f(f(a2*x)+b2);} }
+#  else if(Math.abs(a2)>4000){ if(Math.abs(a1)<4000){x=x3;const b1=f(y2-f(a1*x2));y=f(f(a1*x)+b1);} }
+#  else { const ss=Math.sign(a1)===Math.sign(a2); if(Math.abs(f(a1-a2))>1e-5 && (!ss || (Math.abs(a1)>Math.abs(a2)?f(a1/a2):f(a2/a1))>1.004)){const b1=f(y2-f(a1*x2)),b2=f(y4-f(a2*x4));x=f(f(b2-b1)/f(a1-a2));y=f(f(a1*x)+b1);} } }
+#  return [x,y];}
+# function arc(b,x1,y1,x2,y2,x,y){const l1=b(x1,y1,x2,y2),l2=b(x1,y1,x,y);const c=inter(l1[0][0],l1[0][1],l1[1][0],l1[1][1],l2[0][0],l2[0][1],l2[1][0],l2[1][1]);
+#  const sd=Math.sqrt((x1-x2)*(x1-x2)+(y1-y2)*(y1-y2))/2; const cd=(!isFinite(c[0])&&!isNaN(c[0]))||(!isFinite(c[1])&&!isNaN(c[1]))?Infinity:ptLineDist(x1,y1,x2,y2,c[0],c[1]);
+#  const mp=relativeCCW(x1,y1,x2,y2,x,y),cp=relativeCCW(x1,y1,x2,y2,c[0],c[1]);
+#  const d= cp===mp? Math.PI+2*Math.atan2(cd,sd) : 2*Math.atan2(sd,cd); return Math.min(f(d),f(f(3*f(Math.PI))/2))*mp;}
+# const toDeg=(a)=>a*57.29577951308232;
+# let seed=Number(process.argv[3]||1); const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
+# let hits=0;
+# for(let i=0;i<1.5e7 && hits<3;i++){
+#  const r=()=>f(Math.round((rnd()*600-300)*100)/100); const x1=r(),y1=r(),x2=r(),y2=r(),x=r(),y=r();
+#  if(x1===x2&&y1===y2) continue;
+#  const a=arc(bis('none'),x1,y1,x2,y2,x,y), m=arc(bis(V),x1,y1,x2,y2,x,y);
+#  if(isFinite(a)&&Math.round(toDeg(a))!==Math.round(toDeg(m))){hits++; console.log(JSON.stringify({x1,y1,x2,y2,x,y,ra:Math.round(toDeg(a)),rm:Math.round(toDeg(m))}));}
+# }
+# console.log('hits',hits);

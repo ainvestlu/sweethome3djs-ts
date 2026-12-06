@@ -51,6 +51,9 @@ const swap = (java, pairs) => java.map((line) => pairs.reduce((text, [from, to])
 const DIVERGENCES = {
   // the area text of a room: page code (LengthUnit.js, item 72) formats 51.235 m2 as 51.24 where Java's DecimalFormat, which rounds the double 51.235 (51.23499999999999943...) half even, prints 51.23
   'the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235': (java) => swap(java, [["'51.23 m²'", "'51.24 m²'"]]),
+  // the length of a wall in a tool tip: page code (LengthUnit.js, item 73) formats the tie 100.25 half up (100.3) where Java's DecimalFormat rounds it half even (100.2), and NaN with its unit where Java prints NaN alone
+  'the length of a wall in a tool tip is formatted as Java\'s DecimalFormat does: a tie rounded half even and NaN without its unit (item 73)': (java) => swap(java, [
+    ['wallLengthToolTipFeedback=100.2 cm', 'wallLengthToolTipFeedback=100.3 cm'], ['wallLengthToolTipFeedback=NaN<br>', 'wallLengthToolTipFeedback=NaN cm<br>']]),
 };
 // The 6 gestures of the state classes (Task 7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
 // and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4; Task 5's defect 479 moved 8 of the first 16 and three of Task 1's divergences, ruling V4-T5-3).

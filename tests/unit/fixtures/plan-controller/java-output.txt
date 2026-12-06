@@ -71605,3 +71605,687 @@ A wall w1 0 0 100 0 7.5 250 arc=1
 A call w1.setThickness NaN
 A call w1.getPoints
 R [[NaN, NaN], [NaN, NaN]]
+@ fix round 1: a round wall whose magnetised arc extent is a half-degree tie between the double and its float (240.5 degrees)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click -211 -37.63
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null -211.0 -37.63 false
+A call c.setDuplicationActivated true
+A move 63.9 145.72
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=330.4 cm<br>wallAngleToolTipFeedback=-34<br>wallThicknessToolTipFeedback=7.5 cm' 63.9 145.72
+V setAlignmentFeedback Wall n1 63.9 145.72 false
+M selection
+V makePointVisible 63.9 145.72
+A click 63.9 145.72
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 63.9 145.72
+A call c.toggleMagnetism true
+M n1 ARC_EXTENT 3.1415927 4.712389
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=270' 63.9 145.72
+V setAlignmentFeedback Wall n1 63.53006 120.869995 false
+V setAngleFeedback 18.124998 -83.405 63.9 145.72 -211.0 -37.63
+M selection
+V makePointVisible 63.9 145.72
+A move -60.65 -49.32
+M n1 ARC_EXTENT 4.712389 4.2062435
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=241' -60.65 -49.32
+V setAlignmentFeedback Wall n1 -61.0 -37.63 false
+V setAngleFeedback -19.549295 -26.919243 63.9 145.72 -211.0 -37.63
+M selection
+V makePointVisible -60.65 -49.32
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -60.65 -49.32 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: a round wall whose arc extent is a half-degree tie (240.5 degrees), without the magnetism, released: the arc extent tool tip and the edited arc extent
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click -211 -37.63
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null -211.0 -37.63 false
+A call c.setDuplicationActivated true
+A move 63.9 145.72
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=330.4 cm<br>wallAngleToolTipFeedback=-34<br>wallThicknessToolTipFeedback=7.5 cm' 63.9 145.72
+V setAlignmentFeedback Wall n1 63.9 145.72 false
+M selection
+V makePointVisible 63.9 145.72
+A click 63.9 145.72
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 63.9 145.72
+A move -60.65 -49.32
+M n1 ARC_EXTENT 3.1415927 4.197517
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=241' -60.65 -49.32
+V setAlignmentFeedback Wall n1 -60.65 -49.32 false
+V setAngleFeedback -20.086716 -26.11348 63.9 145.72 -211.0 -37.63
+M selection
+V makePointVisible -60.65 -49.32
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [ARC_EXTENT] [241.0] 63.9 145.72
+V setAlignmentFeedback Wall n1 -60.65 -49.32 false
+V setAngleFeedback -20.086716 -26.11348 63.9 145.72 -211.0 -37.63
+V makePointVisible -211.0 -37.63
+V makePointVisible -60.65 -49.32
+M selection
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null -60.65 -49.32 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: a round wall whose magnetised arc extent, its centre on the other side, is a half-degree tie (156.5 degrees)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 158.75 -137.7
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 158.75 -137.7 false
+A call c.setDuplicationActivated true
+A move 220.78 20.38
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=169.8 cm<br>wallAngleToolTipFeedback=-69<br>wallThicknessToolTipFeedback=7.5 cm' 220.78 20.38
+V setAlignmentFeedback Wall n1 220.78 20.38 false
+M selection
+V makePointVisible 220.78 20.38
+A click 220.78 20.38
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 220.78 20.38
+A call c.toggleMagnetism true
+M n1 ARC_EXTENT 3.1415927 -3.7350047
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=-214' 220.78 20.38
+V setAlignmentFeedback Wall n1 201.19632 20.711838 false
+V setAngleFeedback 165.60005 -49.17776 158.75 -137.7 220.78 20.38
+M selection
+V makePointVisible 220.78 20.38
+A move 27.54 -27.37
+M n1 ARC_EXTENT -3.7350047 -2.740167
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=-157' 27.54 -27.37
+V setAlignmentFeedback Wall n1 48.441345 -27.391342 false
+V setAngleFeedback 205.84587 -64.97007 158.75 -137.7 220.78 20.38
+M selection
+V makePointVisible 27.54 -27.37
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 27.54 -27.37 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: a round wall at the ordinate 2.2E8 whose bisector is vertical
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 220000128 220000000
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 2.2000013E8 2.2E8 false
+A call c.setDuplicationActivated true
+A move 220000000 220000000
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=128 cm<br>wallAngleToolTipFeedback=180<br>wallThicknessToolTipFeedback=7.5 cm' 2.2E8 2.2E8
+V setAlignmentFeedback Wall n1 2.2E8 2.2E8 false
+M selection
+V makePointVisible 2.2E8 2.2E8
+A click 220000000 220000000
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 2.2E8 2.2E8
+A move 220000064 220000032
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 2.2000006E8 2.2000003E8
+V setAlignmentFeedback Wall n1 2.2000006E8 2.2000003E8 false
+V setAngleFeedback 2.2000006E8 2.2E8 2.2E8 2.2E8 2.2000013E8 2.2E8
+M selection
+V makePointVisible 2.2000006E8 2.2000003E8
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 2.2000006E8 2.2000003E8 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: a door 0.1 deep bound to a wall, resized with the magnetism and the duplication to below the minimum depth: it stays bound
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 80 0.1 200 100 100 0 0 kind=door
+A call p1.setBoundToWall true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 100
+V setScale 10.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 140 100.05 dup
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=80 cm' 140.0 100.05
+A move 140.5 99.5
+M p1 WIDTH 80.0 80.5
+M p1 WIDTH_IN_PLAN 80.0 80.5
+M p1 DEPTH_IN_PLAN 0.1 0.10000001
+M p1 X 100.0 100.25
+V makePointVisible 140.5 99.5
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=80.5 cm<br>depthResizeToolTipFeedback=0.1 cm' 140.5 99.5
+A move 141 99
+M p1 WIDTH 80.5 81.0
+M p1 WIDTH_IN_PLAN 80.5 81.0
+M p1 BOUND_TO_WALL false true
+M p1 X 100.25 100.5
+V makePointVisible 141.0 99.0
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=81 cm<br>depthResizeToolTipFeedback=0.1 cm' 141.0 99.0
+A release 141 99
+U posted undoPieceOfFurnitureWidthAndDepthResizeName undo=Undo undoPieceOfFurnitureWidthAndDepthResizeName redo=Redo undoPieceOfFurnitureWidthAndDepthResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 100.5 100.0 elev=0.0 angle=0.0 81.0x0.1x200.0 lvl=null plan=81.0x0.10000001x200.0
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=10.0
+@ fix round 1: a door 0.1 deep bound to a wall resized below the minimum depth with the magnetism and the duplication, the cursor on the other side of the diagonal
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 80 0.1 200 100 100 0 0 kind=door
+A call p1.setBoundToWall true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 100
+V setScale 10.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 140 100.05 dup
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=80 cm' 140.0 100.05
+A move 150 99.9
+M p1 WIDTH 80.0 90.0
+M p1 WIDTH_IN_PLAN 80.0 90.0
+M p1 DEPTH_IN_PLAN 0.1 0.10000001
+M p1 X 100.0 105.0
+V makePointVisible 150.0 99.9
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=90 cm<br>depthResizeToolTipFeedback=0.1 cm' 150.0 99.9
+A move 160 99.97
+M p1 WIDTH 90.0 100.0
+M p1 WIDTH_IN_PLAN 90.0 100.0
+M p1 BOUND_TO_WALL false true
+M p1 X 105.0 110.0
+V makePointVisible 160.0 99.97
+V setToolTipFeedback '<html>widthResizeToolTipFeedback=100 cm<br>depthResizeToolTipFeedback=0.1 cm' 160.0 99.97
+A release 160 99.97
+U posted undoPieceOfFurnitureWidthAndDepthResizeName undo=Undo undoPieceOfFurnitureWidthAndDepthResizeName redo=Redo undoPieceOfFurnitureWidthAndDepthResizeName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ELEVATION
+V setResizeIndicatorVisible true
+A state
+P p1 110.0 100.0 elev=0.0 angle=0.0 100.0x0.1x200.0 lvl=null plan=100.0x0.10000001x200.0
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=10.0
+@ fix round 1: the observer's yaw changed by the mouse, escaped
+A prefs unit=CENTIMETER magnetism=true
+A call obs.setX 198.47621154785156
+A call obs.setY 26.855684280395508
+A call obs.setYaw 0.9206399917602539
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 182.86782836914062 6.330529689788818
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=53' 182.86783 6.3305297
+A move 208.61154174804688 5.613430023193359
+V makeSelectionVisible
+M obs YAW 0.92064 2.015982
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=116' 208.61154 5.61343
+A move 145.73086547851562 35.00224304199219
+V makeSelectionVisible
+M obs YAW 2.015982 -0.15323949
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=351' 145.73087 35.002243
+A escape
+V makeSelectionVisible
+M obs YAW -0.15323949 0.92064
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ fix round 1: the observer's pitch changed by the mouse, escaped
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0
+A call obs.setPitch -1.1860947608947754
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 225.78570556640625 200
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=-68' 225.7857 200.0
+A move 225.78570556640625 178.91644287109375
+V makeSelectionVisible
+M obs PITCH -1.1860948 -1.3700835
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=-78' 225.7857 178.91644
+A escape
+V makeSelectionVisible
+M obs PITCH -1.3700835 -1.1860948
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ fix round 1: a wall typed with the magnetism toggled during the edition, from the end of another wall
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+A wall w0 -100 0 0 0 7.5 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 100.33 13.7
+M walls ADD n1 -1
+M n1 WALL_AT_START null w0
+M w0 WALL_AT_END null n1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=180<br>wallThicknessToolTipFeedback=7.5 cm' 100.33 13.7
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 100.0 0.0
+M selection
+V makePointVisible 100.33 13.7
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [100.0,180.0,7.5] 100.0 0.0
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 100.0 0.0
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+M selection
+A call c.toggleMagnetism true
+M n1 X_END 100.0 100.33
+M n1 Y_END 0.0 13.7
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=101.3 cm<br>wallAngleToolTipFeedback=172<br>wallThicknessToolTipFeedback=7.5 cm' 100.33 13.7
+V setAlignmentFeedback Wall n1 100.33 13.7 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 100.33 13.7
+M selection
+V makePointVisible 100.33 13.7
+A call c.updateEditableProperty e:LENGTH 250.07
+M n1 X_END 100.33 247.77074
+M n1 Y_END 13.7 33.832943
+V setAlignmentFeedback Wall n1 247.77074 33.832943 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 247.77074 33.832943
+V makePointVisible 0.0 0.0
+V makePointVisible 247.77074 33.832943
+M selection
+A call c.toggleMagnetism false
+M n1 X_END 247.77074 100.0
+M n1 Y_END 33.832943 0.0
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=100 cm<br>wallAngleToolTipFeedback=180<br>wallThicknessToolTipFeedback=7.5 cm' 100.33 13.7
+V setAlignmentFeedback Wall n1 100.0 0.0 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 100.0 0.0
+M selection
+V makePointVisible 100.33 13.7
+A call c.updateEditableProperty e:ANGLE n:31
+M n1 X_END 100.0 -85.71673
+M n1 Y_END 0.0 51.503807
+V setAlignmentFeedback Wall n1 -85.71673 51.503807 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 -85.71673 51.503807
+V makePointVisible 0.0 0.0
+V makePointVisible -85.71673 51.503807
+M selection
+A call c.updateEditableProperty e:THICKNESS d:9.33
+M n1 THICKNESS 7.5 9.33
+V setAlignmentFeedback Wall n1 -85.71673 51.503807 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 -85.71673 51.503807
+V makePointVisible 0.0 0.0
+V makePointVisible -85.71673 51.503807
+M selection
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [100.0,31.0,9.33] -85.71673 51.503807
+V setAlignmentFeedback Wall n1 -85.71673 51.503807 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 -85.71673 51.503807
+V makePointVisible 0.0 0.0
+V makePointVisible -85.71673 51.503807
+M selection
+A move 400.1 220.7
+M n1 X_END -85.71673 381.9172
+M n1 Y_END 51.503807 220.5
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=441 cm<br>wallAngleToolTipFeedback=150<br>wallThicknessToolTipFeedback=9.3 cm' 400.1 220.7
+V setAlignmentFeedback Wall n1 381.9172 220.5 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 381.9172 220.5
+M selection
+V makePointVisible 400.1 220.7
+A call c.toggleMagnetism true
+M n1 X_END 381.9172 400.1
+M n1 Y_END 220.5 220.7
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=456.9 cm<br>wallAngleToolTipFeedback=151<br>wallThicknessToolTipFeedback=9.3 cm' 400.1 220.7
+V setAlignmentFeedback Wall n1 400.1 220.7 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 400.1 220.7
+M selection
+V makePointVisible 400.1 220.7
+A call c.updateEditableProperty e:LENGTH 133.3
+M n1 X_END 400.1 116.72004
+M n1 Y_END 220.7 64.384186
+V setAlignmentFeedback Wall n1 116.72004 64.384186 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 116.72004 64.384186
+V makePointVisible 0.0 0.0
+V makePointVisible 116.72004 64.384186
+M selection
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [133.3,151.0,9.33] 116.72004 64.384186
+V setAlignmentFeedback Wall n1 116.72004 64.384186 false
+V setAngleFeedback 0.0 0.0 -100.0 0.0 116.72004 64.384186
+V makePointVisible 0.0 0.0
+V makePointVisible 116.72004 64.384186
+M selection
+A dblclick 380 260
+V deleteToolTipFeedback
+M selection n1
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+M selection n1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 380.0 260.0 false
+A state
+W w0 -100.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=n1 lvl=null
+W n1 0.0 0.0 116.72004 64.384186 th=9.33 h=250.0 arc=null start=w0 end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+U undo Undo undoCreateWallsName
+M selection
+V makeSelectionVisible
+M w0 WALL_AT_END n1 null
+M n1 WALL_AT_START w0 null
+M walls DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+W w0 -100.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A redo
+U redo Redo undoCreateWallsName
+M walls ADD n1 -1
+M n1 WALL_AT_START null w0
+M w0 WALL_AT_END null n1
+M selection n1
+V makeSelectionVisible
+A state
+W w0 -100.0 0.0 0.0 0.0 th=7.5 h=250.0 arc=null start=null end=n1 lvl=null
+W n1 0.0 0.0 116.72004 64.384186 th=9.33 h=250.0 arc=null start=w0 end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: a round wall typed with the magnetism toggled
+A prefs unit=INCH magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 10.3 20.7
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 10.3 20.7 false
+A call c.setDuplicationActivated true
+A move 100.33 13.7
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=2'11½"<br>wallAngleToolTipFeedback=4<br>wallThicknessToolTipFeedback=0'3"' 100.33 13.7
+V setAlignmentFeedback Wall n1 100.33 13.7 false
+M selection
+V makePointVisible 100.33 13.7
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [90.30172,4.0,7.5] 100.33 13.7
+V setAlignmentFeedback Wall n1 100.33 13.7 false
+V makePointVisible 10.3 20.7
+V makePointVisible 100.33 13.7
+M selection
+A call c.updateEditableProperty e:LENGTH 250.07
+M n1 X_END 100.33 259.61752
+M n1 Y_END 13.7 1.3150955
+V setAlignmentFeedback Wall n1 259.61752 1.3150955 false
+V makePointVisible 10.3 20.7
+V makePointVisible 259.61752 1.3150955
+M selection
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [250.06999,4.0,7.5] 259.61752 1.3150955
+V setAlignmentFeedback Wall n1 259.61752 1.3150955 false
+V makePointVisible 10.3 20.7
+V makePointVisible 259.61752 1.3150955
+M selection
+A call c.toggleMagnetism true
+M n1 X_END 259.61752 100.47
+M n1 Y_END 1.3150955 20.7
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=2'11½"<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=0'3"' 100.33 13.7
+V setAlignmentFeedback Wall n1 100.47 20.7 false
+M selection
+V makePointVisible 100.33 13.7
+A call c.updateEditableProperty e:ARC_EXTENT n:77
+M n1 ARC_EXTENT null 1.3439035
+V setAngleFeedback 55.385002 77.37961 100.47 20.7 10.3 20.7
+A call c.toggleMagnetism false
+M n1 ARC_EXTENT 1.3439035 -4.712389
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=-270' 100.33 13.7
+V setAlignmentFeedback Wall n1 100.33 13.7 false
+V setAngleFeedback 55.385002 65.785 10.3 20.7 100.47 20.7
+M selection
+V makePointVisible 100.33 13.7
+A move 70.1 90.3
+M n1 ARC_EXTENT -4.712389 -4.0391884
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=-231' 70.1 90.3
+V setAlignmentFeedback Wall n1 70.1 90.3 false
+V setAngleFeedback 55.385002 42.41173 10.3 20.7 100.47 20.7
+M selection
+V makePointVisible 70.1 90.3
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 70.1 90.3 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: a round wall from (0,100) to (50,50), the mouse at the ordinate 50: the circle centre's ordinate is infinite
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 100
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 100.0 false
+A call c.setDuplicationActivated true
+A move 50 50
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=70.7 cm<br>wallAngleToolTipFeedback=45<br>wallThicknessToolTipFeedback=7.5 cm' 50.0 50.0
+V setAlignmentFeedback Wall n1 50.0 50.0 false
+M selection
+V makePointVisible 50.0 50.0
+A click 50 50
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 50.0 50.0
+A move 30 50
+M n1 ARC_EXTENT 3.1415927 0.0
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=0' 30.0 50.0
+V setAlignmentFeedback Wall n1 30.0 50.0 false
+V setAngleFeedback 4.08281E17 4.08281E17 50.0 50.0 0.0 100.0
+M selection
+V makePointVisible 30.0 50.0
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 30.0 50.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: walls around a room one of whose sides is an existing round wall
+A prefs magnetism=false
+A wall w0 -3.75 -3.75 103.75 -3.75 7.5 250 arc=0.5
+A room r0 0,0;100,0;100,100;0,100
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A dblclick 50 50
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 50.0 50.0 false
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_END null n2
+M walls ADD n3 -1
+M n3 WALL_AT_START null n2
+M n2 WALL_AT_END null n3
+M walls ADD n4 -1
+M n4 WALL_AT_START null n3
+M n3 WALL_AT_END null n4
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+M selection n1 n2 n3 n4
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 50.0 50.0 false
+A state
+W w0 -3.75 -3.75 103.75 -3.75 th=7.5 h=250.0 arc=0.5 start=null end=null lvl=null
+W n1 14.502296 -3.75 85.49771 -3.75 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
+W n2 103.75 -3.75 103.75 103.75 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=null
+W n3 103.75 103.75 -3.75 103.75 th=7.5 h=250.0 arc=null start=n2 end=n4 lvl=null
+W n4 -3.75 103.75 -3.75 -3.75 th=7.5 h=250.0 arc=null start=n3 end=null lvl=null
+RM r0 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+S SEL n1 n2 n3 n4 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ fix round 1: walls around a room one of whose sides is an existing wall at another level
+A prefs magnetism=false
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A wall w0 -3.75 -3.75 103.75 -3.75 7.5 250 level=l2
+A room r0 0,0;100,0;100,100;0,100 level=l1
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call home.setSelectedLevel i:l1
+M home SELECTED_LEVEL null l1
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A dblclick 50 50
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 50.0 50.0 false
+M walls ADD n1 -1
+M walls ADD n2 -1
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_END null n2
+M walls ADD n3 -1
+M n3 WALL_AT_START null n2
+M n2 WALL_AT_END null n3
+M walls ADD n4 -1
+M n4 WALL_AT_START null n3
+M n3 WALL_AT_END null n4
+M n4 WALL_AT_END null n1
+M n1 WALL_AT_START null n4
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+M selection n1 n2 n3 n4
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 50.0 50.0 false
+A state
+LV l1 0.0 12.0 250.0 viewable=true
+LV l2 262.0 12.0 250.0 viewable=true
+W w0 -3.75 -3.75 103.75 -3.75 th=7.5 h=250.0 arc=null start=null end=null lvl=l2
+W n1 -3.75 -3.75 103.75 -3.75 th=7.5 h=250.0 arc=null start=n4 end=n2 lvl=l1
+W n2 103.75 -3.75 103.75 103.75 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=l1
+W n3 103.75 103.75 -3.75 103.75 th=7.5 h=250.0 arc=null start=n2 end=n4 lvl=l1
+W n4 -3.75 103.75 -3.75 -3.75 th=7.5 h=250.0 arc=null start=n3 end=n1 lvl=l1
+RM r0 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=l1
+S SEL n1 n2 n3 n4 selLevel=l1 locked=false allLevels=false mode=WALL_CREATION scale=1.0

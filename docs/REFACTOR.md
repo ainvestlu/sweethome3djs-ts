@@ -1408,9 +1408,8 @@ after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 9
   version of this ruling said no witness exists; the review found one for the first two: a round wall drawn along x = y, whose `getArcExtent` gets upstream's transposed arguments, a zero-length "segment" and a NaN centre,
   so NaN, which Java rounds to 0 (defect 519: `Math.roundToLong` at the three places). The third (`WallArcExtentState`) has no NaN source (a NaN mouse or a zero-length wall do not reach it: the review's `nan2.txt`) and
   is written the same way for the identical expression. Cost if wrong: a NaN or saturated arc extent stored or printed another way.
-- **V4-T6-4 (a receiver that rounds carries no round, and the length unit's answers are rounded where they reach float arithmetic).** The thickness, the offsets, `newX`, `newY`, the maximum elevation and length and the
-  depth's own magnetised and minimum values go straight to setters that round (defect 290), so they carry none (V4-T3-F2); the magnetised and minimum widths and heights reach the proportional scale (a quotient) and keep a
-  `Math.fround` (defect 507, and 518, which corrects 506). The maximum stays the page's: a float in the metric units, and in inches the page's double 99974.4 differs from Java's float 99974.40625 whatever the core does
+- **V4-T6-4 (a receiver that rounds carries no round, and the length unit's answers are rounded where they reach float arithmetic).** The thickness, the offsets, `newX`, `newY` and the maximum elevation and length go straight to setters that round (defect 290), so they carry none (V4-T3-F2); the magnetised and minimum widths and heights reach the proportional scale (a quotient), and the depth's own magnetised and minimum values `newDepth === getDepth()` (the bound flag of a door), so they keep
+  a `Math.fround` (defect 507, and 518, which corrects 506; the minimum depth is pinned by the review's door scenarios). The maximum stays the page's: a float in the metric units, and in inches the page's double 99974.4 differs from Java's float 99974.40625 whatever the core does
   (item 73). Cost if wrong: a size one ulp off at the unit's limit.
 - **V4-T6-5 (item 61 again).** No scenario can tell a round of a magnetised length until the page's `LengthUnit.js` multiplies in floats (item 61, V4-T3-6): such a step is unpinned with that reason (the magnetised depth of
   defect 507, the magnetised height of 518). Cost if wrong: a magnetised value that item 61 hides, found when the page code is fixed.
@@ -1422,12 +1421,11 @@ after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 9
   (73 873 with a nonzero deltaYaw, `gentie10.mjs`) found no small deltaYaw with the other orientation. The outer difference of the orientation's two products carries no round (only its sign is read, and the sign of a double
   difference of two floats is the float's). The depth's magnetised and minimum values of defect 507 and the elevation's sum of 505 carry their reasons in `float-steps.txt`. Cost if wrong: a disagreeing orientation with a
   small deltaYaw, which no gesture of the fuzz reaches.
-- **V4-T6-8 (what the coverage leaves).** Lines and functions are covered by the scenarios of the defects and 39 more (`cx ...` in `scenarios.txt`, found by the random pools and by hand, each green against OpenJDK 21 with
-  and without Java's float length unit) and one assertion of `PlanControllerEdits.test.mjs` (the 2-argument overload of `getWallAngleInDegrees`). 14 branches of the region are open: `superReturn` and `namespaceMerge`
-  (emitted: 17675, 16768, 17649, 17890, 18045), the dispatch of `getWallAngleInDegrees` (12363, 12365, 12367), `getArcExtent`'s infinite-centre operand (12391), the operands of the existing-wall test in
-  `createWallsAroundRoom` (17388: a wall at another level, or a round wall), and the JSweet idioms of `WallDrawingState` that have an arm no program reaches (the sort lambda 17400 and the two `remove` closures 17474 and
-  17626, whose `return false` is unreachable because `newWall` is always in `newWalls`): Task 8 rewrites the two closures as `splice(indexOf(newWall), 1)` and the sort as a plain comparator call. Cost if wrong: none for
-  behaviour.
+- **V4-T6-8 (what the coverage leaves, after fix round 1).** Lines and functions are covered by the scenarios of the defects and 52 more (`cx ...` and `fix round 1: ...` in `scenarios.txt`, each green against OpenJDK 21
+  with and without Java's float length unit) and one assertion of `PlanControllerEdits.test.mjs`. The review's `inf.txt` and `ex.txt` cover `getArcExtent`'s infinite-centre operand and the operands of the existing-wall
+  test of `createWallsAroundRoom` (a round existing wall, one at another level): both were reachable. The open branches are the emitted ones (`superReturn`, `namespaceMerge`), the dispatch of `getWallAngleInDegrees` and
+  the JSweet idioms of `WallDrawingState` that have an arm no program reaches (the sort lambda and the two `remove` closures, whose `return false` is unreachable because `newWall` is always in `newWalls`): Task 8
+  rewrites the two closures as `splice(indexOf(newWall), 1)` and the sort as a plain comparator call. Cost if wrong: none for behaviour.
 - **V4-T6-9 (defect 511 moved two gestures).** The two piece-name gestures of `core-state-gestures.txt` are `scenarios.txt`'s now, the generator at the end of the file is generated again from what stays (6 gestures: the room's
   name and area and the elevation dimension line, Task 7's) and `STATE_DIFFERENCES` keeps its three kinds, each still needed by one of them. Cost if wrong: none.
 - **V4-T6-10 (the same slip in Task 7's classes).** `WallCreationState.setEditionActivated` called itself (JSweet wrote `PlanController.this.setEditionActivated` as `this.`, defect 493); the same line is in
@@ -1849,13 +1847,13 @@ dialogs are stubs: item 15)
 
 73. *(Page code; plan 4, Task 6.)* `LengthUnit.js` (page code): (a) a length that is an exact tie of the format (a float such as 100.25) prints half up, `100.3`, where Java's `DecimalFormat` rounds half even, `100.2`; (b) NaN
     prints `NaN cm` where Java prints `NaN`; (c) in inches `footToCentimeter` is a double (the maximum length 99974.4 and the maximum elevation a tenth of it) where Java's is the float product 99974.40625. Found by the
-    searches of Task 6 (the tool tip's ties are excluded from the generators, V4-T6-6); a divergence scenario with OpenJDK's lines is `witness-search-task6.txt`'s `fmt` note, to be added when the page code is fixed.
+    searches of Task 6 (the tool tip's ties are excluded from the generators, V4-T6-6); parts (a) and (b) are asserted by the divergence "the length of a wall in a tool tip is formatted as Java's DecimalFormat does ..." (`divergences.txt`, `java-divergences.txt`, `DIVERGENCES` of `PlanControllerScenarios.test.mjs`); (c) is shown by the unit magnitudes only.
 74. *(Page code; plan 4, Task 6; the e2e test `the plan view's pixel length is the double 1 / scale where Java's is a float (item 74)` pins it.)* `PlanComponent.prototype.getPixelLength` (`sh3djs/src/PlanComponent.js`)
     returns the double `1 / getScale()` where Java's is the float `1 / getScale() / resolutionScale` (`PlanComponent.java:5862-5864`): the plan controller's magnetism and its snapping margins read it
     (`PlanController.java:3729`, `:9004`), through `LengthUnit.getMagnetizedLength`, where item 61 hides it. A fix is a `Math.fround` of the quotient; the e2e test then flips its expectation for the scales whose quotient is
     not a float (3, 0.7, 1.3 in the test).
-75. *(Model; plan 4, Task 6, for Task 9.)* `Wall.getShapePoints` (`Wall.java:896`) throws `ArrayIndexOutOfBoundsException` (index -1 out of bounds for length 0) for a wall whose unjoined shape is empty (a wall to 3.0E38 that
-    is joined to another): the core reads `undefined`. Witness: wall creation with a move to 3.0E38 and then clicks (kept in `witness-search-task6.txt` as the scenario of `aioobe`).
+75. *Closed in plan 4, Task 6, fix round 1 (defect 520).* `Wall.getShapePoints` threw in Java (`ArrayIndexOutOfBoundsException`) for the empty shape of a round wall of 3.0E38 and the core read `undefined`: `Wall.toInt` now saturates, the
+    increment wraps, and the first-point reads go through `Objects.checkArrayIndex`; the scenarios are in `scenarios.txt`.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

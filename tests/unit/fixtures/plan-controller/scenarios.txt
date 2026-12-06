@@ -25294,3 +25294,185 @@ new
 wall w1 0 0 100 0 7.5 250 arc=1
 call w1.setThickness NaN
 call w1.getPoints
+@ fix round 1: a round wall whose magnetised arc extent is a half-degree tie between the double and its float (240.5 degrees)
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click -211 -37.63
+call c.setDuplicationActivated true
+move 63.9 145.72
+click 63.9 145.72
+call c.toggleMagnetism true
+move -60.65 -49.32
+escape
+state
+@ fix round 1: a round wall whose arc extent is a half-degree tie (240.5 degrees), without the magnetism, released: the arc extent tool tip and the edited arc extent
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click -211 -37.63
+call c.setDuplicationActivated true
+move 63.9 145.72
+click 63.9 145.72
+move -60.65 -49.32
+call c.setEditionActivated true
+escape
+state
+@ fix round 1: a round wall whose magnetised arc extent, its centre on the other side, is a half-degree tie (156.5 degrees)
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 158.75 -137.7
+call c.setDuplicationActivated true
+move 220.78 20.38
+click 220.78 20.38
+call c.toggleMagnetism true
+move 27.54 -27.37
+escape
+state
+@ fix round 1: a round wall at the ordinate 2.2E8 whose bisector is vertical
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 220000128 220000000
+call c.setDuplicationActivated true
+move 220000000 220000000
+click 220000000 220000000
+move 220000064 220000032
+escape
+state
+@ fix round 1: a door 0.1 deep bound to a wall, resized with the magnetism and the duplication to below the minimum depth: it stays bound
+prefs unit=CENTIMETER magnetism=true
+piece p1 80 0.1 200 100 100 0 0 kind=door
+call p1.setBoundToWall true
+new
+call c.setScale 100
+listen home
+select p1
+press 140 100.05 dup
+move 140.5 99.5
+move 141 99
+release 141 99
+state
+@ fix round 1: a door 0.1 deep bound to a wall resized below the minimum depth with the magnetism and the duplication, the cursor on the other side of the diagonal
+prefs unit=CENTIMETER magnetism=true
+piece p1 80 0.1 200 100 100 0 0 kind=door
+call p1.setBoundToWall true
+new
+call c.setScale 100
+listen home
+select p1
+press 140 100.05 dup
+move 150 99.9
+move 160 99.97
+release 160 99.97
+state
+@ fix round 1: the observer's yaw changed by the mouse, escaped
+prefs unit=CENTIMETER magnetism=true
+call obs.setX 198.47621154785156
+call obs.setY 26.855684280395508
+call obs.setYaw 0.9206399917602539
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 182.86782836914062 6.330529689788818
+move 208.61154174804688 5.613430023193359
+move 145.73086547851562 35.00224304199219
+escape
+state
+undo
+@ fix round 1: the observer's pitch changed by the mouse, escaped
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0
+call obs.setPitch -1.1860947608947754
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 225.78570556640625 200
+move 225.78570556640625 178.91644287109375
+escape
+state
+undo
+@ fix round 1: a wall typed with the magnetism toggled during the edition, from the end of another wall
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250
+wall w0 -100 0 0 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100.33 13.7
+call c.setEditionActivated true
+call c.toggleMagnetism true
+call c.updateEditableProperty e:LENGTH 250.07
+call c.toggleMagnetism false
+call c.updateEditableProperty e:ANGLE n:31
+call c.updateEditableProperty e:THICKNESS d:9.33
+call c.setEditionActivated true
+move 400.1 220.7
+call c.toggleMagnetism true
+call c.updateEditableProperty e:LENGTH 133.3
+call c.setEditionActivated true
+dblclick 380 260
+state
+undo
+state
+redo
+state
+@ fix round 1: a round wall typed with the magnetism toggled
+prefs unit=INCH magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 10.3 20.7
+call c.setDuplicationActivated true
+move 100.33 13.7
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 250.07
+call c.setEditionActivated true
+call c.toggleMagnetism true
+call c.updateEditableProperty e:ARC_EXTENT n:77
+call c.toggleMagnetism false
+move 70.1 90.3
+escape
+state
+@ fix round 1: a round wall from (0,100) to (50,50), the mouse at the ordinate 50: the circle centre's ordinate is infinite
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 100
+call c.setDuplicationActivated true
+move 50 50
+click 50 50
+move 30 50
+escape
+state
+@ fix round 1: walls around a room one of whose sides is an existing round wall
+prefs magnetism=false
+wall w0 -3.75 -3.75 103.75 -3.75 7.5 250 arc=0.5
+room r0 0,0;100,0;100,100;0,100
+new
+listen home
+mode WALL_CREATION
+dblclick 50 50
+state
+@ fix round 1: walls around a room one of whose sides is an existing wall at another level
+prefs magnetism=false
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+wall w0 -3.75 -3.75 103.75 -3.75 7.5 250 level=l2
+room r0 0,0;100,0;100,100;0,100 level=l1
+new
+listen home
+call home.setSelectedLevel i:l1
+mode WALL_CREATION
+dblclick 50 50
+state
