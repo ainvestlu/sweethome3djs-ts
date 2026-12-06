@@ -24672,3 +24672,564 @@ press 200 188.7857208251953
 move 200 179.51951599121094
 release 200 179.51951599121094
 state
+@ cx wall drawing mode changes
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode PANNING
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode ROOM_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode POLYLINE_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode DIMENSION_LINE_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode LABEL_CREATION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode SELECTION
+mode WALL_CREATION
+click 0 0
+move 100 0
+mode WALL_CREATION
+state
+@ cx walls around a counter-clockwise room with a repeated point, a wall on one side and one across another
+prefs magnetism=false
+wall w0 0 300 400 300 7.5 250
+wall w9 150 -50 250 50 20 250
+room r1 0,0;0,300;0,300;400,300;400,0
+new
+listen home
+mode WALL_CREATION
+dblclick 200 150
+state
+undo
+state
+redo
+state
+@ cx walls around a room whose side is already a wall
+prefs magnetism=false
+room r1 0,0;400,0;400,300;0,300
+wall w0 -3.75 -3.75 403.75 -3.75 7.5 250
+new
+listen home
+mode WALL_CREATION
+dblclick 200 150
+state
+@ cx walls around a room whose every side is cut by walls into short pieces
+prefs magnetism=false
+room r1 0,0;400,0;400,300;0,300
+wall w0 -10 -3.75 410 -3.75 7.5 250
+wall w1 403.75 -10 403.75 310 7.5 250
+wall w2 -10 303.75 410 303.75 7.5 250
+wall w3 -3.75 -10 -3.75 310 7.5 250
+wall w4 200 -50 200.02 50 30 250
+new
+listen home
+mode WALL_CREATION
+dblclick 200 150
+state
+@ cx a touch press ends the wall drawing in the selection mode
+new
+listen home
+mode WALL_CREATION
+call c.pressMouse 0 0 1 false false false false e:TOUCH
+call c.releaseMouse 0 0
+call c.moveMouse 100 0
+call c.pressMouse 100 0 2 false false false false e:TOUCH
+call c.releaseMouse 100 0
+state
+@ cx typed walls: start typed, default length in a metric and a non-metric unit, null and other properties
+prefs unit=INCH
+new
+listen home
+mode WALL_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X null
+call c.updateEditableProperty e:Y null
+call c.updateEditableProperty e:X d:12.345678901
+call c.updateEditableProperty e:Y d:-7.000000001
+call c.setEditionActivated false
+call c.updateEditableProperty e:THICKNESS null
+call c.updateEditableProperty e:LENGTH null
+call c.updateEditableProperty e:ANGLE null
+call c.updateEditableProperty e:OFFSET 3
+call c.updateEditableProperty e:ARC_EXTENT null
+state
+call c.escape
+state
+@ cx typed walls closing a loop are joined to the first and validated
+prefs unit=CENTIMETER
+new
+listen home
+mode WALL_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0
+call c.updateEditableProperty e:Y 0
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:0
+wait 400
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:90
+wait 400
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:90
+wait 400
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:ANGLE n:90
+wait 400
+call c.setEditionActivated false
+state
+@ cx a door bound to its wall rotated by the mouse, escaped
+wall w1 0 0 400 0 10 250
+piece d1 80 10 200 200 0 0 0 kind=door
+call d1.setBoundToWall true
+new
+listen home
+select d1
+press 158.51158142089844 -5.186052322387695
+move 178.51158142089844 24.813947677612305
+escape
+state
+@ cx a door bound to its wall rotated by the mouse, released
+wall w1 0 0 400 0 10 250
+piece d1 80 10 200 200 0 0 0 kind=door
+call d1.setBoundToWall true
+new
+listen home
+select d1
+press 158.51158142089844 -5.186052322387695
+move 178.51158142089844 24.813947677612305
+release 178.51158142089844 24.813947677612305
+state
+undo
+state
+redo
+state
+@ cx a piece pitched back to a pitch under 1E-8 has a zero pitch
+piece p1 60 40 80 100 100 0 0
+call p1.setPitch 5.0E-9
+new
+listen home
+select p1
+press 68.75192260742188 120.83204650878906
+move 78.75192260742188 120.83204650878906
+move 68.75192260742188 120.83204650878906
+release 68.75192260742188 120.83204650878906
+state
+undo
+state
+redo
+state
+@ cx a piece rolled back to a roll under 1E-8 has a zero roll
+piece p1 60 40 80 100 100 0 0
+call p1.setRoll 5.0E-9
+new
+listen home
+select p1
+press 68.75192260742188 120.83204650878906
+move 78.75192260742188 120.83204650878906
+move 68.75192260742188 120.83204650878906
+release 68.75192260742188 120.83204650878906
+state
+undo
+state
+redo
+state
+@ cx the name of a piece turned to the name centre is not turned
+piece p1 60 40 80 100 100 0 0
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameYOffset -50
+new
+listen home
+select p1
+press 100 40
+move 100 50
+move 110 50
+move 100 50
+release 100 50
+state
+undo
+state
+redo
+state
+@ cx the observer camera turned to its own centre is not turned
+call obs.setX 50
+call obs.setY 50
+call obs.setYaw 0.5
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 24.42473602294922 36.028167724609375
+move 50 50
+move 24.42473602294922 46.028167724609375
+move 50 50
+release 50 50
+state
+@ cx a door bound to its wall resized by the mouse, magnetism on
+wall w1 0 0 400 0 10 250
+piece d1 80 10 200 200 0 0 0 kind=door
+call d1.setBoundToWall true
+new
+listen home
+select d1
+press 241.48841857910156 5.186052322387695 
+move 271.4884033203125 7.186052322387695
+move 281.4884033203125 9.186052322387695
+release 281.4884033203125 9.186052322387695
+state
+undo
+state
+redo
+state
+@ cx a door bound to its wall resized by the mouse, duplication key, above the diagonal
+wall w1 0 0 400 0 10 250
+piece d1 80 10 200 200 0 0 0 kind=door
+call d1.setBoundToWall true
+new
+listen home
+select d1
+press 241.48841857910156 5.186052322387695 dup
+move 271.4884033203125 -9.813947677612305
+release 271.4884033203125 -9.813947677612305
+state
+undo
+state
+redo
+state
+@ cx a door bound to its wall resized by the mouse, duplication key, below the diagonal
+wall w1 0 0 400 0 10 250
+piece d1 80 10 200 200 0 0 0 kind=door
+call d1.setBoundToWall true
+new
+listen home
+select d1
+press 241.48841857910156 5.186052322387695 dup
+move 246.48841857910156 35.18605041503906
+release 246.48841857910156 35.18605041503906
+state
+undo
+state
+redo
+state
+@ cx a door bound to its wall resized by the mouse, magnetism off
+wall w1 0 0 400 0 10 250
+piece d1 80 10 200 200 0 0 0 kind=door
+call d1.setBoundToWall true
+new
+listen home
+select d1
+press 241.48841857910156 5.186052322387695 magnet
+move 266.4884033203125 8.186052322387695
+release 266.4884033203125 8.186052322387695
+state
+undo
+state
+redo
+state
+@ cx wall tool tips without the optional angle and thickness parts
+prefs missing=wallAngleToolTipFeedback,wallThicknessToolTipFeedback
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 50
+click 100 50
+move 100 50
+move 150 50
+escape
+state
+@ cx wall tool tips with empty angle and thickness parts
+prefs empty=wallAngleToolTipFeedback,wallThicknessToolTipFeedback
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 50
+click 100 50
+move 100 50
+move 150 50
+escape
+state
+@ cx a wall drawn from the start of another wall, at a positive and a negative angle
+prefs magnetism=false
+wall w0 0 0 100 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move -50 -50
+move -50 50
+move 0 -80
+move 0 80
+dblclick 0 80
+state
+@ cx a round wall and a wall of a zero arc extent resized: no dimension line
+prefs magnetism=false
+wall w1 0 0 400 0 10 250 arc=1
+wall w2 0 100 400 100 10 250 arc=0
+new
+listen home
+select w1
+press 400 0
+move 420 10
+release 420 10
+select w2
+press 400 100
+move 420 110
+release 420 110
+state
+@ cx the walls of a room drawn clockwise and counter-clockwise resized: the dimension lines of both sides
+prefs magnetism=false
+wall w0 0 0 400 0 10 250
+wall w1 400 0 400 300 10 250 start=w0
+wall w2 400 300 0 300 10 250 start=w1
+wall w3 0 300 0 0 10 250 start=w2 end=w0
+wall v0 1000 0 1000 300 10 250
+wall v1 1000 300 1400 300 10 250 start=v0
+wall v2 1400 300 1400 0 10 250 start=v1
+wall v3 1400 0 1000 0 10 250 start=v2 end=v0
+new
+call w0.setWallAtStart i:w3
+call v0.setWallAtStart i:v3
+listen home
+select w0
+press 400 0
+move 410 5
+release 410 5
+select v0
+press 1000 300
+move 1010 305
+release 1010 305
+state
+@ cx the name of a piece moved by the mouse with the alignment key
+prefs magnetism=false
+piece p1 60 40 80 100 100 0 0
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameXOffset 10
+call p1.setNameYOffset -30
+new
+listen home
+select p1
+press 110 70 align
+move 130 75
+move 135 100
+release 135 100
+state
+@ cx the name of a piece turned by the mouse, the magnetism toggled during the gesture
+prefs magnetism=false
+piece p1 60 40 80 100 100 0 0.4
+call p1.setName s:Chair
+call p1.setNameVisible true
+call p1.setNameXOffset 10
+call p1.setNameYOffset -30
+call p1.setNameAngle 0.3
+new
+listen home
+select p1
+press 112.955 60.447
+move 125 65
+call c.toggleMagnetism true
+move 128 70
+call c.toggleMagnetism false
+release 128 70
+state
+@ cx a wall resized by the mouse, the alignment key pressed during the gesture
+prefs magnetism=false
+wall w1 0 0 100 0 7.5 250
+new
+listen home
+select w1
+press 100 0
+move 120 10
+call c.setAlignmentActivated true
+move 140 30
+call c.setAlignmentActivated false
+release 140 30
+state
+@ cx a wall drawn with the magnetism toggled after its first move
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 50 20
+call c.toggleMagnetism true
+move 60 30
+call c.toggleMagnetism false
+escape
+state
+@ cx the edition of a wall started at the end of another wall before any move
+prefs magnetism=false
+wall w0 0 0 100 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+press 100 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+escape
+state
+@ cx walls drawn and ended by a double click right after the last click
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+click 100 0
+move 100 100
+click 100 100
+dblclick 100 100
+state
+@ cx the edition of walls ended twice within 300 ms removes the extra wall and validates the walls
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+click 100 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+state
+@ cx a round wall drawn: the arc extent follows the mouse, with and without the magnetism
+prefs magnetism=true
+new
+listen home
+mode WALL_CREATION
+click 0 0
+call c.setDuplicationActivated true
+move 100 0
+click 100 0
+move 100 40
+call c.toggleMagnetism true
+move 100 60
+escape
+state
+@ cx a round wall in progress ended by a double click
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+call c.setDuplicationActivated true
+move 100 0
+dblclick 100 0
+state
+@ cx a round wall whose end abscissa and ordinate are equal: the arc extent is computed with a vertical bisector
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 100 20
+call c.setDuplicationActivated true
+move 50 50
+click 50 50
+move 70 30
+move 90 10
+escape
+state
+@ cx walls around a room one of whose sides is an existing wall slightly turned: the leftover slivers are not walls, and the existing wall is kept
+prefs magnetism=false
+wall w0 -3.746 -3.785 103.755 -3.714 0.05 250
+room r0 0,0;100,0;100,100;0,100
+new
+listen home
+mode WALL_CREATION
+dblclick 50 50
+state
+@ cx a round wall whose third point is on the line of its ends: the circle has no centre
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+call c.setDuplicationActivated true
+move 100 0
+click 100 0
+move 50 0
+move 200 0
+escape
+state
+@ cx the edition of one wall ended twice within 300 ms keeps the wall
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+state
+@ cx walls drawn from the start and from the end of another wall, the next wall created from each
+prefs magnetism=false
+wall w0 0 0 100 0 7.5 250
+wall w1 300 300 400 300 7.5 250
+new
+listen home
+mode WALL_CREATION
+click 0 0
+move 0 -100
+click 0 -100
+move 50 -150
+click 50 -150
+dblclick 50 -150
+click 400 300
+move 400 400
+click 400 400
+move 450 450
+click 450 450
+dblclick 450 450
+state
+@ cx a round wall whose end, read as (abscissas, ordinates), is aligned with the mouse: the circle has no centre
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 10 20
+call c.setDuplicationActivated true
+move 30 40
+click 30 40
+move 30 50
+move 50 70
+escape
+state
+@ cx walls drawn from the start of another wall, the next wall created after the edition
+prefs magnetism=false
+wall w0 0 0 100 0 7.5 250
+new
+listen home
+mode WALL_CREATION
+press 0 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+escape
+state
+@ cx walls around a room one of whose sides is an existing wall that stops 0.05 short of it: the leftover sliver is ignored
+prefs magnetism=false
+wall w0 -3.75 -3.75 103.7 -3.75 7.5 250
+room r0 0,0;100,0;100,100;0,100
+new
+listen home
+mode WALL_CREATION
+dblclick 50 50
+state

@@ -1057,6 +1057,9 @@ test('PlanController.AbstractWallState.getWallAngleInDegrees(Wall) is the angle 
   assert.equal(state.getWallAngleInDegrees(new Wall(0, 0, 100, 100, 7.5, 250)), -45);
   assert.equal(state.getWallAngleInDegrees(new Wall(0, 0, 100, 0, 7.5, 250)), 0);
   assert.equal(state.getWallAngleInDegrees(new Wall(5, 5, 5, 5, 7.5, 250)), 0); // PC:10469-10470: a null wall
+  // PC:10445, :10469-10474: the overload with the distance of the start point to the end point: 0 gives 0 whatever the wall, any other the direction of the wall
+  assert.equal(state.getWallAngleInDegrees(new Wall(0, 0, 100, 100, 7.5, 250), 0), 0);
+  assert.equal(state.getWallAngleInDegrees(new Wall(0, 0, 100, 100, 7.5, 250), 141.42136), -45);
   // PC:10446-10467: with a wall at start the angle between the two: 180 - atan2(cross, dot) of the unit vectors
   const a = new Wall(0, 0, 100, 0, 7.5, 250);
   const b = new Wall(100, 0, 100, 100, 7.5, 250);
