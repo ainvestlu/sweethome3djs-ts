@@ -15937,7 +15937,7 @@ namespace PlanController {
             }
             const points: number[][] = polyline.getPoints();
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-            return <number>java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]);
+            return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:14961, defect 538)
         }
 
         /**
@@ -15954,14 +15954,15 @@ namespace PlanController {
             const point: number[] = points[pointIndex];
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
             const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
-            const segmentLength: number = <number>java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]);
-            const previousSegmentLength: number = <number>java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]);
+            // Java's float casts, quotients, products and differences (PlanController.java:14972-14993, defect 538)
+            const segmentLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
+            const previousSegmentLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
             if (previousPreviousPoint !== point && segmentLength !== 0 && previousSegmentLength !== 0){
-                const xSegmentVector: number = (point[0] - previousPoint[0]) / segmentLength;
-                const ySegmentVector: number = (point[1] - previousPoint[1]) / segmentLength;
-                const xPreviousSegmentVector: number = (previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength;
-                const yPreviousSegmentVector: number = (previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength;
-                let segmentAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(ySegmentVector * xPreviousSegmentVector - xSegmentVector * yPreviousSegmentVector, xSegmentVector * xPreviousSegmentVector + ySegmentVector * yPreviousSegmentVector)))|0);
+                const xSegmentVector: number = Math.fround(Math.fround(point[0] - previousPoint[0]) / segmentLength);
+                const ySegmentVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / segmentLength);
+                const xPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength);
+                const yPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength);
+                let segmentAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))))|0);
                 if (segmentAngle > 180){
                     segmentAngle -= 360;
                 }
@@ -15970,7 +15971,7 @@ namespace PlanController {
             if (segmentLength === 0){
                 return 0;
             } else {
-                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(previousPoint[1] - point[1], point[0] - previousPoint[0])))|0);
+                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))))|0);
             }
         }
 

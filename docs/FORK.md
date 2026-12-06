@@ -775,6 +775,7 @@ the 15 counted are, in order:
 | 535 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area offset state added the mouse's coordinates to the offsets as doubles | `git log --grep "(V4-T7, defect 535)"` |
 | 536 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 536)"` |
 | 537 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 537)"` |
+| 538 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline states computed their segment lengths and angles in doubles | `git log --grep "(V4-T7, defect 538)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7645,6 +7646,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` (defect 500's bridge, V4-T5-F1).
 - Reach: the angle turned with the mouse when the mouse point is NaN or infinite with magnetism or alignment on. The -0 and saturation classes have no gesture here (as defect 526).
 - Proof: the scenario "the area of a room rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 537 (1)", printed by OpenJDK 21, red before the fix; 18 of the 1200 scenarios of the pools of the float defect are red before and green after, all NaN.
+
+### PlanController's polyline states computed the segment lengths and angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 538)
+
+- Java: `AbstractPolylineState` (`PlanController.java:14919-15017`): the segment length is a `(float)Point2D.distance`, the segment angle is taken from float vectors (float quotients, products and differences) and its whole degrees from a float `atan2`.
+- Before: the core cast no float and took the vectors and the angle in doubles (the same slip as defect 529's room).
+- After: `Math.fround` at each float step.
+- Reach: a polyline drawn or resized with the mouse or the keyboard: its tool tip and its angle feedback.
+- Proof: the scenarios "a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (1-5)", printed by OpenJDK 21, red before the fix, from a differential search of 3406 scenarios (`witness-search-task7.txt`); 16 of the 19 steps each red alone, the 3 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

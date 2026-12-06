@@ -75988,3 +75988,248 @@ V makeSelectionVisible
 A state
 RM r1 [[226.08316, 14.737373], [529.84656, 14.737373], [529.84656, 295.9456], [226.08316, 295.9456]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A poly pl1 163.671630859375,20.9672908782959;275.4359436035156,104.91934967041016;180.2266387939453,249.2452850341797 thickness=2 closed=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection pl1
+A press 180.2266387939453 249.2452850341797
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=172.9 cm<br>polylineSegmentAngleToolTipFeedback=93' 180.22664 249.24529
+V setAngleFeedback 275.43594 104.91935 163.67163 20.96729 180.22664 249.24529
+V makePointVisible 180.22664 249.24529
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=172.9 cm<br>polylineSegmentAngleToolTipFeedback=93' 180.22664 249.24529
+V setAngleFeedback 275.43594 104.91935 163.67163 20.96729 180.22664 249.24529
+A move 180.2266387939453 249.2452850341797
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=172.9 cm<br>polylineSegmentAngleToolTipFeedback=93' 180.22664 249.24529
+V setAngleFeedback 275.43594 104.91935 163.67163 20.96729 180.22664 249.24529
+V makePointVisible 180.22664 249.24529
+A release 180.2266387939453 249.2452850341797
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A poly pl1 186.1292266845703,40.26561737060547;23.754344940185547,194.40940856933594;221.33389282226562,286.498779296875 thickness=2 closed=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection pl1
+A press 221.33389282226562 286.498779296875
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=218 cm<br>polylineSegmentAngleToolTipFeedback=-69' 221.3339 286.49878
+V setAngleFeedback 23.754345 194.40941 186.12923 40.265617 221.3339 286.49878
+V makePointVisible 221.3339 286.49878
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=218 cm<br>polylineSegmentAngleToolTipFeedback=-69' 221.3339 286.49878
+V setAngleFeedback 23.754345 194.40941 186.12923 40.265617 221.3339 286.49878
+A move 221.33389282226562 286.498779296875
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=218 cm<br>polylineSegmentAngleToolTipFeedback=-69' 221.3339 286.49878
+V setAngleFeedback 23.754345 194.40941 186.12923 40.265617 221.3339 286.49878
+V makePointVisible 221.3339 286.49878
+A release 221.33389282226562 286.498779296875
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (3)
+A prefs unit=CENTIMETER magnetism=false
+A poly pl1 195.2188720703125,398.34869384765625;262.7041320800781,85.30155944824219;277.11376953125,102.27202606201172 thickness=2 closed=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select pl1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection pl1
+A press 277.11376953125 102.27202606201172
+V setResizeIndicatorVisible false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=22.3 cm<br>polylineSegmentAngleToolTipFeedback=52' 277.11377 102.272026
+V setAngleFeedback 262.70413 85.30156 195.21887 398.3487 277.11377 102.272026
+V makePointVisible 277.11377 102.272026
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=22.3 cm<br>polylineSegmentAngleToolTipFeedback=52' 277.11377 102.272026
+V setAngleFeedback 262.70413 85.30156 195.21887 398.3487 277.11377 102.272026
+A move 277.11376953125 102.27202606201172
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=22.3 cm<br>polylineSegmentAngleToolTipFeedback=52' 277.11377 102.272026
+V setAngleFeedback 262.70413 85.30156 195.21887 398.3487 277.11377 102.272026
+V makePointVisible 277.11377 102.272026
+A release 277.11376953125 102.27202606201172
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (4)
+A prefs unit=CENTIMETER magnetism=true
+A room r0 0,0;206.4115753173828,0;262.4093017578125,253.16006469726562;0,308.81488037109375
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 218.98513793945312 249.1117401123047
+A press 218.98513793945312 249.1117401123047
+M selection
+A release 218.98513793945312 249.1117401123047
+A move 308.65484619140625 121.41853332519531
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 308.65485 121.41853 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=147.5 cm<br>polylineSegmentAngleToolTipFeedback=60' 308.65485 121.41853
+V makePointVisible 308.65485 121.41853
+A click 308.65484619140625 121.41853332519531
+A move 1.6777217E7 156.48971557617188
+M n1 POINTS [[218.98514, 249.11174], [292.73514, 121.37299]] [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174]]
+V setAlignmentFeedback Polyline null 1.6777216E7 156.48972 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=16,776,923 cm<br>polylineSegmentAngleToolTipFeedback=120' 1.6777216E7 156.48972
+V setAngleFeedback 292.73514 121.37299 218.98514 249.11174 1.6777216E7 249.11174
+V makePointVisible 1.6777216E7 156.48972
+A click 329.77972412109375 156.48971557617188
+A move 190.76295471191406 141.80746459960938
+M n1 POINTS [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174]] [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174], [190.73514, 121.37299]]
+V setAlignmentFeedback Polyline null 190.76295 141.80746 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=16,777,025 cm<br>polylineSegmentAngleToolTipFeedback=0' 190.76295 141.80746
+V setAngleFeedback 1.6777216E7 249.11174 292.73514 121.37299 190.73514 121.37299
+V makePointVisible 190.76295 141.80746
+A move 187.46304321289062 155.9572296142578
+M n1 POINTS [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174], [190.73514, 121.37299]] [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174], [187.0, 249.11174]]
+V setAlignmentFeedback Polyline null 187.46304 155.95723 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=16,777,029 cm<br>polylineSegmentAngleToolTipFeedback=0' 187.46304 155.95723
+V setAngleFeedback 1.6777216E7 249.11174 292.73514 121.37299 187.0 249.11174
+V makePointVisible 187.46304 155.95723
+A escape
+M n1 POINTS [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174], [187.0, 249.11174]] [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+RM r0 [[0.0, 0.0], [206.41158, 0.0], [262.4093, 253.16006], [0.0, 308.81488]] lvl=null
+PL n1 [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=3.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+RM r0 [[0.0, 0.0], [206.41158, 0.0], [262.4093, 253.16006], [0.0, 308.81488]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=3.0
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+RM r0 [[0.0, 0.0], [206.41158, 0.0], [262.4093, 253.16006], [0.0, 308.81488]] lvl=null
+PL n1 [[218.98514, 249.11174], [292.73514, 121.37299], [1.6777216E7, 249.11174]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=3.0
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (5)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 252.2052459716797 20.052488327026367
+A press 252.2052459716797 20.052488327026367
+M selection
+A release 252.2052459716797 20.052488327026367
+A move 156.4061737060547 58.854652404785156
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 156.40617 58.854652 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=103.4 cm<br>polylineSegmentAngleToolTipFeedback=-158' 156.40617 58.854652
+V makePointVisible 156.40617 58.854652
+A call c.toggleMagnetism true
+M n1 POINTS [[252.20525, 20.052488], [156.40617, 58.854652]] [[252.20525, 20.052488], [155.61267, 45.934395]]
+V setAlignmentFeedback Polyline null 156.40617 58.854652 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-165' 156.40617 58.854652
+V makePointVisible 156.40617 58.854652
+A click 156.4061737060547 58.854652404785156
+A move 268.0653381347656 103.68858337402344
+M n1 POINTS [[252.20525, 20.052488], [155.61267, 45.934395]] [[252.20525, 20.052488], [155.61267, 45.934395], [252.20525, 120.05249]]
+V setAlignmentFeedback Polyline null 268.06534 103.68858 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=121.8 cm<br>polylineSegmentAngleToolTipFeedback=-52' 268.06534 103.68858
+V setAngleFeedback 155.61267 45.934395 252.20525 20.052488 252.20525 120.05249
+V makePointVisible 268.06534 103.68858
+A call c.toggleMagnetism true
+M n1 POINTS [[252.20525, 20.052488], [155.61267, 45.934395], [252.20525, 120.05249]] [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395]]
+V setAlignmentFeedback Polyline null 268.06534 103.68858 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-45' 268.06534 103.68858
+V setAngleFeedback 155.61267 45.934395 252.20525 20.052488 242.21521 95.934395
+V makePointVisible 268.06534 103.68858
+A call c.setAlignmentActivated false
+V setAlignmentFeedback Polyline null 268.06534 103.68858 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-45' 268.06534 103.68858
+V setAngleFeedback 155.61267 45.934395 252.20525 20.052488 242.21521 95.934395
+V makePointVisible 268.06534 103.68858
+A click 268.0653381347656 103.68858337402344 dup magnet
+A move 215.1531219482422 -7.218803405761719
+M n1 POINTS [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395]] [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395], [226.32335, -24.776283]]
+V setAlignmentFeedback Polyline null 215.15312 -7.2188034 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=121.8 cm<br>polylineSegmentAngleToolTipFeedback=-52' 215.15312 -7.2188034
+V setAngleFeedback 242.21521 95.934395 155.61267 45.934395 226.32335 -24.776283
+V makePointVisible 215.15312 -7.2188034
+A call c.setAlignmentActivated false
+M n1 POINTS [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395], [226.32335, -24.776283]] [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395], [216.33331, -0.65818787]]
+V setAlignmentFeedback Polyline null 215.15312 -7.2188034 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=-45' 215.15312 -7.2188034
+V setAngleFeedback 242.21521 95.934395 155.61267 45.934395 216.33331 -0.65818787
+V makePointVisible 215.15312 -7.2188034
+A click 215.1531219482422 -7.218803405761719 dup magnet
+A dblclick 215.1531219482422 -7.218803405761719
+M n1 POINTS [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395], [216.33331, -0.65818787]] [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395]]
+M n1 CLOSED_PATH false true
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+PL n1 [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395]] closed=true th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.01
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.01
+A redo
+U redo Redo undoCreatePolylinesName
+M polylines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+PL n1 [[252.20525, 20.052488], [155.61267, 45.934395], [242.21521, 95.934395]] closed=true th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=0.01

@@ -26533,3 +26533,77 @@ undo
 state
 redo
 state
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+poly pl1 163.671630859375,20.9672908782959;275.4359436035156,104.91934967041016;180.2266387939453,249.2452850341797 thickness=2 closed=false
+new
+listen home
+select pl1
+press 180.2266387939453 249.2452850341797
+move 180.2266387939453 249.2452850341797
+release 180.2266387939453 249.2452850341797
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+poly pl1 186.1292266845703,40.26561737060547;23.754344940185547,194.40940856933594;221.33389282226562,286.498779296875 thickness=2 closed=false
+new
+listen home
+select pl1
+press 221.33389282226562 286.498779296875
+move 221.33389282226562 286.498779296875
+release 221.33389282226562 286.498779296875
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+poly pl1 195.2188720703125,398.34869384765625;262.7041320800781,85.30155944824219;277.11376953125,102.27202606201172 thickness=2 closed=false
+new
+listen home
+select pl1
+press 277.11376953125 102.27202606201172
+move 277.11376953125 102.27202606201172
+release 277.11376953125 102.27202606201172
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (4)
+prefs unit=CENTIMETER magnetism=true
+room r0 0,0;206.4115753173828,0;262.4093017578125,253.16006469726562;0,308.81488037109375
+new
+call c.setScale 3
+listen home
+mode POLYLINE_CREATION
+move 218.98513793945312 249.1117401123047
+press 218.98513793945312 249.1117401123047 
+release 218.98513793945312 249.1117401123047
+move 308.65484619140625 121.41853332519531
+click 308.65484619140625 121.41853332519531 
+move 1.6777217E7 156.48971557617188
+click 329.77972412109375 156.48971557617188 
+move 190.76295471191406 141.80746459960938
+move 187.46304321289062 155.9572296142578
+escape
+state
+undo
+state
+redo
+state
+@ a polyline drawn or resized by the mouse: a witness of AbstractPolylineState's float steps (5)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 0.01
+listen home
+mode POLYLINE_CREATION
+move 252.2052459716797 20.052488327026367
+press 252.2052459716797 20.052488327026367 
+release 252.2052459716797 20.052488327026367
+move 156.4061737060547 58.854652404785156
+call c.toggleMagnetism true
+click 156.4061737060547 58.854652404785156 
+move 268.0653381347656 103.68858337402344
+call c.toggleMagnetism true
+call c.setAlignmentActivated false
+click 268.0653381347656 103.68858337402344 dup magnet
+move 215.1531219482422 -7.218803405761719
+call c.setAlignmentActivated false
+click 215.1531219482422 -7.218803405761719 dup magnet
+dblclick 215.1531219482422 -7.218803405761719
+state
+undo
+state
+redo
+state
