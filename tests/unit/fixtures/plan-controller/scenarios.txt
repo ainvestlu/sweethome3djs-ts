@@ -25533,3 +25533,113 @@ call c.escape
 state
 undo
 state
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 2
+listen home
+mode DIMENSION_LINE_CREATION
+move 352.1112060546875 315.53875732421875
+press 352.1112060546875 315.53875732421875 
+release 352.1112060546875 315.53875732421875
+call c.setEditionActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:12.546980995684862
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:113.2632408477366
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:0.00034682368440553546
+call c.setEditionActivated false
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 1
+listen home
+mode DIMENSION_LINE_CREATION
+move 192.35223388671875 317.3252258300781
+press 192.35223388671875 317.3252258300781 
+release 192.35223388671875 317.3252258300781
+call c.setEditionActivated true
+call c.updateEditableProperty e:X d:0.001691968973260373
+call c.updateEditableProperty e:Y d:0.001043056526221335
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:280.51761351525784
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE 148.6255645751953
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 95.89454650878906
+escape
+state
+undo
+state
+redo
+state
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (3)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 1
+listen home
+mode DIMENSION_LINE_CREATION
+move 395.47772216796875 301.80859375
+press 395.47772216796875 301.80859375 
+release 395.47772216796875 301.80859375
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 7.980314254760742
+call c.updateEditableProperty e:Y n:303
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0.0019266002345830202
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:119.88660078495741
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH -0.41119107604026794
+dblclick 395.47772216796875 301.80859375
+state
+undo
+state
+redo
+state
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (4)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 1
+listen home
+mode DIMENSION_LINE_CREATION
+move 395.0479736328125 62.63331985473633
+press 395.0479736328125 62.63331985473633 
+release 395.0479736328125 62.63331985473633
+call c.setEditionActivated true
+call c.updateEditableProperty e:X d:0.0017672228249721229
+call c.updateEditableProperty e:Y 0.00023889963631518185
+call c.setEditionActivated true
+call c.updateEditableProperty e:OFFSET 0.0007835673168301582
+call c.setEditionActivated true
+call c.updateEditableProperty e:OFFSET n:125
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0
+dblclick 395.0479736328125 62.63331985473633
+state
+undo
+state
+redo
+state
+@ a dimension line typed without a length in inches has the float length of 3 feet (defect 522)
+prefs unit=INCH magnetism=false
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 452.9968566894531 100
+press 452.9968566894531 100
+call c.setEditionActivated false
+state

@@ -759,6 +759,7 @@ the 15 counted are, in order:
 | 519 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall arc extent rounded with JavaScript's `Math.round` where Java's gives a long, so a NaN stayed NaN | `git log --grep "(V4-T6, defect 519)"` |
 | 520 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall's shape of a round wall of 3.0E38 was not empty and its empty shape did not throw | `git log --grep "(V4-T6, defect 520)"` |
 | 521 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line, room and polyline creation states called their own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T7, defect 521)"` |
+| 522 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line drawing state computed its typed values, its angle and its default length in doubles | `git log --grep "(V4-T7, defect 522)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7487,6 +7488,20 @@ the hit-test queries, item 24, are out of scope).
 - After: `this.__parent.setEditionActivated(editionActivated)` in the three states. `LabelCreationState` has no such method in Java.
 - Reach: the edition (Enter, or a typed digit, in the page) activated in these modes before the first click.
 - Proof: 3 scenarios "the edition activated in the ... creation mode goes to the ... drawing state ... (defect 521)", printed by OpenJDK 21, red before the fix (the stack overflows).
+
+### PlanController's dimension line drawing state computed its typed values and its angle in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 522)
+
+- Java: `DimensionLineDrawingState` (`PlanController.java:12762-13145`) keeps `float xStart, yStart`, takes the typed X, Y, LENGTH and ANGLE as `floatValue()`, clamps them with the float
+  `maximumLength` and the float `0.001f`, takes the angle of the line from the float differences `this.yStart - getYEnd()` and `getXEnd() - this.xStart`, and its default length is the float
+  `LengthUnit.footToCentimeter(3)` in inches.
+- Before: the core assigned the typed values without rounding (the JSweet `/* floatValue */` sites), subtracted in doubles, and used the page's double for 3 feet, so `xStart`, the angle and the end
+  point of a typed line differed from Java's by an ulp.
+- After: `Math.fround` at each float step (the typed values, the `0.001f`, the maximum length, the two differences of the angle, the default length). Not rounded, because the receiver rounds
+  (V4-T3-F2): the line's offset (`setOffset` of `-signum * (float)distance`) and the end point of a typed length or angle (`setXEnd`/`setYEnd`).
+- Reach: a dimension line drawn with the mouse and typed with the keyboard (LENGTH, ANGLE, OFFSET, X, Y), with magnetism on or off, in centimetre or inches.
+- Proof: the scenarios "a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (1-4)" and "a dimension line typed without a length in inches ...",
+  printed by OpenJDK 21, red before the fix, from a differential search of 1 500 scenarios (`witness-search-task7.txt`); 7 of the 11 steps each red alone, the 4 others with their reason
+  (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

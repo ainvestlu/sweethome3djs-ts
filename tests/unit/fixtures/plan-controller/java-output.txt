@@ -72447,3 +72447,409 @@ A undo
 X javax.swing.undo.CannotUndoException: null
 A state
 S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 352.1112060546875 315.53875732421875
+V setAlignmentFeedback DimensionLine null 352.1112 315.53876 false
+V setDimensionLinesFeedback null
+A press 352.1112060546875 315.53875732421875
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 352.1112 315.53876 false
+A release 352.1112060546875 315.53875732421875
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [352.1112,315.53876] 352.1112 315.53876
+V setAlignmentFeedback DimensionLine null 352.1112 315.53876 true
+V makePointVisible 352.1112 315.53876
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [352.1112,315.53876] 352.1112 315.53876
+V setAlignmentFeedback DimensionLine null 352.1112 315.53876 true
+V makePointVisible 352.1112 315.53876
+A call c.updateEditableProperty e:ANGLE d:12.546980995684862
+V setAlignmentFeedback DimensionLine null 352.1112 315.53876 true
+V makePointVisible 352.1112 315.53876
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 452.1112 315.53876
+V setAlignmentFeedback DimensionLine DL(352.1112 315.53876 452.1112 315.53876 0.0) 452.1112 315.53876 false
+V makePointVisible 352.1112 315.53876
+V makePointVisible 452.1112 315.53876
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 452.1112 315.53876
+V setAlignmentFeedback DimensionLine DL(352.1112 315.53876 452.1112 315.53876 0.0) 452.1112 315.53876 false
+V makePointVisible 352.1112 315.53876
+V makePointVisible 452.1112 315.53876
+A call c.updateEditableProperty e:ANGLE d:113.2632408477366
+M n1 X_END 452.1112 312.61557
+M n1 Y_END 315.53876 223.66876
+M n1 X_START 352.1112 312.61557
+M n1 Y_START 315.53876 223.66876
+M n1 X_END 312.61557 352.1112
+M n1 Y_END 223.66876 315.53876
+V setAlignmentFeedback DimensionLine DL(312.61557 223.66876 352.1112 315.53876 0.0) 312.61557 223.66876 false
+V makePointVisible 352.1112 315.53876
+V makePointVisible 312.61557 223.66876
+A call c.setEditionActivated false
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 352.1112 315.53876
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 352.1112 315.53876
+A call c.updateEditableProperty e:LENGTH d:0.00034682368440553546
+A call c.setEditionActivated false
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 352.1112 315.53876 false
+V setDimensionLinesFeedback null
+A call c.setEditionActivated false
+A state
+D n1 312.61557 223.66876 352.1112 315.53876 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=2.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=2.0
+A redo
+U redo Redo undoCreateDimensionLinesName
+M dimensionLines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+D n1 312.61557 223.66876 352.1112 315.53876 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=2.0
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 192.35223388671875 317.3252258300781
+V setAlignmentFeedback DimensionLine null 192.35223 317.32523 false
+V setDimensionLinesFeedback null
+A press 192.35223388671875 317.3252258300781
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 192.35223 317.32523 false
+A release 192.35223388671875 317.3252258300781
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [192.35223,317.32523] 192.35223 317.32523
+V setAlignmentFeedback DimensionLine null 192.35223 317.32523 true
+V makePointVisible 192.35223 317.32523
+A call c.updateEditableProperty e:X d:0.001691968973260373
+V setAlignmentFeedback DimensionLine null 0.001691969 317.32523 true
+V makePointVisible 0.001691969 317.32523
+A call c.updateEditableProperty e:Y d:0.001043056526221335
+V setAlignmentFeedback DimensionLine null 0.001691969 0.0010430565 true
+V makePointVisible 0.001691969 0.0010430565
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.001691969,0.0010430565] 0.001691969 0.0010430565
+V setAlignmentFeedback DimensionLine null 0.001691969 0.0010430565 true
+V makePointVisible 0.001691969 0.0010430565
+A call c.updateEditableProperty e:LENGTH d:280.51761351525784
+V setAlignmentFeedback DimensionLine null 0.001691969 0.0010430565 true
+V makePointVisible 0.001691969 0.0010430565
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.00169 0.0010430565
+V setAlignmentFeedback DimensionLine DL(0.001691969 0.0010430565 100.00169 0.0010430565 0.0) 100.00169 0.0010430565 false
+V makePointVisible 0.001691969 0.0010430565
+V makePointVisible 100.00169 0.0010430565
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.00169 0.0010430565
+V setAlignmentFeedback DimensionLine DL(0.001691969 0.0010430565 100.00169 0.0010430565 0.0) 100.00169 0.0010430565 false
+V makePointVisible 0.001691969 0.0010430565
+V makePointVisible 100.00169 0.0010430565
+A call c.updateEditableProperty e:ANGLE 148.6255645751953
+M n1 X_END 100.00169 -85.376625
+M n1 Y_END 0.0010430565 -52.061832
+M n1 X_START 0.001691969 -85.376625
+M n1 Y_START 0.0010430565 -52.061832
+M n1 X_END -85.376625 0.001691969
+M n1 Y_END -52.061832 0.0010430565
+V setAlignmentFeedback DimensionLine DL(-85.376625 -52.061832 0.001691969 0.0010430565 0.0) -85.376625 -52.061832 false
+V makePointVisible 0.001691969 0.0010430565
+V makePointVisible -85.376625 -52.061832
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,149.0] 0.001691969 0.0010430565
+V setAlignmentFeedback DimensionLine DL(-85.376625 -52.061832 0.001691969 0.0010430565 0.0) -85.376625 -52.061832 false
+V makePointVisible 0.001691969 0.0010430565
+V makePointVisible -85.376625 -52.061832
+A call c.updateEditableProperty e:LENGTH 95.89454650878906
+M n1 X_START -85.376625 -81.87146
+M n1 Y_START -52.061832 -49.92441
+V setAlignmentFeedback DimensionLine DL(-81.87146 -49.92441 0.001691969 0.0010430565 0.0) -81.87146 -49.92441 false
+V makePointVisible 0.001691969 0.0010430565
+V makePointVisible -81.87146 -49.92441
+A escape
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 192.35223 317.32523 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (3)
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 395.47772216796875 301.80859375
+V setAlignmentFeedback DimensionLine null 395.47772 301.8086 false
+V setDimensionLinesFeedback null
+A press 395.47772216796875 301.80859375
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 395.47772 301.8086 false
+A release 395.47772216796875 301.80859375
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [395.47772,301.8086] 395.47772 301.8086
+V setAlignmentFeedback DimensionLine null 395.47772 301.8086 true
+V makePointVisible 395.47772 301.8086
+A call c.updateEditableProperty e:X 7.980314254760742
+V setAlignmentFeedback DimensionLine null 7.9803143 301.8086 true
+V makePointVisible 7.9803143 301.8086
+A call c.updateEditableProperty e:Y n:303
+V setAlignmentFeedback DimensionLine null 7.9803143 303.0 true
+V makePointVisible 7.9803143 303.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [7.9803143,303.0] 7.9803143 303.0
+V setAlignmentFeedback DimensionLine null 7.9803143 303.0 true
+V makePointVisible 7.9803143 303.0
+A call c.updateEditableProperty e:LENGTH 0.0019266002345830202
+V setAlignmentFeedback DimensionLine null 7.9803143 303.0 true
+V makePointVisible 7.9803143 303.0
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 107.980316 303.0
+V setAlignmentFeedback DimensionLine DL(7.9803143 303.0 107.980316 303.0 0.0) 107.980316 303.0 false
+V makePointVisible 7.9803143 303.0
+V makePointVisible 107.980316 303.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 107.980316 303.0
+V setAlignmentFeedback DimensionLine DL(7.9803143 303.0 107.980316 303.0 0.0) 107.980316 303.0 false
+V makePointVisible 7.9803143 303.0
+V makePointVisible 107.980316 303.0
+A call c.updateEditableProperty e:LENGTH d:119.88660078495741
+M n1 X_END 107.980316 127.86692
+V setAlignmentFeedback DimensionLine DL(7.9803143 303.0 127.86692 303.0 0.0) 127.86692 303.0 false
+V makePointVisible 7.9803143 303.0
+V makePointVisible 127.86692 303.0
+A call c.setEditionActivated false
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 127.86692 303.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 127.86692 303.0
+A call c.updateEditableProperty e:LENGTH -0.41119107604026794
+A dblclick 395.47772216796875 301.80859375
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 395.47772 301.8086 false
+V setDimensionLinesFeedback null
+A state
+D n1 7.9803143 303.0 127.86692 303.0 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A redo
+U redo Redo undoCreateDimensionLinesName
+M dimensionLines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+D n1 7.9803143 303.0 127.86692 303.0 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (4)
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 395.0479736328125 62.63331985473633
+V setAlignmentFeedback DimensionLine null 395.04797 62.63332 false
+V setDimensionLinesFeedback null
+A press 395.0479736328125 62.63331985473633
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 395.04797 62.63332 false
+A release 395.0479736328125 62.63331985473633
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [395.04797,62.63332] 395.04797 62.63332
+V setAlignmentFeedback DimensionLine null 395.04797 62.63332 true
+V makePointVisible 395.04797 62.63332
+A call c.updateEditableProperty e:X d:0.0017672228249721229
+V setAlignmentFeedback DimensionLine null 0.0017672228 62.63332 true
+V makePointVisible 0.0017672228 62.63332
+A call c.updateEditableProperty e:Y 0.00023889963631518185
+V setAlignmentFeedback DimensionLine null 0.0017672228 2.3889964E-4 true
+V makePointVisible 0.0017672228 2.3889964E-4
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0017672228,2.3889964E-4] 0.0017672228 2.3889964E-4
+V setAlignmentFeedback DimensionLine null 0.0017672228 2.3889964E-4 true
+V makePointVisible 0.0017672228 2.3889964E-4
+A call c.updateEditableProperty e:OFFSET 0.0007835673168301582
+V setAlignmentFeedback DimensionLine null 0.0017672228 2.3889964E-4 true
+V makePointVisible 0.0017672228 2.3889964E-4
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0017672228,2.3889964E-4] 0.0017672228 2.3889964E-4
+V setAlignmentFeedback DimensionLine null 0.0017672228 2.3889964E-4 true
+V makePointVisible 0.0017672228 2.3889964E-4
+A call c.updateEditableProperty e:OFFSET n:125
+V setAlignmentFeedback DimensionLine null 0.0017672228 2.3889964E-4 true
+V makePointVisible 0.0017672228 2.3889964E-4
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.00177 2.3889964E-4
+V setAlignmentFeedback DimensionLine DL(0.0017672228 2.3889964E-4 100.00177 2.3889964E-4 0.0) 100.00177 2.3889964E-4 false
+V makePointVisible 0.0017672228 2.3889964E-4
+V makePointVisible 100.00177 2.3889964E-4
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.00177 2.3889964E-4
+V setAlignmentFeedback DimensionLine DL(0.0017672228 2.3889964E-4 100.00177 2.3889964E-4 0.0) 100.00177 2.3889964E-4 false
+V makePointVisible 0.0017672228 2.3889964E-4
+V makePointVisible 100.00177 2.3889964E-4
+A call c.updateEditableProperty e:LENGTH 0
+M n1 X_END 100.00177 0.002767223
+V setAlignmentFeedback DimensionLine DL(0.0017672228 2.3889964E-4 0.002767223 2.3889964E-4 0.0) 0.002767223 2.3889964E-4 false
+V makePointVisible 0.0017672228 2.3889964E-4
+V makePointVisible 0.002767223 2.3889964E-4
+A dblclick 395.0479736328125 62.63331985473633
+V setCursor HEIGHT
+V deleteFeedback
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 395.04797 62.63332 false
+V setDimensionLinesFeedback null
+A state
+D n1 0.0017672228 2.3889964E-4 0.002767223 2.3889964E-4 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A redo
+U redo Redo undoCreateDimensionLinesName
+M dimensionLines ADD n1 -1
+M selection n1
+V makeSelectionVisible
+A state
+D n1 0.0017672228 2.3889964E-4 0.002767223 2.3889964E-4 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a dimension line typed without a length in inches has the float length of 3 feet (defect 522)
+A prefs unit=INCH magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 452.9968566894531 100
+V setAlignmentFeedback DimensionLine null 452.99686 100.0 false
+V setDimensionLinesFeedback null
+A press 452.9968566894531 100
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 452.99686 100.0 false
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [91.44003,0.0] 544.4369 100.0
+V setAlignmentFeedback DimensionLine DL(452.99686 100.0 544.4369 100.0 0.0) 544.4369 100.0 false
+V makePointVisible 452.99686 100.0
+V makePointVisible 544.4369 100.0
+A state
+D n1 452.99686 100.0 544.4369 100.0 offset=0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0

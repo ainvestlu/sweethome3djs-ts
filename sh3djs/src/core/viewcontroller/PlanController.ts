@@ -14271,9 +14271,9 @@ namespace PlanController {
                 return 0;
             } else {
                 if (this.editingStartPoint){
-                    return Math.atan2(this.yStart - this.newDimensionLine.getYStart(), this.newDimensionLine.getXStart() - this.xStart);
+                    return Math.atan2(Math.fround(this.yStart - this.newDimensionLine.getYStart()), Math.fround(this.newDimensionLine.getXStart() - this.xStart));
                 } else {
-                    return Math.atan2(this.yStart - this.newDimensionLine.getYEnd(), this.newDimensionLine.getXEnd() - this.xStart);
+                    return Math.atan2(Math.fround(this.yStart - this.newDimensionLine.getYEnd()), Math.fround(this.newDimensionLine.getXEnd() - this.xStart));
                 }
             }
         }
@@ -14352,7 +14352,7 @@ namespace PlanController {
             } else {
                 if (this.newDimensionLine == null){
                     const lengthUnit: any = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit();
-                    const defaultLength: number = lengthUnit.isMetric() ? 100 : LengthUnit.footToCentimeter(3);
+                    const defaultLength: number = lengthUnit.isMetric() ? 100 : Math.fround(LengthUnit.footToCentimeter(3)); // Java's float (PlanController.java:13002, defect 522)
                     this.newDimensionLine = this.__parent.createDimensionLine(this.xStart, this.yStart, this.xStart + defaultLength, this.yStart, 0);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
@@ -14371,15 +14371,16 @@ namespace PlanController {
          * @param {Object} value
          */
         public updateEditableProperty(editableProperty: any, value: any) {
-            const maximumLength: number = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength();
+            // Java's float maximum length and floatValue, minimum, differences and casts (PlanController.java:13018-13066, defect 522)
+            const maximumLength: number = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
             if (this.newDimensionLine == null){
                 switch((editableProperty)) {
                 case "X":
-                    this.xStart = value != null ? /* floatValue */(<number>value) : 0;
+                    this.xStart = value != null ? Math.fround(<number>value) : 0;
                     this.xStart = Math.max(-maximumLength, Math.min(this.xStart, maximumLength));
                     break;
                 case "Y":
-                    this.yStart = value != null ? /* floatValue */(<number>value) : 0;
+                    this.yStart = value != null ? Math.fround(<number>value) : 0;
                     this.yStart = Math.max(-maximumLength, Math.min(this.yStart, maximumLength));
                     break;
                 }
@@ -14394,17 +14395,17 @@ namespace PlanController {
                 let newY: number;
                 switch((editableProperty)) {
                 case "LENGTH":
-                    let length: number = value != null ? /* floatValue */(<number>value) : 0;
-                    length = Math.max(0.001, Math.min(length, maximumLength));
+                    let length: number = value != null ? Math.fround(<number>value) : 0;
+                    length = Math.max(Math.fround(0.001), Math.min(length, maximumLength));
                     let dimensionLineAngle: number = this.getDimensionLineAngle();
-                    newX = <number>(this.xStart + length * Math.cos(dimensionLineAngle));
-                    newY = <number>(this.yStart - length * Math.sin(dimensionLineAngle));
+                    newX = this.xStart + length * Math.cos(dimensionLineAngle);
+                    newY = this.yStart - length * Math.sin(dimensionLineAngle);
                     break;
                 case "ANGLE":
-                    dimensionLineAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? /* floatValue */(<number>value) : 0);
+                    dimensionLineAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? Math.fround(<number>value) : 0);
                     const dimensionLineLength: number = this.newDimensionLine.getLength();
-                    newX = <number>(this.xStart + dimensionLineLength * Math.cos(dimensionLineAngle));
-                    newY = <number>(this.yStart - dimensionLineLength * Math.sin(dimensionLineAngle));
+                    newX = this.xStart + dimensionLineLength * Math.cos(dimensionLineAngle);
+                    newY = this.yStart - dimensionLineLength * Math.sin(dimensionLineAngle);
                     break;
                 default:
                     return;
