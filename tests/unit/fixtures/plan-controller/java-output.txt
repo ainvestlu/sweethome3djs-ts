@@ -68286,3 +68286,285 @@ P p1 105.07612 284.4656 elev=59.31968 angle=0.24038146 45.091885x111.75407x139.5
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
 A undo
 X javax.swing.undo.CannotUndoException: null
+@ defect 511, a piece's name rotated by the mouse: a witness (1)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 41.86836242675781 81.76874542236328 101.33025360107422 219.27667236328125 399.9403076171875 0 5.153533458709717
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameXOffset -10.497407913208008
+A call p1.setNameYOffset -38.33435821533203
+A call p1.setNameAngle 5.917061805725098
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 205.19927978515625 352.26873779296875 magnet
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 208.77927 361.60596 5.917062
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 220.11654663085938 369.9593505859375
+M p1 NAME_ANGLE 5.917062 2.2058008
+V makePointVisible 220.11655 369.95935
+A call c.setDuplicationActivated true
+A move 223.48049926757812 327.70068359375
+M p1 NAME_ANGLE 2.2058008 0.4091298
+V makePointVisible 223.4805 327.70068
+A call c.setAlignmentActivated true
+M p1 NAME_ANGLE 0.4091298 0.52359885
+V makePointVisible 223.4805 327.70068
+A call c.setDuplicationActivated false
+A move 241.32565307617188 334.1448669433594
+M p1 NAME_ANGLE 0.52359885 0.7853982
+V makePointVisible 241.32565 334.14487
+A release 207.245361328125 366.50872802734375
+U posted undoPieceOfFurnitureNameRotationName undo=Undo undoPieceOfFurnitureNameRotationName redo=Redo undoPieceOfFurnitureNameRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 208.77927 361.60596 0.7853982
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 219.27667 399.9403 elev=0.0 angle=5.1535335 41.868362x81.768745x101.33025 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureNameRotationName
+M p1 NAME_ANGLE 0.7853982 5.917062
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 219.27667 399.9403 elev=0.0 angle=5.1535335 41.868362x81.768745x101.33025 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoPieceOfFurnitureNameRotationName
+M p1 NAME_ANGLE 5.917062 0.7853982
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 219.27667 399.9403 elev=0.0 angle=5.1535335 41.868362x81.768745x101.33025 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 511, a piece's name rotated by the mouse: a witness (2)
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 36.49775314331055 66.19332122802734 142.8074951171875 0.9716650247573853 430.3414001464844 35.553062438964844 0.848319947719574
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameXOffset 13.317259788513184
+A call p1.setNameYOffset -34.999664306640625
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 14.288925170898438 385.34173583984375 align
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 14.288925 395.34174 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 18.71583366394043 403.5444641113281
+M p1 NAME_ANGLE 0.0 2.6179938
+V makePointVisible 18.715834 403.54446
+A call c.setAlignmentActivated false
+M p1 NAME_ANGLE 2.6179938 2.6467013
+V makePointVisible 18.715834 403.54446
+A move -0.6811389923095703 399.25494384765625
+M p1 NAME_ANGLE 2.6467013 4.456708
+V makePointVisible -0.681139 399.25494
+A move 18.345256805419922 390.621337890625
+M p1 NAME_ANGLE 4.456708 0.70988005
+V makePointVisible 18.345257 390.62134
+A call c.setAlignmentActivated true
+M p1 NAME_ANGLE 0.70988005 0.7853982
+V makePointVisible 18.345257 390.62134
+A escape
+M p1 NAME_ANGLE 0.7853982 0.0
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+P p1 0.971665 430.3414 elev=35.553062 angle=0.84831995 36.497753x66.19332x142.8075 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ defect 511, a piece's name rotated by the mouse near the origin: the difference of two floats of another magnitude (1)
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 69.3582763671875 27.9630069732666 67.85563659667969 -1.743230938911438 -2.031954526901245 0 1.1803189516067505
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameXOffset 13.110145568847656
+A call p1.setNameYOffset 14.005838394165039
+A call p1.setNameAngle 5.839527130126953
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 7.074451446533203 2.942009210586548
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 11.366915 11.973884 5.839527
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move -15.477364540100098 -3.77587890625
+M p1 NAME_ANGLE 5.839527 5.2429776
+V makePointVisible -15.477365 -3.775879
+A move 8.513101577758789 25.942928314208984
+M p1 NAME_ANGLE 5.2429776 3.3431156
+V makePointVisible 8.513102 25.942928
+A move -12.847222328186035 -26.24238395690918
+M p1 NAME_ANGLE 3.3431156 5.7184196
+V makePointVisible -12.847222 -26.242384
+A release 0 0
+U posted undoPieceOfFurnitureNameRotationName undo=Undo undoPieceOfFurnitureNameRotationName redo=Redo undoPieceOfFurnitureNameRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 11.366915 11.973884 5.7184196
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 -1.7432309 -2.0319545 elev=0.0 angle=1.180319 69.35828x27.963007x67.85564 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 511, a piece's name rotated by the mouse near the origin: the difference of two floats of another magnitude (2)
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 101.6320571899414 42.96685028076172 37.493934631347656 -2.189185857772827 2.9226114749908447 0 0.38015246391296387
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameXOffset -7.59339714050293
+A call p1.setNameYOffset 9.673669815063477
+A call p1.setNameAngle 0.42859306931495667
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press -5.6266679763793945 3.500767469406128
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) -9.782583 12.596281 0.42859307
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move -1.0439250469207764 7.937166213989258
+M p1 NAME_ANGLE 0.42859307 1.0809729
+V makePointVisible -1.043925 7.937166
+A move 5.064724922180176 -11.364500999450684
+M p1 NAME_ANGLE 1.0809729 0.55474305
+V makePointVisible 5.064725 -11.364501
+A move -23.127304077148438 12.0459566116333
+M p1 NAME_ANGLE 0.55474305 4.753605
+V makePointVisible -23.127304 12.045957
+A release 0 0
+U posted undoPieceOfFurnitureNameRotationName undo=Undo undoPieceOfFurnitureNameRotationName redo=Redo undoPieceOfFurnitureNameRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) -9.782583 12.596281 4.753605
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 -2.1891859 2.9226115 elev=0.0 angle=0.38015246 101.63206x42.96685x37.493935 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the name of a piece rotated by the mouse, released then undone and redone
+A piece p1 60 40 80 100 100 0 0.4
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameYOffset -50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 100 40
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 115 50
+M p1 NAME_ANGLE 0.0 1.5707964
+V makePointVisible 115.0 50.0
+A move 130 60
+M p1 NAME_ANGLE 1.5707964 1.8325958
+V makePointVisible 130.0 60.0
+A release 130 60
+U posted undoPieceOfFurnitureNameRotationName undo=Undo undoPieceOfFurnitureNameRotationName redo=Redo undoPieceOfFurnitureNameRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 1.8325958
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureNameRotationName
+M p1 NAME_ANGLE 1.8325958 0.0
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoPieceOfFurnitureNameRotationName
+M p1 NAME_ANGLE 0.0 1.8325958
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoPieceOfFurnitureNameRotationName
+M p1 NAME_ANGLE 1.8325958 0.0
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the name of a piece rotated by the mouse, escaped
+A piece p1 60 40 80 100 100 0 0.4
+A call p1.setName s:Chair
+A call p1.setNameVisible true
+A call p1.setNameYOffset -50
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 100 40
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 115 50
+M p1 NAME_ANGLE 0.0 1.5707964
+V makePointVisible 115.0 50.0
+A move 130 60
+M p1 NAME_ANGLE 1.5707964 1.8325958
+V makePointVisible 130.0 60.0
+A escape
+M p1 NAME_ANGLE 1.8325958 0.0
+V setResizeIndicatorVisible false
+V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null

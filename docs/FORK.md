@@ -748,6 +748,7 @@ the 15 counted are, in order:
 | 508 | viewcontroller wave, plan 4, Task 6 (V4-T6): the light power state computed the mouse's offset and the new power as doubles | `git log --grep "(V4-T6, defect 508)"` |
 | 509 | viewcontroller wave, plan 4, Task 6 (V4-T6): the light power state rounded its tool tip with JavaScript's `Math.round` where Java's is an int | `git log --grep "(V4-T6, defect 509)"` |
 | 510 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name offset state added the mouse's coordinates to the offsets as doubles | `git log --grep "(V4-T6, defect 510)"` |
+| 511 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name rotation state computed its angles in doubles | `git log --grep "(V4-T6, defect 511)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
@@ -7350,6 +7351,18 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the sum (the difference goes to `setNameXOffset`, which rounds: the double difference of two floats and its float are the same, 53 >= 2*24+2).
 - Reach: a piece's name moved by the mouse.
 - Proof: one scenario printed by OpenJDK 21 ("defect 510, a piece's name moved by the mouse: a witness (1)"), red before the fix; each of the 2 steps red alone (`float-steps.txt`).
+
+### PlanController's piece name rotation state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 511)
+
+- Java: `PieceOfFurnitureNameRotationState.enter` (`PlanController.java:12371-12372`) stores `(float)Math.atan2(getY() + getNameYOffset() - yPress, xPress - getX() - getNameXOffset())`; `moveMouse`
+  (`:12383-12394`) compares `x` and `y` with the float sums `getX() + getNameXOffset()`, computes `angleMouseMove` the same way, `newAngle = oldNameAngle - angleMouseMove + angleMousePress` and, with the
+  magnetism or the alignment, `angleStep = 2 * (float)Math.PI / STEP_COUNT` and `Math.round(newAngle / angleStep) * angleStep`: floats, the round an int `Math.round(float)`.
+- Before: doubles all along: the angle a name got from the mouse differed by an ulp (so did the angle at the magnetism's steps), and `x != getX() + getNameXOffset()` compared a float with a double sum.
+- After: `Math.fround` of every sum, difference and cast, of the quotient and of the product (`Math.round` stays for defect 512). The two piece-name gestures of `core-state-gestures.txt` (`NAME_ANGLE`) now agree with Java:
+  they moved to `scenarios.txt` (the room's name and area and the elevation dimension line keep the three kinds `STATE_DIFFERENCES` names: they are Task 7's).
+- Reach: a piece's name rotated by the mouse.
+- Proof: scenarios printed by OpenJDK 21 ("defect 511, a piece's name rotated by the mouse: a witness ..."), red before the fix; the differences of floats of another magnitude (a name near the origin, pressed at 10 units) pin the two
+  outer rounds that random gestures do not reach (`gentie8.mjs`); each of the 18 steps is red alone (`float-steps.txt`).
 
 ### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
 

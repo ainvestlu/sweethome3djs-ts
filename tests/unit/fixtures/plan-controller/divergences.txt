@@ -73,39 +73,6 @@ move 230 160
 escape
 state
 undo
-@ the name of a piece rotated by the mouse, released then undone and redone
-piece p1 60 40 80 100 100 0 0.4
-call p1.setName s:Chair
-call p1.setNameVisible true
-call p1.setNameYOffset -50
-new
-listen home
-select p1
-press 100 40
-move 115 50
-move 130 60
-release 130 60
-state
-undo
-state
-redo
-state
-undo
-state
-@ the name of a piece rotated by the mouse, escaped
-piece p1 60 40 80 100 100 0 0.4
-call p1.setName s:Chair
-call p1.setNameVisible true
-call p1.setNameYOffset -50
-new
-listen home
-select p1
-press 100 40
-move 115 50
-move 130 60
-escape
-state
-undo
 @ an elevation dimension line pitched by the mouse, released then undone and redone
 elevdim d2 300 40 0 250 15
 new

@@ -1,4 +1,4 @@
-# What the core prints for the 8 gestures of the state classes that it does not yet play as Java does (Task 4, ruling V4-T4-4; Task 5, ruling V4-T5-3: defect 479 moved the other 8 to scenarios.txt):
+# What the core prints for the 6 gestures of the state classes that it does not yet play as Java does (Task 4, ruling V4-T4-4; Task 5, ruling V4-T5-3: defect 479 moved 8 to scenarios.txt, and Task 6 (defect 511) the two piece-name ones):
 # the lines the test asserts (the difference with java-divergences.txt: the angle of a name and of an area (`NAME_ANGLE`, `AREA_ANGLE`) with the text bounds asked at it (`V getTextBounds`), and the pitch angle of an
 # elevation dimension line (`PITCH`): the three kinds the test names and checks every differing line against). Generated from the core by the program kept at the end of this file, never edited by hand.
 # A task that fixes a state class moves its scenarios to scenarios.txt.
@@ -192,101 +192,6 @@ RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
 A undo
 X javax.swing.undo.CannotUndoException: null
-@ the name of a piece rotated by the mouse, released then undone and redone
-A piece p1 60 40 80 100 100 0 0.4
-A call p1.setName s:Chair
-A call p1.setNameVisible true
-A call p1.setNameYOffset -50
-A new
-F createPlanView home preferences controller
-V setCursor SELECTION
-V setResizeIndicatorVisible false
-A listen home
-A select p1
-V setResizeIndicatorVisible true
-V makeSelectionVisible
-M selection p1
-A press 100 40
-V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
-V setResizeIndicatorVisible false
-V setResizeIndicatorVisible true
-A move 115 50
-M p1 NAME_ANGLE 0.0 1.5707964
-V makePointVisible 115.0 50.0
-A move 130 60
-M p1 NAME_ANGLE 1.5707964 1.8325957
-V makePointVisible 130.0 60.0
-A release 130 60
-U posted undoPieceOfFurnitureNameRotationName undo=Undo undoPieceOfFurnitureNameRotationName redo=Redo undoPieceOfFurnitureNameRotationName significant=true
-V setResizeIndicatorVisible false
-V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 1.8325957
-V setCursor SELECTION
-V setResizeIndicatorVisible true
-A state
-P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
-S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
-A undo
-U undo Undo undoPieceOfFurnitureNameRotationName
-M p1 NAME_ANGLE 1.8325957 0.0
-M selection p1
-V setResizeIndicatorVisible true
-V makeSelectionVisible
-A state
-P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
-S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
-A redo
-U redo Redo undoPieceOfFurnitureNameRotationName
-M p1 NAME_ANGLE 0.0 1.8325957
-M selection p1
-V setResizeIndicatorVisible true
-V makeSelectionVisible
-A state
-P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
-S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
-A undo
-U undo Undo undoPieceOfFurnitureNameRotationName
-M p1 NAME_ANGLE 1.8325957 0.0
-M selection p1
-V setResizeIndicatorVisible true
-V makeSelectionVisible
-A state
-P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
-S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
-@ the name of a piece rotated by the mouse, escaped
-A piece p1 60 40 80 100 100 0 0.4
-A call p1.setName s:Chair
-A call p1.setNameVisible true
-A call p1.setNameYOffset -50
-A new
-F createPlanView home preferences controller
-V setCursor SELECTION
-V setResizeIndicatorVisible false
-A listen home
-A select p1
-V setResizeIndicatorVisible true
-V makeSelectionVisible
-M selection p1
-A press 100 40
-V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
-V setResizeIndicatorVisible false
-V setResizeIndicatorVisible true
-A move 115 50
-M p1 NAME_ANGLE 0.0 1.5707964
-V makePointVisible 115.0 50.0
-A move 130 60
-M p1 NAME_ANGLE 1.5707964 1.8325957
-V makePointVisible 130.0 60.0
-A escape
-M p1 NAME_ANGLE 1.8325957 0.0
-V setResizeIndicatorVisible false
-V getTextBounds 'Chair' TextStyle(18.0 false false CENTER) 100.0 50.0 0.0
-V setCursor SELECTION
-V setResizeIndicatorVisible true
-A state
-P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
-S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
-A undo
-X javax.swing.undo.CannotUndoException: null
 @ an elevation dimension line pitched by the mouse, released then undone and redone
 A elevdim d2 300 40 0 250 15
 A new
@@ -379,7 +284,7 @@ X javax.swing.undo.CannotUndoException: null
 # const { playScenario, readScenarios } = await import(R + 'tests/unit/support/plan-scenarios.mjs');
 # const { withUndoExceptions } = await import(R + 'tests/unit/support/wizard-trace.mjs');
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-# const out = ['# What the core prints for the 8 gestures of the state classes that it does not yet play as Java does (Task 4, ruling V4-T4-4; Task 5, ruling V4-T5-3: defect 479 moved the other 8 to scenarios.txt):',
+# const out = ['# What the core prints for the 6 gestures of the state classes that it does not yet play as Java does (Task 4, ruling V4-T4-4; Task 5, ruling V4-T5-3: defect 479 moved 8 to scenarios.txt, and Task 6 (defect 511) the two piece-name ones):',
 #   '# the lines the test asserts (the difference with java-divergences.txt: the angle of a name and of an area (`NAME_ANGLE`, `AREA_ANGLE`) with the text bounds asked at it (`V getTextBounds`), and the pitch angle of an',
 #   '# elevation dimension line (`PITCH`): the three kinds the test names and checks every differing line against). Generated from the core by the program kept at the end of this file, never edited by hand.',
 #   '# A task that fixes a state class moves its scenarios to scenarios.txt.'];

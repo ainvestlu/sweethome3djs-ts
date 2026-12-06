@@ -52,7 +52,7 @@ const DIVERGENCES = {
   // the area text of a room: page code (LengthUnit.js, item 72) formats 51.235 m2 as 51.24 where Java's DecimalFormat, which rounds the double 51.235 (51.23499999999999943...) half even, prints 51.23
   'the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235': (java) => swap(java, [["'51.23 m²'", "'51.24 m²'"]]),
 };
-// The 8 gestures of the state classes (Tasks 6-7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
+// The 6 gestures of the state classes (Task 7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
 // and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4; Task 5's defect 479 moved 8 of the first 16 and three of Task 1's divergences, ruling V4-T5-3).
 const storedCore = new Map();
 {

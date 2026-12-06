@@ -13687,7 +13687,8 @@ namespace PlanController {
          */
         public enter() {
             this.selectedPiece = <HomePieceOfFurniture><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
-            this.angleMousePress = <number>Math.atan2(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset() - this.__parent.getYLastMousePress(), this.__parent.getXLastMousePress() - this.selectedPiece.getX() - this.selectedPiece.getNameXOffset());
+            // Java's float sums, differences and cast (PlanController.java:12371-12372, defect 511)
+            this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedPiece.getX()) - this.selectedPiece.getNameXOffset())));
             this.oldNameAngle = this.selectedPiece.getNameAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
@@ -13701,12 +13702,13 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            if (x !== this.selectedPiece.getX() + this.selectedPiece.getNameXOffset() || y !== this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset() - y, x - this.selectedPiece.getX() - this.selectedPiece.getNameXOffset());
-                let newAngle: number = this.oldNameAngle - angleMouseMove + this.angleMousePress;
+            // Java's float sums, differences, cast, step, quotient and product (PlanController.java:12383-12394, defect 511)
+            if (x !== Math.fround(this.selectedPiece.getX() + this.selectedPiece.getNameXOffset()) || y !== Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset())){
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()) - y), Math.fround(Math.fround(x - this.selectedPiece.getX()) - this.selectedPiece.getNameXOffset())));
+                let newAngle: number = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled){
-                    const angleStep: number = 2 * <number>Math.PI / PieceOfFurnitureNameRotationState.STEP_COUNT;
-                    newAngle = Math.round(newAngle / angleStep) * angleStep;
+                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureNameRotationState.STEP_COUNT);
+                    newAngle = Math.fround(Math.round(Math.fround(newAngle / angleStep)) * angleStep);
                 }
                 this.selectedPiece.setNameAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
