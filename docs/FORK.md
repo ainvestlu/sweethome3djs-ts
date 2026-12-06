@@ -741,6 +741,7 @@ the 15 counted are, in order:
 | 501 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece pitch state took the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 501)"` |
 | 502 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece pitch state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 502)"` |
 | 503 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece roll state took the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 503)"` |
+| 504 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece roll state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 504)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7274,6 +7275,15 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the two differences and of the result.
 - Reach: a piece rolled by the mouse at its roll indicator.
 - Proof: 2 scenarios printed by OpenJDK 21 ("defect 503, a piece rolled by the mouse: a witness ... (1-2)"), red before the fix; each of the 3 steps red alone (`float-steps.txt`).
+
+### PlanController's piece roll state rounded its tool tip with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 504)
+
+- Java: the roll tool tip (`PlanController.java:11751`) prints `(Math.round(Math.toDegrees(roll)) + 360) % 360`: `Math.round(double)` is a long (0 for NaN, saturated at the long
+  range), the sum is long arithmetic (it wraps), the remainder keeps the sign.
+- Before: JavaScript's `Math.round` and doubles: a piece rolled to a far point printed another number than Java's `-9`.
+- After: `Math.roundToLong`, `BigInt.asIntN(64, ...)` for the sum and `%` for the remainder (as defects 500 and 502).
+- Reach: a piece rolled by the mouse to a point the view gives as huge.
+- Proof: the scenario "a piece rolled by the mouse to a far point ... (defect 504)", printed by OpenJDK 21 (Java prints `-9`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

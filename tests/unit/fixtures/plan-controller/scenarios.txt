@@ -23891,3 +23891,15 @@ undo
 state
 redo
 state
+@ a piece rolled by the mouse to a far point: the tool tip shows Java's long Math.round of the degrees, saturated, its long sum wrapped, the remainder of 360 (defect 504)
+piece p1 60 40 80 100 100 0 0.4
+call p1.setRoll 0.3
+new
+listen home
+select p1
+press 60 105
+move 3.0E38 105
+move 1.0E20 105
+move NaN 100
+release 75 115
+state
