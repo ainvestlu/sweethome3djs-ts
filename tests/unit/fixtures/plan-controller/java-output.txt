@@ -77011,3 +77011,40 @@ V makeSelectionVisible
 A state
 LB lb1 'Note' 235.85287 60.463707 1.5707964 lvl=null
 S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a label rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 542 (1)
+A prefs unit=CENTIMETER magnetism=true
+A label lb1 Note 86.68592071533203 198.39181518554688
+A call lb1.setAngle 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lb1
+A press 86.68592071533203 188.39181518554688 dup
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 86.68592 198.39182 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move NaN 181.3204345703125
+V makePointVisible NaN 181.32043
+A move 97.70886993408203 194.12950134277344
+M lb1 ANGLE 0.0 1.3089969
+V makePointVisible 97.70887 194.1295
+A move 92.89053344726562 216.9730682373047
+M lb1 ANGLE 1.3089969 2.8797934
+V makePointVisible 92.89053 216.97307
+A escape
+M lb1 ANGLE 2.8797934 0.0
+V setResizeIndicatorVisible false
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 86.68592 198.39182 0.0
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+LB lb1 'Note' 86.68592 198.39182 0.0 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null

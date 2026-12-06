@@ -1130,3 +1130,5 @@
 # pinned   task7 :16065 Math.fround(Math.PI) / LabelRotationState.STEP_COUNT); | killed by 3 scenario(s) (defect 541)
 # pinned   task7 :16066 Math.fround(Math.round(Math.fround(newAngle / angleStep)) *  | killed by 3 scenario(s) (defect 541)
 # pinned   task7 :16066 Math.fround(newAngle / angleStep)) * angleStep); | killed by 3 scenario(s) (defect 541)
+# pinned   task7 :16066 Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep | killed by 4 scenario(s) (defect 542)
+# pinned   task7 :16066 Math.fround(newAngle / angleStep)) * angleStep); // Java's i | killed by 4 scenario(s) (defect 542)

@@ -26827,3 +26827,18 @@ undo
 state
 redo
 state
+@ a label rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 542 (1)
+prefs unit=CENTIMETER magnetism=true
+label lb1 Note 86.68592071533203 198.39181518554688
+call lb1.setAngle 0
+new
+call c.setScale 1
+listen home
+select lb1
+press 86.68592071533203 188.39181518554688 dup
+move NaN 181.3204345703125
+move 97.70886993408203 194.12950134277344
+move 92.89053344726562 216.9730682373047
+escape
+state
+undo
