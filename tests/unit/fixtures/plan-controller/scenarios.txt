@@ -26071,3 +26071,217 @@ undo
 state
 redo
 state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 0.5
+listen home
+mode ROOM_CREATION
+move 82.41857147216797 139.37240600585938
+press 82.41857147216797 139.37240600585938 
+release 82.41857147216797 139.37240600585938
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0
+call c.updateEditableProperty e:Y d:0.001250446314457804
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:-26.123460568487644
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH n:-51
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0.0008383348467759788
+call c.setDuplicationActivated true
+dblclick 82.41857147216797 139.37240600585938
+state
+undo
+state
+redo
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+room r0 0,0;215.341796875,0;242.34019470214844,307.9585266113281;0,334.4476318359375
+new
+call c.setScale 10
+listen home
+mode ROOM_CREATION
+move -12178.845703125 -0.011373993940651417
+press -12178.845703125 -0.011373993940651417 
+release -12178.845703125 -0.011373993940651417
+call c.setEditionActivated true
+call c.updateEditableProperty e:X d:67.34934505075216
+call c.updateEditableProperty e:Y 289.3250427246094
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:-65.32392550259829
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:153
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:-161
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE 41.649200439453125
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 1
+listen home
+mode ROOM_CREATION
+move 0.05993323028087616 456.72564697265625
+press 0.05993323028087616 456.72564697265625 magnet
+release 0.05993323028087616 456.72564697265625
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 72.22012329101562
+call c.updateEditableProperty e:Y 0.001342620700597763
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:177.83456416800618
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:126
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -0.0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:133.15133191645145
+dblclick 0.05993323028087616 456.72564697265625
+state
+undo
+state
+redo
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (4)
+prefs unit=CENTIMETER magnetism=false
+wall w0 59.59394836425781 89.63436889648438 15.333005905151367 42.586280822753906 18.128389358520508 250
+new
+call c.setScale 1
+listen home
+mode ROOM_CREATION
+move 372.1468200683594 26.986845016479492
+press 372.1468200683594 26.986845016479492 
+release 372.1468200683594 26.986845016479492
+call c.setEditionActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0.001884537166915834
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL n:106
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL 265.5538330078125
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL d:338.4438330307603
+call c.setEditionActivated false
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (5)
+prefs unit=INCH magnetism=false
+new
+listen home
+mode ROOM_CREATION
+move 114.01887512207031 100
+press 114.01887512207031 100
+call c.setEditionActivated false
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (6)
+prefs unit=CENTIMETER magnetism=false
+wall w0 194.66110229492188 43.063472747802734 100.8947982788086 183.47442626953125 21.365676879882812 250
+room r0 0,0;295.8717041015625,0;301.3244323730469,257.4935302734375;0,254.2762451171875
+new
+call c.setScale 2
+listen home
+mode ROOM_CREATION
+move 12368.822265625 6091.43017578125
+press 12368.822265625 6091.43017578125 align
+release 12368.822265625 6091.43017578125
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 0.0016473558498546481
+call c.updateEditableProperty e:Y d:0.0009120668047107757
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -0.0
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:36.988316187635064
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:126.87177574262023
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL n:278
+call c.setEditionActivated false
+call c.setEditionActivated false
+state
+undo
+state
+redo
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (7)
+prefs unit=CENTIMETER magnetism=false
+wall w0 50.3864860534668 138.08424377441406 57.84895706176758 107.822265625 6.995728015899658 250
+room r0 0,0;361.7676696777344,0;362.5406799316406,239.8484649658203;0,202.88760375976562
+new
+call c.setScale 0.1
+listen home
+mode ROOM_CREATION
+move 5.677326202392578 460.4521789550781
+press 5.677326202392578 460.4521789550781 align
+release 5.677326202392578 460.4521789550781
+call c.setEditionActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH n:132
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -0.0
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:46.48638619109988
+call c.setDuplicationActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL d:316.5888477116823
+escape
+state
+undo
+state
+redo
+state
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (8)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 0.1
+listen home
+mode ROOM_CREATION
+move -0.4821452796459198 -0.28803691267967224
+press -0.4821452796459198 -0.28803691267967224 magnet
+release -0.4821452796459198 -0.28803691267967224
+call c.setEditionActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL -0.43804410099983215
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE -0.0
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 212.66207885742188
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL 237.98587036132812
+call c.setEditionActivated false
+escape
+state
+undo
+state
+redo
+state

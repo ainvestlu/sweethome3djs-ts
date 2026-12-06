@@ -767,6 +767,7 @@ the 15 counted are, in order:
 | 527 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line height state computed its heights in doubles | `git log --grep "(V4-T7, defect 527)"` |
 | 528 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 528)"` |
 | 529 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room states computed their side lengths and angles in doubles and compared float points with `==` | `git log --grep "(V4-T7, defect 529)"` |
+| 530 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room drawing state computed its typed values, its angles and its default length in doubles | `git log --grep "(V4-T7, defect 530)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7573,6 +7574,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step, and the bridge `Arrays.equals` for the three comparisons.
 - Reach: a room drawn or resized with the mouse or the keyboard: its tool tip, its angle feedback and its triangulation dimension lines.
 - Proof: the scenarios "a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (1-5)", printed by OpenJDK 21, red before the fix, from a differential search of 3006 scenarios (`witness-search-task7.txt`); 9 of the 24 steps each red alone, the 15 others with their reason (`float-steps.txt`).
+
+### PlanController's room drawing state computed its typed values, its angles and its default length in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 530)
+
+- Java: `RoomDrawingState` (`PlanController.java:13988-14421`): the typed X, Y, LENGTH, DIAGONAL and ANGLE are `floatValue()`, clamped with the float `maximumLength` and `0.001f`, the new side takes its angle from float differences, the diagonal's `cosAngle` is a float quotient of float products, and the default length in inches is the float `LengthUnit.footToCentimeter(10)`.
+- Before: the core assigned the typed values without rounding, subtracted and multiplied in doubles, and used the page's double for 10 feet, so a typed room differed from Java's by ulps.
+- After: `Math.fround` at each float step; none where the receiver rounds (`setPoint`, `addPoint`, the room's constructor: V4-T3-F2), and one round for `2 * sideLength * previousSideLength` because doubling a float is exact.
+- Reach: a room drawn with the mouse and typed with the keyboard (X, Y, LENGTH, DIAGONAL, ANGLE), in centimetre or inches.
+- Proof: the scenarios "a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (1-7)", printed by OpenJDK 21, red before the fix, from a differential search of 3907 scenarios (`witness-search-task7.txt`); 17 of the 24 steps each red alone, the 7 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

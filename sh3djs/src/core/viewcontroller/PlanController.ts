@@ -18319,7 +18319,8 @@ namespace PlanController {
             } else {
                 if (this.newRoom == null){
                     const lengthUnit: any = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit();
-                    const defaultLength: number = lengthUnit.isMetric() ? 300 : LengthUnit.footToCentimeter(10);
+                    // Java's float length (PlanController.java:14241-14243, defect 530); the sum takes no round: createRoom's Room rounds its points (V4-T3-F2)
+                    const defaultLength: number = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.newRoom = this.createAndSelectRoom(this.xPreviousPoint, this.yPreviousPoint, this.xPreviousPoint + defaultLength, this.yPreviousPoint);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
@@ -18344,7 +18345,8 @@ namespace PlanController {
             const points: number[][] = this.newRoom.getPoints();
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
-            let previousSideAngle: number = Math.PI - Math.atan2(points[points.length - 2][1] - points[points.length - 1][1], points[points.length - 2][0] - points[points.length - 1][0]);
+            // Java's float differences (PlanController.java:14261-14262, defect 530)
+            let previousSideAngle: number = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
             previousSideAngle -= Math.PI / 2;
             const previousSideLength: number = this.getRoomSideLength(this.newRoom, points.length - 1);
             this.newRoom.addPoint(<number>(this.xPreviousPoint + previousSideLength * Math.cos(previousSideAngle)), <number>(this.yPreviousPoint - previousSideLength * Math.sin(previousSideAngle)));
@@ -18359,14 +18361,15 @@ namespace PlanController {
          */
         public updateEditableProperty(editableProperty: any, value: any) {
             if (this.newRoom == null){
-                const maximumLength: number = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength();
+                // Java's float maximum length, floatValue, minimum, differences, products and quotient (PlanController.java:14280-14376, defect 530); the new points take no round: setPoint rounds
+                const maximumLength: number = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
                 switch((editableProperty)) {
                 case "X":
-                    this.xPreviousPoint = value != null ? /* floatValue */(<number>value) : 0;
+                    this.xPreviousPoint = value != null ? Math.fround(<number>value) : 0;
                     this.xPreviousPoint = Math.max(-maximumLength, Math.min(this.xPreviousPoint, maximumLength));
                     break;
                 case "Y":
-                    this.yPreviousPoint = value != null ? /* floatValue */(<number>value) : 0;
+                    this.yPreviousPoint = value != null ? Math.fround(<number>value) : 0;
                     this.yPreviousPoint = Math.max(-maximumLength, Math.min(this.yPreviousPoint, maximumLength));
                     break;
                 }
@@ -18377,38 +18380,38 @@ namespace PlanController {
                 const point: number[] = roomPoints[roomPoints.length - 1];
                 switch((editableProperty)) {
                 case "LENGTH":
-                    let sideLength: number = value != null ? /* floatValue */(<number>value) : 0;
-                    sideLength = Math.max(0.001, Math.min(sideLength, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength()));
-                    let sideAngle: number = Math.PI - Math.atan2(previousPoint[1] - point[1], previousPoint[0] - point[0]);
-                    let newX: number = <number>(previousPoint[0] + sideLength * Math.cos(sideAngle));
-                    let newY: number = <number>(previousPoint[1] - sideLength * Math.sin(sideAngle));
+                    let sideLength: number = value != null ? Math.fround(<number>value) : 0;
+                    sideLength = Math.max(Math.fround(0.001), Math.min(sideLength, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength())));
+                    let sideAngle: number = Math.PI - Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(previousPoint[0] - point[0]));
+                    let newX: number = previousPoint[0] + sideLength * Math.cos(sideAngle);
+                    let newY: number = previousPoint[1] - sideLength * Math.sin(sideAngle);
                     this.newRoom.setPoint(newX, newY, roomPoints.length - 1);
                     if (roomPoints.length > 2){
                         planView.setToolTipEditedPropertyValue("DIAGONAL", this.getRoomDiagonalLength(this.newRoom, roomPoints.length - 1));
                     }
                     break;
                 case "DIAGONAL":
-                    const diagonalLength: number = value != null ? /* floatValue */(<number>value) : 0;
+                    const diagonalLength: number = value != null ? Math.fround(<number>value) : 0;
                     sideLength = this.getRoomSideLength(this.newRoom, roomPoints.length - 1);
                     const previousSideLength: number = this.getRoomSideLength(this.newRoom, roomPoints.length - 2);
                     if (diagonalLength >= sideLength && diagonalLength <= sideLength + previousSideLength){
-                        const cosAngle: number = (sideLength * sideLength + previousSideLength * previousSideLength - diagonalLength * diagonalLength) / (2 * sideLength * previousSideLength);
+                        const cosAngle: number = Math.fround(Math.fround(Math.fround(Math.fround(sideLength * sideLength) + Math.fround(previousSideLength * previousSideLength)) - Math.fround(diagonalLength * diagonalLength)) / Math.fround(2 * sideLength * previousSideLength));
                         sideAngle = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
-                        sideAngle -= Math.atan2(roomPoints[roomPoints.length - 3][1] - previousPoint[1], roomPoints[roomPoints.length - 3][0] - previousPoint[0]);
-                        newX = <number>(previousPoint[0] + sideLength * Math.cos(sideAngle));
-                        newY = <number>(previousPoint[1] - sideLength * Math.sin(sideAngle));
+                        sideAngle -= Math.atan2(Math.fround(roomPoints[roomPoints.length - 3][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
+                        newX = previousPoint[0] + sideLength * Math.cos(sideAngle);
+                        newY = previousPoint[1] - sideLength * Math.sin(sideAngle);
                         this.newRoom.setPoint(newX, newY, roomPoints.length - 1);
                         planView.setToolTipEditedPropertyValue("ANGLE", this.getRoomSideAngle(this.newRoom, roomPoints.length - 1));
                     }
                     break;
                 case "ANGLE":
-                    sideAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? /* floatValue */(<number>value) : 0);
+                    sideAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? Math.fround(<number>value) : 0);
                     if (roomPoints.length > 2){
-                        sideAngle -= Math.atan2(roomPoints[roomPoints.length - 3][1] - previousPoint[1], roomPoints[roomPoints.length - 3][0] - previousPoint[0]);
+                        sideAngle -= Math.atan2(Math.fround(roomPoints[roomPoints.length - 3][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
                     }
                     sideLength = this.getRoomSideLength(this.newRoom, roomPoints.length - 1);
-                    newX = <number>(previousPoint[0] + sideLength * Math.cos(sideAngle));
-                    newY = <number>(previousPoint[1] - sideLength * Math.sin(sideAngle));
+                    newX = previousPoint[0] + sideLength * Math.cos(sideAngle);
+                    newY = previousPoint[1] - sideLength * Math.sin(sideAngle);
                     this.newRoom.setPoint(newX, newY, roomPoints.length - 1);
                     if (roomPoints.length > 2){
                         planView.setToolTipEditedPropertyValue("DIAGONAL", this.getRoomDiagonalLength(this.newRoom, roomPoints.length - 1));

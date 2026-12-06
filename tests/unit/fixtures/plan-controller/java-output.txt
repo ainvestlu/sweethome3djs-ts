@@ -74318,3 +74318,919 @@ A state
 W w0 148.08801 78.46273 48.370758 107.170715 th=24.97464 h=250.0 arc=null start=null end=null lvl=null
 RM n1 [[44.916054, 95.17079], [-41.686485, 45.17079], [99.73487, 186.59215]] lvl=null
 S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.01
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (1)
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 82.41857147216797 139.37240600585938
+V setAlignmentFeedback Room null 82.41857 139.3724 false
+A press 82.41857147216797 139.37240600585938
+V deleteFeedback
+V setAlignmentFeedback Room null 82.41857 139.3724 false
+M selection
+A release 82.41857147216797 139.37240600585938
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [82.41857,139.3724] 82.41857 139.3724
+V setAlignmentFeedback Room null 82.41857 139.3724 true
+V makePointVisible 82.41857 139.3724
+A call c.updateEditableProperty e:X 0
+V setAlignmentFeedback Room null 0.0 139.3724 true
+V makePointVisible 0.0 139.3724
+A call c.updateEditableProperty e:Y d:0.001250446314457804
+V setAlignmentFeedback Room null 0.0 0.0012504463 true
+V makePointVisible 0.0 0.0012504463
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0012504463] 0.0 0.0012504463
+V setAlignmentFeedback Room null 0.0 0.0012504463 true
+V makePointVisible 0.0 0.0012504463
+A call c.updateEditableProperty e:LENGTH 0
+V setAlignmentFeedback Room null 0.0 0.0012504463 true
+V makePointVisible 0.0 0.0012504463
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0 0.0012504463
+V setAlignmentFeedback Room n1 300.0 0.0012504463 false
+V setDimensionLinesFeedback [DL(0.0 0.0012504463 300.0 0.0012504463 40.0)]
+V makePointVisible 0.0 0.0012504463
+V makePointVisible 300.0 0.0012504463
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0 0.0012504463
+V setAlignmentFeedback Room n1 300.0 0.0012504463 false
+V setDimensionLinesFeedback [DL(0.0 0.0012504463 300.0 0.0012504463 40.0)]
+V makePointVisible 0.0 0.0012504463
+V makePointVisible 300.0 0.0012504463
+A call c.updateEditableProperty e:LENGTH d:-26.123460568487644
+M n1 POINTS [[0.0, 0.0012504463], [300.0, 0.0012504463]] [[0.0, 0.0012504463], [0.001, 0.0012504463]]
+V setAlignmentFeedback Room n1 0.001 0.0012504463 false
+V setDimensionLinesFeedback [DL(0.0 0.0012504463 0.001 0.0012504463 40.0)]
+V makePointVisible 0.0 0.0012504463
+V makePointVisible 0.001 0.0012504463
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0012504463], [0.001, 0.0012504463]] [[0.0, 0.0012504463], [0.001, 0.0012504463], [0.001, 0.0022504465]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [0.0010000002,0.0014142137,90.0] 0.001 0.0022504465
+V setAlignmentFeedback Room n1 0.001 0.0022504465 false
+V setAngleFeedback 0.001 0.0012504463 0.0 0.0012504463 0.001 0.0022504465
+V setDimensionLinesFeedback [DL(0.001 0.0022504465 0.001 0.0012504463 -40.0),DL(0.0 0.0012504463 0.001 0.0022504465 -40.0),DL(0.0 0.0012504463 0.001 0.0012504463 -40.0)]
+V makePointVisible 0.001 0.0012504463
+V makePointVisible 0.001 0.0022504465
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [0.0010000002,0.0014142137,90.0] 0.001 0.0022504465
+V setAlignmentFeedback Room n1 0.001 0.0022504465 false
+V setAngleFeedback 0.001 0.0012504463 0.0 0.0012504463 0.001 0.0022504465
+V setDimensionLinesFeedback [DL(0.001 0.0022504465 0.001 0.0012504463 -40.0),DL(0.0 0.0012504463 0.001 0.0022504465 -40.0),DL(0.0 0.0012504463 0.001 0.0012504463 -40.0)]
+V makePointVisible 0.001 0.0012504463
+V makePointVisible 0.001 0.0022504465
+A call c.updateEditableProperty e:LENGTH n:-51
+V setToolTipEditedPropertyValue DIAGONAL 0.0014142137
+V setAlignmentFeedback Room n1 0.001 0.0022504465 false
+V setAngleFeedback 0.001 0.0012504463 0.0 0.0012504463 0.001 0.0022504465
+V setDimensionLinesFeedback [DL(0.001 0.0022504465 0.001 0.0012504463 -40.0),DL(0.0 0.0012504463 0.001 0.0022504465 -40.0),DL(0.0 0.0012504463 0.001 0.0012504463 -40.0)]
+V makePointVisible 0.001 0.0012504463
+V makePointVisible 0.001 0.0022504465
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [0.0010000002,0.0014142137,90.0] 0.001 0.0022504465
+V setAlignmentFeedback Room n1 0.001 0.0022504465 false
+V setAngleFeedback 0.001 0.0012504463 0.0 0.0012504463 0.001 0.0022504465
+V setDimensionLinesFeedback [DL(0.001 0.0022504465 0.001 0.0012504463 -40.0),DL(0.0 0.0012504463 0.001 0.0022504465 -40.0),DL(0.0 0.0012504463 0.001 0.0012504463 -40.0)]
+V makePointVisible 0.001 0.0012504463
+V makePointVisible 0.001 0.0022504465
+A call c.updateEditableProperty e:LENGTH 0.0008383348467759788
+V setToolTipEditedPropertyValue DIAGONAL 0.0014142137
+V setAlignmentFeedback Room n1 0.001 0.0022504465 false
+V setAngleFeedback 0.001 0.0012504463 0.0 0.0012504463 0.001 0.0022504465
+V setDimensionLinesFeedback [DL(0.001 0.0022504465 0.001 0.0012504463 -40.0),DL(0.0 0.0012504463 0.001 0.0022504465 -40.0),DL(0.0 0.0012504463 0.001 0.0012504463 -40.0)]
+V makePointVisible 0.001 0.0012504463
+V makePointVisible 0.001 0.0022504465
+A call c.setDuplicationActivated true
+A dblclick 82.41857147216797 139.37240600585938
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 82.41857 139.3724 false
+A state
+RM n1 [[0.0, 0.0012504463], [0.001, 0.0012504463], [0.001, 0.0022504465]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.5
+A undo
+U undo Undo undoCreateRoomsName
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.5
+A redo
+U redo Redo undoCreateRoomsName
+M rooms ADD n1 0
+M selection n1
+V makeSelectionVisible
+A state
+RM n1 [[0.0, 0.0012504463], [0.001, 0.0012504463], [0.001, 0.0022504465]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.5
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A room r0 0,0;215.341796875,0;242.34019470214844,307.9585266113281;0,334.4476318359375
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 10
+V setScale 10.0
+V setCursor SELECTION
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move -12178.845703125 -0.011373993940651417
+V setAlignmentFeedback Room null -12178.846 -0.011373994 false
+A press -12178.845703125 -0.011373993940651417
+V deleteFeedback
+V setAlignmentFeedback Room null -12178.846 -0.011373994 false
+M selection
+A release -12178.845703125 -0.011373993940651417
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [-12178.846,-0.011373994] -12178.846 -0.011373994
+V setAlignmentFeedback Room null -12178.846 -0.011373994 true
+V makePointVisible -12178.846 -0.011373994
+A call c.updateEditableProperty e:X d:67.34934505075216
+V setAlignmentFeedback Room null 67.34934 -0.011373994 true
+V makePointVisible 67.34934 -0.011373994
+A call c.updateEditableProperty e:Y 289.3250427246094
+V setAlignmentFeedback Room null 67.34934 289.32504 true
+V makePointVisible 67.34934 289.32504
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [67.34934,289.32504] 67.34934 289.32504
+V setAlignmentFeedback Room null 67.34934 289.32504 true
+V makePointVisible 67.34934 289.32504
+A call c.updateEditableProperty e:ANGLE d:-65.32392550259829
+V setAlignmentFeedback Room null 67.34934 289.32504 true
+V makePointVisible 67.34934 289.32504
+A call c.setEditionActivated false
+M rooms ADD n1 1
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 367.34933 289.32504
+V setAlignmentFeedback Room n1 367.34933 289.32504 false
+V setDimensionLinesFeedback [DL(67.34934 289.32504 367.34933 289.32504 2.0)]
+V makePointVisible 67.34934 289.32504
+V makePointVisible 367.34933 289.32504
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 367.34933 289.32504
+V setAlignmentFeedback Room n1 367.34933 289.32504 false
+V setDimensionLinesFeedback [DL(67.34934 289.32504 367.34933 289.32504 2.0)]
+V makePointVisible 67.34934 289.32504
+V makePointVisible 367.34933 289.32504
+A call c.updateEditableProperty e:ANGLE n:153
+M n1 POINTS [[67.34934, 289.32504], [367.34933, 289.32504]] [[67.34934, 289.32504], [-199.95262, 153.1279]]
+V setAlignmentFeedback Room n1 -199.95262 153.1279 false
+V setDimensionLinesFeedback [DL(-199.95262 153.1279 67.34934 289.32504 -2.0)]
+V makePointVisible 67.34934 289.32504
+V makePointVisible -199.95262 153.1279
+A call c.setEditionActivated false
+M n1 POINTS [[67.34934, 289.32504], [-199.95262, 153.1279]] [[67.34934, 289.32504], [-199.95262, 153.1279], [-63.75548, -114.174065]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] -63.75548 -114.174065
+V setAlignmentFeedback Room n1 -63.75548 -114.174065 false
+V setAngleFeedback -199.95262 153.1279 67.34934 289.32504 -63.75548 -114.174065
+V setDimensionLinesFeedback [DL(-199.95262 153.1279 -63.75548 -114.174065 -2.0),DL(-63.75548 -114.174065 67.34934 289.32504 -2.0),DL(-199.95262 153.1279 67.34934 289.32504 2.0)]
+V makePointVisible -199.95262 153.1279
+V makePointVisible -63.75548 -114.174065
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] -63.75548 -114.174065
+V setAlignmentFeedback Room n1 -63.75548 -114.174065 false
+V setAngleFeedback -199.95262 153.1279 67.34934 289.32504 -63.75548 -114.174065
+V setDimensionLinesFeedback [DL(-199.95262 153.1279 -63.75548 -114.174065 -2.0),DL(-63.75548 -114.174065 67.34934 289.32504 -2.0),DL(-199.95262 153.1279 67.34934 289.32504 2.0)]
+V makePointVisible -199.95262 153.1279
+V makePointVisible -63.75548 -114.174065
+A call c.updateEditableProperty e:ANGLE n:-161
+M n1 POINTS [[67.34934, 289.32504], [-199.95262, 153.1279], [-63.75548, -114.174065]] [[67.34934, 289.32504], [-199.95262, 153.1279], [-497.03305, 111.375984]]
+V setToolTipEditedPropertyValue DIAGONAL 591.77136
+V setAlignmentFeedback Room n1 -497.03305 111.375984 false
+V setAngleFeedback -199.95262 153.1279 -497.03305 111.375984 67.34934 289.32504
+V setDimensionLinesFeedback [DL(-497.03305 111.375984 -199.95262 153.1279 -2.0),DL(-497.03305 111.375984 67.34934 289.32504 2.0),DL(-199.95262 153.1279 67.34934 289.32504 -2.0)]
+V makePointVisible -199.95262 153.1279
+V makePointVisible -497.03305 111.375984
+A call c.setEditionActivated false
+M n1 POINTS [[67.34934, 289.32504], [-199.95262, 153.1279], [-497.03305, 111.375984]] [[67.34934, 289.32504], [-199.95262, 153.1279]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -12178.846 -0.011373994 false
+A call c.setEditionActivated true
+V deleteFeedback
+V setAlignmentFeedback Room null -12178.846 -0.011373994 false
+M selection
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [-12178.846,-0.011373994] -12178.846 -0.011373994
+V setAlignmentFeedback Room null -12178.846 -0.011373994 true
+V makePointVisible -12178.846 -0.011373994
+A call c.updateEditableProperty e:ANGLE 41.649200439453125
+V setAlignmentFeedback Room null -12178.846 -0.011373994 true
+V makePointVisible -12178.846 -0.011373994
+A call c.setEditionActivated false
+M rooms ADD n2 1
+M n2 CEILING_VISIBLE true false
+M selection n2
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] -11878.846 -0.011373994
+V setAlignmentFeedback Room n2 -11878.846 -0.011373994 false
+V setDimensionLinesFeedback [DL(-12178.846 -0.011373994 -11878.846 -0.011373994 2.0)]
+V makePointVisible -12178.846 -0.011373994
+V makePointVisible -11878.846 -0.011373994
+A state
+RM r0 [[0.0, 0.0], [215.3418, 0.0], [242.3402, 307.95853], [0.0, 334.44763]] lvl=null
+RM n2 [[-12178.846, -0.011373994], [-11878.846, -0.011373994]] lvl=null
+S SEL n2 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=10.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+RM r0 [[0.0, 0.0], [215.3418, 0.0], [242.3402, 307.95853], [0.0, 334.44763]] lvl=null
+RM n2 [[-12178.846, -0.011373994], [-11878.846, -0.011373994]] lvl=null
+S SEL n2 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=10.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+RM r0 [[0.0, 0.0], [215.3418, 0.0], [242.3402, 307.95853], [0.0, 334.44763]] lvl=null
+RM n2 [[-12178.846, -0.011373994], [-11878.846, -0.011373994]] lvl=null
+S SEL n2 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=10.0
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (3)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 0.05993323028087616 456.72564697265625
+V setAlignmentFeedback Room null 0.05993323 456.72565 false
+A press 0.05993323028087616 456.72564697265625 magnet
+V deleteFeedback
+V setAlignmentFeedback Room null 0.05993323 456.72565 false
+M selection
+A release 0.05993323028087616 456.72564697265625
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.05993323,456.72565] 0.05993323 456.72565
+V setAlignmentFeedback Room null 0.05993323 456.72565 true
+V makePointVisible 0.05993323 456.72565
+A call c.updateEditableProperty e:X 72.22012329101562
+V setAlignmentFeedback Room null 72.22012 456.72565 true
+V makePointVisible 72.22012 456.72565
+A call c.updateEditableProperty e:Y 0.001342620700597763
+V setAlignmentFeedback Room null 72.22012 0.0013426207 true
+V makePointVisible 72.22012 0.0013426207
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [72.22012,0.0013426207] 72.22012 0.0013426207
+V setAlignmentFeedback Room null 72.22012 0.0013426207 true
+V makePointVisible 72.22012 0.0013426207
+A call c.updateEditableProperty e:LENGTH d:177.83456416800618
+V setAlignmentFeedback Room null 72.22012 0.0013426207 true
+V makePointVisible 72.22012 0.0013426207
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 372.22012 0.0013426207
+V setAlignmentFeedback Room n1 372.22012 0.0013426207 false
+V setDimensionLinesFeedback [DL(72.22012 0.0013426207 372.22012 0.0013426207 20.0)]
+V makePointVisible 72.22012 0.0013426207
+V makePointVisible 372.22012 0.0013426207
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 372.22012 0.0013426207
+V setAlignmentFeedback Room n1 372.22012 0.0013426207 false
+V setDimensionLinesFeedback [DL(72.22012 0.0013426207 372.22012 0.0013426207 20.0)]
+V makePointVisible 72.22012 0.0013426207
+V makePointVisible 372.22012 0.0013426207
+A call c.updateEditableProperty e:ANGLE n:126
+M n1 POINTS [[72.22012, 0.0013426207], [372.22012, 0.0013426207]] [[72.22012, 0.0013426207], [-104.115456, -242.70375]]
+V setAlignmentFeedback Room n1 -104.115456 -242.70375 false
+V setDimensionLinesFeedback [DL(-104.115456 -242.70375 72.22012 0.0013426207 -20.0)]
+V makePointVisible 72.22012 0.0013426207
+V makePointVisible -104.115456 -242.70375
+A call c.setEditionActivated false
+M n1 POINTS [[72.22012, 0.0013426207], [-104.115456, -242.70375]] [[72.22012, 0.0013426207], [-104.115456, -242.70375], [138.58965, -419.03934]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] 138.58965 -419.03934
+V setAlignmentFeedback Room n1 138.58965 -419.03934 false
+V setAngleFeedback -104.115456 -242.70375 72.22012 0.0013426207 138.58965 -419.03934
+V setDimensionLinesFeedback [DL(-104.115456 -242.70375 138.58965 -419.03934 -20.0),DL(72.22012 0.0013426207 138.58965 -419.03934 20.0),DL(-104.115456 -242.70375 72.22012 0.0013426207 20.0)]
+V makePointVisible -104.115456 -242.70375
+V makePointVisible 138.58965 -419.03934
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] 138.58965 -419.03934
+V setAlignmentFeedback Room n1 138.58965 -419.03934 false
+V setAngleFeedback -104.115456 -242.70375 72.22012 0.0013426207 138.58965 -419.03934
+V setDimensionLinesFeedback [DL(-104.115456 -242.70375 138.58965 -419.03934 -20.0),DL(72.22012 0.0013426207 138.58965 -419.03934 20.0),DL(-104.115456 -242.70375 72.22012 0.0013426207 20.0)]
+V makePointVisible -104.115456 -242.70375
+V makePointVisible 138.58965 -419.03934
+A call c.updateEditableProperty e:ANGLE -0.0
+M n1 POINTS [[72.22012, 0.0013426207], [-104.115456, -242.70375], [138.58965, -419.03934]] [[72.22012, 0.0013426207], [-104.115456, -242.70375], [72.22012, 0.001348091]]
+V setToolTipEditedPropertyValue DIAGONAL 5.470356E-6
+V setAlignmentFeedback Room n1 72.22012 0.001348091 false
+V setAngleFeedback -104.115456 -242.70375 72.22012 0.001348091 72.22012 0.0013426207
+V setDimensionLinesFeedback [DL(-104.115456 -242.70375 72.22012 0.001348091 20.0),DL(72.22012 0.001348091 72.22012 0.0013426207 20.0),DL(-104.115456 -242.70375 72.22012 0.0013426207 20.0)]
+V makePointVisible -104.115456 -242.70375
+V makePointVisible 72.22012 0.001348091
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,5.470356E-6,0.0] 72.22012 0.001348091
+V setAlignmentFeedback Room n1 72.22012 0.001348091 false
+V setAngleFeedback -104.115456 -242.70375 72.22012 0.001348091 72.22012 0.0013426207
+V setDimensionLinesFeedback [DL(-104.115456 -242.70375 72.22012 0.001348091 20.0),DL(72.22012 0.001348091 72.22012 0.0013426207 20.0),DL(-104.115456 -242.70375 72.22012 0.0013426207 20.0)]
+V makePointVisible -104.115456 -242.70375
+V makePointVisible 72.22012 0.001348091
+A call c.updateEditableProperty e:LENGTH d:133.15133191645145
+M n1 POINTS [[72.22012, 0.0013426207], [-104.115456, -242.70375], [72.22012, 0.001348091]] [[72.22012, 0.0013426207], [-104.115456, -242.70375], [-25.851065, -134.98206]]
+V setToolTipEditedPropertyValue DIAGONAL 166.84866
+V setAlignmentFeedback Room n1 -25.851065 -134.98206 false
+V setAngleFeedback -104.115456 -242.70375 -25.851065 -134.98206 72.22012 0.0013426207
+V setDimensionLinesFeedback [DL(-104.115456 -242.70375 -25.851065 -134.98206 20.0),DL(-25.851065 -134.98206 72.22012 0.0013426207 20.0),DL(-104.115456 -242.70375 72.22012 0.0013426207 20.0)]
+V makePointVisible -104.115456 -242.70375
+V makePointVisible -25.851065 -134.98206
+A dblclick 0.05993323028087616 456.72564697265625
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.05993323 456.72565 false
+A state
+RM n1 [[72.22012, 0.0013426207], [-104.115456, -242.70375], [-25.851065, -134.98206]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+U undo Undo undoCreateRoomsName
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A redo
+U redo Redo undoCreateRoomsName
+M rooms ADD n1 0
+M selection n1
+V makeSelectionVisible
+A state
+RM n1 [[72.22012, 0.0013426207], [-104.115456, -242.70375], [-25.851065, -134.98206]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (4)
+A prefs unit=CENTIMETER magnetism=false
+A wall w0 59.59394836425781 89.63436889648438 15.333005905151367 42.586280822753906 18.128389358520508 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 372.1468200683594 26.986845016479492
+V setAlignmentFeedback Room null 372.14682 26.986845 false
+A press 372.1468200683594 26.986845016479492
+V deleteFeedback
+V setAlignmentFeedback Room null 372.14682 26.986845 false
+M selection
+A release 372.1468200683594 26.986845016479492
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [372.14682,26.986845] 372.14682 26.986845
+V setAlignmentFeedback Room null 372.14682 26.986845 true
+V makePointVisible 372.14682 26.986845
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [372.14682,26.986845] 372.14682 26.986845
+V setAlignmentFeedback Room null 372.14682 26.986845 true
+V makePointVisible 372.14682 26.986845
+A call c.updateEditableProperty e:LENGTH 0.001884537166915834
+V setAlignmentFeedback Room null 372.14682 26.986845 true
+V makePointVisible 372.14682 26.986845
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.00003,0.0] 672.14685 26.986845
+V setAlignmentFeedback Room n1 672.14685 26.986845 false
+V setDimensionLinesFeedback [DL(372.14682 26.986845 672.14685 26.986845 20.0)]
+V makePointVisible 372.14682 26.986845
+V makePointVisible 672.14685 26.986845
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.00003,0.0] 672.14685 26.986845
+V setAlignmentFeedback Room n1 672.14685 26.986845 false
+V setDimensionLinesFeedback [DL(372.14682 26.986845 672.14685 26.986845 20.0)]
+V makePointVisible 372.14682 26.986845
+V makePointVisible 672.14685 26.986845
+A call c.updateEditableProperty e:DIAGONAL n:106
+V setAlignmentFeedback Room n1 672.14685 26.986845 false
+V setDimensionLinesFeedback [DL(372.14682 26.986845 672.14685 26.986845 20.0)]
+V makePointVisible 372.14682 26.986845
+V makePointVisible 672.14685 26.986845
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.00003,0.0] 672.14685 26.986845
+V setAlignmentFeedback Room n1 672.14685 26.986845 false
+V setDimensionLinesFeedback [DL(372.14682 26.986845 672.14685 26.986845 20.0)]
+V makePointVisible 372.14682 26.986845
+V makePointVisible 672.14685 26.986845
+A call c.updateEditableProperty e:DIAGONAL 265.5538330078125
+V setAlignmentFeedback Room n1 672.14685 26.986845 false
+V setDimensionLinesFeedback [DL(372.14682 26.986845 672.14685 26.986845 20.0)]
+V makePointVisible 372.14682 26.986845
+V makePointVisible 672.14685 26.986845
+A call c.setEditionActivated false
+M n1 POINTS [[372.14682, 26.986845], [672.14685, 26.986845]] [[372.14682, 26.986845], [672.14685, 26.986845], [672.14685, 326.98688]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.00003,424.2641,90.0] 672.14685 326.98688
+V setAlignmentFeedback Room n1 672.14685 326.98688 false
+V setAngleFeedback 672.14685 26.986845 372.14682 26.986845 672.14685 326.98688
+V setDimensionLinesFeedback [DL(672.14685 326.98688 672.14685 26.986845 20.0),DL(372.14682 26.986845 672.14685 326.98688 20.0),DL(372.14682 26.986845 672.14685 26.986845 -20.0)]
+V makePointVisible 672.14685 26.986845
+V makePointVisible 672.14685 326.98688
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.00003,424.2641,90.0] 672.14685 326.98688
+V setAlignmentFeedback Room n1 672.14685 326.98688 false
+V setAngleFeedback 672.14685 26.986845 372.14682 26.986845 672.14685 326.98688
+V setDimensionLinesFeedback [DL(672.14685 326.98688 672.14685 26.986845 20.0),DL(372.14682 26.986845 672.14685 326.98688 20.0),DL(372.14682 26.986845 672.14685 26.986845 -20.0)]
+V makePointVisible 672.14685 26.986845
+V makePointVisible 672.14685 326.98688
+A call c.updateEditableProperty e:DIAGONAL d:338.4438330307603
+M n1 POINTS [[372.14682, 26.986845], [672.14685, 26.986845], [672.14685, 326.98688]] [[372.14682, 26.986845], [672.14685, 26.986845], [563.05383, 306.44836]]
+V setToolTipEditedPropertyValue ANGLE 69.0
+V setAlignmentFeedback Room n1 563.05383 306.44836 false
+V setAngleFeedback 672.14685 26.986845 372.14682 26.986845 563.05383 306.44836
+V setDimensionLinesFeedback [DL(563.05383 306.44836 672.14685 26.986845 20.0),DL(372.14682 26.986845 563.05383 306.44836 20.0),DL(372.14682 26.986845 672.14685 26.986845 -20.0)]
+V makePointVisible 672.14685 26.986845
+V makePointVisible 563.05383 306.44836
+A call c.setEditionActivated false
+M n1 POINTS [[372.14682, 26.986845], [672.14685, 26.986845], [563.05383, 306.44836]] [[372.14682, 26.986845], [672.14685, 26.986845]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 372.14682 26.986845 false
+A call c.setEditionActivated false
+A state
+W w0 59.59395 89.63437 15.333006 42.58628 th=18.12839 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+W w0 59.59395 89.63437 15.333006 42.58628 th=18.12839 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+W w0 59.59395 89.63437 15.333006 42.58628 th=18.12839 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (5)
+A prefs unit=INCH magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 114.01887512207031 100
+V setAlignmentFeedback Room null 114.018875 100.0 false
+A press 114.01887512207031 100
+V deleteFeedback
+V setAlignmentFeedback Room null 114.018875 100.0 false
+M selection
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [304.8,0.0] 418.81885 100.0
+V setAlignmentFeedback Room n1 418.81885 100.0 false
+V setDimensionLinesFeedback [DL(114.018875 100.0 418.81885 100.0 20.0)]
+V makePointVisible 114.018875 100.0
+V makePointVisible 418.81885 100.0
+A state
+RM n1 [[114.018875, 100.0], [418.81885, 100.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (6)
+A prefs unit=CENTIMETER magnetism=false
+A wall w0 194.66110229492188 43.063472747802734 100.8947982788086 183.47442626953125 21.365676879882812 250
+A room r0 0,0;295.8717041015625,0;301.3244323730469,257.4935302734375;0,254.2762451171875
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 12368.822265625 6091.43017578125
+V setAlignmentFeedback Room null 12368.822 6091.43 false
+A press 12368.822265625 6091.43017578125 align
+V deleteFeedback
+V setAlignmentFeedback Room null 12368.822 6091.43 false
+M selection
+A release 12368.822265625 6091.43017578125
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [12368.822,6091.43] 12368.822 6091.43
+V setAlignmentFeedback Room null 12368.822 6091.43 true
+V makePointVisible 12368.822 6091.43
+A call c.updateEditableProperty e:X 0.0016473558498546481
+V setAlignmentFeedback Room null 0.0016473558 6091.43 true
+V makePointVisible 0.0016473558 6091.43
+A call c.updateEditableProperty e:Y d:0.0009120668047107757
+V setAlignmentFeedback Room null 0.0016473558 9.120668E-4 true
+V makePointVisible 0.0016473558 9.120668E-4
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0016473558,9.120668E-4] 0.0016473558 9.120668E-4
+V setAlignmentFeedback Room null 0.0016473558 9.120668E-4 true
+V makePointVisible 0.0016473558 9.120668E-4
+A call c.updateEditableProperty e:ANGLE -0.0
+V setAlignmentFeedback Room null 0.0016473558 9.120668E-4 true
+V makePointVisible 0.0016473558 9.120668E-4
+A call c.setEditionActivated false
+M rooms ADD n1 1
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.00165 9.120668E-4
+V setAlignmentFeedback Room n1 300.00165 9.120668E-4 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 300.00165 9.120668E-4 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 300.00165 9.120668E-4
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.00165 9.120668E-4
+V setAlignmentFeedback Room n1 300.00165 9.120668E-4 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 300.00165 9.120668E-4 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 300.00165 9.120668E-4
+A call c.updateEditableProperty e:ANGLE d:36.988316187635064
+M n1 POINTS [[0.0016473558, 9.120668E-4], [300.00165, 9.120668E-4]] [[0.0016473558, 9.120668E-4], [239.62912, -180.49474]]
+V setAlignmentFeedback Room n1 239.62912 -180.49474 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 239.62912 -180.49474 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 239.62912 -180.49474
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,37.0] 239.62912 -180.49474
+V setAlignmentFeedback Room n1 239.62912 -180.49474 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 239.62912 -180.49474 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 239.62912 -180.49474
+A call c.updateEditableProperty e:LENGTH d:126.87177574262023
+M n1 POINTS [[0.0016473558, 9.120668E-4], [239.62912, -180.49474]] [[0.0016473558, 9.120668E-4], [101.341515, -76.331764]]
+V setAlignmentFeedback Room n1 101.341515 -76.331764 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 101.341515 -76.331764 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 101.341515 -76.331764
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [126.87177,37.0] 101.341515 -76.331764
+V setAlignmentFeedback Room n1 101.341515 -76.331764 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 101.341515 -76.331764 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 101.341515 -76.331764
+A call c.updateEditableProperty e:DIAGONAL n:278
+V setAlignmentFeedback Room n1 101.341515 -76.331764 false
+V setDimensionLinesFeedback [DL(0.0016473558 9.120668E-4 101.341515 -76.331764 10.0)]
+V makePointVisible 0.0016473558 9.120668E-4
+V makePointVisible 101.341515 -76.331764
+A call c.setEditionActivated false
+M n1 POINTS [[0.0016473558, 9.120668E-4], [101.341515, -76.331764]] [[0.0016473558, 9.120668E-4], [101.341515, -76.331764], [177.6742, 25.008102]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [126.87177,179.42378,90.0] 177.6742 25.008102
+V setAlignmentFeedback Room n1 177.6742 25.008102 false
+V setAngleFeedback 101.341515 -76.331764 0.0016473558 9.120668E-4 177.6742 25.008102
+V setDimensionLinesFeedback [DL(101.341515 -76.331764 177.6742 25.008102 -10.0),DL(0.0016473558 9.120668E-4 177.6742 25.008102 10.0),DL(0.0016473558 9.120668E-4 101.341515 -76.331764 -10.0)]
+V makePointVisible 101.341515 -76.331764
+V makePointVisible 177.6742 25.008102
+A call c.setEditionActivated false
+M n1 POINTS [[0.0016473558, 9.120668E-4], [101.341515, -76.331764], [177.6742, 25.008102]] [[0.0016473558, 9.120668E-4], [101.341515, -76.331764]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 12368.822 6091.43 false
+A state
+W w0 194.6611 43.063473 100.8948 183.47443 th=21.365677 h=250.0 arc=null start=null end=null lvl=null
+RM r0 [[0.0, 0.0], [295.8717, 0.0], [301.32443, 257.49353], [0.0, 254.27625]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=2.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+W w0 194.6611 43.063473 100.8948 183.47443 th=21.365677 h=250.0 arc=null start=null end=null lvl=null
+RM r0 [[0.0, 0.0], [295.8717, 0.0], [301.32443, 257.49353], [0.0, 254.27625]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=2.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+W w0 194.6611 43.063473 100.8948 183.47443 th=21.365677 h=250.0 arc=null start=null end=null lvl=null
+RM r0 [[0.0, 0.0], [295.8717, 0.0], [301.32443, 257.49353], [0.0, 254.27625]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=2.0
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (7)
+A prefs unit=CENTIMETER magnetism=false
+A wall w0 50.3864860534668 138.08424377441406 57.84895706176758 107.822265625 6.995728015899658 250
+A room r0 0,0;361.7676696777344,0;362.5406799316406,239.8484649658203;0,202.88760375976562
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.1
+V setScale 0.1
+V setCursor SELECTION
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 5.677326202392578 460.4521789550781
+V setAlignmentFeedback Room null 5.677326 460.45218 false
+A press 5.677326202392578 460.4521789550781 align
+V deleteFeedback
+V setAlignmentFeedback Room null 5.677326 460.45218 false
+M selection
+A release 5.677326202392578 460.4521789550781
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [5.677326,460.45218] 5.677326 460.45218
+V setAlignmentFeedback Room null 5.677326 460.45218 true
+V makePointVisible 5.677326 460.45218
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [5.677326,460.45218] 5.677326 460.45218
+V setAlignmentFeedback Room null 5.677326 460.45218 true
+V makePointVisible 5.677326 460.45218
+A call c.updateEditableProperty e:LENGTH n:132
+V setAlignmentFeedback Room null 5.677326 460.45218 true
+V makePointVisible 5.677326 460.45218
+A call c.setEditionActivated false
+M rooms ADD n1 1
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 305.67734 460.45218
+V setAlignmentFeedback Room n1 305.67734 460.45218 false
+V setDimensionLinesFeedback [DL(5.677326 460.45218 305.67734 460.45218 200.0)]
+V makePointVisible 5.677326 460.45218
+V makePointVisible 305.67734 460.45218
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 305.67734 460.45218
+V setAlignmentFeedback Room n1 305.67734 460.45218 false
+V setDimensionLinesFeedback [DL(5.677326 460.45218 305.67734 460.45218 200.0)]
+V makePointVisible 5.677326 460.45218
+V makePointVisible 305.67734 460.45218
+A call c.updateEditableProperty e:ANGLE -0.0
+V setAlignmentFeedback Room n1 305.67734 460.45218 false
+V setDimensionLinesFeedback [DL(5.677326 460.45218 305.67734 460.45218 200.0)]
+V makePointVisible 5.677326 460.45218
+V makePointVisible 305.67734 460.45218
+A call c.setEditionActivated false
+M n1 POINTS [[5.677326, 460.45218], [305.67734, 460.45218]] [[5.677326, 460.45218], [305.67734, 460.45218], [305.67734, 760.45215]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [299.99997,424.26407,90.0] 305.67734 760.45215
+V setAlignmentFeedback Room n1 305.67734 760.45215 false
+V setAngleFeedback 305.67734 460.45218 5.677326 460.45218 305.67734 760.45215
+V setDimensionLinesFeedback [DL(305.67734 760.45215 305.67734 460.45218 200.0),DL(5.677326 460.45218 305.67734 760.45215 200.0),DL(5.677326 460.45218 305.67734 460.45218 -200.0)]
+V makePointVisible 305.67734 460.45218
+V makePointVisible 305.67734 760.45215
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [299.99997,424.26407,90.0] 305.67734 760.45215
+V setAlignmentFeedback Room n1 305.67734 760.45215 false
+V setAngleFeedback 305.67734 460.45218 5.677326 460.45218 305.67734 760.45215
+V setDimensionLinesFeedback [DL(305.67734 760.45215 305.67734 460.45218 200.0),DL(5.677326 460.45218 305.67734 760.45215 200.0),DL(5.677326 460.45218 305.67734 460.45218 -200.0)]
+V makePointVisible 305.67734 460.45218
+V makePointVisible 305.67734 760.45215
+A call c.updateEditableProperty e:ANGLE d:46.48638619109988
+M n1 POINTS [[5.677326, 460.45218], [305.67734, 460.45218], [305.67734, 760.45215]] [[5.677326, 460.45218], [305.67734, 460.45218], [99.119286, 678.0154]]
+V setToolTipEditedPropertyValue DIAGONAL 236.78079
+V setAlignmentFeedback Room n1 99.119286 678.0154 false
+V setAngleFeedback 305.67734 460.45218 5.677326 460.45218 99.119286 678.0154
+V setDimensionLinesFeedback [DL(99.119286 678.0154 305.67734 460.45218 200.0),DL(5.677326 460.45218 99.119286 678.0154 200.0),DL(5.677326 460.45218 305.67734 460.45218 -200.0)]
+V makePointVisible 305.67734 460.45218
+V makePointVisible 99.119286 678.0154
+A call c.setDuplicationActivated true
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [299.99997,236.78079,46.0] 99.119286 678.0154
+V setAlignmentFeedback Room n1 99.119286 678.0154 false
+V setAngleFeedback 305.67734 460.45218 5.677326 460.45218 99.119286 678.0154
+V setDimensionLinesFeedback [DL(99.119286 678.0154 305.67734 460.45218 200.0),DL(5.677326 460.45218 99.119286 678.0154 200.0),DL(5.677326 460.45218 305.67734 460.45218 -200.0)]
+V makePointVisible 305.67734 460.45218
+V makePointVisible 99.119286 678.0154
+A call c.updateEditableProperty e:DIAGONAL d:316.5888477116823
+M n1 POINTS [[5.677326, 460.45218], [305.67734, 460.45218], [99.119286, 678.0154]] [[5.677326, 460.45218], [305.67734, 460.45218], [172.72485, 729.3827]]
+V setToolTipEditedPropertyValue ANGLE 64.0
+V setAlignmentFeedback Room n1 172.72485 729.3827 false
+V setAngleFeedback 305.67734 460.45218 5.677326 460.45218 172.72485 729.3827
+V setDimensionLinesFeedback [DL(172.72485 729.3827 305.67734 460.45218 200.0),DL(5.677326 460.45218 172.72485 729.3827 200.0),DL(5.677326 460.45218 305.67734 460.45218 -200.0)]
+V makePointVisible 305.67734 460.45218
+V makePointVisible 172.72485 729.3827
+A escape
+M n1 POINTS [[5.677326, 460.45218], [305.67734, 460.45218], [172.72485, 729.3827]] [[5.677326, 460.45218], [305.67734, 460.45218]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 5.677326 460.45218 false
+A state
+W w0 50.386486 138.08424 57.848957 107.822266 th=6.995728 h=250.0 arc=null start=null end=null lvl=null
+RM r0 [[0.0, 0.0], [361.76767, 0.0], [362.54068, 239.84846], [0.0, 202.8876]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+W w0 50.386486 138.08424 57.848957 107.822266 th=6.995728 h=250.0 arc=null start=null end=null lvl=null
+RM r0 [[0.0, 0.0], [361.76767, 0.0], [362.54068, 239.84846], [0.0, 202.8876]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+W w0 50.386486 138.08424 57.848957 107.822266 th=6.995728 h=250.0 arc=null start=null end=null lvl=null
+RM r0 [[0.0, 0.0], [361.76767, 0.0], [362.54068, 239.84846], [0.0, 202.8876]] lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
+@ a room drawn by the mouse or by typed values: a witness of RoomDrawingState's float steps (8)
+A prefs unit=CENTIMETER magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.1
+V setScale 0.1
+V setCursor SELECTION
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move -0.4821452796459198 -0.28803691267967224
+V setAlignmentFeedback Room null -0.48214528 -0.2880369 false
+A press -0.4821452796459198 -0.28803691267967224 magnet
+V deleteFeedback
+V setAlignmentFeedback Room null -0.48214528 -0.2880369 false
+M selection
+A release -0.4821452796459198 -0.28803691267967224
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [-0.48214528,-0.2880369] -0.48214528 -0.2880369
+V setAlignmentFeedback Room null -0.48214528 -0.2880369 true
+V makePointVisible -0.48214528 -0.2880369
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [-0.48214528,-0.2880369] -0.48214528 -0.2880369
+V setAlignmentFeedback Room null -0.48214528 -0.2880369 true
+V makePointVisible -0.48214528 -0.2880369
+A call c.updateEditableProperty e:DIAGONAL -0.43804410099983215
+V setAlignmentFeedback Room null -0.48214528 -0.2880369 true
+V makePointVisible -0.48214528 -0.2880369
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 299.51785 -0.2880369
+V setAlignmentFeedback Room n1 299.51785 -0.2880369 false
+V setDimensionLinesFeedback [DL(-0.48214528 -0.2880369 299.51785 -0.2880369 200.0)]
+V makePointVisible -0.48214528 -0.2880369
+V makePointVisible 299.51785 -0.2880369
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 299.51785 -0.2880369
+V setAlignmentFeedback Room n1 299.51785 -0.2880369 false
+V setDimensionLinesFeedback [DL(-0.48214528 -0.2880369 299.51785 -0.2880369 200.0)]
+V makePointVisible -0.48214528 -0.2880369
+V makePointVisible 299.51785 -0.2880369
+A call c.updateEditableProperty e:ANGLE -0.0
+V setAlignmentFeedback Room n1 299.51785 -0.2880369 false
+V setDimensionLinesFeedback [DL(-0.48214528 -0.2880369 299.51785 -0.2880369 200.0)]
+V makePointVisible -0.48214528 -0.2880369
+V makePointVisible 299.51785 -0.2880369
+A call c.setEditionActivated false
+M n1 POINTS [[-0.48214528, -0.2880369], [299.51785, -0.2880369]] [[-0.48214528, -0.2880369], [299.51785, -0.2880369], [299.51785, 299.71198]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] 299.51785 299.71198
+V setAlignmentFeedback Room n1 299.51785 299.71198 false
+V setAngleFeedback 299.51785 -0.2880369 -0.48214528 -0.2880369 299.51785 299.71198
+V setDimensionLinesFeedback [DL(299.51785 299.71198 299.51785 -0.2880369 200.0),DL(-0.48214528 -0.2880369 299.51785 299.71198 200.0),DL(-0.48214528 -0.2880369 299.51785 -0.2880369 -200.0)]
+V makePointVisible 299.51785 -0.2880369
+V makePointVisible 299.51785 299.71198
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] 299.51785 299.71198
+V setAlignmentFeedback Room n1 299.51785 299.71198 false
+V setAngleFeedback 299.51785 -0.2880369 -0.48214528 -0.2880369 299.51785 299.71198
+V setDimensionLinesFeedback [DL(299.51785 299.71198 299.51785 -0.2880369 200.0),DL(-0.48214528 -0.2880369 299.51785 299.71198 200.0),DL(-0.48214528 -0.2880369 299.51785 -0.2880369 -200.0)]
+V makePointVisible 299.51785 -0.2880369
+V makePointVisible 299.51785 299.71198
+A call c.updateEditableProperty e:LENGTH 212.66207885742188
+M n1 POINTS [[-0.48214528, -0.2880369], [299.51785, -0.2880369], [299.51785, 299.71198]] [[-0.48214528, -0.2880369], [299.51785, -0.2880369], [299.51785, 212.37404]]
+V setToolTipEditedPropertyValue DIAGONAL 367.72974
+V setAlignmentFeedback Room n1 299.51785 212.37404 false
+V setAngleFeedback 299.51785 -0.2880369 -0.48214528 -0.2880369 299.51785 212.37404
+V setDimensionLinesFeedback [DL(299.51785 212.37404 299.51785 -0.2880369 200.0),DL(-0.48214528 -0.2880369 299.51785 212.37404 200.0),DL(-0.48214528 -0.2880369 299.51785 -0.2880369 -200.0)]
+V makePointVisible 299.51785 -0.2880369
+V makePointVisible 299.51785 212.37404
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [212.66208,367.72974,90.0] 299.51785 212.37404
+V setAlignmentFeedback Room n1 299.51785 212.37404 false
+V setAngleFeedback 299.51785 -0.2880369 -0.48214528 -0.2880369 299.51785 212.37404
+V setDimensionLinesFeedback [DL(299.51785 212.37404 299.51785 -0.2880369 200.0),DL(-0.48214528 -0.2880369 299.51785 212.37404 200.0),DL(-0.48214528 -0.2880369 299.51785 -0.2880369 -200.0)]
+V makePointVisible 299.51785 -0.2880369
+V makePointVisible 299.51785 212.37404
+A call c.updateEditableProperty e:DIAGONAL 237.98587036132812
+M n1 POINTS [[-0.48214528, -0.2880369], [299.51785, -0.2880369], [299.51785, 212.37404]] [[-0.48214528, -0.2880369], [299.51785, -0.2880369], [168.53806, 167.25137]]
+V setToolTipEditedPropertyValue ANGLE 52.0
+V setAlignmentFeedback Room n1 168.53806 167.25137 false
+V setAngleFeedback 299.51785 -0.2880369 -0.48214528 -0.2880369 168.53806 167.25137
+V setDimensionLinesFeedback [DL(168.53806 167.25137 299.51785 -0.2880369 200.0),DL(-0.48214528 -0.2880369 168.53806 167.25137 200.0),DL(-0.48214528 -0.2880369 299.51785 -0.2880369 -200.0)]
+V makePointVisible 299.51785 -0.2880369
+V makePointVisible 168.53806 167.25137
+A call c.setEditionActivated false
+M n1 POINTS [[-0.48214528, -0.2880369], [299.51785, -0.2880369], [168.53806, 167.25137]] [[-0.48214528, -0.2880369], [299.51785, -0.2880369]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -0.48214528 -0.2880369 false
+A escape
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=0.1
