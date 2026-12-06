@@ -13514,7 +13514,7 @@ namespace PlanController {
         }
 
         getToolTipFeedbackText(power: number): string {
-            return CoreTools.format(this.lightPowerToolTipFeedback, Math.round(Math.fround(power * 100))); // Java's float product (PlanController.java:12266, defect 508)
+            return CoreTools.format(this.lightPowerToolTipFeedback, Math.roundToInt(Math.fround(power * 100))); // Java's float product (defect 508) and int Math.round(float) (defect 509) (PlanController.java:12266)
         }
 
         constructor(__parent: any) {

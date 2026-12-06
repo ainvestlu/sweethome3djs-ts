@@ -68205,3 +68205,35 @@ V setResizeIndicatorVisible true
 A state
 P lt1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
 S SEL lt1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a light's power changed by the mouse to a NaN point: the tool tip shows Java's int Math.round of NaN percent, 0 (defect 509)
+A piece lt1 60 40 80 100 100 0 0.4 kind=light power=0.5
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select lt1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lt1
+A press 65 105
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'lightPowerToolTipFeedback=50' 65.0 105.0
+A move NaN 115
+M lt1 POWER 0.5 NaN
+V makePointVisible NaN 115.0
+V setToolTipFeedback 'lightPowerToolTipFeedback=0' NaN 115.0
+A move 85 125
+M lt1 POWER NaN 0.7
+V makePointVisible 85.0 125.0
+V setToolTipFeedback 'lightPowerToolTipFeedback=70' 85.0 125.0
+A release 85 125
+U posted undoLightPowerModificationName undo=Undo undoLightPowerModificationName redo=Redo undoLightPowerModificationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P lt1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
+S SEL lt1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

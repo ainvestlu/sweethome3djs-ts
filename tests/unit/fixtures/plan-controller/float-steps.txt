@@ -841,3 +841,4 @@
 # pinned   task6 :13479 Math.fround(Math.fround(deltaX / 100.0) * this.__parent.getS | killed by 2 scenario(s) (defect 508)
 # pinned   task6 :13479 Math.fround(deltaX / 100.0) * this.__parent.getScale())); | killed by 1 scenario(s) (defect 508)
 # pinned   task6 :13517 Math.fround(power * 100))); // Java's float product (PlanCon | killed by 2 scenario(s) (defect 508)
+# pinned   task6 :13517 Math.fround(power * 100))); // Java's float product (defect  | killed by 2 scenario(s) (defect 509)
