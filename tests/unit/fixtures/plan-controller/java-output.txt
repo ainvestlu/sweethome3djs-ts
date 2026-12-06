@@ -68878,3 +68878,127 @@ V setCursor SELECTION
 V setResizeIndicatorVisible true
 A state
 S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 515, the observer's pitch changed by the mouse: a witness (1)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 0
+A call obs.setPitch -1.1860947608947754
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 225.78570556640625 200
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=-68' 225.7857 200.0
+A move 225.78570556640625 178.91644287109375
+V makeSelectionVisible
+M obs PITCH -1.1860948 -1.3700835
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=-78' 225.7857 178.91644
+A release 225.78570556640625 178.91644287109375
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 515, the observer's pitch changed by the mouse: a witness (2)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 22.617036819458008
+A call obs.setY 32.75375747680664
+A call obs.setYaw 4.388296604156494
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 14.405611038208008 8.310442924499512
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=11' 14.405611 8.310443
+A move 37.970394134521484 19.878028869628906
+V makeSelectionVisible
+M obs PITCH 0.19634955 0.35913923
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=21' 37.970394 19.878029
+A move -21.53117561340332 -30.43539810180664
+V makeSelectionVisible
+M obs PITCH 0.35913923 0.00674251
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=0' -21.531176 -30.435398
+A move 9.500432968139648 2.4721755981445312
+V makeSelectionVisible
+M obs PITCH 0.00674251 0.17199673
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=10' 9.500433 2.4721756
+A release -0.7579259872436523 -2.1417598724365234
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 515, the observer's pitch changed by the mouse: a witness (3)
+A prefs unit=CENTIMETER magnetism=true
+A call obs.setX 7.661725997924805
+A call obs.setY 149.23187255859375
+A call obs.setYaw 2.226341485977173
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press -8.057032585144043 169.672607421875 dup magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=11' -8.057033 169.6726
+A move -16.1978759765625 197.7356719970703
+V makeSelectionVisible
+M obs PITCH 0.19634955 0.10337908
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=6' -16.197876 197.73567
+A move 23.43844985961914 155.50912475585938
+V makeSelectionVisible
+M obs PITCH 0.10337908 0.053817004
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=3' 23.43845 155.50912
+A move 17.751453399658203 180.25865173339844
+V makeSelectionVisible
+M obs PITCH 0.053817004 -0.038501572
+V setToolTipFeedback 'cameraPitchRotationToolTipFeedback=-2' 17.751453 180.25865
+A call c.setAlignmentActivated true
+A release 21.194801330566406 161.40597534179688
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

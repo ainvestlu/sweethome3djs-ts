@@ -13947,7 +13947,8 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            let newPitch: number = <number>(this.oldPitch + (y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedCamera.getYaw()) * Math.PI / 360 - (x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedCamera.getYaw()) * Math.PI / 360);
+            // Java's float differences and cast (PlanController.java:12568-12570, defect 515)
+            let newPitch: number = Math.fround(this.oldPitch + Math.fround(y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedCamera.getYaw()) * Math.PI / 360 - Math.fround(x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedCamera.getYaw()) * Math.PI / 360);
             newPitch = Math.max(newPitch, -<number>Math.PI / 2);
             newPitch = Math.min(newPitch, <number>Math.PI / 2);
             this.selectedCamera.setPitch(newPitch);

@@ -882,3 +882,6 @@
 # unpinned task6 :13842 Math.fround(deltaYaw + Math.fround(Math.PI * 2.0)); | no witness found: deltaYaw is adjusted by 2*PI only when its sign and the orientation's disagree, that is when the mouse crosses the camera's left axis (the two angles lie on both sides of the cut, deltaYaw is near 2*PI) or lies opposite the press (deltaYaw near PI): there deltaYaw and the float 2*PI are within a factor of two of each other, so their double difference is exact (Sterbenz) and the round of it changes nothing; a small deltaYaw with the opposite orientation would need a cross product whose float noise disagrees with the angles': none in 120 000 collinear walks along rays from the camera (73 873 with a nonzero deltaYaw; gentie10.mjs), none in the random gestures (defect 513)
 # pinned   task6 :13842 Math.fround(Math.PI * 2.0)); | killed by 1 scenario(s) (defect 513)
 # pinned   task6 :13844 Math.fround(this.selectedCamera.getYaw() + deltaYaw); | killed by 1 scenario(s) (defect 513)
+# pinned   task6 :13951 Math.fround(this.oldPitch + Math.fround(y - this.__parent.ge | killed by 1 scenario(s) (defect 515)
+# pinned   task6 :13951 Math.fround(y - this.__parent.getYLastMousePress()) * Math.c | killed by 1 scenario(s) (defect 515)
+# pinned   task6 :13951 Math.fround(x - this.__parent.getXLastMousePress()) * Math.s | killed by 1 scenario(s) (defect 515)

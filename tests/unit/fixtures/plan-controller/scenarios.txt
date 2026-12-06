@@ -24534,3 +24534,56 @@ press 215.77 220.4
 move 230 240
 release 230 240
 state
+@ defect 515, the observer's pitch changed by the mouse: a witness (1)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 0
+call obs.setPitch -1.1860947608947754
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 225.78570556640625 200
+move 225.78570556640625 178.91644287109375
+release 225.78570556640625 178.91644287109375
+state
+@ defect 515, the observer's pitch changed by the mouse: a witness (2)
+prefs unit=CENTIMETER magnetism=false
+call obs.setX 22.617036819458008
+call obs.setY 32.75375747680664
+call obs.setYaw 4.388296604156494
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 14.405611038208008 8.310442924499512
+move 37.970394134521484 19.878028869628906
+move -21.53117561340332 -30.43539810180664
+move 9.500432968139648 2.4721755981445312
+release -0.7579259872436523 -2.1417598724365234
+state
+undo
+state
+redo
+state
+@ defect 515, the observer's pitch changed by the mouse: a witness (3)
+prefs unit=CENTIMETER magnetism=true
+call obs.setX 7.661725997924805
+call obs.setY 149.23187255859375
+call obs.setYaw 2.226341485977173
+new
+call home.setCamera i:obs
+listen home
+select obs
+press -8.057032585144043 169.672607421875 dup magnet
+move -16.1978759765625 197.7356719970703
+move 23.43844985961914 155.50912475585938
+move 17.751453399658203 180.25865173339844
+call c.setAlignmentActivated true
+release 21.194801330566406 161.40597534179688
+state
+undo
+state
+redo
+state
