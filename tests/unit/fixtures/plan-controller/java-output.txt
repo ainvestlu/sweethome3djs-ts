@@ -72347,3 +72347,103 @@ V setResizeIndicatorVisible true
 A state
 W w1 3.0E38 3.0E38 -3.0E38 -3.0E38 th=10.0 h=250.0 arc=0.0 start=null end=null lvl=null
 S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the edition activated in the dimension line creation mode goes to the dimension line drawing state, which edits the start point (defect 521)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A call c.setEditionActivated true
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0] 0.0 0.0
+V setAlignmentFeedback DimensionLine null 0.0 0.0 true
+V makePointVisible 0.0 0.0
+A call c.updateEditableProperty e:X 50
+V setAlignmentFeedback DimensionLine null 50.0 0.0 true
+V makePointVisible 50.0 0.0
+A call c.updateEditableProperty e:Y 25
+V setAlignmentFeedback DimensionLine null 50.0 25.0 true
+V makePointVisible 50.0 25.0
+A call c.escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ the edition activated in the room creation mode goes to the room drawing state, which edits the first point (defect 521)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A call c.setEditionActivated true
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0] 0.0 0.0
+V setAlignmentFeedback Room null 0.0 0.0 true
+V makePointVisible 0.0 0.0
+A call c.updateEditableProperty e:X 50
+V setAlignmentFeedback Room null 50.0 0.0 true
+V makePointVisible 50.0 0.0
+A call c.updateEditableProperty e:Y 25
+V setAlignmentFeedback Room null 50.0 25.0 true
+V makePointVisible 50.0 25.0
+A call c.escape
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ the edition activated in the polyline creation mode goes to the polyline drawing state, which edits the first point (defect 521)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A call c.setEditionActivated true
+M selection
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0] 0.0 0.0
+V setAlignmentFeedback Polyline null 0.0 0.0 true
+V makePointVisible 0.0 0.0
+A call c.updateEditableProperty e:X 50
+V setAlignmentFeedback Polyline null 50.0 0.0 true
+V makePointVisible 50.0 0.0
+A call c.updateEditableProperty e:Y 25
+V setAlignmentFeedback Polyline null 50.0 25.0 true
+V makePointVisible 50.0 25.0
+A call c.escape
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0

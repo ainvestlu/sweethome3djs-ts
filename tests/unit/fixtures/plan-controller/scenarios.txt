@@ -25500,3 +25500,36 @@ press 0 0
 move 5 15
 release 5 15
 state
+@ the edition activated in the dimension line creation mode goes to the dimension line drawing state, which edits the start point (defect 521)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 50
+call c.updateEditableProperty e:Y 25
+call c.escape
+state
+undo
+state
+@ the edition activated in the room creation mode goes to the room drawing state, which edits the first point (defect 521)
+new
+listen home
+mode ROOM_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 50
+call c.updateEditableProperty e:Y 25
+call c.escape
+state
+undo
+state
+@ the edition activated in the polyline creation mode goes to the polyline drawing state, which edits the first point (defect 521)
+new
+listen home
+mode POLYLINE_CREATION
+call c.setEditionActivated true
+call c.updateEditableProperty e:X 50
+call c.updateEditableProperty e:Y 25
+call c.escape
+state
+undo
+state

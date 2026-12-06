@@ -758,6 +758,7 @@ the 15 counted are, in order:
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 | 519 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall arc extent rounded with JavaScript's `Math.round` where Java's gives a long, so a NaN stayed NaN | `git log --grep "(V4-T6, defect 519)"` |
 | 520 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall's shape of a round wall of 3.0E38 was not empty and its empty shape did not throw | `git log --grep "(V4-T6, defect 520)"` |
+| 521 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line, room and polyline creation states called their own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T7, defect 521)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7476,6 +7477,16 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a round wall drawn to a far point (3.0E38) and ended or joined.
 - Proof: three scenarios printed by OpenJDK 21 (`Index 0 out of bounds for length 0` at the double click; `Index -1 out of bounds for length 0` for the joined walls; a wall with a NaN thickness, whose quotient
   is NaN and `(int)` 0), the first two red before the fix.
+
+### PlanController's dimension line, room and polyline creation states called their own setEditionActivated (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 521)
+
+- Java: `DimensionLineCreationState`, `RoomCreationState` and `PolylineCreationState` `.setEditionActivated(true)` (`PlanController.java:12735-12741`, `:13806-13812`, `:14907-14913`) change the state to the
+  drawing state, then call `PlanController.this.setEditionActivated`, the controller's method, which hands the call to the new state: the drawing state edits the start point (X and Y).
+- Before: JSweet wrote `PlanController.this.setEditionActivated` as `this.setEditionActivated`, the creation state's own method, which set the drawing state again and called itself until the stack
+  overflowed (the same slip as defect 493 in the wall creation state).
+- After: `this.__parent.setEditionActivated(editionActivated)` in the three states. `LabelCreationState` has no such method in Java.
+- Reach: the edition (Enter, or a typed digit, in the page) activated in these modes before the first click.
+- Proof: 3 scenarios "the edition activated in the ... creation mode goes to the ... drawing state ... (defect 521)", printed by OpenJDK 21, red before the fix (the stack overflows).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

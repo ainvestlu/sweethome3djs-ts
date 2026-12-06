@@ -16843,7 +16843,8 @@ namespace PlanController {
         public setEditionActivated(editionActivated: boolean) {
             if (editionActivated){
                 this.__parent.setState(this.__parent.getDimensionLineDrawingState());
-                this.setEditionActivated(editionActivated);
+                // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (defect 521)
+                this.__parent.setEditionActivated(editionActivated);
             }
         }
 
@@ -16938,7 +16939,8 @@ namespace PlanController {
         public setEditionActivated(editionActivated: boolean) {
             if (editionActivated){
                 this.__parent.setState(this.__parent.getRoomDrawingState());
-                this.setEditionActivated(editionActivated);
+                // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (defect 521)
+                this.__parent.setEditionActivated(editionActivated);
             }
         }
 
@@ -17011,7 +17013,8 @@ namespace PlanController {
         public setEditionActivated(editionActivated: boolean) {
             if (editionActivated){
                 this.__parent.setState(this.__parent.getPolylineDrawingState());
-                this.setEditionActivated(editionActivated);
+                // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (defect 521)
+                this.__parent.setEditionActivated(editionActivated);
             }
         }
 
