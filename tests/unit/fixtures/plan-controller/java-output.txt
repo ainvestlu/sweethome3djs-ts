@@ -75930,3 +75930,61 @@ V makeSelectionVisible
 A state
 RM r1 [[231.18729, 17.021778], [358.5066, 17.021778], [358.5066, 176.65964], [231.18729, 176.65964]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ the area of a room rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 537 (1)
+A prefs unit=CENTIMETER magnetism=true
+A room r1 226.08316040039062,14.737373352050781;529.8465576171875,14.737373352050781;529.8465576171875,295.9455871582031;226.08316040039062,295.9455871582031
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A call r1.setAreaXOffset 9.66943073272705
+A call r1.setAreaYOffset -3.8206844329833984
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 391.6343078613281 145.5207977294922
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 377.96484 115.34148 0.0
+V getTextBounds '8.54 m²' TextStyle(24.0 false false CENTER) 387.63428 151.5208 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move NaN 149.24046325683594
+V makePointVisible NaN 149.24046
+A move 351.9007873535156 142.96722412109375
+M r1 AREA_ANGLE 0.0 4.4505897
+V makePointVisible 351.9008 142.96722
+A move 355.08502197265625 118.09689331054688
+M r1 AREA_ANGLE 4.4505897 4.9741883
+V makePointVisible 355.08502 118.09689
+A release 359.423583984375 182.22817993164062
+U posted undoRoomAreaRotationName undo=Undo undoRoomAreaRotationName redo=Redo undoRoomAreaRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 377.96484 115.34148 0.0
+V getTextBounds '8.54 m²' TextStyle(24.0 false false CENTER) 387.63428 151.5208 4.9741883
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[226.08316, 14.737373], [529.84656, 14.737373], [529.84656, 295.9456], [226.08316, 295.9456]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomAreaRotationName
+M r1 AREA_ANGLE 4.9741883 0.0
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[226.08316, 14.737373], [529.84656, 14.737373], [529.84656, 295.9456], [226.08316, 295.9456]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRoomAreaRotationName
+M r1 AREA_ANGLE 0.0 4.9741883
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[226.08316, 14.737373], [529.84656, 14.737373], [529.84656, 295.9456], [226.08316, 295.9456]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

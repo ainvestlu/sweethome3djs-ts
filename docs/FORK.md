@@ -774,6 +774,7 @@ the 15 counted are, in order:
 | 534 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room name rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 534)"` |
 | 535 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area offset state added the mouse's coordinates to the offsets as doubles | `git log --grep "(V4-T7, defect 535)"` |
 | 536 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 536)"` |
+| 537 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room area rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 537)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7636,6 +7637,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step (as defect 533); the two room-area rotation gestures moved to scenarios.txt: no state-class divergence is left, so `core-state-gestures.txt` and the test's `STATE_DIFFERENCES` are deleted (only the page-code divergences of `divergences.txt` stay).
 - Reach: the area of a room turned with the mouse, magnetism or alignment on or off.
 - Proof: the scenarios "the area of a room rotated by the mouse: a witness of RoomAreaRotationState's float steps (1-2)", printed by OpenJDK 21, red before the fix, from a differential search of 1200 scenarios (`witness-search-task7.txt`); 16 of the 18 steps each red alone, the 2 others with their reason (`float-steps.txt`).
+
+### PlanController's RoomAreaRotationState rounded the magnetised angle with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 537)
+
+- Java: `RoomAreaRotationState.moveMouse` (`PlanController.java:14842`): `newAngle = Math.round(newAngle / angleStep) * angleStep` is the int `Math.round(float)` (0 for NaN, saturated, never -0) times the float step.
+- Before: the core used JavaScript's `Math.round`, which answers NaN for NaN, so a NaN mouse point made the angle NaN where Java's is 0.
+- After: `Math.roundToInt` (defect 500's bridge, V4-T5-F1).
+- Reach: the angle turned with the mouse when the mouse point is NaN or infinite with magnetism or alignment on. The -0 and saturation classes have no gesture here (as defect 526).
+- Proof: the scenario "the area of a room rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 537 (1)", printed by OpenJDK 21, red before the fix; 18 of the 1200 scenarios of the pools of the float defect are red before and green after, all NaN.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

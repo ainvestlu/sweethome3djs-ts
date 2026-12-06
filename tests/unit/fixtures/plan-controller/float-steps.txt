@@ -1082,3 +1082,5 @@
 # pinned   task7 :15837 Math.fround(Math.PI) / RoomAreaRotationState.STEP_COUNT); | killed by 3 scenario(s) (defect 536)
 # pinned   task7 :15838 Math.fround(Math.round(Math.fround(newAngle / angleStep)) *  | killed by 3 scenario(s) (defect 536)
 # pinned   task7 :15838 Math.fround(newAngle / angleStep)) * angleStep); | killed by 3 scenario(s) (defect 536)
+# pinned   task7 :15838 Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep | killed by 4 scenario(s) (defect 537)
+# pinned   task7 :15838 Math.fround(newAngle / angleStep)) * angleStep); // Java's i | killed by 4 scenario(s) (defect 537)
