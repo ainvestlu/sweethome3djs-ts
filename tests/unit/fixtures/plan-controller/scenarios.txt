@@ -24522,3 +24522,15 @@ move -33.36911392211914 -61.870140075683594
 move 30.637935638427734 47.512474060058594
 release -9.116218566894531 -20.424001693725586
 state
+@ the observer's yaw changed by the mouse from a huge yaw: the tool tip shows Java's long Math.round of the degrees, saturated, its long sum wrapped, the remainder of 360 (defect 514)
+call obs.setX 200
+call obs.setY 200
+call obs.setYaw 1.0E30
+new
+call home.setCamera i:obs
+listen home
+select obs
+press 215.77 220.4
+move 230 240
+release 230 240
+state

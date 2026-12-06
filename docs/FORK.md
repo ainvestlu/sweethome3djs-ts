@@ -751,6 +751,7 @@ the 15 counted are, in order:
 | 511 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name rotation state computed its angles in doubles | `git log --grep "(V4-T6, defect 511)"` |
 | 512 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's is an int | `git log --grep "(V4-T6, defect 512)"` |
 | 513 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer yaw state computed its angles in doubles | `git log --grep "(V4-T6, defect 513)"` |
+| 514 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer yaw state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 514)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
@@ -7384,6 +7385,15 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the observer camera turned by the mouse at its yaw indicator.
 - Proof: scenarios printed by OpenJDK 21 ("defect 513, the observer's yaw changed by the mouse: a witness ..."), red before the fix; the cross product's rounds are pinned by walks along rays from the camera
   (`gentie6.mjs`) and the sum by yaws chosen next to a half degree (`gentie9.mjs`); 16 of the 18 steps are red alone, the other two carry their reason (`float-steps.txt`).
+
+### PlanController's observer yaw state rounded its tool tip with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 514)
+
+- Java: the yaw tool tip (`PlanController.java:12528-12529`) prints `(Math.round(Math.toDegrees(angle)) + 360) % 360`: `Math.round(double)` is a long (0 for NaN, saturated at the long range), the sum is long
+  arithmetic (it wraps), the remainder keeps the sign.
+- Before: JavaScript's `Math.round` and doubles: a camera whose yaw is huge printed another number than Java's `-9`.
+- After: `Math.roundToLong`, `BigInt.asIntN(64, ...)` for the sum and `%` for the remainder (as defects 500, 502 and 504).
+- Reach: the observer camera turned by the mouse from a yaw the model holds (a float up to 3.4E38).
+- Proof: the scenario "the observer's yaw changed by the mouse from a huge yaw ... (defect 514)", printed by OpenJDK 21 (Java prints `-9`), red before the fix.
 
 ### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
 

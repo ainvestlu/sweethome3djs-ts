@@ -68851,3 +68851,30 @@ V setCursor SELECTION
 V setResizeIndicatorVisible true
 A state
 S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the observer's yaw changed by the mouse from a huge yaw: the tool tip shows Java's long Math.round of the degrees, saturated, its long sum wrapped, the remainder of 360 (defect 514)
+A call obs.setX 200
+A call obs.setY 200
+A call obs.setYaw 1.0E30
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 215.77 220.4
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=-9' 215.77 220.4
+A move 230 240
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=-9' 230.0 240.0
+A release 230 240
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
