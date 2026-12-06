@@ -25233,3 +25233,27 @@ listen home
 mode WALL_CREATION
 dblclick 50 50
 state
+@ a round wall drawn along x = y without the magnetism: the arc extent is NaN and Java's long Math.round of it, 0, is the tool tip (defect 519)
+prefs magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+call c.setDuplicationActivated true
+move 100 100
+click 100 100
+move 50 120
+click 50 120
+state
+@ a round wall drawn along x = y with the magnetism: the arc extent is NaN and Java's long Math.round of it, 0, is the magnetised arc extent (defect 519)
+prefs magnetism=true
+new
+listen home
+mode WALL_CREATION
+click 100 100
+call c.setDuplicationActivated true
+move 300 300
+click 300 300
+move 150 250
+click 150 250
+state

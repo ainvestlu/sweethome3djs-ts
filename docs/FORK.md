@@ -756,6 +756,7 @@ the 15 counted are, in order:
 | 516 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer pitch state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 516)"` |
 | 517 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer elevation state computed its elevation, its minimum and its observer height as doubles | `git log --grep "(V4-T6, defect 517)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
+| 519 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall arc extent rounded with JavaScript's `Math.round` where Java's gives a long, so a NaN stayed NaN | `git log --grep "(V4-T6, defect 519)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7438,6 +7439,17 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a non-deformable piece resized in height by the mouse below the unit's minimum.
 - Proof: the scenarios "defect 518, a piece resized in height by the mouse to below the minimum: a witness" printed by OpenJDK 21, red before the fix; the minimum is red alone, the magnetised round carries its reason
   (`float-steps.txt`).
+
+### PlanController's wall arc extent rounded with JavaScript's Math.round where Java's gives a long (2026-12-06, viewcontroller wave, plan 4, Task 6, fix round 1; defect 519)
+
+- Java: the magnetised arc extent of the wall drawing (`PlanController.java:10694`) and of the arc extent state (`:11417`) is `(float)Math.toRadians(Math.round(Math.toDegrees(arcExtent)))` and the tool tip
+  (`:10422`) prints `Math.round(Math.toDegrees(arcExtent))`: `Math.round(double)` is a long, 0 for NaN.
+- Before: JavaScript's `Math.round` kept NaN. `WallDrawingState` calls `getArcExtent(xStart, xEnd, yStart, yEnd, x, y)` (upstream's transposed arguments, kept): for a wall from (a, a) to (b, b) the "segment" has zero
+  length, the bisector's alpha is 0 / 0, the centre is NaN and the arc extent NaN. Java stores 0 (magnetism on) and prints 0; the core stored NaN in the wall and printed `NaN`. Defect 506's neighbours had left
+  this as "no witness" (V4-T6-3, withdrawn).
+- After: `Math.roundToLong` (the bridge of defect 500) at the three places, converted with `Number` before `toRadians`.
+- Reach: a round wall drawn along the diagonal x = y, with and without the magnetism.
+- Proof: the scenarios "a round wall drawn along x = y ... (defect 519)", printed by OpenJDK 21, red before the fix (the reviewer's witnesses `nan.txt` r2 and `nan3.txt` r7).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

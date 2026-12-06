@@ -1404,9 +1404,10 @@ after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 9
   (`Math.roundToLong`, a BigInt; `BigInt` and the bridge are declared in `sweethome3djs.d.ts`; `Math.test.mjs` pins it with values printed by OpenJDK 21), the sums are `BigInt.asIntN(64, ... + BigInt(360))` and the
   remainders are `%` on BigInts (the remainder keeps the sign, as Java's). Used by the six tool tips (defects 500, 502, 504, 514 and 516 and, for the int `Math.round(float)`, `Math.roundToInt` in 509 and 512). Cost if
   wrong: a tool tip of an angle beyond 2^63 degrees prints another digit string; none does through the views.
-- **V4-T6-3 (the three long rounds of the arc stay for stage 2).** `AbstractWallState`'s arc tool tip, `WallDrawingState`'s and `WallArcExtentState`'s magnetised arc round a double to a long and then cast to a float or an int:
-  no witness exists (a NaN arc extent is not reached by those gestures; saturation needs arcs of about 1.6E17 radians, whose shapes take about 2^31 steps on both sides and hang both programs). They are rewritten as
-  integer idioms with a ruling in Task 8, not here. Cost if wrong: a NaN or saturated arc extent prints another percent.
+- **V4-T6-3 (the long rounds of the arc, corrected in fix round 1).** `AbstractWallState`'s arc tool tip, `WallDrawingState`'s and `WallArcExtentState`'s magnetised arc round a double with Java's long `Math.round`. The first
+  version of this ruling said no witness exists; the review found one for the first two: a round wall drawn along x = y, whose `getArcExtent` gets upstream's transposed arguments, a zero-length "segment" and a NaN centre,
+  so NaN, which Java rounds to 0 (defect 519: `Math.roundToLong` at the three places). The third (`WallArcExtentState`) has no NaN source (a NaN mouse or a zero-length wall do not reach it: the review's `nan2.txt`) and
+  is written the same way for the identical expression. Cost if wrong: a NaN or saturated arc extent stored or printed another way.
 - **V4-T6-4 (a receiver that rounds carries no round, and the length unit's answers are rounded where they reach float arithmetic).** The thickness, the offsets, `newX`, `newY`, the maximum elevation and length and the
   depth's own magnetised and minimum values go straight to setters that round (defect 290), so they carry none (V4-T3-F2); the magnetised and minimum widths and heights reach the proportional scale (a quotient) and keep a
   `Math.fround` (defect 507, and 518, which corrects 506). The maximum stays the page's: a float in the metric units, and in inches the page's double 99974.4 differs from Java's float 99974.40625 whatever the core does

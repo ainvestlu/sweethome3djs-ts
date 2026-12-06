@@ -71408,3 +71408,79 @@ W n2 103.75 103.75 -3.75 103.75 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=null
 W n3 -3.75 103.75 -3.75 -3.75 th=7.5 h=250.0 arc=null start=n2 end=null lvl=null
 RM r0 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
 S SEL n1 n2 n3 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a round wall drawn along x = y without the magnetism: the arc extent is NaN and Java's long Math.round of it, 0, is the tool tip (defect 519)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A call c.setDuplicationActivated true
+A move 100 100
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=141.4 cm<br>wallAngleToolTipFeedback=-45<br>wallThicknessToolTipFeedback=7.5 cm' 100.0 100.0
+V setAlignmentFeedback Wall n1 100.0 100.0 false
+M selection
+V makePointVisible 100.0 100.0
+A click 100 100
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 100.0 100.0
+A move 50 120
+M n1 ARC_EXTENT 3.1415927 NaN
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=0' 50.0 120.0
+V setAlignmentFeedback Wall n1 50.0 120.0 false
+V setAngleFeedback NaN NaN 100.0 100.0 0.0 0.0
+M selection
+V makePointVisible 50.0 120.0
+A click 50 120
+V deleteToolTipFeedback
+M selection n1
+A state
+W n1 0.0 0.0 100.0 100.0 th=7.5 h=250.0 arc=NaN start=null end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a round wall drawn along x = y with the magnetism: the arc extent is NaN and Java's long Math.round of it, 0, is the magnetised arc extent (defect 519)
+A prefs magnetism=true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A click 100 100
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 100.0 100.0 false
+A call c.setDuplicationActivated true
+A move 300 300
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=283 cm<br>wallAngleToolTipFeedback=-45<br>wallThicknessToolTipFeedback=7.5 cm' 300.0 300.0
+V setAlignmentFeedback Wall n1 300.1112 300.1112 false
+M selection
+V makePointVisible 300.0 300.0
+A click 300 300
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 300.0 300.0
+A move 150 250
+M n1 ARC_EXTENT 3.1415927 0.0
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=0' 150.0 250.0
+V setAlignmentFeedback Wall n1 140.11694 249.7185 false
+V setAngleFeedback -1.634032E18 1.634032E18 300.1112 300.1112 100.0 100.0
+M selection
+V makePointVisible 150.0 250.0
+A click 150 250
+V deleteToolTipFeedback
+M selection n1
+A state
+W n1 100.0 100.0 300.1112 300.1112 th=7.5 h=250.0 arc=0.0 start=null end=null lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0

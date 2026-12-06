@@ -12311,7 +12311,7 @@ namespace PlanController {
         getToolTipFeedbackText(wall: Wall, ignoreArcExtent: boolean): string {
             const arcExtent: number = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null){
-                return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.round(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent)));
+                return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent))); // Java's long Math.round(double) (defect 519)
             } else {
                 const startPointToEndPointDistance: number = wall.getStartPointToEndPointDistance();
                 let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.wallLengthToolTipFeedback, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getFormatWithUnit().format(startPointToEndPointDistance));
@@ -17227,7 +17227,7 @@ namespace PlanController {
                 this.wallArcExtent = this.getArcExtent(this.newWall.getXStart(), this.newWall.getXEnd(), this.newWall.getYStart(), this.newWall.getYEnd(), x, y);
                 if (this.alignmentActivated || this.magnetismEnabled){
                     // Java's float cast (PlanController.java:10694, defect 495)
-                    this.wallArcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent))));
+                    this.wallArcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Number(Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent))))); // Java's long Math.round(double): 0 for NaN (defect 519)
                 }
                 this.newWall.setArcExtent(this.wallArcExtent);
             } else {
@@ -17985,7 +17985,7 @@ namespace PlanController {
             const newY: number = y - this.deltaYToMiddlePoint;
             let arcExtent: number = this.getArcExtent(this.selectedWall.getXStart(), this.selectedWall.getYStart(), this.selectedWall.getXEnd(), this.selectedWall.getYEnd(), newX, newY);
             if (this.alignmentActivated || this.magnetismEnabled){
-                arcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Math.round(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent))));
+                arcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Number(Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent))))); // Java's long Math.round(double) (defect 519)
             }
             this.selectedWall.setArcExtent(arcExtent);
             if (this.__parent.feedbackDisplayed){
