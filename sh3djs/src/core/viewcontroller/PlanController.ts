@@ -14577,7 +14577,8 @@ namespace PlanController {
             this.reversedDimensionLine = false;
             let xResizePoint: number;
             let yResizePoint: number;
-            const alpha1: number = <number>(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()) / (this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart());
+            // Java's float quotient, products, differences and distance (PlanController.java:13195-13237, defect 523)
+            const alpha1: number = Math.fround(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()) / Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart()));
             if (Math.abs(alpha1) > 100000.0){
                 xResizePoint = this.__parent.getXLastMousePress();
                 if (this.editingStartPoint){
@@ -14593,26 +14594,26 @@ namespace PlanController {
                 }
                 yResizePoint = this.__parent.getYLastMousePress();
             } else {
-                const beta1: number = this.__parent.getYLastMousePress() - alpha1 * this.__parent.getXLastMousePress();
-                const alpha2: number = -1 / alpha1;
+                const beta1: number = Math.fround(this.__parent.getYLastMousePress() - Math.fround(alpha1 * this.__parent.getXLastMousePress()));
+                const alpha2: number = Math.fround(-1 / alpha1);
                 let beta2: number;
                 if (this.editingStartPoint){
-                    beta2 = this.selectedDimensionLine.getYStart() - alpha2 * this.selectedDimensionLine.getXStart();
+                    beta2 = Math.fround(this.selectedDimensionLine.getYStart() - Math.fround(alpha2 * this.selectedDimensionLine.getXStart()));
                 } else {
-                    beta2 = this.selectedDimensionLine.getYEnd() - alpha2 * this.selectedDimensionLine.getXEnd();
+                    beta2 = Math.fround(this.selectedDimensionLine.getYEnd() - Math.fround(alpha2 * this.selectedDimensionLine.getXEnd()));
                 }
-                xResizePoint = (beta2 - beta1) / (alpha1 - alpha2);
-                yResizePoint = alpha1 * xResizePoint + beta1;
+                xResizePoint = Math.fround(Math.fround(beta2 - beta1) / Math.fround(alpha1 - alpha2));
+                yResizePoint = Math.fround(Math.fround(alpha1 * xResizePoint) + beta1);
             }
-            this.deltaXToResizePoint = this.__parent.getXLastMousePress() - xResizePoint;
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - yResizePoint;
+            this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - xResizePoint);
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - yResizePoint);
             if (this.editingStartPoint){
-                this.distanceFromResizePointToDimensionBaseLine = <number>java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart());
+                this.distanceFromResizePointToDimensionBaseLine = Math.fround(java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart()));
                 if (this.__parent.feedbackDisplayed){
                     planView.setAlignmentFeedback(DimensionLine, this.selectedDimensionLine, this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), false);
                 }
             } else {
-                this.distanceFromResizePointToDimensionBaseLine = <number>java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd());
+                this.distanceFromResizePointToDimensionBaseLine = Math.fround(java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd()));
                 if (this.__parent.feedbackDisplayed){
                     planView.setAlignmentFeedback(DimensionLine, this.selectedDimensionLine, this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), false);
                 }
@@ -14628,8 +14629,9 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
-            const xResizePoint: number = x - this.deltaXToResizePoint;
-            const yResizePoint: number = y - this.deltaYToResizePoint;
+            // Java's float differences, sums and casts (PlanController.java:13247-13324, defect 523)
+            const xResizePoint: number = Math.fround(x - this.deltaXToResizePoint);
+            const yResizePoint: number = Math.fround(y - this.deltaYToResizePoint);
             if (this.editingStartPoint){
                 const distanceFromResizePointToDimensionLineEnd: number = java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd());
                 const distanceFromDimensionLineStartToDimensionLineEnd: number = Math.sqrt(distanceFromResizePointToDimensionLineEnd * distanceFromResizePointToDimensionLineEnd - this.distanceFromResizePointToDimensionBaseLine * this.distanceFromResizePointToDimensionBaseLine);
@@ -14638,10 +14640,10 @@ namespace PlanController {
                     if (this.selectedDimensionLine.getOffset() >= 0){
                         dimensionLineRelativeAngle = -dimensionLineRelativeAngle;
                     }
-                    const resizePointToDimensionLineEndAngle: number = Math.atan2(yResizePoint - this.selectedDimensionLine.getYEnd(), xResizePoint - this.selectedDimensionLine.getXEnd());
+                    const resizePointToDimensionLineEndAngle: number = Math.atan2(Math.fround(yResizePoint - this.selectedDimensionLine.getYEnd()), Math.fround(xResizePoint - this.selectedDimensionLine.getXEnd()));
                     const dimensionLineStartToDimensionLineEndAngle: number = dimensionLineRelativeAngle + resizePointToDimensionLineEndAngle;
-                    let xNewStartPoint: number = this.selectedDimensionLine.getXEnd() + <number>(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle));
-                    let yNewStartPoint: number = this.selectedDimensionLine.getYEnd() + <number>(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle));
+                    let xNewStartPoint: number = Math.fround(this.selectedDimensionLine.getXEnd() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle)));
+                    let yNewStartPoint: number = Math.fround(this.selectedDimensionLine.getYEnd() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle)));
                     if (this.alignmentActivated || this.magnetismEnabled){
                         const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), xNewStartPoint, yNewStartPoint, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit(), planView.getPixelLength());
                         xNewStartPoint = point.getX();
@@ -14663,10 +14665,10 @@ namespace PlanController {
                     if (this.selectedDimensionLine.getOffset() >= 0){
                         dimensionLineRelativeAngle = -dimensionLineRelativeAngle;
                     }
-                    const resizePointToDimensionLineStartAngle: number = Math.atan2(yResizePoint - this.selectedDimensionLine.getYStart(), xResizePoint - this.selectedDimensionLine.getXStart());
+                    const resizePointToDimensionLineStartAngle: number = Math.atan2(Math.fround(yResizePoint - this.selectedDimensionLine.getYStart()), Math.fround(xResizePoint - this.selectedDimensionLine.getXStart()));
                     const dimensionLineStartToDimensionLineEndAngle: number = dimensionLineRelativeAngle + resizePointToDimensionLineStartAngle;
-                    let xNewEndPoint: number = this.selectedDimensionLine.getXStart() + <number>(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle));
-                    let yNewEndPoint: number = this.selectedDimensionLine.getYStart() + <number>(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle));
+                    let xNewEndPoint: number = Math.fround(this.selectedDimensionLine.getXStart() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle)));
+                    let yNewEndPoint: number = Math.fround(this.selectedDimensionLine.getYStart() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle)));
                     if (this.alignmentActivated || this.magnetismEnabled){
                         const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), xNewEndPoint, yNewEndPoint, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit(), planView.getPixelLength());
                         xNewEndPoint = point.getX();
@@ -14702,7 +14704,7 @@ namespace PlanController {
             if (this.selectedDimensionLine.getLength() === 0){
                 return 0;
             } else {
-                return Math.atan2(this.selectedDimensionLine.getYStart() - this.selectedDimensionLine.getYEnd(), this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart());
+                return Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - this.selectedDimensionLine.getYEnd()), Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart()));
             }
         }
 

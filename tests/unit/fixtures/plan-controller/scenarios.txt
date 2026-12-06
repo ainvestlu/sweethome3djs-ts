@@ -25643,3 +25643,145 @@ move 452.9968566894531 100
 press 452.9968566894531 100
 call c.setEditionActivated false
 state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+dim d1 111.34001159667969 3.1325252056121826 196.32470703125 16.649316787719727 25.034503936767578
+new
+call c.setScale 3
+listen home
+select d1
+press 106.37386322021484 22.494396209716797 
+move 76.76089477539062 -4.526050567626953
+move 81.01374053955078 -0.42334556579589844
+call c.toggleMagnetism true
+move 143.16177368164062 54.439186096191406
+release 102.50774383544922 38.33613967895508
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+dim d1 27.066650390625 162.03659057617188 207.3134307861328 37.19866180419922 19.898849487304688
+new
+call c.setScale 2
+listen home
+select d1
+press 211.97833251953125 45.37790298461914 dup
+move 212.54159545898438 75.26071166992188
+move 226.16917419433594 36.54087829589844
+call c.setDuplicationActivated true
+move 187.3040313720703 54.34083557128906
+release 219.67034912109375 41.08699417114258
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (3)
+prefs unit=CENTIMETER magnetism=true
+dim d1 135.21397399902344 209.23056030273438 223.8176727294922 105.63735961914062 25.140474319458008
+new
+call c.setScale 1
+listen home
+select d1
+press 151.7666778564453 215.40103149414062 magnet
+move 111.90740966796875 240.4643096923828
+move 128.37744140625 235.90069580078125
+move 130.35191345214844 196.5754852294922
+release 183.0077362060547 175.41305541992188
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (4)
+prefs unit=CENTIMETER magnetism=false
+dim d1 137.31822204589844 5.746029376983643 255.4798126220703 -54.36196517944336 -9.83413028717041
+new
+call c.setScale 2
+listen home
+select d1
+press 251.2504119873047 -57.74457550048828 
+move -0.0 -34.464691162109375
+call c.toggleMagnetism false
+call c.setDuplicationActivated false
+move 3.0E38 -66.74299621582031
+move 290.6242980957031 -96.17721557617188
+release 288.33074951171875 -19.271121978759766
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (5)
+prefs unit=CENTIMETER magnetism=false
+dim d1 8.636672019958496 24.547698974609375 131.51031494140625 172.64675903320312 4.74168586730957
+new
+call c.setScale 0.01
+listen home
+select d1
+press 119.68569946289062 163.16058349609375 
+move 104.88034057617188 179.3668975830078
+move 84.59869384765625 200.22683715820312
+move 94.81983184814453 129.49929809570312
+release 137.7147216796875 180.37393188476562
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (6)
+prefs unit=CENTIMETER magnetism=false
+dim d1 203.62493896484375 35.15415573120117 404.603515625 -59.42426681518555 24.593950271606445
+new
+call c.setScale 0.01
+listen home
+select d1
+press 411.83953857421875 -42.2977409362793 
+move 409.8528137207031 -50.594871520996094
+move 386.1562194824219 -47.90476989746094
+call c.setDuplicationActivated false
+move 423.6380310058594 -41.27012634277344
+release 407.4344787597656 -24.814199447631836
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (7)
+prefs unit=CENTIMETER magnetism=false
+dim d1 15.125264167785645 41.19974136352539 134.83546447753906 153.91001892089844 9.172298431396484
+new
+call c.setScale 0.01
+listen home
+select d1
+press 133.69166564941406 147.2490692138672 
+move 164.01927185058594 156.13864135742188
+move 164.4838104248047 173.82106018066406
+move 121.09276580810547 181.78457641601562
+release 128.1099853515625 122.60147094726562
+state
+undo
+state
+redo
+state
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (8)
+prefs unit=CENTIMETER magnetism=true
+dim d1 13.7012357711792 44.544559478759766 106.78336334228516 4.934803009033203 21.143964767456055
+new
+call c.setScale 0.5
+listen home
+select d1
+press 122.92290496826172 13.662649154663086 magnet
+move 146.2540283203125 43.68852615356445
+move 91.22095489501953 -5.243936538696289
+move 141.8830108642578 1.217538833618164
+call c.toggleMagnetism false
+release 130.4653778076172 35.11204528808594
+state
+undo
+state
+redo
+state

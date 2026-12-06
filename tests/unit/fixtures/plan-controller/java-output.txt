@@ -72853,3 +72853,559 @@ V makePointVisible 544.4369 100.0
 A state
 D n1 452.99686 100.0 544.4369 100.0 offset=0.0 lvl=null
 S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (1)
+A prefs unit=CENTIMETER magnetism=true
+A dim d1 111.34001159667969 3.1325252056121826 196.32470703125 16.649316787719727 25.034503936767578
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 106.37386322021484 22.494396209716797
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(111.34001 3.1325252 196.3247 16.649317 25.034504) 111.34001 3.1325252 false
+M d1 X_START 111.34001 111.32471
+M d1 Y_START 3.1325252 16.649317
+V setAlignmentFeedback DimensionLine DL(111.32471 16.649317 196.3247 16.649317 25.034504) 111.32471 16.649317 false
+V makePointVisible 106.37386 22.494396
+A move 76.76089477539062 -4.526050567626953
+M d1 X_START 111.32471 85.24324
+M d1 Y_START 16.649317 -13.114874
+V setAlignmentFeedback DimensionLine DL(85.24324 -13.114874 196.3247 16.649317 25.034504) 85.24324 -13.114874 false
+V makePointVisible 76.760895 -4.5260506
+A move 81.01374053955078 -0.42334556579589844
+M d1 X_START 85.24324 89.10694
+M d1 Y_START -13.114874 -12.079597
+V setAlignmentFeedback DimensionLine DL(89.10694 -12.079597 196.3247 16.649317 25.034504) 89.10694 -12.079597 false
+V makePointVisible 81.01374 -0.42334557
+A call c.toggleMagnetism true
+M d1 X_START 89.10694 89.13688
+M d1 Y_START -12.079597 -19.01444
+V setAlignmentFeedback DimensionLine DL(89.13688 -19.01444 196.3247 16.649317 25.034504) 89.13688 -19.01444 false
+V makePointVisible 81.01374 -0.42334557
+A move 143.16177368164062 54.439186096191406
+M d1 X_START 89.13688 138.70937
+M d1 Y_START -19.01444 35.85124
+V setAlignmentFeedback DimensionLine DL(138.70937 35.85124 196.3247 16.649317 25.034504) 138.70937 35.85124 false
+V makePointVisible 143.16177 54.439186
+A release 102.50774383544922 38.33613967895508
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 138.70937 35.85124 196.3247 16.649317 offset=25.034504 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 138.70937 111.34001
+M d1 Y_START 35.85124 3.1325252
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 111.34001 3.1325252 196.3247 16.649317 offset=25.034504 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 111.34001 138.70937
+M d1 Y_START 3.1325252 35.85124
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 138.70937 35.85124 196.3247 16.649317 offset=25.034504 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A dim d1 27.066650390625 162.03659057617188 207.3134307861328 37.19866180419922 19.898849487304688
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 211.97833251953125 45.37790298461914 dup
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(27.06665 162.03659 207.31343 37.19866 19.89885) 207.31343 37.19866 false
+V setAlignmentFeedback DimensionLine DL(27.06665 162.03659 207.31343 37.19866 19.89885) 207.31343 37.19866 false
+V makePointVisible 211.97833 45.377903
+A move 212.54159545898438 75.26071166992188
+M d1 X_END 207.31343 208.85333
+M d1 Y_END 37.19866 66.48962
+V setAlignmentFeedback DimensionLine DL(27.06665 162.03659 208.85333 66.48962 19.89885) 208.85333 66.48962 false
+V makePointVisible 212.5416 75.26071
+A move 226.16917419433594 36.54087829589844
+M d1 X_END 208.85333 221.53094
+M d1 Y_END 66.48962 28.343246
+V setAlignmentFeedback DimensionLine DL(27.06665 162.03659 221.53094 28.343246 19.89885) 221.53094 28.343246 false
+V makePointVisible 226.16917 36.54088
+A call c.setDuplicationActivated true
+A move 187.3040313720703 54.34083557128906
+M d1 X_END 221.53094 182.37653
+M d1 Y_END 28.343246 46.350258
+V setAlignmentFeedback DimensionLine DL(27.06665 162.03659 182.37653 46.350258 19.89885) 182.37653 46.350258 false
+V makePointVisible 187.30403 54.340836
+A release 219.67034912109375 41.08699417114258
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 27.06665 162.03659 182.37653 46.350258 offset=19.89885 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_END 182.37653 207.31343
+M d1 Y_END 46.350258 37.19866
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 27.06665 162.03659 207.31343 37.19866 offset=19.89885 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_END 207.31343 182.37653
+M d1 Y_END 37.19866 46.350258
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 27.06665 162.03659 182.37653 46.350258 offset=19.89885 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (3)
+A prefs unit=CENTIMETER magnetism=true
+A dim d1 135.21397399902344 209.23056030273438 223.8176727294922 105.63735961914062 25.140474319458008
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 151.7666778564453 215.40103149414062 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(135.21397 209.23056 223.81767 105.63736 25.140474) 135.21397 209.23056 false
+M d1 X_START 135.21397 135.21396
+V setAlignmentFeedback DimensionLine DL(135.21396 209.23056 223.81767 105.63736 25.140474) 135.21396 209.23056 false
+V makePointVisible 151.76668 215.40103
+A move 111.90740966796875 240.4643096923828
+M d1 X_START 135.21396 96.225685
+M d1 Y_START 209.23056 233.35184
+V setAlignmentFeedback DimensionLine DL(96.225685 233.35184 223.81767 105.63736 25.140474) 96.225685 233.35184 false
+V makePointVisible 111.90741 240.46431
+A move 128.37744140625 235.90069580078125
+M d1 X_START 96.225685 112.11667
+M d1 Y_START 233.35184 229.39798
+V setAlignmentFeedback DimensionLine DL(112.11667 229.39798 223.81767 105.63736 25.140474) 112.11667 229.39798 false
+V makePointVisible 128.37744 235.9007
+A move 130.35191345214844 196.5754852294922
+M d1 X_START 112.11667 116.31555
+M d1 Y_START 229.39798 188.02026
+V setAlignmentFeedback DimensionLine DL(116.31555 188.02026 223.81767 105.63736 25.140474) 116.31555 188.02026 false
+V makePointVisible 130.35191 196.57549
+A release 183.0077362060547 175.41305541992188
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 116.31555 188.02026 223.81767 105.63736 offset=25.140474 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 116.31555 135.21397
+M d1 Y_START 188.02026 209.23056
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 135.21397 209.23056 223.81767 105.63736 offset=25.140474 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 135.21397 116.31555
+M d1 Y_START 209.23056 188.02026
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 116.31555 188.02026 223.81767 105.63736 offset=25.140474 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (4)
+A prefs unit=CENTIMETER magnetism=false
+A dim d1 137.31822204589844 5.746029376983643 255.4798126220703 -54.36196517944336 -9.83413028717041
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 251.2504119873047 -57.74457550048828
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(137.31822 5.7460294 255.47981 -54.361965 -9.83413) 255.47981 -54.361965 false
+M d1 X_END 255.47981 255.47984
+M d1 Y_END -54.361965 -54.361984
+V setAlignmentFeedback DimensionLine DL(137.31822 5.7460294 255.47984 -54.361984 -9.83413) 255.47984 -54.361984 false
+V makePointVisible 251.25041 -57.744576
+A move -0.0 -34.464691162109375
+M d1 X_END 255.47984 3.5940552
+M d1 Y_END -54.361984 -40.144016
+M d1 X_START 137.31822 3.5940552
+M d1 Y_START 5.7460294 -40.144016
+M d1 X_END 3.5940552 137.31822
+M d1 Y_END -40.144016 5.7460294
+M d1 OFFSET -9.83413 9.83413
+V setAlignmentFeedback DimensionLine DL(3.5940552 -40.144016 137.31822 5.7460294 9.83413) 3.5940552 -40.144016 false
+V makePointVisible -0.0 -34.46469
+A call c.toggleMagnetism false
+V setAlignmentFeedback DimensionLine DL(3.5940552 -40.144016 137.31822 5.7460294 9.83413) 3.5940552 -40.144016 false
+V makePointVisible -0.0 -34.46469
+A call c.setDuplicationActivated false
+A move 3.0E38 -66.74299621582031
+M d1 X_START 3.5940552 3.0E38
+M d1 Y_START -40.144016 -62.82427
+M d1 X_START 3.0E38 137.31822
+M d1 Y_START -62.82427 5.7460294
+M d1 X_END 137.31822 3.0E38
+M d1 Y_END 5.7460294 -62.82427
+M d1 OFFSET 9.83413 -9.83413
+V setAlignmentFeedback DimensionLine DL(137.31822 5.7460294 3.0E38 -62.82427 -9.83413) 3.0E38 -62.82427 false
+V makePointVisible 3.0E38 -66.743
+A move 290.6242980957031 -96.17721557617188
+M d1 X_END 3.0E38 295.23267
+M d1 Y_END -62.82427 -93.008934
+V setAlignmentFeedback DimensionLine DL(137.31822 5.7460294 295.23267 -93.008934 -9.83413) 295.23267 -93.008934 false
+V makePointVisible 290.6243 -96.177216
+A release 288.33074951171875 -19.271121978759766
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 137.31822 5.7460294 295.23267 -93.008934 offset=-9.83413 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_END 295.23267 255.47981
+M d1 Y_END -93.008934 -54.361965
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 137.31822 5.7460294 255.47981 -54.361965 offset=-9.83413 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_END 255.47981 295.23267
+M d1 Y_END -54.361965 -93.008934
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 137.31822 5.7460294 295.23267 -93.008934 offset=-9.83413 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (5)
+A prefs unit=CENTIMETER magnetism=false
+A dim d1 8.636672019958496 24.547698974609375 131.51031494140625 172.64675903320312 4.74168586730957
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 119.68569946289062 163.16058349609375
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(8.636672 24.547699 131.51031 172.64676 4.741686) 8.636672 24.547699 false
+M d1 X_START 8.636672 8.636673
+V setAlignmentFeedback DimensionLine DL(8.636673 24.547699 131.51031 172.64676 4.741686) 8.636673 24.547699 false
+V makePointVisible 119.6857 163.16058
+A move 104.88034057617188 179.3668975830078
+M d1 X_START 8.636673 -6.4053345
+M d1 Y_START 24.547699 40.499832
+V setAlignmentFeedback DimensionLine DL(-6.4053345 40.499832 131.51031 172.64676 4.741686) -6.4053345 40.499832 false
+V makePointVisible 104.88034 179.3669
+A move 84.59869384765625 200.22683715820312
+M d1 X_START -6.4053345 -27.041
+M d1 Y_START 40.499832 61.068398
+V setAlignmentFeedback DimensionLine DL(-27.041 61.068398 131.51031 172.64676 4.741686) -27.041 61.068398 false
+V makePointVisible 84.598694 200.22684
+A move 94.81983184814453 129.49929809570312
+M d1 X_START -27.041 -16.209763
+M d1 Y_START 61.068398 -9.08992
+V setAlignmentFeedback DimensionLine DL(-16.209763 -9.08992 131.51031 172.64676 4.741686) -16.209763 -9.08992 false
+V makePointVisible 94.81983 129.4993
+A release 137.7147216796875 180.37393188476562
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 -16.209763 -9.08992 131.51031 172.64676 offset=4.741686 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START -16.209763 8.636672
+M d1 Y_START -9.08992 24.547699
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 8.636672 24.547699 131.51031 172.64676 offset=4.741686 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 8.636672 -16.209763
+M d1 Y_START 24.547699 -9.08992
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 -16.209763 -9.08992 131.51031 172.64676 offset=4.741686 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (6)
+A prefs unit=CENTIMETER magnetism=false
+A dim d1 203.62493896484375 35.15415573120117 404.603515625 -59.42426681518555 24.593950271606445
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 411.83953857421875 -42.2977409362793
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(203.62494 35.154156 404.60352 -59.424267 24.59395) 203.62494 35.154156 false
+M d1 X_START 203.62494 203.62492
+M d1 Y_START 35.154156 35.15417
+V setAlignmentFeedback DimensionLine DL(203.62492 35.15417 404.60352 -59.424267 24.59395) 203.62492 35.15417 false
+V makePointVisible 411.83954 -42.29774
+A move 409.8528137207031 -50.594871520996094
+M d1 X_START 203.62492 202.28159
+M d1 Y_START 35.15417 26.569042
+V setAlignmentFeedback DimensionLine DL(202.28159 26.569042 404.60352 -59.424267 24.59395) 202.28159 26.569042 false
+V makePointVisible 409.8528 -50.59487
+A move 386.1562194824219 -47.90476989746094
+M d1 X_START 202.28159 179.06674
+M d1 Y_START 26.569042 29.062313
+V setAlignmentFeedback DimensionLine DL(179.06674 29.062313 404.60352 -59.424267 24.59395) 179.06674 29.062313 false
+V makePointVisible 386.15622 -47.90477
+A call c.setDuplicationActivated false
+A move 423.6380310058594 -41.27012634277344
+M d1 X_START 179.06674 214.95499
+M d1 Y_START 29.062313 36.410305
+V setAlignmentFeedback DimensionLine DL(214.95499 36.410305 404.60352 -59.424267 24.59395) 214.95499 36.410305 false
+V makePointVisible 423.63803 -41.270126
+A release 407.4344787597656 -24.814199447631836
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 214.95499 36.410305 404.60352 -59.424267 offset=24.59395 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 214.95499 203.62494
+M d1 Y_START 36.410305 35.154156
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 203.62494 35.154156 404.60352 -59.424267 offset=24.59395 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 203.62494 214.95499
+M d1 Y_START 35.154156 36.410305
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 214.95499 36.410305 404.60352 -59.424267 offset=24.59395 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (7)
+A prefs unit=CENTIMETER magnetism=false
+A dim d1 15.125264167785645 41.19974136352539 134.83546447753906 153.91001892089844 9.172298431396484
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 133.69166564941406 147.2490692138672
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(15.125264 41.19974 134.83546 153.91002 9.172298) 15.125264 41.19974 false
+M d1 X_START 15.125264 20.842072
+M d1 Y_START 41.19974 35.421013
+V setAlignmentFeedback DimensionLine DL(20.842072 35.421013 134.83546 153.91002 9.172298) 20.842072 35.421013 false
+V makePointVisible 133.69167 147.24907
+A move 164.01927185058594 156.13864135742188
+M d1 X_START 20.842072 51.4719
+M d1 Y_START 35.421013 44.662964
+V setAlignmentFeedback DimensionLine DL(51.4719 44.662964 134.83546 153.91002 9.172298) 51.4719 44.662964 false
+V makePointVisible 164.01927 156.13864
+A move 164.4838104248047 173.82106018066406
+M d1 X_START 51.4719 51.718567
+M d1 Y_START 44.662964 62.08339
+V setAlignmentFeedback DimensionLine DL(51.718567 62.08339 134.83546 153.91002 9.172298) 51.718567 62.08339 false
+V makePointVisible 164.48381 173.82106
+A move 121.09276580810547 181.78457641601562
+M d1 X_START 51.718567 7.562477
+M d1 Y_START 62.08339 69.38843
+V setAlignmentFeedback DimensionLine DL(7.562477 69.38843 134.83546 153.91002 9.172298) 7.562477 69.38843 false
+V makePointVisible 121.092766 181.78458
+A release 128.1099853515625 122.60147094726562
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 7.562477 69.38843 134.83546 153.91002 offset=9.172298 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_START 7.562477 15.125264
+M d1 Y_START 69.38843 41.19974
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 15.125264 41.19974 134.83546 153.91002 offset=9.172298 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_START 15.125264 7.562477
+M d1 Y_START 41.19974 69.38843
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 7.562477 69.38843 134.83546 153.91002 offset=9.172298 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+@ a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (8)
+A prefs unit=CENTIMETER magnetism=true
+A dim d1 13.7012357711792 44.544559478759766 106.78336334228516 4.934803009033203 21.143964767456055
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 122.92290496826172 13.662649154663086 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(13.701236 44.54456 106.78336 4.934803 21.143965) 106.78336 4.934803 false
+M d1 X_END 106.78336 106.783356
+M d1 Y_END 4.934803 4.934807
+V setAlignmentFeedback DimensionLine DL(13.701236 44.54456 106.783356 4.934807 21.143965) 106.783356 4.934807 false
+V makePointVisible 122.922905 13.662649
+A move 146.2540283203125 43.68852615356445
+M d1 X_END 106.783356 134.47012
+M d1 Y_END 4.934807 33.870564
+V setAlignmentFeedback DimensionLine DL(13.701236 44.54456 134.47012 33.870564 21.143965) 134.47012 33.870564 false
+V makePointVisible 146.25403 43.688526
+A move 91.22095489501953 -5.243936538696289
+M d1 X_END 134.47012 70.67959
+M d1 Y_END 33.870564 -11.039364
+V setAlignmentFeedback DimensionLine DL(13.701236 44.54456 70.67959 -11.039364 21.143965) 70.67959 -11.039364 false
+V makePointVisible 91.220955 -5.2439365
+A move 141.8830108642578 1.217538833618164
+M d1 X_END 70.67959 125.31517
+M d1 Y_END -11.039364 -7.3197327
+V setAlignmentFeedback DimensionLine DL(13.701236 44.54456 125.31517 -7.3197327 21.143965) 125.31517 -7.3197327 false
+V makePointVisible 141.88301 1.2175388
+A call c.toggleMagnetism false
+M d1 X_END 125.31517 103.767876
+M d1 Y_END -7.3197327 -7.4554405
+V setAlignmentFeedback DimensionLine DL(13.701236 44.54456 103.767876 -7.4554405 21.143965) 103.767876 -7.4554405 false
+V makePointVisible 141.88301 1.2175388
+A release 130.4653778076172 35.11204528808594
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 13.701236 44.54456 103.767876 -7.4554405 offset=21.143965 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoDimensionLineResizeName
+M d1 X_END 103.767876 106.78336
+M d1 Y_END -7.4554405 4.934803
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 13.701236 44.54456 106.78336 4.934803 offset=21.143965 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoDimensionLineResizeName
+M d1 X_END 106.78336 103.767876
+M d1 Y_END 4.934803 -7.4554405
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 13.701236 44.54456 103.767876 -7.4554405 offset=21.143965 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5

@@ -760,6 +760,7 @@ the 15 counted are, in order:
 | 520 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall's shape of a round wall of 3.0E38 was not empty and its empty shape did not throw | `git log --grep "(V4-T6, defect 520)"` |
 | 521 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line, room and polyline creation states called their own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T7, defect 521)"` |
 | 522 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line drawing state computed its typed values, its angle and its default length in doubles | `git log --grep "(V4-T7, defect 522)"` |
+| 523 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line resize state computed its resize point, its distances and its new end in doubles | `git log --grep "(V4-T7, defect 523)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7502,6 +7503,18 @@ the hit-test queries, item 24, are out of scope).
 - Proof: the scenarios "a dimension line drawn by the mouse or by typed values: a witness of DimensionLineDrawingState's float steps (1-4)" and "a dimension line typed without a length in inches ...",
   printed by OpenJDK 21, red before the fix, from a differential search of 1 500 scenarios (`witness-search-task7.txt`); 7 of the 11 steps each red alone, the 4 others with their reason
   (`float-steps.txt`).
+
+### PlanController's dimension line resize state computed its resize point, its distances and its new end in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 523)
+
+- Java: `DimensionLineResizeState` (`PlanController.java:13145-13405`) works in floats: `alpha1`, `beta1`, `alpha2`, `beta2` and the resize point are float quotients, products and differences, the
+  distance from the resize point to the base line is a `(float)` cast, `xResizePoint = x - deltaXToResizePoint` is a float, the new end point is `getXEnd() + (float)(distance * Math.cos(angle))`
+  and the angles are taken from float differences.
+- Before: the core computed all of them in doubles, so the resize point, the base-line distance and the new end point of a dimension line dragged by its end differed by ulps.
+- After: `Math.fround` at each float step. `moveDimensionLinePoint` and `PointWithAngleMagnetism` already round at entry; the new points are rounded where Java declares them `float` because the view's
+  alignment feedback receives them.
+- Reach: a dimension line end dragged with the mouse, magnetism on or off, alignment, in the plan.
+- Proof: 8 scenarios "a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (1-8)", printed by OpenJDK 21, red before the fix, from a differential search of
+  1 800 scenarios (`witness-search-task7.txt`); 33 of the 35 steps each red alone, the 2 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
