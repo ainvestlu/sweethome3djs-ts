@@ -13950,8 +13950,8 @@ namespace PlanController {
         public moveMouse(x: number, y: number) {
             // Java's float differences and cast (PlanController.java:12568-12570, defect 515)
             let newPitch: number = Math.fround(this.oldPitch + Math.fround(y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedCamera.getYaw()) * Math.PI / 360 - Math.fround(x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedCamera.getYaw()) * Math.PI / 360);
-            newPitch = Math.max(newPitch, -<number>Math.PI / 2);
-            newPitch = Math.min(newPitch, <number>Math.PI / 2);
+            newPitch = Math.max(newPitch, -Math.fround(Math.PI) / 2); // Java's -(float)Math.PI / 2 (PlanController.java:12573)
+            newPitch = Math.min(newPitch, Math.fround(Math.PI) / 2);
             this.selectedCamera.setPitch(newPitch);
             if (this.__parent.feedbackDisplayed){
                 this.__parent.getView().setToolTipFeedback(this.getToolTipFeedbackText(newPitch), x, y);
