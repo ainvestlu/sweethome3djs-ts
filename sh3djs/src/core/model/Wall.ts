@@ -710,20 +710,20 @@ class Wall extends HomeObject implements Selectable, Elevatable {
                 : wallAtStart.pointsCache;
             const limit = 2 * Math.max(this.thickness, wallAtStart.getThickness());
             if (wallAtStartJoinedAtEnd) {
-                Wall.computeIntersection(wallPoints[leftSideStartPointIndex], wallPoints[leftSideStartPointIndex + 1],
-                    wallAtStartPoints[wallAtStartLeftSideEndPointIndex], wallAtStartPoints[wallAtStartLeftSideEndPointIndex - 1], limit);
-                Wall.computeIntersection(wallPoints[rightSideStartPointIndex], wallPoints[rightSideStartPointIndex - 1],
-                    wallAtStartPoints[wallAtStartRightSideEndPointIndex], wallAtStartPoints[wallAtStartRightSideEndPointIndex + 1], limit);
+                Wall.computeIntersection(Wall.at(wallPoints, leftSideStartPointIndex), Wall.at(wallPoints, leftSideStartPointIndex + 1),
+                    Wall.at(wallAtStartPoints, wallAtStartLeftSideEndPointIndex), Wall.at(wallAtStartPoints, wallAtStartLeftSideEndPointIndex - 1), limit);
+                Wall.computeIntersection(Wall.at(wallPoints, rightSideStartPointIndex), Wall.at(wallPoints, rightSideStartPointIndex - 1),
+                    Wall.at(wallAtStartPoints, wallAtStartRightSideEndPointIndex), Wall.at(wallAtStartPoints, wallAtStartRightSideEndPointIndex + 1), limit);
                 // Points equal within epsilon to the joined wall's computed ones share them, to avoid computing errors on areas
                 if (wallAtStartPointsCache != null) {
                     Wall.sharePointIfClose(wallPoints, leftSideStartPointIndex, wallAtStartPointsCache[wallAtStartLeftSideEndPointIndex], epsilon);
                     Wall.sharePointIfClose(wallPoints, rightSideStartPointIndex, wallAtStartPointsCache[wallAtStartRightSideEndPointIndex], epsilon);
                 }
             } else if (wallAtStartJoinedAtStart) {
-                Wall.computeIntersection(wallPoints[leftSideStartPointIndex], wallPoints[leftSideStartPointIndex + 1],
-                    wallAtStartPoints[wallAtStartRightSideStartPointIndex], wallAtStartPoints[wallAtStartRightSideStartPointIndex - 1], limit);
-                Wall.computeIntersection(wallPoints[rightSideStartPointIndex], wallPoints[rightSideStartPointIndex - 1],
-                    wallAtStartPoints[wallAtStartLeftSideStartPointIndex], wallAtStartPoints[wallAtStartLeftSideStartPointIndex + 1], limit);
+                Wall.computeIntersection(Wall.at(wallPoints, leftSideStartPointIndex), Wall.at(wallPoints, leftSideStartPointIndex + 1),
+                    Wall.at(wallAtStartPoints, wallAtStartRightSideStartPointIndex), Wall.at(wallAtStartPoints, wallAtStartRightSideStartPointIndex - 1), limit);
+                Wall.computeIntersection(Wall.at(wallPoints, rightSideStartPointIndex), Wall.at(wallPoints, rightSideStartPointIndex - 1),
+                    Wall.at(wallAtStartPoints, wallAtStartLeftSideStartPointIndex), Wall.at(wallAtStartPoints, wallAtStartLeftSideStartPointIndex + 1), limit);
                 if (wallAtStartPointsCache != null) {
                     Wall.sharePointIfClose(wallPoints, leftSideStartPointIndex, wallAtStartPointsCache[wallAtStartRightSideStartPointIndex], epsilon);
                     Wall.sharePointIfClose(wallPoints, rightSideStartPointIndex, wallAtStartPointsCache[wallAtStartLeftSideStartPointIndex], epsilon);
@@ -750,19 +750,19 @@ class Wall extends HomeObject implements Selectable, Elevatable {
                 : wallAtEnd.pointsCache;
             const limit = 2 * Math.max(this.thickness, wallAtEnd.getThickness());
             if (wallAtEndJoinedAtStart) {
-                Wall.computeIntersection(wallPoints[leftSideEndPointIndex], wallPoints[leftSideEndPointIndex - 1],
-                    wallAtEndPoints[wallAtEndLeftSideStartPointIndex], wallAtEndPoints[wallAtEndLeftSideStartPointIndex + 1], limit);
-                Wall.computeIntersection(wallPoints[rightSideEndPointIndex], wallPoints[rightSideEndPointIndex + 1],
-                    wallAtEndPoints[wallAtEndRightSideStartPointIndex], wallAtEndPoints[wallAtEndRightSideStartPointIndex - 1], limit);
+                Wall.computeIntersection(Wall.at(wallPoints, leftSideEndPointIndex), Wall.at(wallPoints, leftSideEndPointIndex - 1),
+                    Wall.at(wallAtEndPoints, wallAtEndLeftSideStartPointIndex), Wall.at(wallAtEndPoints, wallAtEndLeftSideStartPointIndex + 1), limit);
+                Wall.computeIntersection(Wall.at(wallPoints, rightSideEndPointIndex), Wall.at(wallPoints, rightSideEndPointIndex + 1),
+                    Wall.at(wallAtEndPoints, wallAtEndRightSideStartPointIndex), Wall.at(wallAtEndPoints, wallAtEndRightSideStartPointIndex - 1), limit);
                 if (wallAtEndPointsCache != null) {
                     Wall.sharePointIfClose(wallPoints, leftSideEndPointIndex, wallAtEndPointsCache[wallAtEndLeftSideStartPointIndex], epsilon);
                     Wall.sharePointIfClose(wallPoints, rightSideEndPointIndex, wallAtEndPointsCache[wallAtEndRightSideStartPointIndex], epsilon);
                 }
             } else if (wallAtEndJoinedAtEnd) {
-                Wall.computeIntersection(wallPoints[leftSideEndPointIndex], wallPoints[leftSideEndPointIndex - 1],
-                    wallAtEndPoints[wallAtEndRightSideEndPointIndex], wallAtEndPoints[wallAtEndRightSideEndPointIndex + 1], limit);
-                Wall.computeIntersection(wallPoints[rightSideEndPointIndex], wallPoints[rightSideEndPointIndex + 1],
-                    wallAtEndPoints[wallAtEndLeftSideEndPointIndex], wallAtEndPoints[wallAtEndLeftSideEndPointIndex - 1], limit);
+                Wall.computeIntersection(Wall.at(wallPoints, leftSideEndPointIndex), Wall.at(wallPoints, leftSideEndPointIndex - 1),
+                    Wall.at(wallAtEndPoints, wallAtEndRightSideEndPointIndex), Wall.at(wallAtEndPoints, wallAtEndRightSideEndPointIndex + 1), limit);
+                Wall.computeIntersection(Wall.at(wallPoints, rightSideEndPointIndex), Wall.at(wallPoints, rightSideEndPointIndex + 1),
+                    Wall.at(wallAtEndPoints, wallAtEndLeftSideEndPointIndex), Wall.at(wallAtEndPoints, wallAtEndLeftSideEndPointIndex - 1), limit);
                 if (wallAtEndPointsCache != null) {
                     Wall.sharePointIfClose(wallPoints, leftSideEndPointIndex, wallAtEndPointsCache[wallAtEndRightSideEndPointIndex], epsilon);
                     Wall.sharePointIfClose(wallPoints, rightSideEndPointIndex, wallAtEndPointsCache[wallAtEndLeftSideEndPointIndex], epsilon);
@@ -770,6 +770,11 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             }
         }
         return wallPoints;
+    }
+
+    /** Java's <code>points [index]</code> on an array of points: an index out of the array throws an ArrayIndexOutOfBoundsException, as for the empty shape of a wall (defect 520). */
+    private static at(points: number[][], index: number): number[] {
+        return points[Objects.checkArrayIndex(index, points.length)];
     }
 
     /**
@@ -823,7 +828,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             // Wall.java:971-978, the symmetric arc of every wall built. Java's other branch (Wall.java:979-989), for a wall of version
             // 3.0 read by Java's serialization, which the JS edition never does, is left out with its field (ruling PR-9)
             if (Math.abs(Math.fround(arcExtent - Math.fround(angleStepCount * angleDelta))) > 1E-6) {
-                angleDelta = Math.fround(arcExtent / ++angleStepCount);
+                angleStepCount = (angleStepCount + 1) | 0; // Java's int increment wraps (defect 520)
+                angleDelta = Math.fround(arcExtent / angleStepCount);
             }
             for (let i = 0; i <= angleStepCount; i++) {
                 Wall.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + arcExtent) - Math.fround(i * angleDelta)), i,
@@ -856,7 +862,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Returns Java's <code>(int)</code> of a float within the int range: its integer part (NaN gives 0). */
     private static toInt(value: number): number {
-        return value | 0;
+        // Java's (int) of the quotient arcExtent / angleDelta, never negative: NaN gives 0 and beyond the int range it saturates (defect 520)
+        return value !== value ? 0 : Math.min(2147483647, Math.floor(value));
     }
 
     /**
@@ -988,7 +995,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         y = Math.fround(y);
         margin = Math.fround(margin);
         const wallPoints = this.getPoints();
-        const startLine = new java.awt.geom.Line2D.Float(wallPoints[0][0], wallPoints[0][1],
+        const startLine = new java.awt.geom.Line2D.Float(wallPoints[Objects.checkArrayIndex(0, wallPoints.length)][0], wallPoints[0][1],
             wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
         return Wall.containsShapeAtWithMargin(startLine, x, y, margin);
     }
@@ -1003,7 +1010,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         margin = Math.fround(margin);
         const wallPoints = this.getPoints();
         const endPointIndex = Math.floor(wallPoints.length / 2);
-        const endLine = new java.awt.geom.Line2D.Float(wallPoints[endPointIndex - 1][0], wallPoints[endPointIndex - 1][1],
+        const endLine = new java.awt.geom.Line2D.Float(wallPoints[Objects.checkArrayIndex(endPointIndex - 1, wallPoints.length)][0], wallPoints[endPointIndex - 1][1],
             wallPoints[endPointIndex][0], wallPoints[endPointIndex][1]);
         return Wall.containsShapeAtWithMargin(endLine, x, y, margin);
     }
@@ -1029,7 +1036,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         if (this.shapeCache == null) {
             const wallPoints = this.getPoints(includeBaseboards);
             const wallPath = new java.awt.geom.GeneralPath();
-            wallPath.moveTo(wallPoints[0][0], wallPoints[0][1]);
+            wallPath.moveTo(wallPoints[Objects.checkArrayIndex(0, wallPoints.length)][0], wallPoints[0][1]);
             for (let i = 1; i < wallPoints.length; i++) {
                 wallPath.lineTo(wallPoints[i][0], wallPoints[i][1]);
             }

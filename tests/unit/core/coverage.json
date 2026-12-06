@@ -2146,16 +2146,16 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1102,
-      "total": 1102
+      "covered": 1109,
+      "total": 1109
     },
     "branches": {
-      "covered": 244,
-      "total": 244
+      "covered": 251,
+      "total": 251
     },
     "functions": {
-      "covered": 77,
-      "total": 77
+      "covered": 78,
+      "total": 78
     },
     "setAside": {
       "branches": {
@@ -3169,12 +3169,12 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 18761,
-      "total": 19358
+      "covered": 18762,
+      "total": 19359
     },
     "branches": {
-      "covered": 3343,
-      "total": 3621
+      "covered": 3345,
+      "total": 3623
     },
     "functions": {
       "covered": 1033,

@@ -25257,3 +25257,40 @@ click 300 300
 move 150 250
 click 150 250
 state
+@ a round wall to 3.0E38 ended by a double click: its shape is empty, and Java throws an ArrayIndexOutOfBoundsException at its first point (defect 520)
+prefs unit=CENTIMETER magnetism=false
+new
+mode WALL_CREATION
+press 29.753042221069336 341.484375 dup
+move 3.0E38 293.7804260253906
+dblclick 99.08297729492188 13.059494018554688
+state
+@ walls drawn through a round wall to 3.0E38 and joined: the joined wall's intersection reads the empty shape at -1, an ArrayIndexOutOfBoundsException in Java (defect 520, item 75)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setScale 2
+listen home
+mode WALL_CREATION
+move 29.753042221069336 341.484375
+press 29.753042221069336 341.484375 dup
+release 29.753042221069336 341.484375
+move 3.0E38 293.7804260253906
+click 171.85499572753906 293.7804260253906 
+move 68.27536010742188 212.33973693847656
+click 68.27536010742188 212.33973693847656 align
+move -25.514205932617188 125.55944061279297
+call c.setAlignmentActivated false
+move -23.672761917114258 122.15592193603516
+move 99.08297729492188 13.059494018554688
+click 99.08297729492188 13.059494018554688 align
+dblclick 99.08297729492188 13.059494018554688
+state
+undo
+state
+redo
+state
+@ a round wall whose thickness is NaN has a shape of one point pair, as Java's (int) of NaN is 0 (defect 520)
+new
+wall w1 0 0 100 0 7.5 250 arc=1
+call w1.setThickness NaN
+call w1.getPoints

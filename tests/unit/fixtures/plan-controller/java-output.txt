@@ -71484,3 +71484,124 @@ M selection n1
 A state
 W n1 100.0 100.0 300.1112 300.1112 th=7.5 h=250.0 arc=0.0 start=null end=null lvl=null
 S SEL n1 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a round wall to 3.0E38 ended by a double click: its shape is empty, and Java throws an ArrayIndexOutOfBoundsException at its first point (defect 520)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A press 29.753042221069336 341.484375 dup
+V deleteFeedback
+V setAlignmentFeedback Wall null 29.753042 341.48438 false
+A move 3.0E38 293.7804260253906
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300,000,000,549,775,580,000,000,000,000,000,000,000 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 3.0E38 293.78043
+V setAlignmentFeedback Wall n1 3.0E38 293.78043 false
+V makePointVisible 3.0E38 293.78043
+A dblclick 99.08297729492188 13.059494018554688
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 99.08298 13.059494
+X java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+A state
+W n1 29.753042 341.48438 3.0E38 293.78043 th=7.5 h=250.0 arc=3.1415927 start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ walls drawn through a round wall to 3.0E38 and joined: the joined wall's intersection reads the empty shape at -1, an ArrayIndexOutOfBoundsException in Java (defect 520, item 75)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Wall null 0.0 0.0 false
+A move 29.753042221069336 341.484375
+V setAlignmentFeedback Wall null 29.753042 341.48438 false
+A press 29.753042221069336 341.484375 dup
+V deleteFeedback
+M selection
+V setAlignmentFeedback Wall null 29.753042 341.48438 false
+A release 29.753042221069336 341.484375
+A move 3.0E38 293.7804260253906
+M walls ADD n1 -1
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300,000,000,549,775,580,000,000,000,000,000,000,000 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 3.0E38 293.78043
+V setAlignmentFeedback Wall n1 3.0E38 293.78043 false
+M selection
+V makePointVisible 3.0E38 293.78043
+A click 171.85499572753906 293.7804260253906
+M n1 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 171.855 293.78043
+A move 68.27536010742188 212.33973693847656
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 68.27536 212.33974
+V setAlignmentFeedback Wall n1 68.27536 212.33974 false
+V setAngleFeedback 1.5E38 -6.5567083E30 3.0E38 293.78043 29.753042 341.48438
+M selection
+V makePointVisible 68.27536 212.33974
+A click 68.27536010742188 212.33973693847656 align
+V deleteToolTipFeedback
+M selection n1
+A move -25.514205932617188 125.55944061279297
+M walls ADD n2 -1
+M n2 WALL_AT_START null n1
+M n1 WALL_AT_END null n2
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300,000,000,549,775,580,000,000,000,000,000,000,000 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' -25.514206 125.55944
+V setAlignmentFeedback Wall n2 -25.514206 125.55944 false
+V setAngleFeedback 3.0E38 293.78043 -25.514206 125.55944 29.753042 341.48438
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+A call c.setAlignmentActivated false
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300,000,000,549,775,580,000,000,000,000,000,000,000 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' -25.514206 125.55944
+V setAlignmentFeedback Wall n2 -25.514206 125.55944 false
+V setAngleFeedback 3.0E38 293.78043 -25.514206 125.55944 29.753042 341.48438
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+A move -23.672761917114258 122.15592193603516
+M n2 X_END -25.514206 -23.672762
+M n2 Y_END 125.55944 122.15592
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300,000,000,549,775,580,000,000,000,000,000,000,000 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' -23.672762 122.15592
+V setAlignmentFeedback Wall n2 -23.672762 122.15592 false
+V setAngleFeedback 3.0E38 293.78043 -23.672762 122.15592 29.753042 341.48438
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+A move 99.08297729492188 13.059494018554688
+M n2 X_END -23.672762 99.08298
+M n2 Y_END 122.15592 13.059494
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=300,000,000,549,775,580,000,000,000,000,000,000,000 cm<br>wallAngleToolTipFeedback=0<br>wallThicknessToolTipFeedback=7.5 cm' 99.08298 13.059494
+V setAlignmentFeedback Wall n2 99.08298 13.059494 false
+V setAngleFeedback 3.0E38 293.78043 99.08298 13.059494 29.753042 341.48438
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+A click 99.08297729492188 13.059494018554688 align
+M n2 ARC_EXTENT null 3.1415927
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=180' 99.08298 13.059494
+A dblclick 99.08297729492188 13.059494018554688
+V deleteToolTipFeedback
+M selection n2
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+A state
+W n1 29.753042 341.48438 3.0E38 293.78043 th=7.5 h=250.0 arc=3.1415927 start=null end=n2 lvl=null
+W n2 3.0E38 293.78043 99.08298 13.059494 th=7.5 h=250.0 arc=3.1415927 start=n1 end=null lvl=null
+S SEL n2 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=2.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+W n1 29.753042 341.48438 3.0E38 293.78043 th=7.5 h=250.0 arc=3.1415927 start=null end=n2 lvl=null
+W n2 3.0E38 293.78043 99.08298 13.059494 th=7.5 h=250.0 arc=3.1415927 start=n1 end=null lvl=null
+S SEL n2 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=2.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+W n1 29.753042 341.48438 3.0E38 293.78043 th=7.5 h=250.0 arc=3.1415927 start=null end=n2 lvl=null
+W n2 3.0E38 293.78043 99.08298 13.059494 th=7.5 h=250.0 arc=3.1415927 start=n1 end=null lvl=null
+S SEL n2 selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=2.0
+@ a round wall whose thickness is NaN has a shape of one point pair, as Java's (int) of NaN is 0 (defect 520)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A wall w1 0 0 100 0 7.5 250 arc=1
+A call w1.setThickness NaN
+A call w1.getPoints
+R [[NaN, NaN], [NaN, NaN]]

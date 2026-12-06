@@ -6982,7 +6982,8 @@ class PlanController extends FurnitureController implements Controller {
 
     public getPath$float_A_A(points: number[][]): java.awt.geom.GeneralPath {
         const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-        path.moveTo(points[0][0], points[0][1]);
+        // Java's points [0][0] of an empty array throws an ArrayIndexOutOfBoundsException (defect 520)
+        path.moveTo(points[Objects.checkArrayIndex(0, points.length)][0], points[0][1]);
         for(let i: number = 1; i < points.length; i++) {{
             path.lineTo(points[i][0], points[i][1]);
         };}
