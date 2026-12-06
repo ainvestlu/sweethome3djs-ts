@@ -26806,3 +26806,24 @@ undo
 state
 redo
 state
+@ a label rotated by the mouse: a witness of LabelRotationState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+label lb1 Note 235.85287475585938 60.463706970214844
+call lb1.setAngle 0.4135650396347046
+call lb1.setPitch 0.7974913120269775
+new
+call c.setScale 1
+listen home
+select lb1
+press 237.85287475585938 52.463706970214844 
+move 277.0260009765625 56.37905502319336
+call c.toggleMagnetism true
+move 277.3770446777344 16.383216857910156
+move 246.13223266601562 57.552207946777344
+call c.toggleMagnetism true
+release 277.0310974121094 34.638404846191406
+state
+undo
+state
+redo
+state

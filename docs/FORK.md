@@ -778,6 +778,7 @@ the 15 counted are, in order:
 | 538 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline states computed their segment lengths and angles in doubles | `git log --grep "(V4-T7, defect 538)"` |
 | 539 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline drawing state computed its typed values, its angles and its default length in doubles | `git log --grep "(V4-T7, defect 539)"` |
 | 540 | viewcontroller wave, plan 4, Task 7 (V4-T7): the polyline resize state took the mouse's offsets in doubles | `git log --grep "(V4-T7, defect 540)"` |
+| 541 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 541)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7672,6 +7673,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the two differences; none for the dragged point, whose receivers round (`PointWithAngleMagnetism` and `setPoint`: V4-T3-F2).
 - Reach: a polyline point dragged with the mouse.
 - Proof: the scenarios "a polyline point resized by the mouse: a witness of PolylineResizeState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1200 scenarios (`witness-search-task7.txt`); 1 of the 2 steps each red alone, the other with its reason (`float-steps.txt`).
+
+### PlanController's label rotation state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 541)
+
+- Java: `LabelRotationState` (`PlanController.java:15537-15631`): the press angle and the mouse angle are `(float)Math.atan2` of float differences, the new angle is the float `oldAngle - angleMouseMove + angleMousePress`, and the magnetised angle is the float quotient rounded and multiplied by the float step.
+- Before: the core took the differences, the sums and the angle in doubles, so the angle of a label turned with the mouse differed by ulps.
+- After: `Math.fround` at each float step (as defects 499, 511 and 533).
+- Reach: a label turned with the mouse, magnetism or alignment on or off.
+- Proof: the scenarios "a label rotated by the mouse: a witness of LabelRotationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1500 scenarios (`witness-search-task7.txt`); 10 of the 12 steps each red alone, the 2 others with their reason (9 of the 10 are red under scenarios already in scenarios.txt) (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -16042,7 +16042,8 @@ namespace PlanController {
          */
         public enter() {
             this.selectedLabel = <Label><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
-            this.angleMousePress = <number>Math.atan2(this.selectedLabel.getY() - this.__parent.getYLastMousePress(), this.__parent.getXLastMousePress() - this.selectedLabel.getX());
+            // Java's float differences and cast (PlanController.java:15551-15552, defect 541)
+            this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedLabel.getX())));
             this.oldAngle = this.selectedLabel.getAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
@@ -16057,11 +16058,12 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             if (x !== this.selectedLabel.getX() || y !== this.selectedLabel.getY()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedLabel.getY() - y, x - this.selectedLabel.getX());
-                let newAngle: number = this.oldAngle - angleMouseMove + this.angleMousePress;
+                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:15569-15577, defect 541)
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - y), Math.fround(x - this.selectedLabel.getX())));
+                let newAngle: number = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled){
-                    const angleStep: number = 2 * <number>Math.PI / LabelRotationState.STEP_COUNT;
-                    newAngle = Math.round(newAngle / angleStep) * angleStep;
+                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / LabelRotationState.STEP_COUNT);
+                    newAngle = Math.fround(Math.round(Math.fround(newAngle / angleStep)) * angleStep);
                 }
                 this.selectedLabel.setAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);

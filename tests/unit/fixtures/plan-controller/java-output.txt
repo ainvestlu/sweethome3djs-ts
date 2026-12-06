@@ -76950,3 +76950,64 @@ V makeSelectionVisible
 A state
 PL pl1 [[-26.33443, 226.59903], [60.26811, 276.59903], [126.19531, 206.27516], [187.61896, 273.0693], [246.75743, 204.31097]] closed=false th=5.452734 lvl=null
 S SEL pl1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+@ a label rotated by the mouse: a witness of LabelRotationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A label lb1 Note 235.85287475585938 60.463706970214844
+A call lb1.setAngle 0.4135650396347046
+A call lb1.setPitch 0.7974913120269775
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lb1
+A press 237.85287475585938 52.463706970214844
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 235.85287 60.463707 0.41356504
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 277.0260009765625 56.37905502319336
+M lb1 ANGLE 0.41356504 1.6404996
+V makePointVisible 277.026 56.379055
+A call c.toggleMagnetism true
+M lb1 ANGLE 1.6404996 1.5707964
+V makePointVisible 277.026 56.379055
+A move 277.3770446777344 16.383216857910156
+M lb1 ANGLE 1.5707964 1.0471976
+V makePointVisible 277.37704 16.383217
+A move 246.13223266601562 57.552207946777344
+M lb1 ANGLE 1.0471976 1.5707964
+V makePointVisible 246.13223 57.552208
+A call c.toggleMagnetism true
+V makePointVisible 246.13223 57.552208
+A release 277.0310974121094 34.638404846191406
+U posted undoLabelRotationName undo=Undo undoLabelRotationName redo=Redo undoLabelRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 235.85287 60.463707 1.5707964
+V getTextBounds 'Note' TextStyle(18.0 false false CENTER) 235.85287 60.463707 1.5707964
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+LB lb1 'Note' 235.85287 60.463707 1.5707964 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoLabelRotationName
+M lb1 ANGLE 1.5707964 0.41356504
+M selection lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+LB lb1 'Note' 235.85287 60.463707 0.41356504 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoLabelRotationName
+M lb1 ANGLE 0.41356504 1.5707964
+M selection lb1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+LB lb1 'Note' 235.85287 60.463707 1.5707964 lvl=null
+S SEL lb1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
