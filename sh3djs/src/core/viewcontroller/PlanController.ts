@@ -13081,7 +13081,7 @@ namespace PlanController {
             this.resizedPiece = new PlanController.ResizedPieceOfFurniture(selectedPiece);
             const resizedPiecePoints: number[][] = selectedPiece.getPoints();
             this.resizePoint = resizedPiecePoints[3];
-            this.deltaYToResizePoint = this.__parent.getYLastMousePress() - this.resizePoint[1];
+            this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.resizePoint[1]); // Java's float difference (PlanController.java:11896, defect 506)
             this.topLeftPoint = resizedPiecePoints[0];
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -13099,8 +13099,9 @@ namespace PlanController {
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
             const selectedPiece: HomePieceOfFurniture = this.resizedPiece.getPieceOfFurniture();
-            const deltaY: number = y - this.deltaYToResizePoint - this.resizePoint[1];
-            let newHeight: number = this.resizedPiece.getHeight() - deltaY;
+            // Java's float differences, quotient and products (PlanController.java:11913-11932, defect 506)
+            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToResizePoint) - this.resizePoint[1]);
+            let newHeight: number = Math.fround(this.resizedPiece.getHeight() - deltaY);
             newHeight = Math.max(newHeight, 0.0);
             if (this.magnetismEnabled){
                 newHeight = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newHeight, planView.getPixelLength());
@@ -13109,9 +13110,9 @@ namespace PlanController {
             if (selectedPiece.isDeformable() && !selectedPiece.isHorizontallyRotated() && selectedPiece.getModelTransformations() == null){
                 this.__parent.setPieceOfFurnitureSize(this.resizedPiece, this.resizedPiece.getWidth(), this.resizedPiece.getDepth(), newHeight);
             } else {
-                const scale: number = newHeight / this.resizedPiece.getHeight();
-                const newWidth: number = this.resizedPiece.getWidth() * scale;
-                const newDepth: number = this.resizedPiece.getDepth() * scale;
+                const scale: number = Math.fround(newHeight / this.resizedPiece.getHeight());
+                const newWidth: number = Math.fround(this.resizedPiece.getWidth() * scale);
+                const newDepth: number = Math.fround(this.resizedPiece.getDepth() * scale);
                 const angle: number = selectedPiece.getAngle();
                 const cos: number = Math.cos(angle);
                 const sin: number = Math.sin(angle);
