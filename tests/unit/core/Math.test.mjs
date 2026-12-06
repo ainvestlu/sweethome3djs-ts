@@ -69,3 +69,22 @@ test('Math.roundToInt rounds ties up, saturates at the int range and gives 0 for
     assert.ok(Object.is(roundToInt(value), expected), `${value}: ${roundToInt(value)}, Java ${expected}`);
   }
 });
+
+test('Math.roundToLong rounds ties up, saturates at the long range and gives 0 for NaN, as an exact BigInt (java.lang.Math.round(double), defect 500)', () => {
+  const { roundToLong } = PageMath;
+  // printed by OpenJDK 21 (System.out.println(Math.round(d)) of each double, then (Long.MAX_VALUE + 360) % 360, (Long.MIN_VALUE + 360) % 360 and Long.MIN_VALUE % 360):
+  // 1 0 2 3 -1 -2 0 0 4503599627370496 4503599627370497 9007199254740992 9223372036854774784 9223372036854775807 -9223372036854775808 -9223372036854775808 9223372036854775807
+  // -9223372036854775808 0 9223372036854775807 -9223372036854775808 0 0, and -9 -8 -8
+  const cases = [[0.5, '1'], [-0.5, '0'], [1.5, '2'], [2.5, '3'], [-1.5, '-1'], [-2.5, '-2'], [0.49999999999999994, '0'], [-0.49999999999999994, '0'], [4503599627370495.5, '4503599627370496'],
+    [4503599627370497, '4503599627370497'], [9007199254740992, '9007199254740992'], [9.223372036854775e18, '9223372036854774784'], [9.223372036854776e18, '9223372036854775807'],
+    [-9.223372036854776e18, '-9223372036854775808'], [-9.223372036854778e18, '-9223372036854775808'], [1e300, '9223372036854775807'], [-1e300, '-9223372036854775808'], [NaN, '0'],
+    [Infinity, '9223372036854775807'], [-Infinity, '-9223372036854775808'], [-0, '0'], [1e-300, '0']];
+  for (const [value, expected] of cases) {
+    assert.equal(String(roundToLong(value)), expected, String(value));
+  }
+  // Java's long sum wraps (BigInt.asIntN(64, ...)) and its remainder truncates (%), as the callers use them
+  const { BigInt } = vm.runInContext('({ BigInt })', loadCore());
+  assert.equal(String(BigInt.asIntN(64, roundToLong(1e300) + BigInt(360)) % BigInt(360)), '-9');
+  assert.equal(String(BigInt.asIntN(64, roundToLong(-1e300) + BigInt(360)) % BigInt(360)), '-8');
+  assert.equal(String(roundToLong(-1e300) % BigInt(360)), '-8');
+});

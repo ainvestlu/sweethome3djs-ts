@@ -3836,6 +3836,30 @@ Math.roundToInt = function (value) {
 }
 
 /**
+ * Returns the long closest to the double <code>value</code>, ties rounded up, as <code>java.lang.Math.round(double)</code> does: NaN gives
+ * 0, a value of 2^63 or more gives Long.MAX_VALUE, one of -2^63 or less Long.MIN_VALUE. The long is a BigInt, exact (a number holds a
+ * long exactly only up to 2^53), so that its callers do Java's long arithmetic: <code>BigInt.asIntN(64, a + b)</code> for a sum, which
+ * wraps as Java's does, and <code>%</code>, which truncates as Java's does.
+ * Adapted from java.lang.Math.round(double) (OpenJDK 21)
+ * @param {number} value
+ * @return {bigint}
+ * @ignore
+ */
+Math.roundToLong = function (value) {
+  if (value !== value) {
+    return BigInt(0);
+  }
+  if (value >= 9223372036854775807) {
+    return (BigInt(1) << BigInt(63)) - BigInt(1);
+  }
+  if (value <= -9223372036854775808) {
+    return -(BigInt(1) << BigInt(63));
+  }
+  // an integral double below 2^63 in magnitude, exact as a BigInt
+  return BigInt(Math.round(value));
+}
+
+/**
  * Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN.
  * Adapted from java.lang.Math.signum(float) and signum(double)
  * @param {number} value

@@ -12561,7 +12561,7 @@ namespace PlanController {
                 let newAngle: number = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled){
                     const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.round(Math.fround(newAngle / angleStep)) * angleStep);
+                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:11525, defect 500)
                 }
                 this.selectedPiece.setAngle(newAngle);
                 const planView: PlanView = this.__parent.getView();
@@ -12622,7 +12622,8 @@ namespace PlanController {
         }
 
         getToolTipFeedbackText(angle: number): string {
-            return CoreTools.format(this.rotationToolTipFeedback, (Math.round(/* toDegrees */(x => x * 180 / Math.PI)(angle)) + 360) % 360);
+            // Java's long Math.round(double), its long sum and remainder (PlanController.java:11579, defect 500)
+            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(angle)) + BigInt(360)) % BigInt(360));
         }
 
         constructor(__parent: any) {

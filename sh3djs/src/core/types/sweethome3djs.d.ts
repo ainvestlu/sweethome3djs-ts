@@ -437,6 +437,16 @@ declare namespace Integer {
 }
 
 /**
+ * The browser's ES2020 BigInt, which the ES5 library the core is compiled with does not declare: the exact Java longs of
+ * <code>Math.roundToLong</code> (src/core.js) and their arithmetic.
+ */
+declare function BigInt(value: number): bigint;
+declare namespace BigInt {
+    /** Returns <code>value</code> wrapped to a signed integer of <code>bits</code> bits: Java's long overflow for 64. */
+    function asIntN(bits: number, value: bigint): bigint;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.Long.parseLong (src/core.js).
  * @private
  */
@@ -558,6 +568,11 @@ interface Math {
      * NaN and saturates at <code>Integer.MAX_VALUE</code> and <code>Integer.MIN_VALUE</code>.
      */
     roundToInt(value: number): number;
+    /**
+     * Returns the long closest to the double <code>value</code>, ties rounded up: Java's <code>Math.round(double)</code>, which gives 0 for
+     * NaN and saturates at <code>Long.MAX_VALUE</code> and <code>Long.MIN_VALUE</code>; a BigInt, exact, for Java's long arithmetic.
+     */
+    roundToLong(value: number): bigint;
     /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: Java's <code>Math.signum</code>. */
     signum(value: number): number;
     /** Returns <code>angdeg</code> in degrees in radians: Java's <code>Math.toRadians</code> (one multiplication by PI / 180). */

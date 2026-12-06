@@ -737,6 +737,7 @@ the 15 counted are, in order:
 | 497 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall resize state computed its point and its dimension lines in doubles, and dropped those of exactly 0.01f (item 11) | `git log --grep "(V4-T6, defect 497)"` |
 | 498 | viewcontroller wave, plan 4, Task 6 (V4-T6): the wall arc extent state computed its middle point and its press offsets in doubles | `git log --grep "(V4-T6, defect 498)"` |
 | 499 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece rotation state computed its angles in doubles | `git log --grep "(V4-T6, defect 499)"` |
+| 500 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece rotation state rounded with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T6, defect 500)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7231,6 +7232,17 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a piece turned by the mouse at its rotation indicator (and the 3D view's turned drags of item 64, whose plan controller enters this state).
 - Proof: 2 scenarios printed by OpenJDK 21 ("defect 499, a piece turned by the mouse: a witness of PieceOfFurnitureRotationState's float steps (1-2)"), red before the fix; each of the 12 steps is
   red alone (`float-steps.txt`).
+
+### PlanController's piece rotation state rounded with JavaScript's Math.round where Java's gives an int and a long (2026-12-05, viewcontroller wave, plan 4, Task 6; defect 500)
+
+- Java: the magnetised angle (`PlanController.java:11525`) is `Math.round(newAngle / angleStep) * angleStep`, `Math.round(float)`, an int (0 for NaN); the tool tip (`:11579`) prints
+  `(Math.round(Math.toDegrees(angle)) + 360) % 360`, `Math.round(double)`, a long (0 for NaN, saturated at the long range), plus 360 in long arithmetic (which wraps), remainder 360.
+- Before: JavaScript's `Math.round`, a double: a piece turned to a NaN point printed `rotationToolTipFeedback=NaN` where Java prints `0`, and with the magnetism took the angle NaN where Java
+  takes `0 * angleStep`, 0.
+- After: `Math.roundToInt` (the bridge of defect 294) for the magnetised angle, and `Math.roundToLong`, a new bridge of `src/core.js` (Java's `Math.round(double)` as an exact BigInt), with
+  `BigInt.asIntN(64, ...)` for the long sum and `%` for its remainder in the tool tip. Tested on its own in `tests/unit/core/Math.test.mjs` (values printed by OpenJDK 21).
+- Reach: a piece turned by the mouse to a point the view gives as NaN.
+- Proof: the scenario "a piece turned by the mouse to a NaN point ... (defect 500)", printed by OpenJDK 21, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
