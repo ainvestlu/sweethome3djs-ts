@@ -12833,7 +12833,8 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            let newRoll: number = <number>(this.oldRoll + (y - this.__parent.getYLastMousePress()) * Math.sin(this.selectedPiece.getAngle()) * Math.PI / 360 + (x - this.__parent.getXLastMousePress()) * Math.cos(this.selectedPiece.getAngle()) * Math.PI / 360);
+            // Java's float differences and cast (PlanController.java:11717-11719, defect 503)
+            let newRoll: number = Math.fround(this.oldRoll + Math.fround(y - this.__parent.getYLastMousePress()) * Math.sin(this.selectedPiece.getAngle()) * Math.PI / 360 + Math.fround(x - this.__parent.getXLastMousePress()) * Math.cos(this.selectedPiece.getAngle()) * Math.PI / 360);
             if (Math.abs(newRoll) < 1.0E-8){
                 newRoll = 0;
             }

@@ -66636,3 +66636,108 @@ V setResizeIndicatorVisible true
 A state
 P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ fuzz6 33-417 roll
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 114.12981414794922 75.54602813720703 159.49374389648438 190.98690795898438 248.66146850585938 28.136627197265625 2.6543173789978027
+A call p1.setRoll 0.9510723352432251
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 224.0828399658203 187.90724182128906
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'rollRotationToolTipFeedback=54' 224.08284 187.90724
+A move 205.83331298828125 225.84918212890625
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 0.95107234 1.2468243
+V setToolTipFeedback 'rollRotationToolTipFeedback=71' 205.83331 225.84918
+A call c.setAlignmentActivated true
+A move 231.43382263183594 183.30186462402344
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 1.2468243 0.8755716
+V setToolTipFeedback 'rollRotationToolTipFeedback=50' 231.43382 183.30186
+A move 1.0E10 174.4158477783203
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 0.8755716 6.248792
+V setToolTipFeedback 'rollRotationToolTipFeedback=-2' 1.0E10 174.41585
+A call c.setDuplicationActivated true
+A escape
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 6.248792 0.95107234
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 190.98691 248.66147 elev=28.136627 angle=2.6543174 114.129814x75.54603x159.49374 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ fuzz6 32-2650 roll
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 109.31658935546875 33.236209869384766 75.62300109863281 317.4073791503906 37.2508544921875 45.159976959228516 2.5393025875091553
+A call p1.setRoll 0.7236468195915222
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 354.9041748046875 -9.7539644241333 align dup magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'rollRotationToolTipFeedback=41' 354.90417 -9.753964
+A move 372.14361572265625 -33.68809509277344
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 0.7236468 0.48134777
+V setToolTipFeedback 'rollRotationToolTipFeedback=28' 372.14362 -33.688095
+A move 315.4418029785156 19.044910430908203
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 0.48134777 1.1498042
+V setToolTipFeedback 'rollRotationToolTipFeedback=66' 315.4418 19.04491
+A move 344.6353454589844 -42.920379638671875
+V getPieceOfFurnitureSizeInPlan p1
+M p1 ROLL 1.1498042 0.6335191
+V setToolTipFeedback 'rollRotationToolTipFeedback=36' 344.63535 -42.92038
+A release 374.5543212890625 1.24072265625
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 317.40738 37.250854 elev=45.159977 angle=2.5393026 109.31659x33.23621x75.623 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoPieceOfFurnitureRotationName
+M p1 ROLL 0.6335191 0.7236468
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 317.40738 37.250854 elev=45.159977 angle=2.5393026 109.31659x33.23621x75.623 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoPieceOfFurnitureRotationName
+M p1 ROLL 0.7236468 0.6335191
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 317.40738 37.250854 elev=45.159977 angle=2.5393026 109.31659x33.23621x75.623 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5

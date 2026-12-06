@@ -798,3 +798,6 @@
 # pinned   task6 :12712 Math.fround(this.oldPitch - Math.fround(y - this.__parent.ge | killed by 1 scenario(s) (defect 501)
 # pinned   task6 :12712 Math.fround(y - this.__parent.getYLastMousePress()) * Math.c | killed by 1 scenario(s) (defect 501)
 # pinned   task6 :12712 Math.fround(x - this.__parent.getXLastMousePress()) * Math.s | killed by 1 scenario(s) (defect 501)
+# pinned   task6 :12837 Math.fround(this.oldRoll + Math.fround(y - this.__parent.get | killed by 1 scenario(s) (defect 503)
+# pinned   task6 :12837 Math.fround(y - this.__parent.getYLastMousePress()) * Math.s | killed by 1 scenario(s) (defect 503)
+# pinned   task6 :12837 Math.fround(x - this.__parent.getXLastMousePress()) * Math.c | killed by 1 scenario(s) (defect 503)
