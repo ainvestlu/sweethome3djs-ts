@@ -15201,12 +15201,13 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
-            const deltaY: number = y - this.__parent.getYLastMousePress();
-            let newElevation: number = Math.max(this.oldElevation - deltaY, 0.0);
+            // Java's float differences and its length unit's floats (PlanController.java:13722-13729, defect 528)
+            const deltaY: number = Math.fround(y - this.__parent.getYLastMousePress());
+            let newElevation: number = Math.max(Math.fround(this.oldElevation - deltaY), 0.0);
             if (this.magnetismEnabled){
-                newElevation = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength());
+                newElevation = Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength()));
             }
-            newElevation = Math.min(newElevation, this.selectedDimensionLine.getElevationEnd() - this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength());
+            newElevation = Math.min(newElevation, Math.fround(this.selectedDimensionLine.getElevationEnd() - Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength())));
             this.selectedDimensionLine.setElevationStart(newElevation);
             planView.makePointVisible(x, y);
             if (this.__parent.feedbackDisplayed){

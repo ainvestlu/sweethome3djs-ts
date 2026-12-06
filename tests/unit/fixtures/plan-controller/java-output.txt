@@ -73904,3 +73904,63 @@ V makeSelectionVisible
 A state
 D d2 87.56956 166.0012 87.56956 166.0012 offset=11.0388975 lvl=null
 S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line elevated by the mouse: a witness of DimensionLineElevationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=true
+A elevdim d2 96.98162078857422 20.6191349029541 56.535030364990234 296.35577392578125 5.9854655265808105
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 88.98162078857422 24.6191349029541
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=56.5 cm' 88.98162 24.619135
+A move 71.56387329101562 39.77916717529297
+M d2 ELEVATION_START 56.53503 41.0
+V makePointVisible 71.56387 39.779167
+V setToolTipFeedback 'elevationToolTipFeedback=41 cm' 71.56387 39.779167
+A call c.toggleMagnetism true
+M d2 ELEVATION_START 41.0 41.375
+V makePointVisible 71.56387 39.779167
+V setToolTipFeedback 'elevationToolTipFeedback=41.4 cm' 71.56387 39.779167
+A move 67.90873718261719 60.60064697265625
+M d2 ELEVATION_START 41.375 20.553516
+V makePointVisible 67.90874 60.600647
+V setToolTipFeedback 'elevationToolTipFeedback=20.6 cm' 67.90874 60.600647
+A move 103.29606628417969 8.349420547485352
+M d2 ELEVATION_START 20.553516 72.80475
+V makePointVisible 103.29607 8.349421
+V setToolTipFeedback 'elevationToolTipFeedback=72.8 cm' 103.29607 8.349421
+A release 65.45597839355469 15.855059623718262
+U posted undoDimensionLineRaiseName undo=Undo undoDimensionLineRaiseName redo=Redo undoDimensionLineRaiseName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 96.98162 20.619135 96.98162 20.619135 offset=5.9854655 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineRaiseName
+M d2 ELEVATION_START 72.80475 56.53503
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 96.98162 20.619135 96.98162 20.619135 offset=5.9854655 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDimensionLineRaiseName
+M d2 ELEVATION_START 56.53503 72.80475
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 96.98162 20.619135 96.98162 20.619135 offset=5.9854655 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

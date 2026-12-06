@@ -25961,3 +25961,21 @@ release 93.5306625366211 -322.998779296875
 state
 undo
 state
+@ a dimension line elevated by the mouse: a witness of DimensionLineElevationState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+elevdim d2 96.98162078857422 20.6191349029541 56.535030364990234 296.35577392578125 5.9854655265808105
+new
+call c.setScale 1
+listen home
+select d2
+press 88.98162078857422 24.6191349029541 
+move 71.56387329101562 39.77916717529297
+call c.toggleMagnetism true
+move 67.90873718261719 60.60064697265625
+move 103.29606628417969 8.349420547485352
+release 65.45597839355469 15.855059623718262
+state
+undo
+state
+redo
+state

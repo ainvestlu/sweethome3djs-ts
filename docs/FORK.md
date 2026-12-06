@@ -765,6 +765,7 @@ the 15 counted are, in order:
 | 525 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 525)"` |
 | 526 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state rounded the magnetised pitch with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 526)"` |
 | 527 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line height state computed its heights in doubles | `git log --grep "(V4-T7, defect 527)"` |
+| 528 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 528)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7555,6 +7556,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step and at the unit's minimum and magnetised lengths (as defect 518); none for the sum with the start (`setElevationEnd` rounds).
 - Reach: an elevation dimension line resized in height with the mouse.
 - Proof: the scenarios "a dimension line height resized by the mouse: a witness of DimensionLineHeightState's float steps (1-3)", printed by OpenJDK 21, red before the fix, from a differential search of 3169 scenarios (`witness-search-task7.txt`); 4 of the 5 steps each red alone, the other with its reason (`float-steps.txt`).
+
+### PlanController's dimension line elevation state computed its elevations in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 528)
+
+- Java: `DimensionLineElevationState` (`PlanController.java:13669-13765`): the offset `deltaY = y - getYLastMousePress()` and the new elevation `oldElevation - deltaY` are float differences, the length unit's magnetised length is a float, and the highest elevation is the float `getElevationEnd() - getMinimumLength()`.
+- Before: the core computed the differences in doubles and took the page's double minimum and magnetised lengths.
+- After: `Math.fround` at each float step and at the unit's minimum and magnetised lengths (as defects 518 and 527).
+- Reach: an elevation dimension line elevated with the mouse.
+- Proof: the scenarios "a dimension line elevated by the mouse: a witness of DimensionLineElevationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 3469 scenarios (`witness-search-task7.txt`); 1 of the 5 steps each red alone, the 4 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
