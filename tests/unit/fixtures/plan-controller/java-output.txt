@@ -73609,3 +73609,143 @@ V makeSelectionVisible
 A state
 D d1 45.89118 40.487385 145.41283 -83.0587 offset=40.209713 lvl=null
 S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ a dimension line pitch rotated by the mouse: a witness of DimensionLinePitchRotationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A elevdim d2 129.79391479492188 204.93238830566406 18.026447296142578 257.36346435546875 13.068833351135254
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 131.79391479492188 224.93238830566406
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 118.42023468017578 264.6024169921875
+M d2 PITCH 0.0 0.28801894
+V makePointVisible 118.420235 264.60242
+A call c.toggleMagnetism true
+M d2 PITCH 0.28801894 0.2617994
+V makePointVisible 118.420235 264.60242
+A call c.setDuplicationActivated false
+A move 131.1995391845703 230.0939178466797
+M d2 PITCH 0.2617994 0.0
+V makePointVisible 131.19954 230.09392
+A move 113.35060119628906 207.98751831054688
+M d2 PITCH 0.0 1.5707964
+V makePointVisible 113.3506 207.98752
+A release 158.697265625 185.98822021484375
+U posted undoDimensionLineRotationName undo=Undo undoDimensionLineRotationName redo=Redo undoDimensionLineRotationName significant=true
+V setResizeIndicatorVisible false
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+D d2 129.79391 204.93239 129.79391 204.93239 offset=13.068833 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineRotationName
+M d2 PITCH 1.5707964 0.0
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 129.79391 204.93239 129.79391 204.93239 offset=13.068833 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDimensionLineRotationName
+M d2 PITCH 0.0 1.5707964
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 129.79391 204.93239 129.79391 204.93239 offset=13.068833 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ an elevation dimension line pitched by the mouse, released then undone and redone
+A elevdim d2 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 300 65
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 310 75
+M d2 PITCH 0.0 6.021386
+V makePointVisible 310.0 75.0
+A move 320 85
+M d2 PITCH 6.021386 5.759587
+V makePointVisible 320.0 85.0
+A release 320 85
+U posted undoDimensionLineRotationName undo=Undo undoDimensionLineRotationName redo=Redo undoDimensionLineRotationName significant=true
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineRotationName
+M d2 PITCH 5.759587 0.0
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoDimensionLineRotationName
+M d2 PITCH 0.0 5.759587
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineRotationName
+M d2 PITCH 5.759587 0.0
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ an elevation dimension line pitched by the mouse, escaped
+A elevdim d2 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 300 65
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 310 75
+M d2 PITCH 0.0 6.021386
+V makePointVisible 310.0 75.0
+A move 320 85
+M d2 PITCH 6.021386 5.759587
+V makePointVisible 320.0 85.0
+A escape
+M d2 PITCH 5.759587 0.0
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null

@@ -762,6 +762,7 @@ the 15 counted are, in order:
 | 522 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line drawing state computed its typed values, its angle and its default length in doubles | `git log --grep "(V4-T7, defect 522)"` |
 | 523 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line resize state computed its resize point, its distances and its new end in doubles | `git log --grep "(V4-T7, defect 523)"` |
 | 524 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line offset state computed its middle point, its offsets and its angle in doubles | `git log --grep "(V4-T7, defect 524)"` |
+| 525 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 525)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7528,6 +7529,14 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a dimension line's offset dragged with the mouse, at coordinates where the float grid is wider than the offset.
 - Proof: 4 scenarios "a dimension line offset dragged by the mouse: a witness of DimensionLineOffsetState's float steps (1-4)", printed by OpenJDK 21, red before the fix, from a differential search
   of 2 200 scenarios, the large-coordinate pool included (`witness-search-task7.txt`); 13 of the 14 steps each red alone, the other with its reason (`float-steps.txt`).
+
+### PlanController's dimension line pitch rotation state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 525)
+
+- Java: `DimensionLinePitchRotationState` (`PlanController.java:13495-13589`): the press angle and the mouse angle are `(float)Math.atan2` of float differences, and the new pitch is the `(float)` of the float sums and the double 2*PI remainder; the magnetised pitch is the float quotient rounded and multiplied by the float step `2 * (float)Math.PI / 24`.
+- Before: the core took the differences and the sums in doubles, so the pitch of an elevation dimension line turned by its bottom point differed by ulps.
+- After: `Math.fround` at each float step.
+- Reach: an elevation dimension line turned with the mouse, magnetism on or off, alignment.
+- Proof: the scenarios "a dimension line pitch rotated by the mouse: a witness of DimensionLinePitchRotationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1709 scenarios (`witness-search-task7.txt`); 11 of the 13 steps each red alone, the 2 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

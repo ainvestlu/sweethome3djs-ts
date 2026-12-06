@@ -73,33 +73,6 @@ move 230 160
 escape
 state
 undo
-@ an elevation dimension line pitched by the mouse, released then undone and redone
-elevdim d2 300 40 0 250 15
-new
-listen home
-select d2
-press 300 65
-move 310 75
-move 320 85
-release 320 85
-state
-undo
-state
-redo
-state
-undo
-state
-@ an elevation dimension line pitched by the mouse, escaped
-elevdim d2 300 40 0 250 15
-new
-listen home
-select d2
-press 300 65
-move 310 75
-move 320 85
-escape
-state
-undo
 @ the length of a wall in a tool tip is formatted as Java's DecimalFormat does: a tie rounded half even and NaN without its unit (item 73)
 prefs unit=CENTIMETER magnetism=false
 new

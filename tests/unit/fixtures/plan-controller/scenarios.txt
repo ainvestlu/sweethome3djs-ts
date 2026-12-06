@@ -25854,3 +25854,49 @@ undo
 state
 redo
 state
+@ a dimension line pitch rotated by the mouse: a witness of DimensionLinePitchRotationState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+elevdim d2 129.79391479492188 204.93238830566406 18.026447296142578 257.36346435546875 13.068833351135254
+new
+call c.setScale 1
+listen home
+select d2
+press 131.79391479492188 224.93238830566406 
+move 118.42023468017578 264.6024169921875
+call c.toggleMagnetism true
+call c.setDuplicationActivated false
+move 131.1995391845703 230.0939178466797
+move 113.35060119628906 207.98751831054688
+release 158.697265625 185.98822021484375
+state
+undo
+state
+redo
+state
+@ an elevation dimension line pitched by the mouse, released then undone and redone
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 300 65
+move 310 75
+move 320 85
+release 320 85
+state
+undo
+state
+redo
+state
+undo
+state
+@ an elevation dimension line pitched by the mouse, escaped
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 300 65
+move 310 75
+move 320 85
+escape
+state
+undo

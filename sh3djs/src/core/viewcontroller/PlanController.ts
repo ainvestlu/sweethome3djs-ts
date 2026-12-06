@@ -14944,7 +14944,8 @@ namespace PlanController {
          */
         public enter() {
             this.selectedDimensionLine = <DimensionLine><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
-            this.pitchMousePress = <number>Math.atan2(this.selectedDimensionLine.getYStart() - this.__parent.getYLastMousePress(), this.__parent.getXLastMousePress() - this.selectedDimensionLine.getXStart());
+            // Java's float differences and cast (PlanController.java:13515-13516, defect 525)
+            this.pitchMousePress = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedDimensionLine.getXStart())));
             this.oldPitch = this.selectedDimensionLine.getPitch();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
@@ -14958,11 +14959,12 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             if (x !== this.selectedDimensionLine.getXStart() || y !== this.selectedDimensionLine.getYStart()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedDimensionLine.getYStart() - y, x - this.selectedDimensionLine.getXStart());
-                let newPitch: number = <number>((this.oldPitch - angleMouseMove + this.pitchMousePress + 2 * Math.PI) % (2 * Math.PI));
+                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:13535-13545, defect 525)
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - y), Math.fround(x - this.selectedDimensionLine.getXStart())));
+                let newPitch: number = Math.fround((Math.fround(Math.fround(this.oldPitch - angleMouseMove) + this.pitchMousePress) + 2 * Math.PI) % (2 * Math.PI));
                 if (this.alignmentActivated || this.magnetismEnabled){
-                    const angleStep: number = 2 * <number>Math.PI / DimensionLinePitchRotationState.STEP_COUNT;
-                    newPitch = Math.round(newPitch / angleStep) * angleStep;
+                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_COUNT);
+                    newPitch = Math.fround(Math.round(Math.fround(newPitch / angleStep)) * angleStep);
                 }
                 this.selectedDimensionLine.setPitch(newPitch);
                 this.__parent.planView.makePointVisible(x, y);
