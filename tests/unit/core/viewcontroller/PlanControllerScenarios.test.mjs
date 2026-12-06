@@ -35,8 +35,7 @@ test('the harness refuses the ids of its own names, the n<digits> ones and an id
   assert.ok(refused.every((line) => /^X IllegalArgumentException: id \S+ is reserved or already used$/.test(line)));
 });
 
-// The divergences: scenarios the core cannot pass yet (docs/REFACTOR.md, plan 4, Task 1's findings: Task 1's magnetised room point and wall ends went with
-// defect 479, the typed wall's double points with defect 495). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
+// The divergences: scenarios the core cannot pass because of page code (docs/REFACTOR.md, plan 4: items 72 and 73). The state-class divergences of Tasks 1 and 4 are all fixed (defects 479, 495, 511, 525, 533, 536). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
 // are the same but for the ones each scenario names, asserted here so that neither side can move unnoticed. The task that fixes one moves its scenario to scenarios.txt.
 const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/divergences.txt', import.meta.url), 'utf8'));
 const javaDivergences = fs.readFileSync(new URL('../../fixtures/plan-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
@@ -57,38 +56,12 @@ const DIVERGENCES = {
   // the typed length beyond the maximum in inches: page code (LengthUnit.js, item 73 (c)) answers the double 99974.4 (footToCentimeter(3280)) where Java's float product is 99974.40625, which prints 99974.41
   'a typed wall length beyond the maximum in inches is clamped to the maximum of Java\'s float product, 99974.40625 (item 73)': (java) => swap(java, [[/99974\.41/g, '99974.4']]),
 };
-// The 2 gestures of the state classes (Task 7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
-// and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4; Task 5's defect 479 moved 8 of the first 16 and three of Task 1's divergences, ruling V4-T5-3).
-const storedCore = new Map();
-{
-  let current = null;
-  for (const line of fs.readFileSync(new URL('../../fixtures/plan-controller/core-state-gestures.txt', import.meta.url), 'utf8').split('\n')) {
-    if (line.startsWith('@ ')) {
-      current = [];
-      storedCore.set(line.slice(2), current);
-    } else if (current !== null && line !== '' && !line.startsWith('#')) {
-      current.push(line);
-    }
-  }
-}
-for (const [title, lines] of storedCore) {
-  DIVERGENCES[title] = () => lines;
-}
-// The two kinds of difference the state classes still have (ruling V4-T4-4; the alignment feedback and the magnetised point left with defect 479, ruling V4-T5-3): a line where the core
-// differs from Java must be of one of them, so that a regeneration of core-state-gestures.txt after a partial fix cannot freeze a new wrong line.
-const STATE_DIFFERENCES = [/^M \S+ (NAME_ANGLE|AREA_ANGLE) /, /^V getTextBounds '[^']*' TextStyle\([0-9.]+ false false CENTER\) \S+ \S+ 1\.8325957$/];
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
     const core = withUndoExceptions(playScenario(page, commands));
     const java = javaDivergence(name);
     assert.notDeepEqual(core, java);
     assert.deepEqual(core, DIVERGENCES[name](java));
-    if (storedCore.has(name)) {
-      assert.equal(core.length, java.length);
-      core.forEach((line, i) => {
-        assert.ok(line === java[i] || STATE_DIFFERENCES.some((kind) => kind.test(line)), `line ${i} differs from Java and is of none of the named kinds: ${line}`);
-      });
-    }
   });
 }
 

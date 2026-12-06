@@ -75706,3 +75706,227 @@ V makeSelectionVisible
 A state
 RM r1 [[140.25423, 74.53501], [247.08342, 74.53501], [247.08342, 307.33258], [140.25423, 307.33258]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the area of a room rotated by the mouse, released then undone and redone
+A room r1 0,0;400,0;400,300;0,300
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 200 140
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 215 150
+M r1 AREA_ANGLE 0.0 1.5707964
+V makePointVisible 215.0 150.0
+A move 230 160
+M r1 AREA_ANGLE 1.5707964 1.8325958
+V makePointVisible 230.0 160.0
+A release 230 160
+U posted undoRoomAreaRotationName undo=Undo undoRoomAreaRotationName redo=Redo undoRoomAreaRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 1.8325958
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomAreaRotationName
+M r1 AREA_ANGLE 1.8325958 0.0
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRoomAreaRotationName
+M r1 AREA_ANGLE 0.0 1.8325958
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomAreaRotationName
+M r1 AREA_ANGLE 1.8325958 0.0
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the area of a room rotated by the mouse, escaped
+A room r1 0,0;400,0;400,300;0,300
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 200 140
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 215 150
+M r1 AREA_ANGLE 0.0 1.5707964
+V makePointVisible 215.0 150.0
+A move 230 160
+M r1 AREA_ANGLE 1.5707964 1.8325958
+V makePointVisible 230.0 160.0
+A escape
+M r1 AREA_ANGLE 1.8325958 0.0
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 200.0 110.0 0.0
+V getTextBounds '12 m²' TextStyle(24.0 false false CENTER) 200.0 150.0 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[0.0, 0.0], [400.0, 0.0], [400.0, 300.0], [0.0, 300.0]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the area of a room rotated by the mouse: a witness of RoomAreaRotationState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A room r1 90.5957260131836,16.686416625976562;441.9754333496094,16.686416625976562;441.9754333496094,288.00592041015625;90.5957260131836,288.00592041015625
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A call r1.setAreaXOffset -5.37445592880249
+A call r1.setAreaYOffset -10.648942947387695
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 256.9111328125 133.69723510742188
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 266.28558 112.34616 0.0
+V getTextBounds '9.53 m²' TextStyle(24.0 false false CENTER) 260.91113 141.69722 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 233.180908203125 115.38804626464844
+M r1 AREA_ANGLE 0.0 5.9351444
+V makePointVisible 233.18091 115.38805
+A move 261.6568603515625 125.74644470214844
+M r1 AREA_ANGLE 5.9351444 0.51036584
+V makePointVisible 261.65686 125.746445
+A call c.toggleMagnetism true
+M r1 AREA_ANGLE 0.51036584 0.5235988
+V makePointVisible 261.65686 125.746445
+A move 235.77703857421875 161.1234130859375
+M r1 AREA_ANGLE 0.5235988 4.4505897
+V makePointVisible 235.77704 161.12341
+A release 284.64288330078125 173.3626708984375
+U posted undoRoomAreaRotationName undo=Undo undoRoomAreaRotationName redo=Redo undoRoomAreaRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 266.28558 112.34616 0.0
+V getTextBounds '9.53 m²' TextStyle(24.0 false false CENTER) 260.91113 141.69722 4.4505897
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[90.595726, 16.686417], [441.97543, 16.686417], [441.97543, 288.00592], [90.595726, 288.00592]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomAreaRotationName
+M r1 AREA_ANGLE 4.4505897 0.0
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[90.595726, 16.686417], [441.97543, 16.686417], [441.97543, 288.00592], [90.595726, 288.00592]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRoomAreaRotationName
+M r1 AREA_ANGLE 0.0 4.4505897
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[90.595726, 16.686417], [441.97543, 16.686417], [441.97543, 288.00592], [90.595726, 288.00592]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the area of a room rotated by the mouse: a witness of RoomAreaRotationState's float steps (2)
+A prefs unit=CENTIMETER magnetism=true
+A room r1 231.18728637695312,17.021778106689453;358.506591796875,17.021778106689453;358.506591796875,176.65963745117188;231.18728637695312,176.65963745117188
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A call r1.setAreaXOffset -3.646524667739868
+A call r1.setAreaYOffset 18.04071807861328
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 299.2004089355469 98.88142395019531 magnet
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 294.84692 56.840706 0.0
+V getTextBounds '2.03 m²' TextStyle(24.0 false false CENTER) 291.2004 114.881424 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 323.1968688964844 112.43035125732422
+M r1 AREA_ANGLE 0.0 1.0306932
+V makePointVisible 323.19687 112.43035
+A move 262.9192810058594 60.150577545166016
+M r1 AREA_ANGLE 1.0306932 5.3425946
+V makePointVisible 262.91928 60.150578
+A call c.toggleMagnetism true
+V makePointVisible 262.91928 60.150578
+A call c.setAlignmentActivated false
+V makePointVisible 262.91928 60.150578
+A move 303.9561462402344 92.26715850830078
+M r1 AREA_ANGLE 5.3425946 0.049923778
+V makePointVisible 303.95615 92.26716
+A release 290.3983459472656 97.30178833007812
+U posted undoRoomAreaRotationName undo=Undo undoRoomAreaRotationName redo=Redo undoRoomAreaRotationName significant=true
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 294.84692 56.840706 0.0
+V getTextBounds '2.03 m²' TextStyle(24.0 false false CENTER) 291.2004 114.881424 0.049923778
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[231.18729, 17.021778], [358.5066, 17.021778], [358.5066, 176.65964], [231.18729, 176.65964]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoRoomAreaRotationName
+M r1 AREA_ANGLE 0.049923778 0.0
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[231.18729, 17.021778], [358.5066, 17.021778], [358.5066, 176.65964], [231.18729, 176.65964]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoRoomAreaRotationName
+M r1 AREA_ANGLE 0.0 0.049923778
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[231.18729, 17.021778], [358.5066, 17.021778], [358.5066, 176.65964], [231.18729, 176.65964]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5

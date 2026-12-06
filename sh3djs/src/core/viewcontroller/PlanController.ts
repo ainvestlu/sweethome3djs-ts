@@ -15814,7 +15814,8 @@ namespace PlanController {
          */
         public enter() {
             this.selectedRoom = <Room><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
-            this.angleMousePress = <number>Math.atan2(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset() - this.__parent.getYLastMousePress(), this.__parent.getXLastMousePress() - this.selectedRoom.getXCenter() - this.selectedRoom.getAreaXOffset());
+            // Java's float sums, differences and cast (PlanController.java:14819-14842, defect 536)
+            this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedRoom.getXCenter()) - this.selectedRoom.getAreaXOffset())));
             this.oldAreaAngle = this.selectedRoom.getAreaAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
@@ -15828,12 +15829,13 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            if (x !== this.selectedRoom.getXCenter() + this.selectedRoom.getAreaXOffset() || y !== this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset() - y, x - this.selectedRoom.getXCenter() - this.selectedRoom.getAreaXOffset());
-                let newAngle: number = this.oldAreaAngle - angleMouseMove + this.angleMousePress;
+            // Java's float sums, differences, cast, step, quotient and product (PlanController.java:14819-14842, defect 536)
+            if (x !== Math.fround(this.selectedRoom.getXCenter() + this.selectedRoom.getAreaXOffset()) || y !== Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset())){
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()) - y), Math.fround(Math.fround(x - this.selectedRoom.getXCenter()) - this.selectedRoom.getAreaXOffset())));
+                let newAngle: number = Math.fround(Math.fround(this.oldAreaAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled){
-                    const angleStep: number = 2 * <number>Math.PI / RoomAreaRotationState.STEP_COUNT;
-                    newAngle = Math.round(newAngle / angleStep) * angleStep;
+                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / RoomAreaRotationState.STEP_COUNT);
+                    newAngle = Math.fround(Math.round(Math.fround(newAngle / angleStep)) * angleStep);
                 }
                 this.selectedRoom.setAreaAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);

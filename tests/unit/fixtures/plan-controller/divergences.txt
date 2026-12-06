@@ -11,37 +11,6 @@ select r1
 call r1.getArea
 call c.getSelectableItemAt 1 1
 call c.getRoomAreaAt 359489.95 281546.26
-@ the area of a room rotated by the mouse, released then undone and redone
-room r1 0,0;400,0;400,300;0,300
-call r1.setName s:Kitchen
-call r1.setAreaVisible true
-new
-listen home
-select r1
-press 200 140
-move 215 150
-move 230 160
-release 230 160
-state
-undo
-state
-redo
-state
-undo
-state
-@ the area of a room rotated by the mouse, escaped
-room r1 0,0;400,0;400,300;0,300
-call r1.setName s:Kitchen
-call r1.setAreaVisible true
-new
-listen home
-select r1
-press 200 140
-move 215 150
-move 230 160
-escape
-state
-undo
 @ the length of a wall in a tool tip is formatted as Java's DecimalFormat does: a tie rounded half even and NaN without its unit (item 73)
 prefs unit=CENTIMETER magnetism=false
 new
