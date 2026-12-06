@@ -176,7 +176,9 @@ export function playScenario(page, commands) {
   /** A value as the program prints it; <code>property</code> names the property of an event, whose Integer numbers print without a decimal point. */
   const textures = textureNamed(page);
   const backgrounds = new Map();
-  const plainValue = valuePrinter(t, id, (n, property = '') => (isIntegerProperty(property) ? String(n) : t.float(n)));
+  // the Polyline enumerations are numbers in the core (a TypeScript enum with its reverse mapping); Java prints the constant's name
+  const polylineEnums = { JOIN_STYLE: 'JoinStyle', CAP_STYLE: 'CapStyle', DASH_STYLE: 'DashStyle', START_ARROW_STYLE: 'ArrowStyle', END_ARROW_STYLE: 'ArrowStyle' };
+  const plainValue = valuePrinter(t, id, (n, property = '') => (property in polylineEnums ? page.Polyline[polylineEnums[property]][n] : isIntegerProperty(property) ? String(n) : t.float(n)));
   /** A value of an "M", "R" or state line: the printer of scenario-common.mjs, and a text style, a baseboard and a texture as the Java program prints them. */
   const v = (o, kind) => {
     if (o instanceof page.TextStyle) {

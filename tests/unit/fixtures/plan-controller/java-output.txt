@@ -75643,3 +75643,66 @@ V makeSelectionVisible
 A state
 RM r1 [[7.7076592, 187.56773], [254.75679, 187.56773], [254.75679, 312.4876], [7.7076592, 312.4876]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ the area of a room moved by the mouse: a witness of RoomAreaOffsetState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A room r1 140.2542266845703,74.5350112915039;247.0834197998047,74.5350112915039;247.0834197998047,307.33258056640625;140.2542266845703,307.33258056640625
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A call r1.setAreaXOffset -18.541751861572266
+A call r1.setAreaYOffset -7.948451519012451
+A call r1.setAreaAngle 3.4226410388946533
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 173.1270751953125 180.9853515625 dup
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 193.66882 150.93379 0.0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 200.59652709960938 164.25047302246094
+M r1 AREA_X_OFFSET -18.541752 8.927704
+M r1 AREA_Y_OFFSET -7.9484515 -24.683334
+V makePointVisible 200.59653 164.25047
+A call c.setDuplicationActivated false
+A move 199.3465118408203 143.76849365234375
+M r1 AREA_X_OFFSET 8.927704 7.6776886
+M r1 AREA_Y_OFFSET -24.683334 -45.165314
+V makePointVisible 199.34651 143.7685
+A move 150.88943481445312 216.53941345214844
+M r1 AREA_X_OFFSET 7.6776886 -40.77939
+M r1 AREA_Y_OFFSET -45.165314 27.605606
+V makePointVisible 150.88943 216.53941
+A release 147.50927734375 154.06842041015625
+U posted undoRoomAreaOffsetName undo=Undo undoRoomAreaOffsetName redo=Redo undoRoomAreaOffsetName significant=true
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[140.25423, 74.53501], [247.08342, 74.53501], [247.08342, 307.33258], [140.25423, 307.33258]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoRoomAreaOffsetName
+M r1 AREA_X_OFFSET -40.77939 -18.541752
+M r1 AREA_Y_OFFSET 27.605606 -7.9484515
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[140.25423, 74.53501], [247.08342, 74.53501], [247.08342, 307.33258], [140.25423, 307.33258]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+U redo Redo undoRoomAreaOffsetName
+M r1 AREA_X_OFFSET -18.541752 -40.77939
+M r1 AREA_Y_OFFSET -7.9484515 27.605606
+M selection r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+RM r1 [[140.25423, 74.53501], [247.08342, 74.53501], [247.08342, 307.33258], [140.25423, 307.33258]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

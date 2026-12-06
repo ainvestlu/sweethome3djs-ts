@@ -26413,3 +26413,26 @@ undo
 state
 redo
 state
+@ the area of a room moved by the mouse: a witness of RoomAreaOffsetState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+room r1 140.2542266845703,74.5350112915039;247.0834197998047,74.5350112915039;247.0834197998047,307.33258056640625;140.2542266845703,307.33258056640625
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call r1.setAreaXOffset -18.541751861572266
+call r1.setAreaYOffset -7.948451519012451
+call r1.setAreaAngle 3.4226410388946533
+new
+call c.setScale 1
+listen home
+select r1
+press 173.1270751953125 180.9853515625 dup
+move 200.59652709960938 164.25047302246094
+call c.setDuplicationActivated false
+move 199.3465118408203 143.76849365234375
+move 150.88943481445312 216.53941345214844
+release 147.50927734375 154.06842041015625
+state
+undo
+state
+redo
+state

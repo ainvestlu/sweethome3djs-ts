@@ -1062,3 +1062,5 @@
 # pinned   task7 :15595 Math.fround(newAngle / angleStep)) * angleStep); | killed by 3 scenario(s) (defect 533)
 # pinned   task7 :15595 Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep | killed by 4 scenario(s) (defect 534)
 # pinned   task7 :15595 Math.fround(newAngle / angleStep)) * angleStep); // Java's i | killed by 4 scenario(s) (defect 534)
+# pinned   task7 :15720 Math.fround(this.selectedRoom.getAreaXOffset() + x) - this.x | killed by 1 scenario(s) (defect 535)
+# pinned   task7 :15721 Math.fround(this.selectedRoom.getAreaYOffset() + y) - this.y | killed by 1 scenario(s) (defect 535)
