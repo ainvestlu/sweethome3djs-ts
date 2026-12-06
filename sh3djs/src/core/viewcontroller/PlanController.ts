@@ -13816,7 +13816,7 @@ namespace PlanController {
             this.oldYaw = this.selectedCamera.getYaw();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
-            this.angleLastMouseMove = <number>Math.atan2(this.selectedCamera.getY() - this.yLastMouseMove, this.xLastMouseMove - this.selectedCamera.getX());
+            this.angleLastMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - this.yLastMouseMove), Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))); // Java's float differences and cast (PlanController.java:12466-12467, defect 513)
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed){
@@ -13831,15 +13831,17 @@ namespace PlanController {
          */
         public moveMouse(x: number, y: number) {
             if (x !== this.selectedCamera.getX() || y !== this.selectedCamera.getY()){
-                const angleMouseMove: number = <number>Math.atan2(this.selectedCamera.getY() - y, x - this.selectedCamera.getX());
-                let deltaYaw: number = this.angleLastMouseMove - angleMouseMove;
-                const orientation: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((y - this.selectedCamera.getY()) * (this.xLastMouseMove - this.selectedCamera.getX()) - (this.yLastMouseMove - this.selectedCamera.getY()) * (x - this.selectedCamera.getX()));
+                // Java's float differences, products, sums and casts (PlanController.java:12480-12495, defect 513); the sign of the products' difference needs no round of the difference
+                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - y), Math.fround(x - this.selectedCamera.getX())));
+                let deltaYaw: number = Math.fround(this.angleLastMouseMove - angleMouseMove);
+                const orientation: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
+                    - Math.fround(Math.fround(this.yLastMouseMove - this.selectedCamera.getY()) * Math.fround(x - this.selectedCamera.getX())));
                 if (orientation < 0 && deltaYaw > 0){
-                    deltaYaw -= <number>(Math.PI * 2.0);
+                    deltaYaw = Math.fround(deltaYaw - Math.fround(Math.PI * 2.0));
                 } else if (orientation > 0 && deltaYaw < 0){
-                    deltaYaw += <number>(Math.PI * 2.0);
+                    deltaYaw = Math.fround(deltaYaw + Math.fround(Math.PI * 2.0));
                 }
-                const newYaw: number = this.selectedCamera.getYaw() + deltaYaw;
+                const newYaw: number = Math.fround(this.selectedCamera.getYaw() + deltaYaw);
                 this.selectedCamera.setYaw(newYaw);
                 if (this.__parent.feedbackDisplayed){
                     this.__parent.getView().setToolTipFeedback(this.getToolTipFeedbackText(newYaw), x, y);

@@ -68604,3 +68604,250 @@ V setResizeIndicatorVisible true
 A state
 P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 513, the observer's yaw changed by the mouse: a witness (1)
+A prefs unit=CENTIMETER magnetism=true
+A call obs.setX 198.47621154785156
+A call obs.setY 26.855684280395508
+A call obs.setYaw 0.9206399917602539
+A level l0 L0 0 12 250
+A level l1 L1 291.67919921875 12 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 182.86782836914062 6.330529689788818
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=53' 182.86783 6.3305297
+A move 208.61154174804688 5.613430023193359
+V makeSelectionVisible
+M obs YAW 0.92064 2.015982
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=116' 208.61154 5.61343
+A move 145.73086547851562 35.00224304199219
+V makeSelectionVisible
+M obs YAW 2.015982 -0.15323949
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=351' 145.73087 35.002243
+A move 214.73704528808594 11.851393699645996
+V makeSelectionVisible
+M obs YAW -0.15323949 2.3963635
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=137' 214.73705 11.851394
+A call c.setAlignmentActivated true
+A release 196.47410583496094 11.181821823120117
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 291.6792 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 291.6792 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 291.6792 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 513, the observer's yaw changed by the mouse: a witness (2)
+A prefs unit=CENTIMETER magnetism=true
+A call obs.setX 336.1714782714844
+A call obs.setY 32.675899505615234
+A call obs.setYaw 1.676500916481018
+A level l0 L0 0 12 250
+A level l1 L1 299.7153015136719 12 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 338.89208984375 7.034117698669434 align
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=96' 338.8921 7.0341177
+A move 318.2517395019531 15.068381309509277
+V makeSelectionVisible
+M obs YAW 1.6765009 0.7766094
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=44' 318.25174 15.068381
+A call c.toggleMagnetism false
+A call c.setAlignmentActivated true
+A move 352.6179504394531 2.152592658996582
+V makeSelectionVisible
+M obs YAW 0.7766094 2.0650125
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=118' 352.61795 2.1525927
+A move 309.1317443847656 -8.128927230834961
+V makeSelectionVisible
+M obs YAW 2.0650125 0.98557186
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=56' 309.13174 -8.128927
+A release 355.9945068359375 15.229045867919922
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 299.7153 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 299.7153 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 299.7153 12.0 250.0 viewable=true
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 513, the observer's yaw changed by the mouse: a witness (3)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 13.440455436706543
+A call obs.setY 68.3021469116211
+A call obs.setYaw 5.049549102783203
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 4.910323143005371 92.63607788085938
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=289' 4.910323 92.63608
+A move 10.153359413146973 77.67925262451172
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=289' 10.153359 77.67925
+A move -7.639811038970947 128.43788146972656
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=289' -7.639811 128.43788
+A move 30.196605682373047 20.501832962036133
+V makeSelectionVisible
+M obs YAW 5.049549 8.191142
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=109' 30.196606 20.501833
+A release 4.910323143005371 92.63607788085938
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 513, the observer's yaw changed by the mouse: a witness (4)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 282.71075439453125
+A call obs.setY 1.2777760028839111
+A call obs.setYaw 2.896219491958618
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 307.7240905761719 -4.986043930053711
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=166' 307.7241 -4.986044
+A move 310.0124816894531 -5.5591044425964355
+V makeSelectionVisible
+M obs YAW 2.8962195 2.8962193
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=166' 310.01248 -5.5591044
+A move 331.7363586425781 -10.999177932739258
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=166' 331.73636 -10.999178
+A move 239.51788330078125 12.094100952148438
+V makeSelectionVisible
+M obs YAW 2.8962193 6.037812
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=346' 239.51788 12.094101
+A release 307.7240905761719 -4.986043930053711
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 513, the observer's yaw changed by the mouse: a witness (5)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 115.1630859375
+A call obs.setY 210.85549926757812
+A call obs.setYaw 2.1954102516174316
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press 131.096923828125 190.58197021484375
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=126' 131.09692 190.58197
+A move 130.6372833251953 190.22900390625
+V makeSelectionVisible
+M obs YAW 2.1954103 2.172935
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=125' 130.63728 190.229
+A release 130.6372833251953 190.22900390625
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ROTATION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ defect 513, the observer's yaw changed by the mouse: a witness (6)
+A prefs unit=CENTIMETER magnetism=false
+A call obs.setX 3.9068846702575684
+A call obs.setY 1.8313764333724976
+A call obs.setYaw 1.0413551330566406
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call home.setCamera i:obs
+A listen home
+A select obs
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection obs
+A press -9.116218566894531 -20.424001693725586
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=60' -9.116219 -20.424002
+A move -8.316450119018555 -19.05726432800293
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=60' -8.31645 -19.057264
+A move -33.36911392211914 -61.870140075683594
+V makeSelectionVisible
+M obs YAW 1.0413551 1.0413554
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=60' -33.369114 -61.87014
+A move 30.637935638427734 47.512474060058594
+V makeSelectionVisible
+M obs YAW 1.0413554 4.182948
+V setToolTipFeedback 'cameraYawRotationToolTipFeedback=240' 30.637936 47.512474
+A release -9.116218566894531 -20.424001693725586
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL obs selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

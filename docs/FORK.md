@@ -750,6 +750,7 @@ the 15 counted are, in order:
 | 510 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name offset state added the mouse's coordinates to the offsets as doubles | `git log --grep "(V4-T6, defect 510)"` |
 | 511 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name rotation state computed its angles in doubles | `git log --grep "(V4-T6, defect 511)"` |
 | 512 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece name rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's is an int | `git log --grep "(V4-T6, defect 512)"` |
+| 513 | viewcontroller wave, plan 4, Task 6 (V4-T6): the observer yaw state computed its angles in doubles | `git log --grep "(V4-T6, defect 513)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
@@ -7372,6 +7373,17 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` (the bridge of defect 294).
 - Reach: a piece's name rotated by the mouse, with the magnetism or the alignment, to a NaN point.
 - Proof: the scenario "a piece's name rotated by the mouse to a NaN point ... (defect 512)", printed by OpenJDK 21, red before the fix.
+
+### PlanController's observer yaw state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 513)
+
+- Java: `CameraYawRotationState.enter` (`PlanController.java:12466-12467`) stores `(float)Math.atan2(camera.getY() - yMove, xMove - camera.getX())`; `moveMouse` (`:12480-12495`) computes `angleMouseMove` the same
+  way, `deltaYaw = angleLastMouseMove - angleMouseMove`, the orientation `Math.signum((y - cameraY) * (xLastMove - cameraX) - (yLastMove - cameraY) * (x - cameraX))` and, for a turn across the cut,
+  `deltaYaw -= (float)(Math.PI * 2f)` or `+=`, then `newYaw = getYaw() + deltaYaw`: floats.
+- Before: doubles all along: the yaw a camera got from the mouse differed by an ulp, and so could the whole degree of the tool tip.
+- After: `Math.fround` of the differences, casts, products, adjustments and the sum. The difference of the two products carries no round: only its sign is read, and the double difference of two floats has the sign of its float.
+- Reach: the observer camera turned by the mouse at its yaw indicator.
+- Proof: scenarios printed by OpenJDK 21 ("defect 513, the observer's yaw changed by the mouse: a witness ..."), red before the fix; the cross product's rounds are pinned by walks along rays from the camera
+  (`gentie6.mjs`) and the sum by yaws chosen next to a half degree (`gentie9.mjs`); 16 of the 18 steps are red alone, the other two carry their reason (`float-steps.txt`).
 
 ### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
 
