@@ -761,6 +761,7 @@ the 15 counted are, in order:
 | 521 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line, room and polyline creation states called their own `setEditionActivated` where Java calls the controller's, and recursed | `git log --grep "(V4-T7, defect 521)"` |
 | 522 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line drawing state computed its typed values, its angle and its default length in doubles | `git log --grep "(V4-T7, defect 522)"` |
 | 523 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line resize state computed its resize point, its distances and its new end in doubles | `git log --grep "(V4-T7, defect 523)"` |
+| 524 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line offset state computed its middle point, its offsets and its angle in doubles | `git log --grep "(V4-T7, defect 524)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7515,6 +7516,18 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a dimension line end dragged with the mouse, magnetism on or off, alignment, in the plan.
 - Proof: 8 scenarios "a dimension line end resized by the mouse: a witness of DimensionLineResizeState's float steps (1-8)", printed by OpenJDK 21, red before the fix, from a differential search of
   1 800 scenarios (`witness-search-task7.txt`); 33 of the 35 steps each red alone, the 2 others with their reason (`float-steps.txt`).
+
+### PlanController's dimension line offset state computed its middle point and its press offsets in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 524)
+
+- Java: `DimensionLineOffsetState` (`PlanController.java:13406-13494`): the offset point's `dx` and `dy` are `(float)-Math.sin(angle) * oldOffset` and `(float)Math.cos(angle) * oldOffset` (a float cast, then a
+  float product), the middle point is the float `(xStart + xEnd) / 2 + dx`, the offsets to the press and the point the line is measured to are float differences, and the angle is taken from
+  float differences.
+- Before: the core computed all of them in doubles, so the offset a dimension line took when dragged differed from Java's by ulps, which grow with the coordinates.
+- After: `Math.fround` at each float step. The distance to the line takes no round: `setOffset` rounds `-signum * distance`, the factor is -1, 0 or 1, and `Line2D.relativeCCW` answers 0 only for a point
+  on the line within the segment (a distance of at most 1, so no overflow to infinity; V4-T7-2). `fround(fround(a + b) / 2 + dx)` has one round for the halving because a float halved is exact.
+- Reach: a dimension line's offset dragged with the mouse, at coordinates where the float grid is wider than the offset.
+- Proof: 4 scenarios "a dimension line offset dragged by the mouse: a witness of DimensionLineOffsetState's float steps (1-4)", printed by OpenJDK 21, red before the fix, from a differential search
+  of 2 200 scenarios, the large-coordinate pool included (`witness-search-task7.txt`); 13 of the 14 steps each red alone, the other with its reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

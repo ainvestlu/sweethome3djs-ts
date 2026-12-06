@@ -14821,13 +14821,14 @@ namespace PlanController {
         public enter() {
             this.selectedDimensionLine = <DimensionLine><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             this.oldOffset = this.selectedDimensionLine.getOffset();
-            const angle: number = this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart() ? Math.atan2(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart()) : this.selectedDimensionLine.getPitch();
-            const dx: number = <number>-Math.sin(angle) * this.oldOffset;
-            const dy: number = <number>Math.cos(angle) * this.oldOffset;
-            const xMiddle: number = (this.selectedDimensionLine.getXStart() + this.selectedDimensionLine.getXEnd()) / 2 + dx;
-            const yMiddle: number = (this.selectedDimensionLine.getYStart() + this.selectedDimensionLine.getYEnd()) / 2 + dy;
-            this.deltaXToOffsetPoint = this.__parent.getXLastMousePress() - xMiddle;
-            this.deltaYToOffsetPoint = this.__parent.getYLastMousePress() - yMiddle;
+            const angle: number = this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart() ? Math.atan2(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()), Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart())) : this.selectedDimensionLine.getPitch();
+            // Java's float casts, products, sums and differences (PlanController.java:13421-13430, defect 524)
+            const dx: number = Math.fround(Math.fround(-Math.sin(angle)) * this.oldOffset);
+            const dy: number = Math.fround(Math.fround(Math.cos(angle)) * this.oldOffset);
+            const xMiddle: number = Math.fround(Math.fround(this.selectedDimensionLine.getXStart() + this.selectedDimensionLine.getXEnd()) / 2 + dx);
+            const yMiddle: number = Math.fround(Math.fround(this.selectedDimensionLine.getYStart() + this.selectedDimensionLine.getYEnd()) / 2 + dy);
+            this.deltaXToOffsetPoint = Math.fround(this.__parent.getXLastMousePress() - xMiddle);
+            this.deltaYToOffsetPoint = Math.fround(this.__parent.getYLastMousePress() - yMiddle);
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
@@ -14838,15 +14839,16 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            const newX: number = x - this.deltaXToOffsetPoint;
-            const newY: number = y - this.deltaYToOffsetPoint;
+            // Java's float differences (PlanController.java:13448-13449, defect 524); the distance takes no round: setOffset rounds the product with -1, 0 or 1, and a sign of 0 means a distance of at most 1 (V4-T7-2)
+            const newX: number = Math.fround(x - this.deltaXToOffsetPoint);
+            const newY: number = Math.fround(y - this.deltaYToOffsetPoint);
             let distanceToDimensionLine: number;
             let relativeCCW: number;
             if (this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart()){
-                distanceToDimensionLine = <number>java.awt.geom.Line2D.ptLineDist(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), newX, newY);
+                distanceToDimensionLine = java.awt.geom.Line2D.ptLineDist(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), newX, newY);
                 relativeCCW = java.awt.geom.Line2D.relativeCCW(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), newX, newY);
             } else {
-                distanceToDimensionLine = <number>java.awt.geom.Point2D.distance(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), newX, newY);
+                distanceToDimensionLine = java.awt.geom.Point2D.distance(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), newX, newY);
                 relativeCCW = java.awt.geom.Line2D.relativeCCW(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXStart() + Math.cos(this.selectedDimensionLine.getPitch()), this.selectedDimensionLine.getYStart() + Math.sin(this.selectedDimensionLine.getPitch()), newX, newY);
             }
             let newOffset: number;

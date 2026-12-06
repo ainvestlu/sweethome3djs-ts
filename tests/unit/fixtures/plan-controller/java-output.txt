@@ -73409,3 +73409,203 @@ V makeSelectionVisible
 A state
 D d1 13.701236 44.54456 103.767876 -7.4554405 offset=21.143965 lvl=null
 S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ a dimension line offset dragged by the mouse: a witness of DimensionLineOffsetState's float steps (1)
+A prefs unit=CENTIMETER magnetism=true
+A dim d1 80.86296844482422 9.22006607055664 190.34722900390625 -75.80104064941406 19.538957595825195
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 151.58914184570312 -10.85826587677002
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 125.3815689086914 -47.85604476928711
+M d1 OFFSET 19.538958 -25.756744
+V makePointVisible 125.38157 -47.856045
+A move 179.3849639892578 -40.58454132080078
+M d1 OFFSET -25.756744 13.108928
+V makePointVisible 179.38496 -40.58454
+A call c.toggleMagnetism true
+A call c.setAlignmentActivated false
+A move 137.6839599609375 5.000585556030273
+M d1 OFFSET 13.108928 23.53594
+V makePointVisible 137.68396 5.0005856
+A escape
+M d1 OFFSET 23.53594 19.538958
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 80.86297 9.220066 190.34723 -75.80104 offset=19.538958 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a dimension line offset dragged by the mouse: a witness of DimensionLineOffsetState's float steps (2)
+A prefs unit=CENTIMETER magnetism=false
+A dim d1 173.23971557617188 27.156877517700195 258.11529541015625 8.447418212890625 -8.47872543334961
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 210.85232543945312 -0.4777977168560028
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 235.90725708007812 9.44413948059082
+M d1 OFFSET -8.478725 6.604069
+V makePointVisible 235.90726 9.4441395
+A call c.setAlignmentActivated false
+A move 210.46836853027344 21.882963180541992
+M d1 OFFSET 6.604069 13.275143
+V makePointVisible 210.46837 21.882963
+A move 171.8310546875 -19.42243003845215
+M d1 OFFSET 13.275143 -35.37916
+V makePointVisible 171.83105 -19.42243
+A release 240.81539916992188 -38.379703521728516
+U posted undoDimensionLineOffsetName undo=Undo undoDimensionLineOffsetName redo=Redo undoDimensionLineOffsetName significant=true
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 173.23972 27.156878 258.1153 8.447418 offset=-35.37916 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoDimensionLineOffsetName
+M d1 OFFSET -35.37916 -8.478725
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 173.23972 27.156878 258.1153 8.447418 offset=-8.478725 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoDimensionLineOffsetName
+M d1 OFFSET -8.478725 -35.37916
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 173.23972 27.156878 258.1153 8.447418 offset=-35.37916 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ a dimension line offset dragged by the mouse: a witness of DimensionLineOffsetState's float steps (3)
+A prefs unit=CENTIMETER magnetism=true
+A dim d1 126.31002044677734 0.5735005140304565 319.5256652832031 -102.40867614746094 20.11811637878418
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 231.38046264648438 -33.16378402709961 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 224.78514099121094 -56.82291793823242
+M d1 OFFSET 20.118116 -3.8626876
+V makePointVisible 224.78514 -56.822918
+A move 239.91993713378906 -52.174842834472656
+M d1 OFFSET -3.8626876 7.3578343
+V makePointVisible 239.91994 -52.174843
+A move 199.06134033203125 -17.82540512084961
+M d1 OFFSET 7.3578343 18.452509
+V makePointVisible 199.06134 -17.825405
+A release 249.09324645996094 -20.078296661376953
+U posted undoDimensionLineOffsetName undo=Undo undoDimensionLineOffsetName redo=Redo undoDimensionLineOffsetName significant=true
+V setResizeIndicatorVisible false
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+D d1 126.31002 0.5735005 319.52567 -102.408676 offset=18.452509 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A undo
+U undo Undo undoDimensionLineOffsetName
+M d1 OFFSET 18.452509 20.118116
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 126.31002 0.5735005 319.52567 -102.408676 offset=20.118116 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A redo
+U redo Redo undoDimensionLineOffsetName
+M d1 OFFSET 20.118116 18.452509
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 126.31002 0.5735005 319.52567 -102.408676 offset=18.452509 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+@ a dimension line offset dragged by the mouse: a witness of DimensionLineOffsetState's float steps (4)
+A prefs unit=CENTIMETER magnetism=true
+A dim d1 45.891178131103516 40.48738479614258 145.41282653808594 -83.05870056152344 28.666034698486328
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 122.9759292602539 -8.302781105041504 align
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 86.92973327636719 -45.5564079284668
+M d1 OFFSET 28.666035 -22.775337
+V makePointVisible 86.92973 -45.556408
+A call c.toggleMagnetism true
+A move 138.99359130859375 29.20630645751953
+M d1 OFFSET -22.775337 64.67026
+V makePointVisible 138.99359 29.206306
+A move 156.17872619628906 -31.11920928955078
+M d1 OFFSET 64.67026 40.209713
+V makePointVisible 156.17873 -31.11921
+A release 83.63102722167969 16.922222137451172
+U posted undoDimensionLineOffsetName undo=Undo undoDimensionLineOffsetName redo=Redo undoDimensionLineOffsetName significant=true
+V setResizeIndicatorVisible false
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+D d1 45.89118 40.487385 145.41283 -83.0587 offset=40.209713 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoDimensionLineOffsetName
+M d1 OFFSET 40.209713 28.666035
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 45.89118 40.487385 145.41283 -83.0587 offset=28.666035 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoDimensionLineOffsetName
+M d1 OFFSET 28.666035 40.209713
+M selection d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d1 45.89118 40.487385 145.41283 -83.0587 offset=40.209713 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
