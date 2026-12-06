@@ -742,6 +742,7 @@ the 15 counted are, in order:
 | 502 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece pitch state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 502)"` |
 | 503 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece roll state took the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 503)"` |
 | 504 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece roll state rounded its tool tip with JavaScript's `Math.round` where Java's is a long | `git log --grep "(V4-T6, defect 504)"` |
+| 505 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece elevation state computed the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 505)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7284,6 +7285,15 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToLong`, `BigInt.asIntN(64, ...)` for the sum and `%` for the remainder (as defects 500 and 502).
 - Reach: a piece rolled by the mouse to a point the view gives as huge.
 - Proof: the scenario "a piece rolled by the mouse to a far point ... (defect 504)", printed by OpenJDK 21 (Java prints `-9`), red before the fix.
+
+### PlanController's piece elevation state computed the mouse's offsets as doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 505)
+
+- Java: `PieceOfFurnitureElevationState.enter` (`PlanController.java:11787`) stores `getYLastMousePress() - elevationPoint[1]` and `moveMouse` (`:11804-11805`) computes `y - deltaYToElevationPoint - topRightPoint[1]`
+  and `oldElevation - deltaY`: float differences.
+- Before: the core subtracted in doubles: the elevation a piece got from the mouse differed by an ulp.
+- After: `Math.fround` of the stored offset, of the two differences of `deltaY` and of the elevation. The maximum elevation and the magnetised length go straight into `setElevation`, which rounds, and carry no round (V4-T3-F2).
+- Reach: a piece raised by the mouse at its elevation indicator.
+- Proof: 3 scenarios printed by OpenJDK 21 ("defect 505, a piece elevated by the mouse: a witness ... (1-3)"), red before the fix; the ledger (`float-steps.txt`) pins 3 steps and gives the reason of the fourth.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

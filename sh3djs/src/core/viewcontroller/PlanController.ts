@@ -12939,7 +12939,7 @@ namespace PlanController {
             this.elevationToolTipFeedback = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
             this.selectedPiece = <HomePieceOfFurniture><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             const elevationPoint: number[] = this.selectedPiece.getPoints()[1];
-            this.deltaYToElevationPoint = this.__parent.getYLastMousePress() - elevationPoint[1];
+            this.deltaYToElevationPoint = Math.fround(this.__parent.getYLastMousePress() - elevationPoint[1]); // Java's float difference (PlanController.java:11787, defect 505)
             this.oldElevation = this.selectedPiece.getElevation();
             this.magnetismEnabled = (this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -12957,8 +12957,9 @@ namespace PlanController {
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
             const topRightPoint: number[] = this.selectedPiece.getPoints()[1];
-            const deltaY: number = y - this.deltaYToElevationPoint - topRightPoint[1];
-            let newElevation: number = this.oldElevation - deltaY;
+            // Java's float differences (PlanController.java:11804-11805, defect 505)
+            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - topRightPoint[1]);
+            let newElevation: number = Math.fround(this.oldElevation - deltaY);
             newElevation = Math.min(Math.max(newElevation, 0.0), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumElevation());
             if (this.magnetismEnabled){
                 newElevation = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength());

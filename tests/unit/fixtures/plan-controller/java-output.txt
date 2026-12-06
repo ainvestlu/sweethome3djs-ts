@@ -66778,3 +66778,183 @@ V setResizeIndicatorVisible true
 A state
 P p1 100.0 100.0 elev=0.0 angle=0.4 60.0x40.0x80.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ fuzz6 31-50 elev
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 96.46156311035156 23.005521774291992 202.08995056152344 0.49951353669166565 -0.8817053437232971 17.328567504882812 2.3708176612854004
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press -106.51241302490234 167.58792114257812
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=17.3 cm' -106.51241 167.58792
+A move -68.27951049804688 155.97903442382812
+M p1 ELEVATION 17.328568 28.93745
+V setToolTipFeedback 'elevationToolTipFeedback=28.9 cm' -68.27951 155.97903
+V makeSelectionVisible
+A move -140.39637756347656 193.33250427246094
+M p1 ELEVATION 28.93745 0.0
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' -140.39638 193.3325
+V makeSelectionVisible
+A call c.toggleMagnetism true
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' -140.39638 193.3325
+V makeSelectionVisible
+A call c.setAlignmentActivated true
+A move -80.12884521484375 197.40524291992188
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' -80.128845 197.40524
+V makeSelectionVisible
+A release -121.09032440185547 169.2168731689453
+U posted undoPieceOfFurnitureLowerName undo=Undo undoPieceOfFurnitureLowerName redo=Redo undoPieceOfFurnitureLowerName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor ELEVATION
+V setResizeIndicatorVisible true
+A state
+P p1 0.49951354 -0.88170534 elev=0.0 angle=2.3708177 96.46156x23.005522x202.08995 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+U undo Undo undoPieceOfFurnitureLowerName
+M p1 ELEVATION 0.0 17.328568
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 0.49951354 -0.88170534 elev=17.328568 angle=2.3708177 96.46156x23.005522x202.08995 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A redo
+U redo Redo undoPieceOfFurnitureLowerName
+M p1 ELEVATION 17.328568 0.0
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 0.49951354 -0.88170534 elev=0.0 angle=2.3708177 96.46156x23.005522x202.08995 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+@ fuzz6 32-1137 elev
+A prefs unit=CENTIMETER magnetism=false
+A piece p1 81.9057388305664 88.64593505859375 215.8632049560547 138.26153564453125 32.24928665161133 47.6189079284668 5.460576057434082
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 133.5794219970703 -28.6672420501709
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=47.6 cm' 133.57942 -28.667242
+A move 155.47677612304688 -60.15571594238281
+M p1 ELEVATION 47.618908 79.10738
+V setToolTipFeedback 'elevationToolTipFeedback=79.1 cm' 155.47678 -60.155716
+V makeSelectionVisible
+A move 97.16503143310547 -50.783897399902344
+M p1 ELEVATION 79.10738 69.735565
+V setToolTipFeedback 'elevationToolTipFeedback=69.7 cm' 97.16503 -50.783897
+V makeSelectionVisible
+A call c.setAlignmentActivated true
+A call c.setDuplicationActivated true
+A move 154.9977569580078 -63.43888854980469
+M p1 ELEVATION 69.735565 82.39055
+V setToolTipFeedback 'elevationToolTipFeedback=82.4 cm' 154.99776 -63.43889
+V makeSelectionVisible
+A call c.setAlignmentActivated true
+A release 111.64395141601562 -46.741127014160156
+U posted undoPieceOfFurnitureRaiseName undo=Undo undoPieceOfFurnitureRaiseName redo=Redo undoPieceOfFurnitureRaiseName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 138.26154 32.249287 elev=82.39055 angle=5.460576 81.90574x88.645935x215.8632 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+U undo Undo undoPieceOfFurnitureRaiseName
+M p1 ELEVATION 82.39055 47.618908
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 138.26154 32.249287 elev=47.618908 angle=5.460576 81.90574x88.645935x215.8632 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A redo
+U redo Redo undoPieceOfFurnitureRaiseName
+M p1 ELEVATION 47.618908 82.39055
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 138.26154 32.249287 elev=82.39055 angle=5.460576 81.90574x88.645935x215.8632 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+@ fuzz6 32-969 elev
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 73.35147094726562 100.858154296875 106.30268096923828 29.08953094482422 44.77798080444336 54.42124557495117 4.7292585372924805
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press -23.10979461669922 5.451595783233643 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=54.4 cm' -23.109795 5.451596
+A move -49.78593444824219 -0.18869638442993164
+M p1 ELEVATION 54.421246 60.06154
+V setToolTipFeedback 'elevationToolTipFeedback=60.1 cm' -49.785934 -0.18869638
+V makeSelectionVisible
+A move -38.1361198425293 35.85956954956055
+M p1 ELEVATION 60.06154 24.013273
+V setToolTipFeedback 'elevationToolTipFeedback=24 cm' -38.13612 35.85957
+V makeSelectionVisible
+A move 6.360387802124023 14.120185852050781
+M p1 ELEVATION 24.013273 45.752655
+V setToolTipFeedback 'elevationToolTipFeedback=45.8 cm' 6.360388 14.120186
+V makeSelectionVisible
+A release 3.5250492095947266 44.413272857666016
+U posted undoPieceOfFurnitureLowerName undo=Undo undoPieceOfFurnitureLowerName redo=Redo undoPieceOfFurnitureLowerName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 29.08953 44.77798 elev=45.752655 angle=4.7292585 73.35147x100.858154x106.30268 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoPieceOfFurnitureLowerName
+M p1 ELEVATION 45.752655 54.421246
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 29.08953 44.77798 elev=54.421246 angle=4.7292585 73.35147x100.858154x106.30268 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoPieceOfFurnitureLowerName
+M p1 ELEVATION 54.421246 45.752655
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 29.08953 44.77798 elev=45.752655 angle=4.7292585 73.35147x100.858154x106.30268 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
