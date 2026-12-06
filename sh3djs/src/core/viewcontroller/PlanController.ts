@@ -13457,7 +13457,7 @@ namespace PlanController {
             this.lightPowerToolTipFeedback = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLocalizedString(PlanController, "lightPowerToolTipFeedback");
             this.selectedLight = <HomeLight><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             const resizePoint: number[] = this.selectedLight.getPoints()[3];
-            this.deltaXToModificationPoint = this.__parent.getXLastMousePress() - resizePoint[0];
+            this.deltaXToModificationPoint = Math.fround(this.__parent.getXLastMousePress() - resizePoint[0]); // Java's float difference (PlanController.java:12217, defect 508)
             this.oldPower = this.selectedLight.getPower();
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
@@ -13474,8 +13474,9 @@ namespace PlanController {
         public moveMouse(x: number, y: number) {
             const planView: PlanView = this.__parent.getView();
             const bottomLeftPoint: number[] = this.selectedLight.getPoints()[3];
-            const deltaX: number = x - this.deltaXToModificationPoint - bottomLeftPoint[0];
-            let newPower: number = this.oldPower + deltaX / 100.0 * this.__parent.getScale();
+            // Java's float differences, quotient, product and sum (PlanController.java:12232-12233, defect 508)
+            const deltaX: number = Math.fround(Math.fround(x - this.deltaXToModificationPoint) - bottomLeftPoint[0]);
+            let newPower: number = Math.fround(this.oldPower + Math.fround(Math.fround(deltaX / 100.0) * this.__parent.getScale()));
             newPower = Math.min(Math.max(newPower, 0.0), 1.0);
             this.selectedLight.setPower(newPower);
             planView.makePointVisible(x, y);
@@ -13513,7 +13514,7 @@ namespace PlanController {
         }
 
         getToolTipFeedbackText(power: number): string {
-            return CoreTools.format(this.lightPowerToolTipFeedback, Math.round(power * 100));
+            return CoreTools.format(this.lightPowerToolTipFeedback, Math.round(Math.fround(power * 100))); // Java's float product (PlanController.java:12266, defect 508)
         }
 
         constructor(__parent: any) {

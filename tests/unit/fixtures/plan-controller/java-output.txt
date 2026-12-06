@@ -67972,3 +67972,236 @@ P p1 347.573 135.18156 elev=11.2886305 angle=6.0937295 23.30379x83.72532x31.1818
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
 A undo
 X javax.swing.undo.CannotUndoException: null
+@ defect 508, a light's power changed by the mouse: a witness (1)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 25.6646728515625 34.68099594116211 39.355873107910156 0.0076829735189676285 -19538.177734375 0 3.640123128890991 kind=light power=0.07527842372655869
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.01
+V setScale 0.01
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 155.58860778808594 -19610.509765625 align
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'lightPowerToolTipFeedback=8' 155.58861 -19610.51
+A move 166.5369873046875 -19590.974609375
+M p1 POWER 0.075278424 0.076373264
+V makePointVisible 166.53699 -19590.975
+V setToolTipFeedback 'lightPowerToolTipFeedback=8' 166.53699 -19590.975
+A move 169.97352600097656 -19648.5859375
+M p1 POWER 0.076373264 0.076716915
+V makePointVisible 169.97353 -19648.586
+V setToolTipFeedback 'lightPowerToolTipFeedback=8' 169.97353 -19648.586
+A move 166.9219512939453 -19587.529296875
+M p1 POWER 0.076716915 0.076411754
+V makePointVisible 166.92195 -19587.53
+V setToolTipFeedback 'lightPowerToolTipFeedback=8' 166.92195 -19587.53
+A call c.setAlignmentActivated false
+A escape
+M p1 POWER 0.076411754 0.075278424
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor POWER
+V setResizeIndicatorVisible true
+A state
+P p1 0.0076829735 -19538.178 elev=0.0 angle=3.6401231 25.664673x34.680996x39.355873 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.01
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ defect 508, a light's power changed by the mouse: a witness (2)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 96.61814880371094 71.27412414550781 182.188720703125 39.50165557861328 276.20660400390625 0 1.739098072052002 kind=light power=0.8623412251472473
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 1
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 11.784590721130371 221.2714080810547
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'lightPowerToolTipFeedback=86' 11.784591 221.27141
+A move -25.224445343017578 257.9386291503906
+M p1 POWER 0.8623412 0.4922509
+V makePointVisible -25.224445 257.93863
+V setToolTipFeedback 'lightPowerToolTipFeedback=49' -25.224445 257.93863
+A move -9.310709953308105 224.18185424804688
+M p1 POWER 0.4922509 0.6513882
+V makePointVisible -9.31071 224.18185
+V setToolTipFeedback 'lightPowerToolTipFeedback=65' -9.31071 224.18185
+A move 34.131561279296875 189.36761474609375
+M p1 POWER 0.6513882 1.0
+V makePointVisible 34.13156 189.36761
+V setToolTipFeedback 'lightPowerToolTipFeedback=100' 34.13156 189.36761
+A call c.setAlignmentActivated true
+A escape
+M p1 POWER 1.0 0.8623412
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 39.501656 276.2066 elev=0.0 angle=1.7390981 96.61815x71.274124x182.18872 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ defect 508, a light's power changed by the mouse: a witness (3)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 99.26192474365234 97.38236999511719 49.90896224975586 155.97816467285156 440.7200622558594 65.05863189697266 3.4369266033172607 kind=light power=0.23102480173110962
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 3
+V setScale 3.0
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 218.07577514648438 408.3514099121094
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'lightPowerToolTipFeedback=23' 218.07578 408.3514
+A move 212.61099243164062 424.266845703125
+M p1 POWER 0.2310248 0.06708133
+V makePointVisible 212.611 424.26685
+V setToolTipFeedback 'lightPowerToolTipFeedback=7' 212.611 424.26685
+A call c.setDuplicationActivated false
+A move 215.40367126464844 401.4294738769531
+M p1 POWER 0.06708133 0.15086168
+V makePointVisible 215.40367 401.42947
+V setToolTipFeedback 'lightPowerToolTipFeedback=15' 215.40367 401.42947
+A move 202.59510803222656 436.77777099609375
+M p1 POWER 0.15086168 0.0
+V makePointVisible 202.59511 436.77777
+V setToolTipFeedback 'lightPowerToolTipFeedback=0' 202.59511 436.77777
+A release 219.55970764160156 388.3987731933594
+U posted undoLightPowerModificationName undo=Undo undoLightPowerModificationName redo=Redo undoLightPowerModificationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+P p1 155.97816 440.72006 elev=65.05863 angle=3.4369266 99.261925x97.38237x49.908962 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A undo
+U undo Undo undoLightPowerModificationName
+M p1 POWER 0.0 0.2310248
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 155.97816 440.72006 elev=65.05863 angle=3.4369266 99.261925x97.38237x49.908962 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+A redo
+U redo Redo undoLightPowerModificationName
+M p1 POWER 0.2310248 0.0
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 155.97816 440.72006 elev=65.05863 angle=3.4369266 99.261925x97.38237x49.908962 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=3.0
+@ defect 508, a light's power changed by the mouse: a witness (4)
+A prefs unit=CENTIMETER magnetism=true
+A piece p1 57.72986602783203 50.22406005859375 72.02323913574219 81.79701232910156 279.8923034667969 0 2.0896100997924805 kind=light power=0.3449999988079071
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 0.5
+V setScale 0.5
+V setCursor SELECTION
+A listen home
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection p1
+A press 73.71453857421875 239.4320831298828
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'lightPowerToolTipFeedback=35' 73.71454 239.43208
+A move 98.83975219726562 199.97817993164062
+M p1 POWER 0.345 0.47062606
+V makePointVisible 98.83975 199.97818
+V setToolTipFeedback 'lightPowerToolTipFeedback=47' 98.83975 199.97818
+A move 35.15275955200195 247.06112670898438
+M p1 POWER 0.47062606 0.1521911
+V makePointVisible 35.15276 247.06113
+V setToolTipFeedback 'lightPowerToolTipFeedback=15' 35.15276 247.06113
+A call c.toggleMagnetism false
+A call c.setAlignmentActivated false
+A move 62.2698860168457 228.18116760253906
+M p1 POWER 0.1521911 0.28777674
+V makePointVisible 62.269886 228.18117
+V setToolTipFeedback 'lightPowerToolTipFeedback=29' 62.269886 228.18117
+A call c.setDuplicationActivated false
+A release 98.39905548095703 224.0226287841797
+U posted undoLightPowerModificationName undo=Undo undoLightPowerModificationName redo=Redo undoLightPowerModificationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P p1 81.79701 279.8923 elev=0.0 angle=2.08961 57.729866x50.22406x72.02324 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A undo
+U undo Undo undoLightPowerModificationName
+M p1 POWER 0.28777674 0.345
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 81.79701 279.8923 elev=0.0 angle=2.08961 57.729866x50.22406x72.02324 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+A redo
+U redo Redo undoLightPowerModificationName
+M p1 POWER 0.345 0.28777674
+M selection p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+P p1 81.79701 279.8923 elev=0.0 angle=2.08961 57.729866x50.22406x72.02324 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=0.5
+@ defect 508, a light's power moved by the mouse to a sum whose whole percent differs as a double and as a float: the tool tip (1)
+A prefs unit=CENTIMETER magnetism=false
+A piece lt1 60 40 80 100 100 0 0 kind=light power=0.6793469786643982
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select lt1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection lt1
+A press 68.5 121.5
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'lightPowerToolTipFeedback=68' 68.5 121.5
+A move 64.06529998779297 121.5
+M lt1 POWER 0.679347 0.635
+V makePointVisible 64.0653 121.5
+V setToolTipFeedback 'lightPowerToolTipFeedback=64' 64.0653 121.5
+A release 64.06529998779297 121.5
+U posted undoLightPowerModificationName undo=Undo undoLightPowerModificationName redo=Redo undoLightPowerModificationName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+P lt1 100.0 100.0 elev=0.0 angle=0.0 60.0x40.0x80.0 lvl=null
+S SEL lt1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

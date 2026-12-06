@@ -24184,3 +24184,81 @@ call c.setDuplicationActivated true
 escape
 state
 undo
+@ defect 508, a light's power changed by the mouse: a witness (1)
+prefs unit=CENTIMETER magnetism=true
+piece p1 25.6646728515625 34.68099594116211 39.355873107910156 0.0076829735189676285 -19538.177734375 0 3.640123128890991 kind=light power=0.07527842372655869
+new
+call c.setScale 0.01
+listen home
+select p1
+press 155.58860778808594 -19610.509765625 align
+move 166.5369873046875 -19590.974609375
+move 169.97352600097656 -19648.5859375
+move 166.9219512939453 -19587.529296875
+call c.setAlignmentActivated false
+escape
+state
+undo
+@ defect 508, a light's power changed by the mouse: a witness (2)
+prefs unit=CENTIMETER magnetism=true
+piece p1 96.61814880371094 71.27412414550781 182.188720703125 39.50165557861328 276.20660400390625 0 1.739098072052002 kind=light power=0.8623412251472473
+new
+call c.setScale 1
+listen home
+select p1
+press 11.784590721130371 221.2714080810547
+move -25.224445343017578 257.9386291503906
+move -9.310709953308105 224.18185424804688
+move 34.131561279296875 189.36761474609375
+call c.setAlignmentActivated true
+escape
+state
+undo
+@ defect 508, a light's power changed by the mouse: a witness (3)
+prefs unit=CENTIMETER magnetism=true
+piece p1 99.26192474365234 97.38236999511719 49.90896224975586 155.97816467285156 440.7200622558594 65.05863189697266 3.4369266033172607 kind=light power=0.23102480173110962
+new
+call c.setScale 3
+listen home
+select p1
+press 218.07577514648438 408.3514099121094
+move 212.61099243164062 424.266845703125
+call c.setDuplicationActivated false
+move 215.40367126464844 401.4294738769531
+move 202.59510803222656 436.77777099609375
+release 219.55970764160156 388.3987731933594
+state
+undo
+state
+redo
+state
+@ defect 508, a light's power changed by the mouse: a witness (4)
+prefs unit=CENTIMETER magnetism=true
+piece p1 57.72986602783203 50.22406005859375 72.02323913574219 81.79701232910156 279.8923034667969 0 2.0896100997924805 kind=light power=0.3449999988079071
+new
+call c.setScale 0.5
+listen home
+select p1
+press 73.71453857421875 239.4320831298828
+move 98.83975219726562 199.97817993164062
+move 35.15275955200195 247.06112670898438
+call c.toggleMagnetism false
+call c.setAlignmentActivated false
+move 62.2698860168457 228.18116760253906
+call c.setDuplicationActivated false
+release 98.39905548095703 224.0226287841797
+state
+undo
+state
+redo
+state
+@ defect 508, a light's power moved by the mouse to a sum whose whole percent differs as a double and as a float: the tool tip (1)
+prefs unit=CENTIMETER magnetism=false
+piece lt1 60 40 80 100 100 0 0 kind=light power=0.6793469786643982
+new
+listen home
+select lt1
+press 68.5 121.5
+move 64.06529998779297 121.5
+release 64.06529998779297 121.5
+state

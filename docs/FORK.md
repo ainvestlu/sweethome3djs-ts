@@ -745,6 +745,7 @@ the 15 counted are, in order:
 | 505 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece elevation state computed the mouse's offsets as doubles | `git log --grep "(V4-T6, defect 505)"` |
 | 506 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state computed its offsets and its scale as doubles | `git log --grep "(V4-T6, defect 506)"` |
 | 507 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece size state computed its offsets, its scale and its sizes as doubles | `git log --grep "(V4-T6, defect 507)"` |
+| 508 | viewcontroller wave, plan 4, Task 6 (V4-T6): the light power state computed the mouse's offset and the new power as doubles | `git log --grep "(V4-T6, defect 508)"` |
 | 518 | viewcontroller wave, plan 4, Task 6 (V4-T6): the piece height state left the length unit's minimum and magnetised heights as doubles | `git log --grep "(V4-T6, defect 518)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
@@ -7321,6 +7322,16 @@ the hit-test queries, item 24, are out of scope).
 - Proof: scenarios printed by OpenJDK 21 ("defect 507, a piece resized by the mouse: a witness ..."), red before the fix; the tool tip products are pinned by directed scenarios whose float and double products format differently
   (the generators `gentie.mjs` to `gentie5.mjs`, kept in `witness-search-task6.txt`), the `relativeCCW` arguments by pieces whose top left corner is the origin, so that a double and its float lie on both sides of the diagonal.
   18 of the 20 steps are red alone (`float-steps.txt`), the two others carry their reasons.
+
+### PlanController's light power state computed the mouse's offset and the new power as doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 508)
+
+- Java: `LightPowerModificationState` stores `getXLastMousePress() - resizePoint[0]` (`PlanController.java:12217`), `moveMouse` computes `x - deltaX - bottomLeft[0]` and
+  `oldPower + deltaX / 100f * getScale()` (`:12232-12233`) and the tool tip prints `Math.round(power * 100)` (`:12266`): floats, the last an int `Math.round(float)`.
+- Before: doubles all along: the power a light got from the mouse and the whole percent of the tool tip differed (the percent also when the double product `power * 100` lay just below a half).
+- After: `Math.fround` of the stored offset, of the two differences, of the quotient, the product and the sum, and of `power * 100`.
+- Reach: a light's power changed by the mouse at its power indicator.
+- Proof: scenarios printed by OpenJDK 21 ("defect 508, a light's power changed by the mouse: a witness ...", and one whose sum shows as another whole percent as a double), red before the fix; the powers whose float
+  product is exactly k + 0.5 are generated (`gentie4.mjs`, `gentie7.mjs`); each of the 7 steps red alone (`float-steps.txt`).
 
 ### PlanController's piece height state left the length unit's minimum and magnetised heights as the page's doubles (2026-12-06, viewcontroller wave, plan 4, Task 6; defect 518)
 
