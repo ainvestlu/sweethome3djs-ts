@@ -15592,7 +15592,7 @@ namespace PlanController {
                 let newAngle: number = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled){
                     const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / RoomNameRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.round(Math.fround(newAngle / angleStep)) * angleStep);
+                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14675, defect 534)
                 }
                 this.selectedRoom.setNameAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
