@@ -26903,3 +26903,22 @@ undo
 state
 redo
 state
+@ a compass rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 545 (1)
+prefs unit=CENTIMETER magnetism=false
+call compass.setX 104.09776306152344
+call compass.setY 219.71395874023438
+call compass.setDiameter 136.5353240966797
+new
+call c.setScale 2
+listen home
+select compass
+press 106.09776306152344 289.7139587402344 magnet
+move 139.7683868408203 292.6266784667969
+move 87.52265930175781 319.7440185546875
+move NaN 311.1882629394531
+release 129.1126708984375 287.61895751953125
+state
+undo
+state
+redo
+state

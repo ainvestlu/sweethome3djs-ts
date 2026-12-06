@@ -16330,7 +16330,7 @@ namespace PlanController {
                 const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - y), Math.fround(x - this.selectedCompass.getX())));
                 let newNorthDirection: number = Math.fround(Math.fround(this.oldNorthDirection - angleMouseMove) + this.angleMousePress);
                 const angleStep: number = Math.fround(Math.fround(Math.PI) / 180);
-                newNorthDirection = Math.fround(Math.round(Math.fround(newNorthDirection / angleStep)) * angleStep);
+                newNorthDirection = Math.fround(Math.roundToInt(Math.fround(newNorthDirection / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15779, defect 545)
                 newNorthDirection = Math.fround((newNorthDirection + 2 * Math.PI) % (2 * Math.PI));
                 this.selectedCompass.setNorthDirection(newNorthDirection);
                 const planView: PlanView = this.__parent.getView();
@@ -16370,7 +16370,7 @@ namespace PlanController {
         }
 
         getToolTipFeedbackText(angle: number): string {
-            return CoreTools.format(this.rotationToolTipFeedback, Math.round(/* toDegrees */(x => x * 180 / Math.PI)(angle)));
+            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(angle))); // Java's long Math.round(double) (PlanController.java:15801, defect 545)
         }
 
         constructor(__parent: any) {

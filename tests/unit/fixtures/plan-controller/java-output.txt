@@ -77243,3 +77243,51 @@ V setResizeIndicatorVisible true
 V makeSelectionVisible
 A state
 S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a compass rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 545 (1)
+A prefs unit=CENTIMETER magnetism=false
+A call compass.setX 104.09776306152344
+A call compass.setY 219.71395874023438
+A call compass.setDiameter 136.5353240966797
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select compass
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection compass
+A press 106.09776306152344 289.7139587402344 magnet
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'rotationToolTipFeedback=0' 106.09776 289.71396
+A move 139.7683868408203 292.6266784667969
+M compass NORTH_DIRECTION 0.0 5.8643064
+V makePointVisible 139.76839 292.62668
+V setToolTipFeedback 'rotationToolTipFeedback=336' 139.76839 292.62668
+A move 87.52265930175781 319.7440185546875
+M compass NORTH_DIRECTION 5.8643064 0.19198622
+V makePointVisible 87.52266 319.74402
+V setToolTipFeedback 'rotationToolTipFeedback=11' 87.52266 319.74402
+A move NaN 311.1882629394531
+M compass NORTH_DIRECTION 0.19198622 0.0
+V makePointVisible NaN 311.18826
+V setToolTipFeedback 'rotationToolTipFeedback=0' NaN 311.18826
+A release 129.1126708984375 287.61895751953125
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A redo
+X javax.swing.undo.CannotRedoException: null
+A state
+S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0

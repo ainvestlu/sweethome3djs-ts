@@ -782,6 +782,7 @@ the 15 counted are, in order:
 | 542 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label rotation state rounded its magnetised angle with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 542)"` |
 | 543 | viewcontroller wave, plan 4, Task 7 (V4-T7): the label elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 543)"` |
 | 544 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 544)"` |
+| 545 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state rounded its north direction and its tool tip with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T7, defect 545)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7708,6 +7709,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step (as defects 499, 511 and 541).
 - Reach: the compass turned with the mouse.
 - Proof: the scenarios "a compass rotated by the mouse: a witness of CompassRotationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1423 scenarios (`witness-search-task7.txt`); 2 of the 13 steps each red alone, the 11 others with their reason (the steps cover for each other: the direction is quantised to whole degrees) (`float-steps.txt`).
+
+### PlanController's CompassRotationState rounded the north direction and its tool tip with JavaScript's Math.round (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 545)
+
+- Java: `CompassRotationState.moveMouse` (`PlanController.java:15779`): `newNorthDirection = Math.round(newNorthDirection / angleStep) * angleStep` is the int `Math.round(float)` (0 for NaN, saturated, never -0) times the float step; the tool tip (`:15801`) prints `Math.round(Math.toDegrees(angle))`, the long `Math.round(double)` (0 for NaN).
+- Before: the core used JavaScript's `Math.round`, which answers NaN for NaN, so a NaN mouse point made the north direction NaN where Java's is 0 and its tool tip NaN where Java's reads 0.
+- After: `Math.roundToInt` and `Math.roundToLong` (defect 500's bridges, V4-T5-F1).
+- Reach: the angle turned with the mouse when the mouse point is NaN or infinite with magnetism or alignment on. The -0 and saturation classes have no gesture here (as defect 526).
+- Proof: the scenario "a compass rotated by the mouse rounds its steps as Java's int Math.round: a witness of defect 545 (1)", printed by OpenJDK 21, red before the fix; 28 of the 1415 scenarios of the pools of the float defect are red before and green after, all NaN.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
