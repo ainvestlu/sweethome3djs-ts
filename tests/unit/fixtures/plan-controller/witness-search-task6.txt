@@ -858,7 +858,8 @@
 # }
 # console.log(out.join('\n'));
 #
-# ---- arcvar.mjs
+# ---- arcvar.mjs (fix round 2: the generator of fix round 1, a double-precision LCG, had a period of 10 466; this one is the 2^32 LCG of gendraw.mjs, seed 20261206: node arcvar.mjs <variant> <seed> <count>; mxin and myin, 6 000 000 drawn each: 0 hits;
+# alin, the inner difference of the bisector alpha (pinned by defect 494's scenario already): 3 hits in 1 639 687)
 # // arcvar.mjs <variant> <seed>: the review's model of getArcExtent (arcsearch.mjs), with one round of getBissectorLine removed: variants mxin (the inner sum of the x middle), myin (of the y middle), alin (the inner difference of x1 - x2), none.
 # // Prints the (x1, y1, x2, y2, x, y) where the whole degrees of the arc extent differ from the float model's
 # const f = Math.fround;
@@ -876,12 +877,12 @@
 #  const mp=relativeCCW(x1,y1,x2,y2,x,y),cp=relativeCCW(x1,y1,x2,y2,c[0],c[1]);
 #  const d= cp===mp? Math.PI+2*Math.atan2(cd,sd) : 2*Math.atan2(sd,cd); return Math.min(f(d),f(f(3*f(Math.PI))/2))*mp;}
 # const toDeg=(a)=>a*57.29577951308232;
-# let seed=Number(process.argv[3]||1); const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
-# let hits=0;
-# for(let i=0;i<1.5e7 && hits<3;i++){
+# let seed=Number(process.argv[3]||20261206) >>> 0; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/4294967296;}; // a 2^32 period (the product stays under 2^53)
+# const N=Number(process.argv[4]||6e6); let hits=0, tried=0;
+# for(let i=0;i<N && hits<3;i++){
 #  const r=()=>f(Math.round((rnd()*600-300)*100)/100); const x1=r(),y1=r(),x2=r(),y2=r(),x=r(),y=r();
-#  if(x1===x2&&y1===y2) continue;
+#  if(x1===x2&&y1===y2) continue; tried++;
 #  const a=arc(bis('none'),x1,y1,x2,y2,x,y), m=arc(bis(V),x1,y1,x2,y2,x,y);
 #  if(isFinite(a)&&Math.round(toDeg(a))!==Math.round(toDeg(m))){hits++; console.log(JSON.stringify({x1,y1,x2,y2,x,y,ra:Math.round(toDeg(a)),rm:Math.round(toDeg(m))}));}
 # }
-# console.log('hits',hits);
+# console.log('variant',V,'seed',process.argv[3]||20261206,'drawn',tried,'hits',hits);

@@ -1432,8 +1432,10 @@ after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 9
   `DimensionLineCreationState`, `RoomCreationState` and `PolylineCreationState` (`PlanController.java:12739`, `:13810`, `:14911`): Task 7's. Cost if wrong: infinite recursion at the first typed edition.
 - **V4-T6-11 (the generated sweeps and the 3D drags at the task's close).** `gensize.mjs` (resizes by the mouse of pieces whose sizes in plan differ from their sizes, 277 of 400 differing from Java at Task 4): seeds 1 and 2,
   800 scenarios, 0 differ with and without Java's float length unit; `fuzz3d.mjs` (item 64): seeds 64 to 67, 0 of 2 800 drags differ with Java's float unit, 110 of 2 400 without it, all by item 61. The ledger
-  (`float-steps.txt`, task6 block): 190 pinned, 47 unpinned, each unpinned step with its reason; by reason, 17 "the callers pass a float" (the receiver's own entry round, V4-T2-F1), 8 "unobservable", 5 "exact", 8 "no
-  witness found" (searched, V4-T6-5 and V4-T6-7), 6 "absorbed" and 3 argued otherwise (the page's maximum, a gesture reached only by equal ordinates, a repeat). Cost if wrong: a step a later review pins with a witness this task's searches missed.
+  (`float-steps.txt`, task6 block): at the close of the first pass 190 pinned and 47 unpinned; after fix rounds 1 and 2 (measured over the file's task6 lines) 194 pinned and 53 unpinned lines, four of the unpinned
+  being superseded by pinned lines (:12396, :12398, :12440, :13302), so 49 live; by reason, 17 "the callers pass a float" (the receiver's own entry round, V4-T2-F1), 11 "unobservable", 10 "no witness found" (searched, V4-T6-5,
+  V4-T6-7 and the bisector's middle points: 6 000 000 tuples each of a 2^32-period generator, fix round 2), 6 "absorbed", 6 "exact" and 3 argued otherwise (the page's maximum, a gesture reached only by equal
+  ordinates, a repeat). Cost if wrong: a step a later review pins with a witness this task's searches missed.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
@@ -1847,7 +1849,7 @@ dialogs are stubs: item 15)
 
 73. *(Page code; plan 4, Task 6.)* `LengthUnit.js` (page code): (a) a length that is an exact tie of the format (a float such as 100.25) prints half up, `100.3`, where Java's `DecimalFormat` rounds half even, `100.2`; (b) NaN
     prints `NaN cm` where Java prints `NaN`; (c) in inches `footToCentimeter` is a double (the maximum length 99974.4 and the maximum elevation a tenth of it) where Java's is the float product 99974.40625. Found by the
-    searches of Task 6 (the tool tip's ties are excluded from the generators, V4-T6-6); parts (a) and (b) are asserted by the divergence "the length of a wall in a tool tip is formatted as Java's DecimalFormat does ..." (`divergences.txt`, `java-divergences.txt`, `DIVERGENCES` of `PlanControllerScenarios.test.mjs`); (c) is shown by the unit magnitudes only.
+    searches of Task 6 (the tool tip's ties are excluded from the generators, V4-T6-6); parts (a) and (b) are asserted by the divergence "the length of a wall in a tool tip is formatted as Java's DecimalFormat does ..." (`divergences.txt`, `java-divergences.txt`, `DIVERGENCES` of `PlanControllerScenarios.test.mjs`); (c) by "a typed wall length beyond the maximum in inches ..." (the clamp prints 99974.41 in Java, 99974.4 in the page; the same files).
 74. *(Page code; plan 4, Task 6; the e2e test `the plan view's pixel length is the double 1 / scale where Java's is a float (item 74)` pins it.)* `PlanComponent.prototype.getPixelLength` (`sh3djs/src/PlanComponent.js`)
     returns the double `1 / getScale()` where Java's is the float `1 / getScale() / resolutionScale` (`PlanComponent.java:5862-5864`): the plan controller's magnetism and its snapping margins read it
     (`PlanController.java:3729`, `:9004`), through `LengthUnit.getMagnetizedLength`, where item 61 hides it. A fix is a `Math.fround` of the quotient; the e2e test then flips its expectation for the scales whose quotient is

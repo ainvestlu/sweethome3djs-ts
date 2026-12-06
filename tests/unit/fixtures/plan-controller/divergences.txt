@@ -108,3 +108,15 @@ click 0 0
 move 100.25 0
 move NaN 0
 escape
+@ a typed wall length beyond the maximum in inches is clamped to the maximum of Java's float product, 99974.40625 (item 73)
+prefs unit=INCH magnetism=false
+new
+listen home
+mode WALL_CREATION
+click 0 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 1.0E9
+call c.setEditionActivated false
+state
