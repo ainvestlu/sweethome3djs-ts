@@ -11,37 +11,6 @@ select r1
 call r1.getArea
 call c.getSelectableItemAt 1 1
 call c.getRoomAreaAt 359489.95 281546.26
-@ the name of a room rotated by the mouse, released then undone and redone
-room r1 0,0;400,0;400,300;0,300
-call r1.setName s:Kitchen
-call r1.setAreaVisible true
-new
-listen home
-select r1
-press 200 102
-move 215 112
-move 230 122
-release 230 122
-state
-undo
-state
-redo
-state
-undo
-state
-@ the name of a room rotated by the mouse, escaped
-room r1 0,0;400,0;400,300;0,300
-call r1.setName s:Kitchen
-call r1.setAreaVisible true
-new
-listen home
-select r1
-press 200 102
-move 215 112
-move 230 122
-escape
-state
-undo
 @ the area of a room rotated by the mouse, released then undone and redone
 room r1 0,0;400,0;400,300;0,300
 call r1.setName s:Kitchen

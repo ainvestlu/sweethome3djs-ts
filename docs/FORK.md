@@ -770,6 +770,7 @@ the 15 counted are, in order:
 | 530 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room drawing state computed its typed values, its angles and its default length in doubles | `git log --grep "(V4-T7, defect 530)"` |
 | 531 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room resize state took the mouse's offsets in doubles and handed doubles to the magnetism | `git log --grep "(V4-T7, defect 531)"` |
 | 532 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room name offset state added the mouse's coordinates to the offsets as doubles | `git log --grep "(V4-T7, defect 532)"` |
+| 533 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room name rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 533)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7600,6 +7601,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround(offset + x)` before the subtraction (the setter rounds the difference).
 - Reach: the name of a room dragged with the mouse.
 - Proof: the scenarios "the name of a room moved by the mouse: a witness of RoomNameOffsetState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1200 scenarios (`witness-search-task7.txt`); 2 of the 2 steps each red alone (`float-steps.txt`).
+
+### PlanController's room name rotation state computed its angles in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 533)
+
+- Java: `RoomNameRotationState` (`PlanController.java:14630-14720`): the press angle and the mouse angle are `(float)Math.atan2` of the float sums and differences of the room's centre, name offsets and the mouse, the new angle is the float `oldNameAngle - angleMouseMove + angleMousePress`, and the magnetised angle is the float quotient rounded and multiplied by the float step.
+- Before: the core took the sums, the differences and the angle in doubles, so the angle of a room's name turned with the mouse differed by ulps (the room-name divergences of Tasks 1 and 4).
+- After: `Math.fround` at each float step (as defect 511's piece name); the two room-name rotation gestures of core-state-gestures.txt moved to scenarios.txt.
+- Reach: the name of a room turned with the mouse, magnetism or alignment on or off.
+- Proof: the scenarios "the name of a room rotated by the mouse: a witness of RoomNameRotationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 1200 scenarios (`witness-search-task7.txt`); 15 of the 18 steps each red alone, the 3 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

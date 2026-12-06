@@ -57,7 +57,7 @@ const DIVERGENCES = {
   // the typed length beyond the maximum in inches: page code (LengthUnit.js, item 73 (c)) answers the double 99974.4 (footToCentimeter(3280)) where Java's float product is 99974.40625, which prints 99974.41
   'a typed wall length beyond the maximum in inches is clamped to the maximum of Java\'s float product, 99974.40625 (item 73)': (java) => swap(java, [[/99974\.41/g, '99974.4']]),
 };
-// The 4 gestures of the state classes (Task 7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
+// The 2 gestures of the state classes (Task 7) that the core does not play as Java does: the lines the core prints are kept in core-state-gestures.txt, so that a change on either side shows,
 // and a task that fixes a state class moves its scenarios to scenarios.txt (ruling V4-T4-4; Task 5's defect 479 moved 8 of the first 16 and three of Task 1's divergences, ruling V4-T5-3).
 const storedCore = new Map();
 {

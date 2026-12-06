@@ -26336,3 +26336,57 @@ move 435.595458984375 212.54196166992188
 escape
 state
 undo
+@ the name of a room rotated by the mouse, released then undone and redone
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 102
+move 215 112
+move 230 122
+release 230 122
+state
+undo
+state
+redo
+state
+undo
+state
+@ the name of a room rotated by the mouse, escaped
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 102
+move 215 112
+move 230 122
+escape
+state
+undo
+@ the name of a room rotated by the mouse: a witness of RoomNameRotationState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+room r1 80.53268432617188,13.428146362304688;270.12213134765625,13.428146362304688;270.12213134765625,383.6173095703125;80.53268432617188,383.6173095703125
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call r1.setNameXOffset 9.114571571350098
+call r1.setNameYOffset -31.06157875061035
+call r1.setNameAngle 2.215301752090454
+new
+call c.setScale 1
+listen home
+select r1
+press 182.44198608398438 157.46115112304688 dup
+move 217.2881622314453 154.3961944580078
+move 142.74356079101562 131.94349670410156
+call c.toggleMagnetism true
+move 202.14935302734375 195.98948669433594
+release 178.0311279296875 155.74620056152344
+state
+undo
+state
+redo
+state
