@@ -72317,3 +72317,33 @@ A call w1.containsWallStartAt 0 0 1
 X java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
 A call w1.containsWallEndAt 0 0 1
 X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 0
+@ a straight wall from (3.0E38, 3.0E38) to (-3.0E38, -3.0E38) dragged at its middle with the magnetism: its arc extent is NaN and Java's long Math.round of it, 0, is stored (defect 519, the third site, WallArcExtentState)
+A prefs magnetism=true
+A wall w1 3.0E38 3.0E38 -3.0E38 -3.0E38 10 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select w1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection w1
+A press 0 0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback '<html>wallLengthToolTipFeedback=∞ cm<br>wallAngleToolTipFeedback=135<br>wallThicknessToolTipFeedback=10 cm' 0.0 0.0
+A move 5 15
+M w1 ARC_EXTENT null 0.0
+V setToolTipFeedback '<html>wallArcExtentToolTipFeedback=0' 5.0 15.0
+V setAngleFeedback Infinity -Infinity -3.0E38 -3.0E38 3.0E38 3.0E38
+V makePointVisible 5.0 15.0
+A release 5 15
+U posted undoWallArcExtentName undo=Undo undoWallArcExtentName redo=Redo undoWallArcExtentName significant=true
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+W w1 3.0E38 3.0E38 -3.0E38 -3.0E38 th=10.0 h=250.0 arc=0.0 start=null end=null lvl=null
+S SEL w1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

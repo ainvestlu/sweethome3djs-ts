@@ -7451,7 +7451,12 @@ the hit-test queries, item 24, are out of scope).
   length, the bisector's alpha is 0 / 0, the centre is NaN and the arc extent NaN. Java stores 0 (magnetism on) and prints 0; the core stored NaN in the wall and printed `NaN`. Defect 506's neighbours had left
   this as "no witness" (V4-T6-3, withdrawn).
 - After: `Math.roundToLong` (the bridge of defect 500) at the three places, converted with `Number` before `toRadians`.
-- Reach: a round wall drawn along the diagonal x = y, with and without the magnetism.
+- Reach: a round wall drawn along the diagonal x = y, with and without the magnetism (the first two sites); and the third site, `WallArcExtentState` (the `arcExtent` of its `moveMouse`), by a straight wall
+  whose ends are (3.0E38, 3.0E38) and (-3.0E38, -3.0E38) dragged at its middle with the magnetism: `getBissectorLine`'s (x1 - x2) / (y2 - y1) is Infinity / -Infinity, the arc extent NaN, and Java stores 0.0 where the
+  pre-fix core stored NaN (a scenario added by the re-review, red with the old line). The first version of this section called that site unreachable: wrong.
+- One number for three classes: the three sites are one Java idiom (`(float)Math.toRadians(Math.round(Math.toDegrees(x)))`, and the tool tip's `Math.round`) with one cause, `getArcExtent`'s NaN, in `AbstractWallState`,
+  `WallDrawingState` and `WallArcExtentState`; the rule here groups one idiom spread over a family of classes under one number (494 covers the wall states' arithmetic, 507 the size state's), where 500, 502, 504, 514 and
+  516 were separate states, each with its own tool tip and witness.
 - Proof: the scenarios "a round wall drawn along x = y ... (defect 519)", printed by OpenJDK 21, red before the fix (the reviewer's witnesses `nan.txt` r2 and `nan3.txt` r7).
 
 ### Wall's shape of a round wall of 3.0E38 was not empty, and its empty shape did not throw (2026-12-06, viewcontroller wave, plan 4, Task 6, fix round 1; defect 520)

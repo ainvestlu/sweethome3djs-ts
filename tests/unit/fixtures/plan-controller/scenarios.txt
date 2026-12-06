@@ -25490,3 +25490,13 @@ wall w1 0 0 3.0E38 0 10 250 arc=3.1415927
 call w1.isMiddlePointAt 0 0 1
 call w1.containsWallStartAt 0 0 1
 call w1.containsWallEndAt 0 0 1
+@ a straight wall from (3.0E38, 3.0E38) to (-3.0E38, -3.0E38) dragged at its middle with the magnetism: its arc extent is NaN and Java's long Math.round of it, 0, is stored (defect 519, the third site, WallArcExtentState)
+prefs magnetism=true
+wall w1 3.0E38 3.0E38 -3.0E38 -3.0E38 10 250
+new
+listen home
+select w1
+press 0 0
+move 5 15
+release 5 15
+state
