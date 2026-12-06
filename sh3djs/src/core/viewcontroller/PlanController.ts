@@ -15473,8 +15473,9 @@ namespace PlanController {
                 x = alignedPoint.getX();
                 y = alignedPoint.getY();
             }
-            this.selectedRoom.setNameXOffset(this.selectedRoom.getNameXOffset() + x - this.xLastMouseMove);
-            this.selectedRoom.setNameYOffset(this.selectedRoom.getNameYOffset() + y - this.yLastMouseMove);
+            // Java's float sums (PlanController.java:14592-14593, defect 532)
+            this.selectedRoom.setNameXOffset(Math.fround(this.selectedRoom.getNameXOffset() + x) - this.xLastMouseMove);
+            this.selectedRoom.setNameYOffset(Math.fround(this.selectedRoom.getNameYOffset() + y) - this.yLastMouseMove);
             this.xLastMouseMove = x;
             this.yLastMouseMove = y;
             this.__parent.getView().makePointVisible(x, y);

@@ -75379,3 +75379,50 @@ V makeSelectionVisible
 A state
 RM r1 [[28.093336, 84.24716], [409.07178, 84.24716], [414.9511, 263.00806], [409.07178, 422.2536], [28.093336, 422.2536]] lvl=null
 S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the name of a room moved by the mouse: a witness of RoomNameOffsetState's float steps (1)
+A prefs unit=CENTIMETER magnetism=false
+A room r1 216.65611267089844,183.57965087890625;578.7943725585938,183.57965087890625;578.7943725585938,394.0233459472656;216.65611267089844,394.0233459472656
+A call r1.setName s:Kitchen
+A call r1.setAreaVisible true
+A call r1.setNameXOffset 23.2179012298584
+A call r1.setNameYOffset -38.68640899658203
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setScale 2
+V setScale 2.0
+V setCursor SELECTION
+A listen home
+A select r1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection r1
+A press 418.9431457519531 250.11508178710938
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 409.4219970703125 227.62411499023438
+M r1 NAME_X_OFFSET 23.217901 13.696747
+M r1 NAME_Y_OFFSET -38.68641 -61.17737
+V makePointVisible 409.422 227.62411
+A move 451.02142333984375 239.9359130859375
+M r1 NAME_X_OFFSET 13.696747 55.296173
+M r1 NAME_Y_OFFSET -61.17737 -48.86557
+V makePointVisible 451.02142 239.93591
+A move 435.595458984375 212.54196166992188
+M r1 NAME_X_OFFSET 55.296173 39.87021
+M r1 NAME_Y_OFFSET -48.86557 -76.25952
+V makePointVisible 435.59546 212.54196
+A escape
+M r1 NAME_X_OFFSET 39.87021 23.217901
+M r1 NAME_Y_OFFSET -76.25952 -38.68641
+V setResizeIndicatorVisible false
+V getTextBounds 'Kitchen' TextStyle(24.0 false false CENTER) 420.94315 250.11511 0.0
+V getTextBounds '7.62 m²' TextStyle(24.0 false false CENTER) 397.72525 288.8015 0.0
+V setCursor MOVE
+V setResizeIndicatorVisible true
+A state
+RM r1 [[216.65611, 183.57965], [578.7944, 183.57965], [578.7944, 394.02335], [216.65611, 394.02335]] lvl=null
+S SEL r1 selLevel=null locked=false allLevels=false mode=SELECTION scale=2.0
+A undo
+X javax.swing.undo.CannotUndoException: null

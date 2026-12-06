@@ -26318,3 +26318,21 @@ undo
 state
 redo
 state
+@ the name of a room moved by the mouse: a witness of RoomNameOffsetState's float steps (1)
+prefs unit=CENTIMETER magnetism=false
+room r1 216.65611267089844,183.57965087890625;578.7943725585938,183.57965087890625;578.7943725585938,394.0233459472656;216.65611267089844,394.0233459472656
+call r1.setName s:Kitchen
+call r1.setAreaVisible true
+call r1.setNameXOffset 23.2179012298584
+call r1.setNameYOffset -38.68640899658203
+new
+call c.setScale 2
+listen home
+select r1
+press 418.9431457519531 250.11508178710938 
+move 409.4219970703125 227.62411499023438
+move 451.02142333984375 239.9359130859375
+move 435.595458984375 212.54196166992188
+escape
+state
+undo
