@@ -766,6 +766,7 @@ the 15 counted are, in order:
 | 526 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line pitch rotation state rounded the magnetised pitch with JavaScript's `Math.round` where Java's gives an int | `git log --grep "(V4-T7, defect 526)"` |
 | 527 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line height state computed its heights in doubles | `git log --grep "(V4-T7, defect 527)"` |
 | 528 | viewcontroller wave, plan 4, Task 7 (V4-T7): the dimension line elevation state computed its elevations in doubles | `git log --grep "(V4-T7, defect 528)"` |
+| 529 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room states computed their side lengths and angles in doubles and compared float points with `==` | `git log --grep "(V4-T7, defect 529)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7564,6 +7565,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step and at the unit's minimum and magnetised lengths (as defects 518 and 527).
 - Reach: an elevation dimension line elevated with the mouse.
 - Proof: the scenarios "a dimension line elevated by the mouse: a witness of DimensionLineElevationState's float steps (1)", printed by OpenJDK 21, red before the fix, from a differential search of 3469 scenarios (`witness-search-task7.txt`); 1 of the 5 steps each red alone, the 4 others with their reason (`float-steps.txt`).
+
+### PlanController's room states computed the side lengths and angles in doubles, and compared float points with == (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 529)
+
+- Java: `AbstractRoomState` (`PlanController.java:13834-13987`): the side length and the diagonal are `(float)Point2D.distance`, the side angle is taken from float vectors (float quotients, products and differences) and its whole degrees from a float `atan2`, the dimension point of a side is a float sum, and a triangulation side is skipped when `Arrays.equals(float[], float[])` finds the two points equal (NaN equals NaN, 0 and -0 differ).
+- Before: the core cast no float, took the vectors and the angle in doubles, and compared the points with `!=` (NaN differs from NaN, 0 equals -0), so a room side of NaN points kept a triangulation line Java drops.
+- After: `Math.fround` at each float step, and the bridge `Arrays.equals` for the three comparisons.
+- Reach: a room drawn or resized with the mouse or the keyboard: its tool tip, its angle feedback and its triangulation dimension lines.
+- Proof: the scenarios "a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (1-5)", printed by OpenJDK 21, red before the fix, from a differential search of 3006 scenarios (`witness-search-task7.txt`); 9 of the 24 steps each red alone, the 15 others with their reason (`float-steps.txt`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

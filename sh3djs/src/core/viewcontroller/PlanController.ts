@@ -15313,14 +15313,14 @@ namespace PlanController {
         getRoomSideLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-            return <number>java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]);
+            return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:13896, defect 529)
         }
 
         getRoomDiagonalLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             if (points.length > 2){
                 const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
-                return <number>java.awt.geom.Point2D.distance(points[pointIndex][0], points[pointIndex][1], previousPreviousPoint[0], previousPreviousPoint[1]);
+                return Math.fround(java.awt.geom.Point2D.distance(points[pointIndex][0], points[pointIndex][1], previousPreviousPoint[0], previousPreviousPoint[1])); // Java's (float) cast (PlanController.java:13903, defect 529)
             } else {
                 throw new IllegalArgumentException("Room doesn\'t have at least 3 points");
             }
@@ -15331,18 +15331,18 @@ namespace PlanController {
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
             const dimensionLines: Array<DimensionLine> = <any>([]);
             const offset: number = 20 / this.__parent.getView().getScale();
-            if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(points[pointIndex], previousPoint)){
+            if (!Arrays.equals(points[pointIndex], previousPoint)){
                 /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, points[pointIndex], this.isDimensionInsideRoom(room, previousPoint, points[pointIndex]) ? -offset : offset, false))>0);
             }
             if (points.length > 2){
                 const nextPoint: number[] = points[pointIndex + 1 < points.length ? pointIndex + 1 : 0];
-                if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(points[pointIndex], nextPoint)){
+                if (!Arrays.equals(points[pointIndex], nextPoint)){
                     /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], nextPoint, this.isDimensionInsideRoom(room, points[pointIndex], nextPoint) ? -offset : offset, false))>0);
                 }
                 const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
                 if (points.length === 3){
                     /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, previousPreviousPoint, this.isDimensionInsideRoom(room, previousPoint, previousPreviousPoint) ? -offset : offset, false))>0);
-                } else if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(points[pointIndex], previousPreviousPoint)){
+                } else if (!Arrays.equals(points[pointIndex], previousPreviousPoint)){
                     /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], previousPreviousPoint, 0, false))>0);
                 }
             }
@@ -15350,8 +15350,9 @@ namespace PlanController {
         }
 
         isDimensionInsideRoom(room: Room, point1: number[], point2: number[]): boolean {
-            const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(point2[1] - point1[1], point2[0] - point1[0]), point1[0], point1[1]);
-            const dimensionPoint: number[] = [<number>(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), point1[1] + 1.0];
+            // Java's float differences, cast and sum (PlanController.java:13945-13947, defect 529)
+            const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
+            const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + 1.0)];
             rotation.transform(dimensionPoint, 0, dimensionPoint, 0, 1);
             return room.containsPoint(dimensionPoint[0], dimensionPoint[1], 0);
         }
@@ -15367,14 +15368,15 @@ namespace PlanController {
             const point: number[] = points[pointIndex];
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
             const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
-            const sideLength: number = <number>java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]);
-            const previousSideLength: number = <number>java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]);
+            // Java's float casts, quotients, products and differences (PlanController.java:13955-13978, defect 529)
+            const sideLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
+            const previousSideLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
             if (previousPreviousPoint !== point && sideLength !== 0 && previousSideLength !== 0){
-                const xSideVector: number = (point[0] - previousPoint[0]) / sideLength;
-                const ySideVector: number = (point[1] - previousPoint[1]) / sideLength;
-                const xPreviousSideVector: number = (previousPoint[0] - previousPreviousPoint[0]) / previousSideLength;
-                const yPreviousSideVector: number = (previousPoint[1] - previousPreviousPoint[1]) / previousSideLength;
-                let sideAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(ySideVector * xPreviousSideVector - xSideVector * yPreviousSideVector, xSideVector * xPreviousSideVector + ySideVector * yPreviousSideVector)))|0);
+                const xSideVector: number = Math.fround(Math.fround(point[0] - previousPoint[0]) / sideLength);
+                const ySideVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / sideLength);
+                const xPreviousSideVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSideLength);
+                const yPreviousSideVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSideLength);
+                let sideAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))))|0);
                 if (sideAngle > 180){
                     sideAngle -= 360;
                 }
@@ -15383,7 +15385,7 @@ namespace PlanController {
             if (sideLength === 0){
                 return 0;
             } else {
-                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(previousPoint[1] - point[1], point[0] - previousPoint[0])))|0);
+                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))))|0);
             }
         }
 

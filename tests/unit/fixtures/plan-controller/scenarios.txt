@@ -25979,3 +25979,95 @@ undo
 state
 redo
 state
+@ a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (1)
+prefs unit=CENTIMETER magnetism=true
+wall w0 163.52755737304688 77.55451965332031 4.403295993804932 167.3216552734375 15.6943359375 250
+new
+call c.setScale 2
+listen home
+mode ROOM_CREATION
+move 379.8280029296875 30.068889617919922
+press 379.8280029296875 30.068889617919922 
+release 379.8280029296875 30.068889617919922
+call c.setEditionActivated true
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH n:242
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH d:342.3392358236015
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 1.429746150970459
+call c.setEditionActivated false
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:-92
+call c.setEditionActivated false
+call c.setDuplicationActivated true
+dblclick 379.8280029296875 30.068889617919922
+state
+undo
+state
+redo
+state
+@ a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (2)
+prefs unit=CENTIMETER magnetism=false
+room r1 112.82817077636719,207.73263549804688;265.0421142578125,131.4437713623047;332.81353759765625,142.03250122070312
+new
+listen home
+select r1
+press 332.81353759765625 142.03250122070312
+move 332.81353759765625 142.03250122070312
+release 332.81353759765625 142.03250122070312
+@ a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (3)
+prefs unit=CENTIMETER magnetism=false
+room r1 372.2721252441406,335.4315185546875;247.0970001220703,36.59166717529297;236.19993591308594,388.69757080078125
+new
+listen home
+select r1
+press 236.19993591308594 388.69757080078125
+move 236.19993591308594 388.69757080078125
+release 236.19993591308594 388.69757080078125
+@ a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (4)
+prefs unit=CENTIMETER magnetism=true
+new
+call c.setScale 2
+listen home
+mode ROOM_CREATION
+move 60.003604888916016 345.3692626953125
+press 60.003604888916016 345.3692626953125 magnet
+release 60.003604888916016 345.3692626953125
+move 5.146415710449219 484.50970458984375
+click 5.146415710449219 484.50970458984375 
+move 3.0E38 462.36798095703125
+move -30.723575592041016 454.385498046875
+move -133.97390747070312 369.5985107421875
+click -133.97390747070312 369.5985107421875 dup
+escape
+state
+undo
+state
+redo
+state
+@ a room drawn or resized by the mouse: a witness of AbstractRoomState's float steps (5)
+prefs unit=CENTIMETER magnetism=false
+wall w0 148.0880126953125 78.46273040771484 48.370758056640625 107.17071533203125 24.974639892578125 250
+new
+call c.setScale 0.01
+listen home
+mode ROOM_CREATION
+move -0.006526450160890818 4.9102678298950195
+press -0.006526450160890818 4.9102678298950195 align magnet
+release -0.006526450160890818 4.9102678298950195
+move 106.77464294433594 25.232635498046875
+call c.setAlignmentActivated true
+move 120.62706756591797 23.91266441345215
+move -11.976730346679688 67.5036849975586
+call c.setDuplicationActivated false
+click -11.976730346679688 67.5036849975586 align
+move 120.70880126953125 184.30807495117188
+call c.setAlignmentActivated true
+click 120.70880126953125 184.30807495117188 
+dblclick 120.70880126953125 184.30807495117188
+state
+undo
+state
+redo
+state
