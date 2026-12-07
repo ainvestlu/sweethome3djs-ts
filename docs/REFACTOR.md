@@ -14,7 +14,7 @@ after plan 3; plan 4 added `CatalogPieceOfFurniture`, `CatalogDoorOrWindow`, `Ca
 `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit` and `Home`), none set aside and no
 leftover in the source; the model holds 17641 lines and 0 `any` (21098 and 1084 after plan 3), the whole core 2244 `any` (3328
 after plan 3) and 5288 `tsc --strict` errors (7398 after plan 3; `docs/TYPING.md`). Plan 4 fixed defects 105-209, Step 1d
-defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next plan (viewcontroller plan 4): carried from plan 3"
+defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next: carried from the viewcontroller wave"
 (first written as "Next wave (io, then viewcontroller)"). The fix round of plan 4's final review (2026-11-27, the commits after that one, up to
 `docs: final review fix round of plan 4`) fixed defects 210-219 (Step 1d: 16-219), closed next-wave item 22 and left every file at
 stage 3; the model then holds 17639 lines (`Label.ts` and `Polyline.ts` one more each, `HomeObject.ts` four fewer), the core still
@@ -107,7 +107,7 @@ committed: this section is their record). Each line: what was decided; why; the 
   non-goals and "After this wave": `io/` next): items 2, 3 (`videoSpeed`, the `Room` and `Label` angles, PR-8's `move` sums), 5, 6
   (except `HomePieceOfFurniture`'s 2), 9, 13, 17, 19 (`HomeFurnitureController`'s part), 20, 22, 23, 29 and 39 of the batch-4 list
   below; why: the model refactor changes no controller, io or page file beyond PF4-4; cost: these mismatches stay a wave longer, and
-  none has a live caller that shows it today. They are rewritten in "Next plan (viewcontroller plan 4): carried from plan 3" below.
+  none has a live caller that shows it today. They are rewritten in "Next: carried from the viewcontroller wave" below.
 - **P4-C**, the upstream caches (items 10 and 11) stay as Java has them: `Polyline`'s stale path and shape and `Wall`'s one shape for
   both outlines are upstream's own behaviour, pinned by tests; why: the fork's rule is Java fidelity; cost: a hit test after a
   thickness or cap change, or after a neighbour's move, uses the old shape until the points change; the fix is the one each item
@@ -379,7 +379,7 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Next plan (viewcontroller plan 4)` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -559,7 +559,7 @@ and in V2-T7-3); the whole plan was then reviewed ("The final review" below, ver
 Final numbers (2026-12-03, after the final review's fix wave): defects 340-396 fixed (57; 16-396 with Step 1d, the io wave and plan 1; `docs/FORK.md`); the whole core 1387
 `any` (1536 at the plan's start: the 149 above; 0 in the model, in `io/` and in the 40 files at stage 3; 1387 in the 5 files of plans 3-4:
 656 in plan 3's four and 731 in `PlanController`) and 2606 `tsc --strict` errors (3890; `docs/TYPING.md`); the strict list 106 files (96 at
-d8bfb6e); items 6 (for these files), 14, 27 and 38 (for these ten controllers) closed, 37 and 42 narrowed (`## Next plan (viewcontroller plan 4)`
+d8bfb6e); items 6 (for these files), 14, 27 and 38 (for these ten controllers) closed, 37 and 42 narrowed (`## Next: carried from the viewcontroller wave`
 below), new items 43-59; 2167 unit tests (1956 at plan 1's close; 2166 before the fix wave). What changed in behaviour: the ten controllers and the four model classes hold
 Java's floats and compare `Float`s as `Float.equals` does; Java's `NullPointerException`, `ArrayIndexOutOfBoundsException` and `int` wrap-around
 are thrown or reproduced where Java's are; the end points of walls and dimension lines are computed in floats. Every controller is pinned by a
@@ -1151,7 +1151,127 @@ unchanged (and `08adbdf` says 49 words where the list has 48; DimensionLineContr
 - **V3-FR-5 (M1-M5, M7):** the comments of `PropertyChangeSupport` say `JavaHashMapKeys` (trees included); `HomeController.dropAtLevel`'s comment names `addPastedItems` (defect 449); REFACTOR's Sonnet grep, the V3-T6-F1
   citation and the 474/656 sentence, and AUDIT's form-1 sentence, are corrected as the review wrote them. Cost if wrong: none (comments and documents).
 
-## The viewcontroller wave, plan 4 (PlanController)
+## The viewcontroller wave, plan 4
+
+The last of four plans over `sh3djs/src/core/viewcontroller/` (2026-12-04 to 2026-12-07, with a pause from 2026-12-04 to 2026-12-06; plan
+`docs/superpowers/plans/2026-12-04-viewcontroller-batch4.md`): `PlanController`, the one file left, 19140 lines and the core's 727 `any`, through the three stages, and the items that belong to it.
+By ruling V4-B the stages were split by region of `PlanController.java` (15907 lines: the controller's methods and their undoable edits `:1-8641`, the magnetism helpers `:8642-9246`, the 50
+controller states `:9247-15907`). Ten tasks: 1, the scenario harness every later task plays its gestures on, item 49 (V4-E) and plan 3's residual minors (V4-T1); 2-7, one region each to 100 %
+of its lines and functions with its defects (Task 2 `:1-2440`, defects 450-462; Task 3 `:2440-4604`, 463-470; Task 4 `:4605-8641`, 471-477; Task 5 `:8642-10332`, 478-492; Task 6
+`:10333-12692`, 493-520; Task 7 `:12693-15907` and the file at stage 1, 521-547); 8, stage 2 for the whole file, in commits by region, with the arrows of item 6 (V4-F) and `Mode`'s statics
+(V4-G), defects 548-556; 9, stage 3 (no `any`, no strict error, Java's `private`, the file on the strict list); 10, these documents. Every task but the last was reviewed by a fresh
+reviewer and fixed until its review was clean: Task 1 after one fix round, Tasks 2, 3, 5, 6, 7 and 9 after two, Task 8 after one, Task 4 after four (the fourth by an escalated fixer, V4-T4-F3).
+What the reviews found, each a claim made without a run or a gate that could not see: Task 1's printers that hid values the scenarios were meant to compare; Task 2's entry round of `releaseMouse`,
+removed for want of a witness that existed (V4-T2-F1); Task 3's silent deletion of 424 lines of this file by a docs commit; four rounds of Task 4's float ledger, each finding one more class of
+"unobservable" step that was not (receivers that do not round, Sterbenz near the origin, a harness limit, float overflow); Task 5's `PanningState`, which skipped Java's int-to-float widening
+(defect 492), and its false proof that the two `: Infinity` arms of `beta` are dead (a NaN point reaches them); Task 6's NaN arc extent (Java's `Math.round(NaN)` is 0; defect 519) and the
+`Wall` model's empty shape (defect 520); Task 7's six `&&` operands that were JSweet's rendering of Java's `&=`; Task 8's arrows moved to a bridge as "dead idioms" when eight of them had
+OpenJDK witnesses (defects 552-556); Task 9's two reachable null paths hidden by non-null assertions and the JSweet idioms and typed tags the idiom gate did not know. `PlanController.ts` is at
+stage 3 and on the strict list (`npm run refactor:status`: 62 model files, 4 io files and 45 of the 45 viewcontroller files at 3). No review of the whole plan had run when this section was written.
+
+| File | Lines 037d893 | `any` 037d893 | Lines now | `any` now | Stage |
+|---|---:|---:|---:|---:|---:|
+| `PlanController.ts` | 19140 | 727 | 15138 | 0 | 3 |
+
+(Lines are `wc -l` of the file at 037d893, the plan's commit, and now (the coverage record counts 15134 lines: `npm run refactor:status`); `any` is the count of `bin/lib/count-any.mjs`. At the plan's
+start the file had 727 `any`, the whole core's, and 1382 of the core's 1466 `tsc --strict` errors; the other 84 are in the core's declaration file, below.)
+
+Final numbers (2026-12-07, all measured from the tree or git, not from a report): defects 450-556 fixed (107; 16-556 with Step 1d, the io wave and plans 1-3; `docs/FORK.md`, whose index rows were
+checked: each `git log --grep` command finds exactly its defect's commits, defects 450-461's twelve in one commit and 552-556's five in one test commit and one fix commit by ruling, V4-T2-C1 and
+V4-T8-F1); the whole core 0 `any` and 0 `@ts-expect-error` (727 and 0 at the start; `sh3djs/typing-debt.json` `{any: 0, tsExpectError: 0}`) and 84 `tsc --strict` errors (1466), all 84 in
+`sh3djs/src/core/types/sweethome3djs.d.ts` (TS7010: declarations without a return type, which the start also had), none in a `.ts` of the core; the strict list 111 files (110 at 037d893), which is every model
+(62), io (4) and viewcontroller (45) file; `refactor:status`: 111 of 111 at stage 3, none set aside, no leftover, emitted branches superReturn 107 and namespaceMerge 28 in `viewcontroller/`;
+`PlanController.ts` lines 15134 of 15134, functions 1051 of 1051, branches 3497 of 3565 and 68 emitted; 3772 unit tests (`npm test`, 2733 at plan 3's close); `npm run e2e`
+11 tests in 2 files (9 at plan 3's close; plan 4 added the page's `convertModelToScreen` test, V4-T5-F5, and item 74's, Task 6). The plan-controller fixture
+(`tests/unit/fixtures/plan-controller/`): 1025 scenarios printed by OpenJDK 21 from the Java at bb90e71 (28 after Task 1), 3 asserted divergences, all page code (items 72 and 73), and the float-step
+ledger `float-steps.txt`, 1110 steps of the regions' methods each replaced alone by the idiom it replaced and the scenarios replayed: 860 pinned (a scenario turns red), 250 unpinned, of which 69 say
+"searched ... no witness found" (a sweep, not a proof, V4-T7-F3), the others name the receiver that rounds again or the float literal or the entry round (V4-T2-F1) that makes them unobservable; the
+`home-controller` fixture gained 1 scenario (117, from 116). Items 6, 10, 11, 24, 38, 41, 46, 48, 49, 59, 62, 64, 69, 71 and 75 closed, 42 narrowed (`## Next: carried from the viewcontroller wave`
+below), new items 72-76. What changed in behaviour: `PlanController` and the model classes its paths reach hold Java's floats at every step (a `float` parameter is rounded at entry, a float
+sum, product or quotient is rounded where Java's type changes), Java's `int` and `long` arithmetic (saturating `Math.round`, 32-bit wrap), `Double.compare` and `Float.compare` orderings, and
+Java's `NullPointerException`, `IndexOutOfBoundsException` and `ArrayIndexOutOfBoundsException` where its paths throw them; the hit-test queries of eight model classes round their float parameters at
+entry (defects 484-491); `Wall` throws and saturates as Java's for the empty shape of a huge round wall (defect 520); `Home.addLevel` and `Home.deleteLevel` take a null level as Java's; the page's
+`PlanComponent.convertXModelToScreen` and `convertYModelToScreen` answer Java's int screen pixels.
+
+**Commits whose trailer says Sonnet.** None: `git log --grep "Co-Authored-By: Claude Sonnet" 037d893..HEAD` finds nothing, and all 175 commits of the range (037d893 to 06d0e2c, before this one) end with
+`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, as the plan's constraint asked (plan 3 left 17 with another trailer). The trailer is the plan's rule, not a record of the model that wrote the
+commit: Tasks 1-4 and 7-9 ran on Sonnet implementers, Task 5 and Task 6's defects 493-501 on Opus implementers, Task 4's fourth fix round on an Opus fixer, every reviewer on Opus (V4-PF-2 and the
+user's instruction of 2026-12-06 below). Commits per task: 5, 7, 20, 21, 23, 36, 38, 17 and 8 for Tasks 1 to 9.
+
+**Commit messages that cannot be corrected.** Wrong figures and claims in the messages of this plan are corrected in `docs/FORK.md` (the defect sections and their fix-round notes) and in the rulings below: for example `3a4ba8f` (twelve defects in one commit, V4-T2-C1), `538ddfa` and `a3b6c14` (the cause of an allow-drop), `aab9def`
+(typed `test(core)`, behaviour changed), `b144421` (said every first-point read of an empty shape throws; `isMiddlePointAt` was missed until `b648a09`), `fa1506e` (omitted the coverage figures it
+dropped) and the four commits of Task 8 whose counts the section "Corrections to Task 8's commit messages" lists.
+
+**What it left** is the carry list below: the page-code, vendored-library, audit and test-debt items it already held and plan 4's new page-code items 72-74, item 42's remainder (two
+`HomeFurnitureGroup` constructors and `BackgroundImage.getScale`), item 70 (the typed tags and `<T>` casts of `model/` and `io/`), item 67 (a Java identity hash's order), and the one new item that is
+code, 76.
+
+### The viewcontroller wave, closed
+
+With plan 4 the viewcontroller wave ends (2026-12-02 to 2026-12-07, plans 1-4: `docs/superpowers/plans/2026-12-02-viewcontroller-batch1.md` to `2026-12-04-viewcontroller-batch4.md`).
+Every file of the core's three directories is at stage 3 and on the strict list: 62 in `model/` (Step 1d), 4 in `io/` (the io wave) and 45 in `viewcontroller/`, 111 in all, and none holds an `any`, a
+`@ts-expect-error`, a leftover or a set-aside branch. The 45 files hold 36716 lines (46175 at a651d6d, the wave's start; the plan tables above give each plan's files), and the core's `any` went from
+1840 at the wave's start to 0 (1536 after plan 1, 1387 after plan 2, 727 after plan 3), the `tsc --strict` errors from 5113 to 84 (the declaration file's), the strict list from 66 files to 111, the unit
+tests from 1814 to 3772. The wave fixed defects 291-556 (266: plan 1 291-339, plan 2 340-396, plan 3 397-449, plan 4 450-556); with Step 1d and the io wave the fork fixes defects 16-556 (541 in all).
+Every controller is pinned by a fixture printed by OpenJDK 21 from the Java at bb90e71 (`tests/unit/fixtures/<controller>/`), played by an interpreter that shares its printers with the others
+(`tests/unit/support/scenario-common.mjs`). What the wave leaves outside the core is the page code (`sh3djs/src/*.js`; items 61, 72-74 among others), the vendored libraries (items 35, 63, 66), Step 2 (the security and logins study, the host backend, typed JS) and Step 3 (a custom interface); inside the core, item 76 and the style pass of item 70, and the test debts of items 52, 53, 57 and 68.
+
+### Rulings of viewcontroller plan 4 (the plan's, the controller's and Task 10's)
+
+Each is "what, why, cost if wrong". The implementers' rulings are under their tasks below (V4-T1-* to V4-T9-*).
+
+- **V4-A (the file set is `PlanController` alone).** Held. Cost: none.
+- **V4-B (the stages split by region of the Java file).** Held: Tasks 2-7 each took a region to 100 % of lines and functions, and the file reached stage 1 at the end of Task 7's fix round 1 (the
+  first run left 8 branches open: five `&&` operands that were JSweet's rendering of Java's `&=`, two private-overload dispatchers and the arc 0 of `:17418`, V4-T7-F1; the re-review ran `refactor:status`
+  itself and counted 0 real). The relaxation of "every stage-1 test unchanged" until the end of Task 7 was used by Tasks 2 to 7 (a stage-1 test's title or expected line moved when a later region's
+  defect changed what it prints, each time named in its task's rulings). Tasks 8 and 9 were done by region for stage 2 (six commits, the record's leftovers 669 to 0) and by concern for stage 3
+  (names, `any`, strict nulls, visibility, idioms, style, because a strict-null declaration spans regions). Cost: a stage-1 test rewritten, as the ruling said.
+- **V4-C (one gesture harness).** Held: `tests/unit/support/plan-scenarios.mjs`, a Java reflection program in the fixture's `#` lines and a JS interpreter, the view's answers fixed on both sides
+  (`java.lang.reflect.Proxy` against a stub). 1025 scenarios and 3 divergences at the close. Its fixed answers are what leaves items 72-74 out of reach (page code: a real font's bounds, the page's
+  `LengthUnit` and pixel length). Cost: as written, one harness before any region.
+- **V4-D (every reachable mismatch is fixed, in `PlanController` and in any model file its paths reach).** Held, with model edits as their own defects: 484-491 (the hit-test queries of `Room`, `Polyline`,
+  `Label`, `HomePieceOfFurniture`, `DimensionLine`, `Wall`, `Compass` and `ObserverCamera` round at entry, item 24), 520 (`Wall`'s int conversions, item 75) and `Home.addLevel` and `Home.deleteLevel`
+  with a null level (V4-T9-F1). Page code and vendored code were carried (items 61, 72-74) except where a core defect depended on it: the page's two `convertModelToScreen` methods were fixed
+  (V4-T5-F5, an edit of page code inside a core plan, because defect 492 made the core's int arithmetic read them). Cost: model edits in a controller plan.
+- **V4-E (item 49, V8 against Java's `Math`).** Settled in Task 1 (V4-T1-5): V8's `Math` functions equal OpenJDK 21's `StrictMath` bit for bit on
+  2049 inputs except `hypot`, which the core uses nowhere; Java's own `Math` differs from `StrictMath` only where the JVM's intrinsics do, which no JS edition can reproduce; plan 2's observations were
+  float defects of the controllers (377, 385), not libm. Item 49 is closed with the sweep (`tests/unit/fixtures/libm/sweep.txt`). Cost: the sweep.
+- **V4-F (item 6's 22 arrows).** Settled in Task 8 and corrected by its review (V4-T8-2, V4-T8-C1): 9 of the 22 had OpenJDK witnesses and are defects 548-551 (the typed angle of a wall, a dimension
+  line, a room side and a polyline segment) and 552-556 (their atan2 tool tips and the typed arc extent); 3 more (the `180 - toDegrees` sites) share their class's defect, with an exhaustive enumeration
+  that shows no witness exists; the 10 left went to the `Math.toRadians` and `Math.toDegrees` bridge with exhaustive searches recorded (`witness-search-task8.txt`). The text pattern finds 0 arrows in
+  `sh3djs/src/core`. Cost: the searches.
+- **V4-G (the `Mode` statics).** Done in Task 8: the 7 lazy statics of `PlanController.Mode` are plain statics, the 12 lines (13 calls) of `HomeController.ts` and the harness's `_$LI$` arm renamed in
+  the same commit, `zz-static-init.ts` deleted, no page code changed (the page reads `PlanController.Mode.SELECTION`). Item 69 closed. Cost: one commit across files.
+- **V4-PF-1 (the briefs carry plan 3's lessons and the exact trailer).** Every dispatch carried plan 3's lessons (a-g of its fix rounds: claims run on OpenJDK before they are written, the float steps
+  of a fix pinned or labelled, the doc deletions checked) and the exact trailer. Result: 0 commits with another trailer in 175. Cost: none.
+- **V4-PF-2 (from Task 5 the implementers are Opus; superseded).** Task 4's escalated round (a fresh Opus fixer) converged in one pass where Sonnet had taken two to four rounds per task on the float
+  ledger, so Tasks 5 and 6 started on Opus with the failure classes listed up front. Cost: more tokens per task. Superseded on 2026-12-06 by the user's instruction below.
+- **The user's instruction of 2026-12-06 (implementers on Sonnet, reviewers on Opus).** On 2026-12-04 the workers stopped; Task 6's Opus worker stopped after defect 501
+  (`747b082`), wrote a handoff at the top of `task-6-report.md` (defects 502-517 with their patch scripts), and a Sonnet worker continued Task 6 from it (502-520); Tasks 7, 8 and 9 were Sonnet's. Cost: the
+  fix rounds went on (Tasks 6, 7 and 9 two each, Task 8 one), several of them spent on the completeness of a ledger whose code was already Java's (V4-T7-F3).
+- **V4-T2-C1 (twelve defects in one commit).** Task 2's implementer committed defects 450-461 and the region in one commit (`3a4ba8f`). No amend or history rewrite is allowed, so each FORK row's command
+  finds that commit and the rows say so; every later dispatch required one commit per defect, test red first (Tasks 3 to 8 did, but for 552-556, V4-T8-F1). Cost: per-defect bisection lost for
+  450-461.
+- **V4-T2-F1 (T6-4 is unconditional).** A Java `float` parameter takes `Math.fround` at entry whether or not a witness is known; no entry round is removed for lack of a witness. Why: `releaseMouse`'s round
+  had been removed on a "no witness" claim that was false (a label hit at 999978.005, 12 of 82 probe points differ), and the round is Java's semantics, not a measure. Cost: none (Java's semantics); some
+  steps stay without a red scenario (the ledger's "entry round" lines).
+- **V4-T3-C1 (the dispatch's pin rule was too strict).** "Every float step a fix touches is pinned by a scenario red when that step alone is reverted" cannot hold where a step has no observable effect;
+  the standing rule is V4-T2-F1 (Java's semantics at every step, witness or not) plus a red scenario for every step that has one. The 117 unpinned steps of Task 3 stood, counted by kind. Cost: none.
+- **V4-T4-F3 (controller part: round 4 is the escalation).** After three review rounds that each fixed one class of false ledger reason, round 4 went to a fresh Opus fixer who swept the whole ledger
+  once for the overflow class (every unpinned step whose reason fails near `Float.MAX_VALUE`) instead of the four steps named. Cost: one longer round; the ledger converged (133 pinned, 57 reasoned).
+- **V4-T5-C1 (withdrawn).** A branch dead in Java itself is removed at stage 2 with its proof: its premise (V4-T5-11's proof that the two `: Infinity` arms of `beta` are dead) was false, a NaN point
+  reaches them, so the arms are covered with NaN scenarios and stay. Kept in the ledger so the next wave does not take the proof again. Cost: none.
+- **V4-T8-C1 (a witnessed arrow is not a Minor).** The Task 8 review found 8 arrows moved to the bridge as "dead idioms" that had OpenJDK witnesses; the code was already Java's, but the old arrows
+  differed, so the move changed behaviour. V4-T7-F3's "a witness for a step whose code already follows Java is a Minor" does not cover it: each witnessed site needs its defect number and a scenario red
+  at the parent commit (552-556, scenarios red at `12a9974^`, green at `12a9974`). Cost: one fix round.
+- **V4-T8-F1 (552-556 share one test commit).** The five defects' fix is the single earlier commit `12a9974`, and their scenarios only pin it (the coverage record couples them), so they share the test
+  commit `68a34ce`; each FORK row's command finds `68a34ce` and names `12a9974`. Cost: none for bisection (one fix commit).
+- **V4-T10-1 (the close).** The three doc-only facts of this task: the FORK rows of 450-461 and 552-556 say that their commits are shared and name the ruling; the headings "Rulings of viewcontroller
+  plan 4, Task 3" to "Task 8" are level 3 now (they were level 2, outside this section); the carry list is renamed "Next: carried from the viewcontroller wave" (no further plan follows, so it names no
+  plan) and every reference to the old name in `docs/` and `CLAUDE.md` follows. Cost: none.
+- **Process lessons (not rulings).** (1) A scratch folder of a finished task may be deleted only when no running worker links to it (Task 4's rebuild); tmpfs pressure killed `check-build` twice before
+  the finished scratch was freed. (2) A poll loop `while pgrep -f "<x>"` matches itself and never ends: five were found and killed during the plan (workers of Tasks 7 and 8, an old e2e wait); the stall
+  check now scans every command line for `while pgrep -f`.
 
 ### Rulings of viewcontroller plan 4, Task 1 (the gesture harness and item 49)
 
@@ -1208,7 +1328,7 @@ Task 2 covers the first region of the file (the Java methods before the model li
 
 Carried to the regions that own it (found by the fuzz, which reaches it through `setScale`'s `moveMouse`; Task 3 for `PlanController.java:4547-4548`, Task 4 for `:5273` and `:5511`): the text bounds the controller asks the plan view for at a room's name or area (and the piece's and the label's) are made from a double sum where Java adds floats; asserted by a divergence scenario with an OpenJDK run: item 71.
 
-## Rulings of viewcontroller plan 4, Task 3 (the second region, `PlanController.java:2440-4604`)
+### Rulings of viewcontroller plan 4, Task 3 (the second region, `PlanController.java:2440-4604`)
 
 - **V4-T3-1 (the second wall loop of `adjustPieceOfFurnitureOnWallAt` is removed).** Java's second loop (`PlanController.java:2697-2709`, upstream's comment "with a margin") has the four conjuncts of the first (`:2687-2696`: `wall.isAtLevel(selectedLevel)`, `isLevelNullOrViewable(wall.getLevel())`, `wall.containsPoint(x, y, includeBaseboards, 0)`, `wall.getStartPointToEndPointDistance() > 0`), margin 0 included, evaluated on the same walls with no side effect between the loops, and the first loop breaks only after `getReferenceWall`, which never returns null (`:2949-2965`: `return wall` or `return wallPart`, a `new Wall`). So when the second loop could match, the first already did and `referenceWall` is not null: the second loop is dead by its text. 100 % of the region's lines cannot hold with it, so it goes now, not at stage 2. The instrumented bb90e71 run kept in `tests/unit/fixtures/plan-controller/dead-second-loop.txt` (entered 11 514 times, a wall found 0 times) is corroboration, not the proof. Cost if wrong: a path that finds a wall there (none: the condition is the same, on the same walls).
 - **V4-T3-2 (helpers outside the region's lines are fixed here).** `getPath(Area)`, `getAreaPaths` (`PlanController.java:8521-8613`) and `getSelectionMargin` (`:4983`) are read by the region's scenarios (the walls area, the room paths, the measuring dimension line), whose results they change in the last bit; they are fixed in defects 463 and 465, and the later task that owns those lines finds them done. Cost: a later review of those lines reads a fix it did not make.
@@ -1224,7 +1344,7 @@ Carried to the regions that own it (found by the fuzz, which reaches it through 
 - **V4-T3-F2 (fix round 2).** A step whose value goes straight into a receiver that rounds at entry carries no `Math.fround` (the ruling of the first round, applied to what the review found): the side-by-side margin (the thickness of `new Wall`) and the size listener's three products. `getDimensionLineBetweenPoints`-style arrays and the four `isIntersectionEmpty` corners are pinned with generator scenarios; the two arms of m5 (a wall side whose points have x equal to y, a mirrored shelf box's right side) have the reviewer's scenarios. 91851aa's deletion of the carry list is restored (f450aa6) and recorded in FORK. Cost if wrong: none. Carried to Task 4's first commit (review n1): the same rule removed the outer round of `newLevelElevation` (into `createLevel`), the round of `deeperDoor.setDepthInPlan`'s argument and the eight rounds of the `shelfPath` points (identities: `setLocation` rounded them); the `Math.fround(-0.5)` literal of `doorMiddleY` is unobservable (-0.5 is a float), relabelled in `float-steps.txt`.
 - **V4-T3-N (no other mismatch).** The scenarios and the random scenes found no difference in the region other than defects 463-470.
 
-## Rulings of viewcontroller plan 4, Task 4 (the third region, `PlanController.java:4605-8641`)
+### Rulings of viewcontroller plan 4, Task 4 (the third region, `PlanController.java:4605-8641`)
 
 Region: the room point edits, the hit tests of every indicator (dimension lines, polylines, pieces, lights, labels, cameras, the compass), the selectable items, the deletion, addition and creation of
 items with their edits, moving and duplicating, and every resize, rotation, offset and elevation edit with its undo and redo (`PlanController.ts` `isRoomPointDeletableAt` to `selectLevelFromSelectedItems`, and the
@@ -1294,7 +1414,7 @@ nested edit classes `RoomPointAdditionUndoableEdit` to `CompassResizingUndoableE
   at coordinates near 100000) differ from Java in 3 scenes, all by item 72 (the area format), and 139 680 hit-test calls not at all; the 16 `post*` witnesses, `isRoomPointsComputableAt`'s `-0.0` and the rest of the region's
   public methods have each a scenario.
 
-## Rulings of viewcontroller plan 4, Task 5 (the fourth region, `PlanController.java:8642-10332`)
+### Rulings of viewcontroller plan 4, Task 5 (the fourth region, `PlanController.java:8642-10332`)
 
 Region: `ResizedPieceOfFurniture`, `JoinedWall`, the points magnetised with an angle (`PointWithAngleMagnetism`, `WallPointWithAngleMagnetism`, `RoomPointWithAngleMagnetism`), the point magnetised to
 the closest wall or room point, `ControllerState` and `ControllerStateDecorator`, and the mode-change, selection, selection-move, rectangle-selection, panning and drag-and-drop states
@@ -1390,7 +1510,7 @@ and `SelectionMoveState$0`, the touch decorator, both inside those ranges). Defe
   panning, drags from outside, escapes, undo and redo, scales 1 to 3) differs from Java in 183 scenes, every one by item 61 (with Java's float length unit in place of the page's, 0 of the 2 000
   differ); the coverage scenarios (21, "the cursor over ...", "a touch on ...", "a door moved ...", "a rectangle ...", "the panning mode ...", commit 888d970) run the region's remaining lines, functions and branches.
 
-## Rulings of viewcontroller plan 4, Task 6 (the fifth region, `PlanController.java:10333-12692`)
+### Rulings of viewcontroller plan 4, Task 6 (the fifth region, `PlanController.java:10333-12692`)
 
 Region: `AbstractWallState`, the wall creation, drawing, resize and arc-extent states, the piece's rotation, pitch, roll, elevation, height, size, light power, name offset and name rotation states, and the camera's
 yaw, pitch and elevation states (`PlanController.ts` `AbstractWallState` to `CameraElevationState`, `WallCreationState`, `WallDrawingState` to `WallArcExtentState`). Defects 493-518 (493 to 501 by the first worker,
@@ -1437,7 +1557,7 @@ after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 9
   V4-T6-7 and the bisector's middle points: 6 000 000 tuples each of a 2^32-period generator, fix round 2), 6 "absorbed", 6 "exact" and 3 argued otherwise (the page's maximum, a gesture reached only by equal
   ordinates, a repeat). Cost if wrong: a step a later review pins with a witness this task's searches missed.
 
-## Rulings of viewcontroller plan 4, Task 7 (the last region, `PlanController.java:12693-15907`, and the file at stage 1)
+### Rulings of viewcontroller plan 4, Task 7 (the last region, `PlanController.java:12693-15907`, and the file at stage 1)
 
 Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then three test and refactor commits. The harness is Task 1's, with two additions (V4-T7-1).
 
@@ -1501,7 +1621,7 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
 **Task 8 and 9.** The stage-2 leftovers of the region (the 14 arrows, the lazy statics, the field-default guards) were removed in Task 8 (below); `WallDrawingState`'s sort and remove idioms were gone at Task 7 (V4-T7-5).
 Page code carried unchanged: items 61, 72, 73, 74.
 
-## Rulings of viewcontroller plan 4, Task 8 (stage 2 of `PlanController`)
+### Rulings of viewcontroller plan 4, Task 8 (stage 2 of `PlanController`)
 
 - **V4-T8-1 (Task 7's last minors).** The reviewer's witness for `PlanController.ts :15210` (an elevation end equal to the unit minimum 0.1: `fround(0.1f - 0.1f)` is 0, `fround(0.1f - 0.1)` is 1.4901161E-9, so Java fires no
   ELEVATION_START) is a scenario of scenarios.txt, printed by OpenJDK 21 (1 009 scenarios); the inner round's ledger line is pinned. The other `:15210` line (the outer difference) is relabelled: no witness, and the sweeps drew
@@ -1613,17 +1733,16 @@ Page code carried unchanged: items 61, 72, 73, 74.
   blocks as two statements. No behaviour change: the coverage record fell with `--allow-drop` (lines 18 151 to 15 134, comments count; covered branches 3 498/3 566 to 3 497/3 565, the dead guard on a call), `sh3djs/dist` differs only by the removed dead guard and the unwrapped comparator blocks, every scenario line is as before. Item 70 (`model/` and `io/` keep their typed tags) is unchanged. Cost if wrong: none.
 - **V4-T9-N (no other mismatch).** No new defect: every scenario of the stage-1 fixture prints the same lines (java-output.txt only gained the 6 scenarios of V4-T9-F1), and the typing work found no Java behaviour the core lacked.
 
-## Next plan (viewcontroller plan 4): carried from plan 3
+## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
-at the end of the io wave (2026-12-01), of viewcontroller plans 1, 2 and 3 (2026-12-03, 2026-12-03 and 2026-12-04): items 1-3 (`io/`), 4, 5, 7, 8, 9, 14, 20, 23,
-27, 30, 31, 32, 36, 37, 41, 47, 50, 51, 54, 55, 56 and 58 are closed or resolved, item 6 is closed for every file but `PlanController`, items 38, 42 and 46 are narrowed
-to `PlanController` and the few classes left, items 26-31, 33-35 and 37-39 came from plan 1's tasks, 40-41 are plan 1's too, 42 came from its final review (ruling V1-FR-1),
-43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close and 69-70 from its final review. Item numbers
-are kept, since the other documents cite them; line numbers are those of the tree at plan 4's close unless an item says otherwise, so
-search for the text. One file is left (`npm run refactor:status`: stage 0): plan 4 takes `PlanController` alone (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24,
-38 for `PlanController`, 41's three namespaces, 42's classes that only it reaches, 46's `PlanController` lines, 48, 59, 62 and 64. The 44 other controllers, with their model
-floats (items 42's `Level`, `TextStyle`, `Baseboard`, `HomeEnvironment` and plan 3's eleven), are done; page code waits for Steps 2 and 3, and an audit pass over plans 1-3 comes before plan 4.
+at the end of the io wave (2026-12-01), of viewcontroller plans 1, 2, 3 and 4 (2026-12-03, 2026-12-03, 2026-12-04 and 2026-12-07; no further plan follows, so the list names none): items 1-11 (`io/` and the
+controllers), 14, 20, 23, 24, 27, 30, 31, 32, 36-38, 41, 46-51, 54, 55, 56, 58, 59, 62, 64, 69, 71 and 75 are closed or resolved, item 42 is narrowed to the few classes left, items 26-31, 33-35 and 37-39 came from plan 1's tasks, 40-41 are plan 1's too, 42 came from its final review (ruling V1-FR-1),
+43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close, 69-70 from its final review and 71-76 from plan 4's tasks. Item numbers
+are kept, since the other documents cite them; line numbers are those of the tree at the wave's close (2026-12-07) unless an item says otherwise, so
+search for the text. No file is left (`npm run refactor:status`: 111 of 111 at stage 3): plan 4 took `PlanController` (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24, 38,
+41's three namespaces, 46's `PlanController` lines, 48, 59, 62, 64, 69, 71 and 75, and narrowed 42. Every controller, with its model floats, is done; page code waits for Steps 2 and 3, and an audit pass
+over the wave is not part of any plan.
 Items 1, 2, 4, 6, 10, 11, 14, 15, 17 and 18 are also under `docs/FORK.md`, "Findings left unfixed"; the others are recorded here and
 in the earlier carry lists below. The batch-4 list further down is kept as history: each of its items is marked done in plan 4, closed
 by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rulings: clones copy their fields and share nothing
@@ -1818,12 +1937,11 @@ dialogs are stubs: item 15)
     `BoxBounds.java:42-43`: `float xLower, yLower, zLower, xUpper, yUpper, zUpper`) hold the doubles their constructors are given
     (ruling V1-T7-R2: stage-3 model files outside item 23's list, carried beside `Baseboard`); the page's reader builds both
     (`DefaultFurnitureCatalog.js:558-563`, `:611-613`).
-38. *Closed for plan 2's ten controllers (below) and, in plan 3, Task 6, for `HomeFurnitureController` (defect 433); `PlanController` (plan 4) stays.* `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
+38. *Closed for every controller: plan 1's seven (below), plan 2's ten, `HomeFurnitureController` in plan 3, Task 6 (defect 433) and `PlanController` in plan 4, Task 2 (defect 460, V4-T2-5).* `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
     `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354; Task 4: `LevelController` 358,
-    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376; Task 6: `WallController` 383; Task 7: `RoomController` 388.* Still carried, one number per class when its plan
-    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `PlanController` (plan 4) (`HomeFurnitureController` closed in plan 3, Task 6: defect 433). `Home` and
+    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376; Task 6: `WallController` 383; Task 7: `RoomController` 388.* None is left (checked with `grep "public addPropertyChangeListener(property"`, V4-T2-5). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
 39. `sh3djs/src/DefaultFurnitureCatalog.js` computes in doubles where Java's `DefaultFurnitureCatalog` works in floats (page code, found by
@@ -1852,6 +1970,7 @@ dialogs are stubs: item 15)
     name through its opening brace (two columns), and no longer its closing brace; `refactor:status --file` lists `1522:35` and `1732:40` as
     `namespaceMerge`. The record's `emitted.namespaceMerge` changed for the two stage-0 files only (`HomeController3D.ts` 1 to 3,
     `PlanController.ts` 1 to 4); the 40 stage-3 files hold no nested namespace and keep their record.
+    *Closed at plan 4's close:* `PlanController.ts`'s three nested namespaces are at stage 3 with the checker classing them as `namespaceMerge` (the viewcontroller record's `emitted.namespaceMerge` is 28).
 
 **Found by the final review of plan 1** (ruling V1-FR-1)
 42. The model's `float`, `Float` and float-array parameters of public constructors and mutators that still store a double (each a
@@ -1892,7 +2011,9 @@ dialogs are stubs: item 15)
     the leading-piece shape, which gives the piece's float angle, `HomeFurnitureGroup.java:77-80`; the angle is rounded by `super.setAngle` but
     `updateLocationAndSize` receives the given double, `HomeFurnitureGroup.ts:153-156`; no plan-3 caller passes a double), and the static `BackgroundImage.getScale(float x5)` (a float cast of the result, P3-C; page callers only), each with the
     reason in V3-T3-N.
-    Plan 4: what `PlanController` reaches and is still left. A class no controller of a plan reaches stays here.
+    Plan 4: `PlanController` reached the model's hit-test queries, which now round at entry (item 24, defects 484-491), and `Wall`'s int conversions (defect 520); no other class with an unrounded float
+    parameter was found by a scenario or a review in its paths, but no sweep of the model for the pattern was run. The two `HomeFurnitureGroup` constructors and `BackgroundImage.getScale` above stay, and a class no
+    controller reaches stays here.
 
 **Found by plan 2, Task 4** (viewcontroller wave)
 43. `LengthUnit.js` (page code) computes in doubles where Java's `LengthUnit` works in floats: `inchToCentimeter(length)` is `length * 2.54`
@@ -1911,7 +2032,7 @@ dialogs are stubs: item 15)
     fires `SUPPORTED_LANGUAGES` and reruns `initSupportedLanguages`; Java's `Arrays.deepEquals` (`UserPreferences.java:366`) does neither. Page code outside item 14's three lines: carried.
 
 **Found by plan 2, Task 5** (viewcontroller wave)
-46. *Bridge part done in viewcontroller plan 3, Task 2 (V3-T2-1, V3-T2-2): `JavaString.trim` in `core.js`, used by `Float.parseFloat`, `LabelController` and `Home.parseDouble`; the `HomeFurnitureController.ts:783` line closed in plan 3, Task 6 (defect 430); the `PlanController` lines stay for plan 4.* JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
+46. *Bridge part done in viewcontroller plan 3, Task 2 (V3-T2-1, V3-T2-2): `JavaString.trim` in `core.js`, used by `Float.parseFloat`, `LabelController` and `Home.parseDouble`; the `HomeFurnitureController.ts:783` line closed in plan 3, Task 6 (defect 430); the `PlanController` lines closed in plan 4: its room-name tests and the piece-name helper `trimPieceName` call `JavaString.trim` (defect 467, V4-T9-F1).* JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
     characters up to U+0020 and no other. Fixed in `LabelController` (defect 370, a private `javaTrim`). Still in `PlanController.ts:4079`, `:4099` (`room.getName().trim().length > 0`) and `:4938`, `:4957`
     (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The expression
     `/^[\x00-\x20]+|[\x00-\x20]+$/g` already has three copies: `core.js:1017` (`Float.parseFloat`), `LabelController.ts:436` (`javaTrim`) and `Home.ts:1848` (`Home.parseDouble`); the trigger "a second class needs
@@ -1986,7 +2107,7 @@ dialogs are stubs: item 15)
 63. `sh3djs/lib/vendor/swingundo.js:197-199` (vendored, page code): `AbstractUndoableEdit.getUndoPresentationName` and `getRedoPresentationName` return `'Undo ' + name`, with the space even for the empty name, where Java (and the file's own comment, `:183-188`) returns the text alone: the compound edits that `PlanController.deleteSelection` posts have no name. Pinned by a hand test (`HomeController.test.mjs`) and normalised by the scenario programs (V3-T7-5). Found by plan 3, Task 7; page code, not fixed.
 
 **Found by plan 3's close** (the deferred minors of its task reviews and its controller's notes; the table is in Task 8's report)
-64. *Region 2 done in plan 4, Task 3 (defects 463-468: `adjustMagnetizedPieceOfFurniture`'s float arithmetic, which the 3D drags reach; the other regions' steps stay).* `PlanController.ts`'s own arithmetic in doubles where Java's is floats, seen through `HomeController3D`'s drags (V3-T4-3; `docs/FORK.md`, "HomeController3D, the rest of Task 4"): after calls that `HomeController3D`
+64. *Closed in plan 4 (defects 463-547 across its regions; the causes found were fixed or are item 61, page code). The last drag fuzz ran at Task 6's close, below, and was not re-run after Tasks 7 and 8: region 7's states are the drawing and edition states, which no 3D drag starts, but that is not re-measured.* `PlanController.ts`'s own arithmetic in doubles where Java's is floats, seen through `HomeController3D`'s drags (V3-T4-3; `docs/FORK.md`, "HomeController3D, the rest of Task 4"): after calls that `HomeController3D`
     makes exactly as Java does (the `PC` lines of both traces equal), 10 of the first 200 random drags end with a piece whose x, y, elevation or angle differs from Java's in the last bits (`-232.70001` against `-232.69998`; `7.2`
     against `7.2000003`; `5.759587` against `5.7595863`), and the top camera that follows differs the same way. The drag witnesses of defect 413 compare the `PC` lines, not the furniture; plan 4's search finds the causes (items 24 and 48 are
     known doubles of `PlanController`'s). Region 3 done in plan 4, Task 4 (defects 471-476: the room point edits, the post methods, the text hit tests, `moveItems`, the camera, compass and label indicators); the drags themselves (the state classes, regions 4-6) stay. Region 4 done in plan 4, Task 5 (defects 478-483), and the causes found (ruling V4-T5-6, `fuzz3d.mjs`, 800 random drags with Java's harness of `home-controller-3d`): every
@@ -2008,12 +2129,12 @@ dialogs are stubs: item 15)
     reaches are unmeasured (listed in V3-T6-F8); (d) Task 5: `exactMessages` in `FurnitureController.test.mjs` is an allow-list, so a new scenario in which the core throws a message of its own must be
     added there by title, or its Java message is compared without the parameter names.
 
-69. *(Plan 4, from plan 3's final review.)* `HomeController.ts` (strict-listed) calls `PlanController.Mode.*_$LI$()` on 12 lines, 13 calls (`:622` to `:1628` at plan 3's close: `grep -n 'Mode\.[A-Z_]*_\$LI\$' sh3djs/src/core/viewcontroller/HomeController.ts`).
+69. *Closed in plan 4, Task 8 (V4-G, V4-T8-6, V4-T9-2): `Mode`'s statics are plain, the callers are renamed, `grep 'Mode\.[A-Z_]*_\$LI\$'` finds none in the core or the harness; the four inline interface tests are `Objects.implementsInterface<Elevatable>` (V4-T9-2), the `/* floatValue */` markers went with the 734 method markers (V4-T8-6), and the scenario interpreters share their printers (V4-T1 fix round 1, I5).* `HomeController.ts` (strict-listed) calls `PlanController.Mode.*_$LI$()` on 12 lines, 13 calls (`:622` to `:1628` at plan 3's close: `grep -n 'Mode\.[A-Z_]*_\$LI\$' sh3djs/src/core/viewcontroller/HomeController.ts`).
     Plan 4's rewrite of `Mode` must rename those callers in the same commit (the "collapsed overload renames its callers" rule), or the build goes red (the `_$LI$` arm of `modeNamed` in `tests/unit/support/plan-scenarios.mjs` becomes dead with that rename: the task that renames `Mode` removes it). With it: `PlanController.ts`'s four inline copies of the interface
     test (`:2137`, `:3685`, `:6814`, `:6822`) become `Objects.implementsInterface<Elevatable>` (V3-FR-2), its 23 `/* floatValue */` sites `Float.unbox`, and its `Boolean` ones `Boolean.unbox` (V3-FR-3); and the four scenario interpreters
     (`furniture-`, `hc-`, `hfc-`, `home3d-scenarios.mjs`) are extended or their common value printer lifted into `scenario-common.mjs`, not copied into a fifth.
 70. *(Style of the model and io files.)* The strict-listed `model/` and `io/` files still hold typed `@param {...}` lines (`HomeXMLHandler` 112, the four `Catalog*` classes about 130) and `<T>expr` casts (about 200 in
-    `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4), and `io/`'s 24 `@private` tags (all in `HomeXMLHandler.ts`: `grep -c '@private' sh3djs/src/core/io/*.ts`; plan 3's final re-review). A mechanical pass,
+    `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4), and `io/`'s 24 `@private` tags (all in `HomeXMLHandler.ts`: `grep -c '@private' sh3djs/src/core/io/*.ts`; plan 3's final re-review). `PlanController.ts` was brought to the controllers' style in plan 4 (V4-T9-F5: 1125 typed `@param`, 265 typed `@return`, 150 `@private` and 82 `<T>` casts removed), so only `model/` and `io/` keep them. A mechanical pass,
     with no behaviour change. Its closing condition: once the audit pass has removed the typed tags, the idiom gate (`bin/lib/strict-check.mjs`) also refuses typed `@param {` and `@return {` tags and `@private` in strict-listed files,
     so that they cannot come back.
 71. *First half closed in plan 4, Task 3 (defect 468: `getRoomRotatedNameAt` and `getRoomRotatedAreaAt`; the divergence scenario moved to `scenarios.txt`); The second half (`isItemTextAt` at `:5273`, `isTextAnglePointAt` at `:5511`) closed in plan 4, Task 4 (defect 474; its witnesses are scenarios of `scenarios.txt`).* (Found by plan 4's Task 2 fuzz; owners: Task 3 for `PlanController.java:4547-4548` (`getRoomRotatedNameAt`, `getRoomRotatedAreaAt` and the piece and label counterparts of its range) and Task 4 for `isTextAnglePointAt` at `:5273` and `:5511`; both briefs carry it.)* The text bounds asked of the plan view at a room's name or area, a piece's name and a label are computed from
@@ -2031,13 +2152,18 @@ dialogs are stubs: item 15)
     not a float (3, 0.7, 1.3 in the test).
 75. *Closed in plan 4, Task 6, fix round 1 (defect 520).* `Wall.getShapePoints` threw in Java (`ArrayIndexOutOfBoundsException`) for the empty shape of a round wall of 3.0E38 and the core read `undefined`: `Wall.toInt` now saturates, the
     increment wraps, and the first-point reads go through `Objects.checkArrayIndex`; the scenarios are in `scenarios.txt`.
+76. *(Plan 4, Task 3, V4-T3-8; stage 3 left it as it is.)* `PlanController.computeRoomPointsAt` (the door steps of a room; `PlanController.ts` `intersectionPoints[i + 1]`) reads the next point of the
+    four-point `intersectionPoints` array with `i` up to 3: Java's `ArrayIndexOutOfBoundsException` for `i + 1` equal to 4 is a `TypeError` (undefined) in the core when the fourth point alone meets the room path. 11 000
+    random scenes did not reach it, so it is neither proved unreachable nor reproduced; the fix, when a witness exists, is `Objects.checkArrayIndex` as defect 520 did for the shape's first point, with the
+    scenario on the test's `exactMessages` list.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
 the lists `HomeFurnitureGroup` and `Home` return, copies where Java returns unmodifiable views (the JS edition's design, plan 4,
 Task 8; `docs/FORK.md`); a constructor called with an explicit trailing `undefined` (Task 6's ruling); the wizards'
 step states take no foreign class (`ClassCastException` not reproduced, V1-T5-2: the same finding as the exporters', `docs/FORK.md`);
-`getSelectedFurniture()` as a copy (V1-T6-3); `BaseboardChoiceController.setColor(Integer)` compared by value (V1-T6-1); `HomeFurnitureController`'s Float and Integer box identities and its BigDecimal scale (V3-T6-2, V3-T6-3: `divergences.txt`); the order of two groups that Java's identity hashes decide (V3-T5-3, item 67).
+`getSelectedFurniture()` as a copy (V1-T6-3); `BaseboardChoiceController.setColor(Integer)` compared by value (V1-T6-1); `HomeFurnitureController`'s Float and Integer box identities and its BigDecimal scale (V3-T6-2, V3-T6-3: `divergences.txt`); the order of two groups that Java's identity hashes decide (V3-T5-3, item 67); in `PlanController.ts` the 71 members that Java makes private and the namespace's state classes read stay public, documented one by one
+(V4-T9-F2), `PlanController.newArray` and `state` stay public for their callers (V4-T9-F4), and Java's never-read `PolylineResizeState.polylines` is kept as Java has it (V4-T7-F2).
 
 ## Rulings of plan 3
 
@@ -2174,7 +2300,7 @@ its final review's fix round (items 4, 12 and 36-39). Line numbers are those of 
 marked there, and the ones still open are carried here.
 
 Closed by plan 4 (2026-11-27, Step 1d done): each item is marked done in plan 4 (with its task and defects), closed by a ruling, or
-carried on in "Next plan (viewcontroller plan 4): carried from plan 3" above, under the item number given there. Kept as written,
+carried on in "Next: carried from the viewcontroller wave" above, under the item number given there. Kept as written,
 with those marks, because plan 4's files and `docs/FORK.md` cite it.
 
 **Scope**
@@ -2184,7 +2310,7 @@ with those marks, because plan 4's files and `docs/FORK.md` cite it.
    more than plan 3's 7,400 lines, so the next plan may split them (P2-B's rule holds: a subclass never goes ahead of its base).
    *Done in plan 4* (Tasks 3-8): the 10 files at stage 3, in one plan (ruling P4-A).
 2. The leads below that live in controllers, io and page code (P3-A), each with the class that takes it.
-   *Carried* (ruling P4-B): "Next plan (viewcontroller plan 4): carried from plan 3" (first written as "carried from Step 1d"), items 1-17.
+   *Carried* (ruling P4-B): "Next: carried from the viewcontroller wave" (first written as "carried from Step 1d"), items 1-17.
 
 **Conventions** (the next plan states them once, for every task): batch 3's block below as amended by U-1 to U-3, with plan 3's
 rulings: caches a plain strong reference (PR-4); floats that change an integer, a boolean or a value beyond P3-C's tolerance are
