@@ -1498,7 +1498,7 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
 - **V4-T7-N (no other mismatch).** Besides defects 521-546 the 16 pools (about 8 000 scenarios per round, plain, EDGE and MAG) found none that is not page code (inches, NaN printed as "NaN cm", item 61). Cost if wrong: a
   defect found later.
 
-**Task 8 and 9.** The stage-2 leftovers of the region: the 14 arrows; `WallDrawingState`'s sort and remove idioms are gone (V4-T7-5); the lazy statics (`Mode`, V4-G); the field-default guards.
+**Task 8 and 9.** The stage-2 leftovers of the region (the 14 arrows, the lazy statics, the field-default guards) were removed in Task 8 (below); `WallDrawingState`'s sort and remove idioms were gone at Task 7 (V4-T7-5).
 Page code carried unchanged: items 61, 72, 73, 74.
 
 ## Rulings of viewcontroller plan 4, Task 8 (stage 2 of `PlanController`)
@@ -1508,6 +1508,38 @@ Page code carried unchanged: items 61, 72, 73, 74.
   the elevation dimension lines only as `0 100`. `task7 :16201` and `task6 :12962` are relabelled "argued, not searched" (their reasons are arguments about a second rounding, not sweeps). `witness-search-task7.txt` says that
   sweep7's overflowing coordinates reached only the drawing modes. Measured on `float-steps.txt`: task7 block 215 pinned and 47 unpinned lines, whole ledger 860 pinned and 250 unpinned (the counts of V4-T7-F3, 214/48 and
   859/251, moved by the one line). Cost if wrong: a ledger line a later review pins with a witness the sweep's generators do not draw.
+
+- **V4-T8-2 (item 6, V4-F: the 22 arrows).** The sweep `arrows8.mjs` (mulberry32, seed 8001) found no witness for the tool tips `Math.round(toDegrees(float))` (all 102 760 449 positive floats from 0.008 to 40), for the angles
+  `Math.round(toDegrees(atan2))` (4E7 directions within 1E-6 rad of a half degree), for `Math.fround(toRadians(whole))` of 16487 and 17218 (28 000 001 integers) and for the typed arc extent of 16790 (100 800 001 values); those 18
+  arrows are on the bridge as dead idioms. The typed angle of a wall, a dimension line, a room side and a polyline segment has a witness (`arrows8.mjs` S4 and S5, then `sites8.mjs` seeds 8101 and 8102, 4E8 random segments each:
+  11 whole-degree and 5 float witnesses): -217 degrees on a segment from (1135.5991, 2013.5104) to (-2892.8777, 2961.561) ends at y -477.11874 in OpenJDK 21 and -477.1187 under JSweet's arrow. One scenario per site, printed by
+  OpenJDK 21, red before the fix: defects 548 (wall, `PlanController.java:11073`), 549 (dimension line, `:13053`), 550 (room side, `:14338`), 551 (polyline segment, `:15304`). Cost if wrong: an arrow of the 18 whose witness the
+  sweeps' generators do not draw (the sweeps are not a proof).
+- **V4-T8-3 (the mangled fields).** `__com_eteks_sweethome3d_viewcontroller_PlanController_home`, `_preferences`, `_viewFactory`, `_contentManager`, `_undoSupport` and `_addModelListeners` are `planHome`, `planPreferences`,
+  `planViewFactory`, `planContentManager`, `planUndoSupport` and `addPlanModelListeners`. The plain names are FurnitureController's private fields and method: Java keeps two fields of one name apart, JavaScript does not (and
+  FurnitureController's constructor calls `this.addModelListeners()`, which a plain name would turn into an override). Cost if wrong: stage 3 may fold the five fields into the superclass's (protected there), which removes the
+  five names.
+- **V4-T8-4 (the dispatchers).** All 13 chains of `invalid overload` are gone, none replaced by a type-test chain. A Java overload family takes the shape the Java gives it: `pressMouse` (three public shapes) and
+  `createDimensionLine` (two protected shapes) are overload signatures over one chain on `arguments.length`; `addFurniture` is one signature with an optional `beforePiece`, and its magnetism binding runs for the one-argument
+  shape only, as Java's override of `addFurniture(List)`; a public or protected shape with a private twin (`getSelectableItemAt`, `getSelectableItemsAt`, `selectAndShowItems`, `selectItems`, `addLevel`, `getWallAngleInDegrees`)
+  is the plain method and the private twin keeps its mangled name (V4-T7-F1's convention, no dispatcher); private families (`computeIntersection`, `getDimensionLineBetweenPoints`, `postCreateRooms`, `postCreatePolylines`) keep
+  every overload mangled. Callers renamed in the same commits: PlanController's own (by the arity of each call), `HomeController3D.ts` (`pressMouse`), `PlanControllerEdits.test.mjs` (the 8-float `computeIntersection`, the two
+  two-argument `getWallAngleInDegrees` calls: values unchanged) and the harness (`overloadsOf` resolves a scenario's `call` to the mangled overload the arguments fit, through the prototype chain and the statics, else to the plain
+  method; scenarios.txt unchanged). No page code names any of them. Cost if wrong: a JS caller of a private twin by its Java name (none exists).
+- **V4-T8-5 (the field defaults).** The 649 `=== undefined` guards of the constructors: a field the constructor assigns at once (the early plain assignments `this.f = param;` before any other statement) loses its guard and has no
+  initializer (303 sites); the others take the guard's default (null, 0 or false) as a field initializer (346). The guards protected a field a superclass constructor had set through an overridable call; no superclass of the
+  file's classes (FurnitureController, LocalizedUndoableEdit, the states) does. Cost if wrong: a field overwritten by its default after a super constructor set it (the scenarios would show it: none does).
+- **V4-T8-6 (the other idioms).** Method markers 734 to 0, numbered loops 7 to 0 (for-of), mangled fields 674 to 0, `<any>` 344 to 138 (the 138 left are `Array<any>`, `any` parameters and the casts tsc refuses: typing ratchet 659
+  to 341), `Mode`'s lazy statics and `zz-static-init.ts` gone (V4-G; no page code changed: the page reads `PlanController.Mode.SELECTION`). 66 `$java_` names remain: the private overloads' mangled names, which stage 3 renames
+  with their harness lookups. Cost if wrong: none.
+- **V4-T8-N (no other mismatch).** Besides defects 548 to 551, the stage-1 tests, unchanged, and the 1 013 scenarios found none.
+- **Corrections to Task 8's commit messages (never amended).** `1955408` is region 3, not "regions 2-3"; `17f0959` counts 4 `computeIntersection` and 5 `getDimensionLineBetweenPoints` calls renamed (no `addLevel` call);
+  `e05f5d5` says method markers 734 to 14 and 144 + 130 `<any>` casts: measured, markers 734 to 24 (the arrows' own 7 + 17) and `<any>` 344 to 138; `8df8428` says "no --allow-drop needed" and used it (lines 18 846 to 18 792).
+
+**Task 8 results.** Leftovers of the record, per commit: 669 (lazyStatic 7, dispatchChain 13, fieldDefault 649) to 662 (Mode, `f77a2bf`), 553 (region 1, `b61fb14`), 527 (region 2, `17f0959`), 285 (region 3, `1955408`), 231 (region 4,
+`8df8428`), 122 (region 5, `44bb7d3`), 0 (region 6, `bf9c484`); set aside dispatch 50 and overloadThrow 13 to 0. PlanController.ts at the end: stage 2 (`npm run refactor:status`), lines 18 547 of 18 547, functions 1 049 of
+1 049, branches 3 526 of 3 594 and 68 emitted. Typing ratchet 659 to 341. Gates (npm test, `bin/check-build`, `npm run e2e`) at every commit. **For Task 9:** the file still holds 66 `$java_` names (private overloads), plain
+`for(let index` loops, JSweet's `(s => { let a = []; ... })(n)` array allocations and `BigInt.asIntN(64, ...)` long arithmetic, 341 `any`, and the `__parent: any` of every nested class; run `bin/lib/strict-check.mjs` first.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
@@ -1552,9 +1584,8 @@ follows ruling V1-FR-2.
    it (PR-6): the model files stay at stage 3, 100 / 100 / 100.
 6. *Closed for plan 2's files: `CompassController` (6 arrows), `ObserverCameraController` (6, defect 350) and `WallController` (4) are on the bridge
    (ruling V2-T3-1 for the compass, defect 350, V2-T6-1); `RoomController` has no degree or radian (V2-T7-2).* JSweet's inline `toRadians` / `toDegrees`
-   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; *`HomeFurnitureController.ts` closed in plan 3, Task 6 (V3-T6-1, no defect)*; 22 arrows left in 1 file,
-   `PlanController.ts` 22 (plan 4) (`git grep -c -E 'x \* Math.PI / 180|x \* 180 / Math.PI' -- sh3djs/src/core`, 2026-12-03); each to the bridge at its
-   file's stage 2 (batch-4 item 6).
+   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; *`HomeFurnitureController.ts` closed in plan 3, Task 6 (V3-T6-1, no defect)*; *`PlanController.ts` closed in plan 4, Task 8 (V4-F, V4-T8-2): 4 of its 22 arrows had a witness (the typed angle of a wall, a dimension line, a room side and a polyline segment: defects 548 to 551), the other 18 went to the
+   bridge with the sweep recorded (`witness-search-task8.txt`); the text pattern finds 0 arrows in `sh3djs/src/core`.*
 7. *Closed in plan 3, Task 6 (defect 432).* `HomeFurnitureController.ModifiedPieceOfFurniture` captured the properties into a plain `{}` read with prototype lookup, the `m[k]`
    idiom defects 144-146 and 197-204 removed from the model (batch-4 item 19, its controller part).
 8. *Closed in plan 3, Task 7 (V3-T7-2; no defect: the arm that held the remover is gone).* `HomeController.ts:2489` removed a texture listener through a fresh `funcInst` wrapper, so the listener added at `:562` is never
