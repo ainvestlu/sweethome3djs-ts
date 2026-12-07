@@ -689,7 +689,7 @@ namespace HomeController3D {
                     this.angleMousePress = null;
                     planController.setFeedbackDisplayed(false);
                     planController.moveMouse(startPoint[0], startPoint[1]);
-                    planController.pressMouse$float$float$int$boolean$boolean$boolean$boolean(startPoint[0], startPoint[1], 1, false, false,
+                    planController.pressMouse(startPoint[0], startPoint[1], 1, false, false,
                         this.duplicationActivated, this.magnetismToggled);
                     if (this.elevationActivated) {
                         // Force piece elevation state in plan controller

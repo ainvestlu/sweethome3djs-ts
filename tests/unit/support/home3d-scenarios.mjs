@@ -268,7 +268,7 @@ export function playScenario(page, commands, makePreferences) {
         if (tk.includes('plan')) {
           const pc = nulls.includes('plan') ? null : new PlanController(home, prefs, factory, null, undo);
           // the calls the 3D controller makes on the plan controller print as "PC ..." lines, as the Java program's subclass prints them
-          const trace = { pressMouse$float$float$int$boolean$boolean$boolean$boolean: 'pressMouse', moveMouse: 'moveMouse', releaseMouse: 'releaseMouse',
+          const trace = { pressMouse: 'pressMouse', moveMouse: 'moveMouse', releaseMouse: 'releaseMouse',
             setFeedbackDisplayed: 'setFeedbackDisplayed', escape: 'escape', toggleMagnetism: 'toggleMagnetism', setAlignmentActivated: 'setAlignmentActivated',
             setDuplicationActivated: 'setDuplicationActivated', modifySelectedItem: 'modifySelectedItem', setState: 'setState' };
           let depth = 0;

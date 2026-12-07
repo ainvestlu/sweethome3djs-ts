@@ -47,210 +47,140 @@ class PlanController extends FurnitureController implements Controller {
 
     /*private*/ __com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
 
-    /*private*/ planView: PlanView;
+    /*private*/ planView: PlanView = null;
 
-    /*private*/ selectionListener: SelectionListener;
+    /*private*/ selectionListener: SelectionListener = null;
 
-    /*private*/ wallChangeListener: PropertyChangeListener;
+    /*private*/ wallChangeListener: PropertyChangeListener = null;
 
-    /*private*/ furnitureSizeChangeListener: PropertyChangeListener;
+    /*private*/ furnitureSizeChangeListener: PropertyChangeListener = null;
 
-    /*private*/ selectionState: PlanController.ControllerState;
+    /*private*/ selectionState: PlanController.ControllerState = null;
 
-    /*private*/ rectangleSelectionState: PlanController.ControllerState;
+    /*private*/ rectangleSelectionState: PlanController.ControllerState = null;
 
-    /*private*/ selectionMoveState: PlanController.ControllerState;
+    /*private*/ selectionMoveState: PlanController.ControllerState = null;
 
-    /*private*/ panningState: PlanController.ControllerState;
+    /*private*/ panningState: PlanController.ControllerState = null;
 
-    /*private*/ dragAndDropState: PlanController.ControllerState;
+    /*private*/ dragAndDropState: PlanController.ControllerState = null;
 
-    /*private*/ wallCreationState: PlanController.ControllerState;
+    /*private*/ wallCreationState: PlanController.ControllerState = null;
 
-    /*private*/ wallDrawingState: PlanController.ControllerState;
+    /*private*/ wallDrawingState: PlanController.ControllerState = null;
 
-    /*private*/ wallResizeState: PlanController.ControllerState;
+    /*private*/ wallResizeState: PlanController.ControllerState = null;
 
-    /*private*/ wallArcExtentState: PlanController.ControllerState;
+    /*private*/ wallArcExtentState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureRotationState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureRotationState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurniturePitchRotationState: PlanController.ControllerState;
+    /*private*/ pieceOfFurniturePitchRotationState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureRollRotationState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureRollRotationState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureElevationState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureElevationState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureHeightState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureHeightState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureResizeState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureResizeState: PlanController.ControllerState = null;
 
-    /*private*/ lightPowerModificationState: PlanController.ControllerState;
+    /*private*/ lightPowerModificationState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureNameOffsetState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureNameOffsetState: PlanController.ControllerState = null;
 
-    /*private*/ pieceOfFurnitureNameRotationState: PlanController.ControllerState;
+    /*private*/ pieceOfFurnitureNameRotationState: PlanController.ControllerState = null;
 
-    /*private*/ cameraYawRotationState: PlanController.ControllerState;
+    /*private*/ cameraYawRotationState: PlanController.ControllerState = null;
 
-    /*private*/ cameraPitchRotationState: PlanController.ControllerState;
+    /*private*/ cameraPitchRotationState: PlanController.ControllerState = null;
 
-    /*private*/ cameraElevationState: PlanController.ControllerState;
+    /*private*/ cameraElevationState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLineCreationState: PlanController.ControllerState;
+    /*private*/ dimensionLineCreationState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLineDrawingState: PlanController.ControllerState;
+    /*private*/ dimensionLineDrawingState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLineResizeState: PlanController.ControllerState;
+    /*private*/ dimensionLineResizeState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLineOffsetState: PlanController.ControllerState;
+    /*private*/ dimensionLineOffsetState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLinePitchRotationState: PlanController.ControllerState;
+    /*private*/ dimensionLinePitchRotationState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLineHeightState: PlanController.ControllerState;
+    /*private*/ dimensionLineHeightState: PlanController.ControllerState = null;
 
-    /*private*/ dimensionLineElevationState: PlanController.ControllerState;
+    /*private*/ dimensionLineElevationState: PlanController.ControllerState = null;
 
-    /*private*/ roomCreationState: PlanController.ControllerState;
+    /*private*/ roomCreationState: PlanController.ControllerState = null;
 
-    /*private*/ roomDrawingState: PlanController.ControllerState;
+    /*private*/ roomDrawingState: PlanController.ControllerState = null;
 
-    /*private*/ roomResizeState: PlanController.ControllerState;
+    /*private*/ roomResizeState: PlanController.ControllerState = null;
 
-    /*private*/ roomAreaOffsetState: PlanController.ControllerState;
+    /*private*/ roomAreaOffsetState: PlanController.ControllerState = null;
 
-    /*private*/ roomAreaRotationState: PlanController.ControllerState;
+    /*private*/ roomAreaRotationState: PlanController.ControllerState = null;
 
-    /*private*/ roomNameOffsetState: PlanController.ControllerState;
+    /*private*/ roomNameOffsetState: PlanController.ControllerState = null;
 
-    /*private*/ roomNameRotationState: PlanController.ControllerState;
+    /*private*/ roomNameRotationState: PlanController.ControllerState = null;
 
-    /*private*/ polylineCreationState: PlanController.ControllerState;
+    /*private*/ polylineCreationState: PlanController.ControllerState = null;
 
-    /*private*/ polylineDrawingState: PlanController.ControllerState;
+    /*private*/ polylineDrawingState: PlanController.ControllerState = null;
 
-    /*private*/ polylineResizeState: PlanController.ControllerState;
+    /*private*/ polylineResizeState: PlanController.ControllerState = null;
 
-    /*private*/ labelCreationState: PlanController.ControllerState;
+    /*private*/ labelCreationState: PlanController.ControllerState = null;
 
-    /*private*/ labelRotationState: PlanController.ControllerState;
+    /*private*/ labelRotationState: PlanController.ControllerState = null;
 
-    /*private*/ labelElevationState: PlanController.ControllerState;
+    /*private*/ labelElevationState: PlanController.ControllerState = null;
 
-    /*private*/ compassRotationState: PlanController.ControllerState;
+    /*private*/ compassRotationState: PlanController.ControllerState = null;
 
-    /*private*/ compassResizeState: PlanController.ControllerState;
+    /*private*/ compassResizeState: PlanController.ControllerState = null;
 
-    /*private*/ state: PlanController.ControllerState;
+    /*private*/ state: PlanController.ControllerState = null;
 
-    /*private*/ previousState: PlanController.ControllerState;
+    /*private*/ previousState: PlanController.ControllerState = null;
 
-    /*private*/ xLastMousePress: number;
+    /*private*/ xLastMousePress: number = 0;
 
-    /*private*/ yLastMousePress: number;
+    /*private*/ yLastMousePress: number = 0;
 
-    /*private*/ shiftDownLastMousePress: boolean;
+    /*private*/ shiftDownLastMousePress: boolean = false;
 
-    /*private*/ alignmentActivatedLastMousePress: boolean;
+    /*private*/ alignmentActivatedLastMousePress: boolean = false;
 
-    /*private*/ duplicationActivatedLastMousePress: boolean;
+    /*private*/ duplicationActivatedLastMousePress: boolean = false;
 
-    /*private*/ magnetismToggledLastMousePress: boolean;
+    /*private*/ magnetismToggledLastMousePress: boolean = false;
 
-    /*private*/ pointerTypeLastMousePress: View.PointerType;
+    /*private*/ pointerTypeLastMousePress: View.PointerType = null;
 
-    /*private*/ xLastMouseMove: number;
+    /*private*/ xLastMouseMove: number = 0;
 
-    /*private*/ yLastMouseMove: number;
+    /*private*/ yLastMouseMove: number = 0;
 
-    /*private*/ wallsAreaCache: java.awt.geom.Area;
+    /*private*/ wallsAreaCache: java.awt.geom.Area = null;
 
-    /*private*/ wallsIncludingBaseboardsAreaCache: java.awt.geom.Area;
+    /*private*/ wallsIncludingBaseboardsAreaCache: java.awt.geom.Area = null;
 
-    /*private*/ insideWallsAreaCache: java.awt.geom.Area;
+    /*private*/ insideWallsAreaCache: java.awt.geom.Area = null;
 
-    /*private*/ roomPathsCache: Array<java.awt.geom.GeneralPath>;
+    /*private*/ roomPathsCache: Array<java.awt.geom.GeneralPath> = null;
 
-    /*private*/ furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area>;
+    /*private*/ furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area> = null;
 
-    /*private*/ draggedItems: Array<Selectable>;
+    /*private*/ draggedItems: Array<Selectable> = null;
 
     /*private*/ feedbackDisplayed: boolean;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
         super(home, preferences, viewFactory, contentManager, undoSupport);
-        if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_home === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_home = null; }
-        if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences = null; }
-        if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_viewFactory = null; }
-        if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_contentManager === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_contentManager = null; }
-        if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.planView === undefined) { this.planView = null; }
-        if (this.selectionListener === undefined) { this.selectionListener = null; }
-        if (this.wallChangeListener === undefined) { this.wallChangeListener = null; }
-        if (this.furnitureSizeChangeListener === undefined) { this.furnitureSizeChangeListener = null; }
-        if (this.selectionState === undefined) { this.selectionState = null; }
-        if (this.rectangleSelectionState === undefined) { this.rectangleSelectionState = null; }
-        if (this.selectionMoveState === undefined) { this.selectionMoveState = null; }
-        if (this.panningState === undefined) { this.panningState = null; }
-        if (this.dragAndDropState === undefined) { this.dragAndDropState = null; }
-        if (this.wallCreationState === undefined) { this.wallCreationState = null; }
-        if (this.wallDrawingState === undefined) { this.wallDrawingState = null; }
-        if (this.wallResizeState === undefined) { this.wallResizeState = null; }
-        if (this.wallArcExtentState === undefined) { this.wallArcExtentState = null; }
-        if (this.pieceOfFurnitureRotationState === undefined) { this.pieceOfFurnitureRotationState = null; }
-        if (this.pieceOfFurniturePitchRotationState === undefined) { this.pieceOfFurniturePitchRotationState = null; }
-        if (this.pieceOfFurnitureRollRotationState === undefined) { this.pieceOfFurnitureRollRotationState = null; }
-        if (this.pieceOfFurnitureElevationState === undefined) { this.pieceOfFurnitureElevationState = null; }
-        if (this.pieceOfFurnitureHeightState === undefined) { this.pieceOfFurnitureHeightState = null; }
-        if (this.pieceOfFurnitureResizeState === undefined) { this.pieceOfFurnitureResizeState = null; }
-        if (this.lightPowerModificationState === undefined) { this.lightPowerModificationState = null; }
-        if (this.pieceOfFurnitureNameOffsetState === undefined) { this.pieceOfFurnitureNameOffsetState = null; }
-        if (this.pieceOfFurnitureNameRotationState === undefined) { this.pieceOfFurnitureNameRotationState = null; }
-        if (this.cameraYawRotationState === undefined) { this.cameraYawRotationState = null; }
-        if (this.cameraPitchRotationState === undefined) { this.cameraPitchRotationState = null; }
-        if (this.cameraElevationState === undefined) { this.cameraElevationState = null; }
-        if (this.dimensionLineCreationState === undefined) { this.dimensionLineCreationState = null; }
-        if (this.dimensionLineDrawingState === undefined) { this.dimensionLineDrawingState = null; }
-        if (this.dimensionLineResizeState === undefined) { this.dimensionLineResizeState = null; }
-        if (this.dimensionLineOffsetState === undefined) { this.dimensionLineOffsetState = null; }
-        if (this.dimensionLinePitchRotationState === undefined) { this.dimensionLinePitchRotationState = null; }
-        if (this.dimensionLineHeightState === undefined) { this.dimensionLineHeightState = null; }
-        if (this.dimensionLineElevationState === undefined) { this.dimensionLineElevationState = null; }
-        if (this.roomCreationState === undefined) { this.roomCreationState = null; }
-        if (this.roomDrawingState === undefined) { this.roomDrawingState = null; }
-        if (this.roomResizeState === undefined) { this.roomResizeState = null; }
-        if (this.roomAreaOffsetState === undefined) { this.roomAreaOffsetState = null; }
-        if (this.roomAreaRotationState === undefined) { this.roomAreaRotationState = null; }
-        if (this.roomNameOffsetState === undefined) { this.roomNameOffsetState = null; }
-        if (this.roomNameRotationState === undefined) { this.roomNameRotationState = null; }
-        if (this.polylineCreationState === undefined) { this.polylineCreationState = null; }
-        if (this.polylineDrawingState === undefined) { this.polylineDrawingState = null; }
-        if (this.polylineResizeState === undefined) { this.polylineResizeState = null; }
-        if (this.labelCreationState === undefined) { this.labelCreationState = null; }
-        if (this.labelRotationState === undefined) { this.labelRotationState = null; }
-        if (this.labelElevationState === undefined) { this.labelElevationState = null; }
-        if (this.compassRotationState === undefined) { this.compassRotationState = null; }
-        if (this.compassResizeState === undefined) { this.compassResizeState = null; }
-        if (this.state === undefined) { this.state = null; }
-        if (this.previousState === undefined) { this.previousState = null; }
-        if (this.xLastMousePress === undefined) { this.xLastMousePress = 0; }
-        if (this.yLastMousePress === undefined) { this.yLastMousePress = 0; }
-        if (this.shiftDownLastMousePress === undefined) { this.shiftDownLastMousePress = false; }
-        if (this.alignmentActivatedLastMousePress === undefined) { this.alignmentActivatedLastMousePress = false; }
-        if (this.duplicationActivatedLastMousePress === undefined) { this.duplicationActivatedLastMousePress = false; }
-        if (this.magnetismToggledLastMousePress === undefined) { this.magnetismToggledLastMousePress = false; }
-        if (this.pointerTypeLastMousePress === undefined) { this.pointerTypeLastMousePress = null; }
-        if (this.xLastMouseMove === undefined) { this.xLastMouseMove = 0; }
-        if (this.yLastMouseMove === undefined) { this.yLastMouseMove = 0; }
-        if (this.wallsAreaCache === undefined) { this.wallsAreaCache = null; }
-        if (this.wallsIncludingBaseboardsAreaCache === undefined) { this.wallsIncludingBaseboardsAreaCache = null; }
-        if (this.insideWallsAreaCache === undefined) { this.insideWallsAreaCache = null; }
-        if (this.roomPathsCache === undefined) { this.roomPathsCache = null; }
-        if (this.furnitureSidesCache === undefined) { this.furnitureSidesCache = null; }
-        if (this.draggedItems === undefined) { this.draggedItems = null; }
         this.feedbackDisplayed = true;
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home = home;
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences = preferences;
@@ -475,48 +405,41 @@ class PlanController extends FurnitureController implements Controller {
         this.state.updateEditableProperty(editableProperty, value);
     }
 
-    public pressMouse$float$float$int$boolean$boolean(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
-        this.pressMouse$float$float$int$boolean$boolean$boolean$boolean(x, y, clickCount, shiftDown, shiftDown, duplicationActivated, shiftDown);
-    }
-
-    public pressMouse$float$float$int$boolean$boolean$boolean$boolean(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean) {
-        this.pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType(x, y, clickCount, shiftDown, alignmentActivated, duplicationActivated, magnetismToggled, null);
-    }
-
-    public pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType) {
-        x = Math.fround(x);
-        y = Math.fround(y);
-        this.xLastMousePress = x;
-        this.yLastMousePress = y;
-        this.xLastMouseMove = x;
-        this.yLastMouseMove = y;
-        this.shiftDownLastMousePress = shiftDown;
-        this.alignmentActivatedLastMousePress = alignmentActivated;
-        this.duplicationActivatedLastMousePress = duplicationActivated;
-        this.magnetismToggledLastMousePress = magnetismToggled;
-        this.pointerTypeLastMousePress = pointerType;
-        this.state.pressMouse(x, y, clickCount, shiftDown, duplicationActivated);
-    }
-
     /**
      * Processes a mouse button pressed event.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} clickCount
-     * @param {boolean} shiftDown
-     * @param {boolean} alignmentActivated
-     * @param {boolean} duplicationActivated
-     * @param {boolean} magnetismToggled
-     * @param {View.PointerType} pointerType
+     * @java pressMouse(float,float,int,boolean,boolean)
      */
-    public pressMouse(x?: any, y?: any, clickCount?: any, shiftDown?: any, alignmentActivated?: any, duplicationActivated?: any, magnetismToggled?: any, pointerType?: any) {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof clickCount === 'number') || clickCount === null) && ((typeof shiftDown === 'boolean') || shiftDown === null) && ((typeof alignmentActivated === 'boolean') || alignmentActivated === null) && ((typeof duplicationActivated === 'boolean') || duplicationActivated === null) && ((typeof magnetismToggled === 'boolean') || magnetismToggled === null) && ((typeof pointerType === 'number') || pointerType === null)) {
-            return <any>this.pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType(x, y, clickCount, shiftDown, alignmentActivated, duplicationActivated, magnetismToggled, pointerType);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof clickCount === 'number') || clickCount === null) && ((typeof shiftDown === 'boolean') || shiftDown === null) && ((typeof alignmentActivated === 'boolean') || alignmentActivated === null) && ((typeof duplicationActivated === 'boolean') || duplicationActivated === null) && ((typeof magnetismToggled === 'boolean') || magnetismToggled === null) && pointerType === undefined) {
-            return <any>this.pressMouse$float$float$int$boolean$boolean$boolean$boolean(x, y, clickCount, shiftDown, alignmentActivated, duplicationActivated, magnetismToggled);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof clickCount === 'number') || clickCount === null) && ((typeof shiftDown === 'boolean') || shiftDown === null) && ((typeof alignmentActivated === 'boolean') || alignmentActivated === null) && duplicationActivated === undefined && magnetismToggled === undefined && pointerType === undefined) {
-            return <any>this.pressMouse$float$float$int$boolean$boolean(x, y, clickCount, shiftDown, alignmentActivated);
-        } else throw new Error('invalid overload');
+    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void;
+    /**
+     * Processes a mouse button pressed event.
+     * @java pressMouse(float,float,int,boolean,boolean,boolean,boolean)
+     */
+    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean): void;
+    /**
+     * Processes a mouse button pressed event.
+     * @java pressMouse(float,float,int,boolean,boolean,boolean,boolean,com.eteks.sweethome3d.viewcontroller.View.PointerType)
+     */
+    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType): void;
+    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentOrDuplicationActivated: boolean, duplicationActivated?: boolean, magnetismToggled?: boolean, pointerType?: View.PointerType) {
+        if (arguments.length === 5) {
+            this.pressMouse(x, y, clickCount, shiftDown, shiftDown, alignmentOrDuplicationActivated, shiftDown, null);
+        } else if (arguments.length === 7) {
+            this.pressMouse(x, y, clickCount, shiftDown, alignmentOrDuplicationActivated, duplicationActivated, magnetismToggled, null);
+        } else {
+            const alignmentActivated: boolean = alignmentOrDuplicationActivated;
+            x = Math.fround(x);
+            y = Math.fround(y);
+            this.xLastMousePress = x;
+            this.yLastMousePress = y;
+            this.xLastMouseMove = x;
+            this.yLastMouseMove = y;
+            this.shiftDownLastMousePress = shiftDown;
+            this.alignmentActivatedLastMousePress = alignmentActivated;
+            this.duplicationActivatedLastMousePress = duplicationActivated;
+            this.magnetismToggledLastMousePress = magnetismToggled;
+            this.pointerTypeLastMousePress = pointerType;
+            this.state.pressMouse(x, y, clickCount, shiftDown, duplicationActivated);
+        }
     }
 
     /**
@@ -7060,7 +6983,6 @@ namespace PlanController {
         __name: string;
 
         constructor(name: string) {
-            if (this.__name === undefined) { this.__name = null; }
             this.__name = name;
         }
 
@@ -7103,11 +7025,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, home: Home, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, newSelectedItems: Selectable[]) {
             super(preferences, PlanController, "undoLockBasePlan");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.newSelectedItems === undefined) { this.newSelectedItems = null; }
             this.controller = controller;
             this.home = home;
             this.oldSelection = oldSelection;
@@ -7159,10 +7076,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, home: Home, preferences: any, selectedItems: Selectable[], allLevelsSelection: boolean) {
             super(preferences, PlanController, "undoUnlockBasePlan");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.home === undefined) { this.home = null; }
-            if (this.selectedItems === undefined) { this.selectedItems = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
             this.controller = controller;
             this.home = home;
             this.selectedItems = selectedItems;
@@ -7216,11 +7129,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, allLevelsSelection: boolean, items: Selectable[], itemTextBaseOffsets: number[][], horizontalFlip: boolean) {
             super(preferences, PlanController, "undoFlipName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.items === undefined) { this.items = null; }
-            if (this.itemTextBaseOffsets === undefined) { this.itemTextBaseOffsets = null; }
-            if (this.horizontalFlip === undefined) { this.horizontalFlip = false; }
             this.controller = controller;
             this.allLevelsSelection = allLevelsSelection;
             this.items = items;
@@ -7275,11 +7183,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, joinedWalls: PlanController.JoinedWall[], joinPoint: number[]) {
             super(preferences, PlanController, "undoJoinWallsName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.joinedWalls === undefined) { this.joinedWalls = null; }
-            if (this.joinPoint === undefined) { this.joinPoint = null; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.allLevelsSelection = allLevelsSelection;
@@ -7355,10 +7258,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, walls: Wall[]) {
             super(preferences, PlanController, "undoReverseWallsDirectionName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.walls === undefined) { this.walls = null; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.allLevelsSelection = allLevelsSelection;
@@ -7421,14 +7320,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, splitJoinedWall: PlanController.JoinedWall, firstJoinedWall: PlanController.JoinedWall, secondJoinedWall: PlanController.JoinedWall, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoSplitWallName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.splitJoinedWall === undefined) { this.splitJoinedWall = null; }
-            if (this.firstJoinedWall === undefined) { this.firstJoinedWall = null; }
-            if (this.secondJoinedWall === undefined) { this.secondJoinedWall = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -7491,12 +7382,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, oldStyles: TextStyle[], items: Selectable[], styles: TextStyle[]) {
             super(preferences, PlanController, "undoModifyTextStyleName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.oldStyles === undefined) { this.oldStyles = null; }
-            if (this.items === undefined) { this.items = null; }
-            if (this.styles === undefined) { this.styles = null; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.allLevelsSelection = allLevelsSelection;
@@ -11693,7 +11578,7 @@ namespace PlanController {
         public setAlignmentActivated(alignmentActivated: boolean) {
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH && this.selectionUpdateNeeded && !this.duplicationActivated){
                 this.__parent.setState(this.__parent.getSelectionState());
-                this.__parent.pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), 1, true, false, false, false, this.__parent.getPointerTypeLastMousePress());
+                this.__parent.pressMouse(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), 1, true, false, false, false, this.__parent.getPointerTypeLastMousePress());
             } else {
                 this.alignmentActivated = alignmentActivated;
                 if (this.mouseMoved){
