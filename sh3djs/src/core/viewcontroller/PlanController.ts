@@ -11699,7 +11699,7 @@ namespace PlanController {
         getToolTipFeedbackText(wall: Wall, ignoreArcExtent: boolean): string {
             const arcExtent: number = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null){
-                return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent))); // Java's long Math.round(double) (defect 519)
+                return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.roundToLong(Math.toDegrees(arcExtent))); // Java's long Math.round(double) (defect 519)
             } else {
                 const startPointToEndPointDistance: number = wall.getStartPointToEndPointDistance();
                 let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.wallLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(startPointToEndPointDistance));
@@ -11732,7 +11732,7 @@ namespace PlanController {
                         xWallAtStartVector = -xWallAtStartVector;
                         yWallAtStartVector = -yWallAtStartVector;
                     }
-                    let wallAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
+                    let wallAngle: number = (<number>Math.round(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
                         Math.fround(Math.fround(xWallVector * xWallAtStartVector) + Math.fround(yWallVector * yWallAtStartVector)))))|0);
                     if (wallAngle > 180){
                         wallAngle -= 360;
@@ -11743,7 +11743,7 @@ namespace PlanController {
             if (startPointToEndPointDistance === 0){
                 return 0;
             } else {
-                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))))|0);
+                return (<number>Math.round(Math.toDegrees(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))))|0);
             }
         }
 
@@ -11999,7 +11999,7 @@ namespace PlanController {
 
         getToolTipFeedbackText(angle: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11579, defect 500)
-            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(angle)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
 
         constructor(__parent: any) {
@@ -12118,7 +12118,7 @@ namespace PlanController {
 
         getToolTipFeedbackText(pitch: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11665, defect 502)
-            return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(pitch)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(pitch)) + BigInt(360)) % BigInt(360));
         }
 
         constructor(__parent: any) {
@@ -12237,7 +12237,7 @@ namespace PlanController {
 
         getToolTipFeedbackText(roll: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11751, defect 504)
-            return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(roll)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(roll)) + BigInt(360)) % BigInt(360));
         }
 
         constructor(__parent: any) {
@@ -13200,7 +13200,7 @@ namespace PlanController {
 
         getToolTipFeedbackText(angle: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:12528-12529, defect 514)
-            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(angle)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
 
         constructor(__parent: any) {
@@ -13299,7 +13299,7 @@ namespace PlanController {
 
         getToolTipFeedbackText(angle: number): string {
             // Java's long Math.round(double) and its long remainder (PlanController.java:12603-12604, defect 516)
-            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(angle)) % BigInt(360));
+            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle)) % BigInt(360));
         }
 
         constructor(__parent: any) {
@@ -13651,7 +13651,7 @@ namespace PlanController {
                 } else if (this.offsetChoice){
                     planView.setToolTipEditedProperties(["OFFSET"], [this.newDimensionLine.getOffset()], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
                 } else {
-                    planView.setToolTipEditedProperties(["LENGTH", "ANGLE"], [this.newDimensionLine.getLength(), (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(this.getDimensionLineAngle()))|0)], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
+                    planView.setToolTipEditedProperties(["LENGTH", "ANGLE"], [this.newDimensionLine.getLength(), (<number>Math.round(Math.toDegrees(this.getDimensionLineAngle()))|0)], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
                 }
                 this.showDimensionLineFeedback();
             } else {
@@ -14645,7 +14645,7 @@ namespace PlanController {
                 const ySideVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / sideLength);
                 const xPreviousSideVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSideLength);
                 const yPreviousSideVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSideLength);
-                let sideAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))))|0);
+                let sideAngle: number = (<number>Math.round(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))))|0);
                 if (sideAngle > 180){
                     sideAngle -= 360;
                 }
@@ -14654,7 +14654,7 @@ namespace PlanController {
             if (sideLength === 0){
                 return 0;
             } else {
-                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))))|0);
+                return (<number>Math.round(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))))|0);
             }
         }
 
@@ -15206,7 +15206,7 @@ namespace PlanController {
                 const ySegmentVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / segmentLength);
                 const xPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength);
                 const yPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength);
-                let segmentAngle: number = (<number>Math.round(180 - /* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))))|0);
+                let segmentAngle: number = (<number>Math.round(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))))|0);
                 if (segmentAngle > 180){
                     segmentAngle -= 360;
                 }
@@ -15215,7 +15215,7 @@ namespace PlanController {
             if (segmentLength === 0){
                 return 0;
             } else {
-                return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))))|0);
+                return (<number>Math.round(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))))|0);
             }
         }
 
@@ -15602,7 +15602,7 @@ namespace PlanController {
         }
 
         getToolTipFeedbackText(angle: number): string {
-            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(angle))); // Java's long Math.round(double) (PlanController.java:15801, defect 545)
+            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15801, defect 545)
         }
 
         constructor(__parent: any) {
@@ -16477,7 +16477,7 @@ namespace PlanController {
                 this.wallArcExtent = this.getArcExtent(this.newWall.getXStart(), this.newWall.getXEnd(), this.newWall.getYStart(), this.newWall.getYEnd(), x, y);
                 if (this.alignmentActivated || this.magnetismEnabled){
                     // Java's float cast (PlanController.java:10694, defect 495)
-                    this.wallArcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Number(Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent))))); // Java's long Math.round(double): 0 for NaN (defect 519)
+                    this.wallArcExtent = Math.fround(Math.toRadians(Number(Math.roundToLong(Math.toDegrees(this.wallArcExtent))))); // Java's long Math.round(double): 0 for NaN (defect 519)
                 }
                 this.newWall.setArcExtent(this.wallArcExtent);
             } else {
@@ -16698,7 +16698,7 @@ namespace PlanController {
                     if (this.wallArcExtent == null){
                         planView.setToolTipEditedProperties(["LENGTH", "ANGLE", "THICKNESS"], [this.newWall.getLength(), this.getWallAngleInDegrees(this.newWall), this.newWall.getThickness()], this.newWall.getXEnd(), this.newWall.getYEnd());
                     } else {
-                        planView.setToolTipEditedProperties(["ARC_EXTENT"], [new Number((<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent))|0)).valueOf()], this.newWall.getXEnd(), this.newWall.getYEnd());
+                        planView.setToolTipEditedProperties(["ARC_EXTENT"], [new Number((<number>Math.round(Math.toDegrees(this.wallArcExtent))|0)).valueOf()], this.newWall.getXEnd(), this.newWall.getYEnd());
                     }
                 }
                 if (this.__parent.feedbackDisplayed){
@@ -16780,7 +16780,7 @@ namespace PlanController {
                     thickness = Math.max(0.01, Math.min(thickness, 1000));
                     this.newWall.setThickness(thickness);
                 } else if (editableProperty === "ARC_EXTENT"){
-                    const arcExtent: number = /* toRadians */(x => x * Math.PI / 180)(value != null ? (<number>value) : 0);
+                    const arcExtent: number = Math.toRadians(value != null ? (<number>value) : 0);
                     // Java's Math.signum(double), which keeps a zero's sign (PlanController.java:11056, defect 496)
                     this.wallArcExtent = Math.fround(Math.signum(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
                     this.newWall.setArcExtent(this.wallArcExtent);
@@ -17208,7 +17208,7 @@ namespace PlanController {
             const newY: number = y - this.deltaYToMiddlePoint;
             let arcExtent: number = this.getArcExtent(this.selectedWall.getXStart(), this.selectedWall.getYStart(), this.selectedWall.getXEnd(), this.selectedWall.getYEnd(), newX, newY);
             if (this.alignmentActivated || this.magnetismEnabled){
-                arcExtent = Math.fround(/* toRadians */(x => x * Math.PI / 180)(Number(Math.roundToLong(/* toDegrees */(x => x * 180 / Math.PI)(arcExtent))))); // Java's long Math.round(double) (defect 519)
+                arcExtent = Math.fround(Math.toRadians(Number(Math.roundToLong(Math.toDegrees(arcExtent))))); // Java's long Math.round(double) (defect 519)
             }
             this.selectedWall.setArcExtent(arcExtent);
             if (this.__parent.feedbackDisplayed){
