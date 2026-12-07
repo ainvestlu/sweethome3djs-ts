@@ -433,9 +433,7 @@ class FurnitureController implements Controller {
         const copiedProperties: string[] = [];
         for (const names = piece.getPropertyNames().iterator(); names.hasNext();) {
             const property = names.next();
-            if (property == null) {
-                throw new TypeError('Cannot invoke "String.startsWith(String)" because "property" is null');
-            }
+            Objects.requireTarget(property, "String.startsWith(String)", "property");
             if (property.indexOf("modelPresetTransformationsName_") !== 0 && property.indexOf("modelPresetTransformations_") !== 0) {
                 copiedProperties.push(property);
             }
@@ -466,9 +464,7 @@ class FurnitureController implements Controller {
      * @java toggleFurnitureSort(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
      */
     public toggleFurnitureSort(furniturePropertyName: string): void {
-        if (furniturePropertyName == null) {
-            throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:632)
-        }
+        Objects.requireTarget(furniturePropertyName, "String.equals(Object)", "furniturePropertyName"); // defect 417 (FC:632)
         if (furniturePropertyName === this.home.getFurnitureSortedPropertyName()) {
             this.home.setFurnitureSortedPropertyName(null);
         } else {
@@ -498,9 +494,7 @@ class FurnitureController implements Controller {
         const oldPropertyName = this.home.getFurnitureSortedPropertyName();
         const oldDescending = this.home.isFurnitureDescendingSorted();
         let descending = false;
-        if (furniturePropertyName == null) {
-            throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:678)
-        }
+        Objects.requireTarget(furniturePropertyName, "String.equals(Object)", "furniturePropertyName"); // defect 417 (FC:678)
         let sortedPropertyName: string | null = furniturePropertyName;
         if (furniturePropertyName === oldPropertyName) {
             if (oldDescending) {

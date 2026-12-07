@@ -32,7 +32,6 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
 
     // The statics of HPF:45-49 and the comparators of its static initializer (HPF:71-258): plain initializers, none of which reads
     // another class at load but the Collator and Math.toRadians bridges of core.js, loaded first
-    private static readonly TWICE_PI: number = 2 * Math.PI;
 
     private static readonly STRAIGHT_WALL_ANGLE_MARGIN: number = Math.toRadians(1);
 
@@ -520,7 +519,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setCatalogId(catalogId: string | null): void {
-        if (catalogId !== this.catalogId && (catalogId == null || !(catalogId === this.catalogId))) {
+        if (catalogId !== this.catalogId) {
             const oldCatalogId = this.catalogId;
             this.catalogId = catalogId;
             this.firePropertyChange("CATALOG_ID", oldCatalogId, catalogId);
@@ -539,7 +538,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setName(name: string | null): void {
-        if (name !== this.name && (name == null || !(name === this.name))) {
+        if (name !== this.name) {
             const oldName = this.name;
             this.name = name;
             this.firePropertyChange("NAME", oldName, name);
@@ -637,7 +636,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setNameAngle(nameAngle: number): void {
         nameAngle = Math.fround(nameAngle); // Java's float parameter (defect 290)
-        nameAngle = HomePieceOfFurniture.toPositiveAngle(nameAngle);
+        nameAngle = HomeObject.toPositiveAngle(nameAngle);
         if (nameAngle !== this.nameAngle) {
             const oldNameAngle = this.nameAngle;
             this.nameAngle = nameAngle;
@@ -658,7 +657,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setDescription(description: string | null): void {
-        if (description !== this.description && (description == null || !(description === this.description))) {
+        if (description !== this.description) {
             const oldDescription = this.description;
             this.description = description;
             this.firePropertyChange("DESCRIPTION", oldDescription, description);
@@ -677,7 +676,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setInformation(information: string | null): void {
-        if (information !== this.information && (information == null || !(information === this.information))) {
+        if (information !== this.information) {
             const oldInformation = this.information;
             this.information = information;
             this.firePropertyChange("INFORMATION", oldInformation, information);
@@ -696,7 +695,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * will receive a change notification.
      */
     public setCreator(creator: string | null): void {
-        if (creator !== this.creator && (creator == null || !(creator === this.creator))) {
+        if (creator !== this.creator) {
             const oldCreator = this.creator;
             this.creator = creator;
             this.firePropertyChange("CREATOR", oldCreator, creator);
@@ -715,7 +714,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setLicense(license: string | null): void {
-        if (license !== this.license && (license == null || !(license === this.license))) {
+        if (license !== this.license) {
             const oldLicense = this.license;
             this.license = license;
             this.firePropertyChange("LICENSE", oldLicense, license);
@@ -1060,7 +1059,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setColor(color: number | null): void {
         if (this.isTexturable()) {
-            if (color !== this.color && (color == null || !(color === this.color))) {
+            if (color !== this.color) {
                 const oldColor = this.color;
                 this.color = color;
                 this.firePropertyChange("COLOR", oldColor, color);
@@ -1238,7 +1237,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setCurrency(currency: string | null): void {
-        if (currency !== this.currency && (currency == null || !(currency === this.currency))) {
+        if (currency !== this.currency) {
             const oldCurrency = this.currency;
             this.currency = currency;
             this.firePropertyChange("CURRENCY", oldCurrency, currency);
@@ -1318,7 +1317,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setAngle(angle: number): void {
         angle = Math.fround(angle); // Java's float parameter (defect 290)
-        angle = HomePieceOfFurniture.toPositiveAngle(angle);
+        angle = HomeObject.toPositiveAngle(angle);
         if (angle !== this.angle) {
             const oldAngle = this.angle;
             this.angle = angle;
@@ -1341,7 +1340,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public setPitch(pitch: number): void {
         pitch = Math.fround(pitch); // Java's float parameter (defect 290)
         if (this.isHorizontallyRotatable()) {
-            pitch = HomePieceOfFurniture.toPositiveAngle(pitch);
+            pitch = HomeObject.toPositiveAngle(pitch);
             if (pitch !== this.pitch) {
                 const oldPitch = this.pitch;
                 this.pitch = pitch;
@@ -1367,7 +1366,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public setRoll(roll: number): void {
         roll = Math.fround(roll); // Java's float parameter (defect 290)
         if (this.isHorizontallyRotatable()) {
-            roll = HomePieceOfFurniture.toPositiveAngle(roll);
+            roll = HomeObject.toPositiveAngle(roll);
             if (roll !== this.roll) {
                 const oldRoll = this.roll;
                 this.roll = roll;
@@ -1529,8 +1528,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * will receive a change notification.
      */
     public setStaircaseCutOutShape(staircaseCutOutShape: string | null): void {
-        if (staircaseCutOutShape !== this.staircaseCutOutShape
-                && (staircaseCutOutShape == null || !(staircaseCutOutShape === this.staircaseCutOutShape))) {
+        if (staircaseCutOutShape !== this.staircaseCutOutShape) {
             const oldCutOutShape = this.staircaseCutOutShape;
             this.staircaseCutOutShape = staircaseCutOutShape;
             this.firePropertyChange("STAIRCASE_CUT_OUT_SHAPE", oldCutOutShape, staircaseCutOutShape);
@@ -1805,7 +1803,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public static getFurnitureComparator(property: string | null): HomePieceOfFurniture.Comparator | null {
         // HashMap.get: null for null or for a name that is no sortable property
         const comparator = property != null ? HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS.get(property) : undefined;
-        return comparator !== undefined ? comparator : null;
+        return comparator === undefined ? null : comparator;
     }
 
     /**
@@ -1815,14 +1813,6 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public static isSortableProperty(name: string): boolean {
         return HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS.has(name);
-    }
-
-    /**
-     * Returns <code>angle</code> brought between 0 and 2 PI, <code>(float)</code> as Java casts it (HPF:661 the name angle, defect 264;
-     * 1374 the angle, defect 263; 1399 the pitch, defect 265; 1427 the roll, defect 266).
-     */
-    private static toPositiveAngle(angle: number): number {
-        return Math.fround((angle % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
     }
 }
 HomePieceOfFurniture["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.PieceOfFurniture",

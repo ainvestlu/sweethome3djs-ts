@@ -161,17 +161,13 @@ class WallController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: WallController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null'); // defect 383
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()", "property"); // defect 383
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: WallController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null'); // defect 383
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()", "property"); // defect 383
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
@@ -480,9 +476,7 @@ class WallController implements Controller {
                 if (otherPattern == null) {
                     otherPattern = this.preferences.getWallPattern();
                 }
-                if (pattern == null) {
-                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.TextureImage.equals(Object)" because "pattern" is null'); // defect 387
-                }
+                Objects.requireTarget(pattern, "com.eteks.sweethome3d.model.TextureImage.equals(Object)", "pattern"); // defect 387
                 if (!Objects.equals(pattern, otherPattern)) {
                     pattern = null;
                     break;

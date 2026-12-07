@@ -354,9 +354,7 @@ class Home {
      * @param level  the level to add
      */
     public addLevel(level: Level | null): void {
-        if (level == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevationIndex()" because "level" is null');
-        }
+        Objects.requireTarget(level, "com.eteks.sweethome3d.model.Level.getElevationIndex()", "level");
         if (level.getElevationIndex() < 0) {
             // Search elevation index of the added level
             let elevationIndex = 0;
@@ -1287,9 +1285,7 @@ class Home {
      * additional properties of a home made by Home(Home)).
      */
     private static unmodifiableList(list: ObjectProperty[] | null): ObjectProperty[] {
-        if (list == null) {
-            throw new TypeError('Cannot invoke "java.util.List.getClass()" because "list" is null');
-        }
+        Objects.requireTarget(list, "java.util.List.getClass()", "list");
         return list.slice(0);
     }
 
@@ -1434,15 +1430,21 @@ class Home {
     public getNumericProperty(name: string | null): number | null {
         const value = this.getProperty(name);
         if (value != null) {
-            // HJ:1855-1862: Long.parseLong (core.js, Java's: its digits read by Character.digit), else Double.parseDouble; only
-            // a NumberFormatException is caught
+            // HJ:1855-1862: Long.parseLong, else Double.parseDouble (both core.js, Java's); only a NumberFormatException is caught
             try {
-                return Long.parseLong(value);
+                try {
+                    return Long.parseLong(value);
+                } catch (ex) {
+                    if (!(ex instanceof NumberFormatException)) {
+                        throw ex;
+                    }
+                    return Double.parseDouble(value);
+                }
             } catch (ex) {
                 if (!(ex instanceof NumberFormatException)) {
                     throw ex;
                 }
-                return Home.parseDouble(value);
+                return null;
             }
         }
         return null;
@@ -1855,65 +1857,6 @@ class Home {
     }
 
 
-    /**
-     * Returns the double <code>value</code> holds, or <code>null</code> where Java's <code>Double.parseDouble</code> throws a
-     * NumberFormatException: the text without the characters up to U+0020 at its ends (String.trim), an optional sign, then NaN,
-     * Infinity, a decimal number with an optional exponent or a hexadecimal one with a binary exponent, and an optional f, F, d or
-     * D; the nearest double (FloatingDecimal.readJavaFormatString).
-     */
-    private static parseDouble(value: string): number | null {
-        const text = JavaString.trim(value);
-        const special = /^([+-]?)(NaN|Infinity)$/.exec(text);
-        if (special != null) {
-            return special[2] === "NaN" ? NaN : special[1] === "-" ? -Infinity : Infinity;
-        }
-        const decimal = /^([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)[fFdD]?$/.exec(text);
-        if (decimal != null) {
-            return Number(decimal[1]);
-        }
-        const hexadecimal = /^([+-]?)0[xX]([0-9a-fA-F]*)\.?([0-9a-fA-F]*)[pP]([+-]?[0-9]+)[fFdD]?$/.exec(text);
-        if (hexadecimal != null && hexadecimal[2].length + hexadecimal[3].length > 0) {
-            const magnitude = Home.hexadecimalValue(hexadecimal[2] + hexadecimal[3], hexadecimal[4], hexadecimal[3].length);
-            return hexadecimal[1] === "-" ? -magnitude : magnitude;
-        }
-        return null;
-    }
-
-    /**
-     * Returns the double nearest the hexadecimal <code>digits</code> times 2 to the power <code>exponent</code> (decimal digits)
-     * less 4 per fraction digit, rounded half to even as Java's FloatingDecimal.parseHexString rounds it, subnormals included.
-     */
-    private static hexadecimalValue(digits: string, exponent: string, fractionDigits: number): number {
-        let bits = "";
-        for (let i = 0; i < digits.length; i++) {
-            bits += ("000" + parseInt(digits.charAt(i), 16).toString(2)).slice(-4);
-        }
-        const first = bits.indexOf("1");
-        if (first < 0) {
-            return 0;
-        }
-        bits = bits.substring(first);
-        // the exponent of the leading 1; an exponent of more than 9 digits is beyond every double either way
-        const binaryExponent = (exponent.replace(/^[+-]?0*/, "").length > 9 ? (exponent.charAt(0) === "-" ? -1E9 : 1E9) : parseInt(exponent, 10))
-            - 4 * fractionDigits + bits.length - 1;
-        if (binaryExponent > 1023) {
-            return Infinity;
-        }
-        // 53 significant bits for a normal double, fewer below 2^-1022 (a subnormal ends at 2^-1074)
-        const kept = binaryExponent >= -1022 ? 53 : 53 - (-1022 - binaryExponent);
-        if (kept < 0) {
-            return 0;
-        }
-        let mantissa = kept > 0 ? parseInt(bits.substring(0, Math.min(kept, bits.length)), 2) * Math.pow(2, Math.max(0, kept - bits.length)) : 0;
-        const rest = bits.substring(Math.min(kept, bits.length));
-        if (rest.charAt(0) === "1" && (rest.indexOf("1", 1) > 0 || mantissa % 2 === 1)) {
-            mantissa++;
-        }
-        // the scale of the last kept bit; mantissa * 2^scale is a double (2^53 after a carry stays exact)
-        const scale = binaryExponent - kept + 1;
-        const half = Math.floor(scale / 2);
-        return mantissa * Math.pow(2, half) * Math.pow(2, scale - half);
-    }
 }
 
 namespace Home {

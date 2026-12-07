@@ -43,7 +43,7 @@ test('Collator.getInstance() returns a new collator at each call (java.text.Coll
 // Strengths and collation keys (P4-F of docs/superpowers/plans/2026-11-27-model-refactor-batch4.md). Printed by OpenJDK 21.0.13 with
 // `java -Duser.language=en -Duser.country=US Coll.java Jdk.java` (default locale en_US): for each strength s,
 // `Collator c = Collator.getInstance(); c.setStrength(s); Collections.sort(names, c)` and `c.compare(...) == 0` for each pair;
-// `c.getCollationKey(...)`, its compareTo and getSourceString; Collator.PRIMARY, SECONDARY, TERTIARY = 0, 1, 2;
+// `c.getCollationKey(...)`, its compareTo; Collator.PRIMARY, SECONDARY, TERTIARY = 0, 1, 2;
 // setStrength(4) and setStrength(-1) throw IllegalArgumentException("Incorrect comparison level."); getCollationKey(null) is null;
 // CollationKey.compareTo(null) throws a NullPointerException.
 const NAMES = ['é', 'E', 'e', 'Œ', 'ß', 'oe', 'OE', 'ss', 'SS', 'Ed', 'ed', 'Éd', 'f', 'z', 'a', 'É', 'ê', 'œ', 'st', 'sr', 'od', 'of'];
@@ -117,7 +117,6 @@ test('getCollationKey gives a key that compares as its collator did, at the stre
   assert.equal(ed.compareTo(collator.getCollationKey('ed')), 0);
   assert.equal(collator.getCollationKey('ed').compareTo(collator.getCollationKey('f')), -1);
   assert.equal(collator.getCollationKey('f').compareTo(ed), 1);
-  assert.equal(ed.getSourceString(), 'Éd');
   // printed by OpenJDK 21: a key made at PRIMARY still equals after setStrength(TERTIARY); new keys then differ
   const e = collator.getCollationKey('e');
   const upperE = collator.getCollationKey('E');

@@ -74,25 +74,16 @@ abstract class AbstractPhotoController implements Controller {
      * <code>Property</code> overload; the one support of the JS edition serves them all.
      */
     public addPropertyChangeListener(property: AbstractPhotoController.AnyProperty, listener: Home.Listener): void {
-        this.requireProperty(property);
+        // property.name(): the <code>Property</code> enum of this controller's own class (each Java class has its own overload, defect 322)
+        Objects.requireTarget(property, Objects.getClassName(this) + "$Property.name()", "property");
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller (see {@link #addPropertyChangeListener}). */
     public removePropertyChangeListener(property: AbstractPhotoController.AnyProperty, listener: Home.Listener): void {
-        this.requireProperty(property);
+        // property.name(): the <code>Property</code> enum of this controller's own class (each Java class has its own overload, defect 322)
+        Objects.requireTarget(property, Objects.getClassName(this) + "$Property.name()", "property");
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
-    }
-
-    /**
-     * Java's <code>property.name()</code> of the add and remove methods: a null property throws a NullPointerException naming the
-     * <code>Property</code> enum of this controller's own class (each Java class has its own overload, defect 322).
-     */
-    private requireProperty(property: AbstractPhotoController.AnyProperty | null): void {
-        if (property == null) {
-            const javaClass = (this.constructor as { __class?: string }).__class;
-            throw new TypeError(`Cannot invoke "${javaClass}$Property.name()" because "property" is null`);
-        }
     }
 
     /**

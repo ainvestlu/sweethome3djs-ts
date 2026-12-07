@@ -87,3 +87,22 @@ test('Arrays.deepEquals compares other elements as Objects.equals and the same a
   outer2[0] = self;
   assert.equal(Arrays.deepEquals(outer1, outer2), true);
 });
+
+test('Arrays.deepCopy copies a two-dimensional array and each of its rows, the elements as they are (the deepCopy of Room.java:227, Polyline.java:213 and CatalogPieceOfFurniture.java:1019)', () => {
+  // a float [][] copied with clone() on every row: new arrays at both levels, the values untouched (a double stays a double: nothing is rounded)
+  const source = A([A([1, 0.1]), A([-0, NaN]), A([])]);
+  const copy = Arrays.deepCopy(source);
+  assert.notEqual(copy, source);
+  assert.equal(copy.length, 3);
+  for (let i = 0; i < 3; i++) {
+    assert.notEqual(copy[i], source[i]);
+    assert.equal(copy[i].length, source[i].length);
+  }
+  assert.deepEqual([copy[0][1], Object.is(copy[1][0], -0), Number.isNaN(copy[1][1])], [0.1, true, true]);
+  // changing the copy leaves the source alone
+  copy[0][0] = 5;
+  assert.equal(source[0][0], 1);
+  assert.equal(Arrays.deepCopy(A([])).length, 0);
+  // a null array is Java's NullPointerException, a TypeError
+  assert.throws(() => Arrays.deepCopy(null), (e) => e.name === 'TypeError');
+});

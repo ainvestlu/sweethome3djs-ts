@@ -92,17 +92,13 @@ class TextureChoiceController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: TextureChoiceController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.TextureChoiceController$Property.name()" because "property" is null');
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.TextureChoiceController$Property.name()", "property");
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: TextureChoiceController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.TextureChoiceController$Property.name()" because "property" is null');
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.TextureChoiceController$Property.name()", "property");
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
@@ -182,9 +178,7 @@ class TextureChoiceController implements Controller {
             // Java evaluates recentTexture.getImage(), then the argument texture.getImage(), and only then calls equals on the first
             // (defect 317: the null checks follow that order)
             const recentImage = recentTextures[i].getImage();
-            if (texture == null) {
-                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.TextureImage.getImage()" because "texture" is null');
-            }
+            Objects.requireTarget(texture, "com.eteks.sweethome3d.model.TextureImage.getImage()", "texture");
             const image = texture.getImage();
             if (recentImage == null) {
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of "com.eteks.sweethome3d.model.TextureImage.getImage()" is null');

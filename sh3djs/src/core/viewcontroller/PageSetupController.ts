@@ -65,17 +65,13 @@ class PageSetupController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: PageSetupController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()" because "property" is null');
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()", "property");
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: PageSetupController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()" because "property" is null');
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()", "property");
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 

@@ -207,6 +207,17 @@ declare namespace Objects {
      * <code>Object.equals</code> dispatch. A number compares as <code>Float.equals</code> does (the bits).
      */
     function equals(value1: unknown, value2: unknown): boolean;
+    /**
+     * Throws what Java throws when a method is invoked on a null, a NullPointerException (a TypeError) with OpenJDK 21's helpful message
+     * <code>Cannot invoke "<i>invocation</i>" because "<i>name</i>" is null</code>, when <code>value</code> is null or undefined
+     * (not a method of java.util.Objects).
+     */
+    function requireTarget(value: unknown, invocation: string, name: string): asserts value is NonNullable<typeof value>;
+    /**
+     * Returns the name of <code>object.getClass().getName()</code>: the Java name of a class of the core, else its constructor's name,
+     * <code>java.lang.Object</code> for an object without a constructor (not a method of java.util.Objects).
+     */
+    function getClassName(object: unknown): string;
 }
 
 /**
@@ -246,6 +257,8 @@ declare namespace Arrays {
     function equals(a1: ReadonlyArray<unknown> | null, a2: ReadonlyArray<unknown> | null): boolean;
     /** Returns <code>true</code> if both arrays are null, or neither is and they are equal as Arrays.equals says, nested arrays deeply. */
     function deepEquals(a1: ReadonlyArray<unknown> | null, a2: ReadonlyArray<unknown> | null): boolean;
+    /** Returns a copy of a two-dimensional array and of each of its rows, the elements as they are (the private <code>deepCopy</code> of Java's classes). */
+    function deepCopy<T>(array: ReadonlyArray<ReadonlyArray<T>>): T[][];
 }
 
 /**
@@ -307,7 +320,6 @@ declare namespace Collator {
      * (another strength throws UnsupportedOperationException).
      */
     interface CollationKey {
-        getSourceString(): string;
         compareTo(target: Collator.CollationKey | null): number;
         toByteArray(): number[];
     }
@@ -457,6 +469,10 @@ declare namespace Float {
     function toFloatArray(values: number[]): number[];
     /** As <code>toFloatArray</code>, for Java's <code>float [][]</code> (the rows of a rounded copy are copied too). */
     function toFloatArray2D(values: number[][]): number[][];
+    /** Returns a new array of the elements of <code>values</code> rounded to floats: a copy of Java's <code>float []</code>. */
+    function copyOf(values: ReadonlyArray<number>): number[];
+    /** As <code>copyOf</code>, for Java's <code>float [][]</code> (new rows). */
+    function copyOf2D(values: ReadonlyArray<ReadonlyArray<number>>): number[][];
     /**
      * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws OpenJDK 21's NullPointerException,
      * <code>because</code> being what its message names (<code>"this.x"</code>, <code>the return value of "C.m()"</code>).
@@ -472,6 +488,11 @@ declare namespace Float {
 declare namespace Double {
     /** Returns -1, 0 or 1 as <code>value1</code> is less than, equal to or greater than <code>value2</code>: -0 is less than 0, NaN greater than every number. */
     function compare(value1: number, value2: number): number;
+    /**
+     * Returns the double Java's <code>Double.parseDouble</code> reads from <code>text</code> (rounded once to the nearest double, the grammar of
+     * <code>Float.parseFloat</code>), or throws its NumberFormatException with Java's message; a null text throws Java's NullPointerException, a TypeError.
+     */
+    function parseDouble(text: string): number;
 }
 
 /**

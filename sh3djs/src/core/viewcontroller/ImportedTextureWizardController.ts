@@ -196,10 +196,7 @@ class ImportedTextureWizardController extends WizardController<ImportedTextureWi
         if (name !== this.name) {
             const oldName = this.name;
             this.name = name;
-            // Java's own test (ITWC:233): the support is never null here
-            if (this.propertyChangeSupport != null) {
-                this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
-            }
+            this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
         }
     }
 
@@ -227,10 +224,7 @@ class ImportedTextureWizardController extends WizardController<ImportedTextureWi
         if (creator !== this.creator) {
             const oldCreator = this.creator;
             this.creator = creator;
-            // Java's own test (ITWC:273): the support is never null here
-            if (this.propertyChangeSupport != null) {
-                this.propertyChangeSupport.firePropertyChange("CREATOR", oldCreator, creator);
-            }
+            this.propertyChangeSupport.firePropertyChange("CREATOR", oldCreator, creator);
         }
     }
 

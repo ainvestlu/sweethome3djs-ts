@@ -129,7 +129,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         // TypeScript refuses field initializers there (TS2401)
         if (arguments.length === 1) {
             super(HomeObject.createId("polyline"));
-            this.points = Polyline.deepCopy(idOrPoints as number[][]);
+            this.points = Arrays.deepCopy(idOrPoints as number[][]);
             this.thickness = 1;
             this.capStyle = Polyline.CapStyle.BUTT;
             this.joinStyle = Polyline.JoinStyle.MITER;
@@ -141,7 +141,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             this.color = Polyline.DEFAULT_COLOR;
         } else if (arguments.length === 2) {
             super(idOrPoints as string | null);
-            this.points = Polyline.deepCopy(pointsOrThickness as number[][]);
+            this.points = Arrays.deepCopy(pointsOrThickness as number[][]);
             this.thickness = 1;
             this.capStyle = Polyline.CapStyle.BUTT;
             this.joinStyle = Polyline.JoinStyle.MITER;
@@ -153,7 +153,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             this.color = Polyline.DEFAULT_COLOR;
         } else if (arguments.length === 9) {
             super(HomeObject.createId("polyline"));
-            this.points = Polyline.deepCopy(idOrPoints as number[][]);
+            this.points = Arrays.deepCopy(idOrPoints as number[][]);
             this.thickness = pointsOrThickness as number;
             this.capStyle = thicknessOrCapStyle as Polyline.CapStyle | null;
             this.joinStyle = capStyleOrJoinStyle as Polyline.JoinStyle | null;
@@ -165,7 +165,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             this.color = arrowStyleOrClosedPathOrColor as number;
         } else if (arguments.length === 10) {
             super(HomeObject.createId("polyline"));
-            this.points = Polyline.deepCopy(idOrPoints as number[][]);
+            this.points = Arrays.deepCopy(idOrPoints as number[][]);
             this.thickness = pointsOrThickness as number;
             this.capStyle = thicknessOrCapStyle as Polyline.CapStyle | null;
             this.joinStyle = capStyleOrJoinStyle as Polyline.JoinStyle | null;
@@ -177,7 +177,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             this.color = closedPathOrColor as number;
         } else {
             super(idOrPoints as string | null);
-            this.points = Polyline.deepCopy(pointsOrThickness as number[][]);
+            this.points = Arrays.deepCopy(pointsOrThickness as number[][]);
             this.thickness = thicknessOrCapStyle as number;
             this.capStyle = capStyleOrJoinStyle as Polyline.CapStyle | null;
             this.joinStyle = joinStyleOrDashStyle as Polyline.JoinStyle | null;
@@ -206,17 +206,12 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
 
     /** Returns a copy of the points of the polygon matching this polyline: an array of the (x,y) coordinates of its points. */
     public getPoints(): number[][] {
-        return Polyline.deepCopy(this.points);
+        return Arrays.deepCopy(this.points);
     }
 
     /** Returns the number of points of the polygon matching this polyline. */
     public getPointCount(): number {
         return this.points.length;
-    }
-
-    /** Returns a copy of <code>points</code> and of each of its points, so that no caller shares an array with this polyline. */
-    private static deepCopy(points: number[][]): number[][] {
-        return points.map((point) => point.slice(0));
     }
 
     /**
@@ -234,7 +229,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     /** Updates the points of the polygon matching this polyline with a copy of <code>points</code>, and fires the given array. */
     private updatePoints(points: number[][]): void {
         const oldPoints = this.points;
-        this.points = Polyline.deepCopy(points);
+        this.points = Arrays.deepCopy(points);
         this.clearCaches();
         this.firePropertyChange("POINTS", oldPoints, points);
     }
@@ -255,7 +250,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         // the points kept are the same arrays, never changed in place (setPoint changes a copy)
         this.points = oldPoints.slice(0, index).concat([[x, y]], oldPoints.slice(index));
         this.clearCaches();
-        this.firePropertyChange("POINTS", oldPoints, Polyline.deepCopy(this.points));
+        this.firePropertyChange("POINTS", oldPoints, Arrays.deepCopy(this.points));
     }
 
     /**
@@ -273,13 +268,13 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 74)
         if (Polyline.coordinate(point, 0) !== x || Polyline.coordinate(point, 1) !== y) {
             const oldPoints = this.points;
-            this.points = Polyline.deepCopy(this.points);
+            this.points = Arrays.deepCopy(this.points);
             const newPoint = this.points[index];
             newPoint[0] = x;
             // as Java, a point of one coordinate throws here, the points already replaced by the copy holding x
             newPoint[Objects.checkArrayIndex(1, newPoint.length)] = y;
             this.clearCaches();
-            this.firePropertyChange("POINTS", oldPoints, Polyline.deepCopy(this.points));
+            this.firePropertyChange("POINTS", oldPoints, Arrays.deepCopy(this.points));
         }
     }
 
@@ -294,7 +289,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         const oldPoints = this.points;
         this.points = oldPoints.slice(0, index).concat(oldPoints.slice(index + 1));
         this.clearCaches();
-        this.firePropertyChange("POINTS", oldPoints, Polyline.deepCopy(this.points));
+        this.firePropertyChange("POINTS", oldPoints, Arrays.deepCopy(this.points));
     }
 
     /** Returns the thickness of this polyline. */
@@ -427,9 +422,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         }
         if (!Arrays.equals(dashPattern, this.dashPattern)) {
             const oldDashPattern = this.getDashPattern();
-            if (dashPattern == null) {
-                throw new TypeError('Cannot invoke "[F.clone()" because "dashPattern" is null');
-            }
+            Objects.requireTarget(dashPattern, "[F.clone()", "dashPattern");
             this.dashPattern = dashPattern.slice(0);
             this.firePropertyChange("DASH_PATTERN", oldDashPattern, dashPattern);
             // Always emit a DASH_STYLE change to let existing listeners know that the pattern change

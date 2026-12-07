@@ -102,9 +102,7 @@ class PhotosController extends AbstractPhotoController {
 
     /** Sets the selected cameras to create photos. */
     public setSelectedCameras(selectedCameras: Camera[]): void {
-        if (selectedCameras == null) {
-            throw new TypeError('Cannot invoke "java.util.List.equals(Object)" because "selectedCameras" is null');
-        }
+        Objects.requireTarget(selectedCameras, "java.util.List.equals(Object)", "selectedCameras");
         if (!Arrays.equals(selectedCameras, this.selectedCameras)) {
             const oldSelectedCameras = this.selectedCameras;
             this.selectedCameras = selectedCameras.slice(0);

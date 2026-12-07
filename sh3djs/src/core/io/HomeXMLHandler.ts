@@ -609,10 +609,8 @@ class HomeXMLHandler extends DefaultHandler {
                 observerCamera.setTime(camera.getTime());
                 observerCamera.setLens(camera.getLens());
                 if (!(camera instanceof ObserverCamera)) {
-                    // camera.getClass().getName(): the Java name of a class of the core, else the name of the constructor (a class a
-                    // resolveObject override made)
-                    const type = camera.constructor as HomeObject.JavaClass;
-                    throw ClassCastException.cannotCast(type.__class != null ? type.__class : type.name, "com.eteks.sweethome3d.model.ObserverCamera");
+                    // a class a resolveObject override made has no Java name: its constructor's
+                    throw ClassCastException.cannotCast(Objects.getClassName(camera), "com.eteks.sweethome3d.model.ObserverCamera");
                 }
                 observerCamera.setFixedSize(camera.isFixedSize());
             } else if ("storedCamera" === attribute) {
@@ -1279,23 +1277,22 @@ class HomeXMLHandler extends DefaultHandler {
             if (piece instanceof HomeLight && HomeXMLHandler.get(attributes, "power") != null) {
                 piece.setPower(this.parseFloat(attributes, "power"));
             } else if (piece instanceof HomeDoorOrWindow && ("doorOrWindow" === elementName)) {
-                const doorOrWindow: HomeDoorOrWindow = piece;
-                doorOrWindow.setBoundToWall(!("false" === HomeXMLHandler.get(attributes, "boundToWall")));
+                piece.setBoundToWall(!("false" === HomeXMLHandler.get(attributes, "boundToWall")));
                 const wallWidth: number | null = this.parseOptionalFloat(attributes, "wallWidth");
                 if (wallWidth != null) {
-                    doorOrWindow.setWallWidth(wallWidth);
+                    piece.setWallWidth(wallWidth);
                 }
                 const wallLeft: number | null = this.parseOptionalFloat(attributes, "wallLeft");
                 if (wallLeft != null) {
-                    doorOrWindow.setWallLeft(wallLeft);
+                    piece.setWallLeft(wallLeft);
                 }
                 const wallHeight: number | null = this.parseOptionalFloat(attributes, "wallHeight");
                 if (wallHeight != null) {
-                    doorOrWindow.setWallHeight(wallHeight);
+                    piece.setWallHeight(wallHeight);
                 }
                 const wallTop: number | null = this.parseOptionalFloat(attributes, "wallTop");
                 if (wallTop != null) {
-                    doorOrWindow.setWallTop(wallTop);
+                    piece.setWallTop(wallTop);
                 }
             }
         } else {

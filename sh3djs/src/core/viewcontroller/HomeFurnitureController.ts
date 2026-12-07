@@ -243,17 +243,13 @@ class HomeFurnitureController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: HomeFurnitureController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()" because "property" is null'); // defect 433
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()", "property"); // defect 433
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: HomeFurnitureController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()" because "property" is null'); // defect 433
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController$Property.name()", "property"); // defect 433
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
@@ -1857,7 +1853,7 @@ class HomeFurnitureController implements Controller {
             if (modification.lightPower != null) {
                 // (HomeLight)piece (HFC:2118): a piece that is not a light is a ClassCastException (defect 435)
                 if (!(piece instanceof HomeLight)) {
-                    throw ClassCastException.cannotCast((piece.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomeLight");
+                    throw ClassCastException.cannotCast(Objects.getClassName(piece), "com.eteks.sweethome3d.model.HomeLight");
                 }
                 piece.setPower(modification.lightPower);
             }

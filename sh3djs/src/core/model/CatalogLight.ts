@@ -112,7 +112,7 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
                 dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0,
                 modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null,
                 null);
-            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSources = CatalogPieceOfFurniture.copyOrEmpty(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
             this.lightSourceMaterialNames = CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES;
         } else if (args.length === 30) {
             // CL:408-422: no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no license nor content (CL:473-477)
@@ -123,7 +123,7 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
                 dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0,
                 modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency,
                 properties, null);
-            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSources = CatalogPieceOfFurniture.copyOrEmpty(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
             this.lightSourceMaterialNames = CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES;
         } else if (args.length === 31) {
             // CL:464-478: no license nor content (CL:473-477)
@@ -134,8 +134,8 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
             super(id, name, description, information, null, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
                 dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable,
                 texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, null);
-            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
-            this.lightSourceMaterialNames = CatalogLight.copyOf(lightSourceMaterialNames, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
+            this.lightSources = CatalogPieceOfFurniture.copyOrEmpty(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogPieceOfFurniture.copyOrEmpty(lightSourceMaterialNames, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
         } else {
             // CL:522-545
             const [id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
@@ -145,14 +145,9 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
             super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
                 elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,
                 deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
-            this.lightSourceMaterialNames = CatalogLight.copyOf(lightSourceMaterialNames, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
+            this.lightSources = CatalogPieceOfFurniture.copyOrEmpty(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogPieceOfFurniture.copyOrEmpty(lightSourceMaterialNames, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
         }
-    }
-
-    /** Returns a copy of the given array, or the shared empty one for a null or empty array (CL:538-543). */
-    private static copyOf<T>(array: T[] | null, empty: T[]): T[] {
-        return array != null && array.length > 0 ? array.slice(0) : empty;
     }
 
     /**

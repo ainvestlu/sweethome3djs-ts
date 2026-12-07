@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2572,
+    "callsMatched": 2061,
     "callsDefect": 1,
     "callsUnverified": 62,
     "callsByName": 148,
@@ -798,7 +798,7 @@
     "line": 1077,
     "adapter": "kept",
     "members": [
-      {"id":"GeographicPoint(float,float)","kind":"constructor","access":"public","line":1081,"adapter":"kept","scope":"wave1","ts":"method","calls":512,"tests":[{"file":"tests/unit/core/model/Compass.test.mjs","test":"Compass.GeographicPoint(float, float) keeps the latitude then the longitude in degrees"}]},
+      {"id":"GeographicPoint(float,float)","kind":"constructor","access":"public","line":1081,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/model/Compass.test.mjs","test":"Compass.GeographicPoint(float, float) keeps the latitude then the longitude in degrees"}]},
       {"id":"getLatitudeInDegrees()","kind":"method","access":"public","line":1086,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getLongitudeInDegrees()","kind":"method","access":"public","line":1090,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]

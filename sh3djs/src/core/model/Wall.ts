@@ -648,6 +648,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /**
      * Returns a copy of the points of each corner of this wall, possibly including its baseboards: for a straight wall, the points at
      * index 0 and 3 are at its start, those at index 1 and 2 at its end. The corners are Java's floats (defects 92-95).
+     * Joined walls share rows of their caches (Review Focus 3), so no caller may get a cache's own arrays.
      * @java getPoints()
      * @java getPoints(boolean)
      */
@@ -656,21 +657,13 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             if (this.pointsIncludingBaseboardsCache == null) {
                 this.pointsIncludingBaseboardsCache = this.getShapePoints(true);
             }
-            return Wall.deepCopy(this.pointsIncludingBaseboardsCache);
+            return Arrays.deepCopy(this.pointsIncludingBaseboardsCache);
         } else {
             if (this.pointsCache == null) {
                 this.pointsCache = this.getShapePoints(false);
             }
-            return Wall.deepCopy(this.pointsCache);
+            return Arrays.deepCopy(this.pointsCache);
         }
-    }
-
-    /**
-     * Returns a copy of <code>points</code> and of each of its points: joined walls share rows of their caches (Review Focus 3), which
-     * no caller may get.
-     */
-    private static deepCopy(points: number[][]): number[][] {
-        return points.map((point) => point.slice(0));
     }
 
     /** Returns the corners of this wall, possibly including the thickness of its baseboards, cut where its sides meet the joined walls'. */

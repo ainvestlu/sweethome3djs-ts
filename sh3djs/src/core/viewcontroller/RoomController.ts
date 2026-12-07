@@ -153,17 +153,13 @@ class RoomController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: RoomController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null'); // defect 388
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()", "property"); // defect 388
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: RoomController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null'); // defect 388
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()", "property"); // defect 388
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
@@ -174,9 +170,7 @@ class RoomController implements Controller {
      * The implementation of this method always returns <code>true</code> except for <code>WALL</code> properties.
      */
     public isPropertyEditable(property: RoomController.Property): boolean {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.ordinal()" because "property" is null'); // defect 394
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.RoomController$Property.ordinal()", "property"); // defect 394
         switch (property) {
             case "SPLIT_SURROUNDING_WALLS":
             case "WALL_SIDES_COLOR":

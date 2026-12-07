@@ -183,7 +183,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             this.groupDoorOrWindow = piece.isDoorOrWindow() && this.groupDoorOrWindow;
             if (this.groupCurrency != null) {
                 const pieceCurrency = piece.getCurrency();
-                if (pieceCurrency == null || !(pieceCurrency === this.groupCurrency)) {
+                if (pieceCurrency !== this.groupCurrency) {
                     this.groupCurrency = null;
                 }
             }

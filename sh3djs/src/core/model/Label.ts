@@ -29,7 +29,6 @@ class Label extends HomeObject implements Selectable, Elevatable {
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
     public static readonly __transients: string[] = ['propertyChangeSupport'];
 
-    private static readonly TWICE_PI: number = 2 * Math.PI;
 
     private text: string | null;
 
@@ -205,7 +204,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      * <code>ANGLE</code> change when it is another one.
      */
     public setAngle(angle: number): void {
-        const positiveAngle = Label.toPositiveAngle(angle);
+        const positiveAngle = HomeObject.toPositiveAngle(Math.fround(angle)); // Java's float parameter (LB:236, defect 327)
         if (positiveAngle !== this.angle) {
             const oldAngle = this.angle;
             this.angle = positiveAngle;
@@ -226,21 +225,12 @@ class Label extends HomeObject implements Selectable, Elevatable {
      * between 0 and 2 PI, or <code>null</code>, and fires a <code>PITCH</code> change when it is another one.
      */
     public setPitch(pitch: number | null): void {
-        const positivePitch = pitch != null ? Label.toPositiveAngle(pitch) : pitch;
+        const positivePitch = pitch != null ? HomeObject.toPositiveAngle(Math.fround(pitch)) : pitch; // Java's float parameter (LB:262, defect 327)
         if (!Float.equals(positivePitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = positivePitch;
             this.firePropertyChange("PITCH", oldPitch, positivePitch);
         }
-    }
-
-    /**
-     * Returns <code>angle</code> between 0 and 2 PI, <code>(float)</code> as Java casts it (LB:238 for the angle, defect 260; LB:265
-     * for the pitch, defect 261), of the float the parameter holds (LB:236, :262, defect 327).
-     */
-    private static toPositiveAngle(angle: number): number {
-        angle = Math.fround(angle);
-        return Math.fround((angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
     }
 
     /** Returns the level which this label belongs to. */

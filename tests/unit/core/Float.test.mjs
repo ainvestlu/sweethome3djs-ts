@@ -261,3 +261,22 @@ test('Float.equals is true for two nulls, false for a null and a number either w
   assert.equal(Float.equals(null, 0), false);
   assert.equal(Float.equals(0, null), false);
 });
+
+test('Float.copyOf and Float.copyOf2D copy to new arrays of the floats of the elements, -0 and NaN kept (Java\'s float [] and float [][] copies)', () => {
+  const floats = ([1.5, -0, NaN]);
+  const copy = Float.copyOf(floats);
+  assert.notEqual(copy, floats);
+  assert.deepEqual([copy[0], Object.is(copy[1], -0), Number.isNaN(copy[2])], [1.5, true, true]);
+  // a double that is not a float becomes its float; the source is left alone
+  const doubles = ([0.1, 1 / 3]);
+  assert.deepEqual(Array.from(Float.copyOf(doubles)), [Math.fround(0.1), Math.fround(1 / 3)]);
+  assert.deepEqual(Array.from(doubles), [0.1, 1 / 3]);
+  const rows = [[0.1, 2], []];
+  const rowsCopy = Float.copyOf2D(rows);
+  assert.notEqual(rowsCopy, rows);
+  assert.notEqual(rowsCopy[0], rows[0]);
+  assert.deepEqual([Array.from(rowsCopy[0]), rowsCopy[1].length], [[Math.fround(0.1), 2], 0]);
+  assert.equal(rows[0][0], 0.1);
+  assert.throws(() => Float.copyOf(null), (e) => e instanceof PageTypeErrorF);
+  assert.throws(() => Float.copyOf2D(null), (e) => e instanceof PageTypeErrorF);
+});

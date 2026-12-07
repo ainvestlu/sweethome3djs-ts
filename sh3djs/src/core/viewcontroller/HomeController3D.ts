@@ -170,9 +170,7 @@ class HomeController3D implements Controller {
         // Don't keep two cameras with the same name or the same location
         for (let i = storedCameras.length - 1; i >= 0; i--) {
             const storedCamera = storedCameras[i];
-            if (name == null) {
-                throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null'); // defect 409
-            }
+            Objects.requireTarget(name, "String.equals(Object)", "name"); // defect 409
             if (name === storedCamera.getName()
                 || (camera.getX() === storedCamera.getX()
                     && camera.getY() === storedCamera.getY()
@@ -215,9 +213,7 @@ class HomeController3D implements Controller {
     /** Deletes the given list of cameras from the ones stored in home. */
     public deleteCameras(cameras: Camera[]): void {
         const homeStoredCameras = this.home.getStoredCameras();
-        if (cameras == null) {
-            throw new TypeError('Cannot invoke "java.util.List.size()" because "cameras" is null'); // defect 410
-        }
+        Objects.requireTarget(cameras, "java.util.List.size()", "cameras"); // defect 410
         if (homeStoredCameras.length < cameras.length) {
             // Java's ArrayList(int) refuses a negative capacity (defect 410)
             throw new IllegalArgumentException("Illegal Capacity: " + (homeStoredCameras.length - cameras.length));

@@ -293,7 +293,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param cutOutShape a SVG path element.
      */
     public setCutOutShape(cutOutShape: string | null): void {
-        if (cutOutShape !== this.cutOutShape && (cutOutShape == null || !(cutOutShape === this.cutOutShape))) {
+        if (cutOutShape !== this.cutOutShape) {
             const oldCutOutShape = this.cutOutShape;
             this.cutOutShape = cutOutShape;
             this.firePropertyChange("CUT_OUT_SHAPE", oldCutOutShape, cutOutShape);

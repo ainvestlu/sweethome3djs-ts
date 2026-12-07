@@ -426,10 +426,7 @@ class ImportedFurnitureWizardController extends WizardController<ImportedFurnitu
         if (name !== this.name) {
             const oldName = this.name;
             this.name = name;
-            // Java's own test (IFWC:492): the support is never null here
-            if (this.propertyChangeSupport != null) {
-                this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
-            }
+            this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
         }
     }
 
@@ -443,10 +440,7 @@ class ImportedFurnitureWizardController extends WizardController<ImportedFurnitu
         if (creator !== this.creator) {
             const oldCreator = this.creator;
             this.creator = creator;
-            // Java's own test (IFWC:513): the support is never null here
-            if (this.propertyChangeSupport != null) {
-                this.propertyChangeSupport.firePropertyChange("CREATOR", oldCreator, creator);
-            }
+            this.propertyChangeSupport.firePropertyChange("CREATOR", oldCreator, creator);
         }
     }
 
@@ -566,10 +560,7 @@ class ImportedFurnitureWizardController extends WizardController<ImportedFurnitu
         if (staircaseCutOutShape !== this.staircaseCutOutShape) {
             const oldStaircaseCutOutShape = this.staircaseCutOutShape;
             this.staircaseCutOutShape = staircaseCutOutShape;
-            // Java's own test (IFWC:661): the support is never null here
-            if (this.propertyChangeSupport != null) {
-                this.propertyChangeSupport.firePropertyChange("STAIRCASE_CUT_OUT_SHAPE", oldStaircaseCutOutShape, staircaseCutOutShape);
-            }
+            this.propertyChangeSupport.firePropertyChange("STAIRCASE_CUT_OUT_SHAPE", oldStaircaseCutOutShape, staircaseCutOutShape);
             if (this.staircaseCutOutShape != null) {
                 this.setDoorOrWindow(false);
                 this.setMovable(false);

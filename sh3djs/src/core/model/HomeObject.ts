@@ -29,6 +29,8 @@ abstract class HomeObject {
 
     private static readonly ID_DEFAULT_PREFIX: string = "object";
 
+    private static readonly TWICE_PI: number = 2 * Math.PI;
+
     private id: string;
 
     /**
@@ -204,7 +206,7 @@ abstract class HomeObject {
     public setProperty(name: string | null, value: Object | null): void {
         if (value != null && typeof value !== 'string' && !Objects.implementsInterface<Content>(value, "com.eteks.sweethome3d.model.Content")) {
             throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of class "
-                + HomeObject.getClassName(value));
+                + Objects.getClassName(value));
         }
         const oldValue = this.getPropertyValue(name);
         if (value == null) {
@@ -238,15 +240,13 @@ abstract class HomeObject {
     }
 
     /**
-     * Returns the name of the class of <code>value</code>: its Java name for a class of the core (<code>__class</code>), else the
-     * name of its constructor, or <code>java.lang.Object</code> for an object without one.
+     * Returns the float <code>angle</code> (a float already) brought between 0 and 2 PI, as Java casts it: <code>(float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI)</code>.
+     * Java writes that expression inline in <code>HomePieceOfFurniture</code>, <code>Room</code> and <code>Label</code>, each with a <code>TWICE_PI</code> of its own;
+     * the three share this one, which Java's <code>HomeObject</code> has no counterpart for
+     * (HPF:661, :1374, :1399, :1427, defects 263-266; Room.java:203, :448, defect 326; Label.java:238, :265, defects 260, 261).
      */
-    private static getClassName(value: Object): string {
-        const type = value.constructor as HomeObject.JavaClass | undefined;
-        if (type == null) {
-            return "java.lang.Object";
-        }
-        return type.__class != null ? type.__class : type.name;
+    protected static toPositiveAngle(angle: number): number {
+        return Math.fround((angle % HomeObject.TWICE_PI + HomeObject.TWICE_PI) % HomeObject.TWICE_PI);
     }
 
     /**

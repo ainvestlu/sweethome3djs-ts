@@ -52,14 +52,12 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
         } else if (object instanceof Level) {
             // HashMap.get: null for a level not stored (identity keys: Level has no equals)
             const id = this.levelIds.get(object);
-            return id !== undefined ? id : null;
+            return id === undefined ? null : id;
         } else if (object instanceof Wall) {
             const id = this.wallIds.get(object);
-            return id !== undefined ? id : null;
+            return id === undefined ? null : id;
         } else {
-            // object.getClass().getName(): the Java name of a class of the core, else the name of the constructor
-            const type = object.constructor as HomeObject.JavaClass;
-            throw new IllegalArgumentException("No Id provided for object of class " + (type.__class != null ? type.__class : type.name));
+            throw new IllegalArgumentException("No Id provided for object of class " + Objects.getClassName(object));
         }
     }
 
@@ -258,7 +256,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
      */
     writeTextStyle(writer: XMLWriter, textStyle: TextStyle | null, attributeName: string | null): void {
         if (textStyle != null) {
-            new HomeXMLExporter.HomeXMLExporter$12(this, attributeName).writeElement(writer, textStyle);
+            new HomeXMLExporter.HomeXMLExporter$12(attributeName).writeElement(writer, textStyle);
         }
     }
 
@@ -477,17 +475,16 @@ namespace HomeXMLExporter {
             writer.writeFloatAttribute("nameXOffset", piece.getNameXOffset(), 0);
             writer.writeFloatAttribute("nameYOffset", piece.getNameYOffset(), 0);
             if (piece instanceof HomeDoorOrWindow) {
-                const doorOrWindow = piece;
-                writer.writeFloatAttribute("wallThickness", doorOrWindow.getWallThickness(), 1);
-                writer.writeFloatAttribute("wallDistance", doorOrWindow.getWallDistance(), 0);
-                writer.writeFloatAttribute("wallWidth", doorOrWindow.getWallWidth(), 1);
-                writer.writeFloatAttribute("wallLeft", doorOrWindow.getWallLeft(), 0);
-                writer.writeFloatAttribute("wallHeight", doorOrWindow.getWallHeight(), 1);
-                writer.writeFloatAttribute("wallTop", doorOrWindow.getWallTop(), 0);
-                writer.writeAttribute("cutOutShape", doorOrWindow.getCutOutShape(), null);
-                writer.writeBooleanAttribute("wallCutOutOnBothSides", doorOrWindow.isWallCutOutOnBothSides(), false);
-                writer.writeBooleanAttribute("widthDepthDeformable", doorOrWindow.isWidthDepthDeformable(), true);
-                writer.writeBooleanAttribute("boundToWall", doorOrWindow.isBoundToWall(), true);
+                writer.writeFloatAttribute("wallThickness", piece.getWallThickness(), 1);
+                writer.writeFloatAttribute("wallDistance", piece.getWallDistance(), 0);
+                writer.writeFloatAttribute("wallWidth", piece.getWallWidth(), 1);
+                writer.writeFloatAttribute("wallLeft", piece.getWallLeft(), 0);
+                writer.writeFloatAttribute("wallHeight", piece.getWallHeight(), 1);
+                writer.writeFloatAttribute("wallTop", piece.getWallTop(), 0);
+                writer.writeAttribute("cutOutShape", piece.getCutOutShape(), null);
+                writer.writeBooleanAttribute("wallCutOutOnBothSides", piece.isWallCutOutOnBothSides(), false);
+                writer.writeBooleanAttribute("widthDepthDeformable", piece.isWidthDepthDeformable(), true);
+                writer.writeBooleanAttribute("boundToWall", piece.isBoundToWall(), true);
             } else if (piece instanceof HomeLight) {
                 writer.writeFloatAttribute("power", piece.getPower());
             }
@@ -530,8 +527,7 @@ namespace HomeXMLExporter {
                     writer.writeEndElement();
                 }
             } else if (piece instanceof HomeShelfUnit) {
-                const shelf = piece;
-                const shelfElevations = shelf.getShelfElevations();
+                const shelfElevations = piece.getShelfElevations();
                 if (shelfElevations != null) {
                     for (let i = 0; i < shelfElevations.length; i++) {
                         writer.writeStartElement("shelf");
@@ -539,7 +535,7 @@ namespace HomeXMLExporter {
                         writer.writeEndElement();
                     }
                 }
-                const shelfBoxes = shelf.getShelfBoxes();
+                const shelfBoxes = piece.getShelfBoxes();
                 if (shelfBoxes != null) {
                     for (let i = 0; i < shelfBoxes.length; i++) {
                         writer.writeStartElement("shelf");
@@ -1119,7 +1115,7 @@ namespace HomeXMLExporter {
         /** The role of the style in the object it belongs to (Java's captured <code>attributeName</code>). */
         private readonly attributeName: string | null;
 
-        public constructor(__parent: HomeXMLExporter, attributeName: string | null) {
+        public constructor(attributeName: string | null) {
             super();
             this.attributeName = attributeName;
         }

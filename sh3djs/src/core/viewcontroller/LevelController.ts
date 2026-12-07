@@ -80,17 +80,13 @@ class LevelController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: LevelController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null'); // defect 358
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()", "property"); // defect 358
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: LevelController.Property, listener: Home.Listener): void {
-        if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null'); // defect 358
-        }
+        Objects.requireTarget(property, "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()", "property"); // defect 358
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 

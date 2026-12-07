@@ -3045,9 +3045,7 @@ class PlanController extends FurnitureController implements Controller {
         let newLevel: Level;
         if (sameElevation) {
             const referencedLevel: Level | null = level0 != null ? level0 : this.planHome.getSelectedLevel();
-            if (referencedLevel == null) {
-                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "referencedLevel" is null');
-            }
+            Objects.requireTarget(referencedLevel, "com.eteks.sweethome3d.model.Level.getElevation()", "referencedLevel");
             newLevel = this.createLevel(newLevelName, referencedLevel.getElevation(), referencedLevel.getFloorThickness(), referencedLevel.getHeight());
         } else {
             const newLevelElevation: number = Math.fround(levels[levels.length - 1].getElevation() + newWallHeight) + newFloorThickness;
@@ -3099,9 +3097,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     public toggleSelectedLevelViewability() {
         const selectedLevel: Level | null = this.planHome.getSelectedLevel();
-        if (selectedLevel == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.isViewable()" because "selectedLevel" is null');
-        }
+        Objects.requireTarget(selectedLevel, "com.eteks.sweethome3d.model.Level.isViewable()", "selectedLevel");
         selectedLevel.setViewable(!selectedLevel.isViewable());
         this.planUndoSupport.postEdit(new PlanController.LevelViewabilityModificationUndoableEdit(this, this.planPreferences, selectedLevel));
     }
@@ -3112,9 +3108,7 @@ class PlanController extends FurnitureController implements Controller {
     public setSelectedLevelOnlyViewable() {
         const viewableLevels: Level[] = this.getLevels(true);
         const selectedLevel: Level | null = this.planHome.getSelectedLevel();
-        if (selectedLevel == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.isViewable()" because "selectedLevel" is null');
-        }
+        Objects.requireTarget(selectedLevel, "com.eteks.sweethome3d.model.Level.isViewable()", "selectedLevel");
         const selectedLevelViewable: boolean = selectedLevel.isViewable();
         if (viewableLevels.length !== 1 || !selectedLevelViewable) {
             PlanController.setLevelsViewability(viewableLevels, false);

@@ -24,11 +24,6 @@
 class TexturesCatalog {
     public static readonly __class: string = "com.eteks.sweethome3d.model.TexturesCatalog";
 
-    /** What a null texture listener stands for in the change support: Java keeps null in its list, and an event then throws. */
-    private static readonly NULL_LISTENER: CollectionListener<CatalogTexture> = () => {
-        throw new TypeError('Cannot invoke "CollectionListener.collectionChanged(CollectionEvent)" because "listener" is null');
-    };
-
     private categories: TexturesCategory[] = [];
 
     private readonly texturesChangeSupport: CollectionChangeSupport<CatalogTexture> = new CollectionChangeSupport<CatalogTexture>(this);
@@ -53,15 +48,15 @@ class TexturesCatalog {
 
     /**
      * Adds the texture <code>listener</code> in parameter to this catalog. A listener object is held by the change support, one function
-     * per object while it is added (docs/FORK.md, defect 28); null goes in as <code>NULL_LISTENER</code>.
+     * per object while it is added (docs/FORK.md, defect 28); null is kept in its list, as Java's, and an event then throws.
      */
     public addTexturesListener(listener: CollectionListener<CatalogTexture> | CollectionListenerObject<CatalogTexture> | null): void {
-        this.texturesChangeSupport.addCollectionListener(listener == null ? TexturesCatalog.NULL_LISTENER : listener);
+        this.texturesChangeSupport.addCollectionListener(listener);
     }
 
     /** Removes the texture <code>listener</code> in parameter from this catalog; a listener object never added is ignored. */
     public removeTexturesListener(listener: CollectionListener<CatalogTexture> | CollectionListenerObject<CatalogTexture> | null): void {
-        this.texturesChangeSupport.removeCollectionListener(listener == null ? TexturesCatalog.NULL_LISTENER : listener);
+        this.texturesChangeSupport.removeCollectionListener(listener);
     }
 
     /**

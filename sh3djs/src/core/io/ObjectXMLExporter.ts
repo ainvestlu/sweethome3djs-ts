@@ -44,8 +44,7 @@ abstract class ObjectXMLExporter<T extends Object> {
      */
     protected getTag(object: T): string {
         // object.getClass().getSimpleName(): the Java name of a class of the core, after its last dot, else the name of the constructor
-        const type = object.constructor as HomeObject.JavaClass;
-        const className = type.__class != null ? type.__class : type.name;
+        const className = Objects.getClassName(object);
         let tagName = className.substring(className.lastIndexOf('.') + 1);
         if (tagName.indexOf("Home") === 0 && tagName !== "Home") {
             // Remove "Home" prefix

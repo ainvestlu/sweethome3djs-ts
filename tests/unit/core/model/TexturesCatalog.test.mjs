@@ -192,7 +192,9 @@ test('a null texture listener is kept and removed like any listener (TC:60-69, C
   // Java: the list holds null; an event then calls null.collectionChanged: NullPointerException (a TypeError here)
   const catalog = new TexturesCatalog();
   catalog.addTexturesListener(null);
-  assert.throws(() => catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1)), (e) => e instanceof PageTypeError);
+  // printed by OpenJDK 21 (TexturesCatalog and CatalogTexture of bb90e71 compiled with -g): the CollectionChangeSupport's message, with the package names
+  assert.throws(() => catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1)), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.CollectionListener.collectionChanged(com.eteks.sweethome3d.model.CollectionEvent)" because "listener" is null');
   catalog.removeTexturesListener(null);
   catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Elm', null, 1, 1)); // no listener left
   assert.equal(catalog.getCategory(0).getTexturesCount(), 2);

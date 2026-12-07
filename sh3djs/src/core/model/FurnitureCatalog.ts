@@ -117,9 +117,7 @@ class FurnitureCatalog {
     public getPieceOfFurnitureWithId(id: string | null): CatalogPieceOfFurniture | null {
         for (const category of this.categories) {
             for (const piece of category.getFurniture()) {
-                if (id == null) {
-                    throw new TypeError('Cannot invoke "String.equals(Object)" because "id" is null');
-                }
+                Objects.requireTarget(id, "String.equals(Object)", "id");
                 if (id === piece.getId()) {
                     return piece;
                 }

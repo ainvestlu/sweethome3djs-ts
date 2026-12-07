@@ -107,7 +107,7 @@ class ObjectProperty {
             throw new IllegalArgumentException("Description empty");
         }
         const colonIndex = description.indexOf(':');
-        const propertyName = ObjectProperty.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));
+        const propertyName = JavaString.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));
         let type: ObjectProperty.Type | null = null;
         let displayable = true;
         let modifiable = true;
@@ -115,7 +115,7 @@ class ObjectProperty {
         let displayedName: string | null = null;
         if (colonIndex > 0) {
             // Java's split(" ") drops the trailing empty strings: after trim, there are none (OP:128)
-            const attributes = ObjectProperty.trim(description.substring(colonIndex + 1)).split(" ");
+            const attributes = JavaString.trim(description.substring(colonIndex + 1)).split(" ");
             if (attributes.length > 0) {
                 // OP:130, Type.valueOf (docs/FORK.md, defect 43)
                 type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", attributes[0]);
@@ -135,22 +135,6 @@ class ObjectProperty {
             }
         }
         return new ObjectProperty(propertyName, displayedName, type, displayable, modifiable, exportable);
-    }
-
-    /**
-     * Returns <code>s</code> without the characters up to U+0020 at both ends, as <code>java.lang.String.trim</code> does
-     * (docs/FORK.md, defect 44): JavaScript's trim removes other white space too and keeps the control characters.
-     */
-    private static trim(s: string): string {
-        let start = 0;
-        let end = s.length;
-        while (start < end && s.charCodeAt(start) <= 0x20) {
-            start++;
-        }
-        while (end > start && s.charCodeAt(end - 1) <= 0x20) {
-            end--;
-        }
-        return s.substring(start, end);
     }
 
     /** Returns whether <code>s</code> starts with <code>prefix</code> (<code>java.lang.String.startsWith</code>). */
@@ -228,7 +212,7 @@ class ObjectProperty {
         const displayedName = this.name.split('_').join(' ').toLowerCase();
         // OP:190, Character.toUpperCase(displayedName.charAt(0)) (docs/FORK.md, defects 54, 55: Java's charAt throws for "")
         return ObjectProperty.toUpperCase(JavaString.charAt(displayedName, 0))
-            + (displayedName.length > 1 ? displayedName.substring(1) : "");
+            + displayedName.substring(1);
     }
 
     /** Returns the hash code of the name, 0 without a name. */

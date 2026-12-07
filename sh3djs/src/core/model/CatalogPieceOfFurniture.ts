@@ -279,8 +279,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         this.doorOrWindow = doorOrWindow;
         this.staircaseCutOutShape = staircaseCutOutShape;
         // CPF:834-838: no rotation is the identity, a rotation is copied
-        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION
-            : modelRotation.map((row) => row.map((value) => Math.fround(value)));
+        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION : Float.copyOf2D(modelRotation);
         this.modelFlags = modelFlags;
         this.modelSize = modelSize;
         this.creator = creator;
@@ -608,18 +607,22 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         return this.modelSize;
     }
 
+    /**
+     * Returns a copy of <code>array</code>, or <code>empty</code>, the shared empty array of the class, for a null or empty one: the test that
+     * the constructors of <code>CatalogLight</code> and <code>CatalogShelfUnit</code> write inline for their arrays (CL:538-543, CS:94-99).
+     */
+    protected static copyOrEmpty<T>(array: T[] | null, empty: T[]): T[] {
+        return array != null && array.length > 0 ? array.slice(0) : empty;
+    }
+
     /** Returns the rotation 3 by 3 matrix of this piece of furniture that ensures its model is correctly oriented. */
     public getModelRotation(): number[][] {
         return CatalogPieceOfFurniture.deepClone(this.modelRotation);
     }
 
-    /** Returns a deep copy of the given array (private in Java; HomePieceOfFurniture.ts reads it). */
+    /** Returns a deep copy of the given array (package-private in Java, where <code>HomePieceOfFurniture</code> reads it): <code>Arrays.deepCopy</code>. */
     static deepClone(array: number[][]): number[][] {
-        const clone: number[][] = [];
-        for (let i = 0; i < array.length; i++) {
-            clone.push(array[i].slice(0));
-        }
-        return clone;
+        return Arrays.deepCopy(array);
     }
 
     /** Returns the shape used to cut out upper levels when they intersect with the piece like a staircase. */

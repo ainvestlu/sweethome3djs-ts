@@ -284,6 +284,34 @@ Objects.equals = function(value1, value2) {
   }
 }
 
+/**
+ * Throws what Java throws when a method is invoked on a null: a NullPointerException, a TypeError, with the helpful message of OpenJDK 21
+ * (<code>Cannot invoke "String.equals(Object)" because "name" is null</code>).
+ * Not a method of java.util.Objects
+ * @param {*} value what the invocation is made on
+ * @param {string} invocation the method as OpenJDK prints it: <code>Class.method(ParameterTypes)</code>
+ * @param {string} name the variable or field holding <code>value</code>
+ */
+Objects.requireTarget = function(value, invocation, name) {
+  if (value == null) {
+    throw new TypeError('Cannot invoke "' + invocation + '" because "' + name + '" is null');
+  }
+}
+
+/**
+ * Returns the name Java's <code>object.getClass().getName()</code> gives: the Java name a class of the core holds (<code>__class</code>), else the
+ * name of its constructor, <code>java.lang.Object</code> for an object without one.
+ * Not a method of java.util.Objects
+ * @param {Object} object
+ * @return {string}
+ */
+Objects.getClassName = function(object) {
+  var type = object.constructor;
+  if (type == null) {
+    return "java.lang.Object";
+  }
+  return type.__class != null ? type.__class : type.name;
+}
 
 /**
  * Arrays class.
@@ -318,6 +346,19 @@ Arrays.equals = function(a1, a2) {
  */
 Arrays.deepEquals = function(a1, a2) {
   return Arrays.equalArrays(a1, a2, true);
+}
+
+/**
+ * Returns a copy of the two-dimensional array <code>array</code> and of each of its rows, so that the copy shares no array with it: the
+ * <code>deepCopy</code> that Java's <code>Room</code>, <code>Polyline</code> and <code>CatalogPieceOfFurniture</code> each write for a
+ * <code>float [][]</code>, with <code>clone</code> on every row. The elements are copied as they are, not rounded. A null array throws a TypeError.
+ * @param {Array.<Array>} array
+ * @return {Array.<Array>}
+ */
+Arrays.deepCopy = function(array) {
+  return array.map(function(row) {
+    return row.slice(0);
+  });
 }
 
 /**
@@ -499,15 +540,6 @@ Collator.getInstance = function() {
 Collator.CollationKey = function(source, strength) {
   this.source = source;
   this.strength = strength;
-}
-
-/**
- * Returns the string of this key.
- * Adapted from java.text.CollationKey.getSourceString()
- * @return {string}
- */
-Collator.CollationKey.prototype.getSourceString = function() {
-  return this.source;
 }
 
 /**
@@ -877,6 +909,18 @@ Double.compare = function(value1, value2) {
 }
 
 /**
+ * Returns the double Java's <code>Double.parseDouble</code> reads from <code>text</code>, the same grammar as <code>Float.parseFloat</code> and
+ * rounded once to the nearest double: Java's NumberFormatException for a text that is not a number, Java's NullPointerException (a TypeError) for a
+ * null one.
+ * Adapted from java.lang.Double.parseDouble(String)
+ * @param {string} text
+ * @return {number}
+ */
+Double.parseDouble = function(text) {
+  return Float.parseNumber(text, Float.formats.double);
+}
+
+/**
  * The bridge of java.util.Currency: <code>getInstance(code)</code> gives an object whose <code>getDefaultFractionDigits()</code> is Java's, or throws the
  * exceptions Java throws: a NullPointerException (as a TypeError, the JDK's message) for null, an IllegalArgumentException, with the JDK's messages, for a code
  * that is not three characters, one whose first two characters are not upper case letters (the country code), and one that is not in the table.
@@ -955,20 +999,21 @@ Float.exactArithmetic = function() {
     return n.toString(2).length;
   };
   /**
-   * Returns the float nearest <code>numerator / denominator</code> (positive BigInts), half to even, subnormals included and
-   * Infinity from 2^128 on, as IEEE 754 and Java's FloatingDecimal round a decimal to a float, in one rounding.
+   * Returns the number of <code>format</code> nearest <code>numerator / denominator</code> (positive BigInts), half to even, subnormals included
+   * and Infinity from the first power of two beyond the format, as IEEE 754 and Java's FloatingDecimal round a decimal to a float or a double,
+   * in one rounding.
    */
-  var roundToFloat = function(numerator, denominator) {
+  var roundToBinary = function(numerator, denominator, format) {
     // the exponent b of the leading bit: 2^b <= numerator / denominator < 2^(b + 1)
     var b = bitLength(numerator) - bitLength(denominator);
     if (numerator * powerOfTwo(Math.max(-b, 0)) < denominator * powerOfTwo(Math.max(b, 0))) {
       b--;
     }
-    if (b > 127) {
+    if (b > format.maximumExponent) {
       return Infinity;
     }
-    // the exponent of the float's last significand bit: 24 bits for a normal float, a subnormal's last bit is 2^-149
-    var unit = Math.max(b - 23, -149);
+    // the exponent of the last significand bit: all the significand bits for a normal number, a subnormal's last bit is the smallest unit
+    var unit = Math.max(b - (format.significandBits - 1), format.minimumUnit);
     var scaledNumerator = numerator * powerOfTwo(Math.max(-unit, 0));
     var scaledDenominator = denominator * powerOfTwo(Math.max(unit, 0));
     var significand = scaledNumerator / scaledDenominator;
@@ -976,12 +1021,31 @@ Float.exactArithmetic = function() {
     if (twiceRemainder > scaledDenominator || twiceRemainder === scaledDenominator && significand % two === one) {
       significand += one;
     }
-    // at most 2^24 times 2^unit, exact in a double; 2^128 after a carry becomes Infinity
-    return Math.fround(Number(significand) * Math.pow(2, unit));
+    // at most 2^(significand bits) times 2^unit, exact in a double; one power beyond the format becomes Infinity
+    return format.round(Number(significand) * Math.pow(2, unit));
   };
   return { zero: zero, one: one, two: two, powerOfTen: powerOfTen, powerOfTwo: powerOfTwo, bitLength: bitLength,
-           roundToFloat: roundToFloat };
+           roundToBinary: roundToBinary };
 }
+
+/**
+ * The two binary formats <code>Float.parseNumber</code> reads a number into: the significand bits, the smallest unit and the largest exponent
+ * of the format, the decimal exponent of the first power of ten beyond it (above: Infinity) and below its half unit (under: 0), the same
+ * for a hexadecimal number's leading bit, and how the number is rounded to the format (a float is the double's <code>Math.fround</code>).
+ * @private
+ */
+Float.formats = {
+  float: {
+    significandBits: 24, minimumUnit: -149, maximumExponent: 127,
+    decimalOverflow: 38, decimalUnderflow: -46, binaryOverflow: 128, binaryUnderflow: -151,
+    round: function(value) { return Math.fround(value); }
+  },
+  double: {
+    significandBits: 53, minimumUnit: -1074, maximumExponent: 1023,
+    decimalOverflow: 308, decimalUnderflow: -325, binaryOverflow: 1024, binaryUnderflow: -1076,
+    round: function(value) { return value; }
+  }
+};
 
 /**
  * Returns the string Java's <code>Float.toString</code> gives for the float nearest <code>value</code>, as OpenJDK 19 and later print
@@ -1102,20 +1166,23 @@ Float.toString = function(value) {
 }
 
 /**
- * Returns the float Java's <code>Float.parseFloat</code> reads from <code>text</code>: the text without the characters up to U+0020 at
+ * Returns the number Java's <code>Float.parseFloat</code> and <code>Double.parseDouble</code> read from <code>text</code>, as the float or the double
+ * <code>format</code> says: the text without the characters up to U+0020 at
  * its ends (String.trim), an optional sign, then <code>NaN</code>, <code>Infinity</code>, a decimal number (digits with at most one
  * point, at least one digit, an optional exponent <code>e</code> or <code>E</code> with an optional sign) or a hexadecimal one
  * (<code>0x</code> or <code>0X</code>, hexadecimal digits with at most one point, a binary exponent <code>p</code> or <code>P</code>),
- * then an optional <code>f</code>, <code>F</code>, <code>d</code> or <code>D</code>. The number is rounded once to the nearest float,
- * half to even, as Java rounds it (not to a double first). Anything else throws Java's NumberFormatException: "empty String",
+ * then an optional <code>f</code>, <code>F</code>, <code>d</code> or <code>D</code>. The number is rounded once to the nearest number of the
+ * format, half to even, as Java rounds it (a float is not rounded to a double first). Anything else throws Java's NumberFormatException: "empty String",
  * "multiple points" for a second point among the digits, else <code>For input string: "&lt;the trimmed text&gt;"</code>; a null text
  * Java's NullPointerException, a TypeError.
- * Adapted from java.lang.Float.parseFloat(String) and jdk.internal.math.FloatingDecimal.readJavaFormatString and parseHexString
- * (OpenJDK 21)
+ * Adapted from java.lang.Float.parseFloat(String), java.lang.Double.parseDouble(String) and
+ * jdk.internal.math.FloatingDecimal.readJavaFormatString and parseHexString (OpenJDK 21)
+ * @private
  * @param {string} text
+ * @param {Object} format Float.formats.float or Float.formats.double
  * @return {number}
  */
-Float.parseFloat = function(text) {
+Float.parseNumber = function(text, format) {
   if (text == null) {
     throw new TypeError('Cannot invoke "String.trim()" because "in" is null');
   }
@@ -1157,15 +1224,15 @@ Float.parseFloat = function(text) {
       return signed(hexadecimal[4] === "-" ? 0 : Infinity);
     }
     var binaryExponent = (hexadecimal[4] === "-" ? -Number(binaryDigits) : Number(binaryDigits)) - 4 * fraction.length;
-    // the exponent of the leading bit, beyond the floats: Infinity above 2^128, 0 below 2^-151
+    // the exponent of the leading bit, beyond the format: Infinity above its largest power of two, 0 below its half unit
     var leadingBit = exact.bitLength(hexadecimalValue) - 1 + binaryExponent;
-    if (leadingBit > 128) {
+    if (leadingBit > format.binaryOverflow) {
       return signed(Infinity);
-    } else if (leadingBit < -151) {
+    } else if (leadingBit < format.binaryUnderflow) {
       return signed(0);
     }
-    return signed(exact.roundToFloat(hexadecimalValue * exact.powerOfTwo(Math.max(binaryExponent, 0)),
-        exact.powerOfTwo(Math.max(-binaryExponent, 0))));
+    return signed(exact.roundToBinary(hexadecimalValue * exact.powerOfTwo(Math.max(binaryExponent, 0)),
+        exact.powerOfTwo(Math.max(-binaryExponent, 0)), format));
   }
   // readJavaFormatString reads the digits and points first, and throws at the second point
   var digitsAndPoints = /^[0-9.]*/.exec(unsigned)[0];
@@ -1187,17 +1254,51 @@ Float.parseFloat = function(text) {
   // the number is digits * 10^power, its leading digit of weight 10^(power + digits.length - 1)
   var power = (decimal[3] === "-" ? -decimalExponent : decimalExponent) - fractionDigits.length;
   var leadingDigit = power + digits.length - 1;
-  if (leadingDigit > 38) {
-    // 10^39 and more: beyond Float.MAX_VALUE and its half unit, Infinity
+  if (leadingDigit > format.decimalOverflow) {
+    // beyond the largest number of the format and its half unit (10^39 and more for a float): Infinity
     return signed(Infinity);
-  } else if (leadingDigit < -46) {
-    // below 10^-46: under half of Float.MIN_VALUE, 0
+  } else if (leadingDigit < format.decimalUnderflow) {
+    // under half of the smallest number of the format (below 10^-46 for a float): 0
     return signed(0);
   }
   var digitsValue = BigInt(digits);
-  return signed(exact.roundToFloat(digitsValue * exact.powerOfTen(Math.max(power, 0)), exact.powerOfTen(Math.max(-power, 0))));
+  return signed(exact.roundToBinary(digitsValue * exact.powerOfTen(Math.max(power, 0)), exact.powerOfTen(Math.max(-power, 0)), format));
 }
 
+/**
+ * Returns the float Java's <code>Float.parseFloat</code> reads from <code>text</code> (see <code>Float.parseNumber</code>): rounded once to the
+ * nearest float, or Java's NumberFormatException for a text that is not a number, Java's NullPointerException (a TypeError) for a null one.
+ * Adapted from java.lang.Float.parseFloat(String)
+ * @param {string} text
+ * @return {number}
+ */
+Float.parseFloat = function(text) {
+  return Float.parseNumber(text, Float.formats.float);
+}
+
+
+/**
+ * Returns a copy of <code>values</code> as the floats Java's <code>float []</code> holds: a new array of the elements rounded to floats
+ * (<code>-0</code> and <code>NaN</code> are floats and stay), where <code>toFloatArray</code> keeps the array itself when it holds floats
+ * already. A null array throws a TypeError, as Java's NullPointerException.
+ * @param {number[]} values
+ * @return {number[]}
+ */
+Float.copyOf = function(values) {
+  return values.map(function(value) {
+    return Math.fround(value);
+  });
+}
+
+/**
+ * Returns a copy of <code>values</code> as the floats Java's <code>float [][]</code> holds: a new array of new rows of the elements rounded to
+ * floats, as <code>copyOf</code> does one row. A null array throws a TypeError.
+ * @param {number[][]} values
+ * @return {number[][]}
+ */
+Float.copyOf2D = function(values) {
+  return values.map(Float.copyOf);
+}
 
 /**
  * Returns <code>values</code> as the floats Java's <code>float []</code> holds: the array itself when every element already is a float
@@ -1207,9 +1308,7 @@ Float.parseFloat = function(text) {
  * @return {number[]}
  */
 Float.toFloatArray = function(values) {
-  var rounded = values.map(function(value) {
-    return Math.fround(value);
-  });
+  var rounded = Float.copyOf(values);
   return values.every(function(value, i) {
     return Object.is(value, rounded[i]);
   }) ? values : rounded;
@@ -1222,11 +1321,7 @@ Float.toFloatArray = function(values) {
  * @return {number[][]}
  */
 Float.toFloatArray2D = function(values) {
-  var rounded = values.map(function(row) {
-    return row.map(function(value) {
-      return Math.fround(value);
-    });
-  });
+  var rounded = Float.copyOf2D(values);
   return values.every(function(row, i) {
     return row.every(function(value, j) {
       return Object.is(value, rounded[i][j]);
@@ -3304,22 +3399,6 @@ NumberFormat.prototype.isGroupingUsed = function() {
   return this.groupingUsed;
 }
 
-NumberFormat.prototype.setPositivePrefix = function(positivePrefix) {
-  this.positivePrefix = positivePrefix;
-}
-
-NumberFormat.prototype.getPositivePrefix = function() {
-  return this.positivePrefix;
-}
-
-NumberFormat.prototype.setNegativePrefix = function(negativePrefix) {
-  this.negativePrefix = negativePrefix;
-}
-
-NumberFormat.prototype.getNegativePrefix = function() {
-  return this.negativePrefix;
-}
-
 NumberFormat.prototype.setMinimumFractionDigits = function(minimumFractionDigits) {
   this.minimumFractionDigits = minimumFractionDigits;
 }
@@ -3334,13 +3413,6 @@ NumberFormat.prototype.setMaximumFractionDigits = function(maximumFractionDigits
 
 NumberFormat.prototype.getMaximumFractionDigits = function() {
   return this.maximumFractionDigits;
-}
-
-/**
- * @return {NumberFormat} 
- */
-NumberFormat.getNumberInstance = function() {
-  return new DecimalFormat("#.##");
 }
 
 /**

@@ -10,9 +10,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
-const { Objects, Arrays, PropertyChangeSupport, URLContent } = loadCore();
+const page = loadCore();
+const { Objects, Arrays, PropertyChangeSupport, URLContent } = page;
 const outOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.IndexOutOfBoundsException');
 
 test('Objects.checkIndex returns an index within [0, length) and throws IndexOutOfBoundsException otherwise (java.util.Objects.checkIndex) (defect 29)', () => {
@@ -115,4 +117,23 @@ test('Objects.equals asks the first object\'s equals even for the same object, a
   support.addPropertyChangeListener((event) => events.push(event.getPropertyName()));
   support.firePropertyChange('p', never, never);
   assert.equal(events.length, Number(fired));
+});
+
+test('Objects.requireTarget throws Java\'s NullPointerException message for a null target and returns for any other (not a method of java.util.Objects)', () => {
+  // OpenJDK 21's helpful message for `property.name()` on a null local: Cannot invoke "X$Property.name()" because "property" is null
+  const pageTypeError = vm.runInContext('TypeError', page);
+  for (const missing of [null, undefined]) {
+    assert.throws(() => Objects.requireTarget(missing, 'a.B$Property.name()', 'property'),
+      (e) => e instanceof pageTypeError && e.message === 'Cannot invoke "a.B$Property.name()" because "property" is null');
+  }
+  for (const present of [0, '', false, 'NAME', {}]) {
+    assert.equal(Objects.requireTarget(present, 'a.B.c()', 'x'), undefined);
+  }
+});
+
+test('Objects.getClassName gives getClass().getName(): the Java name of a core class, else the constructor\'s name, java.lang.Object with none', () => {
+  assert.equal(Objects.getClassName(new page.Wall(0, 0, 1, 1, 1, 1)), 'com.eteks.sweethome3d.model.Wall');
+  class Local {}
+  assert.equal(Objects.getClassName(new Local()), 'Local');
+  assert.equal(Objects.getClassName(Object.create(null)), 'java.lang.Object');
 });

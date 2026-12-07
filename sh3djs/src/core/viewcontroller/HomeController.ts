@@ -885,7 +885,7 @@ class HomeController implements Controller {
         }
         const item: Selectable = selectedItems[0];
         if (!(item instanceof HomeFurnitureGroup)) {
-            throw ClassCastException.cannotCast((item.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomeFurnitureGroup");
+            throw ClassCastException.cannotCast(Objects.getClassName(item), "com.eteks.sweethome3d.model.HomeFurnitureGroup");
         }
         return item;
     }
@@ -1143,13 +1143,11 @@ class HomeController implements Controller {
             }
             const first: unknown = items[0];
             if (first != null && !(first instanceof HomePieceOfFurniture)) {
-                throw ClassCastException.cannotCast((first.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+                throw ClassCastException.cannotCast(Objects.getClassName(first), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
             }
             const piece: HomePieceOfFurniture | null = first as HomePieceOfFurniture | null;
             const elevation = Float.unbox(dz, '"dz"');
-            if (piece == null) {
-                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)" because "piece" is null');
-            }
+            Objects.requireTarget(piece, "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)", "piece");
             piece.setElevation(Math.max(0, elevation));
             if (level !== oldSelectedLevel) {
                 const selectedItems: Selectable[] = this.home.getSelectedItems().slice(0);
@@ -1192,7 +1190,7 @@ class HomeController implements Controller {
                 let beforePiece: HomePieceOfFurniture | null = null;
                 if (beforeItem != null) {
                     if (!(beforeItem instanceof HomePieceOfFurniture)) {
-                        throw ClassCastException.cannotCast((beforeItem.constructor as unknown as { __class: string }).__class, "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+                        throw ClassCastException.cannotCast(Objects.getClassName(beforeItem), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
                     }
                     beforePiece = beforeItem;
                 }
@@ -1570,9 +1568,7 @@ class HomeController implements Controller {
         }
         const application: HomeApplication = this.application;
         for (const home of application.getHomes()) {
-            if (home == null) {
-                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Home.isModified()" because "home" is null');
-            }
+            Objects.requireTarget(home, "com.eteks.sweethome3d.model.Home.isModified()", "home");
             if (home.isModified() || home.isRecovered() || home.isRepaired()) {
                 if (this.getView().confirmExit()) {
                     break;
@@ -1582,9 +1578,7 @@ class HomeController implements Controller {
             }
         }
         for (const home of application.getHomes()) {
-            if (home == null) {
-                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Home.setRecovered(boolean)" because "home" is null');
-            }
+            Objects.requireTarget(home, "com.eteks.sweethome3d.model.Home.setRecovered(boolean)", "home");
             home.setRecovered(false);
             application.deleteHome(home);
         }

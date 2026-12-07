@@ -29,7 +29,6 @@ class Room extends HomeObject implements Selectable, Elevatable {
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
     public static readonly __transients: string[] = ['shapeCache', 'boundsCache', 'areaCache', 'propertyChangeSupport'];
 
-    private static readonly TWICE_PI: number = 2 * Math.PI;
 
     private name: string | null;
 
@@ -200,7 +199,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * defect 258), and fires a <code>NAME_ANGLE</code> change.
      */
     public setNameAngle(nameAngle: number): void {
-        nameAngle = Room.toPositiveAngle(Math.fround(nameAngle)); // Java's float parameter (defect 326)
+        nameAngle = HomeObject.toPositiveAngle(Math.fround(nameAngle)); // Java's float parameter (defect 326)
         if (nameAngle !== this.nameAngle) {
             const oldNameAngle = this.nameAngle;
             this.nameAngle = nameAngle;
@@ -210,17 +209,12 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Returns a copy of the points of the polygon matching this room: an array of the (x,y) coordinates of its points. */
     public getPoints(): number[][] {
-        return Room.deepCopy(this.points);
+        return Arrays.deepCopy(this.points);
     }
 
     /** Returns the number of points of the polygon matching this room. */
     public getPointCount(): number {
         return this.points.length;
-    }
-
-    /** Returns a copy of <code>points</code> and of each of its points, so that no caller shares an array with this room. */
-    private static deepCopy(points: number[][]): number[][] {
-        return points.map((point) => point.slice(0));
     }
 
     /**
@@ -231,7 +225,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         if (points.length <= 1) {
             throw new IllegalStateException("Room points must containt at least two points");
         }
-        return Room.deepCopy(Float.toFloatArray2D(points));
+        return Float.copyOf2D(points);
     }
 
     /**
@@ -249,7 +243,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
     /** Updates the points of the polygon matching this room with a copy of <code>points</code>, and fires the given array. */
     private updatePoints(points: number[][]): void {
         const oldPoints = this.points;
-        this.points = Room.deepCopy(points);
+        this.points = Arrays.deepCopy(points);
         this.clearCaches();
         this.firePropertyChange("POINTS", oldPoints, points);
     }
@@ -272,7 +266,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         // the room, in Java too
         this.points = oldPoints.slice(0, index).concat([[x, y]], oldPoints.slice(index));
         this.clearCaches();
-        this.firePropertyChange("POINTS", oldPoints, Room.deepCopy(this.points));
+        this.firePropertyChange("POINTS", oldPoints, Arrays.deepCopy(this.points));
     }
 
     /**
@@ -290,13 +284,13 @@ class Room extends HomeObject implements Selectable, Elevatable {
         // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 79)
         if (Room.coordinate(point, 0) !== x || Room.coordinate(point, 1) !== y) {
             const oldPoints = this.points;
-            this.points = Room.deepCopy(this.points);
+            this.points = Arrays.deepCopy(this.points);
             const newPoint = this.points[index];
             newPoint[0] = x;
             // as Java, a point of one coordinate throws here, the points already replaced by the copy holding x
             newPoint[Objects.checkArrayIndex(1, newPoint.length)] = y;
             this.clearCaches();
-            this.firePropertyChange("POINTS", oldPoints, Room.deepCopy(this.points));
+            this.firePropertyChange("POINTS", oldPoints, Arrays.deepCopy(this.points));
         }
     }
 
@@ -315,7 +309,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         // the event's old points share the kept rows with the new points, as in addPoint
         this.points = oldPoints.slice(0, index).concat(oldPoints.slice(index + 1));
         this.clearCaches();
-        this.firePropertyChange("POINTS", oldPoints, Room.deepCopy(this.points));
+        this.firePropertyChange("POINTS", oldPoints, Arrays.deepCopy(this.points));
     }
 
     /** Returns the minimum coordinates of the rectangle bounding this room. */
@@ -405,17 +399,12 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * defect 259), and fires an <code>AREA_ANGLE</code> change.
      */
     public setAreaAngle(areaAngle: number): void {
-        areaAngle = Room.toPositiveAngle(Math.fround(areaAngle)); // Java's float parameter (defect 326)
+        areaAngle = HomeObject.toPositiveAngle(Math.fround(areaAngle)); // Java's float parameter (defect 326)
         if (areaAngle !== this.areaAngle) {
             const oldAreaAngle = this.areaAngle;
             this.areaAngle = areaAngle;
             this.firePropertyChange("AREA_ANGLE", oldAreaAngle, areaAngle);
         }
-    }
-
-    /** Returns <code>angle</code> brought between 0 and 2 PI, <code>(float)</code> as Java casts it (Room.java:203, 448). */
-    private static toPositiveAngle(angle: number): number {
-        return Math.fround((angle % Room.TWICE_PI + Room.TWICE_PI) % Room.TWICE_PI);
     }
 
     /**
