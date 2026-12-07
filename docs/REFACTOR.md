@@ -379,7 +379,30 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`### Rulings of the final review fix wave of plan 4 (V4-FR)
+
+The final whole-branch review (`.superpowers/sdd/2026-12-04-viewcontroller-batch4/final-review.md`, ready to merge "with fixes": 3 Important, 6 Minor) was fixed in one wave of six commits (076a71a to fe31aab, in
+`git log`). Each is "what, why, cost if wrong".
+
+- **V4-FR-1 (fix all of it in one wave).** The three Important issues and the Minors the review marked "fix now" were fixed together, each in its own commit: I1 (`Math.roundToLongAsInt`, 076a71a), I2 (the asList and
+  parenthesised-copy gate and its rewrite of PlanController, 17bd3e4), the harness gaps M6 (f0df2ba), I3 (defects 557 and 558, 2796400 and 9bab3eb), and M1, M3, M4 and M5 (fe31aab). Cost if wrong: six commits to
+  revert separately; none changes a stage-1 expected line.
+- **V4-FR-2 (item 76: `Objects.checkArrayIndex` now, as a ruling).** No witness exists (11 000 scenes did not reach it), so no defect number; V4-T2-F1 keeps Java's semantics at every step whether or not a witness is known,
+  and defect 520 did the same for the shape's first point. The check adds no branch to the file. Cost: none; a later witness only adds a scenario to the `exactMessages` list.
+- **V4-FR-3 (the `Wall` int-to-float widening above 2^24 steps: recorded, not fixed).** The review's alternative (fix, or carry). A fix needs an OpenJDK witness through the real class, and Java's own
+  `getPoints` cannot produce one in any time worth waiting (item 77: the middle insertions are quadratic). Carried as item 77 with the measurement. Cost: a wall of 1e14 cm keeps its core steps; nothing the
+  editor draws reaches it.
+- **V4-FR-4 (one bridge for Java's `(int)Math.round(double)`).** `Math.roundToLongAsInt` in `core.js` (Number arithmetic, no BigInt: the low 32 bits of the long, `Math.round(value) | 0` between the saturations),
+  used by the 8 PlanController sites, the 3 ObserverCameraController callers and `HomeFurnitureController.degreesOf` (`(bridge + 360 | 0) % 360`). A BigInt form was tried first and broke the HomeFurnitureController
+  test that removes `BigInt` from a page to make `Float.parseFloat` fail; the BigInt-free bridge leaves that test unchanged. The two private helpers (defects 351 and 427) are gone and their tests pass unchanged.
+  Cost: the coverage record of two files fell by the removed, fully covered lines (`--allow-drop`, measured).
+- **V4-FR-5 (the harness: `i32:`, `e:` refused, `index=` in the level state).** The harness takes an int above 2^24 as `i32:<n>`; an enumeration constant the enumeration lacks stops the run (Java's
+  `Enum.valueOf` does); the level's `LV` state line ends with ` index=<n>` only outside 0 to 65535, so no older expected line changed. Cost: scenarios written before may not name an unknown constant; none did.
+- **V4-FR-6 (defect 558 with 557).** 557's fix showed `Home`'s comparator wraps in Java (`Integer.MIN_VALUE` sorts after `Integer.MAX_VALUE`), and `HomePieceOfFurniture`'s private level comparator has the
+  same idiom; one defect per class: 557 `Home` (the sum and the comparator), 558 `HomePieceOfFurniture` (not on PlanController's paths: the furniture table's level sort). Cost: none.
+- **V4-FR-7 (M5 in the comment, not item 74).** `PlanComponent.convertXModelToScreen`'s comment now says "within the int range" and that Java saturates and wraps beyond it; page code, no behaviour change.
+
+## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -1175,14 +1198,14 @@ stage 3 and on the strict list (`npm run refactor:status`: 62 model files, 4 io 
 (Lines are `wc -l` of the file at 037d893, the plan's commit, and now (the coverage record counts 15134 lines: `npm run refactor:status`); `any` is the count of `bin/lib/count-any.mjs`. At the plan's
 start the file had 727 `any`, the whole core's, and 1382 of the core's 1466 `tsc --strict` errors; the other 84 are in the core's declaration file, below.)
 
-Final numbers (2026-12-07, all measured from the tree or git, not from a report): defects 450-556 fixed (107; 16-556 with Step 1d, the io wave and plans 1-3; `docs/FORK.md`, whose index rows were
+Final numbers (2026-12-07, all measured from the tree or git, not from a report): defects 450-558 fixed (109; 16-558 with Step 1d, the io wave and plans 1-3; 557 and 558 came in the final review's fix wave; `docs/FORK.md`, whose index rows were
 checked: each `git log --grep` command finds exactly its defect's commits, defects 450-461's twelve in one commit and 552-556's five in one test commit and one fix commit by ruling, V4-T2-C1 and
 V4-T8-F1); the whole core 0 `any` and 0 `@ts-expect-error` (727 and 0 at the start; `sh3djs/typing-debt.json` `{any: 0, tsExpectError: 0}`) and 84 `tsc --strict` errors (1466), all 84 in
 `sh3djs/src/core/types/sweethome3djs.d.ts` (TS7010: declarations without a return type, which the start also had), none in a `.ts` of the core; the strict list 111 files (110 at 037d893), which is every model
 (62), io (4) and viewcontroller (45) file; `refactor:status`: 111 of 111 at stage 3, none set aside, no leftover, emitted branches superReturn 107 and namespaceMerge 28 in `viewcontroller/`;
-`PlanController.ts` lines 15134 of 15134, functions 1051 of 1051, branches 3497 of 3565 and 68 emitted; 3772 unit tests (`npm test`, 2733 at plan 3's close); `npm run e2e`
+`PlanController.ts` lines 15133 of 15133, functions 1051 of 1051, branches 3497 of 3565 and 68 emitted; 3777 unit tests (`npm test`, 2733 at plan 3's close); `npm run e2e`
 11 tests in 2 files (9 at plan 3's close; plan 4 added the page's `convertModelToScreen` test, V4-T5-F5, and item 74's, Task 6). The plan-controller fixture
-(`tests/unit/fixtures/plan-controller/`): 1025 scenarios printed by OpenJDK 21 from the Java at bb90e71 (28 after Task 1), 3 asserted divergences, all page code (items 72 and 73), and the float-step
+(`tests/unit/fixtures/plan-controller/`): 1026 scenarios printed by OpenJDK 21 from the Java at bb90e71 (28 after Task 1; 1025 at the close, 557's the last), 3 asserted divergences, all page code (items 72 and 73), and the float-step
 ledger `float-steps.txt`, 1110 steps of the regions' methods each replaced alone by the idiom it replaced and the scenarios replayed: 860 pinned (a scenario turns red), 250 unpinned, of which 67 say
 "searched ... no witness found" and 2 "argued, not searched" (a sweep, not a proof, V4-T7-F3), the others name the receiver that rounds again or the float literal or the entry round (V4-T2-F1) that makes them unobservable; the
 `home-controller` fixture gained 1 scenario (117, from 116). Items 6, 10, 11, 24, 38, 41, 46, 48, 49, 59, 62, 64, 69, 71 and 75 closed, 42 narrowed (`## Next: carried from the viewcontroller wave`
@@ -1211,7 +1234,7 @@ With plan 4 the viewcontroller wave ends (2026-12-02 to 2026-12-07, plans 1-4: `
 Every file of the core's three directories is at stage 3 and on the strict list: 62 in `model/` (Step 1d), 4 in `io/` (the io wave) and 45 in `viewcontroller/`, 111 in all, and none holds an `any`, a
 `@ts-expect-error`, a leftover or a set-aside branch. The 45 files hold 36716 lines (46175 at a651d6d, the wave's start; the plan tables above give each plan's files), and the core's `any` went from
 1840 at the wave's start to 0 (1536 after plan 1, 1387 after plan 2, 727 after plan 3), the `tsc --strict` errors from 5113 to 84 (the declaration file's), the strict list from 66 files to 111, the unit
-tests from 1814 to 3772. The wave fixed defects 291-556 (266: plan 1 291-339, plan 2 340-396, plan 3 397-449, plan 4 450-556); with Step 1d and the io wave the fork fixes defects 16-556 (541 in all).
+tests from 1814 to 3777. The wave fixed defects 291-558 (268: plan 1 291-339, plan 2 340-396, plan 3 397-449, plan 4 450-558); with Step 1d and the io wave the fork fixes defects 16-558 (543 in all).
 Every controller is pinned by a fixture printed by OpenJDK 21 from the Java at bb90e71 (`tests/unit/fixtures/<controller>/`), played by an interpreter that shares its printers with the others
 (`tests/unit/support/scenario-common.mjs`). What the wave leaves outside the core is the page code (`sh3djs/src/*.js`; items 61, 72-74 among others), the vendored libraries (items 35, 63, 66), Step 2 (the security and logins study, the host backend, typed JS) and Step 3 (a custom interface); inside the core, item 76 and the style pass of item 70, and the test debts of items 52, 53, 57 and 68.
 
@@ -2152,10 +2175,16 @@ dialogs are stubs: item 15)
     not a float (3, 0.7, 1.3 in the test).
 75. *Closed in plan 4, Task 6, fix round 1 (defect 520).* `Wall.getShapePoints` threw in Java (`ArrayIndexOutOfBoundsException`) for the empty shape of a round wall of 3.0E38 and the core read `undefined`: `Wall.toInt` now saturates, the
     increment wraps, and the first-point reads go through `Objects.checkArrayIndex`; the scenarios are in `scenarios.txt`.
-76. *(Plan 4, Task 3, V4-T3-8; stage 3 left it as it is.)* `PlanController.computeRoomPointsAt` (the door steps of a room; `PlanController.ts` `intersectionPoints[i + 1]`) reads the next point of the
+76. *Closed in plan 4's final review fix wave (V4-FR-2): `Objects.checkArrayIndex` on `intersectionPoints[i + 1]`; no witness was found, so it is a ruling, not a defect.* *(Plan 4, Task 3, V4-T3-8; stage 3 left it as it is.)* `PlanController.computeRoomPointsAt` (the door steps of a room; `PlanController.ts` `intersectionPoints[i + 1]`) reads the next point of the
     four-point `intersectionPoints` array with `i` up to 3 in its second loop (`PlanController.ts` `:3453`, read at `:3459`; the first loop, `:3416`, runs to `length - 1` and cannot overrun): Java's `ArrayIndexOutOfBoundsException` for `i + 1` equal to 4 is a `TypeError` (undefined) in the core when the fourth point alone meets the room path. 11 000
     random scenes did not reach it, so it is neither proved unreachable nor reproduced; the fix, when a witness exists, is `Objects.checkArrayIndex` as defect 520 did for the shape's first point, with the
     scenario on the test's `exactMessages` list.
+
+77. *(Plan 4's final review, M2; ruling V4-FR-3.)* `Wall.getUnjoinedShapePoints` (`Wall.ts`, the arc's `angleStepCount * angleDelta`, `arcExtent / angleStepCount` and `i * angleDelta`) multiplies and divides the
+    `int` step count and index without Java's widening to `float` (`Wall.java:971-989`): above 2^24 steps the product or quotient of a float and an int differs (the review's sample: 9 298 of 20 000 quotients). Reaching
+    it takes a round wall of about 1e14 cm and a shape of 33 million points. No OpenJDK witness through `Wall` is possible: Java's `getPoints` inserts into an `ArrayList` in the middle, quadratic in the points, and did not answer
+    for a chord of 3e12 cm (2.2 million steps) within 100 s, nor for 3e14 cm within 14 minutes (`-Xmx8g`, one core). Not fixed (a defect needs a red test printed by OpenJDK 21); a later wave with a faster probe can number it
+    and put `Math.fround(angleStepCount)` and `Math.fround(i)` at the three sites.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
