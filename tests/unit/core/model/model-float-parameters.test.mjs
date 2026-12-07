@@ -31,7 +31,6 @@ const f = Math.fround;
 
 // Doubles that are not floats (checked below), in a range every setter accepts
 const V = [0.3, 94.4, 1 / 3, 12.3000001, 7.7, 1e-7, 123.456, 2.2, 0.7, 45.6, 7.1, 3.3, 5.9, 8.8];
-const W = [0.9, 1.7, 2.9, 3.1];
 const icon = new URLContent('test://icon.png');
 const modelContent = new URLContent('test://model.obj');
 const image = new URLContent('test://image.png');
@@ -423,13 +422,11 @@ test('the table names exactly the public and protected members of the model with
 });
 
 test('the doubles of the table are not floats', () => {
-  for (const value of [...V, ...W]) {
+  for (const value of V) {
     assert.notEqual(f(value), value);
   }
 });
 
-// The classes the sweep found unrounded wait for their fixes, one commit each (audit pass Task 2): their entries are named above and run from the fix on
-const PENDING = new Set(['HomeFurnitureGroup:89,101']);
-for (const entry of TABLE.filter((candidate) => !PENDING.has(`${candidate.cls}:${candidate.lines.join(',')}`))) {
+for (const entry of TABLE) {
   test(`${entry.cls}:${entry.lines.join(',')} takes Java's floats at its float parameters (item 42)`, entry.run);
 }

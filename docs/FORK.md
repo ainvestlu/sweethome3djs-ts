@@ -798,6 +798,7 @@ the 15 counted are, in order:
 | 558 | viewcontroller wave, plan 4, final review fix wave (V4-FR-1): the furniture level comparator took the difference of the elevation indexes in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 558)"` |
 | 559 | audit pass, Task 2 (the model sweep, item 42): the constructor of `Compass.GeographicPoint` held the doubles given as latitude and longitude, where Java's float parameters take their floats | `git log --grep "(AP-T2, defect 559)"` |
 | 560 | audit pass, Task 2 (the model sweep, items 31 and 42, ruling P3-C undone): `BackgroundImage.getScale` took the doubles given and returned the double quotient, where Java's float parameters and its `(float)` cast give floats | `git log --grep "(AP-T2, defect 560)"` |
+| 561 | audit pass, Task 2 (the model sweep, item 42): the two `HomeFurnitureGroup` constructors that take a `float angle` turned and sized the group with the double given, where Java's float parameter takes its float | `git log --grep "(AP-T2, defect 561)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7858,6 +7859,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of the five parameters and of the quotient. The instance form reads its float fields and gets the float of the quotient through the static form.
 - Reach: page code only (`Ground3D.js:120`, `PlanComponent.js:2035-2043`, `:2612`, `JSViewFactory.js:489`, `:527`, carried by item 39); no core file calls it. Their scale is now Java's float.
 - Proof: the entry `BackgroundImage:135` of `model-float-parameters.test.mjs`, red before the fix: `getScale(0.3, 94.4, 1/3, 12.3000001, 7.7)` is 0.003639459 and `getScale(123.456, 2.2, 0.7, 45.6, 7.1)` is 2.8141744, as `Float.toString` prints them (OpenJDK 21, `BackgroundImage.getScale` of bb90e71 called with the floats of those doubles).
+
+### The HomeFurnitureGroup float-angle constructors used the double given (2026-12-07, audit pass, Task 2, the model sweep; defect 561, item 42)
+
+- Java: `HomeFurnitureGroup(List<HomePieceOfFurniture>, float angle, boolean modelMirrored, String name)` (`HomeFurnitureGroup.java:89-93`) and `HomeFurnitureGroup(String id, List, float angle, boolean, String)` (`:101-105`, the one the others end in): the angle is a float, passed to `super.setAngle(angle)` and to `updateLocationAndSize(furniture, angle, true)` (`:134-136`), which turns each piece's outline by it. The leading-piece shape passes `leadingPiece.getAngle()` (`:79`), a float.
+- Before: `super.setAngle` rounded the angle but `updateLocationAndSize` received the double given, so the group's location and size (`x`, `y`, `width`, `depth`) were those of another angle than the one the group held.
+- After: `angle = Math.fround(angle)` once, after the shapes' destructuring, before either use.
+- Reach: a caller that passes a double: the page's furniture code builds the group through the leading-piece shape, which gives a float; `FurnitureController` and the page do not pass one today (plan 3's review, V3-T3-N). Closed here because V4-T2-F1 applies whether or not a caller shows.
+- Proof: the entry `HomeFurnitureGroup:89,101` of `model-float-parameters.test.mjs`, red before the fix: two chairs (45 x 50 x 90) at (100.3, 200.7) turned 0.3 and at (130.126, 260.9) turned 1.1, grouped at the angle 0.10274000200000001, gave `x` 118.1375503540039 and `width` 96.01435852050781 where OpenJDK 21 (`HomeFurnitureGroup(List, float, boolean, String)` of bb90e71) prints 118.13754, 232.88094, 96.01437, 118.21329, 90.0.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

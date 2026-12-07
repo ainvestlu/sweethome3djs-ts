@@ -116,6 +116,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             Objects.checkIndex(0, furniture.length);
             super(id, furniture[0]);
         }
+        // Java's float parameter (HG:89, :101; the leading piece's angle of the other shapes is a float already, HG:79): the double a caller gives
+        // is its float where the group is turned and sized (docs/FORK.md, defect 561)
+        angle = Math.fround(angle);
         // HG:106-109, each field first set in the order of the declarations: Java's default value for those it sets later (HG:44-58)
         this.furniture = furniture.slice(0);
         this.groupResizable = true;
