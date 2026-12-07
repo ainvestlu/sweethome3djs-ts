@@ -57,9 +57,9 @@ class PlanController extends FurnitureController implements Controller {
 
     private selectionListener!: SelectionListener;
 
-    private wallChangeListener!: PropertyChangeListener;
+    private wallChangeListener!: (ev: PropertyChangeEvent) => void;
 
-    private furnitureSizeChangeListener!: PropertyChangeListener;
+    private furnitureSizeChangeListener!: (ev: PropertyChangeEvent) => void;
 
     private selectionState: PlanController.ControllerState;
 
@@ -1316,8 +1316,17 @@ class PlanController extends FurnitureController implements Controller {
             }
         }
         if (walls[1] == null) {
-            const comparator = new PlanController.PlanController$0(this, walls);
-            selectedWalls.sort((e1, e2) => comparator.compare(e1, e2));
+            selectedWalls.sort((wall1, wall2) => {
+                const firstWall: Wall | null = walls[0];
+                if (firstWall == null) {
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Wall.getXStart()" because "this.val$walls[0]" is null');
+                }
+                const intersection1: number[] = PlanController.computeIntersection(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
+                const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
+                const closestPoint1: number = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection1[0], intersection1[1]));
+                const closestPoint2: number = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection2[0], intersection2[1]));
+                return Double.compare(closestPoint1, closestPoint2);
+            });
             if (selectedWalls.length < 2) {
                 throw new IndexOutOfBoundsException("Index 1 out of bounds for length " + selectedWalls.length);
             }
@@ -2010,10 +2019,37 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     addPlanModelListeners() {
-        this.selectionListener = new PlanController.PlanController$1(this);
+        this.selectionListener = {
+            selectionChanged: () => {
+                this.selectLevelFromSelectedItems();
+                if (this.getView() != null) {
+                    this.getView().makeSelectionVisible();
+                }
+            }
+        };
         this.planHome.addSelectionListener(this.selectionListener);
-        this.planHome.getObserverCamera().addPropertyChangeListener(new PlanController.PlanController$2(this));
-        this.wallChangeListener = new PlanController.PlanController$3(this);
+        this.planHome.getObserverCamera().addPropertyChangeListener((ev: PropertyChangeEvent) => {
+            if (this.planHome.getSelectedItems().indexOf(ev.getSource()) >= 0) {
+                if (this.getView() != null) {
+                    this.getView().makeSelectionVisible();
+                }
+            }
+        });
+        this.wallChangeListener = (ev: PropertyChangeEvent) => {
+            const propertyName: string = ev.getPropertyName();
+            if (("X_START" === propertyName) || ("X_END" === propertyName) || ("Y_START" === propertyName) || ("Y_END" === propertyName) || ("WALL_AT_START" === propertyName) || ("WALL_AT_END" === propertyName) || ("THICKNESS" === propertyName) || ("ARC_EXTENT" === propertyName) || ("LEVEL" === propertyName) || ("HEIGHT" === propertyName) || ("HEIGHT_AT_END" === propertyName) || ("LEFT_SIDE_BASEBOARD" === propertyName) || ("RIGHT_SIDE_BASEBOARD" === propertyName)) {
+                this.resetAreaCache();
+                const wall: Wall = ev.getSource();
+                if (!wall.isAtLevel(this.planHome.getSelectedLevel())) {
+                    const selectedItems: Selectable[] = this.planHome.getSelectedItems().slice(0);
+                    const index: number = selectedItems.indexOf(wall);
+                    if (index >= 0) {
+                        selectedItems.splice(index, 1);
+                        this.selectItemsWithAllLevelsSelection(selectedItems, this.planHome.isAllLevelsSelection());
+                    }
+                }
+            }
+        };
         for (const wall of this.planHome.getWalls()) {
             wall.addPropertyChangeListener(this.wallChangeListener);
         }
@@ -2025,8 +2061,29 @@ class PlanController extends FurnitureController implements Controller {
             }
             this.resetAreaCache();
         });
-        const furnitureChangeListener: PropertyChangeListener = new PlanController.PlanController$4(this);
-        this.furnitureSizeChangeListener = new PlanController.PlanController$5(this);
+        const furnitureChangeListener = (ev: PropertyChangeEvent): void => {
+            const propertyName: string = ev.getPropertyName();
+            if (("X" === propertyName) || ("Y" === propertyName) || ("WIDTH_IN_PLAN" === propertyName) || ("DEPTH_IN_PLAN" === propertyName)) {
+                this.furnitureSidesCache.delete(ev.getSource());
+            }
+        };
+        this.furnitureSizeChangeListener = (ev: PropertyChangeEvent) => {
+            const piece: HomePieceOfFurniture = ev.getSource();
+            const propertyName: string = ev.getPropertyName();
+            if (("MODEL" === propertyName) || ("MODEL_MIRRORED" === propertyName) || ("MODEL_ROTATION" === propertyName) || ("WIDTH" === propertyName) || ("DEPTH" === propertyName) || ("HEIGHT" === propertyName) || ("ROLL" === propertyName) || ("PITCH" === propertyName)) {
+                const size: number[] = this.getView().getPieceOfFurnitureSizeInPlan(piece);
+                if (size != null) {
+                    piece.setWidthInPlan(size[0]);
+                    piece.setDepthInPlan(size[1]);
+                    piece.setHeightInPlan(size[2]);
+                } else if ("WIDTH" === propertyName) {
+                    const scale: number = Math.fround(piece.getWidth() / ev.getOldValue());
+                    piece.setWidthInPlan(scale * piece.getWidthInPlan());
+                    piece.setDepthInPlan(scale * piece.getDepthInPlan());
+                    piece.setHeightInPlan(scale * piece.getHeightInPlan());
+                }
+            }
+        };
         for (const piece of this.planHome.getFurniture()) {
             piece.addPropertyChangeListener(furnitureChangeListener);
             piece.addPropertyChangeListener(this.furnitureSizeChangeListener);
@@ -2057,7 +2114,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         });
-        this.planHome.addPropertyChangeListener("SELECTED_LEVEL", new PlanController.PlanController$6(this));
+        this.planHome.addPropertyChangeListener("SELECTED_LEVEL", () => this.resetAreaCache());
         this.planHome.getObserverCamera().setFixedSize(this.planHome.getLevels().length >= 2);
         this.planHome.addLevelsListener((ev: CollectionEvent<Level>) => {
             this.planHome.getObserverCamera().setFixedSize(this.planHome.getLevels().length >= 2);
@@ -4026,8 +4083,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             return [foundPiece];
         } else {
-            const comparator = new PlanController.PlanController$7(this);
-            foundFurniture.sort((e1, e2) => comparator.compare(e1, e2));
+            foundFurniture.sort((p1, p2) => -Float.compare(p1.getGroundElevation(), p2.getGroundElevation()));
             for (const added of foundFurniture) {
                 items.push(added);
             }
@@ -9169,7 +9225,7 @@ namespace PlanController {
 
         public moveMouse(x: number, y: number) {
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH && this.selectionUpdateNeeded) {
-                this.__parent.setState(new SelectionMoveState.SelectionMoveState$0(this, this.__parent.getPanningState()));
+                this.__parent.setState(new SelectionMoveState.SelectionMoveState$0(this.__parent, this.__parent.getPanningState()));
             } else {
                 if (!this.mouseMoved) {
                     this.toggleDuplication(this.duplicationActivated);
@@ -9365,11 +9421,11 @@ namespace PlanController {
     export namespace SelectionMoveState {
 
         export class SelectionMoveState$0 extends PlanController.ControllerStateDecorator {
-            public __parent: PlanController.SelectionMoveState;
+            private readonly __parent: PlanController;
             public enter() {
                 super.enter();
-                this.pressMouse(this.__parent.__parent.getXLastMousePress(), this.__parent.__parent.getYLastMousePress(), 1, this.__parent.__parent.wasShiftDownLastMousePress(), this.__parent.__parent.wasDuplicationActivatedLastMousePress());
-                this.moveMouse(this.__parent.__parent.getXLastMouseMove(), this.__parent.__parent.getYLastMouseMove());
+                this.pressMouse(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), 1, this.__parent.wasShiftDownLastMousePress(), this.__parent.wasDuplicationActivatedLastMousePress());
+                this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
 
             public releaseMouse(x: number, y: number) {
@@ -9378,10 +9434,10 @@ namespace PlanController {
 
             public escape() {
                 super.escape();
-                this.__parent.__parent.setState(this.__parent.__parent.getSelectionState());
+                this.__parent.setState(this.__parent.getSelectionState());
             }
 
-            constructor(__parent: PlanController.SelectionMoveState, __arg0: PlanController.ControllerState) {
+            constructor(__parent: PlanController, __arg0: PlanController.ControllerState) {
                 super(__arg0);
                 this.__parent = __parent;
             }
@@ -12963,27 +13019,13 @@ namespace PlanController {
         constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
-            this.selectionListener = new SelectionState.SelectionState$0(this);
+            this.selectionListener = {
+                selectionChanged: () => {
+                    const selectedItems: Selectable[] = this.__parent.planHome.getSelectedItems();
+                    this.__parent.getView().setResizeIndicatorVisible(selectedItems.length === 1 && (this.__parent.isItemResizable(selectedItems[0]) || this.__parent.isItemMovable(selectedItems[0])));
+                }
+            };
         }
-    }
-
-
-    export namespace SelectionState {
-
-        export class SelectionState$0 implements SelectionListener {
-            public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.SelectionListener"];
-            public __parent: PlanController.SelectionState;
-            public selectionChanged(selectionEvent: SelectionEvent) {
-                const selectedItems: Array<Selectable> = this.__parent.__parent.planHome.getSelectedItems();
-                this.__parent.__parent.getView().setResizeIndicatorVisible(selectedItems.length === 1 && (this.__parent.__parent.isItemResizable(selectedItems[0]) || this.__parent.__parent.isItemMovable(selectedItems[0])));
-            }
-
-            constructor(__parent: PlanController.SelectionState) {
-                this.__parent = __parent;
-            }
-        }
-
-
     }
 
 
@@ -13538,8 +13580,7 @@ namespace PlanController {
                         }
                     }
                     if (roomSideWalls.length > 0) {
-                        const comparator = new WallDrawingState.WallDrawingState$0(this, sidePoint);
-                        roomSideWalls.sort((e1, e2) => comparator.compare(e1, e2));
+                        roomSideWalls.sort((wall1, wall2) => Double.compare(java.awt.geom.Point2D.distanceSq(wall1.getXStart(), wall1.getYStart(), sidePoint[0], sidePoint[1]), java.awt.geom.Point2D.distanceSq(wall2.getXStart(), wall2.getYStart(), sidePoint[0], sidePoint[1])));
                         for (const added of roomSideWalls) {
                             this.newWalls.push(added);
                         }
@@ -13764,22 +13805,6 @@ namespace PlanController {
             super(__parent);
             this.__parent = __parent;
         }
-    }
-
-
-    export namespace WallDrawingState {
-
-        export class WallDrawingState$0 {
-            public __parent: PlanController.WallDrawingState;
-            public compare(wall1: Wall, wall2: Wall): number {
-                return (java.awt.geom.Point2D.distanceSq(wall1.getXStart(), wall1.getYStart(), this.sidePoint[0], this.sidePoint[1]) - java.awt.geom.Point2D.distanceSq(wall2.getXStart(), wall2.getYStart(), this.sidePoint[0], this.sidePoint[1]));
-            }
-
-            constructor(__parent: PlanController.WallDrawingState, private sidePoint: number[]) {
-                this.__parent = __parent;
-            }
-        }
-
     }
 
 
@@ -14983,147 +15008,6 @@ namespace PlanController {
             this.__parent = __parent;
         }
     }
-
-
-    export class PlanController$0 {
-        public __parent: PlanController;
-        public compare(wall1: Wall, wall2: Wall): number {
-            const firstWall: Wall | null = this.walls[0];
-            if (firstWall == null) {
-                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Wall.getXStart()" because "this.val$walls[0]" is null');
-            }
-            const intersection1: number[] = PlanController.computeIntersection(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
-            const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
-            const closestPoint1: number = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection1[0], intersection1[1]));
-            const closestPoint2: number = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection2[0], intersection2[1]));
-            return Double.compare(closestPoint1, closestPoint2);
-        }
-
-        constructor(__parent: PlanController, private walls: Array<Wall | null>) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class PlanController$1 implements SelectionListener {
-        public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.SelectionListener"];
-        public __parent: PlanController;
-        public selectionChanged(ev: SelectionEvent) {
-            this.__parent.selectLevelFromSelectedItems();
-            if (this.__parent.getView() != null) {
-                this.__parent.getView().makeSelectionVisible();
-            }
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
-
-
-    export class PlanController$2 {
-        public __parent: PlanController;
-        public propertyChange(ev: PropertyChangeEvent) {
-            if ((this.__parent.planHome.getSelectedItems().indexOf((ev.getSource())) >= 0)) {
-                if (this.__parent.getView() != null) {
-                    this.__parent.getView().makeSelectionVisible();
-                }
-            }
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class PlanController$3 {
-        public __parent: PlanController;
-        public propertyChange(ev: PropertyChangeEvent) {
-            const propertyName: string = ev.getPropertyName();
-            if (("X_START" === propertyName) || ("X_END" === propertyName) || ("Y_START" === propertyName) || ("Y_END" === propertyName) || ("WALL_AT_START" === propertyName) || ("WALL_AT_END" === propertyName) || ("THICKNESS" === propertyName) || ("ARC_EXTENT" === propertyName) || ("LEVEL" === propertyName) || ("HEIGHT" === propertyName) || ("HEIGHT_AT_END" === propertyName) || ("LEFT_SIDE_BASEBOARD" === propertyName) || ("RIGHT_SIDE_BASEBOARD" === propertyName)) {
-                this.__parent.resetAreaCache();
-                const wall: Wall = ev.getSource();
-                if (!wall.isAtLevel(this.__parent.planHome.getSelectedLevel())) {
-                    const selectedItems: Array<Selectable> = this.__parent.planHome.getSelectedItems().slice(0);
-                    if ((a => { let index = a.indexOf(wall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems)) {
-                        this.__parent.selectItemsWithAllLevelsSelection(selectedItems, this.__parent.planHome.isAllLevelsSelection());
-                    }
-                }
-            }
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class PlanController$4 {
-        public __parent: PlanController;
-        public propertyChange(ev: PropertyChangeEvent) {
-            const propertyName: string = ev.getPropertyName();
-            if (("X" === propertyName) || ("Y" === propertyName) || ("WIDTH_IN_PLAN" === propertyName) || ("DEPTH_IN_PLAN" === propertyName)) {
-                this.__parent.furnitureSidesCache.delete(ev.getSource());
-            }
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class PlanController$5 {
-        public __parent: PlanController;
-        public propertyChange(ev: PropertyChangeEvent) {
-            const piece: HomePieceOfFurniture = ev.getSource();
-            const propertyName: string = ev.getPropertyName();
-            if (("MODEL" === propertyName) || ("MODEL_MIRRORED" === propertyName) || ("MODEL_ROTATION" === propertyName) || ("WIDTH" === propertyName) || ("DEPTH" === propertyName) || ("HEIGHT" === propertyName) || ("ROLL" === propertyName) || ("PITCH" === propertyName)) {
-                const size: number[] = this.__parent.getView().getPieceOfFurnitureSizeInPlan(piece);
-                if (size != null) {
-                    piece.setWidthInPlan(size[0]);
-                    piece.setDepthInPlan(size[1]);
-                    piece.setHeightInPlan(size[2]);
-                } else if ("WIDTH" === propertyName) {
-                    const scale: number = Math.fround(piece.getWidth() / (ev.getOldValue()));
-                    piece.setWidthInPlan(scale * piece.getWidthInPlan());
-                    piece.setDepthInPlan(scale * piece.getDepthInPlan());
-                    piece.setHeightInPlan(scale * piece.getHeightInPlan());
-                }
-            }
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class PlanController$6 {
-        public __parent: PlanController;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.resetAreaCache();
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class PlanController$7 {
-        public __parent: PlanController;
-        public compare(p1: HomePieceOfFurniture, p2: HomePieceOfFurniture): number {
-            return -Float.compare(p1.getGroundElevation(), p2.getGroundElevation());
-        }
-
-        constructor(__parent: PlanController) {
-            this.__parent = __parent;
-        }
-    }
-
 }
 
 
