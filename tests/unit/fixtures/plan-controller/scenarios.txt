@@ -27804,3 +27804,8 @@ call c.postCreatePolylines null null null false false
 call c.postCreatePolylines list:pl1 null null false false
 call c.postCreatePolylines null ia:0 null false false
 call c.postCreatePolylines null null false false
+@ addFurniture before a piece answers as Java does (coverage)
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 180 100 0 0
+new
+call c.addFurniture list:p1 i:p2

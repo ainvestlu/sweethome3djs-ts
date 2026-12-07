@@ -1,0 +1,339 @@
+# The searches of Task 7 (viewcontroller wave, plan 4, rulings V4-T7-*): programs, kept as "#" lines (strip the "# " to run one: node <name> from the repo root; the paths inside name the checkout), and what they found.
+# Every scenario file they write is played by OpenJDK 21 (the program of java-output.txt, with the file as its argument) and by the core, whose lines are compared, with Java's float meter unit emulated
+# (item 61) and without it. The differential step search is Task 6's wsearch.mjs (witness-search-task6.txt), run on the diff of each defect.
+#
+# 1. fuzz7.mjs (node fuzz7.mjs <seed> <count> [kinds] > file; a 2^32 LCG; env EDGE=1 adds NaN, 3.0E38, 1.0E-40, -0.0, 1.6777217E7 and 1.0E10 to the mouse points and typed values, MAG=1 puts the coordinates on a log scale, NOINCH=1
+#    keeps the length unit in centimetres): random gestures of the states of the region (dimension line drawing, typed, resize, offset, pitch, height and elevation; room drawing, typed, resize, name and area offset and rotation; polyline
+#    drawing, typed and resize; label rotation and elevation; compass rotation and resize; the edition activated in a creation mode), each ending in a release, an undo and a redo or an escape. The press points come from hit.mjs
+#    (the controller's own hit tests over a grid). Seeds 11-531, 400 to 800 scenarios each, plain, EDGE and MAG: before the fixes 25 to 50 % of the scenarios of a kind differed from Java, after them none but the page-code ones
+#    (inches, NaN printed as "NaN cm", item 61's magnetised lengths).
+# 2. genbig.mjs (dimension lines of large coordinates, for defect 524's sums), genmin.mjs (elevation dimension lines dragged below the minimum, defects 527 and 528), genangle.mjs (triples of points whose whole-degree side angle
+#    differs between Java's float model and a double model; 20 000 000 samples, seeds 7 (rooms) and 9 (polylines): 6 hits each, defects 529 and 538), gennorth.mjs (compass rotations at a half degree, defect 544; seed 5: 8 hits),
+#    gendiam.mjs (compass resizes at a half magnetisation step, defect 546; seed 5: 6 hits).
+# 3. covun.mjs / covrest.mjs: the uncovered lines of the region after c8 over the generated pools, and those the suite leaves uncovered that the pools do not reach (the coverage scenarios of the Task's tests commits).
+# 4. The int rounds (defects 526, 534, 537, 542, 545): the pool scenarios red before and green after the patch (22, 18, 18, 21, 28 of 1 200 to 1 700): all NaN; the -0 and saturation classes have no gesture (see FORK 526).
+# 5. The differential step search of each float defect: 7 of 11 (522), 33 of 35 (523), 13 of 14 (524), 11 of 13 (525), 3 of 5 (527), 1 of 5 (528), 9 of 24 (529; 4 before genangle), 17 of 24 (530), 3 of 4 (531), 2 of 2 (532), 15 of 18 (533),
+#    2 of 2 (535), 16 of 18 (536), 16 of 19 (538), 12 of 13 (539), 1 of 2 (540), 10 of 12 (541), 2 of 7 (543), 2 of 13 (544), 2 of 11 (546) steps killed alone; the others have their reason in float-steps.txt.
+
+#
+# ---- hit.mjs
+# // hit(page, playScenario, setup, method, anchors, radius, step): the grid points around the anchors where `call c.<method> x y` answers a non-null item
+# export function hits(page, playScenario, setup, method, anchors, radius = 5, step = 1) {
+#   const pts = [];
+#   for (const [ax, ay] of anchors) for (let dx = -radius; dx <= radius; dx += step) for (let dy = -radius; dy <= radius; dy += step) pts.push([Math.fround(ax + dx), Math.fround(ay + dy)]);
+#   const out = playScenario(page, [...setup, ...pts.map(([x, y]) => `call c.${method} ${x} ${y}`)]);
+#   const res = out.filter((l) => l.startsWith('R '));
+#   const found = [];
+#   pts.forEach((p, i) => { if (res[i] !== undefined && res[i] !== 'R null') found.push(p); });
+#   return found;
+# }
+#
+# ---- fuzz7.mjs
+# // Task 7 (viewcontroller plan 4, PlanController :12693-15907): random gestures of the dimension line, room, polyline, label and compass states, played on OpenJDK 21 and the core by playcmp.mjs.
+# // usage: node fuzz7.mjs <seed> <count> [kinds] > file     (EDGE=1: edge values; MAG=1: magnitudes; seed: a 2^32 LCG)
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { hits } = await import('./hit.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const ALL = 'ddraw,dtyped,dresize,doff,dpitch,dheight,delev,rdraw,rtyped,rresize,rnoff,rnrot,raoff,rarot,pdraw,ptyped,presize,lrot,lelev,crot,cres,creat'.split(',');
+# const KINDS = (process.argv[4] || ALL.join(',')).split(',');
+# const EDGE = process.env.EDGE === '1';
+# const MAG = process.env.MAG === '1';
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround;
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const fine = (s) => fr((rnd() - 0.5) * s + (rnd() - 0.5) * 2 ** -10);
+# const far = () => (EDGE && rnd() < 0.15 ? pick(['NaN', '3.0E38', '-3.0E38', '1.0E-40', '-0.0', '1.6777217E7', '1.0E10']) : null);
+# const base = (span) => (MAG ? fr((rnd() < 0.5 ? -1 : 1) * 10 ** (rnd() * 8 - 3)) : fr(rnd() * span));
+# const flags = () => [rnd() < 0.25 ? 'align' : '', rnd() < 0.2 ? 'dup' : '', rnd() < 0.2 ? 'magnet' : ''].filter(Boolean).join(' ');
+# const toggles = (L) => {
+#   if (rnd() < 0.15) L.push(`call c.toggleMagnetism ${rnd() < 0.5}`);
+#   if (rnd() < 0.15) L.push(`call c.setAlignmentActivated ${rnd() < 0.5}`);
+#   if (rnd() < 0.08) L.push(`call c.setDuplicationActivated ${rnd() < 0.5}`);
+# };
+# const gestureEnd = (L, px, py, k = 3) => {
+#   for (let i = 0; i < k; i++) {
+#     const f = far();
+#     L.push(f ? `move ${f} ${fr(py + fine(60))}` : `move ${fr(px + fine(80))} ${fr(py + fine(80))}`);
+#     toggles(L);
+#   }
+#   const ex = fr(px + fine(80)), ey = fr(py + fine(80));
+#   if (rnd() < 0.8) L.push(`release ${ex} ${ey}`, 'state', 'undo', 'state', 'redo', 'state'); else L.push('escape', 'state', 'undo');
+# };
+# const tv = () => pick([`d:${rnd() * 400 - 50}`, `d:${rnd() * 0.002}`, `${fr(rnd() * 400 - 50)}`, `n:${Math.floor(rnd() * 400 - 100)}`, `${fine(4)}`, '0', `${fr(rnd() * 0.002)}`, `n:${Math.floor(rnd() * 400)}`, ...(EDGE ? ['NaN', '3.0E38', '-0.0'] : [])]);
+# const av = () => pick([`n:${Math.floor(rnd() * 360 - 180)}`, `${fr(rnd() * 360 - 180)}`, '-0.0', `d:${rnd() * 360 - 180}`, ...(EDGE ? ['NaN', '1.0E30'] : [])]);
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const kind = pick(KINDS);
+#   const scale = MAG ? pick([1, 2, 3, 0.5, 0.01, 0.1, 10]) : pick([1, 1, 2, 3, 0.5]);
+#   const L = [`@ fuzz7 ${process.argv[2]}-${n} ${kind}`, `prefs unit=${(!process.env.NOINCH && rnd() < 0.15) ? 'INCH' : 'CENTIMETER'} magnetism=${rnd() < 0.6}`];
+#   const setup = [];
+#   const x0 = MAG ? base(0) : fr(rnd() * 400 + fine(2)), y0 = MAG ? base(0) : fr(rnd() * 400 + fine(2));
+#   const pre = () => {
+#     if (rnd() < 0.4) setup.push(`wall w0 ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(5 + rnd() * 20)} 250`);
+#     if (rnd() < 0.3) setup.push(`room r0 0,0;${fr(200 + rnd() * 200)},0;${fr(200 + rnd() * 200)},${fr(150 + rnd() * 200)};0,${fr(150 + rnd() * 200)}`);
+#   };
+#   const draw = (mode, typedProps, typed) => {
+#     pre();
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', `mode ${mode}`);
+#     let x = x0, y = y0;
+#     if (rnd() < 0.15 && setup.length) L.push(`dblclick ${fr(100 + fine(4))} ${fr(100 + fine(4))}`);
+#     L.push(`move ${x} ${y}`, `press ${x} ${y} ${flags()}`, `release ${x} ${y}`);
+#     if (typed) {
+#       L.push('call c.setEditionActivated true');
+#       if (rnd() < 0.5) L.push(`call c.updateEditableProperty e:X ${tv()}`, `call c.updateEditableProperty e:Y ${tv()}`);
+#       for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) {
+#         L.push('call c.setEditionActivated true');
+#         const prop = pick(typedProps);
+#         L.push(`call c.updateEditableProperty e:${prop} ${prop === 'ANGLE' ? av() : tv()}`);
+#         if (rnd() < 0.6) L.push('call c.setEditionActivated false');
+#         if (rnd() < 0.15) L.push('call c.setDuplicationActivated true');
+#       }
+#       L.push(pick(['escape', `dblclick ${x} ${y}`, 'call c.setEditionActivated false']), 'state', 'undo', 'state', 'redo', 'state');
+#     } else {
+#       for (let k = 0; k < 2 + Math.floor(rnd() * 4); k++) {
+#         const f = far();
+#         x = fr(x + fine(300)); y = fr(y + fine(300));
+#         L.push(f ? `move ${f} ${y}` : `move ${x} ${y}`);
+#         toggles(L);
+#         L.push(rnd() < 0.7 ? `click ${x} ${y} ${flags()}` : `move ${fr(x + fine(40))} ${fr(y + fine(40))}`);
+#       }
+#       L.push(pick(['escape', `dblclick ${x} ${y}`]), 'state', 'undo', 'state', 'redo', 'state');
+#     }
+#   };
+#   const press = (id, method, anchors, radius = 6, step = 1) => {
+#     const hs = hits(page, playScenario, [...setup, 'new', `call c.setScale ${scale}`, `select ${id}`], method, anchors, radius, step);
+#     return hs.length ? pick(hs) : null;
+#   };
+#   const finish = (id, method, anchors, radius, step) => {
+#     const p = press(id, method, anchors, radius, step);
+#     if (!p) { out.push(...[]); return false; }
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', `select ${id}`, `press ${p[0]} ${p[1]} ${flags()}`);
+#     gestureEnd(L, p[0], p[1]);
+#     return true;
+#   };
+#   let ok = true;
+#   const sn = () => fr(rnd() * 250 + fine(1));
+#   if (kind === 'ddraw') draw('DIMENSION_LINE_CREATION', [], false);
+#   else if (kind === 'dtyped') draw('DIMENSION_LINE_CREATION', ['LENGTH', 'LENGTH', 'ANGLE', 'ANGLE', 'OFFSET'], true);
+#   else if (kind === 'rdraw') draw('ROOM_CREATION', [], false);
+#   else if (kind === 'rtyped') draw('ROOM_CREATION', ['LENGTH', 'LENGTH', 'ANGLE', 'ANGLE', 'DIAGONAL', 'DIAGONAL'], true);
+#   else if (kind === 'pdraw') draw('POLYLINE_CREATION', [], false);
+#   else if (kind === 'ptyped') draw('POLYLINE_CREATION', ['LENGTH', 'LENGTH', 'ANGLE', 'ANGLE', 'THICKNESS', 'ARC_EXTENT'], true);
+#   else if (kind === 'creat') {
+#     const mode = pick(['DIMENSION_LINE_CREATION', 'ROOM_CREATION', 'POLYLINE_CREATION', 'LABEL_CREATION']);
+#     L.push('new', 'listen home', `mode ${mode}`, `move ${x0} ${y0}`, 'call c.setEditionActivated true', `call c.updateEditableProperty e:X ${tv()}`, 'call c.escape', 'state', 'undo');
+#   } else if (kind === 'dresize' || kind === 'doff') {
+#     const xs = sn(), ys = sn(), xe = fr(xs + 60 + rnd() * 200), ye = fr(ys + fine(300)), off = fr(rnd() * 40 - 10);
+#     setup.push(`dim d1 ${xs} ${ys} ${xe} ${ye} ${off}`);
+#     const a = Math.atan2(ye - ys, xe - xs), vx = -Math.sin(a) * off, vy = Math.cos(a) * off;
+#     const anchors = kind === 'doff' ? [[(xs + xe) / 2 + vx, (ys + ye) / 2 + vy], [(xs + xe) / 2, (ys + ye) / 2]] : rnd() < 0.5 ? [[xs + vx / 2, ys + vy / 2]] : [[xe + vx / 2, ye + vy / 2]];
+#     ok = finish('d1', kind === 'doff' ? 'getOffsetDimensionLineAt' : pick(['getResizedDimensionLineStartAt', 'getResizedDimensionLineEndAt']), anchors, 12, 1);
+#     if (kind === 'dresize' && !ok) { L.length = 2; ok = finish('d1', 'getResizedDimensionLineEndAt', [[xe + vx / 2, ye + vy / 2]], 12, 1); }
+#   } else if (kind === 'dpitch' || kind === 'dheight' || kind === 'delev') {
+#     const x = sn(), y = sn(), e0 = fr(rnd() * 100), e1 = fr(e0 + 50 + rnd() * 200), off = fr(rnd() * 40 + 5);
+#     setup.push(`elevdim d2 ${x} ${y} ${e0} ${e1} ${off}`);
+#     if (rnd() < 0.4) setup.push(`call d2.setPitch ${fr(rnd() * 1.5)}`);
+#     const method = { dpitch: 'getPitchRotatedDimensionLineAt', dheight: 'getHeightResizedDimensionLineAt', delev: 'getElevatedDimensionLineAt' }[kind];
+#     ok = finish('d2', method, [[x, y], [x + off, y], [x - off, y], [x, y + off], [x, y - off]], 30, 2);
+#   } else if (kind === 'rresize') {
+#     const w = fr(100 + rnd() * 300), h = fr(100 + rnd() * 300), x = sn(), y = sn();
+#     const pts = [[x, y], [fr(x + w), y], [fr(x + w), fr(y + h)], [x, fr(y + h)]];
+#     if (rnd() < 0.4) pts.splice(2, 0, [fr(x + w + fine(80)), fr(y + h / 2)]);
+#     setup.push(`room r1 ${pts.map((p) => p.join(',')).join(';')}`);
+#     const q = pick(pts);
+#     ok = finish('r1', 'getResizedRoomAt', [q], 4, 1);
+#   } else if (kind === 'rnoff' || kind === 'rnrot' || kind === 'raoff' || kind === 'rarot') {
+#     const w = fr(100 + rnd() * 300), h = fr(100 + rnd() * 300), x = sn(), y = sn();
+#     setup.push(`room r1 ${x},${y};${fr(x + w)},${y};${fr(x + w)},${fr(y + h)};${x},${fr(y + h)}`, 'call r1.setName s:Kitchen', 'call r1.setAreaVisible true');
+#     const name = kind.startsWith('rn');
+#     const xo = fine(60), yo = fr(name ? -40 + fine(20) : fine(40)), ang = rnd() < 0.5 ? fr(rnd() * 6.28) : 0;
+#     setup.push(`call r1.set${name ? 'Name' : 'Area'}XOffset ${xo}`, `call r1.set${name ? 'Name' : 'Area'}YOffset ${yo}`);
+#     if (ang) setup.push(`call r1.set${name ? 'Name' : 'Area'}Angle ${ang}`);
+#     const cx = fr(x + w / 2 + xo), cy = fr(y + h / 2 + yo);
+#     const method = { rnoff: 'getRoomNameAt', rnrot: 'getRoomRotatedNameAt', raoff: 'getRoomAreaAt', rarot: 'getRoomRotatedAreaAt' }[kind];
+#     ok = finish('r1', method, kind.endsWith('off') ? [[cx, cy]] : [[cx, cy], [cx, cy - 30], [cx, cy + 30]], 40, 2);
+#   } else if (kind === 'presize') {
+#     const pts = []; const m = 3 + Math.floor(rnd() * 3); const x = sn(), y = sn();
+#     for (let i = 0; i < m; i++) pts.push([fr(x + i * 60 + fine(10)), fr(y + (i % 2) * 70 + fine(10))]);
+#     setup.push(`poly pl1 ${pts.map((p) => p.join(',')).join(';')} thickness=${fr(1 + rnd() * 5)} closed=${rnd() < 0.3}`);
+#     ok = finish('pl1', 'getResizedPolylineAt', [pick(pts)], 4, 1);
+#   } else if (kind === 'lrot' || kind === 'lelev') {
+#     const x = sn(), y = sn();
+#     setup.push(`label lb1 Note ${x} ${y}`, `call lb1.setAngle ${rnd() < 0.5 ? fr(rnd() * 6.28) : 0}`);
+#     if (kind === 'lelev' || rnd() < 0.5) setup.push(`call lb1.setPitch ${fr(0.1 + rnd())}`);
+#     ok = finish('lb1', kind === 'lrot' ? 'getRotatedLabelAt' : 'getElevatedLabelAt', [[x, y], [x, y - 30], [x, y + 30]], 40, 2);
+#   } else if (kind === 'crot' || kind === 'cres') {
+#     const x = sn(), y = sn();
+#     setup.push(`call compass.setX ${x}`, `call compass.setY ${y}`, `call compass.setDiameter ${fr(60 + rnd() * 100)}`);
+#     if (rnd() < 0.5) setup.push(`call compass.setNorthDirection ${fr(rnd() * 6.28)}`);
+#     ok = finish('compass', kind === 'crot' ? 'getRotatedCompassAt' : 'getResizedCompassAt', [[x, y], [x, y + 80], [x + 80, y], [x, y - 80], [x - 80, y]], 60, 2);
+#   }
+#   if (ok) out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- genbig.mjs
+# // genbig.mjs <seed> <count>: dimension lines of large coordinates (the float grid wider than the offset), pressed at their offset hot spot and dragged: witnesses for the sums of the offset state
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { hits } = await import('./hit.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround; const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const e = pick([20, 21, 22, 23, 24]);
+#   const xs = fr(2 ** e * (0.5 + rnd())), ys = fr(rnd() * 2 ** e * pick([0.01, 0.05, 0.2])), xe = fr(rnd() * 2 ** (e - 4) + 1), ye = fr(ys + (rnd() - 0.5) * 2 ** e * 0.08), off = fr(rnd() * 30 - 5);
+#   const setup = [`dim d1 ${xs} ${ys} ${xe} ${ye} ${off}`, 'new', 'select d1'];
+#   const a = Math.atan2(ye - ys, xe - xs), mx = (xs + xe) / 2 - Math.sin(a) * off, my = (ys + ye) / 2 + Math.cos(a) * off;
+#   const hs = hits(page, playScenario, setup, 'getOffsetDimensionLineAt', [[fr(mx), fr(my)]], 6, 1 / 2 ** Math.max(0, 23 - e) * 1);
+#   if (!hs.length) continue;
+#   const [px, py] = hs[Math.floor(rnd() * hs.length)];
+#   const L = [`@ genbig ${process.argv[2]}-${n}`, 'prefs unit=CENTIMETER magnetism=false', `dim d1 ${xs} ${ys} ${xe} ${ye} ${off}`, 'new', 'listen home', 'select d1', `press ${px} ${py}`];
+#   for (let k = 0; k < 3; k++) L.push(`move ${fr(px + (rnd() - 0.5) * 60)} ${fr(py + (rnd() - 0.5) * 60)}`);
+#   L.push(`release ${fr(px + (rnd() - 0.5) * 60)} ${fr(py + (rnd() - 0.5) * 60)}`, 'state', 'undo', 'state');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- genmin.mjs
+# // genmin.mjs <kind> <seed> <n>: elevation dimension lines dragged below the unit's minimum (height) or past the end minus the minimum (elevation)
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { hits } = await import('./hit.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const kind = process.argv[2]; let seed = Number(process.argv[3]); const N = Number(process.argv[4]);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround; const out = [];
+# for (let n = 0; n < N; n++) {
+#   const x = fr(rnd() * 200 + 50), y = fr(rnd() * 200 + 50), e0 = fr(rnd() * 400), e1 = fr(e0 + 20 + rnd() * 100), off = fr(10 + rnd() * 20);
+#   const setup = [`elevdim d2 ${x} ${y} ${e0} ${e1} ${off}`, 'new', 'select d2'];
+#   const method = kind === 'height' ? 'getHeightResizedDimensionLineAt' : 'getElevatedDimensionLineAt';
+#   const hs = hits(page, playScenario, setup, method, [[x, y], [x + off, y], [x - off, y]], 25, 2);
+#   if (!hs.length) continue;
+#   const [px, py] = hs[Math.floor(rnd() * hs.length)];
+#   const far = kind === 'height' ? -1 : 1; // height: up (y smaller deltaY negative?) chosen both ways
+#   out.push(`@ genmin ${kind} ${n}`, 'prefs unit=CENTIMETER magnetism=false', ...setup.slice(0, 1), 'new', 'listen home', 'select d2', `press ${px} ${py}`, `move ${px} ${fr(py + 500)}`, `move ${px} ${fr(py - 500)}`, `release ${px} ${fr(py - 500)}`, 'state', 'undo', 'state');
+# }
+# console.log(out.join('\n'));
+#
+# ---- genangle.mjs
+# // genangle.mjs <seed> <hits> [poly]: triples of points whose whole-degree side angle differs between Java's float model and a double model; scenarios of a room (or a polyline) resized at its third point
+# const f = Math.fround; let seed = Number(process.argv[2]); const H = Number(process.argv[3]); const poly = process.argv[4] === 'poly';
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+# const angle = (p, q, r, fl) => { // p = previousPrevious, q = previous, r = point
+#   const R = fl ? f : (x) => x;
+#   const sl = R(dist(q[0], q[1], r[0], r[1])), psl = R(dist(p[0], p[1], q[0], q[1]));
+#   const xs = R(R(r[0] - q[0]) / sl), ys = R(R(r[1] - q[1]) / sl), xp = R(R(q[0] - p[0]) / psl), yp = R(R(q[1] - p[1]) / psl);
+#   let a = Math.round(180 - (Math.atan2(R(R(ys * xp) - R(xs * yp)), R(R(xs * xp) + R(ys * yp))) * 180 / Math.PI)) | 0; if (a > 180) a -= 360; return a;
+# };
+# const out = []; let found = 0;
+# for (let i = 0; i < 20000000 && found < H; i++) {
+#   const p = [f(rnd() * 400), f(rnd() * 400)], q = [f(rnd() * 400), f(rnd() * 400)], r = [f(rnd() * 400), f(rnd() * 400)];
+#   if (angle(p, q, r, true) !== angle(p, q, r, false)) {
+#     found++;
+#     const pts = [p, q, r].map((a) => a.join(',')).join(';');
+#     out.push(`@ ${poly ? 'a polyline' : 'a room'} resized at its third point: the whole degrees of the side angle in floats (${found})`, 'prefs unit=CENTIMETER magnetism=false',
+#       poly ? `poly pl1 ${pts} thickness=2 closed=false` : `room r1 ${pts}`, 'new', 'listen home', poly ? 'select pl1' : 'select r1', `press ${r[0]} ${r[1]}`, `move ${r[0]} ${r[1]}`, `release ${r[0]} ${r[1]}`);
+#   }
+# }
+# console.log(out.join('\n'));
+#
+# ---- gennorth.mjs
+# // gennorth.mjs <seed> <hits>: compass rotations whose whole-degree north direction differs between Java's float model and a double model (press at the rotation hot spot, one move)
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { hits } = await import('./hit.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const f = Math.fround; let seed = Number(process.argv[2]); const H = Number(process.argv[3]);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const model = (cx, cy, px, py, mx, my, old, fl) => {
+#   const R = fl ? f : (x) => x;
+#   const press = R(Math.atan2(R(cy - py), R(px - cx))); const mv = R(Math.atan2(R(cy - my), R(mx - cx)));
+#   let n = R(R(old - mv) + press); const step = R(R(Math.PI) / 180);
+#   n = R(Math.round(R(n / step)) * step); return R((n + 2 * Math.PI) % (2 * Math.PI));
+# };
+# const out = []; let found = 0;
+# for (let t = 0; t < 400 && found < H; t++) {
+#   const cx = f(100 + rnd() * 300), cy = f(100 + rnd() * 300), old = f(rnd() * 6.28);
+#   const setup = [`call compass.setX ${cx}`, `call compass.setY ${cy}`, 'call compass.setDiameter 80', `call compass.setNorthDirection ${old}`, 'new', 'select compass'];
+#   const hs = hits(page, playScenario, setup, 'getRotatedCompassAt', [[cx, f(cy + 80)], [cx, f(cy - 80)], [f(cx + 80), cy], [f(cx - 80), cy]], 40, 2);
+#   if (!hs.length) continue;
+#   const [px, py] = hs[Math.floor(rnd() * hs.length)];
+#   for (let i = 0; i < 300000 && found < H; i++) {
+#     const mx = f(cx + (rnd() - 0.5) * 300), my = f(cy + (rnd() - 0.5) * 300);
+#     const a = model(cx, cy, px, py, mx, my, old, true), b = model(cx, cy, px, py, mx, my, old, false);
+#     if (f(a) !== f(b)) {
+#       found++;
+#       out.push(`@ a compass rotated by the mouse at a half degree: a witness of the float steps of the north direction (${found})`, 'prefs unit=CENTIMETER magnetism=false', `call compass.setX ${cx}`, `call compass.setY ${cy}`, 'call compass.setDiameter 80', `call compass.setNorthDirection ${old}`, 'new', 'listen home', 'select compass', `press ${px} ${py}`, `move ${mx} ${my}`, `release ${mx} ${my}`, 'state');
+#     }
+#   }
+# }
+# console.log(out.join('\n'));
+#
+# ---- gendiam.mjs
+# // gendiam.mjs <seed> <hits>: compass resizes whose magnetised diameter differs between Java's float model and a double model (press at the resize hot spot, one move, scale 1)
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { hits } = await import('./hit.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const f = Math.fround; let seed = Number(process.argv[2]); const H = Number(process.argv[3]);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const mag = (length, maxDelta) => { maxDelta = f(maxDelta * 2); let p = f(1 / 10); if (maxDelta > 100) p = 100; else if (maxDelta > 10) p = 10; else if (maxDelta > 5) p = 5; else if (maxDelta > 1) p = 1; else if (maxDelta > f(0.5)) p = f(0.5);
+#   const q = f(length / p); const r = q !== q ? 0 : Math.max(-2147483648, Math.min(2147483647, Math.round(q))); const m = f(r * p); return m === 0 && length > 0 ? length : m; };
+# const out = []; let found = 0;
+# for (let t = 0; t < 300 && found < H; t++) {
+#   const cx = f(100 + rnd() * 300), cy = f(100 + rnd() * 300), diam = f(40 + rnd() * 100);
+#   const setup = [`call compass.setX ${cx}`, `call compass.setY ${cy}`, `call compass.setDiameter ${diam}`, 'new', 'select compass'];
+#   const hs = hits(page, playScenario, setup, 'getResizedCompassAt', [[f(cx + diam / 2), cy], [cx, f(cy + diam / 2)], [f(cx - diam / 2), cy], [cx, f(cy - diam / 2)]], 30, 2);
+#   if (!hs.length) continue;
+#   const [px, py] = hs[Math.floor(rnd() * hs.length)];
+#   const pts = (await import('./hit.mjs')) && playScenario(page, [...setup.slice(0, 4), 'call compass.getPoints']).find((l) => l.startsWith('R ')).slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+#   const mxs = f(f(pts[2] + pts[4]) / 2), mys = f(f(pts[3] + pts[5]) / 2);
+#   const dx = f(px - mxs), dy = f(py - mys);
+#   const model = (x, y, fl) => { const R2 = fl ? f : (v) => v; const d = R2(Math.hypot(cx - R2(x - dx), cy - R2(y - dy))); return R2(R2(d) * 2); };
+#   for (let i = 0; i < 300000 && found < H; i++) {
+#     const mx = f(px + (rnd() - 0.5) * 120), my = f(py + (rnd() - 0.5) * 120);
+#     const a = mag(model(mx, my, true), 1), b = mag(model(mx, my, false), 1);
+#     if (f(a) !== f(b)) {
+#       found++;
+#       out.push(`@ the diameter of a compass resized by the mouse at a half step: a witness of the float steps (${found})`, 'prefs unit=CENTIMETER magnetism=false', `call compass.setX ${cx}`, `call compass.setY ${cy}`, `call compass.setDiameter ${diam}`, 'new', 'listen home', 'select compass', `press ${px} ${py}`, `move ${mx} ${my}`, `release ${mx} ${my}`, 'state');
+#     }
+#   }
+# }
+# console.log(out.join('\n'));
+#
+# ---- covun.mjs
+# // covun.mjs <coverage-final.json>: the uncovered lines, branches and functions of PlanController.ts at lines >= 12600 (Task 7's region) as ranges
+# import fs from 'node:fs';
+# const R = '<repo>';
+# const f = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); const k = Object.keys(f).find((k) => k.endsWith('viewcontroller/PlanController.ts')); const e = f[k];
+# const lines = {}; for (const [id, m] of Object.entries(e.statementMap)) { const l = m.start.line; if (lines[l] === undefined || lines[l] < e.s[id]) lines[l] = e.s[id]; }
+# const unc = Object.keys(lines).map(Number).filter((l) => l >= 12600 && lines[l] === 0).sort((a, b) => a - b);
+# const out = []; let s = null, p = null; for (const l of unc) { if (s === null) s = p = l; else if (l === p + 1) p = l; else { out.push(s === p ? s : s + '-' + p); s = p = l; } } if (s !== null) out.push(s === p ? s : s + '-' + p);
+# console.log('LINES', out.join(' '));
+# const ub = []; for (const [id, m] of Object.entries(e.branchMap)) if (m.loc.start.line >= 12600) e.b[id].forEach((c, i) => { if (c === 0) ub.push(m.locations[i].start.line + ':' + m.locations[i].start.column); });
+# console.log('BRANCHES', ub.join(' '));
+# console.log('FUNCTIONS', Object.entries(e.fnMap).filter(([id, m]) => m.decl.start.line >= 12600 && e.f[id] === 0).map(([, m]) => m.name + '@' + m.decl.start.line).join(' '));
+#
+# ---- covrest.mjs
+# // covrest.mjs <pool coverage-final.json> <status.txt>: the lines/branches/functions the suite leaves uncovered (status.txt "real" items) that the pools do not cover either
+# import fs from 'node:fs';
+# const f = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); const e = f[Object.keys(f).find((k) => k.endsWith('viewcontroller/PlanController.ts'))];
+# const st = fs.readFileSync(process.argv[3], 'utf8').split('\n').filter((l) => / real /.test(l));
+# const lines = {}; for (const [id, m] of Object.entries(e.statementMap)) { const l = m.start.line; if (lines[l] === undefined || lines[l] < e.s[id]) lines[l] = e.s[id]; }
+# const bcov = new Map(); for (const [id, m] of Object.entries(e.branchMap)) e.b[id].forEach((c, i) => bcov.set(m.locations[i].start.line + ':' + (m.locations[i].start.column), c));
+# const L = [], B = [], F = [];
+# for (const l of st) { const [pos, , kind] = l.split(/[ ]/); const [ln, col] = pos.split(':').map(Number);
+#   if (kind === 'line') { if (!(lines[ln] > 0)) L.push(ln); } else if (kind === 'branch') { const c = [...bcov.entries()].filter(([k]) => k.startsWith(ln + ':')).sort((a, b) => Math.abs(Number(a[0].split(':')[1]) - col) - Math.abs(Number(b[0].split(':')[1]) - col))[0]; if (!c || c[1] === 0) B.push(pos); } else if (kind === 'function') F.push(pos); }
+# const rng = (a) => { const o = []; let s = null, p = null; for (const l of a) { if (s === null) s = p = l; else if (l === p + 1) p = l; else { o.push(s === p ? s : s + '-' + p); s = p = l; } } if (s !== null) o.push(s === p ? s : s + '-' + p); return o.join(' '); };
+# console.log('LINES', rng(L)); console.log('BRANCHES', B.join(' ')); console.log('FUNCTIONS', F.join(' '));

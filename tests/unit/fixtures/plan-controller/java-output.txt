@@ -80189,3 +80189,14 @@ A call c.postCreatePolylines null ia:0 null false false
 X java.lang.NullPointerException: Cannot read the array length because "newPolylines" is null
 A call c.postCreatePolylines null null false false
 X java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "polylines" is null
+@ addFurniture before a piece answers as Java does (coverage)
+A piece p1 60 40 80 100 100 0 0
+A piece p2 60 40 80 180 100 0 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.addFurniture list:p1 i:p2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
