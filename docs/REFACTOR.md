@@ -1898,6 +1898,13 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   The case now runs in a child process of the same file (variable `JAVA_SIGNATURES_CIRCULAR_CHILD`; the child is its own test run, `NODE_TEST_CONTEXT` removed) and the parent fails when the child has not ended in 60 s; measured: with `!seen.has(node)`
   removed from `bin/lib/java-signatures.mjs` the parent fails after 60 s ("the circular chain did not end in 60 s"), restored it passes in about 1 s. Cost if wrong: one extra node process, about 1 s.
 
+**Task 5 (the independent review's fix wave; AP-T5).** Made running the fix wave.
+
+- **AP-T5-1 (the review is split in three parts).** The independent review of the whole core (about 62 000 lines) was read by three opus reviewers at once, not one: A `model/` and `io/`, B `viewcontroller/` without
+  `PlanController` and `core.js`, C `PlanController`, the declaration file and the closing docs (`.superpowers/sdd/2026-12-07-audit-pass/task-5-review-{A,B,C}.md`), because one careful reader cannot hold that much at once. Cost if
+  wrong: a style split across the parts is seen three times (each reviewer reports its own count), which the fix wave unifies by picking one form for the whole core; a finding that sits between two parts could have been
+  missed by all three, and the re-review reads the tree whole.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
