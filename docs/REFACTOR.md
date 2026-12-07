@@ -1433,9 +1433,54 @@ after defect 501). The region's lines and functions are covered (c8, `cov6`: 2 9
 - **V4-T6-11 (the generated sweeps and the 3D drags at the task's close).** `gensize.mjs` (resizes by the mouse of pieces whose sizes in plan differ from their sizes, 277 of 400 differing from Java at Task 4): seeds 1 and 2,
   800 scenarios, 0 differ with and without Java's float length unit; `fuzz3d.mjs` (item 64): seeds 64 to 67, 0 of 2 800 drags differ with Java's float unit, 110 of 2 400 without it, all by item 61. The ledger
   (`float-steps.txt`, task6 block): at the close of the first pass 190 pinned and 47 unpinned; after fix rounds 1 and 2 (measured over the file's task6 lines) 194 pinned and 53 unpinned lines, four of the unpinned
-  being superseded by pinned lines (:12396, :12398, :12440, :13302), so 49 live; by reason, 17 "the callers pass a float" (the receiver's own entry round, V4-T2-F1), 11 "unobservable", 10 "no witness found" (searched, V4-T6-5,
+  being superseded by pinned lines (:12396, :12398, :12440, :13302), so 49 live; by reason, over the 53 lines (the four superseded included), 17 "the callers pass a float" (the receiver's own entry round, V4-T2-F1), 11 "unobservable", 10 "no witness found", 9 of them live (searched, V4-T6-5,
   V4-T6-7 and the bisector's middle points: 6 000 000 tuples each of a 2^32-period generator, fix round 2), 6 "absorbed", 6 "exact" and 3 argued otherwise (the page's maximum, a gesture reached only by equal
   ordinates, a repeat). Cost if wrong: a step a later review pins with a witness this task's searches missed.
+
+## Rulings of viewcontroller plan 4, Task 7 (the last region, `PlanController.java:12693-15907`, and the file at stage 1)
+
+Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then three test and refactor commits. The harness is Task 1's, with two additions (V4-T7-1).
+
+- **V4-T7-1 (harness).** `call state.<method>` reaches a method of the controller's current state object (Java: the private field `state`, by reflection; JS: `c.state`), which is how the two lines no gesture reaches are
+  played (`getRoomDiagonalLength` of a room of two points throws Java's `IllegalArgumentException`; `getDimensionLineAngle` of a line of no length is 0); `state` is a reserved id. The M lines print a Polyline enumeration
+  (`JOIN_STYLE`, `CAP_STYLE`, `DASH_STYLE`, the arrow styles) by its constant's name, as Java's `name()`: the core's enumerations are numbers. Cost if wrong: an id `state` refused in a later scenario.
+- **V4-T7-2 (steps taken without a round, because the receiver rounds: V4-T3-F2).** The offset of a dimension line (`setOffset(-signum * (float)distance)`): the factor is -1, 0 or 1, a sign of 0 means the point lies on the segment
+  (`Line2D.relativeCCW` answers 0 only there, so the distance is at most 1 and never overflows to infinity), and `setOffset` rounds. The new end of a typed length or angle and the new points of a typed room or polyline
+  (`setXEnd`, `setPoint`, `addPoint`, the `Room` and `Polyline` constructors round), the sum `x + defaultLength` of a room or polyline's default side, the dragged point of a polyline resize (its two receivers round: the
+  magnetism's constructor and `setPoint`), and the doubling `2 * sideLength` (exact). Cost if wrong: a step a later review pins with a witness no receiver hides.
+- **V4-T7-3 (the int and long rounds).** Each `Math.round(float)` of a magnetised angle is its own defect with NaN witnesses (526, 534, 537, 542, 545; 18 to 28 of the 1 200 to 1 700 scenarios of the float defect's pools are red before
+  and green after, all NaN: JavaScript's `Math.round(NaN)` is NaN, Java's int is 0), and the compass tool tip's long `Math.round(double)` goes with 545 (`Math.roundToLong`). The other classes of the reviews have no gesture: saturation
+  needs a quotient above 2^31 (the pitch's is at most 24, the room name's `newAngle / angleStep` is bounded by the sum of three angles of at most 3*PI), and a -0 needs a quotient in (-0.5, 0] (a remainder in (-0.13, 0) of an
+  angle sum). Cost if wrong: a NaN-free witness found later for one of those two classes.
+- **V4-T7-4 (the ledger).** `float-steps.txt`, task7 block: 188 pinned lines and 74 unpinned, each with its reason (the file; the programs of the searches in `witness-search-task7.txt`). By reason of the unpinned lines (74; a reason can name two classes): 55 "no witness found" (the whole-degree and whole-step results only see a step that crosses a half degree or a half step: genangle, gennorth and gendiam found hits for
+  the model as a whole, which pin 9 and 2 steps, not the others singly), 13 of them "the press is within the margin of the point" (the float difference is exact except across a power of two near 0), 4 "the page's maximum length"
+  (item 73 (c)), 5 "the page's `getMagnetizedLength`" (item 61: the harness's Java unit already returns floats), 2 "fixed harness answer" (the stub's two bottom text corners are equal) and 1 "exact" (Sterbenz). The classes of the reviews: overflow, subnormals, NaN and signed zeros are in the EDGE pools (3.0E38, NaN, 1.0E-40, -0.0, 1.6777217E7,
+  1.0E10); the origin and the scale extremes in the MAG pools (1E-3 to 1E5, scales 0.01 to 10); Java's int arithmetic in V4-T7-3; the computed allocation sizes of the region are the room and polyline lists and the arrays
+  of points, all sized by an existing list (no negative capacity is reachable); the receivers that cover for each other are named (the compass' quantised direction and diameter, the two roundings of a halved sum). The
+  inches are out of reach for the magnetised lengths (item 61) and the typed maximum (item 73 (c)): only the default lengths, which are pinned by three scenarios (522, 530, 539). Cost if wrong: a step a later review pins.
+- **V4-T7-5 (stage-1 cleanups, no defect).** The three JSweet sort closures (`list.sort((a, b) => comparator.compare(a, b))`), the four remove closures whose item is always in its list (`toggleItemSelection` after its contains
+  test; the new wall of the wall drawing state, added to its list when made; the selected polyline, one of the home's) as `splice(indexOf(item), 1)`, the door's clone closure (`door.clone()`), the twelve signum closures (the bridge
+  `Math.signum`: the closure answered 0 for a NaN where Java answers NaN; no gesture of the pools reaches a NaN there) and the two `/* equals */` closures of `getPathPoints` (`Arrays.equals`, Float.equals semantics; the
+  harness has no GeneralPath token, so no witness) became their Java forms so that stage 1 does not leave their dead arms. The typing ratchet went 695, 689, 674. Cost if wrong: a list that does not hold its item
+  would lose its last element instead of nothing (the proofs above).
+- **V4-T7-6 (the open branches of stage 1: 8).** `PlanController.ts`: lines 19 397 of 19 397, functions 1 074 of 1 074, branches 3 709 of 3 854 covered, 69 set aside, 68 emitted, 8 open, none reachable:
+  `:3292` (`piece2 === null` of `isIntersectionEmpty`'s second arm: the first arm accepts a null second piece and answers first), `:5799`, `:5892`, `:5993`, `:6061`, `:6162` (the right operand `basePlanLocked` of
+  `!isItemPartOfBasePlan(item) && basePlanLocked` for a wall, a room, a dimension line, a polyline and a label: they are never a piece or a camera, so `isItemPartOfBasePlan` is true and the operand is never read: the same
+  in Java), `:7003` (`getPath(null)`: both Java overloads take a null, so the harness's reflection finds the call ambiguous), `:17418` (`wall.getArcExtent() === 0` of the existing-wall test of the wall drawn around a room: it
+  needs an existing wall of arc 0 exactly on the larger side of the room, which the harness's double click did not make). Task 8 either reaches them (an `isItemPartOfBasePlan` of an item kind that can be a piece) or sets them
+  aside with the checker. Cost if wrong: a gesture that reaches one.
+- **V4-T7-7 (state-gesture list).** The six state-gesture divergences of Tasks 1 and 4 (`core-state-gestures.txt`) are all fixed (the room name and area by 533 and 536, the elevation dimension line by 525, the piece names
+  by Task 6): the file and the test's `STATE_DIFFERENCES` are deleted; `divergences.txt` holds the three page-code divergences (items 72 and 73).
+- **V4-T7-8 (item 6 for the region).** 14 arrows (`toRadians`, `toDegrees`) are in the region (22 in the file); they stay for stage 2 (V4-F), where each takes an OpenJDK witness or moves to `Math.toRadians` and
+  `Math.toDegrees`. Cost if wrong: none.
+- **V4-T7-9 (setter-to-setter list of the region).** `setNameXOffset/YOffset` and `setAreaXOffset/YOffset(getXOffset() + x - last)` (defects 510, 532, 535: the inner sum is rounded, the setter rounds the difference);
+  `setElevationEnd(getElevationStart() + newHeight)` and `setElevationStart(newElevation)` (527, 528: the operands are floats); `setOffset(-signum * distance)` (524, V4-T7-2); `selectedRoom.setPoint(newX, newY, i)`,
+  `newRoom.addPoint`, `newPolyline.setPoint` (the model rounds); `newDimensionLine.setXEnd/XStart(newX)` (the model rounds): none left unmatched.
+- **V4-T7-N (no other mismatch).** Besides defects 521-546 the 16 pools (about 8 000 scenarios per round, plain, EDGE and MAG) found none that is not page code (inches, NaN printed as "NaN cm", item 61). Cost if wrong: a
+  defect found later.
+
+**Task 8 and 9.** The stage-2 leftovers of the region: the 14 arrows; the 8 open branches; `WallDrawingState`'s sort and remove idioms are gone (V4-T7-5); the lazy statics (`Mode`, V4-G); the field-default guards.
+Page code carried unchanged: items 61, 72, 73, 74.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3
 

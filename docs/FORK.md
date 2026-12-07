@@ -7503,6 +7503,8 @@ the hit-test queries, item 24, are out of scope).
 - Proof: three scenarios printed by OpenJDK 21 (`Index 0 out of bounds for length 0` at the double click; `Index -1 out of bounds for length 0` for the joined walls; a wall with a NaN thickness, whose quotient
   is NaN and `(int)` 0), the first two red before the fix.
 
+- Wrong on one point: the message of commit b144421 says every read of the first point throws as Java's; `isMiddlePointAt` was missed until fix round 2 (`b648a09`), which completed the defect.
+
 ### PlanController's dimension line, room and polyline creation states called their own setEditionActivated (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 521)
 
 - Java: `DimensionLineCreationState`, `RoomCreationState` and `PolylineCreationState` `.setEditionActivated(true)` (`PlanController.java:12735-12741`, `:13806-13812`, `:14907-14913`) change the state to the

@@ -858,8 +858,7 @@
 # }
 # console.log(out.join('\n'));
 #
-# ---- arcvar.mjs (fix round 2: the generator of fix round 1, a double-precision LCG, had a period of 10 466; this one is the 2^32 LCG of gendraw.mjs, seed 20261206: node arcvar.mjs <variant> <seed> <count>; mxin and myin, 6 000 000 drawn each: 0 hits;
-# alin, the inner difference of the bisector alpha (pinned by defect 494's scenario already): 3 hits in 1 639 687)
+# ---- arcvar.mjs (fix round 2: the generator of fix round 1, a double-precision LCG, had a period of 10 466; this one is the 2^32 LCG of gendraw.mjs, seed 20261206: node arcvar.mjs <variant> <seed> <count>; mxin and myin, 6 000 000 drawn each: 0 hits; alin, the inner difference of the bisector alpha (pinned by defect 494's scenario already): 3 hits in 1 639 687)
 # // arcvar.mjs <variant> <seed>: the review's model of getArcExtent (arcsearch.mjs), with one round of getBissectorLine removed: variants mxin (the inner sum of the x middle), myin (of the y middle), alin (the inner difference of x1 - x2), none.
 # // Prints the (x1, y1, x2, y2, x, y) where the whole degrees of the arc extent differ from the float model's
 # const f = Math.fround;
