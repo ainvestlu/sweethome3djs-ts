@@ -41,9 +41,6 @@ class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
         this.presentationNameKey = presentationNameKey;
     }
 
-    /**
-     * 
-     */
     public getPresentationName(): string {
         return this.preferences.getLocalizedString(this.controllerClass, this.presentationNameKey);
     }

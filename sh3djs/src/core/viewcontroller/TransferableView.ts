@@ -53,9 +53,6 @@ namespace TransferableView {
             return this.__name;
         }
 
-        /**
-         * 
-         */
         public toString(): string {
             return this.__name;
         }

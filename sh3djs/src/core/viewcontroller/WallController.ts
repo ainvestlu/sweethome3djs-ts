@@ -181,7 +181,7 @@ class WallController implements Controller {
      * <code>pattern</code> is not null.
      */
     private static patternEquals(pattern: TextureImage, other: TextureImage | null): boolean {
-        const javaObject = <{ equals?(other: TextureImage | null): boolean }>pattern;
+        const javaObject = pattern as { equals?(other: TextureImage | null): boolean };
         return javaObject.equals ? javaObject.equals(other) : pattern === other;
     }
 

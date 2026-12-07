@@ -101,7 +101,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
             // Java's float width and height (CT:64, :79, :93, :109): a double that is not a float is its float (docs/FORK.md, defect 407)
             this.id = null;
             this.name = idOrName;
-            this.image = nameOrImage;
+            this.image = nameOrImage as Content | null;
             this.width = Math.fround(imageOrWidth);
             this.height = Math.fround(widthOrHeight);
             this.creator = null;
