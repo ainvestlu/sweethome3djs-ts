@@ -36,7 +36,7 @@
  * The bridge is named <code>name</code>, so that <code>constructor.name</code> is the class's simple name.
  * @param {string} name the simple name of the Java class
  * @param {string} javaClass the Java class
- * @param {string[]} superclasses the Java superclasses, nearest first
+ * @param {string[]} superclasses the Java superclasses, in JSweet's order (<code>java.lang.Object</code> first)
  * @param {function(...*)} [init]
  * @return {function(string=)}
  */

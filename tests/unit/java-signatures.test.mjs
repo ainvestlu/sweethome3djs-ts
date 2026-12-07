@@ -6,9 +6,10 @@ import assert from 'node:assert/strict';
 import { extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, placeShape, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
 import { testFileDigests } from '../../bin/lib/test-files.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 const MODEL = 'sh3d/src/com/eteks/sweethome3d/model/';
 
@@ -1690,7 +1691,7 @@ test('auditTypeScript reads a tuple overload by position, and refuses one it can
   assert.deepEqual(familyAudit(REST_PLACE).diagnostics, []);
 });
 
-test('auditTypeScript follows an alias of an alias to a tuple, and stops at a circular chain (item 21)', () => {
+test('auditTypeScript follows an alias of an alias to a tuple, (item 21)', () => {
   const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
   const members = (audit) => placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]);
   const variant = (from, to) => { const text = REST_PLACE.replace(from, to); assert.notEqual(text, REST_PLACE); return familyAudit(text); };
@@ -1708,10 +1709,27 @@ test('auditTypeScript follows an alias of an alias to a tuple, and stops at a ci
   const conditional = variant('export type NamePlace = [name: string];',
     'type Name = Readonly<[name: string]> extends infer T ? [name: string] : never;\n    export type NamePlace = Name;');
   assert.equal(tupleDiagnostics(conditional).length, 1);
-  // a circular chain (a TypeScript error of its own) ends the walk at its first repeat: the audit returns, it does not loop
-  const circular = variant('export type NamePlace = [name: string];', 'type Name = NamePlace;\n    export type NamePlace = Name;');
-  assert.deepEqual(tupleDiagnostics(circular), []);
 });
+
+// A circular chain (a TypeScript error of its own) ends the walk at its first repeat: the audit returns, it does not loop. A walk that
+// looped would block the thread, which no node:test timeout interrupts: the case runs in a child process of this file (named by the
+// variable), and the parent fails when the child does not end in 60 s.
+const CIRCULAR_CHILD = 'JAVA_SIGNATURES_CIRCULAR_CHILD';
+if (process.env[CIRCULAR_CHILD] === undefined) {
+  test('auditTypeScript stops at a circular alias chain (item 21): the child run ends before its timeout', () => {
+    const { NODE_TEST_CONTEXT, ...env } = process.env; // the child is its own test run, not a subtest of this one
+    const run = spawnSync(process.execPath, ['--test', '--test-name-pattern=the circular chain walk', fileURLToPath(import.meta.url)],
+      { env: { ...env, [CIRCULAR_CHILD]: '1' }, encoding: 'utf8', timeout: 60000 });
+    assert.equal(run.error, undefined, 'the circular chain did not end in 60 s');
+    assert.equal(run.status, 0, run.stdout);
+    assert.match(run.stdout, /ℹ pass 1\b/);
+  });
+} else {
+  test('the circular chain walk returns without a tuple diagnostic', () => {
+    const circular = familyAudit(REST_PLACE.replace('export type NamePlace = [name: string];', 'type Name = NamePlace;\n    export type NamePlace = Name;'));
+    assert.deepEqual(circular.diagnostics.filter((d) => d.includes(': tuple overload: ')), []);
+  });
+}
 
 test('auditTypeScript leaves undecided a type guard that calls guards too deep, and stops (one calling itself)', () => {
   const recursive = REST_PLACE.replace("        return typeof args[0] === 'string';\n", '        return Family.isNamePlace(args);\n');

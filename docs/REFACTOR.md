@@ -1817,8 +1817,8 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
 
 **Task 3 (bridges, tooling and test debts, items 57, 21, 53, 68; AP-T3).** Made running the task.
 
-- **AP-T3-1 (one factory, not six more copies; `NullPointerException` and `InternalError` removed).** The seven Error bridges of `core.js` were seven copies of
-  the same twelve lines; the four plain functions (`IllegalArgumentException`, `IllegalStateException`, `UnsupportedOperationException`, `ParseException`) would
+- **AP-T3-1 (one factory, not six more copies; `NullPointerException` and `InternalError` removed).** The six Error bridges of `core.js` were six copies of
+  the same twelve lines (12 bridges at 7405179, 10 now: measured by `git show 7405179:sh3djs/src/core.js`); the four plain functions that remained after the two removals (`IllegalArgumentException`, `IllegalStateException`, `UnsupportedOperationException`, `ParseException`) would
   have been four more. `javaException(name, javaClass, superclasses, init)` makes every bridge (the bridge is named, so `constructor.name` holds, and a null message
   stays null as the plain bridges kept it). `NullPointerException` and `InternalError` were declared and bridged but nothing in the core, the page code or the
   tests but one test of the cause of a `RecorderException` ever made one (a Java NullPointerException is a `TypeError`, `docs/TESTING.md`): removed with their
@@ -1851,8 +1851,8 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   is set where it does not carry the other end along (PLAN for x and y, ELEVATION for the elevations) while a coordinate of the other axis is null (so the distance is null and
   `setOrientation` moves no end), then the coordinate is given back, which derives the distance from the pair; the other end's public setter then hands it the box it just set
   (`DimensionLineController.java:330-336`...). The scenario is observable through the distance only (345 against 0 in "DLC fresh xStart"). Each of the six flags of
-  `DimensionLineController.ts:313, :336, :359, :382, :405, :428` removed alone turns its own scenario red; `:382` and `:405` also turn the yEnd/yStart/xStart scenarios red, whose give-back steps
-  use the same sync. `video-height.txt`'s probe sets the video width and ratio on a `HomeEnvironment` and prints `getVideoHeight()`: the 65 values did not change. Cost if wrong:
+  `DimensionLineController.ts:313, :336, :359, :382, :405, :428` removed alone turns its own scenario red; `:382` also turns the yEnd and yStart scenarios red besides its own xStart, and `:405` the xEnd and xStart scenarios besides its own yStart (measured one flag at a time; their give-back steps
+  use the same sync). `video-height.txt`'s probe sets the video width and ratio on a `HomeEnvironment` and prints `getVideoHeight()`: the 65 values did not change. Cost if wrong:
   the private path (a `Float` that is not the held one, set by a private method) is no longer called by reflection, only its public effect is pinned.
 - **AP-T3-7 (item 68 (c): `putAll`'s doubling, and the tree arms left unmeasured).** The program of `property-names.txt` now finds, by seeded draws of 2 to 6 properties and 4 to 17
   contents from the keys of one bucket of 16, one of 32 and others, 80 pairs for which `new HashMap(properties).putAll(contents)` lists the keys in another order than the
@@ -1862,7 +1862,7 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   744 statements and 226 branches, 24 statements and 16 branches not run by the fixtures. Ten of the statements are not tree arms (`size`, `orderOf`, `keySet`: other tests of the class run them); the rest
   are the arms of HashMap's invariants that no sequence reaches, as V3-T6-F8 lists: `balanceInsertion`'s `xpp` when the parent is null (`:2234`, `:2254`), `balanceDeletion`'s parentless and
   sibling-less arms (`:2275-2278`, `:2291`, `:2294`, `:2309`, `:2312`, `:2331`, `:2334`, `:2349`, `:2352`), the climb to the root in `put`'s tree branch (`:2578-2580`) and in `removeTreeNode`
-  (`:2705-2710`), its empty-bin return and its parentless replacement (`:2735-2737`, `:2767-2768`). Cost if wrong: the arms are Java's, copied; a sequence that reaches one would run
+  (`:2708-2710`), its empty-bin return (`:2705-2707`), the `sp.right = p` arm of its successor swap (`:2735-2737`) and its parentless replacement (`:2767-2768`). Cost if wrong: the arms are Java's, copied; a sequence that reaches one would run
   code no test has run.
 - **AP-T3-8 (item 68 (d): the exceptions named, not the exact ones).** `FurnitureController.test.mjs` compared whole only the five scenarios of an allow-list. It compares every scenario whole
   now except nine, which keep `withoutRuntimeNpeMessages`: measured, with every scenario compared whole exactly those nine fail, each on the message of a NullPointerException that the
@@ -2219,7 +2219,7 @@ dialogs are stubs: item 15)
     line it rewrites follows an `A undo` or `A redo`.
 52. *Closed with item 44 (defect 557: the scenario "a level added at the elevation of one whose elevation index is Integer.MAX_VALUE gets Java's wrapped index").* Item 44 has no test: the probe of defect 356's commit (`5c3de73`) dropped the levels that show the divergence (an elevation index of `Integer.MAX_VALUE`), so no committed scenario records it. Add one
     when `Home.addLevel` is fixed.
-53. *Closed in the audit pass, Task 3 (AP-T3-4): `LevelController`'s undo and redo scenarios now print the model's own events (`M` lines of the levels, the home and its selection, `level-preferences-controllers`); the three controllers of `environment-controllers` already printed theirs, as `H` and `N` lines (the count of 0 `M` lines read the letter), and gain a scenario where the camera's and the environment's events meet.* Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
+53. *Closed in the audit pass, Task 3 (AP-T3-4): `LevelController`'s undo and redo scenarios now print the model's own events (`M` lines of the levels, the home and its selection, `level-preferences-controllers`); the controllers of `environment-controllers` already printed theirs, as `H` and `N` lines (the count of 0 `M` lines read the letter), and only `ObserverCameraController` gains a scenario, where the camera's and the environment's events meet.* Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
     order), but `environment-controllers` and `level-preferences-controllers` have none (0): `Home3DAttributesController`, `CompassController`, `ObserverCameraController` and `LevelController` undo and redo tests compare
     states (ruling V2-FR-2). Plan 3's undo and redo tests record `M` lines from the start (done for its four controllers); the plan 2 files can gain them in the same pass.
 54. *Done in viewcontroller plan 3, Task 2 (V3-T2-3): `Float.unbox` and `Integer.unbox` in `core.js`, used at the nine places; `HomeXMLHandler.ts:1960` is an `Integer` and uses `Integer.unbox`.* One `Java` unboxing helper. The NullPointerException of a null `Float` that Java unboxes is written at nine places: `LabelController.unboxed` (`LabelController.ts:424`), `DimensionLineController.unboxed` (`:503`) and
