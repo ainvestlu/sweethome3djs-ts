@@ -2509,8 +2509,8 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 1844,
-      "total": 1844
+      "covered": 1847,
+      "total": 1847
     },
     "branches": {
       "covered": 389,
@@ -3169,12 +3169,12 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 18547,
-      "total": 18547
+      "covered": 18546,
+      "total": 18546
     },
     "branches": {
-      "covered": 3525,
-      "total": 3593
+      "covered": 3520,
+      "total": 3588
     },
     "functions": {
       "covered": 1049,

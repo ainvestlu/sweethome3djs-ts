@@ -1596,6 +1596,9 @@ declare class UserPreferences {
      */
     public getNewWallPattern(): TextureImage | null;
 
+    /** Returns the default color of new rooms in home (UserPreferences.js), null when none was set. */
+    public getNewRoomFloorColor(): number | null;
+
     /**
      * Sets how new walls should be displayed in plan, and notifies
      * listeners of this change.
@@ -1829,6 +1832,11 @@ declare class HomeURLContent {
     public getURL(): string;
 }
 
+/** The java.text.Format of LengthUnit.js (a decimal or a fraction format): <code>format</code> answers the text of a length or an area. */
+interface LengthFormat {
+    format(value: number): string;
+}
+
 declare class LengthUnit {
     public static MILLIMETER: LengthUnit;
 
@@ -1852,13 +1860,16 @@ declare class LengthUnit {
 
     public static footToCentimeter(length: number): number;
 
-    public getFormatWithUnit(): string;
+    public getFormatWithUnit(): LengthFormat;
 
-    public getFormat(): string;
+    public getFormat(): LengthFormat;
 
-    public getAreaFormatWithUnit(): string;
+    public getAreaFormatWithUnit(): LengthFormat;
 
     public getName(): string;
+
+    /** Whether this unit is metric (LengthUnit.js). */
+    public isMetric(): boolean;
 
     public getMagnetizedLength(length: number, maxDelta: number): number;
 

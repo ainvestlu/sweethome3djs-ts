@@ -29,6 +29,8 @@
  * @author Emmanuel Puybaret
  */
 class PlanController extends FurnitureController implements Controller {
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController";
     static SCALE_VISUAL_PROPERTY: string = "com.eteks.sweethome3d.SweetHome3D.PlanScale";
 
     static PIXEL_MARGIN: number = 4;
@@ -39,7 +41,7 @@ class PlanController extends FurnitureController implements Controller {
 
     planHome: Home;
 
-    planPreferences: any;
+    planPreferences: UserPreferences;
 
     planViewFactory: ViewFactory;
 
@@ -179,7 +181,7 @@ class PlanController extends FurnitureController implements Controller {
 
     feedbackDisplayed: boolean;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
         super(home, preferences, viewFactory, contentManager, undoSupport);
         this.feedbackDisplayed = true;
         this.planHome = home;
@@ -284,7 +286,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {string} property
      * @param {PropertyChangeListener} listener
      */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    public addPropertyChangeListener(property: string | null, listener: PropertyChangeListener) {
         if (property == null){
             throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()\" because \"property\" is null");
         }
@@ -296,7 +298,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {string} property
      * @param {PropertyChangeListener} listener
      */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    public removePropertyChangeListener(property: string | null, listener: PropertyChangeListener) {
         if (property == null){
             throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()\" because \"property\" is null");
         }
@@ -401,7 +403,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {string} editableProperty
      * @param {Object} value
      */
-    public updateEditableProperty(editableProperty: any, value: any) {
+    public updateEditableProperty(editableProperty: string, value: number | null) {
         this.state.updateEditableProperty(editableProperty, value);
     }
 
@@ -966,7 +968,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     isItemPartOfBasePlan(item: Selectable): boolean {
         if (item != null && item instanceof HomePieceOfFurniture){
-            return this.isPieceOfFurniturePartOfBasePlan(<HomePieceOfFurniture><any>item);
+            return this.isPieceOfFurniturePartOfBasePlan((item as HomePieceOfFurniture));
         } else {
             return !(item != null && item instanceof ObserverCamera);
         }
@@ -978,7 +980,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {*[]}
      * @private
      */
-    getItemsNotPartOfBasePlan(items: Array<any>): Array<Selectable> {
+    getItemsNotPartOfBasePlan(items: Array<Selectable>): Array<Selectable> {
         const itemsNotPartOfBasePlan: Array<Selectable> = ([]);
         for(let index = 0; index < items.length; index++) {
             let item = items[index];
@@ -1013,7 +1015,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     isItemMovable(item: Selectable): boolean {
         if (item != null && item instanceof HomePieceOfFurniture){
-            return this.isPieceOfFurnitureMovable(<HomePieceOfFurniture><any>item);
+            return this.isPieceOfFurnitureMovable((item as HomePieceOfFurniture));
         } else {
             return true;
         }
@@ -1028,7 +1030,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     isItemResizable(item: Selectable): boolean {
         if (item != null && item instanceof HomePieceOfFurniture){
-            return (<HomePieceOfFurniture><any>item).isResizable();
+            return ((item as HomePieceOfFurniture)).isResizable();
         } else {
             return true;
         }
@@ -1044,7 +1046,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     isItemDeletable(item: Selectable): boolean {
         if (item != null && item instanceof HomePieceOfFurniture){
-            return this.isPieceOfFurnitureDeletable(<HomePieceOfFurniture><any>item);
+            return this.isPieceOfFurnitureDeletable((item as HomePieceOfFurniture));
         } else {
             return !((item != null && item instanceof Compass) || (item != null && item instanceof Camera));
         }
@@ -1071,20 +1073,20 @@ class PlanController extends FurnitureController implements Controller {
             const itemTextBaseOffsets: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(flippedItems.length);
             for(let i: number = 0; i < itemTextBaseOffsets.length; i++) {{
                 if (flippedItems[i] != null && flippedItems[i] instanceof HomeFurnitureGroup){
-                    const group: HomeFurnitureGroup = <HomeFurnitureGroup><any>flippedItems[i];
+                    const group: HomeFurnitureGroup = flippedItems[i] as HomeFurnitureGroup;
                     const furniture: Array<HomePieceOfFurniture> = group.getAllFurniture();
                     itemTextBaseOffsets[i] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(furniture.length + 1);
-                    itemTextBaseOffsets[i][0] = this.getTextBaseOffset(group.getName(), group.getNameStyle(), (group.constructor));
+                    itemTextBaseOffsets[i][0] = this.getTextBaseOffset(group.getName(), group.getNameStyle(), (group.constructor as ClassOf<Selectable>));
                     for(let j: number = 0; j < furniture.length; j++) {{
                         const piece: HomePieceOfFurniture = furniture[j];
-                        itemTextBaseOffsets[i][j + 1] = this.getTextBaseOffset(piece.getName(), piece.getNameStyle(), (piece.constructor));
+                        itemTextBaseOffsets[i][j + 1] = this.getTextBaseOffset(piece.getName(), piece.getNameStyle(), (piece.constructor as ClassOf<Selectable>));
                     };}
                 } else if (flippedItems[i] != null && flippedItems[i] instanceof HomePieceOfFurniture){
-                    const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>flippedItems[i];
-                    itemTextBaseOffsets[i] = [this.getTextBaseOffset(piece.getName(), piece.getNameStyle(), (piece.constructor))];
+                    const piece: HomePieceOfFurniture = flippedItems[i] as HomePieceOfFurniture;
+                    itemTextBaseOffsets[i] = [this.getTextBaseOffset(piece.getName(), piece.getNameStyle(), (piece.constructor as ClassOf<Selectable>))];
                 } else if (flippedItems[i] != null && flippedItems[i] instanceof Room){
-                    const room: Room = <Room><any>flippedItems[i];
-                    itemTextBaseOffsets[i] = [this.getTextBaseOffset(room.getName(), room.getNameStyle(), (room.constructor)), this.getTextBaseOffset(this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(room.getArea()), room.getAreaStyle(), (room.constructor))];
+                    const room: Room = flippedItems[i] as Room;
+                    itemTextBaseOffsets[i] = [this.getTextBaseOffset(room.getName(), room.getNameStyle(), (room.constructor as ClassOf<Selectable>)), this.getTextBaseOffset(this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(room.getArea()), room.getAreaStyle(), (room.constructor as ClassOf<Selectable>))];
                 }
             };}
             this.doFlipItems(flippedItems, itemTextBaseOffsets, horizontally);
@@ -1142,7 +1144,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     flipItem(item: Selectable, itemTextBaseOffsets: number[], offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Array<Selectable>) {
         if (item != null && item instanceof HomePieceOfFurniture){
-            const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
+            const piece: HomePieceOfFurniture = item as HomePieceOfFurniture;
             if (horizontalFlip){
                 piece.setX(PlanController.mirror(axisCoordinate, piece.getX()));
                 piece.setAngle(-piece.getAngle());
@@ -1159,13 +1161,13 @@ class PlanController extends FurnitureController implements Controller {
                 piece.setModelMirrored(!piece.isModelMirrored());
             }
             if (item != null && item instanceof HomeFurnitureGroup){
-                const furniture: Array<HomePieceOfFurniture> = (<HomeFurnitureGroup><any>item).getAllFurniture();
+                const furniture: Array<HomePieceOfFurniture> = ((item as HomeFurnitureGroup)).getAllFurniture();
                 for(let i: number = 0; i < furniture.length; i++) {{
                     PlanController.flipPieceOfFurnitureName(furniture[i], itemTextBaseOffsets[i + 1], horizontalFlip);
                 };}
             }
         } else if (item != null && item instanceof Wall){
-            const wall: Wall = <Wall><any>item;
+            const wall: Wall = item as Wall;
             if (horizontalFlip){
                 wall.setXStart(PlanController.mirror(axisCoordinate, wall.getXStart()));
                 const wallAtStart: Wall = wall.getWallAtStart();
@@ -1211,7 +1213,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             PlanController.reverseWallSidesStyle(wall);
         } else if (item != null && item instanceof Room){
-            const room: Room = <Room><any>item;
+            const room: Room = item as Room;
             const points: number[][] = room.getPoints();
             for(let index = 0; index < points.length; index++) {
                 let point = points[index];
@@ -1256,7 +1258,7 @@ class PlanController extends FurnitureController implements Controller {
             room.setNameAngle(-room.getNameAngle());
             room.setAreaAngle(-room.getAreaAngle());
         } else if (item != null && item instanceof Polyline){
-            const polyline: Polyline = <Polyline><any>item;
+            const polyline: Polyline = item as Polyline;
             const points: number[][] = polyline.getPoints();
             for(let index = 0; index < points.length; index++) {
                 let point = points[index];
@@ -1270,7 +1272,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             polyline.setPoints(points);
         } else if (item != null && item instanceof DimensionLine){
-            const dimensionLine: DimensionLine = <DimensionLine><any>item;
+            const dimensionLine: DimensionLine = item as DimensionLine;
             if (dimensionLine.isElevationDimensionLine()){
                 if (horizontalFlip){
                     dimensionLine.setXStart(PlanController.mirror(axisCoordinate, dimensionLine.getXStart()));
@@ -1297,7 +1299,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         } else if (item != null && item instanceof Label){
-            const label: Label = <Label><any>item;
+            const label: Label = item as Label;
             if (horizontalFlip){
                 label.setX(PlanController.mirror(axisCoordinate, label.getX()));
                 label.setAngle(-label.getAngle());
@@ -1318,7 +1320,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         } else if (item != null && item instanceof Compass){
-            const compass: Compass = <Compass><any>item;
+            const compass: Compass = item as Compass;
             if (horizontalFlip){
                 compass.setX(PlanController.mirror(axisCoordinate, compass.getX()));
                 compass.setNorthDirection(-compass.getNorthDirection());
@@ -1377,7 +1379,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {number}
      * @private
      */
-    getTextBaseOffset(text: string, textStyle: TextStyle, itemClass: any): number {
+    getTextBaseOffset(text: string, textStyle: TextStyle, itemClass: ClassOf<Selectable>): number {
         if (textStyle == null){
             textStyle = this.planPreferences.getDefaultTextStyle(itemClass);
         }
@@ -1719,17 +1721,17 @@ class PlanController extends FurnitureController implements Controller {
                 {
                     let bold: boolean;
                     if (item != null && item instanceof Label){
-                        bold = this.getItemTextStyle(item, (<Label><any>item).getStyle()).isBold();
-                    } else if ((item != null && item instanceof HomePieceOfFurniture) && (<HomePieceOfFurniture><any>item).isVisible()){
-                        bold = this.getItemTextStyle(item, (<HomePieceOfFurniture><any>item).getNameStyle()).isBold();
+                        bold = this.getItemTextStyle(item, ((item as Label)).getStyle()).isBold();
+                    } else if ((item != null && item instanceof HomePieceOfFurniture) && ((item as HomePieceOfFurniture)).isVisible()){
+                        bold = this.getItemTextStyle(item, ((item as HomePieceOfFurniture)).getNameStyle()).isBold();
                     } else if (item != null && item instanceof Room){
-                        const room: Room = <Room><any>item;
+                        const room: Room = item as Room;
                         bold = this.getItemTextStyle(room, room.getNameStyle()).isBold();
                         if (bold !== this.getItemTextStyle(room, room.getAreaStyle()).isBold()){
                             bold = null;
                         }
                     } else if (item != null && item instanceof DimensionLine){
-                        bold = this.getItemTextStyle(item, (<DimensionLine><any>item).getLengthStyle()).isBold();
+                        bold = this.getItemTextStyle(item, ((item as DimensionLine)).getLengthStyle()).isBold();
                     } else {
                         continue;
                     }
@@ -1756,13 +1758,13 @@ class PlanController extends FurnitureController implements Controller {
                 let item = array[index];
                 {
                     if (item != null && item instanceof Label){
-                        const label: Label = <Label><any>item;
+                        const label: Label = item as Label;
                         itemsWithText.push(label);
                         const oldTextStyle: TextStyle = this.getItemTextStyle(label, label.getStyle());
                         oldTextStyles.push(oldTextStyle);
                         textStyles.push(oldTextStyle.deriveBoldStyle(selectionBoldStyle));
                     } else if (item != null && item instanceof HomePieceOfFurniture){
-                        const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
+                        const piece: HomePieceOfFurniture = item as HomePieceOfFurniture;
                         if (piece.isVisible()){
                             itemsWithText.push(piece);
                             const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
@@ -1770,7 +1772,7 @@ class PlanController extends FurnitureController implements Controller {
                             textStyles.push(oldNameStyle.deriveBoldStyle(selectionBoldStyle));
                         }
                     } else if (item != null && item instanceof Room){
-                        const room: Room = <Room><any>item;
+                        const room: Room = item as Room;
                         itemsWithText.push(room);
                         const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
                         oldTextStyles.push(oldNameStyle);
@@ -1779,7 +1781,7 @@ class PlanController extends FurnitureController implements Controller {
                         oldTextStyles.push(oldAreaStyle);
                         textStyles.push(oldAreaStyle.deriveBoldStyle(selectionBoldStyle));
                     } else if (item != null && item instanceof DimensionLine){
-                        const dimensionLine: DimensionLine = <DimensionLine><any>item;
+                        const dimensionLine: DimensionLine = item as DimensionLine;
                         itemsWithText.push(dimensionLine);
                         const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                         oldTextStyles.push(oldLengthStyle);
@@ -1800,7 +1802,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     getItemTextStyle(item: Selectable, textStyle: TextStyle): TextStyle {
         if (textStyle == null){
-            textStyle = this.planPreferences.getDefaultTextStyle((item.constructor));
+            textStyle = this.planPreferences.getDefaultTextStyle((item.constructor as ClassOf<Selectable>));
         }
         return textStyle;
     }
@@ -1817,17 +1819,17 @@ class PlanController extends FurnitureController implements Controller {
                 {
                     let italic: boolean;
                     if (item != null && item instanceof Label){
-                        italic = this.getItemTextStyle(item, (<Label><any>item).getStyle()).isItalic();
-                    } else if ((item != null && item instanceof HomePieceOfFurniture) && (<HomePieceOfFurniture><any>item).isVisible()){
-                        italic = this.getItemTextStyle(item, (<HomePieceOfFurniture><any>item).getNameStyle()).isItalic();
+                        italic = this.getItemTextStyle(item, ((item as Label)).getStyle()).isItalic();
+                    } else if ((item != null && item instanceof HomePieceOfFurniture) && ((item as HomePieceOfFurniture)).isVisible()){
+                        italic = this.getItemTextStyle(item, ((item as HomePieceOfFurniture)).getNameStyle()).isItalic();
                     } else if (item != null && item instanceof Room){
-                        const room: Room = <Room><any>item;
+                        const room: Room = item as Room;
                         italic = this.getItemTextStyle(room, room.getNameStyle()).isItalic();
                         if (italic !== this.getItemTextStyle(room, room.getAreaStyle()).isItalic()){
                             italic = null;
                         }
                     } else if (item != null && item instanceof DimensionLine){
-                        italic = this.getItemTextStyle(item, (<DimensionLine><any>item).getLengthStyle()).isItalic();
+                        italic = this.getItemTextStyle(item, ((item as DimensionLine)).getLengthStyle()).isItalic();
                     } else {
                         continue;
                     }
@@ -1854,13 +1856,13 @@ class PlanController extends FurnitureController implements Controller {
                 let item = array[index];
                 {
                     if (item != null && item instanceof Label){
-                        const label: Label = <Label><any>item;
+                        const label: Label = item as Label;
                         itemsWithText.push(label);
                         const oldTextStyle: TextStyle = this.getItemTextStyle(label, label.getStyle());
                         oldTextStyles.push(oldTextStyle);
                         textStyles.push(oldTextStyle.deriveItalicStyle(selectionItalicStyle));
                     } else if (item != null && item instanceof HomePieceOfFurniture){
-                        const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
+                        const piece: HomePieceOfFurniture = item as HomePieceOfFurniture;
                         if (piece.isVisible()){
                             itemsWithText.push(piece);
                             const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
@@ -1868,7 +1870,7 @@ class PlanController extends FurnitureController implements Controller {
                             textStyles.push(oldNameStyle.deriveItalicStyle(selectionItalicStyle));
                         }
                     } else if (item != null && item instanceof Room){
-                        const room: Room = <Room><any>item;
+                        const room: Room = item as Room;
                         itemsWithText.push(room);
                         const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
                         oldTextStyles.push(oldNameStyle);
@@ -1877,7 +1879,7 @@ class PlanController extends FurnitureController implements Controller {
                         oldTextStyles.push(oldAreaStyle);
                         textStyles.push(oldAreaStyle.deriveItalicStyle(selectionItalicStyle));
                     } else if (item != null && item instanceof DimensionLine){
-                        const dimensionLine: DimensionLine = <DimensionLine><any>item;
+                        const dimensionLine: DimensionLine = item as DimensionLine;
                         itemsWithText.push(dimensionLine);
                         const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                         oldTextStyles.push(oldLengthStyle);
@@ -1918,13 +1920,13 @@ class PlanController extends FurnitureController implements Controller {
                 let item = array[index];
                 {
                     if (item != null && item instanceof Label){
-                        const label: Label = <Label><any>item;
+                        const label: Label = item as Label;
                         itemsWithText.push(label);
                         const oldLabelStyle: TextStyle = this.getItemTextStyle(item, label.getStyle());
                         oldTextStyles.push(oldLabelStyle);
                         textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLabelStyle.getFontSize() * factor))));
                     } else if (item != null && item instanceof HomePieceOfFurniture){
-                        const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
+                        const piece: HomePieceOfFurniture = item as HomePieceOfFurniture;
                         if (piece.isVisible()){
                             itemsWithText.push(piece);
                             const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
@@ -1932,7 +1934,7 @@ class PlanController extends FurnitureController implements Controller {
                             textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
                         }
                     } else if (item != null && item instanceof Room){
-                        const room: Room = <Room><any>item;
+                        const room: Room = item as Room;
                         itemsWithText.push(room);
                         const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
                         oldTextStyles.push(oldNameStyle);
@@ -1941,7 +1943,7 @@ class PlanController extends FurnitureController implements Controller {
                         oldTextStyles.push(oldAreaStyle);
                         textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldAreaStyle.getFontSize() * factor))));
                     } else if (item != null && item instanceof DimensionLine){
-                        const dimensionLine: DimensionLine = <DimensionLine><any>item;
+                        const dimensionLine: DimensionLine = item as DimensionLine;
                         itemsWithText.push(dimensionLine);
                         const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                         oldTextStyles.push(oldLengthStyle);
@@ -1980,18 +1982,18 @@ class PlanController extends FurnitureController implements Controller {
             let item = items[index];
             {
                 if (item != null && item instanceof Label){
-                    (<Label><any>item).setStyle(styles[styleIndex++]);
+                    ((item as Label)).setStyle(styles[styleIndex++]);
                 } else if (item != null && item instanceof HomePieceOfFurniture){
-                    const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
+                    const piece: HomePieceOfFurniture = item as HomePieceOfFurniture;
                     if (piece.isVisible()){
                         piece.setNameStyle(styles[styleIndex++]);
                     }
                 } else if (item != null && item instanceof Room){
-                    const room: Room = <Room><any>item;
+                    const room: Room = item as Room;
                     room.setNameStyle(styles[styleIndex++]);
                     room.setAreaStyle(styles[styleIndex++]);
                 } else if (item != null && item instanceof DimensionLine){
-                    (<DimensionLine><any>item).setLengthStyle(styles[styleIndex++]);
+                    ((item as DimensionLine)).setLengthStyle(styles[styleIndex++]);
                 }
             }
         }
@@ -2078,10 +2080,10 @@ class PlanController extends FurnitureController implements Controller {
                 let item = array[index];
                 {
                     if (item != null && item instanceof HomePieceOfFurniture){
-                        if (this.isPieceOfFurnitureVisibleAtSelectedLevel(<HomePieceOfFurniture><any>item)){
+                        if (this.isPieceOfFurnitureVisibleAtSelectedLevel((item as HomePieceOfFurniture))){
                             selectableItems.push(item);
                         }
-                    } else if (!(item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)) || (<Elevatable><any>item).isAtLevel(selectedLevel)){
+                    } else if (!Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") || item.isAtLevel(selectedLevel)){
                         selectableItems.push(item);
                     }
                 }
@@ -3569,12 +3571,12 @@ class PlanController extends FurnitureController implements Controller {
         this.planUndoSupport.endUpdate();
     }
 
-    addLevelItemsAtSelectedLevel(items: Array<any>, levelItems: Array<Selectable>) {
+    addLevelItemsAtSelectedLevel(items: Array<Selectable>, levelItems: Array<Selectable>) {
         const selectedLevel: Level = this.planHome.getSelectedLevel();
         for(let index = 0; index < items.length; index++) {
             let item = items[index];
             {
-                if ((item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)) && (<Elevatable><any>item).getLevel() === selectedLevel){
+                if (Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") && item.getLevel() === selectedLevel){
                     levelItems.push(item);
                 }
             }
@@ -3714,7 +3716,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Wall) && this.isItemResizable(selectedItems[0])){
-            const wall: Wall = <Wall><any>selectedItems[0];
+            const wall: Wall = selectedItems[0] as Wall;
             const margin: number = this.getIndicatorMargin();
             if (wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.containsWallStartAt(x, y, margin)){
                 return wall;
@@ -3735,7 +3737,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Wall) && this.isItemResizable(selectedItems[0])){
-            const wall: Wall = <Wall><any>selectedItems[0];
+            const wall: Wall = selectedItems[0] as Wall;
             const margin: number = this.getIndicatorMargin();
             if (wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.containsWallEndAt(x, y, margin)){
                 return wall;
@@ -3756,7 +3758,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Wall) && this.isItemResizable(selectedItems[0])){
-            const wall: Wall = <Wall><any>selectedItems[0];
+            const wall: Wall = selectedItems[0] as Wall;
             const margin: number = this.getIndicatorMargin();
             if (wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.isMiddlePointAt(x, y, margin)){
                 return wall;
@@ -3964,7 +3966,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const margin: number = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getPointIndexAt(x, y, margin) !== -1){
                 return room;
@@ -3985,7 +3987,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const margin: number = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()).length > 0 && room.isNameCenterPointAt(x, y, margin)){
                 return room;
@@ -4007,7 +4009,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const margin: number = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()).length > 0 && this.isTextAnglePointAt(room, room.getName(), room.getNameStyle(), Math.fround(room.getXCenter() + room.getNameXOffset()), Math.fround(room.getYCenter() + room.getNameYOffset()), room.getNameAngle(), x, y, margin)){
                 return room;
@@ -4028,7 +4030,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const margin: number = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.isAreaVisible() && room.isAreaCenterPointAt(x, y, margin)){
                 return room;
@@ -4050,7 +4052,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const margin: number = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.isAreaVisible()){
                 const area: number = room.getArea();
@@ -4088,7 +4090,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const index: number = room.getPointIndexAt(x, y, this.getIndicatorMargin());
             if (index >= 0){
                 const points: number[][] = room.getPoints();
@@ -4129,7 +4131,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const oldPoints: number[][] = room.getPoints();
             const newPoints: number[][] = this.computeRoomPointsAt(x, y);
             if (newPoints != null){
@@ -4150,7 +4152,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])){
-            const room: Room = <Room><any>selectedItems[0];
+            const room: Room = selectedItems[0] as Room;
             const points: number[][] = room.getPoints();
             let closestSegmentIndex: number = -1;
             let smallestDistance: number = 1.7976931348623157E308;
@@ -4209,7 +4211,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])){
-            const dimensionLine: DimensionLine = <DimensionLine><any>selectedItems[0];
+            const dimensionLine: DimensionLine = selectedItems[0] as DimensionLine;
             const margin: number = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.containsStartExtensionLinetAt(x, y, margin)){
                 return dimensionLine;
@@ -4231,7 +4233,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])){
-            const dimensionLine: DimensionLine = <DimensionLine><any>selectedItems[0];
+            const dimensionLine: DimensionLine = selectedItems[0] as DimensionLine;
             const margin: number = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.containsEndExtensionLineAt(x, y, margin)){
                 return dimensionLine;
@@ -4253,7 +4255,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])){
-            const dimensionLine: DimensionLine = <DimensionLine><any>selectedItems[0];
+            const dimensionLine: DimensionLine = selectedItems[0] as DimensionLine;
             const margin: number = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && (dimensionLine.isMiddlePointAt(x, y, margin) || dimensionLine.isTopPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0))){
                 return dimensionLine;
@@ -4275,7 +4277,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof DimensionLine) && this.isItemMovable(selectedItems[0])){
-            const dimensionLine: DimensionLine = <DimensionLine><any>selectedItems[0];
+            const dimensionLine: DimensionLine = selectedItems[0] as DimensionLine;
             const margin: number = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.isElevationDimensionLine() && dimensionLine.isBottomPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0)){
                 return dimensionLine;
@@ -4297,7 +4299,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof DimensionLine) && this.isItemMovable(selectedItems[0])){
-            const dimensionLine: DimensionLine = <DimensionLine><any>selectedItems[0];
+            const dimensionLine: DimensionLine = selectedItems[0] as DimensionLine;
             const margin: number = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.isLeftPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0)){
                 return dimensionLine;
@@ -4320,7 +4322,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])){
-            const dimensionLine: DimensionLine = <DimensionLine><any>selectedItems[0];
+            const dimensionLine: DimensionLine = selectedItems[0] as DimensionLine;
             const margin: number = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.isRightPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0)){
                 return dimensionLine;
@@ -4337,7 +4339,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     createPolyline(polylinePoints: number[][]): Polyline {
         const newPolyline: Polyline = new Polyline(polylinePoints);
-        const lengthUnit: any = this.planPreferences.getLengthUnit();
+        const lengthUnit: LengthUnit = this.planPreferences.getLengthUnit();
         newPolyline.setThickness(lengthUnit.isMetric() ? 2 : LengthUnit.inchToCentimeter(1));
         this.planHome.addPolyline(newPolyline);
         return newPolyline;
@@ -4355,7 +4357,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Polyline) && this.isItemResizable(selectedItems[0])){
-            const polyline: Polyline = <Polyline><any>selectedItems[0];
+            const polyline: Polyline = selectedItems[0] as Polyline;
             const margin: number = this.getIndicatorMargin();
             if (polyline.isAtLevel(this.planHome.getSelectedLevel()) && polyline.getPointIndexAt(x, y, margin) !== -1){
                 return polyline;
@@ -4505,7 +4507,7 @@ class PlanController extends FurnitureController implements Controller {
                     let item = array[index];
                     {
                         if (item != null && item instanceof HomePieceOfFurniture){
-                            const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
+                            const piece: HomePieceOfFurniture = item as HomePieceOfFurniture;
                             if (!this.isItemPartOfBasePlan(piece) && this.isPieceOfFurnitureVisibleAtSelectedLevel(piece) && (piece.containsPoint(x, y, margin) || piece.getName() != null && piece.isNameVisible() && this.isItemTextAt(piece, piece.getName(), piece.getNameStyle(), piece.getX() + piece.getNameXOffset(), piece.getY() + piece.getNameYOffset(), piece.getNameAngle(), x, y, textMargin))){
                                 foundFurniture.push(piece);
                                 foundPiece = piece;
@@ -4522,12 +4524,12 @@ class PlanController extends FurnitureController implements Controller {
             if (!ignoreGroupsFurniture && (foundPiece != null && foundPiece instanceof HomeFurnitureGroup)){
                 const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
                 if (selectedItems.length >= 1){
-                    if ((selectedItems.length === 1 && selectedItems[0] === foundPiece) || ((a, r) => { for(let i=0;i<r.length;i++) { if(a.indexOf(<any>r[i])<0) return false; } return true; } )((<HomeFurnitureGroup>foundPiece).getAllFurniture(),selectedItems)){
+                    if ((selectedItems.length === 1 && selectedItems[0] === foundPiece) || selectedItems.every((selectedItem: Selectable) => (<Selectable[]>(<HomeFurnitureGroup>foundPiece).getAllFurniture()).indexOf(selectedItem) >= 0)){
                         for(let index = 0; index < selectedItems.length; index++) {
                             let selectedItem = selectedItems[index];
                             {
                                 if (selectedItem != null && selectedItem instanceof HomeFurnitureGroup){
-                                    const groupFurniture: Array<HomePieceOfFurniture> = (<HomeFurnitureGroup><any>selectedItem).getFurniture();
+                                    const groupFurniture: Array<HomePieceOfFurniture> = ((selectedItem as HomeFurnitureGroup)).getFurniture();
                                     for(let i: number = groupFurniture.length - 1; i >= 0; i--) {{
                                         const piece: HomePieceOfFurniture = groupFurniture[i];
                                         if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && !(selectedItems.indexOf((piece)) >= 0) && piece.containsPoint(x, y, margin)){
@@ -4541,7 +4543,7 @@ class PlanController extends FurnitureController implements Controller {
                             let selectedItem = selectedItems[index];
                             {
                                 if (selectedItem != null && selectedItem instanceof HomePieceOfFurniture){
-                                    const groupFurniture: Array<HomePieceOfFurniture> = this.getFurnitureInSameGroup(<HomePieceOfFurniture><any>selectedItem);
+                                    const groupFurniture: Array<HomePieceOfFurniture> = this.getFurnitureInSameGroup((selectedItem as HomePieceOfFurniture));
                                     for(let i: number = groupFurniture.length - 1; i >= 0; i--) {{
                                         const piece: HomePieceOfFurniture = groupFurniture[i];
                                         if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && piece.containsPoint(x, y, margin)){
@@ -4633,7 +4635,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         textMargin = Math.fround(textMargin);
         if (textStyle == null){
-            textStyle = this.planPreferences.getDefaultTextStyle((item.constructor));
+            textStyle = this.planPreferences.getDefaultTextStyle((item.constructor as ClassOf<Selectable>));
         }
         const textBounds: number[][] = this.getView().getTextBounds(text, textStyle, xText, yText, textAngle);
         return this.getPath(textBounds).intersects(Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin);
@@ -4837,7 +4839,7 @@ class PlanController extends FurnitureController implements Controller {
     getSelectedPieceOfFurniture(): HomePieceOfFurniture {
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof HomePieceOfFurniture)){
-            const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>selectedItems[0];
+            const piece: HomePieceOfFurniture = selectedItems[0] as HomePieceOfFurniture;
             if (this.isPieceOfFurnitureVisibleAtSelectedLevel(piece)){
                 return piece;
             }
@@ -4931,7 +4933,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         margin = Math.fround(margin);
         if (textStyle == null){
-            textStyle = this.planPreferences.getDefaultTextStyle((item.constructor));
+            textStyle = this.planPreferences.getDefaultTextStyle((item.constructor as ClassOf<Selectable>));
         }
         const textBounds: number[][] = this.getView().getTextBounds(text, textStyle, xText, yText, textAngle);
         let anglePointX: number;
@@ -4961,7 +4963,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Label) && this.isItemMovable(selectedItems[0])){
-            const label: Label = <Label><any>selectedItems[0];
+            const label: Label = selectedItems[0] as Label;
             const margin: number = this.getIndicatorMargin();
             if (label.isAtLevel(this.planHome.getSelectedLevel()) && this.isTextAnglePointAt(label, label.getText(), label.getStyle(), label.getX(), label.getY(), label.getAngle(), x, y, margin)){
                 return label;
@@ -4982,13 +4984,13 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Label)){
-            const label: Label = <Label><any>selectedItems[0];
+            const label: Label = selectedItems[0] as Label;
             if (label.getPitch() != null && this.isItemMovable(label)){
                 const margin: number = this.getIndicatorMargin();
                 if (label.isAtLevel(this.planHome.getSelectedLevel())){
                     let style: TextStyle = label.getStyle();
                     if (style == null){
-                        style = this.planPreferences.getDefaultTextStyle((label.constructor));
+                        style = this.planPreferences.getDefaultTextStyle((label.constructor as ClassOf<Selectable>));
                     }
                     const textBounds: number[][] = this.getView().getTextBounds(label.getText(), this.getItemTextStyle(label, label.getStyle()), label.getX(), label.getY(), label.getAngle());
                     let pointX: number;
@@ -5025,7 +5027,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Camera) && this.isItemResizable(selectedItems[0])){
-            const camera: ObserverCamera = <ObserverCamera><any>selectedItems[0];
+            const camera: ObserverCamera = selectedItems[0] as ObserverCamera;
             const margin: number = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
             const xMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2;
@@ -5050,7 +5052,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Camera) && this.isItemResizable(selectedItems[0])){
-            const camera: ObserverCamera = <ObserverCamera><any>selectedItems[0];
+            const camera: ObserverCamera = selectedItems[0] as ObserverCamera;
             const margin: number = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
             const xMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2;
@@ -5075,7 +5077,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Camera) && this.isItemResizable(selectedItems[0])){
-            const camera: ObserverCamera = <ObserverCamera><any>selectedItems[0];
+            const camera: ObserverCamera = selectedItems[0] as ObserverCamera;
             const margin: number = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
             const xMiddleFirstAndSecondPoint: number = Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2;
@@ -5100,7 +5102,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Compass) && this.isItemMovable(selectedItems[0])){
-            const compass: Compass = <Compass><any>selectedItems[0];
+            const compass: Compass = selectedItems[0] as Compass;
             const margin: number = this.getIndicatorMargin();
             const compassPoints: number[][] = compass.getPoints();
             const xMiddleThirdAndFourthPoint: number = Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2;
@@ -5125,7 +5127,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof Compass) && this.isItemMovable(selectedItems[0])){
-            const compass: Compass = <Compass><any>selectedItems[0];
+            const compass: Compass = selectedItems[0] as Compass;
             const margin: number = this.getIndicatorMargin();
             const compassPoints: number[][] = compass.getPoints();
             const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
@@ -5141,7 +5143,7 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes <code>items</code> in plan and record it as an undoable operation.
      * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items
      */
-    public deleteItems(items: Array<any>) {
+    public deleteItems(items: Array<Selectable>) {
         const deletedItems: Array<Selectable> = ([]);
         for(let index = 0; index < items.length; index++) {
             let item = items[index];
@@ -5178,7 +5180,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {boolean} allLevelsSelection
      * @private
      */
-    postDeleteItems(deletedItems: Array<any>, basePlanLocked: boolean, allLevelsSelection: boolean) {
+    postDeleteItems(deletedItems: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
         const deletedWalls: Array<Wall> = Home.getWallsSubList(deletedItems);
         const joinedDeletedWalls: PlanController.JoinedWall[] = PlanController.JoinedWall.getJoinedWalls(deletedWalls);
         const deletedRooms: Array<Room> = Home.getRoomsSubList(deletedItems);
@@ -5237,17 +5239,17 @@ class PlanController extends FurnitureController implements Controller {
             let item = items[index];
             {
                 if (item != null && item instanceof Wall){
-                    this.planHome.deleteWall(<Wall><any>item);
+                    this.planHome.deleteWall((item as Wall));
                 } else if (item != null && item instanceof DimensionLine){
-                    this.planHome.deleteDimensionLine(<DimensionLine><any>item);
+                    this.planHome.deleteDimensionLine((item as DimensionLine));
                 } else if (item != null && item instanceof Room){
-                    this.planHome.deleteRoom(<Room><any>item);
+                    this.planHome.deleteRoom((item as Room));
                 } else if (item != null && item instanceof Polyline){
-                    this.planHome.deletePolyline(<Polyline><any>item);
+                    this.planHome.deletePolyline((item as Polyline));
                 } else if (item != null && item instanceof Label){
-                    this.planHome.deleteLabel(<Label><any>item);
+                    this.planHome.deleteLabel((item as Label));
                 } else if (item != null && item instanceof HomePieceOfFurniture){
-                    this.planHome.deletePieceOfFurniture(<HomePieceOfFurniture><any>item);
+                    this.planHome.deletePieceOfFurniture((item as HomePieceOfFurniture));
                 }
                 // Java's `basePlanLocked &= !isItemPartOfBasePlan(item)`: both operands are evaluated
                 const itemPartOfBasePlan: boolean = this.isItemPartOfBasePlan(item);
@@ -5293,14 +5295,14 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} dx
      * @param {number} dy
      */
-    public moveItems(items: Array<any>, dx: number, dy: number) {
+    public moveItems(items: Array<Selectable>, dx: number, dy: number) {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         for(let index = 0; index < items.length; index++) {
             let item = items[index];
             {
                 if (item != null && item instanceof Wall){
-                    const wall: Wall = <Wall><any>item;
+                    const wall: Wall = item as Wall;
                     wall.removePropertyChangeListener(this.wallChangeListener);
                     PlanController.moveWallStartPoint(wall, wall.getXStart() + dx, wall.getYStart() + dy, !(items.indexOf((wall.getWallAtStart())) >= 0));
                     PlanController.moveWallEndPoint(wall, wall.getXEnd() + dx, wall.getYEnd() + dy, !(items.indexOf((wall.getWallAtEnd())) >= 0));
@@ -5309,13 +5311,13 @@ class PlanController extends FurnitureController implements Controller {
                 } else {
                     let boundToWall: boolean = false;
                     if (item != null && item instanceof HomeDoorOrWindow){
-                        boundToWall = (<HomeDoorOrWindow><any>item).isBoundToWall();
+                        boundToWall = ((item as HomeDoorOrWindow)).isBoundToWall();
                     }
                     item.move(dx, dy);
                     if (boundToWall){
                         const itemArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(item.getPoints()));
                         itemArea.intersect(this.getWallsArea(true));
-                        (<HomeDoorOrWindow><any>item).setBoundToWall(!itemArea.isEmpty());
+                        ((item as HomeDoorOrWindow)).setBoundToWall(!itemArea.isEmpty());
                     }
                 }
             }
@@ -5449,21 +5451,21 @@ class PlanController extends FurnitureController implements Controller {
         dimensionLine.setOffset(-dimensionLine.getOffset());
     }
 
-    selectAndShowItems(items: Array<any>) {
+    selectAndShowItems(items: Array<Selectable>) {
         this.selectAndShowItemsWithAllLevelsSelection(items, false);
     }
 
-    public selectAndShowItemsWithAllLevelsSelection(items: Array<any>, allLevelsSelection: boolean) {
+    public selectAndShowItemsWithAllLevelsSelection(items: Array<Selectable>, allLevelsSelection: boolean) {
         this.selectItemsWithAllLevelsSelection(items, allLevelsSelection);
         this.selectLevelFromSelectedItems();
         this.getView().makeSelectionVisible();
     }
 
-    selectItems(items: Array<any>) {
+    selectItems(items: Array<Selectable>) {
         this.selectItemsWithAllLevelsSelection(items, false);
     }
 
-    public selectItemsWithAllLevelsSelection(items: Array<any>, allLevelsSelection: boolean) {
+    public selectItemsWithAllLevelsSelection(items: Array<Selectable>, allLevelsSelection: boolean) {
         this.planHome.removeSelectionListener(this.selectionListener);
         this.planHome.setSelectedItems(items);
         this.planHome.addSelectionListener(this.selectionListener);
@@ -5505,7 +5507,7 @@ class PlanController extends FurnitureController implements Controller {
      * Adds <code>items</code> to home and post an undoable operation.
      * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items
      */
-    public addItems(items: Array<any>) {
+    public addItems(items: Array<Selectable>) {
         this.planUndoSupport.beginUpdate();
         this.addFurniture(Home.getFurnitureSubList(items));
         this.addWalls(Home.getWallsSubList(items));
@@ -5993,7 +5995,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} dy
      * @private
      */
-    postItemsMove(movedItems: Array<any>, oldSelectedItems: Array<any>, dx: number, dy: number) {
+    postItemsMove(movedItems: Array<Selectable>, oldSelectedItems: Array<Selectable>, dx: number, dy: number) {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         if (dx !== 0 || dy !== 0){
@@ -6772,7 +6774,7 @@ class PlanController extends FurnitureController implements Controller {
         for(let index = 0; index < selectedItems.length; index++) {
             let item = selectedItems[index];
             {
-                if ((item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)) && (<Elevatable><any>item).isAtLevel(selectedLevel)){
+                if (Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") && item.isAtLevel(selectedLevel)){
                     return;
                 }
             }
@@ -6780,16 +6782,14 @@ class PlanController extends FurnitureController implements Controller {
         for(let index = 0; index < selectedItems.length; index++) {
             let item = selectedItems[index];
             {
-                if (item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)){
-                    this.setSelectedLevel((<Elevatable><any>item).getLevel());
+                if (Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable")){
+                    this.setSelectedLevel(item.getLevel());
                     break;
                 }
             }
         }
     }
 }
-PlanController["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController";
-PlanController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
 
 
@@ -6800,6 +6800,7 @@ namespace PlanController {
      * @class
      */
     export class Mode {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.Mode";
         public static readonly SELECTION: Mode = new Mode("SELECTION");
 
         public static readonly PANNING: Mode = new Mode("PANNING");
@@ -6832,7 +6833,6 @@ namespace PlanController {
             return this.__name;
         }
     }
-    Mode["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.Mode";
 
 
     /**
@@ -6847,6 +6847,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LockingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LockingUndoableEdit";
         controller: PlanController;
 
         home: Home;
@@ -6857,7 +6859,7 @@ namespace PlanController {
 
         newSelectedItems: Selectable[];
 
-        public constructor(controller: PlanController, home: Home, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, newSelectedItems: Selectable[]) {
+        public constructor(controller: PlanController, home: Home, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, newSelectedItems: Selectable[]) {
             super(preferences, PlanController, "undoLockBasePlan");
             this.controller = controller;
             this.home = home;
@@ -6884,8 +6886,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.newSelectedItems.slice(0), this.allLevelsSelection);
         }
     }
-    LockingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LockingUndoableEdit";
-    LockingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -6900,6 +6900,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class UnlockingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.UnlockingUndoableEdit";
         controller: PlanController;
 
         home: Home;
@@ -6908,7 +6910,7 @@ namespace PlanController {
 
         allLevelsSelection: boolean;
 
-        public constructor(controller: PlanController, home: Home, preferences: any, selectedItems: Selectable[], allLevelsSelection: boolean) {
+        public constructor(controller: PlanController, home: Home, preferences: UserPreferences, selectedItems: Selectable[], allLevelsSelection: boolean) {
             super(preferences, PlanController, "undoUnlockBasePlan");
             this.controller = controller;
             this.home = home;
@@ -6934,8 +6936,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), false);
         }
     }
-    UnlockingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.UnlockingUndoableEdit";
-    UnlockingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -6951,6 +6951,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class FlippingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.FlippingUndoableEdit";
         controller: PlanController;
 
         allLevelsSelection: boolean;
@@ -6961,7 +6963,7 @@ namespace PlanController {
 
         horizontalFlip: boolean;
 
-        public constructor(controller: PlanController, preferences: any, allLevelsSelection: boolean, items: Selectable[], itemTextBaseOffsets: number[][], horizontalFlip: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, allLevelsSelection: boolean, items: Selectable[], itemTextBaseOffsets: number[][], horizontalFlip: boolean) {
             super(preferences, PlanController, "undoFlipName");
             this.controller = controller;
             this.allLevelsSelection = allLevelsSelection;
@@ -6988,8 +6990,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.items.slice(0), this.allLevelsSelection);
         }
     }
-    FlippingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.FlippingUndoableEdit";
-    FlippingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7005,6 +7005,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class WallsJoiningUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsJoiningUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7015,7 +7017,7 @@ namespace PlanController {
 
         joinPoint: number[];
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, joinedWalls: PlanController.JoinedWall[], joinPoint: number[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, joinedWalls: PlanController.JoinedWall[], joinPoint: number[]) {
             super(preferences, PlanController, "undoJoinWallsName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7066,8 +7068,6 @@ namespace PlanController {
             this.controller.doJoinWalls(this.joinedWalls, this.joinPoint);
         }
     }
-    WallsJoiningUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsJoiningUndoableEdit";
-    WallsJoiningUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7082,6 +7082,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class WallsDirectionReversingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsDirectionReversingUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7090,7 +7092,7 @@ namespace PlanController {
 
         walls: Wall[];
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, walls: Wall[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, walls: Wall[]) {
             super(preferences, PlanController, "undoReverseWallsDirectionName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7116,8 +7118,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.walls.slice(0), false);
         }
     }
-    WallsDirectionReversingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsDirectionReversingUndoableEdit";
-    WallsDirectionReversingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7136,6 +7136,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class WallSplittingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallSplittingUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7152,7 +7154,7 @@ namespace PlanController {
 
         newBasePlanLocked: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, splitJoinedWall: PlanController.JoinedWall, firstJoinedWall: PlanController.JoinedWall, secondJoinedWall: PlanController.JoinedWall, newBasePlanLocked: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, splitJoinedWall: PlanController.JoinedWall, firstJoinedWall: PlanController.JoinedWall, secondJoinedWall: PlanController.JoinedWall, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoSplitWallName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7184,8 +7186,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection([this.firstJoinedWall.getWall()].slice(0), false);
         }
     }
-    WallSplittingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallSplittingUndoableEdit";
-    WallSplittingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7202,6 +7202,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class TextStyleModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.TextStyleModificationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7214,7 +7216,7 @@ namespace PlanController {
 
         styles: TextStyle[];
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, oldStyles: TextStyle[], items: Selectable[], styles: TextStyle[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, oldStyles: TextStyle[], items: Selectable[], styles: TextStyle[]) {
             super(preferences, PlanController, "undoModifyTextStyleName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7242,8 +7244,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
     }
-    TextStyleModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.TextStyleModificationUndoableEdit";
-    TextStyleModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7262,6 +7262,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LevelAdditionUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelAdditionUndoableEdit";
         controller: PlanController;
 
         home: Home;
@@ -7278,7 +7280,7 @@ namespace PlanController {
 
         newLevel: Level;
 
-        public constructor(controller: PlanController, home: Home, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, oldSelectedLevel: Level, level0: Level, homeBackgroundImage: BackgroundImage, newLevel: Level) {
+        public constructor(controller: PlanController, home: Home, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, oldSelectedLevel: Level, level0: Level, homeBackgroundImage: BackgroundImage, newLevel: Level) {
             super(preferences, PlanController, "undoAddLevel");
             this.controller = controller;
             this.home = home;
@@ -7320,8 +7322,6 @@ namespace PlanController {
             this.controller.setSelectedLevel(this.newLevel);
         }
     }
-    LevelAdditionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelAdditionUndoableEdit";
-    LevelAdditionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7334,11 +7334,13 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LevelViewabilityModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelViewabilityModificationUndoableEdit";
         controller: PlanController;
 
         selectedLevel: Level;
 
-        public constructor(controller: PlanController, preferences: any, selectedLevel: Level) {
+        public constructor(controller: PlanController, preferences: UserPreferences, selectedLevel: Level) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
             this.controller = controller;
             this.selectedLevel = selectedLevel;
@@ -7362,8 +7364,6 @@ namespace PlanController {
             this.selectedLevel.setViewable(!this.selectedLevel.isViewable());
         }
     }
-    LevelViewabilityModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelViewabilityModificationUndoableEdit";
-    LevelViewabilityModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7378,6 +7378,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LevelsViewabilityModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelsViewabilityModificationUndoableEdit";
         controller: PlanController;
 
         selectedLevel: Level;
@@ -7386,7 +7388,7 @@ namespace PlanController {
 
         viewableLevels: Level[];
 
-        public constructor(controller: PlanController, preferences: any, selectedLevel: Level, selectedLevelViewable: boolean, viewableLevels: Level[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, selectedLevel: Level, selectedLevelViewable: boolean, viewableLevels: Level[]) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
             this.controller = controller;
             this.selectedLevel = selectedLevel;
@@ -7414,8 +7416,6 @@ namespace PlanController {
             this.selectedLevel.setViewable(true);
         }
     }
-    LevelsViewabilityModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelsViewabilityModificationUndoableEdit";
-    LevelsViewabilityModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7429,13 +7429,15 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class AllLevelsViewabilityModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AllLevelsViewabilityModificationUndoableEdit";
         controller: PlanController;
 
         selectedLevel: Level;
 
         unviewableLevels: Level[];
 
-        public constructor(controller: PlanController, preferences: any, selectedLevel: Level, unviewableLevels: Level[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, selectedLevel: Level, unviewableLevels: Level[]) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
             this.controller = controller;
             this.selectedLevel = selectedLevel;
@@ -7460,8 +7462,6 @@ namespace PlanController {
             PlanController.setLevelsViewability(this.unviewableLevels, true);
         }
     }
-    AllLevelsViewabilityModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.AllLevelsViewabilityModificationUndoableEdit";
-    AllLevelsViewabilityModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7478,6 +7478,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LevelDeletionUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelDeletionUndoableEdit";
         controller: PlanController;
 
         home: Home;
@@ -7490,7 +7492,7 @@ namespace PlanController {
 
         remainingLevelViewable: boolean;
 
-        public constructor(controller: PlanController, home: Home, preferences: any, oldSelectedLevel: Level, remainingLevel: Level, remainingLevelElevation: number, remainingLevelViewable: boolean) {
+        public constructor(controller: PlanController, home: Home, preferences: UserPreferences, oldSelectedLevel: Level, remainingLevel: Level, remainingLevelElevation: number, remainingLevelViewable: boolean) {
             super(preferences, PlanController, "undoDeleteSelectedLevel");
             this.controller = controller;
             this.home = home;
@@ -7525,8 +7527,6 @@ namespace PlanController {
             }
         }
     }
-    LevelDeletionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelDeletionUndoableEdit";
-    LevelDeletionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7543,6 +7543,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomPointAdditionUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointAdditionUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7555,7 +7557,7 @@ namespace PlanController {
 
         y: number;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], room: Room, index: number, x: number, y: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], room: Room, index: number, x: number, y: number) {
             super(preferences, PlanController, "undoAddRoomPointName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7583,8 +7585,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomPointAdditionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointAdditionUndoableEdit";
-    RoomPointAdditionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7601,6 +7601,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomPointDeletionUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointDeletionUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7613,7 +7615,7 @@ namespace PlanController {
 
         yPoint: number;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], room: Room, index: number, xPoint: number, yPoint: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], room: Room, index: number, xPoint: number, yPoint: number) {
             super(preferences, PlanController, "undoDeleteRoomPointName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7641,8 +7643,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomPointDeletionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointDeletionUndoableEdit";
-    RoomPointDeletionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7658,6 +7658,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomPointsModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointsModificationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7668,7 +7670,7 @@ namespace PlanController {
 
         newPoints: number[][];
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], room: Room, oldPoints: number[][], newPoints: number[][]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], room: Room, oldPoints: number[][], newPoints: number[][]) {
             super(preferences, PlanController, "undoRecomputeRoomPointsName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7695,8 +7697,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomPointsModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointsModificationUndoableEdit";
-    RoomPointsModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7710,6 +7710,8 @@ namespace PlanController {
      * @extends javax.swing.undo.AbstractUndoableEdit
      */
     export class ItemsDeletionStartUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionStartUndoableEdit";
         controller: PlanController;
 
         home: Home;
@@ -7742,8 +7744,6 @@ namespace PlanController {
             this.home.removeSelectionListener(this.controller.getSelectionListener());
         }
     }
-    ItemsDeletionStartUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionStartUndoableEdit";
-    ItemsDeletionStartUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7755,6 +7755,8 @@ namespace PlanController {
      * @extends javax.swing.undo.AbstractUndoableEdit
      */
     export class ItemsDeletionEndUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionEndUndoableEdit";
         controller: PlanController;
 
         home: Home;
@@ -7773,8 +7775,6 @@ namespace PlanController {
             this.home.addSelectionListener(this.controller.getSelectionListener());
         }
     }
-    ItemsDeletionEndUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionEndUndoableEdit";
-    ItemsDeletionEndUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7800,6 +7800,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class ItemsDeletionUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionUndoableEdit";
         controller: PlanController;
 
         basePlanLocked: boolean;
@@ -7830,7 +7832,7 @@ namespace PlanController {
 
         labelsLevels: Level[];
 
-        public constructor(controller: PlanController, preferences: any, basePlanLocked: boolean, allLevelsSelection: boolean, deletedItems: Selectable[], joinedDeletedWalls: PlanController.JoinedWall[], rooms: Room[], roomsIndices: number[], roomsLevels: Level[], dimensionLines: DimensionLine[], dimensionLinesLevels: Level[], polylines: Polyline[], polylinesIndices: number[], polylinesLevels: Level[], labels: Label[], labelsLevels: Level[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, basePlanLocked: boolean, allLevelsSelection: boolean, deletedItems: Selectable[], joinedDeletedWalls: PlanController.JoinedWall[], rooms: Room[], roomsIndices: number[], roomsLevels: Level[], dimensionLines: DimensionLine[], dimensionLinesLevels: Level[], polylines: Polyline[], polylinesIndices: number[], polylinesLevels: Level[], labels: Label[], labelsLevels: Level[]) {
             super(preferences, PlanController, "undoDeleteSelectionName");
             this.controller = controller;
             this.basePlanLocked = basePlanLocked;
@@ -7875,8 +7877,6 @@ namespace PlanController {
             this.controller.doDeleteLabels(this.labels, this.basePlanLocked);
         }
     }
-    ItemsDeletionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionUndoableEdit";
-    ItemsDeletionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7886,11 +7886,13 @@ namespace PlanController {
      * @class
      */
     export class ItemsAdditionEndUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsAdditionEndUndoableEdit";
         home: Home;
 
         items: Selectable[];
 
-        constructor(home: Home, preferences: any, items: Selectable[]) {
+        constructor(home: Home, preferences: UserPreferences, items: Selectable[]) {
             super(preferences, PlanController, "undoAddItemsName");
             this.home = home;
             this.items = items;
@@ -7904,8 +7906,6 @@ namespace PlanController {
             this.home.setSelectedItems(this.items.slice(0));
         }
     }
-    ItemsAdditionEndUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsAdditionEndUndoableEdit";
-    ItemsAdditionEndUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7922,6 +7922,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class WallsCreationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsCreationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7934,7 +7936,7 @@ namespace PlanController {
 
         newBasePlanLocked: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, joinedNewWalls: PlanController.JoinedWall[], newBasePlanLocked: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, joinedNewWalls: PlanController.JoinedWall[], newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateWallsName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -7962,8 +7964,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(PlanController.JoinedWall.getWalls(this.joinedNewWalls), false);
         }
     }
-    WallsCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsCreationUndoableEdit";
-    WallsCreationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -7982,6 +7982,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomsCreationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomsCreationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -7998,7 +8000,7 @@ namespace PlanController {
 
         newBasePlanLocked: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newRooms: Room[], roomsIndex: number[], roomsLevel: Level, newBasePlanLocked: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newRooms: Room[], roomsIndex: number[], roomsLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateRoomsName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -8028,8 +8030,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.newRooms.slice(0), false);
         }
     }
-    RoomsCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomsCreationUndoableEdit";
-    RoomsCreationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8047,6 +8047,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DimensionLinesCreationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinesCreationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -8061,7 +8063,7 @@ namespace PlanController {
 
         newBasePlanLocked: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, dimensionLines: DimensionLine[], dimensionLinesLevel: Level, newBasePlanLocked: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, dimensionLines: DimensionLine[], dimensionLinesLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateDimensionLinesName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -8090,8 +8092,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.dimensionLines.slice(0), false);
         }
     }
-    DimensionLinesCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinesCreationUndoableEdit";
-    DimensionLinesCreationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8110,6 +8110,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PolylinesCreationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylinesCreationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -8126,7 +8128,7 @@ namespace PlanController {
 
         newBasePlanLocked: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newPolylines: Polyline[], polylinesIndex: number[], polylinesLevel: Level, newBasePlanLocked: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newPolylines: Polyline[], polylinesIndex: number[], polylinesLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreatePolylinesName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -8156,8 +8158,6 @@ namespace PlanController {
             this.controller.selectAndShowItems(this.newPolylines.slice(0));
         }
     }
-    PolylinesCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylinesCreationUndoableEdit";
-    PolylinesCreationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8175,6 +8175,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LabelsCreationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelsCreationUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -8189,7 +8191,7 @@ namespace PlanController {
 
         newBasePlanLocked: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, labels: Label[], labelsLevel: Level, newBasePlanLocked: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, labels: Label[], labelsLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateLabelsName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -8218,8 +8220,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.labels.slice(0), false);
         }
     }
-    LabelsCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelsCreationUndoableEdit";
-    LabelsCreationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8234,6 +8234,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LabelRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationUndoableEdit";
         controller: PlanController;
 
         oldAngle: number;
@@ -8242,7 +8244,7 @@ namespace PlanController {
 
         newAngle: number;
 
-        public constructor(controller: PlanController, preferences: any, oldAngle: number, label: Label, newAngle: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldAngle: number, label: Label, newAngle: number) {
             super(preferences, PlanController, "undoLabelRotationName");
             this.controller = controller;
             this.oldAngle = oldAngle;
@@ -8268,8 +8270,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.label].slice(0));
         }
     }
-    LabelRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationUndoableEdit";
-    LabelRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8284,6 +8284,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LabelElevationModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationModificationUndoableEdit";
         controller: PlanController;
 
         oldElevation: number;
@@ -8292,7 +8294,7 @@ namespace PlanController {
 
         newElevation: number;
 
-        public constructor(controller: PlanController, preferences: any, oldElevation: number, label: Label, newElevation: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldElevation: number, label: Label, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoLabelRaiseName" : "undoLabelLowerName");
             this.controller = controller;
             this.oldElevation = oldElevation;
@@ -8318,8 +8320,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.label].slice(0));
         }
     }
-    LabelElevationModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationModificationUndoableEdit";
-    LabelElevationModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8336,6 +8336,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class ItemsMovingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsMovingUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -8348,7 +8350,7 @@ namespace PlanController {
 
         dy: number;
 
-        public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, items: Selectable[], dx: number, dy: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, items: Selectable[], dx: number, dy: number) {
             super(preferences, PlanController, "undoMoveSelectionName");
             this.controller = controller;
             this.oldSelection = oldSelection;
@@ -8374,8 +8376,6 @@ namespace PlanController {
             this.controller.doMoveAndShowItems(this.itemsArray, this.itemsArray, this.dx, this.dy, this.allLevelsSelection);
         }
     }
-    ItemsMovingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsMovingUndoableEdit";
-    ItemsMovingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8397,6 +8397,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureMovingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureMovingUndoableEdit";
         controller: PlanController;
 
         oldAngle: number;
@@ -8419,7 +8421,7 @@ namespace PlanController {
 
         newElevation: number;
 
-        public constructor(controller: PlanController, preferences: any, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, dx: number, dy: number, newAngle: number, newDepth: number, newElevation: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, dx: number, dy: number, newAngle: number, newDepth: number, newElevation: number) {
             super(preferences, PlanController, "undoMoveSelectionName");
             this.controller = controller;
             this.oldAngle = oldAngle;
@@ -8465,8 +8467,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurnitureMovingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureMovingUndoableEdit";
-    PieceOfFurnitureMovingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8479,6 +8479,8 @@ namespace PlanController {
      * @extends javax.swing.undo.AbstractUndoableEdit
      */
     export class DuplicationStartUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationStartUndoableEdit";
         controller: PlanController;
 
         oldSelection: Selectable[];
@@ -8500,8 +8502,6 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
     }
-    DuplicationStartUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationStartUndoableEdit";
-    DuplicationStartUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8514,11 +8514,13 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DuplicationEndUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationEndUndoableEdit";
         controller: PlanController;
 
         items: Selectable[];
 
-        public constructor(controller: PlanController, preferences: any, items: Selectable[]) {
+        public constructor(controller: PlanController, preferences: UserPreferences, items: Selectable[]) {
             super(preferences, PlanController, "undoDuplicateSelectionName");
             this.controller = controller;
             this.items = items;
@@ -8532,8 +8534,6 @@ namespace PlanController {
             this.controller.selectAndShowItems(this.items.slice(0));
         }
     }
-    DuplicationEndUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationEndUndoableEdit";
-    DuplicationEndUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8551,6 +8551,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class WallResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizingUndoableEdit";
         controller: PlanController;
 
         oldX: number;
@@ -8565,7 +8567,7 @@ namespace PlanController {
 
         newY: number;
 
-        public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, wall: Wall, startPoint: boolean, newX: number, newY: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, wall: Wall, startPoint: boolean, newX: number, newY: number) {
             super(preferences, PlanController, "undoWallResizeName");
             this.controller = controller;
             this.oldX = oldX;
@@ -8594,8 +8596,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.wall].slice(0));
         }
     }
-    WallResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizingUndoableEdit";
-    WallResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8610,6 +8610,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class WallArcExtentModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentModificationUndoableEdit";
         controller: PlanController;
 
         oldArcExtent: number;
@@ -8618,7 +8620,7 @@ namespace PlanController {
 
         newArcExtent: number;
 
-        public constructor(controller: PlanController, preferences: any, oldArcExtent: number, wall: Wall, newArcExtent: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldArcExtent: number, wall: Wall, newArcExtent: number) {
             super(preferences, PlanController, "undoWallArcExtentName");
             this.controller = controller;
             this.oldArcExtent = oldArcExtent;
@@ -8644,8 +8646,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.wall].slice(0));
         }
     }
-    WallArcExtentModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentModificationUndoableEdit";
-    WallArcExtentModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8663,6 +8663,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizingUndoableEdit";
         controller: PlanController;
 
         oldX: number;
@@ -8677,7 +8679,7 @@ namespace PlanController {
 
         newY: number;
 
-        public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, room: Room, pointIndex: number, newX: number, newY: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, room: Room, pointIndex: number, newX: number, newY: number) {
             super(preferences, PlanController, "undoRoomResizeName");
             this.controller = controller;
             this.oldX = oldX;
@@ -8706,8 +8708,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizingUndoableEdit";
-    RoomResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8724,6 +8724,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomNameOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetModificationUndoableEdit";
         controller: PlanController;
 
         oldNameXOffset: number;
@@ -8736,7 +8738,7 @@ namespace PlanController {
 
         newNameYOffset: number;
 
-        public constructor(controller: PlanController, preferences: any, oldNameXOffset: number, oldNameYOffset: number, room: Room, newNameXOffset: number, newNameYOffset: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldNameXOffset: number, oldNameYOffset: number, room: Room, newNameXOffset: number, newNameYOffset: number) {
             super(preferences, PlanController, "undoRoomNameOffsetName");
             this.controller = controller;
             this.oldNameXOffset = oldNameXOffset;
@@ -8766,8 +8768,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomNameOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetModificationUndoableEdit";
-    RoomNameOffsetModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8782,6 +8782,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomNameRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationUndoableEdit";
         controller: PlanController;
 
         oldNameAngle: number;
@@ -8790,7 +8792,7 @@ namespace PlanController {
 
         newNameAngle: number;
 
-        public constructor(controller: PlanController, preferences: any, oldNameAngle: number, room: Room, newNameAngle: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldNameAngle: number, room: Room, newNameAngle: number) {
             super(preferences, PlanController, "undoRoomNameRotationName");
             this.controller = controller;
             this.oldNameAngle = oldNameAngle;
@@ -8816,8 +8818,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomNameRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationUndoableEdit";
-    RoomNameRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8834,6 +8834,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomAreaOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetModificationUndoableEdit";
         controller: PlanController;
 
         oldAreaXOffset: number;
@@ -8846,7 +8848,7 @@ namespace PlanController {
 
         newAreaYOffset: number;
 
-        public constructor(controller: PlanController, preferences: any, oldAreaXOffset: number, oldAreaYOffset: number, room: Room, newAreaXOffset: number, newAreaYOffset: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldAreaXOffset: number, oldAreaYOffset: number, room: Room, newAreaXOffset: number, newAreaYOffset: number) {
             super(preferences, PlanController, "undoRoomAreaOffsetName");
             this.controller = controller;
             this.oldAreaXOffset = oldAreaXOffset;
@@ -8876,8 +8878,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomAreaOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetModificationUndoableEdit";
-    RoomAreaOffsetModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8892,6 +8892,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class RoomAreaRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationUndoableEdit";
         controller: PlanController;
 
         oldAreaAngle: number;
@@ -8900,7 +8902,7 @@ namespace PlanController {
 
         newAreaAngle: number;
 
-        public constructor(controller: PlanController, preferences: any, oldAreaAngle: number, room: Room, newAreaAngle: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldAreaAngle: number, room: Room, newAreaAngle: number) {
             super(preferences, PlanController, "undoRoomAreaRotationName");
             this.controller = controller;
             this.oldAreaAngle = oldAreaAngle;
@@ -8926,8 +8928,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.room].slice(0));
         }
     }
-    RoomAreaRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationUndoableEdit";
-    RoomAreaRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -8943,6 +8943,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationUndoableEdit";
         controller: PlanController;
 
         oldAngle: number;
@@ -8953,7 +8955,7 @@ namespace PlanController {
 
         newAngle: number;
 
-        public constructor(controller: PlanController, preferences: any, oldAngle: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, newAngle: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldAngle: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, newAngle: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
             this.controller = controller;
             this.oldAngle = oldAngle;
@@ -8983,8 +8985,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurnitureRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationUndoableEdit";
-    PieceOfFurnitureRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9005,6 +9005,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurniturePitchRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationUndoableEdit";
         controller: PlanController;
 
         oldPitch: number;
@@ -9025,7 +9027,7 @@ namespace PlanController {
 
         newHeightInPlan: number;
 
-        public constructor(controller: PlanController, preferences: any, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newPitch: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newPitch: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
             this.controller = controller;
             this.oldPitch = oldPitch;
@@ -9057,8 +9059,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurniturePitchRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationUndoableEdit";
-    PieceOfFurniturePitchRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9079,6 +9079,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureRollRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationUndoableEdit";
         controller: PlanController;
 
         oldRoll: number;
@@ -9099,7 +9101,7 @@ namespace PlanController {
 
         newHeightInPlan: number;
 
-        public constructor(controller: PlanController, preferences: any, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newRoll: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newRoll: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
             this.controller = controller;
             this.oldRoll = oldRoll;
@@ -9131,8 +9133,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurnitureRollRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationUndoableEdit";
-    PieceOfFurnitureRollRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9147,6 +9147,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureElevationModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationModificationUndoableEdit";
         controller: PlanController;
 
         oldElevation: number;
@@ -9155,7 +9157,7 @@ namespace PlanController {
 
         newElevation: number;
 
-        public constructor(controller: PlanController, preferences: any, oldElevation: number, piece: HomePieceOfFurniture, newElevation: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldElevation: number, piece: HomePieceOfFurniture, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoPieceOfFurnitureRaiseName" : "undoPieceOfFurnitureLowerName");
             this.controller = controller;
             this.oldElevation = oldElevation;
@@ -9181,8 +9183,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurnitureElevationModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationModificationUndoableEdit";
-    PieceOfFurnitureElevationModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9202,6 +9202,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizingUndoableEdit";
         controller: PlanController;
 
         doorOrWindowBoundToWall: boolean;
@@ -9218,7 +9220,7 @@ namespace PlanController {
 
         newHeight: number;
 
-        public constructor(controller: PlanController, preferences: any, presentationNameKey: string, doorOrWindowBoundToWall: boolean, resizedPiece: PlanController.ResizedPieceOfFurniture, newX: number, newY: number, newWidth: number, newDepth: number, newHeight: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, presentationNameKey: string, doorOrWindowBoundToWall: boolean, resizedPiece: PlanController.ResizedPieceOfFurniture, newX: number, newY: number, newWidth: number, newDepth: number, newHeight: number) {
             super(preferences, PlanController, presentationNameKey);
             this.controller = controller;
             this.doorOrWindowBoundToWall = doorOrWindowBoundToWall;
@@ -9254,8 +9256,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([piece].slice(0));
         }
     }
-    PieceOfFurnitureResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizingUndoableEdit";
-    PieceOfFurnitureResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9270,6 +9270,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class LightPowerModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationUndoableEdit";
         controller: PlanController;
 
         oldPower: number;
@@ -9278,7 +9280,7 @@ namespace PlanController {
 
         newPower: number;
 
-        public constructor(controller: PlanController, preferences: any, oldPower: number, light: HomeLight, newPower: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldPower: number, light: HomeLight, newPower: number) {
             super(preferences, PlanController, "undoLightPowerModificationName");
             this.controller = controller;
             this.oldPower = oldPower;
@@ -9304,8 +9306,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.light].slice(0));
         }
     }
-    LightPowerModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationUndoableEdit";
-    LightPowerModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9322,6 +9322,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureNameOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetModificationUndoableEdit";
         controller: PlanController;
 
         oldNameXOffset: number;
@@ -9334,7 +9336,7 @@ namespace PlanController {
 
         newNameYOffset: number;
 
-        public constructor(controller: PlanController, preferences: any, oldNameXOffset: number, oldNameYOffset: number, piece: HomePieceOfFurniture, newNameXOffset: number, newNameYOffset: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldNameXOffset: number, oldNameYOffset: number, piece: HomePieceOfFurniture, newNameXOffset: number, newNameYOffset: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureNameOffsetName");
             this.controller = controller;
             this.oldNameXOffset = oldNameXOffset;
@@ -9364,8 +9366,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurnitureNameOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetModificationUndoableEdit";
-    PieceOfFurnitureNameOffsetModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9380,6 +9380,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PieceOfFurnitureNameRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationUndoableEdit";
         controller: PlanController;
 
         oldNameAngle: number;
@@ -9388,7 +9390,7 @@ namespace PlanController {
 
         newNameAngle: number;
 
-        public constructor(controller: PlanController, preferences: any, oldNameAngle: number, piece: HomePieceOfFurniture, newNameAngle: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldNameAngle: number, piece: HomePieceOfFurniture, newNameAngle: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureNameRotationName");
             this.controller = controller;
             this.oldNameAngle = oldNameAngle;
@@ -9414,8 +9416,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece].slice(0));
         }
     }
-    PieceOfFurnitureNameRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationUndoableEdit";
-    PieceOfFurnitureNameRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9434,6 +9434,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DimensionLineResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizingUndoableEdit";
         controller: PlanController;
 
         oldX: number;
@@ -9450,7 +9452,7 @@ namespace PlanController {
 
         reversed: boolean;
 
-        public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, dimensionLine: DimensionLine, newX: number, newY: number, startPoint: boolean, reversed: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, dimensionLine: DimensionLine, newX: number, newY: number, startPoint: boolean, reversed: boolean) {
             super(preferences, PlanController, "undoDimensionLineResizeName");
             this.controller = controller;
             this.oldX = oldX;
@@ -9490,8 +9492,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.dimensionLine].slice(0));
         }
     }
-    DimensionLineResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizingUndoableEdit";
-    DimensionLineResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9506,6 +9506,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DimensionLineOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetModificationUndoableEdit";
         controller: PlanController;
 
         oldOffset: number;
@@ -9514,7 +9516,7 @@ namespace PlanController {
 
         newOffset: number;
 
-        public constructor(controller: PlanController, preferences: any, oldOffset: number, dimensionLine: DimensionLine, newOffset: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldOffset: number, dimensionLine: DimensionLine, newOffset: number) {
             super(preferences, PlanController, "undoDimensionLineOffsetName");
             this.controller = controller;
             this.oldOffset = oldOffset;
@@ -9540,8 +9542,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.dimensionLine].slice(0));
         }
     }
-    DimensionLineOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetModificationUndoableEdit";
-    DimensionLineOffsetModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9556,6 +9556,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DimensionLinePitchRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationUndoableEdit";
         controller: PlanController;
 
         oldPitch: number;
@@ -9564,7 +9566,7 @@ namespace PlanController {
 
         newPitch: number;
 
-        public constructor(controller: PlanController, preferences: any, oldPitch: number, dimensionLine: DimensionLine, newPitch: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldPitch: number, dimensionLine: DimensionLine, newPitch: number) {
             super(preferences, PlanController, "undoDimensionLineRotationName");
             this.controller = controller;
             this.oldPitch = oldPitch;
@@ -9590,8 +9592,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.dimensionLine].slice(0));
         }
     }
-    DimensionLinePitchRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationUndoableEdit";
-    DimensionLinePitchRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9606,6 +9606,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DimensionLineHeightResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightResizingUndoableEdit";
         controller: PlanController;
 
         oldHeight: number;
@@ -9614,7 +9616,7 @@ namespace PlanController {
 
         newHeight: number;
 
-        public constructor(controller: PlanController, preferences: any, oldHeight: number, dimensionLine: DimensionLine, newHeight: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldHeight: number, dimensionLine: DimensionLine, newHeight: number) {
             super(preferences, PlanController, "undoDimensionLineHeightResizeName");
             this.controller = controller;
             this.oldHeight = oldHeight;
@@ -9640,8 +9642,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.dimensionLine].slice(0));
         }
     }
-    DimensionLineHeightResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightResizingUndoableEdit";
-    DimensionLineHeightResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9656,6 +9656,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class DimensionLineElevationModificationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationModificationUndoableEdit";
         controller: PlanController;
 
         oldElevation: number;
@@ -9664,7 +9666,7 @@ namespace PlanController {
 
         newElevation: number;
 
-        public constructor(controller: PlanController, preferences: any, oldElevation: number, dimensionLine: DimensionLine, newElevation: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldElevation: number, dimensionLine: DimensionLine, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoDimensionLineRaiseName" : "undoDimensionLineLowerName");
             this.controller = controller;
             this.oldElevation = oldElevation;
@@ -9690,8 +9692,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.dimensionLine].slice(0));
         }
     }
-    DimensionLineElevationModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationModificationUndoableEdit";
-    DimensionLineElevationModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9709,6 +9709,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class PolylineResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizingUndoableEdit";
         controller: PlanController;
 
         oldX: number;
@@ -9723,7 +9725,7 @@ namespace PlanController {
 
         newY: number;
 
-        public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, polyline: Polyline, pointIndex: number, newX: number, newY: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, polyline: Polyline, pointIndex: number, newX: number, newY: number) {
             super(preferences, PlanController, "undoPolylineResizeName");
             this.controller = controller;
             this.oldX = oldX;
@@ -9752,8 +9754,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.polyline].slice(0));
         }
     }
-    PolylineResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizingUndoableEdit";
-    PolylineResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9768,6 +9768,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class CompassRotationUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationUndoableEdit";
         controller: PlanController;
 
         oldNorthDirection: number;
@@ -9776,7 +9778,7 @@ namespace PlanController {
 
         newNorthDirection: number;
 
-        public constructor(controller: PlanController, preferences: any, oldNorthDirection: number, compass: Compass, newNorthDirection: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldNorthDirection: number, compass: Compass, newNorthDirection: number) {
             super(preferences, PlanController, "undoCompassRotationName");
             this.controller = controller;
             this.compass = compass;
@@ -9802,8 +9804,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.compass].slice(0));
         }
     }
-    CompassRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationUndoableEdit";
-    CompassRotationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9818,6 +9818,8 @@ namespace PlanController {
      * @extends LocalizedUndoableEdit
      */
     export class CompassResizingUndoableEdit extends LocalizedUndoableEdit {
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizingUndoableEdit";
         controller: PlanController;
 
         oldDiameter: number;
@@ -9826,7 +9828,7 @@ namespace PlanController {
 
         newDiameter: number;
 
-        public constructor(controller: PlanController, preferences: any, oldDiameter: number, compass: Compass, newDiameter: number) {
+        public constructor(controller: PlanController, preferences: UserPreferences, oldDiameter: number, compass: Compass, newDiameter: number) {
             super(preferences, PlanController, "undoCompassResizeName");
             this.controller = controller;
             this.oldDiameter = oldDiameter;
@@ -9852,8 +9854,6 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.compass].slice(0));
         }
     }
-    CompassResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizingUndoableEdit";
-    CompassResizingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 
@@ -9863,6 +9863,7 @@ namespace PlanController {
      * @class
      */
     export class ResizedPieceOfFurniture {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ResizedPieceOfFurniture";
         piece: HomePieceOfFurniture;
 
         x: number = 0;
@@ -10009,7 +10010,6 @@ namespace PlanController {
             }
         }
     }
-    ResizedPieceOfFurniture["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ResizedPieceOfFurniture";
 
 
     /**
@@ -10019,6 +10019,7 @@ namespace PlanController {
      * @class
      */
     export class JoinedWall {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall";
         wall: Wall;
 
         level: Level = null;
@@ -10120,7 +10121,6 @@ namespace PlanController {
             return walls.slice(0);
         }
     }
-    JoinedWall["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall";
 
 
     /**
@@ -10135,6 +10135,7 @@ namespace PlanController {
      * @class
      */
     export class PointWithAngleMagnetism {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PointWithAngleMagnetism";
         static CIRCLE_STEPS_15_DEG: number = 24;
 
         x: number = 0;
@@ -10249,7 +10250,6 @@ namespace PlanController {
             return this.angle;
         }
     }
-    PointWithAngleMagnetism["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PointWithAngleMagnetism";
 
 
     /**
@@ -10261,7 +10261,7 @@ namespace PlanController {
      * @class
      */
     export class PointMagnetizedToClosestWallOrRoomPoint {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PointMagnetizedToClosestWallOrRoomPoint";
         x: number = 0;
 
         y: number = 0;
@@ -10273,9 +10273,9 @@ namespace PlanController {
          * If this point is close to a point of a wall corner or of a room, it will be initialiazed to its coordinates.
          * Java's two constructors: (<code>x</code>, <code>y</code>) is (<code>null</code>, -1, <code>x</code>, <code>y</code>).
          */
-        public constructor(__parent: any, x: number, y: number);
-        public constructor(__parent: any, editedRoom: Room, editedPointIndex: number, x: number, y: number);
-        public constructor(__parent: any, editedRoomOrX: Room | number, editedPointIndexOrY: number, x?: number, y?: number) {
+        public constructor(__parent: PlanController, x: number, y: number);
+        public constructor(__parent: PlanController, editedRoom: Room, editedPointIndex: number, x: number, y: number);
+        public constructor(__parent: PlanController, editedRoomOrX: Room | number, editedPointIndexOrY: number, x?: number, y?: number) {
             if (arguments.length === 3) {
                 this.magnetize(__parent, null, -1, editedRoomOrX as number, editedPointIndexOrY);
             } else {
@@ -10286,7 +10286,7 @@ namespace PlanController {
         /**
          * Java's four-parameter constructor, which the two-parameter one calls with <code>null</code> and -1.
          */
-        magnetize(__parent: PlanController, editedRoom: Room, editedPointIndex: number, x: number, y: number) {
+        private magnetize(__parent: PlanController, editedRoom: Room, editedPointIndex: number, x: number, y: number) {
             // Java's float parameters and the float square of the margin (PlanController.java:9188-9206, defect 482)
             x = Math.fround(x);
             y = Math.fround(y);
@@ -10353,7 +10353,6 @@ namespace PlanController {
             return this.magnetized;
         }
     }
-    PointMagnetizedToClosestWallOrRoomPoint["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PointMagnetizedToClosestWallOrRoomPoint";
 
 
     /**
@@ -10361,6 +10360,7 @@ namespace PlanController {
      * @class
      */
     export abstract class ControllerState {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState";
         public enter() {
         }
 
@@ -10401,7 +10401,7 @@ namespace PlanController {
         public setEditionActivated(editionActivated: boolean) {
         }
 
-        public updateEditableProperty(editableField: any, value: any) {
+        public updateEditableProperty(editableField: string, value: number | null) {
         }
 
         public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
@@ -10419,7 +10419,6 @@ namespace PlanController {
         constructor() {
         }
     }
-    ControllerState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState";
 
 
     /**
@@ -10433,8 +10432,9 @@ namespace PlanController {
      * @extends PlanController.PointWithAngleMagnetism
      */
     export class WallPointWithAngleMagnetism extends PlanController.PointWithAngleMagnetism {
-        public __parent: any;
-        public constructor(__parent: any, editedWall: Wall, xWall: number, yWall: number, x: number, y: number) {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallPointWithAngleMagnetism";
+        public __parent: PlanController;
+        public constructor(__parent: PlanController, editedWall: Wall, xWall: number, yWall: number, x: number, y: number) {
             // Java's float parameters, margin, differences and casts (PlanController.java:9003-9086, defect 480)
             xWall = Math.fround(xWall);
             yWall = Math.fround(yWall);
@@ -10522,7 +10522,6 @@ namespace PlanController {
             return x === wall.getXStart() && y === wall.getYStart() || x === wall.getXEnd() && y === wall.getYEnd();
         }
     }
-    WallPointWithAngleMagnetism["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallPointWithAngleMagnetism";
 
 
     /**
@@ -10537,8 +10536,9 @@ namespace PlanController {
      * @extends PlanController.PointWithAngleMagnetism
      */
     export class RoomPointWithAngleMagnetism extends PlanController.PointWithAngleMagnetism {
-        public __parent: any;
-        public constructor(__parent: any, editedRoom: Room, editedPointIndex: number, xRoom: number, yRoom: number, x: number, y: number) {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointWithAngleMagnetism";
+        public __parent: PlanController;
+        public constructor(__parent: PlanController, editedRoom: Room, editedPointIndex: number, xRoom: number, yRoom: number, x: number, y: number) {
             // Java's float parameters, margin, differences and casts (PlanController.java:9093-9169, defect 481)
             xRoom = Math.fround(xRoom);
             yRoom = Math.fround(yRoom);
@@ -10621,7 +10621,6 @@ namespace PlanController {
             }
         }
     }
-    RoomPointWithAngleMagnetism["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointWithAngleMagnetism";
 
 
     /**
@@ -10631,6 +10630,7 @@ namespace PlanController {
      * @extends PlanController.ControllerState
      */
     export abstract class ControllerStateDecorator extends PlanController.ControllerState {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerStateDecorator";
         state: PlanController.ControllerState;
 
         public constructor(state: PlanController.ControllerState) {
@@ -10744,7 +10744,7 @@ namespace PlanController {
          * @param {string} editableField
          * @param {Object} value
          */
-        public updateEditableProperty(editableField: any, value: any) {
+        public updateEditableProperty(editableField: string, value: number | null) {
             this.state.updateEditableProperty(editableField, value);
         }
 
@@ -10786,7 +10786,6 @@ namespace PlanController {
             this.state.zoom(factor);
         }
     }
-    ControllerStateDecorator["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerStateDecorator";
 
 
     /**
@@ -10795,7 +10794,8 @@ namespace PlanController {
      * @class
      */
     export abstract class AbstractModeChangeState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractModeChangeState";
+        public __parent: PlanController;
         /**
          * 
          * @param {PlanController.Mode} mode
@@ -10844,12 +10844,11 @@ namespace PlanController {
             this.__parent.setScale(this.__parent.getScale() * factor);
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    AbstractModeChangeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractModeChangeState";
 
 
     /**
@@ -10861,7 +10860,8 @@ namespace PlanController {
      * @class
      */
     export class SelectionMoveState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionMoveState";
+        public __parent: PlanController;
         xLastMouseMove: number = 0;
 
         yLastMouseMove: number = 0;
@@ -10937,7 +10937,7 @@ namespace PlanController {
                 {
                     if (item != null && item instanceof HomeFurnitureGroup){
                         {
-                            let array = (<HomeFurnitureGroup><any>item).getAllFurniture();
+                            let array = ((item as HomeFurnitureGroup)).getAllFurniture();
                             for (const piece of array) {
                                 {
                                     if (piece.containsPoint(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), selectionMargin)){
@@ -10970,7 +10970,7 @@ namespace PlanController {
                 }
             }
             if (this.movedItems.length === 1 && (this.movedItems[0] != null && this.movedItems[0] instanceof HomePieceOfFurniture)){
-                this.movedPieceOfFurniture = <HomePieceOfFurniture><any>this.movedItems[0];
+                this.movedPieceOfFurniture = this.movedItems[0] as HomePieceOfFurniture;
                 this.xMovedPieceOfFurniture = this.movedPieceOfFurniture.getX();
                 this.yMovedPieceOfFurniture = this.movedPieceOfFurniture.getY();
                 this.angleMovedPieceOfFurniture = this.movedPieceOfFurniture.getAngle();
@@ -11154,17 +11154,17 @@ namespace PlanController {
                             let item = array[index];
                             {
                                 if (item != null && item instanceof Wall){
-                                    this.__parent.planHome.addWall(<Wall><any>item);
+                                    this.__parent.planHome.addWall((item as Wall));
                                 } else if (item != null && item instanceof Room){
-                                    this.__parent.planHome.addRoom(<Room><any>item);
+                                    this.__parent.planHome.addRoom((item as Room));
                                 } else if (item != null && item instanceof Polyline){
-                                    this.__parent.planHome.addPolyline(<Polyline><any>item);
+                                    this.__parent.planHome.addPolyline((item as Polyline));
                                 } else if (item != null && item instanceof DimensionLine){
-                                    this.__parent.planHome.addDimensionLine(<DimensionLine><any>item);
+                                    this.__parent.planHome.addDimensionLine((item as DimensionLine));
                                 } else if (item != null && item instanceof HomePieceOfFurniture){
-                                    this.__parent.planHome.addPieceOfFurniture(<HomePieceOfFurniture><any>item);
+                                    this.__parent.planHome.addPieceOfFurniture((item as HomePieceOfFurniture));
                                 } else if (item != null && item instanceof Label){
-                                    this.__parent.planHome.addLabel(<Label><any>item);
+                                    this.__parent.planHome.addLabel((item as Label));
                                 } else {
                                     continue;
                                 }
@@ -11180,7 +11180,7 @@ namespace PlanController {
                             this.movedPieceOfFurniture.setDepth(this.depthMovedPieceOfFurniture);
                         }
                         this.movedPieceOfFurniture.setElevation(this.elevationMovedPieceOfFurniture);
-                        this.movedPieceOfFurniture = <HomePieceOfFurniture><any>this.movedItems[0];
+                        this.movedPieceOfFurniture = this.movedItems[0] as HomePieceOfFurniture;
                     } else {
                         this.__parent.moveItems(this.duplicatedItems, this.__parent.getXLastMousePress() - this.xLastMouseMove, this.__parent.getYLastMousePress() - this.yLastMouseMove);
                     }
@@ -11191,7 +11191,7 @@ namespace PlanController {
                     this.movedItems = this.duplicatedItems;
                     this.duplicatedItems = null;
                     if (this.movedPieceOfFurniture != null){
-                        this.movedPieceOfFurniture = <HomePieceOfFurniture><any>this.movedItems[0];
+                        this.movedPieceOfFurniture = this.movedItems[0] as HomePieceOfFurniture;
                     }
                     this.__parent.getView().setCursor(PlanView.CursorType.MOVE);
                 }
@@ -11209,18 +11209,17 @@ namespace PlanController {
             this.movedPieceOfFurniture = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    SelectionMoveState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionMoveState";
 
 
     export namespace SelectionMoveState {
 
         export class SelectionMoveState$0 extends PlanController.ControllerStateDecorator {
-            public __parent: any;
+            public __parent: PlanController.SelectionMoveState;
             /**
              * 
              */
@@ -11247,7 +11246,7 @@ namespace PlanController {
                 this.__parent.__parent.setState(this.__parent.__parent.getSelectionState());
             }
 
-            constructor(__parent: any, __arg0: any) {
+            constructor(__parent: PlanController.SelectionMoveState, __arg0: PlanController.ControllerState) {
                 super(__arg0);
                 this.__parent = __parent;
             }
@@ -11264,7 +11263,8 @@ namespace PlanController {
      * @class
      */
     export class RectangleSelectionState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RectangleSelectionState";
+        public __parent: PlanController;
         selectedItemsMousePressed: Array<Selectable> = null;
 
         ignoreRectangleSelection: boolean = false;
@@ -11341,7 +11341,7 @@ namespace PlanController {
                     } else {
                         for(let i: number = this.selectedItemsMousePressed.length - 1; i >= 0; i--) {{
                             const item: Selectable = this.selectedItemsMousePressed[i];
-                            if ((item != null && item instanceof Camera) || ((itemUnderCursor != null && itemUnderCursor instanceof HomePieceOfFurniture) && (item != null && item instanceof HomeFurnitureGroup) && ((<HomeFurnitureGroup><any>item).getAllFurniture().indexOf((itemUnderCursor)) >= 0)) || ((itemUnderCursor != null && itemUnderCursor instanceof HomeFurnitureGroup) && (item != null && item instanceof HomePieceOfFurniture) && ((<HomeFurnitureGroup><any>itemUnderCursor).getAllFurniture().indexOf((item)) >= 0))){
+                            if ((item != null && item instanceof Camera) || ((itemUnderCursor != null && itemUnderCursor instanceof HomePieceOfFurniture) && (item != null && item instanceof HomeFurnitureGroup) && (((item as HomeFurnitureGroup)).getAllFurniture().indexOf((itemUnderCursor)) >= 0)) || ((itemUnderCursor != null && itemUnderCursor instanceof HomeFurnitureGroup) && (item != null && item instanceof HomePieceOfFurniture) && (((itemUnderCursor as HomeFurnitureGroup)).getAllFurniture().indexOf((item)) >= 0))){
                                 this.selectedItemsMousePressed.splice(i, 1)[0];
                             }
                         };}
@@ -11411,12 +11411,11 @@ namespace PlanController {
             this.__parent.selectItemsWithAllLevelsSelection(selectedItems, this.__parent.planHome.isAllLevelsSelection() && shiftDown);
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    RectangleSelectionState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RectangleSelectionState";
 
 
     /**
@@ -11425,7 +11424,8 @@ namespace PlanController {
      * @class
      */
     export class PanningState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PanningState";
+        public __parent: PlanController;
         xLastMouseMove: number = null;
 
         yLastMouseMove: number = null;
@@ -11534,12 +11534,11 @@ namespace PlanController {
             this.__parent.setScale(this.__parent.getScale() * factor);
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PanningState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PanningState";
 
 
     /**
@@ -11549,7 +11548,8 @@ namespace PlanController {
      * @class
      */
     export class DragAndDropState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DragAndDropState";
+        public __parent: PlanController;
         xLastMouseMove: number = 0;
 
         yLastMouseMove: number = 0;
@@ -11600,7 +11600,7 @@ namespace PlanController {
                 this.__parent.getView().setDraggedItemsFeedback(this.__parent.draggedItems);
             }
             if (this.__parent.draggedItems.length === 1 && (this.__parent.draggedItems[0] != null && this.__parent.draggedItems[0] instanceof HomePieceOfFurniture)){
-                this.draggedPieceOfFurniture = <HomePieceOfFurniture><any>this.__parent.draggedItems[0];
+                this.draggedPieceOfFurniture = this.__parent.draggedItems[0] as HomePieceOfFurniture;
                 this.xDraggedPieceOfFurniture = this.draggedPieceOfFurniture.getX();
                 this.yDraggedPieceOfFurniture = this.draggedPieceOfFurniture.getY();
                 this.angleDraggedPieceOfFurniture = this.draggedPieceOfFurniture.getAngle();
@@ -11657,12 +11657,11 @@ namespace PlanController {
             this.__parent.getView().deleteFeedback();
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DragAndDropState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DragAndDropState";
 
 
     /**
@@ -11671,7 +11670,8 @@ namespace PlanController {
      * @class
      */
     export abstract class AbstractWallState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractWallState";
+        public __parent: PlanController;
         wallLengthToolTipFeedback: string = null;
 
         wallAngleToolTipFeedback: string = null;
@@ -11851,12 +11851,11 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    AbstractWallState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractWallState";
 
 
     /**
@@ -11865,7 +11864,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationState";
+        public __parent: PlanController;
         static STEP_COUNT: number = 24;
 
         magnetismEnabled: boolean = false;
@@ -11911,7 +11911,7 @@ namespace PlanController {
          */
         public enter() {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
-            this.selectedPiece = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             // Java's float differences and cast (PlanController.java:11497-11498, defect 499)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedPiece.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedPiece.getX())));
             this.oldAngle = this.selectedPiece.getAngle();
@@ -12002,12 +12002,11 @@ namespace PlanController {
             return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationState";
 
 
     /**
@@ -12017,7 +12016,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurniturePitchRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationState";
+        public __parent: PlanController;
         selectedPiece: HomePieceOfFurniture = null;
 
         oldPitch: number = 0;
@@ -12059,7 +12059,7 @@ namespace PlanController {
          */
         public enter() {
             this.pitchRotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "pitchRotationToolTipFeedback");
-            this.selectedPiece = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.oldPitch = this.selectedPiece.getPitch();
             this.oldWidthInPlan = this.selectedPiece.getWidthInPlan();
             this.oldDepthInPlan = this.selectedPiece.getDepthInPlan();
@@ -12121,12 +12121,11 @@ namespace PlanController {
             return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(pitch)) + BigInt(360)) % BigInt(360));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurniturePitchRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationState";
 
 
     /**
@@ -12136,7 +12135,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureRollRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationState";
+        public __parent: PlanController;
         selectedPiece: HomePieceOfFurniture = null;
 
         oldRoll: number = 0;
@@ -12178,7 +12178,7 @@ namespace PlanController {
          */
         public enter() {
             this.rollRotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rollRotationToolTipFeedback");
-            this.selectedPiece = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.oldRoll = this.selectedPiece.getRoll();
             this.oldWidthInPlan = this.selectedPiece.getWidthInPlan();
             this.oldDepthInPlan = this.selectedPiece.getDepthInPlan();
@@ -12240,12 +12240,11 @@ namespace PlanController {
             return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(roll)) + BigInt(360)) % BigInt(360));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureRollRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationState";
 
 
     /**
@@ -12254,7 +12253,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureElevationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         deltaYToElevationPoint: number = 0;
@@ -12294,7 +12294,7 @@ namespace PlanController {
          */
         public enter() {
             this.elevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
-            this.selectedPiece = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             const elevationPoint: number[] = this.selectedPiece.getPoints()[1];
             this.deltaYToElevationPoint = Math.fround(this.__parent.getYLastMousePress() - elevationPoint[1]); // Java's float difference (PlanController.java:11787, defect 505)
             this.oldElevation = this.selectedPiece.getElevation();
@@ -12372,12 +12372,11 @@ namespace PlanController {
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureElevationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationState";
 
 
     /**
@@ -12387,7 +12386,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureHeightState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureHeightState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         deltaYToResizePoint: number = 0;
@@ -12429,7 +12429,7 @@ namespace PlanController {
          */
         public enter() {
             this.resizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "heightResizeToolTipFeedback");
-            const selectedPiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            const selectedPiece: HomePieceOfFurniture = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.resizedPiece = new PlanController.ResizedPieceOfFurniture(selectedPiece);
             const resizedPiecePoints: number[][] = selectedPiece.getPoints();
             this.resizePoint = resizedPiecePoints[3];
@@ -12521,12 +12521,11 @@ namespace PlanController {
             return CoreTools.format(this.resizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureHeightState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureHeightState";
 
 
     /**
@@ -12535,7 +12534,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureResizeState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizeState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         alignmentActivated: boolean = false;
@@ -12591,7 +12591,7 @@ namespace PlanController {
             this.widthResizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "widthResizeToolTipFeedback");
             this.depthResizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "depthResizeToolTipFeedback");
             this.heightResizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "heightResizeToolTipFeedback");
-            const selectedPiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            const selectedPiece: HomePieceOfFurniture = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.resizedPiece = new PlanController.ResizedPieceOfFurniture(selectedPiece);
             this.resizedPieceWidthInPlan = selectedPiece.getWidthInPlan();
             const resizedPiecePoints: number[][] = selectedPiece.getPoints();
@@ -12745,12 +12745,11 @@ namespace PlanController {
             return toolTipFeedbackText;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizeState";
 
 
     /**
@@ -12759,7 +12758,8 @@ namespace PlanController {
      * @class
      */
     export class LightPowerModificationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationState";
+        public __parent: PlanController;
         deltaXToModificationPoint: number = 0;
 
         selectedLight: HomeLight = null;
@@ -12789,7 +12789,7 @@ namespace PlanController {
          */
         public enter() {
             this.lightPowerToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "lightPowerToolTipFeedback");
-            this.selectedLight = <HomeLight><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedLight = this.__parent.planHome.getSelectedItems()[0] as HomeLight;
             const resizePoint: number[] = this.selectedLight.getPoints()[3];
             this.deltaXToModificationPoint = Math.fround(this.__parent.getXLastMousePress() - resizePoint[0]); // Java's float difference (PlanController.java:12217, defect 508)
             this.oldPower = this.selectedLight.getPower();
@@ -12851,12 +12851,11 @@ namespace PlanController {
             return CoreTools.format(this.lightPowerToolTipFeedback, Math.roundToInt(Math.fround(power * 100))); // Java's float product (defect 508) and int Math.round(float) (defect 509) (PlanController.java:12266)
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    LightPowerModificationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationState";
 
 
     /**
@@ -12865,7 +12864,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureNameOffsetState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetState";
+        public __parent: PlanController;
         selectedPiece: HomePieceOfFurniture = null;
 
         oldNameXOffset: number = 0;
@@ -12898,7 +12898,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedPiece = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.oldNameXOffset = this.selectedPiece.getNameXOffset();
             this.oldNameYOffset = this.selectedPiece.getNameYOffset();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
@@ -12963,12 +12963,11 @@ namespace PlanController {
             this.selectedPiece = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureNameOffsetState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetState";
 
 
     /**
@@ -12977,7 +12976,8 @@ namespace PlanController {
      * @class
      */
     export class PieceOfFurnitureNameRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationState";
+        public __parent: PlanController;
         static STEP_COUNT: number = 24;
 
         selectedPiece: HomePieceOfFurniture = null;
@@ -13010,7 +13010,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedPiece = <HomePieceOfFurniture><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             // Java's float sums, differences and cast (PlanController.java:12371-12372, defect 511)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedPiece.getX()) - this.selectedPiece.getNameXOffset())));
             this.oldNameAngle = this.selectedPiece.getNameAngle();
@@ -13083,12 +13083,11 @@ namespace PlanController {
             this.selectedPiece = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    PieceOfFurnitureNameRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationState";
 
 
     /**
@@ -13097,7 +13096,8 @@ namespace PlanController {
      * @class
      */
     export class CameraYawRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraYawRotationState";
+        public __parent: PlanController;
         selectedCamera: ObserverCamera = null;
 
         oldYaw: number = 0;
@@ -13131,7 +13131,7 @@ namespace PlanController {
          */
         public enter() {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "cameraYawRotationToolTipFeedback");
-            this.selectedCamera = <ObserverCamera><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedCamera = this.__parent.planHome.getSelectedItems()[0] as ObserverCamera;
             this.oldYaw = this.selectedCamera.getYaw();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
@@ -13203,12 +13203,11 @@ namespace PlanController {
             return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    CameraYawRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraYawRotationState";
 
 
     /**
@@ -13217,7 +13216,8 @@ namespace PlanController {
      * @class
      */
     export class CameraPitchRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraPitchRotationState";
+        public __parent: PlanController;
         selectedCamera: ObserverCamera = null;
 
         oldPitch: number = 0;
@@ -13245,7 +13245,7 @@ namespace PlanController {
          */
         public enter() {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "cameraPitchRotationToolTipFeedback");
-            this.selectedCamera = <ObserverCamera><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedCamera = this.__parent.planHome.getSelectedItems()[0] as ObserverCamera;
             this.oldPitch = this.selectedCamera.getPitch();
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
@@ -13302,12 +13302,11 @@ namespace PlanController {
             return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle)) % BigInt(360));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    CameraPitchRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraPitchRotationState";
 
 
     /**
@@ -13316,7 +13315,8 @@ namespace PlanController {
      * @class
      */
     export class CameraElevationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraElevationState";
+        public __parent: PlanController;
         selectedCamera: ObserverCamera = null;
 
         oldElevation: number = 0;
@@ -13347,7 +13347,7 @@ namespace PlanController {
         public enter() {
             this.cameraElevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "cameraElevationToolTipFeedback");
             this.observerHeightToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "observerHeightToolTipFeedback");
-            this.selectedCamera = <ObserverCamera><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedCamera = this.__parent.planHome.getSelectedItems()[0] as ObserverCamera;
             this.oldElevation = this.selectedCamera.getZ();
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
@@ -13408,12 +13408,11 @@ namespace PlanController {
             return toolTipFeedbackText;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    CameraElevationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraElevationState";
 
 
     /**
@@ -13422,7 +13421,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLineDrawingState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineDrawingState";
+        public __parent: PlanController;
         xStart: number = 0;
 
         yStart: number = 0;
@@ -13656,7 +13656,7 @@ namespace PlanController {
                 this.showDimensionLineFeedback();
             } else {
                 if (this.newDimensionLine == null){
-                    const lengthUnit: any = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
                     const defaultLength: number = lengthUnit.isMetric() ? 100 : Math.fround(LengthUnit.footToCentimeter(3)); // Java's float (PlanController.java:13002, defect 522)
                     this.newDimensionLine = this.__parent.createDimensionLine(this.xStart, this.yStart, this.xStart + defaultLength, this.yStart, 0);
                     planView.deleteFeedback();
@@ -13675,7 +13675,7 @@ namespace PlanController {
          * @param {string} editableProperty
          * @param {Object} value
          */
-        public updateEditableProperty(editableProperty: any, value: any) {
+        public updateEditableProperty(editableProperty: string, value: number | null) {
             // Java's float maximum length and floatValue, minimum, differences and casts (PlanController.java:13018-13066, defect 522)
             const maximumLength: number = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
             if (this.newDimensionLine == null){
@@ -13795,12 +13795,11 @@ namespace PlanController {
             this.oldSelection = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DimensionLineDrawingState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineDrawingState";
 
 
     /**
@@ -13809,7 +13808,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLineResizeState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizeState";
+        public __parent: PlanController;
         selectedDimensionLine: DimensionLine = null;
 
         editingStartPoint: boolean = false;
@@ -13860,7 +13860,7 @@ namespace PlanController {
         public enter() {
             const planView: PlanView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
-            this.selectedDimensionLine = <DimensionLine><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.editingStartPoint = this.selectedDimensionLine === this.__parent.getResizedDimensionLineStartAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             if (this.editingStartPoint){
                 this.oldX = this.selectedDimensionLine.getXStart();
@@ -14053,12 +14053,11 @@ namespace PlanController {
             this.selectedDimensionLine = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DimensionLineResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizeState";
 
 
     /**
@@ -14067,7 +14066,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLineOffsetState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetState";
+        public __parent: PlanController;
         selectedDimensionLine: DimensionLine = null;
 
         oldOffset: number = 0;
@@ -14104,7 +14104,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedDimensionLine = <DimensionLine><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.oldOffset = this.selectedDimensionLine.getOffset();
             const angle: number = this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart() ? Math.atan2(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()), Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart())) : this.selectedDimensionLine.getPitch();
             // Java's float casts, products, sums and differences (PlanController.java:13421-13430, defect 524)
@@ -14168,12 +14168,11 @@ namespace PlanController {
             this.selectedDimensionLine = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DimensionLineOffsetState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetState";
 
 
     /**
@@ -14183,7 +14182,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLinePitchRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationState";
+        public __parent: PlanController;
         static STEP_COUNT: number = 24;
 
         selectedDimensionLine: DimensionLine = null;
@@ -14224,7 +14224,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedDimensionLine = <DimensionLine><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             // Java's float differences and cast (PlanController.java:13515-13516, defect 525)
             this.pitchMousePress = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedDimensionLine.getXStart())));
             this.oldPitch = this.selectedDimensionLine.getPitch();
@@ -14296,12 +14296,11 @@ namespace PlanController {
             this.selectedDimensionLine = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DimensionLinePitchRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationState";
 
 
     /**
@@ -14310,7 +14309,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLineHeightState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightState";
+        public __parent: PlanController;
         selectedDimensionLine: DimensionLine = null;
 
         oldHeight: number = 0;
@@ -14345,7 +14345,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedDimensionLine = <DimensionLine><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.oldHeight = Math.fround(this.selectedDimensionLine.getElevationEnd() - this.selectedDimensionLine.getElevationStart()); // Java's float difference (PlanController.java:13607, defect 527)
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             const planView: PlanView = this.__parent.getView();
@@ -14404,12 +14404,11 @@ namespace PlanController {
             this.selectedDimensionLine = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DimensionLineHeightState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightState";
 
 
     /**
@@ -14419,7 +14418,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLineElevationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationState";
+        public __parent: PlanController;
         selectedDimensionLine: DimensionLine = null;
 
         elevationToolTipFeedback: string = null;
@@ -14456,7 +14456,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedDimensionLine = <DimensionLine><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.elevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
             this.oldElevation = this.selectedDimensionLine.getElevationStart();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
@@ -14529,12 +14529,11 @@ namespace PlanController {
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    DimensionLineElevationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationState";
 
 
     /**
@@ -14543,7 +14542,8 @@ namespace PlanController {
      * @class
      */
     export abstract class AbstractRoomState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractRoomState";
+        public __parent: PlanController;
         roomSideLengthToolTipFeedback: string = null;
 
         roomDiagonalLengthToolTipFeedback: string = null;
@@ -14671,12 +14671,11 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    AbstractRoomState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractRoomState";
 
 
     /**
@@ -14685,7 +14684,8 @@ namespace PlanController {
      * @class
      */
     export class RoomNameOffsetState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetState";
+        public __parent: PlanController;
         selectedRoom: Room = null;
 
         oldNameXOffset: number = 0;
@@ -14718,7 +14718,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedRoom = <Room><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             this.oldNameXOffset = this.selectedRoom.getNameXOffset();
             this.oldNameYOffset = this.selectedRoom.getNameYOffset();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
@@ -14783,12 +14783,11 @@ namespace PlanController {
             this.selectedRoom = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    RoomNameOffsetState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetState";
 
 
     /**
@@ -14797,7 +14796,8 @@ namespace PlanController {
      * @class
      */
     export class RoomNameRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationState";
+        public __parent: PlanController;
         static STEP_COUNT: number = 24;
 
         selectedRoom: Room = null;
@@ -14830,7 +14830,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedRoom = <Room><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             // Java's float sums, differences and cast (PlanController.java:14652-14675, defect 533)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getNameYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedRoom.getXCenter()) - this.selectedRoom.getNameXOffset())));
             this.oldNameAngle = this.selectedRoom.getNameAngle();
@@ -14903,12 +14903,11 @@ namespace PlanController {
             this.selectedRoom = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    RoomNameRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationState";
 
 
     /**
@@ -14917,7 +14916,8 @@ namespace PlanController {
      * @class
      */
     export class RoomAreaOffsetState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetState";
+        public __parent: PlanController;
         selectedRoom: Room = null;
 
         oldAreaXOffset: number = 0;
@@ -14950,7 +14950,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedRoom = <Room><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             this.oldAreaXOffset = this.selectedRoom.getAreaXOffset();
             this.oldAreaYOffset = this.selectedRoom.getAreaYOffset();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
@@ -15015,12 +15015,11 @@ namespace PlanController {
             this.selectedRoom = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    RoomAreaOffsetState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetState";
 
 
     /**
@@ -15029,7 +15028,8 @@ namespace PlanController {
      * @class
      */
     export class RoomAreaRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationState";
+        public __parent: PlanController;
         static STEP_COUNT: number = 24;
 
         selectedRoom: Room = null;
@@ -15062,7 +15062,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedRoom = <Room><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             // Java's float sums, differences and cast (PlanController.java:14819-14842, defect 536)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedRoom.getXCenter()) - this.selectedRoom.getAreaXOffset())));
             this.oldAreaAngle = this.selectedRoom.getAreaAngle();
@@ -15135,12 +15135,11 @@ namespace PlanController {
             this.selectedRoom = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    RoomAreaRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationState";
 
 
     /**
@@ -15149,7 +15148,8 @@ namespace PlanController {
      * @class
      */
     export abstract class AbstractPolylineState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractPolylineState";
+        public __parent: PlanController;
         polylineSegmentLengthToolTipFeedback: string = null;
 
         polylineSegmentAngleToolTipFeedback: string = null;
@@ -15228,12 +15228,11 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    AbstractPolylineState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractPolylineState";
 
 
     /**
@@ -15242,7 +15241,8 @@ namespace PlanController {
      * @class
      */
     export class LabelRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationState";
+        public __parent: PlanController;
         static STEP_COUNT: number = 24;
 
         selectedLabel: Label = null;
@@ -15283,7 +15283,7 @@ namespace PlanController {
          * 
          */
         public enter() {
-            this.selectedLabel = <Label><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedLabel = this.__parent.planHome.getSelectedItems()[0] as Label;
             // Java's float differences and cast (PlanController.java:15551-15552, defect 541)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedLabel.getX())));
             this.oldAngle = this.selectedLabel.getAngle();
@@ -15356,12 +15356,11 @@ namespace PlanController {
             this.selectedLabel = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    LabelRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationState";
 
 
     /**
@@ -15370,7 +15369,8 @@ namespace PlanController {
      * @class
      */
     export class LabelElevationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         deltaYToElevationPoint: number = 0;
@@ -15410,7 +15410,7 @@ namespace PlanController {
          */
         public enter() {
             this.elevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
-            this.selectedLabel = <Label><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedLabel = this.__parent.planHome.getSelectedItems()[0] as Label;
             const textStyle: TextStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
             // Java's float sum, quotient and difference (PlanController.java:15657, defect 543)
@@ -15488,12 +15488,11 @@ namespace PlanController {
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    LabelElevationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationState";
 
 
     /**
@@ -15502,7 +15501,8 @@ namespace PlanController {
      * @class
      */
     export class CompassRotationState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationState";
+        public __parent: PlanController;
         selectedCompass: Compass = null;
 
         angleMousePress: number = 0;
@@ -15540,7 +15540,7 @@ namespace PlanController {
          */
         public enter() {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
-            this.selectedCompass = <Compass><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedCompass = this.__parent.planHome.getSelectedItems()[0] as Compass;
             // Java's float differences and cast (PlanController.java:15755-15756, defect 544)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedCompass.getX())));
             this.oldNorthDirection = this.selectedCompass.getNorthDirection();
@@ -15605,12 +15605,11 @@ namespace PlanController {
             return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15801, defect 545)
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    CompassRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationState";
 
 
     /**
@@ -15619,7 +15618,8 @@ namespace PlanController {
      * @class
      */
     export class CompassResizeState extends PlanController.ControllerState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizeState";
+        public __parent: PlanController;
         selectedCompass: Compass = null;
 
         oldDiameter: number = 0;
@@ -15659,7 +15659,7 @@ namespace PlanController {
          */
         public enter() {
             this.resizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "diameterToolTipFeedback");
-            this.selectedCompass = <Compass><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedCompass = this.__parent.planHome.getSelectedItems()[0] as Compass;
             const compassPoints: number[][] = this.selectedCompass.getPoints();
             // Java's float sums, quotients and differences (PlanController.java:15833-15836, defect 546); the halving of a float is exact but for a subnormal sum, which the difference that follows absorbs
             const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
@@ -15724,12 +15724,11 @@ namespace PlanController {
             return CoreTools.format(this.resizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(diameter));
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super();
             this.__parent = __parent;
         }
     }
-    CompassResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizeState";
 
 
     /**
@@ -15739,7 +15738,8 @@ namespace PlanController {
      * @class
      */
     export class SelectionState extends PlanController.AbstractModeChangeState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionState";
+        public __parent: PlanController;
         selectionListener: SelectionListener;
 
         /**
@@ -15902,29 +15902,28 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
             this.selectionListener = new SelectionState.SelectionState$0(this);
         }
     }
-    SelectionState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionState";
 
 
     export namespace SelectionState {
 
         export class SelectionState$0 implements SelectionListener {
-            public __parent: any;
+            public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.SelectionListener"];
+            public __parent: PlanController.SelectionState;
             public selectionChanged(selectionEvent: SelectionEvent) {
                 const selectedItems: Array<Selectable> = this.__parent.__parent.planHome.getSelectedItems();
                 this.__parent.__parent.getView().setResizeIndicatorVisible(selectedItems.length === 1 && (this.__parent.__parent.isItemResizable(selectedItems[0]) || this.__parent.__parent.isItemMovable(selectedItems[0])));
             }
 
-            constructor(__parent: any) {
+            constructor(__parent: PlanController.SelectionState) {
                 this.__parent = __parent;
             }
         }
-        SelectionState$0["__interfaces"] = ["com.eteks.sweethome3d.model.SelectionListener"];
 
 
     }
@@ -15937,7 +15936,8 @@ namespace PlanController {
      * @class
      */
     export class WallCreationState extends PlanController.AbstractModeChangeState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallCreationState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         /**
@@ -16014,12 +16014,11 @@ namespace PlanController {
             this.__parent.getView().deleteFeedback();
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    WallCreationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallCreationState";
 
 
     /**
@@ -16029,7 +16028,8 @@ namespace PlanController {
      * @class
      */
     export class DimensionLineCreationState extends PlanController.AbstractModeChangeState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineCreationState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         /**
@@ -16114,12 +16114,11 @@ namespace PlanController {
             this.__parent.getView().deleteFeedback();
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    DimensionLineCreationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineCreationState";
 
 
     /**
@@ -16129,7 +16128,8 @@ namespace PlanController {
      * @class
      */
     export class RoomCreationState extends PlanController.AbstractModeChangeState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomCreationState";
+        public __parent: PlanController;
         magnetismEnabled: boolean = false;
 
         /**
@@ -16209,12 +16209,11 @@ namespace PlanController {
             this.__parent.getView().deleteFeedback();
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    RoomCreationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomCreationState";
 
 
     /**
@@ -16224,7 +16223,8 @@ namespace PlanController {
      * @class
      */
     export class PolylineCreationState extends PlanController.AbstractModeChangeState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineCreationState";
+        public __parent: PlanController;
         /**
          * 
          * @return {PlanController.Mode}
@@ -16264,12 +16264,11 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    PolylineCreationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineCreationState";
 
 
     /**
@@ -16279,7 +16278,8 @@ namespace PlanController {
      * @class
      */
     export class LabelCreationState extends PlanController.AbstractModeChangeState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelCreationState";
+        public __parent: PlanController;
         /**
          * 
          * @return {PlanController.Mode}
@@ -16310,12 +16310,11 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    LabelCreationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelCreationState";
 
 
     /**
@@ -16324,7 +16323,8 @@ namespace PlanController {
      * @class
      */
     export class WallDrawingState extends PlanController.AbstractWallState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallDrawingState";
+        public __parent: PlanController;
         xStart: number = 0;
 
         yStart: number = 0;
@@ -16518,7 +16518,7 @@ namespace PlanController {
             if (clickCount === 2){
                 const selectableItem: Selectable = this.__parent.getSelectableItemAt(x, y);
                 if (this.newWalls.length === 0 && (selectableItem != null && selectableItem instanceof Room)){
-                    this.createWallsAroundRoom(<Room><any>selectableItem);
+                    this.createWallsAroundRoom((selectableItem as Room));
                 } else {
                     if (this.roundWall && this.newWall != null){
                         this.endWallCreation();
@@ -16706,7 +16706,7 @@ namespace PlanController {
                 }
             } else {
                 if (this.newWall == null){
-                    const lengthUnit: any = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
                     // Java's float length and sum (PlanController.java:10977-10978, defect 495)
                     const defaultLength: number = !lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.xLastEnd = Math.fround(this.xStart + defaultLength);
@@ -16759,7 +16759,7 @@ namespace PlanController {
          * @param {string} editableProperty
          * @param {Object} value
          */
-        public updateEditableProperty(editableProperty: any, value: any) {
+        public updateEditableProperty(editableProperty: string, value: number | null) {
             // Java's floatValue, float maximum length and minimum, differences and casts (PlanController.java:11036-11082, defect 495)
             if (this.newWall == null){
                 const maximumLength: number = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
@@ -16895,23 +16895,22 @@ namespace PlanController {
             this.newWalls = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    WallDrawingState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallDrawingState";
 
 
     export namespace WallDrawingState {
 
         export class WallDrawingState$0 {
-            public __parent: any;
+            public __parent: PlanController.WallDrawingState;
             public compare(wall1: Wall, wall2: Wall): number {
                 return (java.awt.geom.Point2D.distanceSq(wall1.getXStart(), wall1.getYStart(), this.sidePoint[0], this.sidePoint[1]) - java.awt.geom.Point2D.distanceSq(wall2.getXStart(), wall2.getYStart(), this.sidePoint[0], this.sidePoint[1]));
             }
 
-            constructor(__parent: any, private sidePoint: any) {
+            constructor(__parent: PlanController.WallDrawingState, private sidePoint: number[]) {
                 this.__parent = __parent;
             }
         }
@@ -16925,7 +16924,8 @@ namespace PlanController {
      * @class
      */
     export class WallResizeState extends PlanController.AbstractWallState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizeState";
+        public __parent: PlanController;
         selectedWall: Wall = null;
 
         startPoint: boolean = false;
@@ -16971,7 +16971,7 @@ namespace PlanController {
          */
         public enter() {
             super.enter();
-            this.selectedWall = <Wall><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedWall = this.__parent.planHome.getSelectedItems()[0] as Wall;
             this.startPoint = this.selectedWall === this.__parent.getResizedWallStartAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             if (this.startPoint){
                 this.oldX = this.selectedWall.getXStart();
@@ -17117,12 +17117,11 @@ namespace PlanController {
             this.selectedWall = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    WallResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizeState";
 
 
     /**
@@ -17131,7 +17130,8 @@ namespace PlanController {
      * @class
      */
     export class WallArcExtentState extends PlanController.AbstractWallState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentState";
+        public __parent: PlanController;
         selectedWall: Wall = null;
 
         oldArcExtent: number = null;
@@ -17173,7 +17173,7 @@ namespace PlanController {
          */
         public enter() {
             super.enter();
-            this.selectedWall = <Wall><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedWall = this.__parent.planHome.getSelectedItems()[0] as Wall;
             this.oldArcExtent = this.selectedWall.getArcExtent();
             const wallPoints: number[][] = this.selectedWall.getPoints();
             let leftSideMiddlePointIndex: number = (wallPoints.length / 4|0);
@@ -17264,12 +17264,11 @@ namespace PlanController {
             this.selectedWall = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    WallArcExtentState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentState";
 
 
     /**
@@ -17278,7 +17277,8 @@ namespace PlanController {
      * @class
      */
     export class RoomDrawingState extends PlanController.AbstractRoomState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomDrawingState";
+        public __parent: PlanController;
         xPreviousPoint: number = 0;
 
         yPreviousPoint: number = 0;
@@ -17520,7 +17520,7 @@ namespace PlanController {
                 this.showRoomFeedback();
             } else {
                 if (this.newRoom == null){
-                    const lengthUnit: any = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
                     // Java's float length (PlanController.java:14241-14243, defect 530); the sum takes no round: createRoom's Room rounds its points (V4-T3-F2)
                     const defaultLength: number = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.newRoom = this.createAndSelectRoom(this.xPreviousPoint, this.yPreviousPoint, this.xPreviousPoint + defaultLength, this.yPreviousPoint);
@@ -17561,7 +17561,7 @@ namespace PlanController {
          * @param {string} editableProperty
          * @param {Object} value
          */
-        public updateEditableProperty(editableProperty: any, value: any) {
+        public updateEditableProperty(editableProperty: string, value: number | null) {
             if (this.newRoom == null){
                 // Java's float maximum length, floatValue, minimum, differences, products and quotient (PlanController.java:14280-14376, defect 530); the new points take no round: setPoint rounds
                 const maximumLength: number = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
@@ -17688,12 +17688,11 @@ namespace PlanController {
             this.oldSelection = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    RoomDrawingState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomDrawingState";
 
 
     /**
@@ -17702,7 +17701,8 @@ namespace PlanController {
      * @class
      */
     export class RoomResizeState extends PlanController.AbstractRoomState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizeState";
+        public __parent: PlanController;
         selectedRoom: Room = null;
 
         roomPointIndex: number = 0;
@@ -17748,7 +17748,7 @@ namespace PlanController {
          */
         public enter() {
             super.enter();
-            this.selectedRoom = <Room><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             const margin: number = this.__parent.getIndicatorMargin();
             this.roomPointIndex = this.selectedRoom.getPointIndexAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), margin);
             const roomPoints: number[][] = this.selectedRoom.getPoints();
@@ -17855,12 +17855,11 @@ namespace PlanController {
             this.selectedRoom = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    RoomResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizeState";
 
 
     /**
@@ -17869,7 +17868,8 @@ namespace PlanController {
      * @class
      */
     export class PolylineDrawingState extends PlanController.AbstractPolylineState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineDrawingState";
+        public __parent: PlanController;
         xPreviousPoint: number = 0;
 
         yPreviousPoint: number = 0;
@@ -18085,7 +18085,7 @@ namespace PlanController {
                 this.showPolylineFeedback();
             } else {
                 if (this.newPolyline == null){
-                    const lengthUnit: any = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
                     // Java's float length (PlanController.java:15225-15227, defect 539); the sum takes no round: the Polyline rounds its points (V4-T3-F2)
                     const defaultLength: number = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.newPolyline = this.createAndSelectPolyline(this.xPreviousPoint, this.yPreviousPoint, this.xPreviousPoint + defaultLength, this.yPreviousPoint);
@@ -18127,7 +18127,7 @@ namespace PlanController {
          * @param {string} editableProperty
          * @param {Object} value
          */
-        public updateEditableProperty(editableProperty: any, value: any) {
+        public updateEditableProperty(editableProperty: string, value: number | null) {
             if (this.newPolyline == null){
                 switch((editableProperty)) {
                 case "X":
@@ -18241,12 +18241,11 @@ namespace PlanController {
             this.oldSelection = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    PolylineDrawingState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineDrawingState";
 
 
     /**
@@ -18255,7 +18254,8 @@ namespace PlanController {
      * @class
      */
     export class PolylineResizeState extends PlanController.AbstractPolylineState {
-        public __parent: any;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizeState";
+        public __parent: PlanController;
         polylines: Array<Polyline> = null;
 
         selectedPolyline: Polyline = null;
@@ -18303,7 +18303,7 @@ namespace PlanController {
          */
         public enter() {
             super.enter();
-            this.selectedPolyline = <Polyline><any>this.__parent.planHome.getSelectedItems()[0];
+            this.selectedPolyline = this.__parent.planHome.getSelectedItems()[0] as Polyline;
             this.polylines = (this.__parent.planHome.getPolylines().slice(0));
             this.polylines.splice(this.polylines.indexOf(this.selectedPolyline), 1); // Java's list of the other polylines, which nothing reads (a selected polyline the home does not hold would drop the last one: harmless)
             const margin: number = this.__parent.getIndicatorMargin();
@@ -18401,16 +18401,15 @@ namespace PlanController {
             this.selectedPolyline = null;
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             super(__parent);
             this.__parent = __parent;
         }
     }
-    PolylineResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizeState";
 
 
     export class PlanController$0 {
-        public __parent: any;
+        public __parent: PlanController;
         public compare(wall1: Wall, wall2: Wall): number {
             const intersection1: number[] = PlanController.computeIntersection(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
             const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
@@ -18419,14 +18418,15 @@ namespace PlanController {
             return Double.compare(closestPoint1, closestPoint2);
         }
 
-        constructor(__parent: any, private walls: any) {
+        constructor(__parent: PlanController, private walls: Array<Wall | null>) {
             this.__parent = __parent;
         }
     }
 
 
     export class PlanController$1 implements SelectionListener {
-        public __parent: any;
+        public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.SelectionListener"];
+        public __parent: PlanController;
         public selectionChanged(ev: SelectionEvent) {
             this.__parent.selectLevelFromSelectedItems();
             if (this.__parent.getView() != null){
@@ -18434,16 +18434,15 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }
-    PlanController$1["__interfaces"] = ["com.eteks.sweethome3d.model.SelectionListener"];
 
 
 
     export class PlanController$2 {
-        public __parent: any;
+        public __parent: PlanController;
         public propertyChange(ev: PropertyChangeEvent) {
             if ((this.__parent.planHome.getSelectedItems().indexOf((ev.getSource())) >= 0)){
                 if (this.__parent.getView() != null){
@@ -18452,14 +18451,14 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }
 
 
     export class PlanController$3 {
-        public __parent: any;
+        public __parent: PlanController;
         public propertyChange(ev: PropertyChangeEvent) {
             const propertyName: string = ev.getPropertyName();
             if (("X_START" === propertyName) || ("X_END" === propertyName) || ("Y_START" === propertyName) || ("Y_END" === propertyName) || ("WALL_AT_START" === propertyName) || ("WALL_AT_END" === propertyName) || ("THICKNESS" === propertyName) || ("ARC_EXTENT" === propertyName) || ("LEVEL" === propertyName) || ("HEIGHT" === propertyName) || ("HEIGHT_AT_END" === propertyName) || ("LEFT_SIDE_BASEBOARD" === propertyName) || ("RIGHT_SIDE_BASEBOARD" === propertyName)){
@@ -18474,14 +18473,14 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }
 
 
     export class PlanController$4 {
-        public __parent: any;
+        public __parent: PlanController;
         public propertyChange(ev: PropertyChangeEvent) {
             const propertyName: string = ev.getPropertyName();
             if (("X" === propertyName) || ("Y" === propertyName) || ("WIDTH_IN_PLAN" === propertyName) || ("DEPTH_IN_PLAN" === propertyName)){
@@ -18489,14 +18488,14 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }
 
 
     export class PlanController$5 {
-        public __parent: any;
+        public __parent: PlanController;
         public propertyChange(ev: PropertyChangeEvent) {
             const piece: HomePieceOfFurniture = <HomePieceOfFurniture>ev.getSource();
             const propertyName: string = ev.getPropertyName();
@@ -18515,31 +18514,31 @@ namespace PlanController {
             }
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }
 
 
     export class PlanController$6 {
-        public __parent: any;
+        public __parent: PlanController;
         public propertyChange(ev: PropertyChangeEvent) {
             this.__parent.resetAreaCache();
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }
 
 
     export class PlanController$7 {
-        public __parent: any;
+        public __parent: PlanController;
         public compare(p1: HomePieceOfFurniture, p2: HomePieceOfFurniture): number {
             return -Float.compare(p1.getGroundElevation(), p2.getGroundElevation());
         }
 
-        constructor(__parent: any) {
+        constructor(__parent: PlanController) {
             this.__parent = __parent;
         }
     }

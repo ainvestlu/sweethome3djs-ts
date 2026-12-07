@@ -1546,6 +1546,23 @@ Page code carried unchanged: items 61, 72, 73, 74.
 1 049, branches 3 526 of 3 594 and 68 emitted. Typing ratchet 659 to 341. Gates (npm test, `bin/check-build`, `npm run e2e`) at every commit. **For Task 9:** the file still holds 66 `$java_` names (private overloads), plain
 `for(let index` loops, JSweet's `(s => { let a = []; ... })(n)` array allocations and `BigInt.asIntN(64, ...)` long arithmetic, 341 `any`, and the `__parent: any` of every nested class; run `bin/lib/strict-check.mjs` first.
 
+**Rulings of Task 9 (stage 3 of `PlanController.ts`, in progress).**
+- **V4-T9-1 (the 66 `$java_` names and the other mangled overloads).** All 17 mangled overload declarations go (the idiom gate counted 66 `$java_` occurrences, 60 of the 6 families plus the `float_A`, `com_` and `int_A` ones it does not count): the public shape
+  keeps Java's name, the private twin takes `<name>With<Param>` (V3-T5-6, form 3): `selectAndShowItemsWithAllLevelsSelection`, `selectItemsWithAllLevelsSelection`, `getPathWithArea` (`getPath` is the `float[][]` shape),
+  `computeIntersectionWithPoint1` (`computeIntersection` is the eight-float shape), `getDimensionLineBetweenPointsWithDistanceBetweenPointsSq`, `getSelectableItemAtWithIgnoreGroupsFurniture`,
+  `getSelectableItemsAtWithStopAtFirstItem`, `isIntersectionEmptyWithPiece`, `getWallAngleInDegreesWithStartPointToEndPointDistance`, `addLevelWithSameElevation`, `postCreateRoomsWithRooms`, `postCreatePolylinesWithPolylines`. The harness's
+  `overloadsOf` (matching by mangled type names) is replaced by a table keyed by method and arity (`PRIVATE_SHAPES`, plus the two shapes that share their arity), applied to the controller and its state only. Cost if wrong: a name.
+- **V4-T9-2 (`any`: 341 to 0, the core has none).** `<T><any>x` casts are `x as T` (127: the downcasts of a selection the state's entry conditions fix; none is on a null path: a `ClassCastException` path is not a null path),
+  JSweet's interface test (`item.constructor["__interfaces"].indexOf(...)`) is the `Objects.implementsInterface<T>` type guard (4 sites, which also drop the 4 `<Elevatable>` casts), `__parent: any` is `PlanController` (and the state that owns the
+  anonymous class: `SelectionMoveState$0`, `SelectionState$0`, `WallDrawingState$0`), `preferences: any` is `UserPreferences`, `Array<any>` is `Array<Selectable>`, an editable property is a `string` and its value a `number | null`, the
+  `containsAll` closure of `getSelectableItemAt...` is `selectedItems.every(... indexOf ...)` (identity, as the closure was). The class registrations `X["__class"] = ...` and `X["__interfaces"] = ...` (166 lines after the classes) are
+  `public static readonly __class` / `__interfaces` inside each class, as plan 3's files have them. Declarations added (page code's types): `LengthFormat` (`getFormatWithUnit`, `getFormat`, `getAreaFormatWithUnit` answered `string` where
+  LengthUnit.js answers a format), `LengthUnit.isMetric`, `UserPreferences.getNewRoomFloorColor`. Coverage fell by 1 line and 5 covered branches (the four interface tests and the closure lose their JSweet operand expansions; the totals fell with them,
+  3 593 to 3 588): `--allow-drop`.
+- **V4-T9-3 (`FurnitureController.isPieceOfFurniturePartOfBasePlan` is public).** Java's is `protected` and PlanController's states, inner classes, call it; a TypeScript namespace cannot (the V3-T4-8 precedent). Cost if wrong: a wider visibility.
+- **V4-T9-4 (`PointMagnetizedToClosestWallOrRoomPoint.__parent`, minor 3 of Task 8's re-review).** Dropped: Java's outer reference is used only inside the constructor body (`magnetize`), which the `__parent` parameter serves; `magnetize` is private (Task 5's M3).
+  Storing it would put a statement before the constructor's overload chain (`form2-without-chain`). Cost if wrong: none.
+
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
