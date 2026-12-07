@@ -81464,3 +81464,43 @@ V setCursor DRAW
 V setAlignmentFeedback Room null -2892.8777 2961.561 false
 A state
 S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a polyline segment typed by its angle: -217 degrees on a segment of 4138.5293 (defect 551)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 1135.59912109375 2013.5103759765625
+A press 1135.59912109375 2013.5103759765625
+M selection
+A release 1135.59912109375 2013.5103759765625
+A move -2892.877685546875 2961.56103515625
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null -2892.8777 2961.561 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=4,138.5 cm<br>polylineSegmentAngleToolTipFeedback=-167' -2892.8777 2961.561
+V makePointVisible -2892.8777 2961.561
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [4138.5293,-167.0] -2892.8777 2961.561
+V setAlignmentFeedback Polyline null -2892.8777 2961.561 false
+V makePointVisible 1135.5991 2013.5104
+V makePointVisible -2892.8777 2961.561
+A call c.updateEditableProperty e:ANGLE n:-217
+M n1 POINTS [[1135.5991, 2013.5104], [-2892.8777, 2961.561]] [[1135.5991, 2013.5104], [-2169.5774, -477.11874]]
+V setAlignmentFeedback Polyline null -2169.5774 -477.11874 false
+V makePointVisible 1135.5991 2013.5104
+V makePointVisible -2169.5774 -477.11874
+A escape
+M n1 POINTS [[1135.5991, 2013.5104], [-2169.5774, -477.11874]] [[1135.5991, 2013.5104]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0

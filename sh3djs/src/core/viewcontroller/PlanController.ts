@@ -18155,7 +18155,7 @@ namespace PlanController {
                     newY = previousPoint[1] - length * Math.sin(segmentAngle);
                     break;
                 case "ANGLE":
-                    segmentAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? Math.fround(<number>value) : 0);
+                    segmentAngle = Math.toRadians(value != null ? Math.fround(<number>value) : 0);
                     if (points.length > 2){
                         segmentAngle -= Math.atan2(Math.fround(points[points.length - 3][1] - previousPoint[1]), Math.fround(points[points.length - 3][0] - previousPoint[0]));
                     }

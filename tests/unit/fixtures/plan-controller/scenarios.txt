@@ -28194,3 +28194,16 @@ call c.setEditionActivated true
 call c.updateEditableProperty e:ANGLE n:-217
 escape
 state
+@ a polyline segment typed by its angle: -217 degrees on a segment of 4138.5293 (defect 551)
+prefs unit=CENTIMETER magnetism=false
+new
+listen home
+mode POLYLINE_CREATION
+move 1135.59912109375 2013.5103759765625
+press 1135.59912109375 2013.5103759765625
+release 1135.59912109375 2013.5103759765625
+move -2892.877685546875 2961.56103515625
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:-217
+escape
+state
