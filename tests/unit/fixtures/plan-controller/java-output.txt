@@ -71084,6 +71084,7 @@ S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
 @ cx walls around a room one of whose sides is an existing wall slightly turned: the leftover slivers are not walls, and the existing wall is kept
 A prefs magnetism=false
 A wall w0 -3.746 -3.785 103.755 -3.714 0.05 250
+A call w0.setArcExtent 0
 A room r0 0,0;100,0;100,100;0,100
 A new
 F createPlanView home preferences controller
@@ -71111,7 +71112,7 @@ V deleteFeedback
 V setCursor DRAW
 V setAlignmentFeedback Wall null 50.0 50.0 false
 A state
-W w0 -3.746 -3.785 103.755 -3.714 th=0.05 h=250.0 arc=null start=null end=null lvl=null
+W w0 -3.746 -3.785 103.755 -3.714 th=0.05 h=250.0 arc=0.0 start=null end=null lvl=null
 W n1 103.75 -3.75 103.75 103.75 th=7.5 h=250.0 arc=null start=null end=n2 lvl=null
 W n2 103.75 103.75 -3.75 103.75 th=7.5 h=250.0 arc=null start=n1 end=n3 lvl=null
 W n3 -3.75 103.75 -3.75 -3.75 th=7.5 h=250.0 arc=null start=n2 end=null lvl=null
@@ -80200,3 +80201,121 @@ A call c.addFurniture list:p1 i:p2
 V setResizeIndicatorVisible true
 V makeSelectionVisible
 U posted undoAddFurnitureName undo=Undo undoAddFurnitureName redo=Redo undoAddFurnitureName significant=true
+@ items added to a locked base plan keep it locked until one of them is part of it, and the call is made for each (defect-free coverage, fix round 1)
+A wall w1 0 0 100 0 7.5 250
+A wall w2 0 100 100 100 7.5 250
+A room r1 0,0;100,0;100,100;0,100
+A room r2 200,0;300,0;300,100;200,100
+A dim d1 0 0 100 0 10
+A dim d2 0 50 100 50 10
+A poly pl1 0,0;100,0;100,100 thickness=2 closed=false
+A poly pl2 0,0;100,0;100,200 thickness=2 closed=false
+A label lb1 A 10 10
+A label lb2 B 20 20
+A lock true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.postCreateWalls list:w1,w2 list:w1 true false
+M home BASE_PLAN_LOCKED true false
+U posted undoCreateWallsName undo=Undo undoCreateWallsName redo=Redo undoCreateWallsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] closed=false th=2.0 lvl=null
+PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
+D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
+LB lb1 'A' 10.0 10.0 0.0 lvl=null
+LB lb2 'B' 20.0 20.0 0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A lock true
+M home BASE_PLAN_LOCKED false true
+A call c.postCreateRooms list:r1,r2 ia:0,1 list:r1 true false
+M home BASE_PLAN_LOCKED true false
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] closed=false th=2.0 lvl=null
+PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
+D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
+LB lb1 'A' 10.0 10.0 0.0 lvl=null
+LB lb2 'B' 20.0 20.0 0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A lock true
+M home BASE_PLAN_LOCKED false true
+A call c.postCreateDimensionLines list:d1,d2 list:d1 true false
+M home BASE_PLAN_LOCKED true false
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] closed=false th=2.0 lvl=null
+PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
+D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
+LB lb1 'A' 10.0 10.0 0.0 lvl=null
+LB lb2 'B' 20.0 20.0 0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A lock true
+M home BASE_PLAN_LOCKED false true
+A call c.postCreatePolylines list:pl1,pl2 ia:0,1 list:pl1 true false
+M home BASE_PLAN_LOCKED true false
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] closed=false th=2.0 lvl=null
+PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
+D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
+LB lb1 'A' 10.0 10.0 0.0 lvl=null
+LB lb2 'B' 20.0 20.0 0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A lock true
+M home BASE_PLAN_LOCKED false true
+A call c.postCreateLabels list:lb1,lb2 list:lb1 true false
+M home BASE_PLAN_LOCKED true false
+U posted undoCreateLabelsName undo=Undo undoCreateLabelsName redo=Redo undoCreateLabelsName significant=true
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] closed=false th=2.0 lvl=null
+PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
+D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
+LB lb1 'A' 10.0 10.0 0.0 lvl=null
+LB lb2 'B' 20.0 20.0 0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCreateLabelsName
+M labels DELETE lb1 -1
+M labels DELETE lb2 -1
+M home BASE_PLAN_LOCKED false true
+V setResizeIndicatorVisible true
+M selection lb1
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 100.0 0.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+W w2 0.0 100.0 100.0 100.0 th=7.5 h=250.0 arc=null start=null end=null lvl=null
+RM r1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]] lvl=null
+RM r2 [[200.0, 0.0], [300.0, 0.0], [300.0, 100.0], [200.0, 100.0]] lvl=null
+PL pl1 [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] closed=false th=2.0 lvl=null
+PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
+D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
+D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
+S SEL lb1 selLevel=null locked=true allLevels=false mode=SELECTION scale=1.0

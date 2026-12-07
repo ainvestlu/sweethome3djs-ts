@@ -25151,6 +25151,7 @@ state
 @ cx walls around a room one of whose sides is an existing wall slightly turned: the leftover slivers are not walls, and the existing wall is kept
 prefs magnetism=false
 wall w0 -3.746 -3.785 103.755 -3.714 0.05 250
+call w0.setArcExtent 0
 room r0 0,0;100,0;100,100;0,100
 new
 listen home
@@ -27809,3 +27810,33 @@ piece p1 60 40 80 100 100 0 0
 piece p2 60 40 80 180 100 0 0
 new
 call c.addFurniture list:p1 i:p2
+@ items added to a locked base plan keep it locked until one of them is part of it, and the call is made for each (defect-free coverage, fix round 1)
+wall w1 0 0 100 0 7.5 250
+wall w2 0 100 100 100 7.5 250
+room r1 0,0;100,0;100,100;0,100
+room r2 200,0;300,0;300,100;200,100
+dim d1 0 0 100 0 10
+dim d2 0 50 100 50 10
+poly pl1 0,0;100,0;100,100 thickness=2 closed=false
+poly pl2 0,0;100,0;100,200 thickness=2 closed=false
+label lb1 A 10 10
+label lb2 B 20 20
+lock true
+new
+listen home
+call c.postCreateWalls list:w1,w2 list:w1 true false
+state
+lock true
+call c.postCreateRooms list:r1,r2 ia:0,1 list:r1 true false
+state
+lock true
+call c.postCreateDimensionLines list:d1,d2 list:d1 true false
+state
+lock true
+call c.postCreatePolylines list:pl1,pl2 ia:0,1 list:pl1 true false
+state
+lock true
+call c.postCreateLabels list:lb1,lb2 list:lb1 true false
+state
+undo
+state

@@ -5444,7 +5444,9 @@ class PlanController extends FurnitureController implements Controller {
                 } else if (item != null && item instanceof <any>HomePieceOfFurniture){
                     this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.deletePieceOfFurniture(<HomePieceOfFurniture><any>item);
                 }
-                basePlanLocked = !this.isItemPartOfBasePlan(item) && basePlanLocked;
+                // Java's `basePlanLocked &= !isItemPartOfBasePlan(item)`: both operands are evaluated
+                const itemPartOfBasePlan: boolean = this.isItemPartOfBasePlan(item);
+                basePlanLocked = basePlanLocked && !itemPartOfBasePlan;
             }
         }
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -5796,7 +5798,9 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < newWalls.length; index++) {
                     let wall = newWalls[index];
                     {
-                        basePlanLocked = !this.isItemPartOfBasePlan(wall) && basePlanLocked;
+                        // Java's `basePlanLocked &= !isItemPartOfBasePlan(wall)`: both operands are evaluated
+                        const wallPartOfBasePlan: boolean = this.isItemPartOfBasePlan(wall);
+                        basePlanLocked = basePlanLocked && !wallPartOfBasePlan;
                     }
                 }
                 this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -5889,7 +5893,9 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < newRooms.length; index++) {
                     let room = newRooms[index];
                     {
-                        basePlanLocked = !this.isItemPartOfBasePlan(room) && basePlanLocked;
+                        // Java's `basePlanLocked &= !isItemPartOfBasePlan(room)`: both operands are evaluated
+                        const roomPartOfBasePlan: boolean = this.isItemPartOfBasePlan(room);
+                        basePlanLocked = basePlanLocked && !roomPartOfBasePlan;
                     }
                 }
                 this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -5990,7 +5996,9 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < newDimensionLines.length; index++) {
                     let dimensionLine = newDimensionLines[index];
                     {
-                        basePlanLocked = !this.isItemPartOfBasePlan(dimensionLine) && basePlanLocked;
+                        // Java's `basePlanLocked &= !isItemPartOfBasePlan(dimensionLine)`: both operands are evaluated
+                        const dimensionLinePartOfBasePlan: boolean = this.isItemPartOfBasePlan(dimensionLine);
+                        basePlanLocked = basePlanLocked && !dimensionLinePartOfBasePlan;
                     }
                 }
                 this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -6058,7 +6066,9 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < newPolylines.length; index++) {
                     let polyline = newPolylines[index];
                     {
-                        basePlanLocked = !this.isItemPartOfBasePlan(polyline) && basePlanLocked;
+                        // Java's `basePlanLocked &= !isItemPartOfBasePlan(polyline)`: both operands are evaluated
+                        const polylinePartOfBasePlan: boolean = this.isItemPartOfBasePlan(polyline);
+                        basePlanLocked = basePlanLocked && !polylinePartOfBasePlan;
                     }
                 }
                 this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -6159,7 +6169,9 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < newLabels.length; index++) {
                     let label = newLabels[index];
                     {
-                        basePlanLocked = !this.isItemPartOfBasePlan(label) && basePlanLocked;
+                        // Java's `basePlanLocked &= !isItemPartOfBasePlan(label)`: both operands are evaluated
+                        const labelPartOfBasePlan: boolean = this.isItemPartOfBasePlan(label);
+                        basePlanLocked = basePlanLocked && !labelPartOfBasePlan;
                     }
                 }
                 this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
