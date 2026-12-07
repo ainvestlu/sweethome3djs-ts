@@ -140,7 +140,7 @@ interface PlanView extends TransferableView, ExportableView {
      * Sets the feedback of dragged items drawn during a drag and drop operation,
      * initiated from outside of plan view.
      */
-    setDraggedItemsFeedback(draggedItems: Array<Selectable>): void;
+    setDraggedItemsFeedback(draggedItems: Array<Selectable> | null): void;
 
     /**
      * Sets the given dimension lines to be drawn as feedback.

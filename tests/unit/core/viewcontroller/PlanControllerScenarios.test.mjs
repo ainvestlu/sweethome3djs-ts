@@ -23,7 +23,8 @@ const exactMessages = new Set(['the harness refuses an id of its own and a secon
   'making all levels viewable with no level selected keeps null as the level to select back on undo and redo (V4-T9)',
   'adding a level at the elevation of the selected level with levels but none selected is a NullPointerException on referencedLevel (V4-T9)',
   'deleting the selected level with no level selected (V4-T9)',
-  'the name of the selected piece of furniture at a point is a NullPointerException when the piece has no name (V4-T9)']);
+  'the name of the selected piece of furniture at a point is a NullPointerException when the piece has no name (V4-T9)',
+  'a drag started twice and then stopped leaves the drag and drop state with no dragged items: a NullPointerException on enter and on the next move (V4-T9)']);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {

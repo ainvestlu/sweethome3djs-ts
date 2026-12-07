@@ -403,7 +403,7 @@ class FurnitureController implements Controller {
 
     /**
      * Returns <code>true</code> if the given <code>piece</code> isn't movable. Protected in Java, public here: PlanController's states are Java inner
-     * classes, which call it, and the nested classes of a TypeScript namespace cannot (docs/REFACTOR.md, V4-T9-1).
+     * classes, which call it, and the nested classes of a TypeScript namespace cannot (docs/REFACTOR.md, V4-T9-3).
      */
     public isPieceOfFurniturePartOfBasePlan(piece: HomePieceOfFurniture): boolean {
         return !piece.isMovable() || piece.isDoorOrWindow();

@@ -28311,3 +28311,12 @@ select p1
 call c.getPieceOfFurnitureNameAt 100 100
 call c.getPieceOfFurnitureRotatedNameAt 100 100
 state
+@ a drag started twice and then stopped leaves the drag and drop state with no dragged items: a NullPointerException on enter and on the next move (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 60.33 40.04 80.049 0 0 7.77 0
+new
+call c.startDraggedItems list:p1 10 20
+call c.startDraggedItems list:p1 30 40
+call c.stopDraggedItems
+move 50 50
+state

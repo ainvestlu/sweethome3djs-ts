@@ -11413,11 +11413,16 @@ namespace PlanController {
         public enter() {
             this.xLastMouseMove = 0;
             this.yLastMouseMove = 0;
+            const draggedItems: Array<Selectable> | null = this.__parent.draggedItems;
             if (this.__parent.feedbackDisplayed){
-                this.__parent.getView().setDraggedItemsFeedback(this.__parent.draggedItems!); // V4-T9-P11
+                this.__parent.getView().setDraggedItemsFeedback(draggedItems);
             }
-            if (this.__parent.draggedItems!.length === 1 && (this.__parent.draggedItems![0] != null && this.__parent.draggedItems![0] instanceof HomePieceOfFurniture)){ // V4-T9-P11
-                this.draggedPieceOfFurniture = this.__parent.draggedItems![0] as HomePieceOfFurniture; // V4-T9-P11
+            if (draggedItems == null){
+                // stopDraggedItems left it null and re-entered this state (startDraggedItems twice, then stopDraggedItems)
+                throw new TypeError('Cannot invoke "java.util.List.size()" because "this.this$0.draggedItems" is null');
+            }
+            if (draggedItems.length === 1 && (draggedItems[0] != null && draggedItems[0] instanceof HomePieceOfFurniture)){
+                this.draggedPieceOfFurniture = draggedItems[0] as HomePieceOfFurniture;
                 this.xDraggedPieceOfFurniture = this.draggedPieceOfFurniture.getX();
                 this.yDraggedPieceOfFurniture = this.draggedPieceOfFurniture.getY();
                 this.angleDraggedPieceOfFurniture = this.draggedPieceOfFurniture.getAngle();
@@ -11432,8 +11437,12 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            const draggedItemsFeedback: Array<Selectable> = (this.__parent.draggedItems!.slice(0)); // V4-T9-P11
-            this.__parent.moveItems(this.__parent.draggedItems!, x - this.xLastMouseMove, y - this.yLastMouseMove); // V4-T9-P11
+            const draggedItems: Array<Selectable> | null = this.__parent.draggedItems;
+            if (draggedItems == null){
+                throw new TypeError('Cannot invoke "java.util.Collection.toArray()" because "c" is null');
+            }
+            const draggedItemsFeedback: Array<Selectable> = (draggedItems.slice(0));
+            this.__parent.moveItems(draggedItems, x - this.xLastMouseMove, y - this.yLastMouseMove);
             if (this.draggedPieceOfFurniture != null && this.__parent.planPreferences.isMagnetismEnabled()){
                 this.draggedPieceOfFurniture.setX(this.xDraggedPieceOfFurniture);
                 this.draggedPieceOfFurniture.setY(this.yDraggedPieceOfFurniture);

@@ -81775,3 +81775,32 @@ X java.lang.NullPointerException: Cannot invoke "String.trim()" because the retu
 A state
 P p1 100.0 100.0 elev=0.0 angle=0.0 40.0x30.0x20.0 lvl=null
 S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a drag started twice and then stopped leaves the drag and drop state with no dragged items: a NullPointerException on enter and on the next move (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 60.33 40.04 80.049 0 0 7.77 0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.startDraggedItems list:p1 10 20
+V getPieceOfFurnitureSizeInPlan p1
+V getPieceOfFurnitureSizeInPlan p1
+V getPieceOfFurnitureSizeInPlan p1
+V setResizeIndicatorVisible false
+V setDraggedItemsFeedback [p1]
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A call c.startDraggedItems list:p1 30 40
+V deleteFeedback
+V setDraggedItemsFeedback [p1]
+V setDimensionLinesFeedback null
+V setDraggedItemsFeedback [p1]
+A call c.stopDraggedItems
+V deleteFeedback
+V setDraggedItemsFeedback null
+X java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "this.this$0.draggedItems" is null
+A move 50 50
+X java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null
+A state
+P p1 40.0 60.0 elev=7.8 angle=0.0 60.3x40.0x80.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
