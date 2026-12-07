@@ -14,7 +14,8 @@ const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPref
 const exactMessages = new Set(['the harness refuses an id of its own and a second use of an id',
   'a null property given to addPropertyChangeListener or removePropertyChangeListener is a NullPointerException',
   'a wall with a height at end but no height of its own cannot be split, a wall with neither is',
-  'the diagonal length of a room of two points throws Java\'s exception, called on the room drawing state (coverage)']);
+  'the diagonal length of a room of two points throws Java\'s exception, called on the room drawing state (coverage)',
+  'the diagonal of a room of two points typed in the room drawing state throws Java\'s ArrayIndexOutOfBoundsException (defect 547)']);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {

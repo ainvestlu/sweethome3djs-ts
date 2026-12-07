@@ -27840,3 +27840,15 @@ call c.postCreateLabels list:lb1,lb2 list:lb1 true false
 state
 undo
 state
+@ the diagonal of a room of two points typed in the room drawing state throws Java's ArrayIndexOutOfBoundsException (defect 547)
+new
+listen home
+mode ROOM_CREATION
+move 0 0
+press 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL n:100
+state
+escape
+state

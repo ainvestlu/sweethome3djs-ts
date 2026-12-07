@@ -18392,7 +18392,8 @@ namespace PlanController {
                     if (diagonalLength >= sideLength && diagonalLength <= sideLength + previousSideLength){
                         const cosAngle: number = Math.fround(Math.fround(Math.fround(Math.fround(sideLength * sideLength) + Math.fround(previousSideLength * previousSideLength)) - Math.fround(diagonalLength * diagonalLength)) / Math.fround(2 * sideLength * previousSideLength));
                         sideAngle = Math.signum(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
-                        sideAngle -= Math.atan2(Math.fround(roomPoints[roomPoints.length - 3][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
+                        // a room of two points has no roomPoints [length - 3]: Java's ArrayIndexOutOfBoundsException (PlanController.java:14377, defect 547)
+                        sideAngle -= Math.atan2(Math.fround(roomPoints[Objects.checkArrayIndex(roomPoints.length - 3, roomPoints.length)][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
                         newX = previousPoint[0] + sideLength * Math.cos(sideAngle);
                         newY = previousPoint[1] - sideLength * Math.sin(sideAngle);
                         this.newRoom.setPoint(newX, newY, roomPoints.length - 1);

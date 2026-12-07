@@ -784,6 +784,7 @@ the 15 counted are, in order:
 | 544 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state computed its angles in doubles | `git log --grep "(V4-T7, defect 544)"` |
 | 545 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state rounded its north direction and its tool tip with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T7, defect 545)"` |
 | 546 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass resize state computed its middle point, its offsets and its diameter in doubles | `git log --grep "(V4-T7, defect 546)"` |
+| 547 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room drawing state read a point before the first of a room of two points where Java throws ArrayIndexOutOfBoundsException | `git log --grep "(V4-T7, defect 547)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7728,6 +7729,16 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at each float step and at the unit's lengths (as defects 518, 527 and 543); the halving of a float is exact.
 - Reach: the compass resized with the mouse.
 - Proof: the scenarios "the diameter of a compass resized by the mouse: a witness of the float steps (a scenario of gendiam.mjs)", printed by OpenJDK 21, red before the fix, from a differential search of 1410 scenarios (`witness-search-task7.txt`); 2 of the 11 steps each red alone, the 9 others with their reason (the steps cover for each other: the diameter is magnetised) (`float-steps.txt`).
+
+### PlanController's room drawing state read a point before the first of a room of two points (2026-12-06, viewcontroller wave, plan 4, Task 7, fix round 1; defect 547)
+
+- Java: `RoomDrawingState.updateEditableProperty(DIAGONAL, value)` (`PlanController.java:14377`) reads `roomPoints [roomPoints.length - 3]` once the typed diagonal lies between the side and the sum of both sides. A room of two points has no such point:
+  the array read throws `ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 2`.
+- Before: the core read `undefined[1]` and threw a JavaScript `TypeError`.
+- After: the read goes through `Objects.checkArrayIndex` (the bridge of defect 520), which throws Java's exception with its message, before anything else changes.
+- Reach: the edition of the diagonal in the room drawing state of a room that has only two points (the page asks for DIAGONAL only with three points, so it is the controller's API and the harness that reach it). Found by the generated overflow pool of fix round 1
+  (`fuzz7.mjs` with OVF=1, seed 611: 6 of 800 scenarios, the others being page-code NaN texts).
+- Proof: the scenario "the diagonal of a room of two points typed in the room drawing state throws Java's ArrayIndexOutOfBoundsException (defect 547)", printed by OpenJDK 21, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

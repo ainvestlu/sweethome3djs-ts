@@ -80319,3 +80319,49 @@ PL pl2 [[0.0, 0.0], [100.0, 0.0], [100.0, 200.0]] closed=false th=2.0 lvl=null
 D d1 0.0 0.0 100.0 0.0 offset=10.0 lvl=null
 D d2 0.0 50.0 100.0 50.0 offset=10.0 lvl=null
 S SEL lb1 selLevel=null locked=true allLevels=false mode=SELECTION scale=1.0
+@ the diagonal of a room of two points typed in the room drawing state throws Java's ArrayIndexOutOfBoundsException (defect 547)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 0 0
+V setAlignmentFeedback Room null 0.0 0.0 false
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+A move 100 0
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=100 cm<br>roomSideAngleToolTipFeedback=0' 100.0 0.0
+V setAlignmentFeedback Room n1 100.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 0.0 100.0 0.0 20.0)]
+V makePointVisible 100.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.0 0.0
+V setAlignmentFeedback Room n1 100.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 0.0 100.0 0.0 20.0)]
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+A call c.updateEditableProperty e:DIAGONAL n:100
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 2
+A state
+RM n1 [[0.0, 0.0], [100.0, 0.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A escape
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0]] [[0.0, 0.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 0.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
