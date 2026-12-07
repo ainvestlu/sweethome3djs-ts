@@ -1,3 +1,4 @@
+# Note (V4-T9, fix round 1): this search names mangled overloads (getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall...) that Task 9 renamed (docs/REFACTOR.md, V4-T9-1); it records a run at an older commit and does not run on HEAD unchanged.
 # The searches of Task 6 (viewcontroller wave, plan 4, rulings V4-T6-*): programs, kept as "#" lines, and what they found. Each is a node script run from the repo root (the paths inside name the checkout)
 # on scenario files that are played by OpenJDK 21 (the program of java-output.txt, with the file as its argument) and by the core, whose lines are compared.
 #

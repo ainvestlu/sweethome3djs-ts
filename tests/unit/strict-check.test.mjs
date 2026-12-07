@@ -137,6 +137,15 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
     'var l = this.__com_eteks_sweethome3d_X_home;',            // 12: a mangled field
     'var m = 1; /* empty */ var n = /*empty*/ 2;',             // 13: a one-word comment of ours is no marker
     'var o = p /* erased method exists(java.lang.String) */;', // 14
+    'for(let i = 0; i < a.length; i++) {{',                    // 15: doubled loop braces
+    '};}',                                                     // 16
+    '{ let array = xs; for (const x of array) { y(x); } }',    // 17: the for-each wrapper
+    '((l1, l2) => l1.push.apply(l1, l2))(a, b);',              // 18: the addAll lambda
+    'var q = new Number(r).valueOf();',                        // 19: a boxed number
+    'if (item != null && item instanceof Wall) {}',            // 20: a dead null guard
+    'if (a.b[i] != null && a.b[i] instanceof Wall) {}',        // 21: the same on an element
+    // legitimate code: another operand, a real array variable, a block of its own, a spread-free push
+    'if (item != null && other instanceof Wall) {} var array = 1; xs.push(item); for (const x of xs) { { y(x); } }',  // 22
   ].join('\n') + '\n';
   const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: text });
   try {
@@ -153,6 +162,13 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
       `${BAD}:11: JSweet method marker /* Enum.name */`,
       `${BAD}:12: JSweet mangled field __com_eteks_sweethome3d_X_home`,
       `${BAD}:14: JSweet method marker /* erased method exists(java.lang.String) */`,
+      `${BAD}:15: JSweet doubled loop braces`,
+      `${BAD}:16: JSweet doubled loop braces`,
+      `${BAD}:17: JSweet for-each wrapper`,
+      `${BAD}:18: JSweet addAll lambda`,
+      `${BAD}:19: JSweet boxed number`,
+      `${BAD}:20: JSweet dead null guard before instanceof`,
+      `${BAD}:21: JSweet dead null guard before instanceof`,
     ]);
   } finally { rmSync(root, { recursive: true }); }
 });

@@ -388,8 +388,11 @@ class Home {
      * @param level  the level to remove
      */
     public deleteLevel(level: Level | null): void {
-        const index = level == null ? -1 : this.levels.indexOf(level);
-        if (level != null && index !== -1) {
+        if (level == null) {
+            return;
+        }
+        const index = this.levels.indexOf(level);
+        if (index !== -1) {
             // Each loop iterates the list the home holds when it starts, as Java's for-each: each deletion replaces the home's list
             // by a copy (docs/FORK.md, defect 179)
             for (const piece of this.furniture) {

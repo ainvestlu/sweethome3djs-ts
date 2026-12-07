@@ -8,7 +8,7 @@
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
-//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`; V3-T7-F3)
+//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`; V3-T7-F3, V4-T9-F3)
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -95,6 +95,12 @@ const IDIOMS = [
   [/__com_eteks_\w+/g, 'JSweet mangled field', (m) => m],            // `__com_eteks_sweethome3d_viewcontroller_PlanController_home`
   [/for ?\(let index\d+/g, 'JSweet numbered loop index', (m) => m],  // `for(let index1 =`: JSweet numbers the nested ones; a plain `index` loop is ours
   [/\$java_/g, 'JSweet $java_ name', () => ''],
+  // the shells JSweet writes around a loop and its lambdas (V4-T9-F3, from plan 4's last file; no other file of the core held one)
+  [/\{\{\s*$|^\s*\};\}/g, 'JSweet doubled loop braces', () => ''],                  // `for (...) {{` ... `};}`
+  [/\blet array\d* = /g, 'JSweet for-each wrapper', () => ''],                         // `{ let array = xs; for (const x of array) { { ... } } }`: write `for (const x of xs) { ... }`
+  [/push\.apply/g, 'JSweet addAll lambda', () => ''],                                  // `((l1, l2) => l1.push.apply(l1, l2))(a, b)`: a for-of that pushes
+  [/\bnew Number\(/g, 'JSweet boxed number', () => ''],                                // `new Number(x).valueOf()`: x
+  [/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$.]+\])*) != null && \1 instanceof /g, 'JSweet dead null guard before instanceof', () => ''],  // Java's instanceof is false for null
 ];
 
 /** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. */
