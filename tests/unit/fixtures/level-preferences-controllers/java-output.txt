@@ -2,7 +2,7 @@
 # // plan 2, Task 4: LevelController and UserPreferencesController, defects 355 on). It drives the bb90e71 controllers through scenarios: each
 # // "@ <name>" line starts one, which tests/unit/core/viewcontroller/<Controller>.test.mjs plays on the core with
 # // tests/unit/support/wizard-trace.mjs and compares line by line (that file says what each kind of line holds; "P" lines are the calls the
-# // controller makes on a preferences double, "H" lines the state of a home's levels and selection).
+# // controller makes on a preferences double, "H" lines the state of a home's levels and selection, "M" lines the model's own events: its levels, the home and its selection, item 53 of the audit pass).
 # // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
 # // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java),
 # // with F the fixture directory:
@@ -191,6 +191,20 @@
 #     b.append(" sel=").append(s == null ? "null" : s.getName()).append(" items=");
 #     for (Selectable i : h.getSelectedItems()) b.append(fmt(i)).append(",");
 #     return b.toString();
+#   }
+#
+#   // The model's own events from the call on: "M <level> <property> <old> <new>" for each level the home holds, "M home <property> <old> <new>"
+#   // for the home and "M selection <items>" for its selection, in the order Java fires them.
+#   static void model(final Home h) {
+#     for (Level l : h.getLevels()) l.addPropertyChangeListener(recorder("M " + fmt(l)));
+#     for (Home.Property p : Home.Property.values()) h.addPropertyChangeListener(p, recorder("M home"));
+#     h.addSelectionListener(new SelectionListener() {
+#         public void selectionChanged(SelectionEvent ev) {
+#           StringBuilder b = new StringBuilder("M selection");
+#           for (Object i : ev.getSelectedItems()) b.append(' ').append(fmt(i));
+#           line(b.toString());
+#         }
+#       });
 #   }
 #
 #   static Level[] threeLevels(Home h) {
@@ -402,6 +416,7 @@
 #     label(ls[1], "B");
 #     label(ls[2], "C");
 #     h.setSelectedItems((List<Selectable>) items[0]);
+#     model(h);
 #     final Prefs prefs = new Prefs();
 #     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
 #     final LevelController c = new LevelController(h, prefs, factory(), undoSupport(edits));
@@ -432,6 +447,7 @@
 #     label(li[1], "B");
 #     label(li[2], "C");
 #     hi.setSelectedLevel(li[0]);
+#     model(hi);
 #     final List<UndoableEdit> ei = new ArrayList<UndoableEdit>();
 #     final LevelController ci = new LevelController(hi, new Prefs(), factory(), undoSupport(ei));
 #     act("setElevationIndex 1", () -> ci.setElevationIndex(1));
@@ -459,6 +475,7 @@
 #     label(out2[0][1], "B");
 #     label(out2[0][2], "C");
 #     hv.setSelectedItems((List<Selectable>) items2[0]);
+#     model(hv);
 #     final List<UndoableEdit> ev = new ArrayList<UndoableEdit>();
 #     final LevelController cv = new LevelController(hv, new Prefs(), factory(), undoSupport(ev));
 #     act("setViewable false", () -> cv.setViewable(false));
@@ -481,6 +498,7 @@
 #     label(out3[0][1], "B");
 #     label(out3[0][2], "C");
 #     hq.setSelectedItems(Arrays.<Selectable>asList(null, hq.getWalls().iterator().next(), hq.getRooms().iterator().next()));
+#     model(hq);
 #     final List<UndoableEdit> eqn = new ArrayList<UndoableEdit>();
 #     final LevelController cqn = new LevelController(hq, new Prefs(), factory(), undoSupport(eqn));
 #     act("setViewable false", () -> cqn.setViewable(false));
@@ -498,6 +516,7 @@
 #     ha.setSelectedLevel(la[1]);
 #     line("H " + hs(ha));
 #     ha.getEnvironment().setAllLevelsVisible(false);
+#     model(ha);
 #     final List<UndoableEdit> ex = new ArrayList<UndoableEdit>();
 #     final LevelController ca = new LevelController(ha, new Prefs(), factory(), undoSupport(ex));
 #     act("setElevation 300", () -> ca.setElevation(300f));
@@ -1019,81 +1038,155 @@ H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0
 @ LC modify
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A modify unchanged
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
+M C VISIBLE true false
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'B'
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A undo the unchanged edit
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A redo the unchanged edit
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A set values
 S name='Second' viewable=true elevation=250.0 idx=1 ft=15.5 h=300.25 sel=2 levels=[A@0.0/0,C@250.0/0,Second@250.0/1]
 A modify (moves B after C)
+M B NAME 'B' 'Second'
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
+M B ELEVATION 0.0 250.0
+M C VISIBLE false true
+M B FLOOR_THICKNESS 12.0 15.5
+M B HEIGHT 250.0 300.25
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'Second'
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;Second@250.0/1 v=true vis=true ft=15.5 h=300.25; sel=Second items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A undo
+M B NAME 'Second' 'B'
+M B FLOOR_THICKNESS 15.5 12.0
+M B HEIGHT 300.25 250.0
+M B ELEVATION 250.0 0.0
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A undo again
 X javax.swing.undo.CannotUndoException: null
 A redo
+M B NAME 'B' 'Second'
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
+M B ELEVATION 0.0 250.0
+M B FLOOR_THICKNESS 12.0 15.5
+M B HEIGHT 250.0 300.25
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;Second@250.0/1 v=true vis=true ft=15.5 h=300.25; sel=Second items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A redo again
 X javax.swing.undo.CannotRedoException: null
 A undo
+M B NAME 'Second' 'B'
+M B FLOOR_THICKNESS 15.5 12.0
+M B HEIGHT 300.25 250.0
+M B ELEVATION 250.0 0.0
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 @ LC modify elevation index
 A setElevationIndex 1
 S name='A' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[B@0.0/0,A@0.0/1,C@250.0/0]
 A modify
+M selection
+M B ELEVATION_INDEX 1 0
+M A ELEVATION_INDEX 0 1
+M C VISIBLE true false
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'A'
 H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=A items=
 A undo
+M B ELEVATION_INDEX 0 1
+M A ELEVATION_INDEX 1 0
+M selection
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=A items=
 A redo
+M selection
+M B ELEVATION_INDEX 1 0
+M A ELEVATION_INDEX 0 1
 H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=A items=
+M home SELECTED_LEVEL A C
 A setElevation 0 then modify
+M selection
+M C ELEVATION 250.0 0.0
+M C ELEVATION_INDEX 0 2
+M C VISIBLE false true
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'C'
 H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@0.0/2 v=true vis=true ft=12.0 h=250.0; sel=C items=
 A undo
+M C ELEVATION 0.0 250.0
+M C ELEVATION_INDEX 2 0
+M selection
 H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=C items=
 A redo
+M selection
+M C ELEVATION 250.0 0.0
+M C ELEVATION_INDEX 0 2
 H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@0.0/2 v=true vis=true ft=12.0 h=250.0; sel=C items=
 @ LC modify viewable
 A setViewable false
 A modify
+M B VIEWABLE true false
+M selection wall-A room-C compass
+M C VISIBLE true false
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'B'
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-C,compass,
 A undo
+M B VIEWABLE false true
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
 A redo
+M B VIEWABLE true false
+M selection wall-A room-C compass
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-C,compass,
 A undo
+M B VIEWABLE false true
+M selection wall-A room-B label-B polyline-B dimension-B piece-B room-C compass
+M selection wall-A
 A redo with another selection
+M B VIEWABLE true false
+M selection wall-A
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,
 @ LC modify viewable with a null item
 A setViewable false
 A modify
+M B VIEWABLE true false
+M selection null wall-A
+M C VISIBLE true false
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'B'
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=null,wall-A,
 A undo
+M B VIEWABLE false true
+M selection null wall-A room-B
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=null,wall-A,room-B,
 @ LC modify all levels visible
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
 A setElevation 300
 A modify
+M selection
+M B ELEVATION 0.0 300.0
+M B ELEVATION_INDEX 1 0
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'B'
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;B@300.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
 A undo
+M B ELEVATION 300.0 0.0
+M B ELEVATION_INDEX 0 1
+M selection
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
 A redo
+M selection
+M B ELEVATION 0.0 300.0
+M B ELEVATION_INDEX 1 0
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;B@300.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
 A modify with all levels visible
+M selection
+M B HEIGHT 250.0 100.0
 U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
 P addAutoCompletionString 'LevelName' 'B'
 H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;B@300.0/0 v=true vis=true ft=12.0 h=100.0; sel=B items=

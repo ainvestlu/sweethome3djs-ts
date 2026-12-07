@@ -332,6 +332,9 @@
 #     act("setElevationAdjusted true without selected level", () -> e.setElevationAdjusted(true));
 #     act("modify adjusted without selected level", () -> e.modifyObserverCamera());
 #     line("S " + cameraState(h));
+#     act("set the yaw and the field of view and clear the flag", () -> { e.setYaw(1.25f); e.setFieldOfView(0.9f); e.setElevationAdjusted(false); });
+#     act("modify the camera and the flag together", () -> e.modifyObserverCamera());
+#     line("S " + cameraState(h));
 #     final Home k = new Home();
 #     k.getObserverCamera().setZ(5f);
 #     final ObserverCameraController nk = new ObserverCameraController(k, preferences(), factory());
@@ -1153,6 +1156,17 @@ E OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
 A modify adjusted without selected level
 N OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
 S x=12.34 y=-5.6 z=-100.0 yaw=0.3 pitch=-0.2 fov=1.1 adj=true
+A set the yaw and the field of view and clear the flag
+E YAW 0.3 1.25
+E YAW_IN_DEGREES 17 72
+E FIELD_OF_VIEW 1.1 0.9
+E FIELD_OF_VIEW_IN_DEGREES 63 52
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+A modify the camera and the flag together
+H YAW 0.3 1.25
+H FIELD_OF_VIEW 1.1 0.9
+N OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+S x=12.34 y=-5.6 z=-100.0 yaw=1.25 pitch=-0.2 fov=0.9 adj=false
 A modify with no level
 S x=50.0 y=50.0 z=5.0 yaw=5.4977875 pitch=0.19634955 fov=1.0995575 adj=true x=50.0 y=50.0 e=5.0 min=10.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=false
 A set elevation -200 with a selected level the home does not hold

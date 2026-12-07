@@ -230,6 +230,14 @@ test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation
   t.act('setElevationAdjusted true without selected level', () => controller.setElevationAdjusted(true));
   t.act('modify adjusted without selected level', () => controller.modifyObserverCamera());
   t.line(`S ${cameraState(t, home)}`);
+  // the camera's events come before the environment's: the modification writes the camera first (OCC:416-421)
+  t.act('set the yaw and the field of view and clear the flag', () => {
+    controller.setYaw(1.25);
+    controller.setFieldOfView(0.9);
+    controller.setElevationAdjusted(false);
+  });
+  t.act('modify the camera and the flag together', () => controller.modifyObserverCamera());
+  t.line(`S ${cameraState(t, home)}`);
   const bare = new Home();
   bare.getObserverCamera().setZ(5);
   const bareController = new ObserverCameraController(bare, preferences, t.viewFactory());

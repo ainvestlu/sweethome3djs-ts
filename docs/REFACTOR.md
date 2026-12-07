@@ -1831,6 +1831,16 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
 - **AP-T3-3 (the walk stops at the first repeated reference).** `type A = A` and `A = B, B = A` are TypeScript errors of their own, which the compiler reports;
   the audit only has to return. Such a chain reads as no tuple (no `tuple overload` diagnostic, the same as any alias that is no tuple type at all and whose
   checked type is no tuple). Cost if wrong: a circular alias in the core would be reported by `tsc` and not by the audit; the typecheck gate catches it.
+- **AP-T3-4 (item 53: what was missing was `LevelController`'s, and one scenario of `ObserverCameraController`'s).** `CompassController` and `Home3DAttributesController`
+  undo and redo scenarios print the model's events since plan 2 (`H`, the compass's and the environment's), and `ObserverCameraController` has no undo in Java
+  (`ObserverCameraController.java:409`, "Apply modification with no undo"): its `H` and `N` lines are its events. `LevelController`'s scenarios printed the home's
+  state (`H`) only; five of them (`LC modify`, `... elevation index`, `... viewable`, `... viewable with a null item`, `... all levels visible`) print `M` lines from the
+  Java probe: each level's property events, `M home <property>` and `M selection <items>` (74 lines in the fixture). Each ordering was reverted in the controller and the file run: the
+  floor thickness and height writes swapped (red in the new fixture; green before it: the measured proof the lines pin something), the selection and viewable
+  writes, the two updates of `undoModifyLevel`, the compass's X and Y, latitude and longitude, the environment's sky colour and texture, light colour and alpha,
+  the camera's yaw and pitch: each red. The one that stayed green, the camera's field of view against the environment's flag in `modifyObserverCamera`, was never
+  both in one modify: the scenario "modify the camera and the flag together" (14 fixture lines) now makes both fire, and the swap turns it red. Cost if wrong: an
+  event order of the Level or Home classes themselves that Java fires differently is now pinned by these lines against OpenJDK's output, not assumed.
 
 ## Next: carried from the viewcontroller wave
 
@@ -2182,7 +2192,7 @@ dialogs are stubs: item 15)
     line it rewrites follows an `A undo` or `A redo`.
 52. *Closed with item 44 (defect 557: the scenario "a level added at the elevation of one whose elevation index is Integer.MAX_VALUE gets Java's wrapped index").* Item 44 has no test: the probe of defect 356's commit (`5c3de73`) dropped the levels that show the divergence (an elevation index of `Integer.MAX_VALUE`), so no committed scenario records it. Add one
     when `Home.addLevel` is fixed.
-53. Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
+53. *Closed in the audit pass, Task 3 (AP-T3-4): `LevelController`'s undo and redo scenarios now print the model's own events (`M` lines of the levels, the home and its selection, `level-preferences-controllers`); the three controllers of `environment-controllers` already printed theirs, as `H` and `N` lines (the count of 0 `M` lines read the letter), and gain a scenario where the camera's and the environment's events meet.* Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
     order), but `environment-controllers` and `level-preferences-controllers` have none (0): `Home3DAttributesController`, `CompassController`, `ObserverCameraController` and `LevelController` undo and redo tests compare
     states (ruling V2-FR-2). Plan 3's undo and redo tests record `M` lines from the start (done for its four controllers); the plan 2 files can gain them in the same pass.
 54. *Done in viewcontroller plan 3, Task 2 (V3-T2-3): `Float.unbox` and `Integer.unbox` in `core.js`, used at the nine places; `HomeXMLHandler.ts:1960` is an `Integer` and uses `Integer.unbox`.* One `Java` unboxing helper. The NullPointerException of a null `Float` that Java unboxes is written at nine places: `LabelController.unboxed` (`LabelController.ts:424`), `DimensionLineController.unboxed` (`:503`) and

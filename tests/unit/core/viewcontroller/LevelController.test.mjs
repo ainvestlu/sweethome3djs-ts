@@ -109,7 +109,7 @@ test('LevelController.ModifiedLevel(Level) keeps the level values and puts the n
 
 // The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/level-preferences-controllers/java-output.txt,
 // '@ LC ...'): E = a property event of the controller, A = an action, X = an exception, U = an edit posted, P = a call on the preferences,
-// F = a view factory call, V = a call of a view, S = a snapshot of the controller, H = one of the home's levels and selection. A float prints
+// F = a view factory call, V = a call of a view, S = a snapshot of the controller, H = one of the home's levels and selection, M = an event of the model itself (a level, the home, its selection). A float prints
 // as Float.toString, and "double(...)" where the core holds a double.
 const FIXTURE = 'level-preferences-controllers';
 /** What OpenJDK 21 prints for LengthUnit.INCH.unitToCentimeter(<inches>f): the "unit conversions" section of the fixture, as floats. */
@@ -173,6 +173,24 @@ function homeWithItems(t) {
   t.label(home.getCompass(), 'compass');
   home.setSelectedItems([wall, room, text, polyline, dimension, piece, roomC, home.getCompass()]);
   return { home, levels, wall };
+}
+
+/** The Home.Property names of the Java program's model(): the events of the home that a level or selection edit can fire are among them. */
+const HOME_PROPERTIES = ['NAME', 'MODIFIED', 'FURNITURE_SORTED_PROPERTY', 'FURNITURE_DESCENDING_SORTED', 'FURNITURE_VISIBLE_PROPERTIES', 'BACKGROUND_IMAGE',
+  'CAMERA', 'PRINT', 'BASE_PLAN_LOCKED', 'STORED_CAMERAS', 'RECOVERED', 'REPAIRED', 'SELECTED_LEVEL', 'ALL_LEVELS_SELECTION',
+  'FURNITURE_ADDITIONAL_PROPERTIES'];
+
+/** The model's own events from now on, as the Java program's model() prints them: M <level> <property> <old> <new> for each level the
+ *  home holds (the levels are labelled A, B, C by <code>names</code>), M home <property> <old> <new> for the home, M selection <items>. */
+function listenModel(t, home) {
+  const show = (name, v) => (KINDS[name] === 'float' ? t.float(v) : t.value(v));
+  for (const level of home.getLevels()) {
+    level.addPropertyChangeListener((ev) => t.line(`M ${t.value(level)} ${ev.getPropertyName()} ${show(ev.getPropertyName(), ev.getOldValue())} ${show(ev.getPropertyName(), ev.getNewValue())}`));
+  }
+  for (const name of HOME_PROPERTIES) {
+    home.addPropertyChangeListener(name, (ev) => t.line(`M home ${name} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`));
+  }
+  home.addSelectionListener({ selectionChanged: (ev) => t.line(`M selection${ev.getSelectedItems().map((item) => ` ${t.value(item)}`).join('')}`) });
 }
 
 const names = (t, levels) => levels.forEach((level, i) => t.label(level, 'ABC'[i]));
@@ -280,6 +298,7 @@ test('LevelController.modifyLevels applies the edited values, posts one undoable
   const t = tracer(page);
   const { home, levels } = homeWithItems(t);
   names(t, levels);
+  listenModel(t, home);
   const support = t.undoSupport();
   const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), support);
   t.line(`H ${homeState(t, home)}`);
@@ -316,6 +335,7 @@ test('LevelController.modifyLevels with an elevation index moves the level among
   const levels = threeLevels(home);
   names(t, levels);
   home.setSelectedLevel(levels[0]);
+  listenModel(t, home);
   const support = t.undoSupport();
   const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), support);
   t.act('setElevationIndex 1', () => controller.setElevationIndex(1));
@@ -344,6 +364,7 @@ test('LevelController.modifyLevels with viewable false drops the selected items 
   const t = tracer(page);
   const { home, levels } = homeWithItems(t);
   names(t, levels);
+  listenModel(t, home);
   const support = t.undoSupport();
   const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), support);
   t.act('setViewable false', () => controller.setViewable(false));
@@ -365,6 +386,7 @@ test('LevelController.modifyLevels keeps a null item of the selection, which is 
   const { home, levels } = homeWithItems(t);
   names(t, levels);
   home.setSelectedItems([null, home.getWalls()[0], home.getRooms()[0]]);
+  listenModel(t, home);
   const support = t.undoSupport();
   const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), support);
   t.act('setViewable false', () => controller.setViewable(false));
@@ -383,6 +405,7 @@ test('LevelController.modifyLevels updates the visibility of the levels unless a
   home.setSelectedLevel(levels[1]);
   t.line(`H ${homeState(t, home)}`);
   home.getEnvironment().setAllLevelsVisible(false);
+  listenModel(t, home);
   const support = t.undoSupport();
   const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), support);
   t.act('setElevation 300', () => controller.setElevation(300));
