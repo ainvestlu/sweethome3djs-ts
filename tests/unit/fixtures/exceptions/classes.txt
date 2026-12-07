@@ -1,0 +1,19 @@
+# // Prints the data of tests/unit/fixtures/exceptions/classes.txt, whose "#" lines are this program: one line per exception class, the
+# // class and its superclasses up to Object (Class.getSuperclass), separated by spaces. Run with OpenJDK 21's source launcher
+# // (docs/TESTING.md, "The OpenJDK 21 harness").
+# public class Classes {
+#   public static void main(String[] args) throws Exception {
+#     for (String name : new String[] {"java.lang.IllegalArgumentException", "java.lang.IllegalStateException",
+#         "java.lang.UnsupportedOperationException", "java.text.ParseException"}) {
+#       StringBuilder line = new StringBuilder(name);
+#       for (Class<?> c = Class.forName(name).getSuperclass(); c != null; c = c.getSuperclass()) {
+#         line.append(' ').append(c.getName());
+#       }
+#       System.out.println(line);
+#     }
+#   }
+# }
+java.lang.IllegalArgumentException java.lang.RuntimeException java.lang.Exception java.lang.Throwable java.lang.Object
+java.lang.IllegalStateException java.lang.RuntimeException java.lang.Exception java.lang.Throwable java.lang.Object
+java.lang.UnsupportedOperationException java.lang.RuntimeException java.lang.Exception java.lang.Throwable java.lang.Object
+java.text.ParseException java.lang.Exception java.lang.Throwable java.lang.Object

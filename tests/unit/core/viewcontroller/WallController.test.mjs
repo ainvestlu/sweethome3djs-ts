@@ -136,9 +136,7 @@ test('WallController.ModifiedWall(Wall) keeps the wall values for the modificati
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/wall-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    // the core's UnsupportedOperationException is a bridge without __classes: the tracer names it by its constructor
-    const core = withUndoExceptions(playScenario(page, commands, (t) => tracePreferences(page, t)))
-      .map((line) => line.replace(/^X UnsupportedOperationException: /, 'X java.lang.UnsupportedOperationException: '));
+    const core = withUndoExceptions(playScenario(page, commands, (t) => tracePreferences(page, t)));
     assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'wall-controller')));
   });
 }

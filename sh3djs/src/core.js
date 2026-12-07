@@ -26,183 +26,128 @@
 // Various classes of OpenJDK 8 translated to Javascript
 
 /**
- * Creates an IllegalArgumentException instance.
- * Adapted from java.lang.IllegalArgumentException
- * @constructor
+ * Returns the constructor of a bridged Java exception: <code>new</code> gives a JavaScript Error, an instance of the bridge
+ * (<code>instanceof</code> the bridge and <code>instanceof Error</code> both hold), whose <code>__classes</code> lists the Java
+ * class and its superclasses, as JSweet wrote them (docs/TESTING.md, "Java exceptions in the core"): <code>java.lang.Throwable</code>,
+ * <code>javaClass</code>, then <code>superclasses</code>. Each exception has its own list, which a subclass changes by splicing its
+ * class in after Throwable (<code>Objects.checkArrayIndex</code>, <code>JavaString</code>). With no message Java's is null: the
+ * Error has none of its own (<code>message</code> is Error's empty one); a null message is kept null. <code>init</code>, when given,
+ * is called on the new exception with the arguments of the call (a <code>ParseException</code>'s offset).
+ * The bridge is named <code>name</code>, so that <code>constructor.name</code> is the class's simple name.
+ * @param {string} name the simple name of the Java class
+ * @param {string} javaClass the Java class
+ * @param {string[]} superclasses the Java superclasses, nearest first
+ * @param {function(...*)} [init]
+ * @return {function(string=)}
  */
-function IllegalArgumentException(message) {
-  this.message = message;
+function javaException(name, javaClass, superclasses, init) {
+  var classes = ["java.lang.Throwable", javaClass].concat(superclasses);
+  function Bridge(message) {
+    var exception = Object.defineProperty(new Error(message === null ? undefined : message), "__classes",
+        { configurable: true, value: classes.slice() });
+    if (message === null) {
+      exception.message = null;
+    }
+    // an Error made by Error (its stack and its toString unchanged), then given this bridge's prototype, which derives from Error's
+    Object.setPrototypeOf(exception, Bridge.prototype);
+    if (init !== undefined) {
+      init.apply(exception, arguments);
+    }
+    return exception;
+  }
+  Object.defineProperty(Bridge, "name", { configurable: true, value: name });
+  Bridge.prototype = Object.create(Error.prototype,
+      { constructor: { configurable: true, writable: true, value: Bridge } });
+  return Bridge;
 }
 
+var RUNTIME_EXCEPTION = ["java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"];
 
 /**
- * Creates an ParseException instance.
- * Adapted from java.text.ParseException
+ * Creates an IllegalArgumentException instance. Its subclass in the core is IllegalHomonymException.
+ * Adapted from java.lang.IllegalArgumentException(String)
  * @constructor
  */
-function ParseException(message, errorOffset) {
-  this.message = message;
-  this.errorOffset = errorOffset;
-}
-
-/**
- * Creates an NullPointerException instance.
- * Adapted from java.lang.NullPointerException
- * @constructor
- */
-function NullPointerException(message) {
-  this.message = message;
-}
-
+var IllegalArgumentException = javaException("IllegalArgumentException", "java.lang.IllegalArgumentException", RUNTIME_EXCEPTION);
 
 /**
  * Creates an IllegalStateException instance.
- * Adapted from java.lang.IllegalStateException
+ * Adapted from java.lang.IllegalStateException(String)
  * @constructor
  */
-function IllegalStateException(message) {
-  this.message = message;
-}
-
+var IllegalStateException = javaException("IllegalStateException", "java.lang.IllegalStateException", RUNTIME_EXCEPTION);
 
 /**
  * Creates an UnsupportedOperationException instance.
- * Adapted from java.lang.UnsupportedOperationException
+ * Adapted from java.lang.UnsupportedOperationException(String)
  * @constructor
  */
-function UnsupportedOperationException(message) {
-  this.message = message;
-}
-
+var UnsupportedOperationException = javaException("UnsupportedOperationException", "java.lang.UnsupportedOperationException",
+    RUNTIME_EXCEPTION);
 
 /**
- * Creates an InternalError instance.
- * Adapted from java.lang.InternalError
+ * Creates a ParseException instance, as <code>Format.parseObject</code> throws it: <code>errorOffset</code> is its
+ * <code>getErrorOffset()</code>.
+ * Adapted from java.text.ParseException(String, int)
  * @constructor
- * @ignore
  */
-function InternalError(message) {
-  this.message = message;
-}
-
+var ParseException = javaException("ParseException", "java.text.ParseException", ["java.lang.Object", "java.lang.Exception"],
+    function(message, errorOffset) {
+      this.errorOffset = errorOffset;
+    });
 
 /**
- * Creates a NoSuchElementException instance: like IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose
- * <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java exceptions in the core"). With no message
- * Java's is null: the Error has none of its own (<code>message</code> is Error's empty one). Users: <code>Compass.getPoints</code>
- * and the iterator of <code>JavaKeySet</code>.
+ * Creates a NoSuchElementException instance. Users: <code>Compass.getPoints</code> and the iterator of <code>JavaKeySet</code>.
  * Adapted from java.util.NoSuchElementException(String)
- * @param {string} [message]
  * @constructor
  */
-function NoSuchElementException(message) {
-  var exception = Object.defineProperty(new Error(message), "__classes",
-      { configurable: true, value: ["java.lang.Throwable", "java.util.NoSuchElementException", "java.lang.Object",
-                                    "java.lang.RuntimeException", "java.lang.Exception"] });
-  Object.setPrototypeOf(exception, NoSuchElementException.prototype);
-  return exception;
-}
-NoSuchElementException.prototype = Object.create(Error.prototype,
-    { constructor: { configurable: true, writable: true, value: NoSuchElementException } });
-
+var NoSuchElementException = javaException("NoSuchElementException", "java.util.NoSuchElementException", RUNTIME_EXCEPTION);
 
 /**
- * Creates an IndexOutOfBoundsException instance: unlike the exceptions above, a JavaScript Error whose <code>__classes</code>
- * lists the Java class and its superclasses, as every IndexOutOfBoundsException of the core is (docs/TESTING.md, "Java exceptions
- * in the core"). Like the exceptions above, it is an instance of this bridge: <code>instanceof IndexOutOfBoundsException</code> and
- * <code>instanceof Error</code> both hold, also for the subclasses the core makes from it (<code>Objects.checkArrayIndex</code>'s
- * ArrayIndexOutOfBoundsException, <code>JavaString</code>'s StringIndexOutOfBoundsException), which only their
- * <code>__classes</code> tell apart.
+ * Creates an IndexOutOfBoundsException instance, as every IndexOutOfBoundsException of the core is. The subclasses the core makes
+ * from it (<code>Objects.checkArrayIndex</code>'s ArrayIndexOutOfBoundsException, <code>JavaString</code>'s
+ * StringIndexOutOfBoundsException) are instances of this bridge, which only their <code>__classes</code> tell apart.
  * Adapted from java.lang.IndexOutOfBoundsException(String)
  * @constructor
  */
-function IndexOutOfBoundsException(message) {
-  var exception = Object.defineProperty(new Error(message), "__classes",
-      { configurable: true, value: ["java.lang.Throwable", "java.lang.IndexOutOfBoundsException", "java.lang.Object",
-                                    "java.lang.RuntimeException", "java.lang.Exception"] });
-  // an Error made by Error (its stack and its toString unchanged), then given this bridge's prototype, which derives from Error's
-  Object.setPrototypeOf(exception, IndexOutOfBoundsException.prototype);
-  return exception;
-}
-IndexOutOfBoundsException.prototype = Object.create(Error.prototype,
-    { constructor: { configurable: true, writable: true, value: IndexOutOfBoundsException } });
-
+var IndexOutOfBoundsException = javaException("IndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException", RUNTIME_EXCEPTION);
 
 /**
- * Creates a NumberFormatException instance, as <code>Float.parseFloat</code> throws it: like IndexOutOfBoundsException, a JavaScript
- * Error, an instance of this bridge, whose <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java
- * exceptions in the core"): the class of an IllegalArgumentException with NumberFormatException added after Throwable. It is not an
- * instance of the IllegalArgumentException bridge: only its <code>__classes</code> names that class.
+ * Creates a NumberFormatException instance, as <code>Float.parseFloat</code> throws it: the class of an IllegalArgumentException with
+ * NumberFormatException added after Throwable. It is not an instance of the IllegalArgumentException bridge: only its
+ * <code>__classes</code> names that class.
  * Adapted from java.lang.NumberFormatException(String)
  * @constructor
  */
-function NumberFormatException(message) {
-  var exception = Object.defineProperty(new Error(message), "__classes",
-      { configurable: true, value: ["java.lang.Throwable", "java.lang.NumberFormatException", "java.lang.IllegalArgumentException",
-                                    "java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"] });
-  Object.setPrototypeOf(exception, NumberFormatException.prototype);
-  return exception;
-}
-NumberFormatException.prototype = Object.create(Error.prototype,
-    { constructor: { configurable: true, writable: true, value: NumberFormatException } });
-
+var NumberFormatException = javaException("NumberFormatException", "java.lang.NumberFormatException",
+    ["java.lang.IllegalArgumentException"].concat(RUNTIME_EXCEPTION));
 
 /**
  * Creates an EmptyStackException instance, as <code>XMLWriter.writeEndElement</code> throws it when no element is open
- * (<code>java.util.Stack.pop</code>): like IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose
- * <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java exceptions in the core"). Java's message
- * is null: the Error has none of its own (<code>message</code> is Error's empty one).
+ * (<code>java.util.Stack.pop</code>); Java's message is null.
  * Adapted from java.util.EmptyStackException()
  * @constructor
  */
-function EmptyStackException() {
-  var exception = Object.defineProperty(new Error(), "__classes",
-      { configurable: true, value: ["java.lang.Throwable", "java.util.EmptyStackException", "java.lang.Object",
-                                    "java.lang.RuntimeException", "java.lang.Exception"] });
-  Object.setPrototypeOf(exception, EmptyStackException.prototype);
-  return exception;
-}
-EmptyStackException.prototype = Object.create(Error.prototype,
-    { constructor: { configurable: true, writable: true, value: EmptyStackException } });
-
+var EmptyStackException = javaException("EmptyStackException", "java.util.EmptyStackException", RUNTIME_EXCEPTION);
 
 /**
  * Creates a ConcurrentModificationException instance, as the iterator of a <code>java.util.HashMap</code> key set throws it
- * (<code>JavaHashMapKeys.keySet</code>): like IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose
- * <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java exceptions in the core"). Java's message
- * is null: the Error has none of its own (<code>message</code> is Error's empty one).
+ * (<code>JavaHashMapKeys.keySet</code>); Java's message is null.
  * Adapted from java.util.ConcurrentModificationException()
  * @constructor
  */
-function ConcurrentModificationException() {
-  var exception = Object.defineProperty(new Error(), "__classes",
-      { configurable: true, value: ["java.lang.Throwable", "java.util.ConcurrentModificationException", "java.lang.Object",
-                                    "java.lang.RuntimeException", "java.lang.Exception"] });
-  Object.setPrototypeOf(exception, ConcurrentModificationException.prototype);
-  return exception;
-}
-ConcurrentModificationException.prototype = Object.create(Error.prototype,
-    { constructor: { configurable: true, writable: true, value: ConcurrentModificationException } });
-
+var ConcurrentModificationException = javaException("ConcurrentModificationException", "java.util.ConcurrentModificationException",
+    RUNTIME_EXCEPTION);
 
 /**
- * Creates a ClassCastException instance, as a Java cast of an object to a class it is not an instance of throws it: like
- * IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose <code>__classes</code> lists the Java class and its
- * superclasses (docs/TESTING.md, "Java exceptions in the core"). <code>ClassCastException.cannotCast(fromClass, toClass)</code> makes
- * the one of a cast from the object of class <code>fromClass</code> to <code>toClass</code> (two Java class names), with the message
- * OpenJDK 21 gives for two classes of the application (the unnamed module of the class loader 'app').
+ * Creates a ClassCastException instance, as a Java cast of an object to a class it is not an instance of throws it.
+ * <code>ClassCastException.cannotCast(fromClass, toClass)</code> makes the one of a cast from the object of class
+ * <code>fromClass</code> to <code>toClass</code> (two Java class names), with the message OpenJDK 21 gives for two classes of the
+ * application (the unnamed module of the class loader 'app').
  * Adapted from java.lang.ClassCastException(String) and the message of SharedRuntime::generate_class_cast_message (OpenJDK 21)
  * @constructor
  */
-function ClassCastException(message) {
-  var exception = Object.defineProperty(new Error(message), "__classes",
-      { configurable: true, value: ["java.lang.Throwable", "java.lang.ClassCastException", "java.lang.Object",
-                                    "java.lang.RuntimeException", "java.lang.Exception"] });
-  Object.setPrototypeOf(exception, ClassCastException.prototype);
-  return exception;
-}
-ClassCastException.prototype = Object.create(Error.prototype,
-    { constructor: { configurable: true, writable: true, value: ClassCastException } });
+var ClassCastException = javaException("ClassCastException", "java.lang.ClassCastException", RUNTIME_EXCEPTION);
 
 ClassCastException.cannotCast = function(fromClass, toClass) {
   return new ClassCastException("class " + fromClass + " cannot be cast to class " + toClass + " (" + fromClass + " and "

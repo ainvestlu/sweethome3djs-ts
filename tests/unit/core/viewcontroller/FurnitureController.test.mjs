@@ -317,9 +317,7 @@ const exactMessages = new Set([
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    // the core's IllegalArgumentException and IllegalStateException are bridges without __classes: the tracer names them by their constructor
-    const core = withUndoExceptions(playScenario(page, commands, () => preferences))
-      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
+    const core = withUndoExceptions(playScenario(page, commands, () => preferences));
     // the scenarios of the null paths the core throws on itself (V3-T5-F3) are compared with OpenJDK's message too, not only its class
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'furniture-controller'));

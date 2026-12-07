@@ -195,9 +195,7 @@ test('TextureChoiceController.importTexture(), importTexture(String) and modifyT
   t.act('deleteTexture held again', () => controller.deleteTexture(held));
   t.line(`S categories ${catalog.getCategoriesCount()}`);
   t.act('deleteTexture null', () => controller.deleteTexture(null));
-  // the page's IllegalArgumentException bridge lists its class as 'IllegalArgumentException' where Java's getName() has its package
-  const named = (line) => line.replace(/^X IllegalArgumentException:/, 'X java.lang.IllegalArgumentException:');
-  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines.map(named), javaSection('TCC import, modify and delete', 'choice')));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('TCC import, modify and delete', 'choice')));
 });
 
 test('TextureChoiceController reads its preferences, view factory and catalog where Java does: a null of each ends in a NullPointerException (TCC:86-92, 153-210)', () => {

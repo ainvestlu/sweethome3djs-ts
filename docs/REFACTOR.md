@@ -1815,6 +1815,20 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   the table reads the first double with `getHeight`. Cost if wrong: a page that relied on the double scale now gets the float.
 - **AP-T2-7 (c35dc5f's counts).** The message of the closing docs commit `c35dc5f` gives `REFACTOR.md` as 11 insertions and 9 deletions in item 42 plus 24 for the rulings; the measured diff is 34 insertions and 10 deletions (`FORK.md` 2 and 1). A commit is never amended; these are the true figures. The message of `7405179` says "four floats" for the `intersectsRectangle` checks of Wall, DimensionLine and Polyline; only one side of each check passes floats (the rectangle's, or the shape's), as the table's twins do.
 
+**Task 3 (bridges, tooling and test debts, items 57, 21, 53, 68; AP-T3).** Made running the task.
+
+- **AP-T3-1 (one factory, not six more copies; `NullPointerException` and `InternalError` removed).** The seven Error bridges of `core.js` were seven copies of
+  the same twelve lines; the four plain functions (`IllegalArgumentException`, `IllegalStateException`, `UnsupportedOperationException`, `ParseException`) would
+  have been four more. `javaException(name, javaClass, superclasses, init)` makes every bridge (the bridge is named, so `constructor.name` holds, and a null message
+  stays null as the plain bridges kept it). `NullPointerException` and `InternalError` were declared and bridged but nothing in the core, the page code or the
+  tests but one test of the cause of a `RecorderException` ever made one (a Java NullPointerException is a `TypeError`, `docs/TESTING.md`): removed with their
+  declarations and the `Throwable` alias (`RecorderException`'s cause is an `Error`). Cost if wrong: a page that reaches for either global; none in the repository.
+- **AP-T3-2 (the shape changed, nothing else).** A bridge without a message had `message` undefined and now has Error's empty one (like `NoSuchElementException`
+  already); `IllegalHomonymException` takes its prototype back from the Error `super(...)` returns, as `RecorderException` does, and lists its own Java class after
+  Throwable. The scenario tests' `X (IllegalArgumentException|IllegalStateException)` and `X UnsupportedOperationException` mappings are gone: the tracer reads
+  `__classes[1]`. The hierarchy of the four classes is pinned against OpenJDK 21 (`tests/unit/fixtures/exceptions/classes.txt`).
+  `java-signatures.json` is unchanged. Cost if wrong: a caller that tested `e.message === undefined`; none exists.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -2177,7 +2191,7 @@ dialogs are stubs: item 15)
     would pin each.
 56. *Done in viewcontroller plan 3, Task 2 (V3-T2-8): the scenario token `tex2:<name>` and the scenario «two distinct textures that are equal are the pattern the walls share».* `WallController.patternEquals`'s `equals` branch (`WallController.ts:183`) is unpinned: reduced to `pattern === other`, all 55 `WallController` tests stay green, because `wall-scenarios.mjs` makes one texture per name
     (`tex:` at `:131`, `pat:` at `:129`) and two walls with the same name share the object. A scenario with two distinct but equal `HomeTexture`s (or `DefaultPatternTexture`s) on two selected walls would pin it.
-57. The core's `UnsupportedOperationException` (`sh3djs/src/core.js:73`, page code) has no `__classes`, so the wall controller's test names it `java.lang.UnsupportedOperationException` itself. Give the bridge its
+57. *Closed in the audit pass, Task 3 (AP-T3-1, AP-T3-2): every bridged exception of `core.js` is made by one function, `javaException`, and is an `Error` with `__classes`; the scenario tests read the Java class from `__classes`.* The core's `UnsupportedOperationException` (`sh3djs/src/core.js:73`, page code) has no `__classes`, so the wall controller's test names it `java.lang.UnsupportedOperationException` itself. Give the bridge its
     `__classes` when `core.js` is next edited (plan 3 edited it for other bridges, not this one; `IllegalArgumentException` and `IllegalStateException` are plain functions too, which the scenario tests map by name, `X (IllegalArgumentException|IllegalStateException)`).
 58. *Done in viewcontroller plan 3, Task 2 (V3-T2-9): `tests/unit/support/scenario-common.mjs` holds `readScenarios`, `textureNamed`, `undoRecorder`, `baseboardPrinter` and `BASEBOARD_PROPERTIES`; the property printers differ per controller and stay in their interpreters.* The scenario interpreters of `tests/unit/support/wall-scenarios.mjs` and `room-scenarios.mjs` repeat their printers (`bb`, the baseboard printer, at `:79` and `:89`, and the property printer). One shared
     module, before plan 3 writes a third interpreter.

@@ -51,15 +51,15 @@ longer exists in the core. `--check` also fails a listed file that holds an `any
 
 ## Known limits of the declarations
 
-- **The bridged exceptions are not `Error`s, and are declared so.** `IllegalArgumentException`, `NullPointerException`,
-  `IllegalStateException`, `UnsupportedOperationException`, `InternalError` and `NoSuchElementException` are the plain functions of
-  `sh3djs/src/core.js` (`function IllegalArgumentException(message) { this.message = message; }`): an instance's prototype is
-  `Object.prototype`, so it has no `stack`, `instanceof Error` is false and `String(e)` is `[object Object]` (checked in the unit-test
-  harness, 2026-11-22). Its subclasses inherit that (`IllegalHomonymException`). Since plan 4, Task 1 (batch 4's item 15),
-  `sh3djs/src/core/types/sweethome3djs.d.ts` declares them as what they are, classes with a `message` that extend nothing, and
-  `Throwable` names what the core holds as a Java Throwable: an `Error` or one of them (`RecorderException`'s cause). Code that catches
-  one must read `e.message`, never rely on `e.stack` or the string conversion; making the bridges real `Error`s is a change to
-  `core.js` for its own task. `IndexOutOfBoundsException` is an `Error` (docs/TESTING.md, "Java exceptions in the core").
+- **The bridged exceptions are `Error`s (item 57).** `IllegalArgumentException`, `IllegalStateException`,
+  `UnsupportedOperationException`, `NoSuchElementException`, `IndexOutOfBoundsException` and the others of `sh3djs/src/core.js` are all
+  made by one function, `javaException`: `new` gives an `Error`, an instance of the bridge, whose `__classes` lists the Java class and its
+  superclasses (docs/TESTING.md, "Java exceptions in the core"). `sh3djs/src/core/types/sweethome3djs.d.ts` declares each as
+  `extends Error` with `__classes`, and the cause of a `RecorderException` is an `Error`. A subclass in the core
+  (`IllegalHomonymException`) takes the prototype of the class built back from `super(...)` and splices its Java class into `__classes`.
+  Before item 57 four of them were plain functions (`function IllegalArgumentException(message) { this.message = message; }`: no `stack`,
+  not an `Error`, `String(e)` was `[object Object]`), and `NullPointerException` and `InternalError`, which nothing threw (a Java
+  NullPointerException is a `TypeError`), were bridged and declared too; both are gone.
 - **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.core.json` targets ES5 with the ES5 library, so
   the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions
   that no bridge supplies. Two ES2015 ones are reached when the script loads: `Map` (the model's static caches, such as

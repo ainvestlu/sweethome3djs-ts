@@ -392,9 +392,8 @@ const exactMessages = new Set([
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    // the core's IllegalArgumentException and IllegalStateException are bridges without __classes: the tracer names them by their constructor
     const core = withUndoExceptions(playScenario(page, commands))
-      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: ').replace(/^(X java.util.ConcurrentModificationException): $/, '$1: null'));
+      .map((line) => line.replace(/^(X java.util.ConcurrentModificationException): $/, '$1: null'));
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'home-furniture-controller'));
     } else {

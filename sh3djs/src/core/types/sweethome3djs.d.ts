@@ -18,80 +18,36 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * A bridge to the JavaScript implementation of IllegalArgumentException.
- * @author Renaud Pawlak
- * @param {string} message
- * @class
- * @ignore
+ * A bridge to the JavaScript implementation of java.lang.IllegalArgumentException(String) (src/core.js): <code>new</code> gives an Error, an instance of this bridge, with
+ * the Java classes in <code>__classes</code>; its message is empty when none was given (Java's null), and null when null was given.
  * @private
  */
-declare class IllegalArgumentException {
-    /** The message given, Java's getMessage() (undefined when none was given). */
-    public message: string | null | undefined;
-
-    public constructor(message: string | null);
+declare class IllegalArgumentException extends Error {
+    /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
+    public __classes: string[];
+    public constructor(message?: string | null);
 }
 
 /**
- * A bridge to the JavaScript implementation of NullPointerException.
- * @author Renaud Pawlak
- * @param {string} message
- * @class
- * @ignore
+ * A bridge to the JavaScript implementation of java.lang.IllegalStateException(String) (src/core.js): <code>new</code> gives an Error, an instance of this bridge, with
+ * the Java classes in <code>__classes</code>; its message is empty when none was given (Java's null).
  * @private
  */
-declare class NullPointerException {
-    /** The message given, Java's getMessage() (undefined when none was given). */
-    public message: string | null | undefined;
-
-    public constructor(message: string);
+declare class IllegalStateException extends Error {
+    /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
+    public __classes: string[];
+    public constructor(message?: string);
 }
 
 /**
- * A bridge to the JavaScript implementation of IllegalStateException.
- * @author Renaud Pawlak
- * @param {string} message
- * @class
- * @ignore
+ * A bridge to the JavaScript implementation of java.lang.UnsupportedOperationException(String) (src/core.js): <code>new</code> gives an Error, an instance of this bridge, with
+ * the Java classes in <code>__classes</code>; its message is empty when none was given (Java's null).
  * @private
  */
-declare class IllegalStateException {
-    /** The message given, Java's getMessage() (undefined when none was given). */
-    public message: string | null | undefined;
-
-    public constructor(message: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of UnsupportedOperationException.
- * @author Renaud Pawlak
- * @param {string} message
- * @class
- * @ignore
- * @private
- */
-declare class UnsupportedOperationException {
-    /** The message given, Java's getMessage() (undefined when none was given). */
-    public message: string | null | undefined;
-
-    public constructor();
-
-    public constructor(message: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of InternalError.
- * @author Renaud Pawlak
- * @param {string} message
- * @class
- * @ignore
- * @private
- */
-declare class InternalError {
-    /** The message given, Java's getMessage() (undefined when none was given). */
-    public message: string | null | undefined;
-
-    public constructor(message: string);
+declare class UnsupportedOperationException extends Error {
+    /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
+    public __classes: string[];
+    public constructor(message?: string);
 }
 
 /**
@@ -104,15 +60,6 @@ declare class NoSuchElementException extends Error {
     public __classes: string[];
     public constructor(message?: string);
 }
-
-/**
- * A Java Throwable as the core holds one: a JavaScript Error (an exception of the core, an IndexOutOfBoundsException of src/core.js),
- * or an instance of one of the bridged exceptions of src/core.js above, which are plain objects with a message, not Errors
- * (docs/TYPING.md, "Known limits of the declarations").
- * @private
- */
-type Throwable = Error | IllegalArgumentException | NullPointerException | IllegalStateException | UnsupportedOperationException
-    | InternalError | NoSuchElementException;
 
 /**
  * A bridge to the JavaScript implementation of java.lang.IndexOutOfBoundsException(String) (src/core.js): <code>new</code> gives an

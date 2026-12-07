@@ -26,8 +26,7 @@ const exactMessages = new Set([
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, () => testPreferences(page)))
-      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
+    const core = withUndoExceptions(playScenario(page, commands, () => testPreferences(page)));
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'home-controller'));
     } else {

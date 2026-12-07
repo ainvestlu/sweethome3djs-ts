@@ -22,8 +22,8 @@ test('new IndexOutOfBoundsException(String) is an Error with the message and the
 });
 
 test('an IndexOutOfBoundsException of the bridge answers instanceof, as the other exception bridges do', () => {
-  // The other exception bridges of core.js (IllegalArgumentException, NullPointerException, IllegalStateException, ...) are
-  // constructor functions whose instances answer instanceof; a Java catch (IndexOutOfBoundsException e) catches its subclasses
+  // The other exception bridges of core.js (IllegalArgumentException, IllegalStateException, ...) are made by the same function,
+  // so their instances answer instanceof too; a Java catch (IndexOutOfBoundsException e) catches its subclasses
   // ArrayIndexOutOfBoundsException and StringIndexOutOfBoundsException (the JDK's class hierarchy), which the core makes from this
   // bridge (Objects.checkArrayIndex; ObjectProperty, java.lang.String.charAt's)
   assert.ok(new page.IllegalArgumentException('x') instanceof page.IllegalArgumentException);

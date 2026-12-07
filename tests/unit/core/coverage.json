@@ -1321,12 +1321,12 @@
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
     "lines": {
-      "covered": 39,
-      "total": 39
+      "covered": 44,
+      "total": 44
     },
     "branches": {
       "covered": 3,
-      "total": 3
+      "total": 4
     },
     "functions": {
       "covered": 1,
@@ -1343,7 +1343,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 0,
+      "superReturn": 1,
       "namespaceMerge": 0
     },
     "leftovers": {

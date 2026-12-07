@@ -28,8 +28,7 @@ const exactMessages = new Set(['the harness refuses an id of its own and a secon
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands))
-      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
+    const core = withUndoExceptions(playScenario(page, commands));
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'plan-controller'));
     } else {
@@ -43,7 +42,7 @@ test('the harness refuses the ids of its own names, the n<digits> ones and an id
     'wall w1 0 0 10 0 7.5 250']);
   const refused = lines.filter((line) => line.startsWith('X '));
   assert.equal(refused.length, RESERVED_IDS.length + 2);
-  assert.ok(refused.every((line) => /^X IllegalArgumentException: id \S+ is reserved or already used$/.test(line)));
+  assert.ok(refused.every((line) => /^X java.lang.IllegalArgumentException: id \S+ is reserved or already used$/.test(line)));
 });
 
 test('the harness refuses an enumeration constant the enumeration lacks and an i32: that is not an int, and passes an int above 2^24 whole (M6 of the final review)', () => {

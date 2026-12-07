@@ -22,7 +22,9 @@
  * @author Emmanuel Puybaret
  */
 // IllegalHomonymException.java:26 at bb90e71 extends IllegalArgumentException (the bridge of src/core.js that the core throws for
-// it); JSweet emitted no superclass and no super(s), so the message was lost (docs/FORK.md, "Defects fixed after the conversion")
+// it); JSweet emitted no superclass and no super(s), so the message was lost (docs/FORK.md, "Defects fixed after the conversion").
+// The bridge's constructor returns the Error it makes, whose prototype is the bridge's: the class built (new.target) takes it
+// back and puts its own Java class after Throwable in __classes, as a subclass of a bridged exception does
 class IllegalHomonymException extends IllegalArgumentException {
     public static readonly __class: string = "com.eteks.sweethome3d.model.IllegalHomonymException";
 
@@ -35,5 +37,8 @@ class IllegalHomonymException extends IllegalArgumentException {
      */
     public constructor(s: string | null = null) {
         super(s);
+        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
+        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
+        this.__classes.splice(1, 0, IllegalHomonymException.__class);
     }
 }
