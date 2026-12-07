@@ -34,8 +34,8 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 2021,
-      "total": 2021
+      "covered": 1871,
+      "total": 1871
     },
     "branches": {
       "covered": 490,

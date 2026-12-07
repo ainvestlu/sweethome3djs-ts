@@ -408,7 +408,6 @@
  * Attributes named <code>attribute</code> indicate the names of the object fields
  * where some elements should be stored.
  * @author Emmanuel Puybaret
- * @param {UserPreferences} preferences
  * @class
  * @extends DefaultHandler
  */
@@ -493,9 +492,6 @@ class HomeXMLHandler extends DefaultHandler {
         this.preferences = preferences != null ? preferences : new DefaultUserPreferences(false, null);
     }
 
-    /**
-     *
-     */
     public startDocument() {
         this.home = null;
         this.elements.length = 0;
@@ -505,13 +501,6 @@ class HomeXMLHandler extends DefaultHandler {
         this.joinedWalls.clear();
     }
 
-    /**
-     *
-     * @param {string} uri
-     * @param {string} localName
-     * @param {string} name
-     * @param {Attributes} attributes
-     */
     public startElement(uri: string, localName: string, name: string, attributes: Attributes) {
         this.buffer.setLength(0);
         this.elements.push(name);
@@ -563,24 +552,12 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    /**
-     *
-     * @param {char[]} ch
-     * @param {number} start
-     * @param {number} length
-     */
     public characters(ch: string[], start: number, length: number) {
         // StringBuilder.append(char[], int, int); the page's SAX parser (jsXmlSaxParser) gives the characters as a string, which
         // Array.prototype.slice reads as it reads a char[]
         this.buffer.append(Array.prototype.slice.call(ch, start, start + length).join(""));
     }
 
-    /**
-     *
-     * @param {string} uri
-     * @param {string} localName
-     * @param {string} name
-     */
     public endElement(uri: string, localName: string, name: string) {
         HomeXMLHandler.pop(this.elements);
         const parent: string | null = this.elements.length === 0 ? null : HomeXMLHandler.peek(this.elements);
@@ -736,7 +713,7 @@ class HomeXMLHandler extends DefaultHandler {
                         [Float.parseFloat(values[4]), Float.parseFloat(values[5]), Float.parseFloat(values[6]), Float.parseFloat(values[7])],
                         [Float.parseFloat(values[8]), Float.parseFloat(values[9]), Float.parseFloat(values[10]), Float.parseFloat(values[11])]];
                     const transformation: Transformation = new Transformation(get("name"), matrix);
-                    this.transformations.push(<Transformation>this.resolveObject(transformation, name, attributesMap));
+                    this.transformations.push(this.resolveObject(transformation, name, attributesMap) as Transformation);
                 });
             }
         } else if ("point" === name) {
@@ -744,12 +721,12 @@ class HomeXMLHandler extends DefaultHandler {
         } else if ("sash" === name) {
             const sash: Sash = new Sash(this.parseFloat(attributesMap, "xAxis"), this.parseFloat(attributesMap, "yAxis"),
                 this.parseFloat(attributesMap, "width"), this.parseFloat(attributesMap, "startAngle"), this.parseFloat(attributesMap, "endAngle"));
-            this.sashes.push(<Sash>this.resolveObject(sash, name, attributesMap));
+            this.sashes.push(this.resolveObject(sash, name, attributesMap) as Sash);
         } else if ("lightSource" === name) {
             const lightSource: LightSource = new LightSource(this.parseFloat(attributesMap, "x"), this.parseFloat(attributesMap, "y"),
                 this.parseFloat(attributesMap, "z"), HomeXMLHandler.intValue(this.parseOptionalColor(attributesMap, "color")),
                 this.parseOptionalFloat(attributesMap, "diameter"));
-            this.lightSources.push(<LightSource>this.resolveObject(lightSource, name, attributesMap));
+            this.lightSources.push(this.resolveObject(lightSource, name, attributesMap) as LightSource);
         } else if ("lightSourceMaterial" === name) {
             this.lightSourceMaterialNames.push(get("name"));
         } else if ("shelf" === name) {
@@ -768,7 +745,7 @@ class HomeXMLHandler extends DefaultHandler {
                 get("xOrigin") != null ? this.parseFloat(attributesMap, "xOrigin") : 0,
                 get("yOrigin") != null ? this.parseFloat(attributesMap, "yOrigin") : 0,
                 !("false" === get("visible")));
-            backgroundImage = <BackgroundImage>this.resolveObject(backgroundImage, name, attributesMap);
+            backgroundImage = this.resolveObject(backgroundImage, name, attributesMap) as BackgroundImage;
             if (this.homeElementName != null && this.homeElementName === parent) {
                 this.homeBackgroundImage = backgroundImage;
             } else {
@@ -793,16 +770,11 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns the trimmed string of last element value: the characters read, the entities jsXmlSaxParser leaves in a text decoded
      * (the adapter's replacement, SAXParserJSweetAdapter.java:41-44 at bb90e71).
-     * @return {string}
-     * @private
      */
     private getCharacters(): string {
         return this.buffer.toString().replace(/&quot;/g, '\"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     }
 
-    /**
-     *
-     */
     public endDocument() {
         // Rebind printed levels
         const printedLevels: Level[] = [];
@@ -843,10 +815,6 @@ class HomeXMLHandler extends DefaultHandler {
      * Returns the object that will be stored in a home. This method is called for each home object created by this handler
      * after its instantiation and returns <code>elementObject</code>. It might be overridden to substitute an object
      * parsed from an XML element and its attributes for an other one of a different subclass if needed.
-     * @param {Object} elementObject
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {Object}
      */
     protected resolveObject(elementObject: Object, elementName: string, attributes: Map<string, string>): Object {
         return elementObject;
@@ -854,10 +822,7 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Home} instance initialized from the given <code>attributes</code>.
-     * @return {Home} a home instance with its version set.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @private
+     * @return a home instance with its version set.
      */
     private createHome(elementName: string, attributes: Map<string, string>): Home {
         let home: Home;
@@ -872,15 +837,12 @@ class HomeXMLHandler extends DefaultHandler {
                 home.setVersion(Integer.parseInt(version));
             });
         }
-        return <Home>this.resolveObject(home, elementName, attributes);
+        return this.resolveObject(home, elementName, attributes) as Home;
     }
 
     /**
      * Sets the attributes of the given <code>home</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Home} home
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setHomeAttributes(home: Home, elementName: string, attributes: Map<string, string>) {
         HomeXMLHandler.peek(this.properties).forEach((value, name) => {
@@ -918,10 +880,6 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Sets the attributes of the given <code>environment</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {HomeEnvironment} environment
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @private
      */
     private setEnvironmentAttributes(environment: HomeEnvironment, elementName: string, attributes: Map<string, string>) {
         this.setProperties(environment, elementName, attributes);
@@ -1004,8 +962,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link HomePrint} instance initialized from the given <code>attributes</code>.
-     * @param {Map} attributes
-     * @return {HomePrint}
      */
     protected createPrint(attributes: Map<string, string>): HomePrint {
         let paperOrientation: HomePrint.PaperOrientation = HomePrint.PaperOrientation.PORTRAIT;
@@ -1020,15 +976,12 @@ class HomeXMLHandler extends DefaultHandler {
             this.parseFloat(attributes, "paperRightMargin"), !("false" === HomeXMLHandler.get(attributes, "furniturePrinted")),
             !("false" === HomeXMLHandler.get(attributes, "planPrinted")), !("false" === HomeXMLHandler.get(attributes, "view3DPrinted")),
             this.parseOptionalFloat(attributes, "planScale"), HomeXMLHandler.get(attributes, "headerFormat"), HomeXMLHandler.get(attributes, "footerFormat"));
-        return <HomePrint>this.resolveObject(homePrint, "print", attributes);
+        return this.resolveObject(homePrint, "print", attributes) as HomePrint;
     }
 
     /**
      * Sets the attributes of the given <code>compass</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Compass} compass
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setCompassAttributes(compass: Compass, elementName: string, attributes: Map<string, string>) {
         this.setProperties(compass, elementName, attributes);
@@ -1056,10 +1009,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Camera} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {Camera}
-     * @private
      */
     private createCamera(elementName: string, attributes: Map<string, string>): Camera {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
@@ -1075,15 +1024,12 @@ class HomeXMLHandler extends DefaultHandler {
         } else {
             camera = id != null ? new Camera(id, x, y, z, yaw, pitch, fieldOfView) : new Camera(x, y, z, yaw, pitch, fieldOfView);
         }
-        return <Camera>this.resolveObject(camera, elementName, attributes);
+        return this.resolveObject(camera, elementName, attributes) as Camera;
     }
 
     /**
      * Sets the attributes of the given <code>camera</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Camera} camera
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setCameraAttributes(camera: Camera, elementName: string, attributes: Map<string, string>) {
         this.setProperties(camera, elementName, attributes);
@@ -1108,10 +1054,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Level} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {Level}
-     * @private
      */
     private createLevel(elementName: string, attributes: Map<string, string>): Level {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
@@ -1120,15 +1062,12 @@ class HomeXMLHandler extends DefaultHandler {
         const floorThickness: number = this.parseFloat(attributes, "floorThickness");
         const height: number = this.parseFloat(attributes, "height");
         const level: Level = id != null ? new Level(id, name, elevation, floorThickness, height) : new Level(name, elevation, floorThickness, height);
-        return <Level>this.resolveObject(level, elementName, attributes);
+        return this.resolveObject(level, elementName, attributes) as Level;
     }
 
     /**
      * Sets the attributes of the given <code>level</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Level} level
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setLevelAttributes(level: Level, elementName: string, attributes: Map<string, string>) {
         this.setProperties(level, elementName, attributes);
@@ -1143,10 +1082,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link HomePieceOfFurniture} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {HomePieceOfFurniture}
-     * @private
      */
     private createPieceOfFurniture(elementName: string, attributes: Map<string, string>): HomePieceOfFurniture {
         const get = (attribute: string): string | null => HomeXMLHandler.get(attributes, attribute);
@@ -1235,16 +1170,11 @@ class HomeXMLHandler extends DefaultHandler {
                 piece = id != null ? new HomePieceOfFurniture(id, catalogPiece) : new HomePieceOfFurniture(catalogPiece);
             }
         }
-        return <HomePieceOfFurniture>this.resolveObject(piece, elementName, attributes);
+        return this.resolveObject(piece, elementName, attributes) as HomePieceOfFurniture;
     }
 
     /**
      * Returns a new {@link HomeFurnitureGroup} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @param {HomePieceOfFurniture[]} furniture
-     * @return {HomeFurnitureGroup}
-     * @private
      */
     private createFurnitureGroup(elementName: string, attributes: Map<string, string>, furniture: HomePieceOfFurniture[]): HomeFurnitureGroup {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
@@ -1254,15 +1184,12 @@ class HomeXMLHandler extends DefaultHandler {
         const furnitureGroup: HomeFurnitureGroup = id != null
             ? new HomeFurnitureGroup(id, furniture, angle, modelMirrored, name)
             : new HomeFurnitureGroup(furniture, angle, modelMirrored, name);
-        return <HomeFurnitureGroup>this.resolveObject(furnitureGroup, elementName, attributes);
+        return this.resolveObject(furnitureGroup, elementName, attributes) as HomeFurnitureGroup;
     }
 
     /**
      * Sets the attributes of the given <code>piece</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {HomePieceOfFurniture} piece
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setPieceOfFurnitureAttributes(piece: HomePieceOfFurniture, elementName: string, attributes: Map<string, string>) {
         this.setProperties(piece, elementName, attributes);
@@ -1383,10 +1310,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Wall} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {Wall}
-     * @private
      */
     private createWall(elementName: string, attributes: Map<string, string>): Wall {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
@@ -1396,15 +1319,12 @@ class HomeXMLHandler extends DefaultHandler {
         const yEnd: number = this.parseFloat(attributes, "yEnd");
         const thickness: number = this.parseFloat(attributes, "thickness");
         const wall: Wall = id != null ? new Wall(id, xStart, yStart, xEnd, yEnd, thickness, 0) : new Wall(xStart, yStart, xEnd, yEnd, thickness, 0);
-        return <Wall>this.resolveObject(wall, elementName, attributes);
+        return this.resolveObject(wall, elementName, attributes) as Wall;
     }
 
     /**
      * Sets the attributes of the given <code>wall</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Wall} wall
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setWallAttributes(wall: Wall, elementName: string, attributes: Map<string, string>) {
         this.setProperties(wall, elementName, attributes);
@@ -1441,24 +1361,16 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Room} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @param {float[][]} points
-     * @return {Room}
-     * @private
      */
     private createRoom(elementName: string, attributes: Map<string, string>, points: number[][]): Room {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
         const room: Room = id != null ? new Room(id, points) : new Room(points);
-        return <Room>this.resolveObject(room, elementName, attributes);
+        return this.resolveObject(room, elementName, attributes) as Room;
     }
 
     /**
      * Sets the attributes of the given <code>room</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Room} room
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setRoomAttributes(room: Room, elementName: string, attributes: Map<string, string>) {
         this.setProperties(room, elementName, attributes);
@@ -1509,24 +1421,16 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Polyline} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @param {float[][]} points
-     * @return {Polyline}
-     * @private
      */
     private createPolyline(elementName: string, attributes: Map<string, string>, points: number[][]): Polyline {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
         const polyline: Polyline = id != null ? new Polyline(id, points) : new Polyline(points);
-        return <Polyline>this.resolveObject(polyline, elementName, attributes);
+        return this.resolveObject(polyline, elementName, attributes) as Polyline;
     }
 
     /**
      * Sets the attributes of the given <code>polyline</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Polyline} polyline
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setPolylineAttributes(polyline: Polyline, elementName: string, attributes: Map<string, string>) {
         this.setProperties(polyline, elementName, attributes);
@@ -1595,10 +1499,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link DimensionLine} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {DimensionLine}
-     * @private
      */
     private createDimensionLine(elementName: string, attributes: Map<string, string>): DimensionLine {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
@@ -1627,15 +1527,12 @@ class HomeXMLHandler extends DefaultHandler {
             dimensionLine.setColor(color);
         }
         dimensionLine.setVisibleIn3D("true" === HomeXMLHandler.get(attributes, "visibleIn3D"));
-        return <DimensionLine>this.resolveObject(dimensionLine, elementName, attributes);
+        return this.resolveObject(dimensionLine, elementName, attributes) as DimensionLine;
     }
 
     /**
      * Sets the attributes of the given dimension line.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {DimensionLine} dimensionLine
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setDimensionLineAttributes(dimensionLine: DimensionLine, elementName: string, attributes: Map<string, string>) {
         this.setProperties(dimensionLine, elementName, attributes);
@@ -1644,26 +1541,18 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Label} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @param {string} text
-     * @return {Label}
-     * @private
      */
     private createLabel(elementName: string, attributes: Map<string, string>, text: string | null): Label {
         const id: string | null = HomeXMLHandler.get(attributes, "id");
         const x: number = this.parseFloat(attributes, "x");
         const y: number = this.parseFloat(attributes, "y");
         const label: Label = id != null ? new Label(id, text, x, y) : new Label(text, x, y);
-        return <Label>this.resolveObject(label, elementName, attributes);
+        return this.resolveObject(label, elementName, attributes) as Label;
     }
 
     /**
      * Sets the attributes of the given <code>label</code>.
      * If needed, this method should be called from {@link #endElement}.
-     * @param {Label} label
-     * @param {string} elementName
-     * @param {Map} attributes
      */
     protected setLabelAttributes(label: Label, elementName: string, attributes: Map<string, string>) {
         this.setProperties(label, elementName, attributes);
@@ -1686,23 +1575,15 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns a new {@link Baseboard} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {Baseboard}
-     * @private
      */
     private createBaseboard(elementName: string, attributes: Map<string, string>): Baseboard {
         const baseboard: Baseboard = Baseboard.getInstance(this.parseFloat(attributes, "thickness"), this.parseFloat(attributes, "height"),
             this.parseOptionalColor(attributes, "color"), HomeXMLHandler.get(this.textures, HomeXMLHandler.UNIQUE_ATTRIBUTE));
-        return <Baseboard>this.resolveObject(baseboard, elementName, attributes);
+        return this.resolveObject(baseboard, elementName, attributes) as Baseboard;
     }
 
     /**
      * Returns a new {@link TextStyle} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {TextStyle}
-     * @private
      */
     private createTextStyle(elementName: string, attributes: Map<string, string>): TextStyle {
         let alignment: TextStyle.Alignment = TextStyle.Alignment.CENTER;
@@ -1714,15 +1595,11 @@ class HomeXMLHandler extends DefaultHandler {
         }
         const textStyle: TextStyle = new TextStyle(HomeXMLHandler.get(attributes, "fontName"), this.parseFloat(attributes, "fontSize"),
             "true" === HomeXMLHandler.get(attributes, "bold"), "true" === HomeXMLHandler.get(attributes, "italic"), alignment);
-        return <TextStyle>this.resolveObject(textStyle, elementName, attributes);
+        return this.resolveObject(textStyle, elementName, attributes) as TextStyle;
     }
 
     /**
      * Returns a new {@link HomeTexture} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {HomeTexture}
-     * @private
      */
     private createTexture(elementName: string, attributes: Map<string, string>): HomeTexture {
         const get = (attribute: string): string | null => HomeXMLHandler.get(attributes, attribute);
@@ -1734,28 +1611,20 @@ class HomeXMLHandler extends DefaultHandler {
             get("angle") != null ? this.parseFloat(attributes, "angle") : 0,
             get("scale") != null ? this.parseFloat(attributes, "scale") : 1,
             "true" === get("fittingArea"), !("false" === get("leftToRightOriented")));
-        return <HomeTexture>this.resolveObject(texture, elementName, attributes);
+        return this.resolveObject(texture, elementName, attributes) as HomeTexture;
     }
 
     /**
      * Returns a new {@link HomeMaterial} instance initialized from the given <code>attributes</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @return {HomeMaterial}
-     * @private
      */
     private createMaterial(elementName: string, attributes: Map<string, string>): HomeMaterial {
         const material: HomeMaterial = new HomeMaterial(HomeXMLHandler.get(attributes, "name"), HomeXMLHandler.get(attributes, "key"),
             this.parseOptionalColor(attributes, "color"), this.materialTexture, this.parseOptionalFloat(attributes, "shininess"));
-        return <HomeMaterial>this.resolveObject(material, elementName, attributes);
+        return this.resolveObject(material, elementName, attributes) as HomeMaterial;
     }
 
     /**
      * Sets the properties of the given <code>object</code>.
-     * @param {HomeObject} object
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @private
      */
     private setProperties(object: HomeObject, elementName: string, attributes: Map<string, string>) {
         HomeXMLHandler.peek(this.properties).forEach((value, name) => {
@@ -1765,10 +1634,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns the color integer from a hexadecimal string.
-     * @param {Map} attributes
-     * @param {string} name
-     * @return {number}
-     * @private
      */
     private parseOptionalColor(attributes: Map<string, string>, name: string): number | null {
         const color: string | null = HomeXMLHandler.get(attributes, name);
@@ -1846,10 +1711,6 @@ class HomeXMLHandler extends DefaultHandler {
      * Returns the content object matching the attribute named <code>attributeName</code> in the given element: the JS edition's
      * replacement (SweetHome3DJSweetAdapter.java:284-294 at bb90e71), an absolute URL (holding <code>://</code>) as it is, any other
      * name an entry of the home file <code>homeUrl</code>.
-     * @param {string} elementName
-     * @param {Map} attributes
-     * @param {string} attributeName
-     * @return {Object}
      */
     protected parseContent(elementName: string | null, attributes: Map<string, string>, attributeName: string): Content | null {
         const contentFile = attributes.get(attributeName);
@@ -1864,7 +1725,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns the value of <code>key</code> in <code>map</code>, or null, as Java's <code>HashMap.get</code> (a null key included).
-     * @private
      */
     private static get<K, V>(map: Map<K, V>, key: K): V | null {
         const value = map.get(key);
@@ -1873,7 +1733,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns the top of <code>stack</code>, or throws Java's EmptyStackException when it is empty, as <code>Stack.peek</code>.
-     * @private
      */
     private static peek<T>(stack: T[]): T {
         if (stack.length === 0) {
@@ -1910,7 +1769,6 @@ class HomeXMLHandler extends DefaultHandler {
      * Runs <code>action</code> and ignores the IllegalArgumentException it may throw, as the <code>catch (IllegalArgumentException
      * ex)</code> blocks of the Java around an enum's <code>valueOf</code> and a setter, a NumberFormatException included (a subclass
      * in Java, defect 250; the core's bridge is not an instance of the IllegalArgumentException bridge): any other exception goes on.
-     * @private
      */
     private static ignoreIllegalArgument(action: () => void): void {
         try {
@@ -1925,7 +1783,6 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns what <code>action</code> returns; a NumberFormatException it throws becomes <code>new SAXException(message, ex)</code>, as
      * the <code>try { ... } catch (NumberFormatException ex)</code> blocks of the Java: any other exception goes on (defects 247-249).
-     * @private
      */
     private static wrapNumberFormat<T>(message: string, action: () => T): T {
         try {
@@ -1941,7 +1798,6 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns a <code>Float</code> read by parseOptionalFloat where the Java passes it to a <code>float</code> parameter: a null one
      * throws the NullPointerException of Java's unboxing.
-     * @private
      */
     private static floatValue(value: number | null): number {
         return Float.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)"');
@@ -1950,7 +1806,6 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns an <code>Integer</code> read by parseOptionalColor where the Java passes it to an <code>int</code> parameter: a null one
      * throws the NullPointerException of Java's unboxing.
-     * @private
      */
     private static intValue(value: number | null): number {
         return Integer.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)"');
@@ -1961,7 +1816,6 @@ class HomeXMLHandler extends DefaultHandler {
      * If a subclass of this handler uses a root element different from <code>home</code>,
      * it should call this method from {@link #startElement} to store the
      * {@link Home} subclass instance read from the XML stream.
-     * @param {Home} home
      */
     protected setHome(home: Home) {
         this.home = home;
@@ -1970,7 +1824,6 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Returns the home read by this handler.
-     * @return {Home}
      */
     public getHome(): Home | null {
         return this.home;
@@ -1985,9 +1838,6 @@ namespace HomeXMLHandler {
 
     /**
      * Class storing the ID of the walls connected to a given wall.
-     * @param {Wall} wall
-     * @param {string} wallAtStartId
-     * @param {string} wallAtEndId
      * @class
      */
     export class JoinedWall {
