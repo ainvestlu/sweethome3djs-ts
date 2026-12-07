@@ -1371,11 +1371,15 @@ function tupleParameters(d, checker) {
   if (d.parameters.length !== 1 || !d.parameters[0].dotDotDotToken || !d.parameters[0].type) return null;
   const strip = (n) => { while (n && ts.isParenthesizedTypeNode(n)) n = n.type; return n; };
   let node = strip(d.parameters[0].type);
-  if (ts.isTypeReferenceNode(node) && !node.typeArguments) {
+  // a plain alias, or an alias of an alias (`type A = B`, `type B = [..]`), to the tuple; a circular chain stops at its first repeat
+  const seen = new Set();
+  while (ts.isTypeReferenceNode(node) && !node.typeArguments && !seen.has(node)) {
+    seen.add(node);
     let symbol = checker.getSymbolAtLocation(node.typeName);
     if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
     const alias = symbol && (symbol.declarations || []).find((x) => ts.isTypeAliasDeclaration(x) && !x.typeParameters);
-    if (alias) node = strip(alias.type);
+    if (!alias) break;
+    node = strip(alias.type);
   }
   if (!ts.isTupleTypeNode(node)) {
     // a rest parameter whose type is a tuple, or a union holding one, that is not a tuple written in a plain alias

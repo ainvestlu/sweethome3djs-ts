@@ -1828,6 +1828,9 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   Throwable. The scenario tests' `X (IllegalArgumentException|IllegalStateException)` and `X UnsupportedOperationException` mappings are gone: the tracer reads
   `__classes[1]`. The hierarchy of the four classes is pinned against OpenJDK 21 (`tests/unit/fixtures/exceptions/classes.txt`).
   `java-signatures.json` is unchanged. Cost if wrong: a caller that tested `e.message === undefined`; none exists.
+- **AP-T3-3 (the walk stops at the first repeated reference).** `type A = A` and `A = B, B = A` are TypeScript errors of their own, which the compiler reports;
+  the audit only has to return. Such a chain reads as no tuple (no `tuple overload` diagnostic, the same as any alias that is no tuple type at all and whose
+  checked type is no tuple). Cost if wrong: a circular alias in the core would be reported by `tsc` and not by the audit; the typecheck gate catches it.
 
 ## Next: carried from the viewcontroller wave
 
@@ -1937,7 +1940,7 @@ follows ruling V1-FR-2.
     shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half is settled* (docs/AUDIT.md, "`*Property` twins"; the null of the pairs, V3-T5-2): the three
     `FurnitureController` pairs (`toggleFurnitureSort`, `sortFurniture`, `toggleFurnitureVisibleProperty`) are form 1, both shapes tagged
     on one plain `string` signature; form 2 with one tagged overload signature per shape is allowed (a note); no code changed.
-21. The signature audit follows one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias
+21. *Closed in the audit pass, Task 3 (AP-T3-3): `tupleParameters` follows a chain of plain aliases to the tuple, and stops at a circular one; `tests/unit/java-signatures.test.mjs`, "follows an alias of an alias"; `npm run audit:signatures` writes the same `java-signatures.json` (no byte differs).* The signature audit followed one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias
     (`type A = B`, `B` the tuple): it reports the diagnostic `tuple overload: ... not written as a tuple type or a plain alias of one`
     instead, which fails safe (deferred minor of plan 4, Task 4).
 22. *Closed in the final review's fix round* (c959c2f): `tests/unit/core/Path2DFloat.test.mjs` now has the zero-size ellipse (a path

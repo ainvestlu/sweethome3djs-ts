@@ -1690,6 +1690,29 @@ test('auditTypeScript reads a tuple overload by position, and refuses one it can
   assert.deepEqual(familyAudit(REST_PLACE).diagnostics, []);
 });
 
+test('auditTypeScript follows an alias of an alias to a tuple, and stops at a circular chain (item 21)', () => {
+  const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
+  const members = (audit) => placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]);
+  const variant = (from, to) => { const text = REST_PLACE.replace(from, to); assert.notEqual(text, REST_PLACE); return familyAudit(text); };
+  const tupleDiagnostics = (audit) => audit.diagnostics.filter((d) => d.includes(': tuple overload: '));
+  // NamePlace = Name, Name = [name: string]: one alias more, the same answers as the plain alias, and no diagnostic
+  const chained = variant('export type NamePlace = [name: string];', 'type Name = [name: string];\n    export type NamePlace = Name;');
+  assert.deepEqual(members(chained), members(familyAudit(REST_PLACE)));
+  assert.deepEqual(chained.diagnostics, []);
+  // three links, the middle one parenthesised, and a tuple of the wrong type still refused at its end
+  const three = variant('export type NamePlace = [name: string];', 'type Name = [name: string];\n    type Middle = (Name);\n    export type NamePlace = Middle;');
+  assert.deepEqual(members(three), members(familyAudit(REST_PLACE)));
+  const wrong = variant('export type NamePlace = [name: string];', 'type Name = [number];\n    export type NamePlace = Name;');
+  assert.deepEqual(familyDefects(wrong).filter((d) => d.member === `${F}#place(java.lang.String)`).map((d) => d.kind), ['kept-without-branch']);
+  // an alias that ends in something that is not a plain tuple is still a diagnostic
+  const conditional = variant('export type NamePlace = [name: string];',
+    'type Name = Readonly<[name: string]> extends infer T ? [name: string] : never;\n    export type NamePlace = Name;');
+  assert.equal(tupleDiagnostics(conditional).length, 1);
+  // a circular chain (a TypeScript error of its own) ends the walk at its first repeat: the audit returns, it does not loop
+  const circular = variant('export type NamePlace = [name: string];', 'type Name = NamePlace;\n    export type NamePlace = Name;');
+  assert.deepEqual(tupleDiagnostics(circular), []);
+});
+
 test('auditTypeScript leaves undecided a type guard that calls guards too deep, and stops (one calling itself)', () => {
   const recursive = REST_PLACE.replace("        return typeof args[0] === 'string';\n", '        return Family.isNamePlace(args);\n');
   assert.notEqual(recursive, REST_PLACE);
