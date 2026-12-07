@@ -625,6 +625,8 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   holds). Cost: none found.
 - **V2-CTRL-3**, Task 8 (documents only) had no separate task review: the plan's final whole-branch review (Opus) reviewed its diff (`c4cfd77..cf172fb`)
   explicitly. Cost if wrong: a documents error caught one step later, in the same fix wave.
+- **V2-CLOSE**, as V1-CLOSE: the plan's workspace was kept, not deleted, for the user's review of the rulings and reports; git history is the record.
+  Cost: a git-ignored directory on disk.
 
 **Rulings of viewcontroller plan 2, Task 1** (the test helpers)
 - **V2-T1-1:** the `trace` helper of `controller-doubles.mjs` unifies the three copies of `function trace` (`PhotoController`, `AbstractPhotoController` and
@@ -814,9 +816,6 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   paint, undo and redo, `splitWalls` (crossing, joined by either end, level, round, sloping and doubly split walls) match OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`) apart from defects 388-395 and item 48.
   The vendored `Area`, `GeneralPath` and `PathIterator` (`sh3djs/lib/vendor/geom.js`) gave Java's coordinates in all of them.
 
-- **V2-CLOSE**, as V1-CLOSE: the plan's workspace was kept, not deleted, for the user's review of the rulings and reports; git history is the record.
-  Cost: a git-ignored directory on disk.
-
 ### Rulings of the final review fix wave (V2-FR)
 
 Made fixing the findings of the final review of plan 2 (`d8bfb6e..cf172fb`, verdict "with fixes"). Each line: what was decided; why; the cost if it was wrong.
@@ -829,7 +828,7 @@ Made fixing the findings of the final review of plan 2 (`d8bfb6e..cf172fb`, verd
   the state comparison cannot see.
 - **V2-FR-3:** Review Focus 5's "adding and deleting levels" belongs to `PlanController` (`addLevel`, `addLevelAtSameElevation`, `deleteSelectedLevel`), so plan 2, which has `LevelController` only, did not pin it; item 59
   hands it to plan 4. Cost if wrong: none for plan 2's files; the levels' order after an add or a delete is unverified until plan 4.
-- **V2-FR-4:** the wording of `docs/FORK.md` "both lose 43 and gain 8" (defect 380's section) was measured on the room test file only; it stays. The net figure for the whole
+- **V2-FR-4:** the wording of `docs/FORK.md` "both lose 43 and gain 8" (`docs/FORK.md:6185`, under "RoomController, the rest of Task 7") was measured on the room test file only; it stays. The net figure for the whole
   suite (484 to 449) is right and the rest is a documents nuance. Cost: a reader re-derives the per-suite split.
 - **V2-FR-5:** item 55 credits the final review with the single-flag claim of `DimensionLineController`; it stays, because the re-review checked the controller's six flags and the claim holds.
   Cost: none.
