@@ -9871,41 +9871,29 @@ namespace PlanController {
     export class ResizedPieceOfFurniture {
         piece: HomePieceOfFurniture;
 
-        x: number;
+        x: number = 0;
 
-        y: number;
+        y: number = 0;
 
-        width: number;
+        width: number = 0;
 
-        depth: number;
+        depth: number = 0;
 
-        height: number;
+        height: number = 0;
 
-        doorOrWindowBoundToWall: boolean;
+        doorOrWindowBoundToWall: boolean = false;
 
-        groupFurnitureX: number[];
+        groupFurnitureX: number[] = null;
 
-        groupFurnitureY: number[];
+        groupFurnitureY: number[] = null;
 
-        groupFurnitureWidth: number[];
+        groupFurnitureWidth: number[] = null;
 
-        groupFurnitureDepth: number[];
+        groupFurnitureDepth: number[] = null;
 
-        groupFurnitureHeight: number[];
+        groupFurnitureHeight: number[] = null;
 
         public constructor(piece: HomePieceOfFurniture) {
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.x === undefined) { this.x = 0; }
-            if (this.y === undefined) { this.y = 0; }
-            if (this.width === undefined) { this.width = 0; }
-            if (this.depth === undefined) { this.depth = 0; }
-            if (this.height === undefined) { this.height = 0; }
-            if (this.doorOrWindowBoundToWall === undefined) { this.doorOrWindowBoundToWall = false; }
-            if (this.groupFurnitureX === undefined) { this.groupFurnitureX = null; }
-            if (this.groupFurnitureY === undefined) { this.groupFurnitureY = null; }
-            if (this.groupFurnitureWidth === undefined) { this.groupFurnitureWidth = null; }
-            if (this.groupFurnitureDepth === undefined) { this.groupFurnitureDepth = null; }
-            if (this.groupFurnitureHeight === undefined) { this.groupFurnitureHeight = null; }
             this.piece = piece;
             this.x = piece.getX();
             this.y = piece.getY();
@@ -10039,35 +10027,25 @@ namespace PlanController {
     export class JoinedWall {
         wall: Wall;
 
-        level: Level;
+        level: Level = null;
 
-        xStart: number;
+        xStart: number = 0;
 
-        yStart: number;
+        yStart: number = 0;
 
-        xEnd: number;
+        xEnd: number = 0;
 
-        yEnd: number;
+        yEnd: number = 0;
 
-        wallAtStart: Wall;
+        wallAtStart: Wall = null;
 
-        wallAtEnd: Wall;
+        wallAtEnd: Wall = null;
 
-        joinedAtEndOfWallAtStart: boolean;
+        joinedAtEndOfWallAtStart: boolean = false;
 
-        joinedAtStartOfWallAtEnd: boolean;
+        joinedAtStartOfWallAtEnd: boolean = false;
 
         public constructor(wall: Wall) {
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.level === undefined) { this.level = null; }
-            if (this.xStart === undefined) { this.xStart = 0; }
-            if (this.yStart === undefined) { this.yStart = 0; }
-            if (this.xEnd === undefined) { this.xEnd = 0; }
-            if (this.yEnd === undefined) { this.yEnd = 0; }
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; }
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; }
-            if (this.joinedAtEndOfWallAtStart === undefined) { this.joinedAtEndOfWallAtStart = false; }
-            if (this.joinedAtStartOfWallAtEnd === undefined) { this.joinedAtStartOfWallAtEnd = false; }
             this.wall = wall;
             this.level = wall.getLevel();
             this.xStart = wall.getXStart();
@@ -10663,7 +10641,6 @@ namespace PlanController {
 
         public constructor(state: PlanController.ControllerState) {
             super();
-            if (this.state === undefined) { this.state = null; }
             this.state = state;
         }
 
@@ -10891,41 +10868,41 @@ namespace PlanController {
      */
     export class SelectionMoveState extends PlanController.ControllerState {
         public __parent: any;
-        xLastMouseMove: number;
+        xLastMouseMove: number = 0;
 
-        yLastMouseMove: number;
+        yLastMouseMove: number = 0;
 
-        mouseMoved: boolean;
+        mouseMoved: boolean = false;
 
-        oldSelection: Array<Selectable>;
+        oldSelection: Array<Selectable> = null;
 
-        selectionUpdateNeeded: boolean;
+        selectionUpdateNeeded: boolean = false;
 
-        movedItems: Array<Selectable>;
+        movedItems: Array<Selectable> = null;
 
-        duplicatedItems: Array<Selectable>;
+        duplicatedItems: Array<Selectable> = null;
 
-        movedPieceOfFurniture: HomePieceOfFurniture;
+        movedPieceOfFurniture: HomePieceOfFurniture = null;
 
-        angleMovedPieceOfFurniture: number;
+        angleMovedPieceOfFurniture: number = 0;
 
-        depthMovedPieceOfFurniture: number;
+        depthMovedPieceOfFurniture: number = 0;
 
-        elevationMovedPieceOfFurniture: number;
+        elevationMovedPieceOfFurniture: number = 0;
 
-        xMovedPieceOfFurniture: number;
+        xMovedPieceOfFurniture: number = 0;
 
-        yMovedPieceOfFurniture: number;
+        yMovedPieceOfFurniture: number = 0;
 
-        movedDoorOrWindowBoundToWall: boolean;
+        movedDoorOrWindowBoundToWall: boolean = false;
 
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        duplicationActivated: boolean;
+        duplicationActivated: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
-        basePlanModification: boolean;
+        basePlanModification: boolean = false;
 
         /**
          * 
@@ -11242,24 +11219,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.xLastMouseMove === undefined) { this.xLastMouseMove = 0; }
-            if (this.yLastMouseMove === undefined) { this.yLastMouseMove = 0; }
-            if (this.mouseMoved === undefined) { this.mouseMoved = false; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.selectionUpdateNeeded === undefined) { this.selectionUpdateNeeded = false; }
-            if (this.movedItems === undefined) { this.movedItems = null; }
-            if (this.duplicatedItems === undefined) { this.duplicatedItems = null; }
-            if (this.movedPieceOfFurniture === undefined) { this.movedPieceOfFurniture = null; }
-            if (this.angleMovedPieceOfFurniture === undefined) { this.angleMovedPieceOfFurniture = 0; }
-            if (this.depthMovedPieceOfFurniture === undefined) { this.depthMovedPieceOfFurniture = 0; }
-            if (this.elevationMovedPieceOfFurniture === undefined) { this.elevationMovedPieceOfFurniture = 0; }
-            if (this.xMovedPieceOfFurniture === undefined) { this.xMovedPieceOfFurniture = 0; }
-            if (this.yMovedPieceOfFurniture === undefined) { this.yMovedPieceOfFurniture = 0; }
-            if (this.movedDoorOrWindowBoundToWall === undefined) { this.movedDoorOrWindowBoundToWall = false; }
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.duplicationActivated === undefined) { this.duplicationActivated = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
-            if (this.basePlanModification === undefined) { this.basePlanModification = false; }
         }
     }
     SelectionMoveState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionMoveState";
@@ -11313,11 +11272,11 @@ namespace PlanController {
      */
     export class RectangleSelectionState extends PlanController.ControllerState {
         public __parent: any;
-        selectedItemsMousePressed: Array<Selectable>;
+        selectedItemsMousePressed: Array<Selectable> = null;
 
-        ignoreRectangleSelection: boolean;
+        ignoreRectangleSelection: boolean = false;
 
-        mouseMoved: boolean;
+        mouseMoved: boolean = false;
 
         /**
          * 
@@ -11462,9 +11421,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedItemsMousePressed === undefined) { this.selectedItemsMousePressed = null; }
-            if (this.ignoreRectangleSelection === undefined) { this.ignoreRectangleSelection = false; }
-            if (this.mouseMoved === undefined) { this.mouseMoved = false; }
         }
     }
     RectangleSelectionState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RectangleSelectionState";
@@ -11477,9 +11433,9 @@ namespace PlanController {
      */
     export class PanningState extends PlanController.ControllerState {
         public __parent: any;
-        xLastMouseMove: number;
+        xLastMouseMove: number = null;
 
-        yLastMouseMove: number;
+        yLastMouseMove: number = null;
 
         /**
          * 
@@ -11588,8 +11544,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.xLastMouseMove === undefined) { this.xLastMouseMove = null; }
-            if (this.yLastMouseMove === undefined) { this.yLastMouseMove = null; }
         }
     }
     PanningState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PanningState";
@@ -11603,21 +11557,21 @@ namespace PlanController {
      */
     export class DragAndDropState extends PlanController.ControllerState {
         public __parent: any;
-        xLastMouseMove: number;
+        xLastMouseMove: number = 0;
 
-        yLastMouseMove: number;
+        yLastMouseMove: number = 0;
 
-        draggedPieceOfFurniture: HomePieceOfFurniture;
+        draggedPieceOfFurniture: HomePieceOfFurniture = null;
 
-        xDraggedPieceOfFurniture: number;
+        xDraggedPieceOfFurniture: number = 0;
 
-        yDraggedPieceOfFurniture: number;
+        yDraggedPieceOfFurniture: number = 0;
 
-        angleDraggedPieceOfFurniture: number;
+        angleDraggedPieceOfFurniture: number = 0;
 
-        depthDraggedPieceOfFurniture: number;
+        depthDraggedPieceOfFurniture: number = 0;
 
-        elevationDraggedPieceOfFurniture: number;
+        elevationDraggedPieceOfFurniture: number = 0;
 
         /**
          * 
@@ -11713,14 +11667,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.xLastMouseMove === undefined) { this.xLastMouseMove = 0; }
-            if (this.yLastMouseMove === undefined) { this.yLastMouseMove = 0; }
-            if (this.draggedPieceOfFurniture === undefined) { this.draggedPieceOfFurniture = null; }
-            if (this.xDraggedPieceOfFurniture === undefined) { this.xDraggedPieceOfFurniture = 0; }
-            if (this.yDraggedPieceOfFurniture === undefined) { this.yDraggedPieceOfFurniture = 0; }
-            if (this.angleDraggedPieceOfFurniture === undefined) { this.angleDraggedPieceOfFurniture = 0; }
-            if (this.depthDraggedPieceOfFurniture === undefined) { this.depthDraggedPieceOfFurniture = 0; }
-            if (this.elevationDraggedPieceOfFurniture === undefined) { this.elevationDraggedPieceOfFurniture = 0; }
         }
     }
     DragAndDropState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DragAndDropState";
