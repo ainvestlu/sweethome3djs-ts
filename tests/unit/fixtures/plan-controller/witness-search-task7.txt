@@ -41,6 +41,8 @@
 # const KINDS = (process.argv[4] || ALL.join(',')).split(',');
 # const EDGE = process.env.EDGE === '1';
 # const MAG = process.env.MAG === '1';
+# const AXIS = process.env.AXIS === '1'; // item coordinates within the press offsets of an axis
+# const OVF = process.env.OVF === '1'; // draws whose oblique sides overflow a float
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const fr = Math.fround;
 # const pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -70,7 +72,7 @@
 #   const scale = MAG ? pick([1, 2, 3, 0.5, 0.01, 0.1, 10]) : pick([1, 1, 2, 3, 0.5]);
 #   const L = [`@ fuzz7 ${process.argv[2]}-${n} ${kind}`, `prefs unit=${(!process.env.NOINCH && rnd() < 0.15) ? 'INCH' : 'CENTIMETER'} magnetism=${rnd() < 0.6}`];
 #   const setup = [];
-#   const x0 = MAG ? base(0) : fr(rnd() * 400 + fine(2)), y0 = MAG ? base(0) : fr(rnd() * 400 + fine(2));
+#   const x0 = OVF ? fr((rnd() < 0.5 ? -1 : 1) * (1e38 + rnd() * 5e37)) : AXIS ? fr((rnd() - 0.5) * 30) : MAG ? base(0) : fr(rnd() * 400 + fine(2)), y0 = OVF ? fr((rnd() < 0.5 ? -1 : 1) * (1e38 + rnd() * 5e37)) : AXIS ? fr((rnd() - 0.5) * 30) : MAG ? base(0) : fr(rnd() * 400 + fine(2));
 #   const pre = () => {
 #     if (rnd() < 0.4) setup.push(`wall w0 ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(rnd() * 300)} ${fr(5 + rnd() * 20)} 250`);
 #     if (rnd() < 0.3) setup.push(`room r0 0,0;${fr(200 + rnd() * 200)},0;${fr(200 + rnd() * 200)},${fr(150 + rnd() * 200)};0,${fr(150 + rnd() * 200)}`);
@@ -95,7 +97,7 @@
 #     } else {
 #       for (let k = 0; k < 2 + Math.floor(rnd() * 4); k++) {
 #         const f = far();
-#         x = fr(x + fine(300)); y = fr(y + fine(300));
+#         x = fr(x + fine(OVF ? 3e38 : 300)); y = fr(y + fine(OVF ? 3e38 : 300));
 #         L.push(f ? `move ${f} ${y}` : `move ${x} ${y}`);
 #         toggles(L);
 #         L.push(rnd() < 0.7 ? `click ${x} ${y} ${flags()}` : `move ${fr(x + fine(40))} ${fr(y + fine(40))}`);
@@ -115,7 +117,7 @@
 #     return true;
 #   };
 #   let ok = true;
-#   const sn = () => fr(rnd() * 250 + fine(1));
+#   const sn = () => (AXIS ? fr((rnd() - 0.5) * 30) : fr(rnd() * 250 + fine(1)));
 #   if (kind === 'ddraw') draw('DIMENSION_LINE_CREATION', [], false);
 #   else if (kind === 'dtyped') draw('DIMENSION_LINE_CREATION', ['LENGTH', 'LENGTH', 'ANGLE', 'ANGLE', 'OFFSET'], true);
 #   else if (kind === 'rdraw') draw('ROOM_CREATION', [], false);
@@ -337,3 +339,42 @@
 #   if (kind === 'line') { if (!(lines[ln] > 0)) L.push(ln); } else if (kind === 'branch') { const c = [...bcov.entries()].filter(([k]) => k.startsWith(ln + ':')).sort((a, b) => Math.abs(Number(a[0].split(':')[1]) - col) - Math.abs(Number(b[0].split(':')[1]) - col))[0]; if (!c || c[1] === 0) B.push(pos); } else if (kind === 'function') F.push(pos); }
 # const rng = (a) => { const o = []; let s = null, p = null; for (const l of a) { if (s === null) s = p = l; else if (l === p + 1) p = l; else { o.push(s === p ? s : s + '-' + p); s = p = l; } } if (s !== null) o.push(s === p ? s : s + '-' + p); return o.join(' '); };
 # console.log('LINES', rng(L)); console.log('BRANCHES', B.join(' ')); console.log('FUNCTIONS', F.join(' '));
+#
+# 6. Fix round 1 (review of Task 7): fuzz7.mjs with AXIS=1 (items within 15 of an axis; seed 601, 1 493 scenarios of the 15 states with a press point) and OVF=1 (draws at 1E38 whose oblique sides overflow a float; seed 611, 800 scenarios), played
+#    on OpenJDK 21: AXIS 0 differ, OVF 10 differ (6 are defect 547's ArrayIndexOutOfBoundsException, the rest NaN texts, item 73). wsearch.mjs run on the diff of the whole task (b3ee00a..9213296, 261 steps) over scenarios.txt (184 steps killed,
+#    77 not) and over the two pools plus the reviewer's four scenarios (128 killed): 6 steps newly pinned (the label's press-angle y step, the room's and polyline's resize y offsets, the side length cast and the two differences of
+#    isDimensionInsideRoom at 1E38), none of the other 71. genpath.mjs (seeds 5 and 77, 1 800 scenarios: double clicks inside walls of coordinates 0, -0.0 and 100) plays getPathPoints with and without Arrays.equals: 0 differ either
+#    way (ruling V4-T7-F2, M3).
+#
+# ---- genpath.mjs
+# // genpath.mjs <seed> <count>: room detection by a double click inside walls whose coordinates are 0, -0.0 or NaN, to reach getPathPoints with -0 and NaN points (fix round 1, M3)
+# let seed = Number(process.argv[2]); const N = Number(process.argv[3]);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const out = [];
+# for (let n = 0; n < N; n++) {
+#   const lo = pick(['-0.0', '0', '0', '-100', '-0.0']), hi = pick(['200', '100', '150']), t = pick(['0', '0.0001', '2', '10', '-0.0']);
+#   const mode = pick(['ROOM_CREATION', 'WALL_CREATION']);
+#   const pts = [[lo, lo], [hi, lo], [hi, hi], [lo, hi]];
+#   const L = [`@ genpath ${process.argv[2]}-${n}`, 'prefs unit=CENTIMETER magnetism=false'];
+#   pts.forEach((p, i) => { const q = pts[(i + 1) % 4]; L.push(`wall w${i} ${p[0]} ${p[1]} ${q[0]} ${q[1]} ${t === '0' ? '7.5' : t} 250`); });
+#   L.push('new', 'listen home', `mode ${mode}`, `dblclick ${pick(['50', '10', '1'])} ${pick(['50', '10', '1'])}`, 'state', 'undo');
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- newpins.py
+# import re,glob
+# def load(pat):
+#     d={}
+#     for f in glob.glob(pat):
+#         for l in open(f):
+#             m=re.match(r'^(FOUND|none)\s+:(\d+):(\d+) (\S+) #(\d+) (.*?) \| (\d+) ?(.*)$',l)
+#             if m: d[(int(m.group(2)),int(m.group(3)))]=(m.group(1),m.group(4),m.group(6),m.group(8))
+#     return d
+# suite=load('w/ws-suite-*.log'); new=load('w/ws-i2-*.log')
+# un=[k for k,v in suite.items() if v[0]=='none']
+# print(len(suite),'steps;',len(un),'unpinned by the suite')
+# gain=[k for k in un if new.get(k,('none',))[0]=='FOUND']
+# print(len(gain),'of them found by the new pools')
+# for k in sorted(gain): print(k,new[k][1],new[k][2][:50],'|',new[k][3][:90])

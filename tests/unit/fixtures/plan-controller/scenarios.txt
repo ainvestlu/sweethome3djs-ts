@@ -27852,3 +27852,64 @@ call c.updateEditableProperty e:DIAGONAL n:100
 state
 escape
 state
+@ a label rotated by the mouse from a point near the axis: the y difference of the press angle (defect 541)
+prefs magnetism=false
+label t1 ab 106.1 4.6
+new
+click 106.1 4.6
+press 108 -10.3
+move -106.3 68.2
+release -106.3 68.2
+state
+@ a room point resized by the mouse from a room whose corner is near the axis: the y offset (defect 531)
+prefs magnetism=false
+room r1 0,-0.8;400,-0.8;400,300;0,300
+new
+click 200 150
+press -2.7 -4.2
+move 181.8 -3.3
+release 181.8 -3.3
+state
+@ a polyline point resized by the mouse from a polyline whose point is near the axis: the y offset (defect 540)
+prefs magnetism=false
+poly p1 0,-0.8;400,-0.8;400,300
+new
+click 200 0
+press -2.7 -4.2
+move 181.8 -3.3
+release 181.8 -3.3
+state
+@ a room drawn with oblique sides whose length overflows a float: the side vectors of its angle (defect 529)
+prefs magnetism=false
+new
+mode ROOM_CREATION
+click -1.0E38 -1.5E38
+move -1.5E38 -1.5E38
+click -1.5E38 -1.5E38
+move 1.5E38 1.5E38
+click 1.5E38 1.5E38
+escape
+state
+@ a room drawn at coordinates of about 1E38 without magnetism: the float differences of the side whose dimension line is placed inside or outside (defect 529)
+prefs unit=CENTIMETER magnetism=false
+wall w0 223.53916931152344 195.7795867919922 291.40240478515625 62.548831939697266 9.372153282165527 250
+room r0 0,0;332.7646484375,0;326.9466552734375,302.55816650390625;0,262.620849609375
+new
+call c.setScale 3
+listen home
+mode ROOM_CREATION
+move 1.454316410417853e+38 -1.233012098283017e+38
+press 1.454316410417853e+38 -1.233012098283017e+38 dup
+release 1.454316410417853e+38 -1.233012098283017e+38
+move 1.0631998549414998e+37 -4.608934700574838e+37
+click 1.0631998549414998e+37 -4.608934700574838e+37 dup
+move -2.906949228720531e+37 4.0683192420352653e+37
+click -2.906949228720531e+37 4.0683192420352653e+37
+move -1.83607932705729e+37 3.59578574781227e+37
+click -1.83607932705729e+37 3.59578574781227e+37
+escape
+state
+undo
+state
+redo
+state
