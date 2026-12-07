@@ -797,6 +797,7 @@ the 15 counted are, in order:
 | 557 | viewcontroller wave, plan 4, final review (V4-FR-1): Home.addLevel added the elevation index in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 557)"` |
 | 558 | viewcontroller wave, plan 4, final review fix wave (V4-FR-1): the furniture level comparator took the difference of the elevation indexes in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 558)"` |
 | 559 | audit pass, Task 2 (the model sweep, item 42): the constructor of `Compass.GeographicPoint` held the doubles given as latitude and longitude, where Java's float parameters take their floats | `git log --grep "(AP-T2, defect 559)"` |
+| 560 | audit pass, Task 2 (the model sweep, items 31 and 42, ruling P3-C undone): `BackgroundImage.getScale` took the doubles given and returned the double quotient, where Java's float parameters and its `(float)` cast give floats | `git log --grep "(AP-T2, defect 560)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7849,6 +7850,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` where the constructor assigns the two values.
 - Reach: none that shows. `Compass.ts` reads one point, the default zone "UTC" (Greenwich, `51.466667`, `0`), and `(float)Math.toRadians` of that coordinate gives the same float as Java's (0.8982627987861633, measured for the double and for its float); a point whose double and float differ after the cast (164 of the 1024 coordinates, measured) would show in `Compass.getLatitude`/`getLongitude` the day the zone is read from the browser (`Compass.ts:33-37`).
 - Proof: "Compass.GeographicPoint:1081 takes Java's floats at its float parameters" (`model-float-parameters.test.mjs`), red before the fix.
+
+### BackgroundImage.getScale took doubles and returned the double quotient (2026-12-07, audit pass, Task 2, the model sweep; defect 560, items 31 and 42)
+
+- Java: `public float getScale()` (`BackgroundImage.java:123-127`) calls `public static float getScale(float scaleDistance, float scaleDistanceXStart, float scaleDistanceYStart, float scaleDistanceXEnd, float scaleDistanceYEnd)` (`:135-141`), which returns `(float)(scaleDistance / Point2D.distance(...))`: the five parameters are floats and the quotient is cast to a float.
+- Before: the static form divided the doubles it was given and returned the double quotient (ruling P3-C of plan 3: no controller of plan 3 reached it, the callers being page code); the instance form returned it too.
+- After: `Math.fround` of the five parameters and of the quotient. The instance form reads its float fields and gets the float of the quotient through the static form.
+- Reach: page code only (`Ground3D.js:120`, `PlanComponent.js:2035-2043`, `:2612`, `JSViewFactory.js:489`, `:527`, carried by item 39); no core file calls it. Their scale is now Java's float.
+- Proof: the entry `BackgroundImage:135` of `model-float-parameters.test.mjs`, red before the fix: `getScale(0.3, 94.4, 1/3, 12.3000001, 7.7)` is 0.003639459 and `getScale(123.456, 2.2, 0.7, 45.6, 7.1)` is 2.8141744, as `Float.toString` prints them (OpenJDK 21, `BackgroundImage.getScale` of bb90e71 called with the floats of those doubles).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

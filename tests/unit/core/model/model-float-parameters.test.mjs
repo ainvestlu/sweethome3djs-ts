@@ -270,12 +270,12 @@ add({ cls: 'Home', lines: [147], run() {
   ctor('BackgroundImage', [57], (v) => new BackgroundImage(image, v[0], v[1], v[2], v[3], v[4], v[5], v[6], true),
     ['getScaleDistance', 'getScaleDistanceXStart', 'getScaleDistanceYStart', 'getScaleDistanceXEnd', 'getScaleDistanceYEnd', 'getXOrigin', 'getYOrigin']),
   { cls: 'BackgroundImage', lines: [135], run() {
-    // BI:135-139 returns (float)(scaleDistance / Point2D.distance(...)) of the floats given
-    const [d, x0, y0, x1, y1] = V;
-    const distance = Math.hypot(f(x1) - f(x0), f(y1) - f(y0));
-    assert.equal(BackgroundImage.getScale(d, x0, y0, x1, y1), f(f(d) / distance));
-    const background = new BackgroundImage(image, d, x0, y0, x1, y1, 0, 0);
-    assert.equal(background.getScale(), f(f(d) / distance));
+    // BI:135-139 returns (float)(scaleDistance / Point2D.distance(...)) of the floats given. Printed by OpenJDK 21 (BackgroundImage.getScale of bb90e71,
+    // called with the floats of the doubles): 0.003639459 and 2.8141744 as Float.toString prints them
+    for (const [values, java] of [[[0.3, 94.4, 1 / 3, 12.3000001, 7.7], 0.003639459], [[123.456, 2.2, 0.7, 45.6, 7.1], 2.8141744]]) {
+      assert.equal(BackgroundImage.getScale(...values), f(java));
+      assert.equal(new BackgroundImage(image, ...values, 0, 0).getScale(), f(java));
+    }
   } });
 
 // ---- HomeEnvironment ----
@@ -429,7 +429,7 @@ test('the doubles of the table are not floats', () => {
 });
 
 // The classes the sweep found unrounded wait for their fixes, one commit each (audit pass Task 2): their entries are named above and run from the fix on
-const PENDING = new Set(['BackgroundImage:135', 'HomeFurnitureGroup:89,101']);
+const PENDING = new Set(['HomeFurnitureGroup:89,101']);
 for (const entry of TABLE.filter((candidate) => !PENDING.has(`${candidate.cls}:${candidate.lines.join(',')}`))) {
   test(`${entry.cls}:${entry.lines.join(',')} takes Java's floats at its float parameters (item 42)`, entry.run);
 }

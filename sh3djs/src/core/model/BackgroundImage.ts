@@ -102,13 +102,13 @@ class BackgroundImage {
     /**
      * Returns the scale equal to <code>scaleDistance</code> divided by the distance between the points
      * (<code>scaleDistanceXStart</code>, <code>scaleDistanceYStart</code>) and (<code>scaleDistanceXEnd</code>,
-     * <code>scaleDistanceYEnd</code>). Java casts the double quotient to a float (BackgroundImage.java:138); the core keeps the
-     * double, a float result compared as a float (ruling P3-C): it rounds to floats only where Java's float changes an integer, a
-     * boolean or a stored value (ruling PR-5) and in the hash codes (<code>Float.floatToIntBits</code>).
+     * <code>scaleDistanceYEnd</code>). Java's parameters are floats and its result a <code>(float)</code> of the quotient
+     * (BackgroundImage.java:135-139, docs/FORK.md, defect 560).
      */
     public static getScale(scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number,
                            scaleDistanceXEnd: number, scaleDistanceYEnd: number): number {
-        return scaleDistance / java.awt.geom.Point2D.distance(scaleDistanceXStart, scaleDistanceYStart, scaleDistanceXEnd, scaleDistanceYEnd);
+        return Math.fround(Math.fround(scaleDistance)
+            / java.awt.geom.Point2D.distance(Math.fround(scaleDistanceXStart), Math.fround(scaleDistanceYStart), Math.fround(scaleDistanceXEnd), Math.fround(scaleDistanceYEnd)));
     }
 
     /** Returns the origin abscissa of this image. */
