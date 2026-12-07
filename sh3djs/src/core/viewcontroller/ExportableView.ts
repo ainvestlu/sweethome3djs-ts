@@ -20,7 +20,6 @@
 /**
  * A view able to export data in an output stream.
  * @author Emmanuel Puybaret
- * @class
  */
 interface ExportableView extends View {
     /**
@@ -33,7 +32,6 @@ namespace ExportableView {
 
     /**
      * Data types.
-     * @class
      */
     export class FormatType {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ExportableView.FormatType";
@@ -58,5 +56,3 @@ namespace ExportableView {
     }
 
 }
-
-

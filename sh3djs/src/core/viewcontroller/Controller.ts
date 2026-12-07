@@ -20,9 +20,7 @@
 /**
  * A MVC controller.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Controller {
     getView(): View;
 }
-

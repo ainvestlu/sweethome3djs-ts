@@ -54,7 +54,7 @@ class PatternsCatalog {
      */
     public getPattern(name: string | null): TextureImage;
     public getPattern(indexOrName: number | string | null): TextureImage {
-        if (typeof indexOrName === 'number') {
+        if (typeof indexOrName === "number") {
             return this.patterns[Objects.checkIndex(indexOrName, this.patterns.length)];
         } else {
             for (const pattern of this.patterns) {

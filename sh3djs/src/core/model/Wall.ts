@@ -27,8 +27,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['shapeCache', 'arcCircleCenterCache', 'pointsCache', 'pointsIncludingBaseboardsCache',
-        'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["shapeCache", "arcCircleCenterCache", "pointsCache", "pointsIncludingBaseboardsCache",
+        "propertyChangeSupport"];
 
     private xStart: number;
 
@@ -140,7 +140,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             xEnd = yStart;
             yStart = xStart;
             xStart = id as number;
-        } else if (typeof id === 'number') {
+        } else if (typeof id === "number") {
             // (xStart, yStart, xEnd, yEnd, thickness, height, pattern), Wall.java:112-114
             super(HomeObject.createId("wall"));
             pattern = height as TextureImage | null;

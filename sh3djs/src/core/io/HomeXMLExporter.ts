@@ -305,7 +305,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
             writer.writeAttribute("name", propertyName);
             // (Content)propertyValue: a content property's value is a Content (HomeObject.getContentProperty), the other ones a String
             writer.writeAttribute("value", content
-                ? this.getExportedContentName(object, propertyValue as Content)
+                ? this.getExportedContentName(object, propertyValue)
                 : propertyValue.toString());
             if (content) {
                 writer.writeAttribute("type", ObjectProperty.Type[ObjectProperty.Type.CONTENT]);
@@ -753,8 +753,8 @@ namespace HomeXMLExporter {
          */
         protected writeAttributes(writer: XMLWriter, camera: Camera): void {
             writer.writeAttribute("attribute", this.attributeName, null);
-            if (!("observerCamera" === this.attributeName)
-                && !("topCamera" === this.attributeName)) {
+            if ("observerCamera" !== this.attributeName
+                && "topCamera" !== this.attributeName) {
                 writer.writeAttribute("id", camera.getId());
             }
             writer.writeAttribute("name", camera.getName(), null);

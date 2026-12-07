@@ -32,7 +32,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     ];
 
     /** The fields the page's recorder does not send (Java's transient ones and the cache). */
-    public static readonly __transients: string[] = ['furnitureListener', 'shapeCache', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["furnitureListener", "shapeCache", "propertyChangeSupport"];
 
     // The fields of HG:44-58, in the order of their declarations: the order of the keys the page's recorder sends
     // (tests/unit/core/recorder-keys.test.mjs). Java's resizable, deformable, texturable, doorOrWindow, dropOnTopElevation and

@@ -406,7 +406,7 @@ class LabelController implements Controller {
                         this.home, this.preferences, oldSelection.slice(0),
                         basePlanLocked, allLevelsSelection, label, newBasePlanLocked));
                 }
-                if (text.indexOf('\n') < 0) {
+                if (text.indexOf("\n") < 0) {
                     this.preferences.addAutoCompletionString("LabelText", text);
                 }
             }
@@ -462,7 +462,7 @@ class LabelController implements Controller {
                     this.preferences, oldSelection.slice(0),
                     modifiedLabels, text, alignment, fontName, fontNameSet, fontSize, defaultStyle, color, pitch, pitchEnabled, elevation));
             }
-            if (text != null && text.indexOf('\n') < 0) {
+            if (text != null && text.indexOf("\n") < 0) {
                 this.preferences.addAutoCompletionString("LabelText", text);
             }
         }

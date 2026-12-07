@@ -96,12 +96,12 @@ class CatalogTexture implements TextureImage, CatalogItem {
         // (name, image, width, height[, modifiable]) shapes, a Content or null in the (id, name, image, ...) ones. Not the second:
         // a null second argument is Java-legal in both kinds (a null image, a null name), and live (HomeXMLHandler.createTexture
         // passes a null name when the attribute is missing).
-        if (typeof imageOrWidth === 'number') {
+        if (typeof imageOrWidth === "number") {
             // CT:64-66 and CT:92-96: this(null, name, image, width, height, null[, modifiable]), modifiable false by default
             // Java's float width and height (CT:64, :79, :93, :109): a double that is not a float is its float (docs/FORK.md, defect 407)
             this.id = null;
             this.name = idOrName;
-            this.image = nameOrImage as Content | null;
+            this.image = nameOrImage;
             this.width = Math.fround(imageOrWidth);
             this.height = Math.fround(widthOrHeight);
             this.creator = null;
@@ -238,16 +238,16 @@ class CatalogTexture implements TextureImage, CatalogItem {
         if (this.filterCollationKey == null) {
             const search = new StringBuilder();
             search.append(this.getName());
-            search.append('|');
+            search.append("|");
             const category = this.getCategory();
             if (category != null) {
                 search.append(category.getName());
-                search.append('|');
+                search.append("|");
             }
             const creator = this.getCreator();
             if (creator != null) {
                 search.append(creator);
-                search.append('|');
+                search.append("|");
             }
             this.filterCollationKey = CatalogTexture.COMPARATOR.getCollationKey(search.toString()).toByteArray();
         }

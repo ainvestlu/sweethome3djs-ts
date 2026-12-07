@@ -20,7 +20,6 @@
 /**
  * An MVC view created and controlled by a controller.
  * @author Emmanuel Puybaret
- * @class
  */
 interface View {}
 
@@ -28,14 +27,8 @@ namespace View {
 
     /**
      * The pointer types that the user may use to interact with the plan
-     * @enum
-     * @property {View.PointerType} MOUSE
-     * @property {View.PointerType} TOUCH
-     * @class
      */
     export enum PointerType {
         MOUSE, TOUCH
     }
 }
-
-

@@ -20,7 +20,6 @@
 /**
  * The view that displays the 3D view of a home.
  * @author Emmanuel Puybaret
- * @class
  */
 interface View3D extends View {
     /**
@@ -40,4 +39,3 @@ interface View3D extends View {
      */
     getVirtualWorldPointAt(x: number, y: number, elevation: number): number[];
 }
-

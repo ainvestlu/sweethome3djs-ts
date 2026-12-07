@@ -25,7 +25,7 @@ abstract class HomeObject {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomeObject";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['propertyChangeSupport'];
+    public static readonly __transients: string[] = ["propertyChangeSupport"];
 
     private static readonly ID_DEFAULT_PREFIX: string = "object";
 
@@ -175,7 +175,7 @@ abstract class HomeObject {
      */
     public getProperty(name: string | null): string | null {
         const propertyValue = this.getPropertyValue(name);
-        return typeof propertyValue === 'string' ? propertyValue : null;
+        return typeof propertyValue === "string" ? propertyValue : null;
     }
 
     /**
@@ -204,7 +204,7 @@ abstract class HomeObject {
      * @java setProperty(java.lang.String,java.lang.Object)
      */
     public setProperty(name: string | null, value: Object | null): void {
-        if (value != null && typeof value !== 'string' && !Objects.implementsInterface<Content>(value, "com.eteks.sweethome3d.model.Content")) {
+        if (value != null && typeof value !== "string" && !Objects.implementsInterface<Content>(value, "com.eteks.sweethome3d.model.Content")) {
             throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of class "
                 + Objects.getClassName(value));
         }

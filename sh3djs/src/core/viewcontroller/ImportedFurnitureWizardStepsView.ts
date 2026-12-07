@@ -20,7 +20,6 @@
 /**
  * A view that displays the different steps that helps the user to import a piece of furniture.
  * @author Emmanuel Puybaret
- * @class
  */
 interface ImportedFurnitureWizardStepsView extends View {
     /**
@@ -28,4 +27,3 @@ interface ImportedFurnitureWizardStepsView extends View {
      */
     getIcon(): Content;
 }
-

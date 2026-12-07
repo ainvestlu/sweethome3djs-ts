@@ -25,7 +25,7 @@
 class CollectionEvent<T> extends EventObject {
     public static readonly __class: string = "com.eteks.sweethome3d.model.CollectionEvent";
 
-    public static readonly __transients: string[] = ['source'];
+    public static readonly __transients: string[] = ["source"];
 
     private readonly item: T;
 

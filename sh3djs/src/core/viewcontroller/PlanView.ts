@@ -20,7 +20,6 @@
 /**
  * The view that displays the plan of a home.
  * @author Emmanuel Puybaret
- * @class
  */
 interface PlanView extends TransferableView, ExportableView {
     /**
@@ -182,22 +181,8 @@ namespace PlanView {
 
     /**
      * The cursor types available in plan view.
-     * @enum
-     * @property {PlanView.CursorType} SELECTION
-     * @property {PlanView.CursorType} PANNING
-     * @property {PlanView.CursorType} DRAW
-     * @property {PlanView.CursorType} ROTATION
-     * @property {PlanView.CursorType} ELEVATION
-     * @property {PlanView.CursorType} HEIGHT
-     * @property {PlanView.CursorType} POWER
-     * @property {PlanView.CursorType} RESIZE
-     * @property {PlanView.CursorType} DUPLICATION
-     * @property {PlanView.CursorType} MOVE
-     * @class
      */
     export enum CursorType {
         SELECTION, PANNING, DRAW, ROTATION, ELEVATION, HEIGHT, POWER, RESIZE, DUPLICATION, MOVE
     }
 }
-
-

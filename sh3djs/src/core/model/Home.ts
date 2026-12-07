@@ -25,9 +25,9 @@ class Home {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Home";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['furnitureChangeSupport', 'selectedItems', 'selectionListeners', 'allLevelsSelection',
-        'levelsChangeSupport', 'wallsChangeSupport', 'roomsChangeSupport', 'polylinesChangeSupport', 'dimensionLinesChangeSupport',
-        'labelsChangeSupport', 'modified', 'recovered', 'repaired', 'propertyChangeSupport', 'furnitureAdditionalProperties'];
+    public static readonly __transients: string[] = ["furnitureChangeSupport", "selectedItems", "selectionListeners", "allLevelsSelection",
+        "levelsChangeSupport", "wallsChangeSupport", "roomsChangeSupport", "polylinesChangeSupport", "dimensionLinesChangeSupport",
+        "labelsChangeSupport", "modified", "recovered", "repaired", "propertyChangeSupport", "furnitureAdditionalProperties"];
 
     /**
      * The current version of this home. Each time the field list is changed
@@ -207,7 +207,7 @@ class Home {
         } else if (furnitureOrWallHeightOrHome instanceof Home) {
             // Home(Home), Home.java:184-189
             [source, furniture, height] = [furnitureOrWallHeightOrHome, [], furnitureOrWallHeightOrHome.getWallHeight()];
-        } else if (typeof furnitureOrWallHeightOrHome === 'number') {
+        } else if (typeof furnitureOrWallHeightOrHome === "number") {
             // Home(float), Home.java:147-149: this(new ArrayList<HomePieceOfFurniture>(), wallHeight)
             [source, furniture, height] = [null, [], furnitureOrWallHeightOrHome];
         } else {
@@ -1807,7 +1807,7 @@ class Home {
     public static getSubList<T>(items: ReadonlyArray<Selectable>, subListClass: Home.JavaClass<T> | string): T[] {
         const subList: T[] = [];
         for (const item of items) {
-            if (typeof subListClass === 'string') {
+            if (typeof subListClass === "string") {
                 if (Objects.implementsInterface<T>(item, subListClass)) {
                     subList.push(item);
                 }

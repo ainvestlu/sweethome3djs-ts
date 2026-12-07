@@ -246,6 +246,6 @@ class HomeTexture implements TextureImage {
      */
     private static contentHashCode(content: Content): number {
         const javaObject = content as { hashCode?(): number };
-        return javaObject.hashCode ? javaObject.hashCode() : System.identityHashCode(content);
+        return javaObject.hashCode != null ? javaObject.hashCode() : System.identityHashCode(content);
     }
 }

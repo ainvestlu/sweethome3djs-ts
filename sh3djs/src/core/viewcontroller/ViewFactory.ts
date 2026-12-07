@@ -20,7 +20,6 @@
 /**
  * A factory that specifies how to create the views displayed in Sweet Home 3D.
  * @author Emmanuel Puybaret
- * @class
  */
 interface ViewFactory {
     /**
@@ -168,4 +167,3 @@ interface ViewFactory {
      */
     createVideoView(home: Home, preferences: UserPreferences, videoController: VideoController): DialogView;
 }
-

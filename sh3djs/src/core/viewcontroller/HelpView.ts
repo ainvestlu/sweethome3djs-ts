@@ -20,7 +20,6 @@
 /**
  * A view that displays Sweet Home 3D help.
  * @author Emmanuel Puybaret
- * @class
  */
 interface HelpView extends View {
     /**
@@ -28,4 +27,3 @@ interface HelpView extends View {
      */
     displayView(): void;
 }
-

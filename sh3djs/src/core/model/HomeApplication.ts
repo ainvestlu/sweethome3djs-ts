@@ -91,7 +91,7 @@ abstract class HomeApplication {
     public getHomeRecorder(type?: HomeRecorder.Type | null): HomeRecorder {
         if (arguments.length === 0) {
             // Java's compiler refuses a concrete subclass that does not write it; the JVM would throw AbstractMethodError
-            throw new Error('HomeApplication.getHomeRecorder() is abstract: the subclass does not write it');
+            throw new Error("HomeApplication.getHomeRecorder() is abstract: the subclass does not write it");
         } else {
             return this.getHomeRecorder();
         }

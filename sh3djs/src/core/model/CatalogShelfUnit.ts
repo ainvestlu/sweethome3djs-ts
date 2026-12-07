@@ -57,8 +57,6 @@
  * @param currency the price currency, noted with ISO 4217 code, or <code>null</code>
  * @param properties additional properties associating a key to a value or <code>null</code>
  * @param contents   additional contents associating a key to a value or <code>null</code>
- * @class
- * @extends CatalogPieceOfFurniture
  * @author Emmanuel Puybaret
  */
 class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {

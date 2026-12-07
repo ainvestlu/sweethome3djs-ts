@@ -69,7 +69,7 @@ class TextStyle {
     public constructor(fontNameOrSize: string | number | null, fontSizeOrBold?: number | boolean, boldOrItalic?: boolean, italic?: boolean,
                        alignment: TextStyle.Alignment | null = TextStyle.Alignment.CENTER, cached: boolean = true) {
         // a size first: TextStyle(float) or TextStyle(float, boolean, boolean), this(null, fontSize, bold, italic)
-        if (typeof fontNameOrSize === 'number') {
+        if (typeof fontNameOrSize === "number") {
             this.fontName = null;
             this.fontSize = Math.fround(fontNameOrSize);
             this.bold = fontSizeOrBold === undefined ? false : fontSizeOrBold as boolean;

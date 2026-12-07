@@ -32,7 +32,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     ];
 
     /** The fields the page's recorder does not send (Java's transient ones and the cache). */
-    public static readonly __transients: string[] = ['shapeCache', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["shapeCache", "propertyChangeSupport"];
 
     // The statics of HPF:45-49 and the comparators of its static initializer (HPF:71-258): plain initializers, none of which reads
     // another class at load but the Collator and Math.toRadians bridges of core.js, loaded first
@@ -157,9 +157,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     private static compare(value1: number | boolean | Big | Level | null, value2: number | boolean | Big | Level | null): number {
         // the four private shapes, told apart by the kind of their arguments: a null one is a price or a level, as the other one.
         // Each overload takes two values of one kind, which the casts below state for the second one.
-        if (typeof value1 === 'number') {
+        if (typeof value1 === "number") {
             return Float.compare(value1, value2 as number);
-        } else if (typeof value1 === 'boolean') {
+        } else if (typeof value1 === "boolean") {
             return value1 === value2 ? 0 : (value1 ? -1 : 1);
         } else if (value1 instanceof Level || value2 instanceof Level) {
             const level1 = value1 as Level | null;
@@ -489,7 +489,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     private static isPiecePropertiesArguments(args: HomePieceOfFurniture.PiecePropertiesArguments | HomePieceOfFurniture.IdArguments):
             args is HomePieceOfFurniture.PiecePropertiesArguments {
-        return args[1] instanceof Array || args[1] === null;
+        return args[1] instanceof Array || args[1] == null;
     }
 
     /**
@@ -1842,4 +1842,3 @@ namespace HomePieceOfFurniture {
     /** The arguments of any of the constructors. */
     export type Arguments = PieceArguments | PiecePropertiesArguments | IdArguments | IdPropertiesArguments;
 }
-

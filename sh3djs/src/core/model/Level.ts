@@ -25,7 +25,7 @@ class Level extends HomeObject {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Level";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['propertyChangeSupport'];
+    public static readonly __transients: string[] = ["propertyChangeSupport"];
 
     private name: string | null;
 

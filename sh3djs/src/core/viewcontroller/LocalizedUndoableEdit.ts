@@ -20,8 +20,6 @@
 /**
  * An undoable edit able with a localized presentation name.
  * @author Emmanuel Puybaret
- * @class
- * @extends javax.swing.undo.AbstractUndoableEdit
  */
 class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
     public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit";
@@ -45,6 +43,3 @@ class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
         return this.preferences.getLocalizedString(this.controllerClass, this.presentationNameKey);
     }
 }
-
-
-

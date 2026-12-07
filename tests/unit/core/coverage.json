@@ -34,12 +34,12 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1872,
-      "total": 1872
+      "covered": 1863,
+      "total": 1863
     },
     "branches": {
-      "covered": 488,
-      "total": 489
+      "covered": 489,
+      "total": 490
     },
     "functions": {
       "covered": 59,
@@ -133,12 +133,12 @@
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
-      "covered": 80,
-      "total": 80
+      "covered": 86,
+      "total": 86
     },
     "branches": {
-      "covered": 10,
-      "total": 11
+      "covered": 9,
+      "total": 9
     },
     "functions": {
       "covered": 5,
@@ -156,7 +156,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 1
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -298,8 +298,8 @@
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
     "lines": {
-      "covered": 370,
-      "total": 370
+      "covered": 368,
+      "total": 368
     },
     "branches": {
       "covered": 41,
@@ -364,8 +364,8 @@
   },
   "sh3djs/src/core/model/CatalogLight.ts": {
     "lines": {
-      "covered": 223,
-      "total": 223
+      "covered": 221,
+      "total": 221
     },
     "branches": {
       "covered": 19,
@@ -397,8 +397,8 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 1005,
-      "total": 1005
+      "covered": 1004,
+      "total": 1004
     },
     "branches": {
       "covered": 171,
@@ -430,8 +430,8 @@
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
     "lines": {
-      "covered": 113,
-      "total": 113
+      "covered": 111,
+      "total": 111
     },
     "branches": {
       "covered": 7,
@@ -2311,8 +2311,8 @@
   },
   "sh3djs/src/core/viewcontroller/ContentManager.ts": {
     "lines": {
-      "covered": 62,
-      "total": 62
+      "covered": 61,
+      "total": 61
     },
     "branches": {
       "covered": 2,
@@ -2344,8 +2344,8 @@
   },
   "sh3djs/src/core/viewcontroller/Controller.ts": {
     "lines": {
-      "covered": 27,
-      "total": 27
+      "covered": 26,
+      "total": 26
     },
     "branches": {
       "covered": 0,
@@ -2377,8 +2377,8 @@
   },
   "sh3djs/src/core/viewcontroller/DialogView.ts": {
     "lines": {
-      "covered": 30,
-      "total": 30
+      "covered": 29,
+      "total": 29
     },
     "branches": {
       "covered": 0,
@@ -2443,8 +2443,8 @@
   },
   "sh3djs/src/core/viewcontroller/ExportableView.ts": {
     "lines": {
-      "covered": 60,
-      "total": 60
+      "covered": 58,
+      "total": 58
     },
     "branches": {
       "covered": 5,
@@ -2542,8 +2542,8 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureView.ts": {
     "lines": {
-      "covered": 50,
-      "total": 50
+      "covered": 48,
+      "total": 48
     },
     "branches": {
       "covered": 0,
@@ -2575,8 +2575,8 @@
   },
   "sh3djs/src/core/viewcontroller/HelpView.ts": {
     "lines": {
-      "covered": 30,
-      "total": 30
+      "covered": 29,
+      "total": 29
     },
     "branches": {
       "covered": 0,
@@ -2641,8 +2641,8 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2076,
-      "total": 2076
+      "covered": 2075,
+      "total": 2075
     },
     "branches": {
       "covered": 537,
@@ -2740,12 +2740,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeView.ts": {
     "lines": {
-      "covered": 443,
-      "total": 443
+      "covered": 278,
+      "total": 278
     },
     "branches": {
-      "covered": 5,
-      "total": 6
+      "covered": 4,
+      "total": 4
     },
     "functions": {
       "covered": 0,
@@ -2763,7 +2763,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 1
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -2806,8 +2806,8 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts": {
     "lines": {
-      "covered": 30,
-      "total": 30
+      "covered": 29,
+      "total": 29
     },
     "branches": {
       "covered": 0,
@@ -2938,8 +2938,8 @@
   },
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts": {
     "lines": {
-      "covered": 47,
-      "total": 47
+      "covered": 45,
+      "total": 45
     },
     "branches": {
       "covered": 3,
@@ -3004,8 +3004,8 @@
   },
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts": {
     "lines": {
-      "covered": 43,
-      "total": 43
+      "covered": 42,
+      "total": 42
     },
     "branches": {
       "covered": 0,
@@ -3202,8 +3202,8 @@
   },
   "sh3djs/src/core/viewcontroller/PlanView.ts": {
     "lines": {
-      "covered": 201,
-      "total": 201
+      "covered": 188,
+      "total": 188
     },
     "branches": {
       "covered": 2,
@@ -3334,8 +3334,8 @@
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceView.ts": {
     "lines": {
-      "covered": 32,
-      "total": 32
+      "covered": 31,
+      "total": 31
     },
     "branches": {
       "covered": 0,
@@ -3367,8 +3367,8 @@
   },
   "sh3djs/src/core/viewcontroller/ThreadedTaskView.ts": {
     "lines": {
-      "covered": 36,
-      "total": 36
+      "covered": 35,
+      "total": 35
     },
     "branches": {
       "covered": 0,
@@ -3400,8 +3400,8 @@
   },
   "sh3djs/src/core/viewcontroller/TransferableView.ts": {
     "lines": {
-      "covered": 69,
-      "total": 69
+      "covered": 66,
+      "total": 66
     },
     "branches": {
       "covered": 5,
@@ -3499,8 +3499,8 @@
   },
   "sh3djs/src/core/viewcontroller/View.ts": {
     "lines": {
-      "covered": 39,
-      "total": 39
+      "covered": 34,
+      "total": 34
     },
     "branches": {
       "covered": 2,
@@ -3532,8 +3532,8 @@
   },
   "sh3djs/src/core/viewcontroller/View3D.ts": {
     "lines": {
-      "covered": 42,
-      "total": 42
+      "covered": 41,
+      "total": 41
     },
     "branches": {
       "covered": 0,
@@ -3565,8 +3565,8 @@
   },
   "sh3djs/src/core/viewcontroller/ViewFactory.ts": {
     "lines": {
-      "covered": 170,
-      "total": 170
+      "covered": 169,
+      "total": 169
     },
     "branches": {
       "covered": 0,

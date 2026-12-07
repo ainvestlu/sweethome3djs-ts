@@ -27,7 +27,7 @@ class ObserverCamera extends Camera implements Selectable {
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['planScale', 'shapeCache', 'rectangleShapeCache', 'lens', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["planScale", "shapeCache", "rectangleShapeCache", "lens", "propertyChangeSupport"];
 
     private fixedSize: boolean;
 

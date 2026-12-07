@@ -105,8 +105,8 @@ class XMLWriter {
         } else {
             // (value != null || value != defaultValue) && !value.equals(defaultValue): two nulls write nothing, a null value
             // against another default throws
-            if (value === null) {
-                if (defaultValue !== null) {
+            if (value == null) {
+                if (defaultValue != null) {
                     throw new TypeError('Cannot invoke "String.equals(Object)" because "value" is null');
                 }
             } else if (value !== defaultValue) {
@@ -244,10 +244,10 @@ class XMLWriter {
      * A null string throws Java's NullPointerException.
      */
     private static replaceByEntities(s: string | null): string {
-        if (s === null) {
+        if (s == null) {
             throw new TypeError('Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null');
         }
-        return s.split("&").join("&amp;").split("<").join("&lt;").split("'").join("&apos;").split("\"").join("&quot;").split("\n").join("&#10;");
+        return s.split("&").join("&amp;").split("<").join("&lt;").split("'").join("&apos;").split('"').join("&quot;").split("\n").join("&#10;");
     }
 
     /**

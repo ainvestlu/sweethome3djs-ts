@@ -25,7 +25,7 @@ class ObjectProperty {
     public static readonly __class: string = "com.eteks.sweethome3d.model.ObjectProperty";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['type'];
+    public static readonly __transients: string[] = ["type"];
 
     private readonly name: string | null;
 
@@ -106,7 +106,7 @@ class ObjectProperty {
         if (description.length === 0) {
             throw new IllegalArgumentException("Description empty");
         }
-        const colonIndex = description.indexOf(':');
+        const colonIndex = description.indexOf(":");
         const propertyName = JavaString.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));
         let type: ObjectProperty.Type | null = null;
         let displayable = true;
@@ -209,7 +209,7 @@ class ObjectProperty {
         if (this.name == null) {
             throw new TypeError('Cannot invoke "String.replace(char, char)" because "this.name" is null');
         }
-        const displayedName = this.name.split('_').join(' ').toLowerCase();
+        const displayedName = this.name.split("_").join(" ").toLowerCase();
         // OP:190, Character.toUpperCase(displayedName.charAt(0)) (docs/FORK.md, defects 54, 55: Java's charAt throws for "")
         return ObjectProperty.toUpperCase(JavaString.charAt(displayedName, 0))
             + displayedName.substring(1);

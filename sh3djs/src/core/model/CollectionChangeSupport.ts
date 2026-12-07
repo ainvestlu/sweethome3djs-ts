@@ -56,7 +56,7 @@ class CollectionChangeSupport<T> {
         let listenerFunction: CollectionListener<T> | null;
         if (listener == null) {
             listenerFunction = null;
-        } else if (typeof listener === 'function') {
+        } else if (typeof listener === "function") {
             listenerFunction = listener;
         } else {
             let entry = this.listenerObjects.get(listener);
@@ -80,7 +80,7 @@ class CollectionChangeSupport<T> {
         let listenerFunction: CollectionListener<T> | null;
         if (listener == null) {
             listenerFunction = null;
-        } else if (typeof listener === 'function') {
+        } else if (typeof listener === "function") {
             listenerFunction = listener;
         } else {
             const entry = this.listenerObjects.get(listener);

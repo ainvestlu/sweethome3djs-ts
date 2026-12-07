@@ -20,7 +20,6 @@
 /**
  * The main view that displays a home.
  * @author Emmanuel Puybaret
- * @class
  */
 interface HomeView extends View {
     /**
@@ -261,173 +260,9 @@ namespace HomeView {
     export const SORT_HOME_FURNITURE_ADDITIONAL_PROPERTY_ACTION_PREFIX: string = "SORT_HOME_FURNITURE_ADDITIONAL_PROPERTY_BY_";
 
     export const DISPLAY_HOME_FURNITURE_ADDITIONAL_PROPERTY_ACTION_PREFIX: string = "DISPLAY_HOME_FURNITURE_ADDITIONAL_PROPERTY_";
-}
-
-
-namespace HomeView {
 
     /**
      * The actions proposed by the view to user.
-     * @enum
-     * @property {HomeView.ActionType} NEW_HOME
-     * @property {HomeView.ActionType} NEW_HOME_FROM_EXAMPLE
-     * @property {HomeView.ActionType} CLOSE
-     * @property {HomeView.ActionType} OPEN
-     * @property {HomeView.ActionType} DELETE_RECENT_HOMES
-     * @property {HomeView.ActionType} SAVE
-     * @property {HomeView.ActionType} SAVE_AS
-     * @property {HomeView.ActionType} SAVE_AND_COMPRESS
-     * @property {HomeView.ActionType} PAGE_SETUP
-     * @property {HomeView.ActionType} PRINT_PREVIEW
-     * @property {HomeView.ActionType} PRINT
-     * @property {HomeView.ActionType} PRINT_TO_PDF
-     * @property {HomeView.ActionType} PREFERENCES
-     * @property {HomeView.ActionType} EXIT
-     * @property {HomeView.ActionType} UNDO
-     * @property {HomeView.ActionType} REDO
-     * @property {HomeView.ActionType} CUT
-     * @property {HomeView.ActionType} COPY
-     * @property {HomeView.ActionType} PASTE
-     * @property {HomeView.ActionType} PASTE_TO_GROUP
-     * @property {HomeView.ActionType} PASTE_STYLE
-     * @property {HomeView.ActionType} DELETE
-     * @property {HomeView.ActionType} SELECT_ALL
-     * @property {HomeView.ActionType} SELECT_ALL_AT_ALL_LEVELS
-     * @property {HomeView.ActionType} ADD_HOME_FURNITURE
-     * @property {HomeView.ActionType} ADD_FURNITURE_TO_GROUP
-     * @property {HomeView.ActionType} DELETE_HOME_FURNITURE
-     * @property {HomeView.ActionType} MODIFY_FURNITURE
-     * @property {HomeView.ActionType} IMPORT_FURNITURE
-     * @property {HomeView.ActionType} IMPORT_FURNITURE_LIBRARY
-     * @property {HomeView.ActionType} IMPORT_TEXTURE
-     * @property {HomeView.ActionType} IMPORT_TEXTURES_LIBRARY
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_CATALOG_ID
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_NAME
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_DESCRIPTION
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_CREATOR
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_LICENSE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_WIDTH
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_DEPTH
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_HEIGHT
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_X
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_Y
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_ELEVATION
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_ANGLE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_LEVEL
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_MODEL_SIZE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_COLOR
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_TEXTURE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_MOVABILITY
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_TYPE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_VISIBILITY
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_PRICE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX_PERCENTAGE
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED
-     * @property {HomeView.ActionType} SORT_HOME_FURNITURE_BY_DESCENDING_ORDER
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_CATALOG_ID
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_NAME
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_DESCRIPTION
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_CREATOR
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_LICENSE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_WIDTH
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_DEPTH
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_HEIGHT
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_X
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_Y
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_ELEVATION
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_ANGLE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_LEVEL
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_MODEL_SIZE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_COLOR
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_TEXTURE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_MOVABLE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_DOOR_OR_WINDOW
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_VISIBLE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_PRICE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX
-     * @property {HomeView.ActionType} DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_TOP
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_BOTTOM
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_LEFT
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_RIGHT
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_FRONT_SIDE
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_BACK_SIDE
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_LEFT_SIDE
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_ON_RIGHT_SIDE
-     * @property {HomeView.ActionType} ALIGN_FURNITURE_SIDE_BY_SIDE
-     * @property {HomeView.ActionType} DISTRIBUTE_FURNITURE_HORIZONTALLY
-     * @property {HomeView.ActionType} DISTRIBUTE_FURNITURE_VERTICALLY
-     * @property {HomeView.ActionType} RESET_FURNITURE_ELEVATION
-     * @property {HomeView.ActionType} GROUP_FURNITURE
-     * @property {HomeView.ActionType} UNGROUP_FURNITURE
-     * @property {HomeView.ActionType} EXPORT_TO_CSV
-     * @property {HomeView.ActionType} SELECT
-     * @property {HomeView.ActionType} PAN
-     * @property {HomeView.ActionType} CREATE_WALLS
-     * @property {HomeView.ActionType} CREATE_ROOMS
-     * @property {HomeView.ActionType} CREATE_DIMENSION_LINES
-     * @property {HomeView.ActionType} CREATE_POLYLINES
-     * @property {HomeView.ActionType} CREATE_LABELS
-     * @property {HomeView.ActionType} DELETE_SELECTION
-     * @property {HomeView.ActionType} LOCK_BASE_PLAN
-     * @property {HomeView.ActionType} UNLOCK_BASE_PLAN
-     * @property {HomeView.ActionType} ENABLE_MAGNETISM
-     * @property {HomeView.ActionType} DISABLE_MAGNETISM
-     * @property {HomeView.ActionType} FLIP_HORIZONTALLY
-     * @property {HomeView.ActionType} FLIP_VERTICALLY
-     * @property {HomeView.ActionType} MODIFY_COMPASS
-     * @property {HomeView.ActionType} MODIFY_WALL
-     * @property {HomeView.ActionType} JOIN_WALLS
-     * @property {HomeView.ActionType} REVERSE_WALL_DIRECTION
-     * @property {HomeView.ActionType} SPLIT_WALL
-     * @property {HomeView.ActionType} MODIFY_ROOM
-     * @property {HomeView.ActionType} RECOMPUTE_ROOM_POINTS
-     * @property {HomeView.ActionType} ADD_ROOM_POINT
-     * @property {HomeView.ActionType} DELETE_ROOM_POINT
-     * @property {HomeView.ActionType} MODIFY_POLYLINE
-     * @property {HomeView.ActionType} MODIFY_DIMENSION_LINE
-     * @property {HomeView.ActionType} MODIFY_LABEL
-     * @property {HomeView.ActionType} INCREASE_TEXT_SIZE
-     * @property {HomeView.ActionType} DECREASE_TEXT_SIZE
-     * @property {HomeView.ActionType} TOGGLE_BOLD_STYLE
-     * @property {HomeView.ActionType} TOGGLE_ITALIC_STYLE
-     * @property {HomeView.ActionType} IMPORT_BACKGROUND_IMAGE
-     * @property {HomeView.ActionType} MODIFY_BACKGROUND_IMAGE
-     * @property {HomeView.ActionType} HIDE_BACKGROUND_IMAGE
-     * @property {HomeView.ActionType} SHOW_BACKGROUND_IMAGE
-     * @property {HomeView.ActionType} DELETE_BACKGROUND_IMAGE
-     * @property {HomeView.ActionType} ADD_LEVEL
-     * @property {HomeView.ActionType} ADD_LEVEL_AT_SAME_ELEVATION
-     * @property {HomeView.ActionType} MAKE_LEVEL_VIEWABLE
-     * @property {HomeView.ActionType} MAKE_LEVEL_UNVIEWABLE
-     * @property {HomeView.ActionType} MAKE_LEVEL_ONLY_VIEWABLE_ONE
-     * @property {HomeView.ActionType} MAKE_ALL_LEVELS_VIEWABLE
-     * @property {HomeView.ActionType} MODIFY_LEVEL
-     * @property {HomeView.ActionType} DELETE_LEVEL
-     * @property {HomeView.ActionType} ZOOM_OUT
-     * @property {HomeView.ActionType} ZOOM_IN
-     * @property {HomeView.ActionType} EXPORT_TO_SVG
-     * @property {HomeView.ActionType} SELECT_OBJECT
-     * @property {HomeView.ActionType} TOGGLE_SELECTION
-     * @property {HomeView.ActionType} VIEW_FROM_TOP
-     * @property {HomeView.ActionType} VIEW_FROM_OBSERVER
-     * @property {HomeView.ActionType} MODIFY_OBSERVER
-     * @property {HomeView.ActionType} STORE_POINT_OF_VIEW
-     * @property {HomeView.ActionType} DELETE_POINTS_OF_VIEW
-     * @property {HomeView.ActionType} CREATE_PHOTOS_AT_POINTS_OF_VIEW
-     * @property {HomeView.ActionType} DETACH_3D_VIEW
-     * @property {HomeView.ActionType} ATTACH_3D_VIEW
-     * @property {HomeView.ActionType} DISPLAY_ALL_LEVELS
-     * @property {HomeView.ActionType} DISPLAY_SELECTED_LEVEL
-     * @property {HomeView.ActionType} MODIFY_3D_ATTRIBUTES
-     * @property {HomeView.ActionType} CREATE_PHOTO
-     * @property {HomeView.ActionType} CREATE_VIDEO
-     * @property {HomeView.ActionType} EXPORT_TO_OBJ
-     * @property {HomeView.ActionType} HELP
-     * @property {HomeView.ActionType} ABOUT
-     * @class
      */
     export enum ActionType {
         NEW_HOME, NEW_HOME_FROM_EXAMPLE, CLOSE, OPEN, DELETE_RECENT_HOMES, SAVE, SAVE_AS, SAVE_AND_COMPRESS, PAGE_SETUP, PRINT_PREVIEW, PRINT, PRINT_TO_PDF, PREFERENCES, EXIT, UNDO, REDO, CUT, COPY, PASTE, PASTE_TO_GROUP, PASTE_STYLE, DELETE, SELECT_ALL, SELECT_ALL_AT_ALL_LEVELS, ADD_HOME_FURNITURE, ADD_FURNITURE_TO_GROUP, DELETE_HOME_FURNITURE, MODIFY_FURNITURE, IMPORT_FURNITURE, IMPORT_FURNITURE_LIBRARY, IMPORT_TEXTURE, IMPORT_TEXTURES_LIBRARY, SORT_HOME_FURNITURE_BY_CATALOG_ID, SORT_HOME_FURNITURE_BY_NAME, SORT_HOME_FURNITURE_BY_DESCRIPTION, SORT_HOME_FURNITURE_BY_CREATOR, SORT_HOME_FURNITURE_BY_LICENSE, SORT_HOME_FURNITURE_BY_WIDTH, SORT_HOME_FURNITURE_BY_DEPTH, SORT_HOME_FURNITURE_BY_HEIGHT, SORT_HOME_FURNITURE_BY_X, SORT_HOME_FURNITURE_BY_Y, SORT_HOME_FURNITURE_BY_ELEVATION, SORT_HOME_FURNITURE_BY_ANGLE, SORT_HOME_FURNITURE_BY_LEVEL, SORT_HOME_FURNITURE_BY_MODEL_SIZE, SORT_HOME_FURNITURE_BY_COLOR, SORT_HOME_FURNITURE_BY_TEXTURE, SORT_HOME_FURNITURE_BY_MOVABILITY, SORT_HOME_FURNITURE_BY_TYPE, SORT_HOME_FURNITURE_BY_VISIBILITY, SORT_HOME_FURNITURE_BY_PRICE, SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX_PERCENTAGE, SORT_HOME_FURNITURE_BY_VALUE_ADDED_TAX, SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED, SORT_HOME_FURNITURE_BY_DESCENDING_ORDER, DISPLAY_HOME_FURNITURE_CATALOG_ID, DISPLAY_HOME_FURNITURE_NAME, DISPLAY_HOME_FURNITURE_DESCRIPTION, DISPLAY_HOME_FURNITURE_CREATOR, DISPLAY_HOME_FURNITURE_LICENSE, DISPLAY_HOME_FURNITURE_WIDTH, DISPLAY_HOME_FURNITURE_DEPTH, DISPLAY_HOME_FURNITURE_HEIGHT, DISPLAY_HOME_FURNITURE_X, DISPLAY_HOME_FURNITURE_Y, DISPLAY_HOME_FURNITURE_ELEVATION, DISPLAY_HOME_FURNITURE_ANGLE, DISPLAY_HOME_FURNITURE_LEVEL, DISPLAY_HOME_FURNITURE_MODEL_SIZE, DISPLAY_HOME_FURNITURE_COLOR, DISPLAY_HOME_FURNITURE_TEXTURE, DISPLAY_HOME_FURNITURE_MOVABLE, DISPLAY_HOME_FURNITURE_DOOR_OR_WINDOW, DISPLAY_HOME_FURNITURE_VISIBLE, DISPLAY_HOME_FURNITURE_PRICE, DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE, DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX, DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED, ALIGN_FURNITURE_ON_TOP, ALIGN_FURNITURE_ON_BOTTOM, ALIGN_FURNITURE_ON_LEFT, ALIGN_FURNITURE_ON_RIGHT, ALIGN_FURNITURE_ON_FRONT_SIDE, ALIGN_FURNITURE_ON_BACK_SIDE, ALIGN_FURNITURE_ON_LEFT_SIDE, ALIGN_FURNITURE_ON_RIGHT_SIDE, ALIGN_FURNITURE_SIDE_BY_SIDE, DISTRIBUTE_FURNITURE_HORIZONTALLY, DISTRIBUTE_FURNITURE_VERTICALLY, RESET_FURNITURE_ELEVATION, GROUP_FURNITURE, UNGROUP_FURNITURE, EXPORT_TO_CSV, SELECT, PAN, CREATE_WALLS, CREATE_ROOMS, CREATE_DIMENSION_LINES, CREATE_POLYLINES, CREATE_LABELS, DELETE_SELECTION, LOCK_BASE_PLAN, UNLOCK_BASE_PLAN, ENABLE_MAGNETISM, DISABLE_MAGNETISM, FLIP_HORIZONTALLY, FLIP_VERTICALLY, MODIFY_COMPASS, MODIFY_WALL, JOIN_WALLS, REVERSE_WALL_DIRECTION, SPLIT_WALL, MODIFY_ROOM, RECOMPUTE_ROOM_POINTS, ADD_ROOM_POINT, DELETE_ROOM_POINT, MODIFY_POLYLINE, MODIFY_DIMENSION_LINE, MODIFY_LABEL, INCREASE_TEXT_SIZE, DECREASE_TEXT_SIZE, TOGGLE_BOLD_STYLE, TOGGLE_ITALIC_STYLE, IMPORT_BACKGROUND_IMAGE, MODIFY_BACKGROUND_IMAGE, HIDE_BACKGROUND_IMAGE, SHOW_BACKGROUND_IMAGE, DELETE_BACKGROUND_IMAGE, ADD_LEVEL, ADD_LEVEL_AT_SAME_ELEVATION, MAKE_LEVEL_VIEWABLE, MAKE_LEVEL_UNVIEWABLE, MAKE_LEVEL_ONLY_VIEWABLE_ONE, MAKE_ALL_LEVELS_VIEWABLE, MODIFY_LEVEL, DELETE_LEVEL, ZOOM_OUT, ZOOM_IN, EXPORT_TO_SVG, SELECT_OBJECT, TOGGLE_SELECTION, VIEW_FROM_TOP, VIEW_FROM_OBSERVER, MODIFY_OBSERVER, STORE_POINT_OF_VIEW, DELETE_POINTS_OF_VIEW, CREATE_PHOTOS_AT_POINTS_OF_VIEW, DETACH_3D_VIEW, ATTACH_3D_VIEW, DISPLAY_ALL_LEVELS, DISPLAY_SELECTED_LEVEL, MODIFY_3D_ATTRIBUTES, CREATE_PHOTO, CREATE_VIDEO, EXPORT_TO_OBJ, HELP, ABOUT
@@ -441,5 +276,3 @@ namespace HomeView {
         REMOVE_DAMAGED_ITEMS, REPLACE_DAMAGED_ITEMS, DO_NOT_OPEN_HOME
     }
 }
-
-

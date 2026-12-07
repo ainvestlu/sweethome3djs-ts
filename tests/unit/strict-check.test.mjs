@@ -129,7 +129,7 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
     'a.splice(0, 1 /* removeAll */);',                         // 4
     'var c = /* floatValue */d;',                              // 5
     'var e = f./* toArray */slice();',                         // 6
-    'for(let index12 = 0; index12 < a.length; index12++) {}',  // 7
+    'for (let index12 = 0; index12 < a.length; index12++) {}', // 7
     'var g = $java_lang_Object;',                              // 8
     '// a comment of several words /* not a marker */ is not a marker',  // 9
     'var h = 1; /* two words */',                              // 10
@@ -137,7 +137,7 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
     'var l = this.__com_eteks_sweethome3d_X_home;',            // 12: a mangled field
     'var m = 1; /* empty */ var n = /*empty*/ 2;',             // 13: a one-word comment of ours is no marker
     'var o = p /* erased method exists(java.lang.String) */;', // 14
-    'for(let i = 0; i < a.length; i++) {{',                    // 15: doubled loop braces
+    'for (let i = 0; i < a.length; i++) {{',                   // 15: doubled loop braces
     '};}',                                                     // 16
     '{ let array = xs; for (const x of array) { y(x); } }',    // 17: the for-each wrapper
     '((l1, l2) => l1.push.apply(l1, l2))(a, b);',              // 18: the addAll lambda
@@ -161,7 +161,7 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
       `${BAD}:4: JSweet method marker /* removeAll */`,
       `${BAD}:5: JSweet method marker /* floatValue */`,
       `${BAD}:6: JSweet method marker /* toArray */`,
-      `${BAD}:7: JSweet numbered loop index for(let index12`,
+      `${BAD}:7: JSweet numbered loop index for (let index12`,
       `${BAD}:8: JSweet $java_ name`,
       `${BAD}:11: JSweet method marker /*private*/`,
       `${BAD}:11: JSweet method marker /* Enum.name */`,
@@ -203,8 +203,8 @@ test('idiomProblems refuses typed @param and @return tags and @private tags (AP-
     ' * @return {@link Home} or null',           // 16: {@link} is prose, not a type
     ' * @param {@link X} y',                      // 17: the same in a param tag
     ' * Say {@param x} or @private here: prose in a sentence is not a tag',  // 18
-    ' * @class',                                  // 19: other tags are left alone
-    ' * @extends Base',                            // 20
+    ' * @author Emmanuel Puybaret',                 // 19: other tags are left alone
+    ' * @since 4.0',                                // 20
     ' */',                                         // 21
     '/** @param {string} one-liner doc block */',  // 22: a tag right after the opening of a one-line block is a tag too
     'var x = 1; // @param {string} n, @private',   // 23: a line comment, not a doc tag
@@ -312,5 +312,115 @@ test('styleProblems refuses a method without a return type, Array<T> and a local
     assert.deepEqual(styleProblems(root, [GOOD]), []);
     assert.deepEqual(styleProblems(root, [PLAN]), []);
     assert.deepEqual(styleProblems(root, []), []);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('styleProblems refuses the expression forms the core does not use (AP-T5, batch 2): a negated equality, a strict null test, a loose length test, a function called at once, a one-return block, a single-quoted string, a truthiness test of a nullable, a parameter property; the good forms are none', () => {
+  const bad = [
+    'class A {',                                                              // 1
+    '    constructor(private readonly p: number) { }',                         // 2: parameter property
+    '    m(a: string | null, b: string[], c: A | undefined): void {',          // 3
+    '        if (!(a === "x")) { }',                                           // 4: negated equality
+    '        if (a === null) { }',                                             // 5: strict null
+    '        if (a !== null) { }',                                             // 6: strict null
+    '        if (b.length == 0) { }',                                          // 7: loose length
+    '        const f = (() => 1)();',                                          // 8: function called at once
+    '        const g = () => { return 1; };',                                  // 9: one-return block
+    "        const h = 'text';",                                               // 10: single quotes
+    '        if (a) { }',                                                      // 11: truthiness of a nullable string
+    '        const i = c ? 1 : 2;',                                            // 12: truthiness of a nullable object
+    '        if (!a || c) { }',                                                // 13: both operands (one line, one report)
+    '    }',                                                                   // 14
+    '}',
+  ].join('\n') + '\n';
+  const good = [
+    'class A {',
+    '    private readonly p: number = 1;',
+    '    m(a: string | null, b: string[], c: A | undefined, n: number, t: boolean): void {',
+    '        if (a !== "x") { }',
+    '        if (a == null) { }',
+    '        if (a != null && c !== undefined) { }',
+    '        if (b.length === 0 || b.length !== 1) { }',
+    '        const g = () => 1;',
+    '        const h = "text";',
+    '        const q = \'say "hi"\';',                                         // a string that holds a double quote keeps single quotes
+    '        if (n) { }',                                                      // a plain number is not a nullable
+    '        if (!t) { }',
+    '    }',
+    '}',
+  ].join('\n') + '\n';
+  const { root } = tree({ [GOOD]: good, [BAD]: bad });
+  try {
+    assert.deepEqual(styleProblems(root, [GOOD]), []);
+    assert.deepEqual(styleProblems(root, [BAD]), [
+      `${BAD}:2: TypeScript parameter property`,
+      `${BAD}:4: negated equality`,
+      `${BAD}:5: strict null comparison`,
+      `${BAD}:6: strict null comparison`,
+      `${BAD}:7: loose length test`,
+      `${BAD}:8: function called at once`,
+      `${BAD}:9: arrow function with a block of one return`,
+      `${BAD}:10: single-quoted string`,
+      `${BAD}:11: truthiness test of a value that can be null`,
+      `${BAD}:12: truthiness test of a value that can be null`,
+      `${BAD}:13: truthiness test of a value that can be null`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('idiomProblems refuses the typed tags in every spelling, the JSweet type tags, a keyword glued to its parenthesis and JSweet\'s equals test (AP-T5, batch 2); PlanController.ts is exempt from the last three until batch 3', () => {
+  const text = [
+    '/**',                                          // 1
+    ' * @param{string} a',                           // 2: typed, no space
+    ' * @param b {string}',                          // 3: typed after the name
+    ' * @return{number}',                            // 4: typed, no space
+    ' * @param c the name',                           // 5: fine
+    ' * @class',                                      // 6
+    ' * @extends Base',                                // 7
+    ' * @enum',                                          // 8
+    ' * @property {Kind} NAME',                           // 9
+    ' * @type {number}',                                   // 10
+    ' */',                                                  // 11
+    'for(let i = 0; i < 2; i++) { }',                        // 12
+    'if (a) { } else if(b) { }',                              // 13: the second
+    'switch(a) { }',                                           // 14
+    'try { } catch(e) { }',                                     // 15
+    'x.format(a);  // before(this) is not a keyword',            // 16: not a keyword, a method
+    'if (a !== b && (a == null || !(a === b))) { }',               // 17: JSweet equals test
+    '// the plain forms: for (, if (, switch (, catch (',            // 18
+  ].join('\n') + '\n';
+  const PLAN = 'sh3djs/src/core/viewcontroller/PlanController.ts';
+  const { root } = tree({ [BAD]: text, [PLAN]: text });
+  try {
+    assert.deepEqual(idiomProblems(root, [BAD]), [
+      `${BAD}:2: typed @param tag`,
+      `${BAD}:3: typed @param tag`,
+      `${BAD}:4: typed @return tag`,
+      `${BAD}:6: JSweet type tag`,
+      `${BAD}:7: JSweet type tag`,
+      `${BAD}:8: JSweet type tag`,
+      `${BAD}:9: JSweet type tag`,
+      `${BAD}:10: JSweet type tag`,
+      `${BAD}:12: keyword without a space before its parenthesis`,
+      `${BAD}:13: keyword without a space before its parenthesis`,
+      `${BAD}:14: keyword without a space before its parenthesis`,
+      `${BAD}:15: keyword without a space before its parenthesis`,
+      `${BAD}:17: JSweet equals test`,
+    ]);
+    // PlanController.ts keeps the tags and the spacing until batch 3, but the typed tags and the equals test are refused there too
+    assert.deepEqual(idiomProblems(root, [PLAN]), [
+      `${PLAN}:2: typed @param tag`,
+      `${PLAN}:3: typed @param tag`,
+      `${PLAN}:4: typed @return tag`,
+      `${PLAN}:17: JSweet equals test`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('idiomProblems refuses trailing whitespace and blank lines at the end of a file (AP-T5, batch 2)', () => {
+  const { root } = tree({ [GOOD]: '/**\n *\n */\nvar a = 1;\n', [BAD]: '/**\n * \n */\nvar a = 1; \n\n' });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    assert.deepEqual(idiomProblems(root, [BAD]), [`${BAD}:5: trailing blank lines`, `${BAD}:2: trailing whitespace`, `${BAD}:4: trailing whitespace`]);
   } finally { rmSync(root, { recursive: true }); }
 });

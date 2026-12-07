@@ -23,7 +23,6 @@
  * @param application the instance of current application, or the preferences when there is none.
  * @param viewFactory a factory able to create views.
  * @param contentManager the content manager of the application.
- * @class
  * @author Emmanuel Puybaret
  */
 class HomeController implements Controller {

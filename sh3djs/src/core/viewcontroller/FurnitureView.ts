@@ -20,7 +20,6 @@
 /**
  * The view that displays the furniture of a home.
  * @author Emmanuel Puybaret
- * @class
  */
 interface FurnitureView extends TransferableView, ExportableView {
     /**
@@ -38,7 +37,6 @@ namespace FurnitureView {
 
     /**
      * The super type used to specify how furniture should be filtered in viewed furniture.
-     * @class
      */
     export interface FurnitureFilter {
         /**
@@ -48,5 +46,3 @@ namespace FurnitureView {
         include(home: Home, piece: HomePieceOfFurniture): boolean;
     }
 }
-
-

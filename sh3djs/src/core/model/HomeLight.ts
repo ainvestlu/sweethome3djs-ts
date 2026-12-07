@@ -33,7 +33,7 @@ class HomeLight extends HomePieceOfFurniture implements Light {
     ];
 
     /** The fields the page's recorder does not send (Java's transient ones and the cache). */
-    public static readonly __transients: string[] = ['shapeCache', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["shapeCache", "propertyChangeSupport"];
 
     // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
     private lightSources: LightSource[];
@@ -98,7 +98,7 @@ class HomeLight extends HomePieceOfFurniture implements Light {
      */
     private static isLightPropertiesArguments(args: HomeLight.LightPropertiesArguments | HomeLight.IdArguments):
             args is HomeLight.LightPropertiesArguments {
-        return args[1] instanceof Array || args[1] === null;
+        return args[1] instanceof Array || args[1] == null;
     }
 
     /**
@@ -207,4 +207,3 @@ namespace HomeLight {
     /** The arguments of any of the constructors. */
     export type Arguments = LightArguments | LightPropertiesArguments | IdArguments | IdPropertiesArguments;
 }
-

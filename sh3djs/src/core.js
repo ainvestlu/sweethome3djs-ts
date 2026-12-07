@@ -169,7 +169,7 @@ System.arraycopy = function(srcPts, srcOff, dstPts, dstOff, size) {
       dstPts[dstOff++] = srcPts[srcOff++];
     }
   } else {
-    // In case copied items overlap  
+    // In case copied items overlap
     var tmp = srcPts.slice(srcOff, srcOff + size);
     for (var i = 0; i < size; i++) {
       dstPts[dstOff++] = tmp[i];
@@ -484,10 +484,10 @@ Collator.compareAt = function(source, target, strength) {
   if (source == null || target == null) {
     throw new TypeError("Collator.compare: a null string");
   }
-  var collator = Collator.intlCollators [strength];
+  var collator = Collator.intlCollators[strength];
   if (collator === undefined) {
     collator = new Intl.Collator(undefined, { sensitivity: ["base", "accent", "variant"] [strength] });
-    Collator.intlCollators [strength] = collator;
+    Collator.intlCollators[strength] = collator;
   }
   var result = collator.compare(source, target);
   return result < 0 ? -1 : (result > 0 ? 1 : 0);
@@ -882,6 +882,12 @@ Float.equals = function(value1, value2) {
   return value1 == null ? value2 == null : value2 != null && Object.is(value1, value2);
 }
 
+/**
+ * Double class.
+ * Adapted from java.lang.Double
+ * @class
+ * @ignore
+ */
 var Double = {}
 
 /**
@@ -957,7 +963,7 @@ Currency.getInstance = function(currencyCode) {
     throw new IllegalArgumentException('The country code: "' + currencyCode.substring(0, 2) + '" is not a valid ISO 3166 code');
   }
   for (var i = 0; i < Currency.fractionDigits.length; i++) {
-    var entry = Currency.fractionDigits [i];
+    var entry = Currency.fractionDigits[i];
     var colon = entry.indexOf(":");
     if ((" " + entry.substring(colon + 1) + " ").indexOf(" " + currencyCode + " ") >= 0) {
       var fractionDigits = parseInt(entry.substring(0, colon), 10);
@@ -2240,7 +2246,7 @@ function JavaHashMapKeys(copiedKeys) {
     }
     this.initialCapacity = capacity;
     for (var i = 0; i < copiedKeys.length; i++) {
-      this.put(copiedKeys [i]);
+      this.put(copiedKeys[i]);
     }
     this.modCount = 0;
   }
@@ -2497,9 +2503,9 @@ JavaHashMapKeys.balanceDeletion = function(root, x) {
  */
 JavaHashMapKeys.prototype.moveRootToFront = function(root) {
   var index = (this.table.length - 1) & root.hash;
-  var first = this.table [index];
+  var first = this.table[index];
   if (root !== first) {
-    this.table [index] = root;
+    this.table[index] = root;
     var rp = root.prev;
     var rn = root.next;
     if (rn !== null) {
@@ -2581,7 +2587,7 @@ JavaHashMapKeys.prototype.resize = function() {
   }
   this.table = table;
   for (var j = 0; j < oldCapacity; j++) {
-    var first = oldTable [j];
+    var first = oldTable[j];
     if (first === null) {
       continue;
     }
@@ -2622,15 +2628,15 @@ JavaHashMapKeys.prototype.resize = function() {
       hiTail.next = null;
     }
     if (!first.tree) {
-      table [j] = loHead;
-      table [j + oldCapacity] = hiHead;
+      table[j] = loHead;
+      table[j + oldCapacity] = hiHead;
     } else {
       // TreeNode.split: a half of 6 nodes or fewer is a list again, a bigger one stays the tree it was when the other half is empty, else it is built again
       if (loHead !== null) {
         if (loCount <= 6) {
-          table [j] = JavaHashMapKeys.untreeify(loHead);
+          table[j] = JavaHashMapKeys.untreeify(loHead);
         } else {
-          table [j] = loHead;
+          table[j] = loHead;
           if (hiHead !== null) {
             this.treeify(loHead);
           }
@@ -2638,9 +2644,9 @@ JavaHashMapKeys.prototype.resize = function() {
       }
       if (hiHead !== null) {
         if (hiCount <= 6) {
-          table [j + oldCapacity] = JavaHashMapKeys.untreeify(hiHead);
+          table[j + oldCapacity] = JavaHashMapKeys.untreeify(hiHead);
         } else {
-          table [j + oldCapacity] = hiHead;
+          table[j + oldCapacity] = hiHead;
           if (loHead !== null) {
             this.treeify(hiHead);
           }
@@ -2658,7 +2664,7 @@ JavaHashMapKeys.prototype.find = function(key) {
   if (this.table.length === 0) {
     return null;
   }
-  for (var e = this.table [(this.table.length - 1) & JavaHashMapKeys.hash(key)]; e !== null; e = e.next) {
+  for (var e = this.table[(this.table.length - 1) & JavaHashMapKeys.hash(key)]; e !== null; e = e.next) {
     if (e.key === key) {
       return e;
     }
@@ -2695,9 +2701,9 @@ JavaHashMapKeys.prototype.put = function(key) {
   }
   var hash = JavaHashMapKeys.hash(key);
   var index = (this.table.length - 1) & hash;
-  var first = this.table [index];
+  var first = this.table[index];
   if (first === null) {
-    this.table [index] = JavaHashMapKeys.node(key, hash, null, false);
+    this.table[index] = JavaHashMapKeys.node(key, hash, null, false);
   } else if (first.tree) {
     var root = first;
     while (root.parent !== null) {
@@ -2754,7 +2760,7 @@ JavaHashMapKeys.prototype.putAll = function(keys) {
     this.resize();
   }
   for (var i = 0; i < keys.length; i++) {
-    this.put(keys [i]);
+    this.put(keys[i]);
   }
 }
 
@@ -2768,7 +2774,7 @@ JavaHashMapKeys.prototype.treeifyBin = function(index) {
   } else {
     var head = null;
     var tail = null;
-    for (var e = this.table [index]; e !== null; e = e.next) {
+    for (var e = this.table[index]; e !== null; e = e.next) {
       var p = JavaHashMapKeys.node(e.key, e.hash, null, true);
       if (tail === null) {
         head = p;
@@ -2778,7 +2784,7 @@ JavaHashMapKeys.prototype.treeifyBin = function(index) {
       }
       tail = p;
     }
-    this.table [index] = head;
+    this.table[index] = head;
     this.treeify(head);
   }
 }
@@ -2795,10 +2801,10 @@ JavaHashMapKeys.prototype.remove = function(key) {
   var index = (this.table.length - 1) & node.hash;
   if (node.tree) {
     this.removeTreeNode(node, index);
-  } else if (this.table [index] === node) {
-    this.table [index] = node.next;
+  } else if (this.table[index] === node) {
+    this.table[index] = node.next;
   } else {
-    var p = this.table [index];
+    var p = this.table[index];
     while (p.next !== node) {
       p = p.next;
     }
@@ -2815,12 +2821,12 @@ JavaHashMapKeys.prototype.remove = function(key) {
  */
 JavaHashMapKeys.prototype.removeTreeNode = function(node, index) {
   var table = this.table;
-  var first = table [index];
+  var first = table[index];
   var root = first;
   var succ = node.next;
   var pred = node.prev;
   if (pred === null) {
-    table [index] = first = succ;
+    table[index] = first = succ;
   } else {
     pred.next = succ;
   }
@@ -2835,7 +2841,7 @@ JavaHashMapKeys.prototype.removeTreeNode = function(node, index) {
   }
   var rl;
   if (root.right === null || (rl = root.left) === null || rl.left === null) {
-    table [index] = JavaHashMapKeys.untreeify(first);
+    table[index] = JavaHashMapKeys.untreeify(first);
     return;
   }
   var p = node, pl = node.left, pr = node.right, replacement;
@@ -2920,7 +2926,7 @@ JavaHashMapKeys.prototype.removeTreeNode = function(node, index) {
 JavaHashMapKeys.prototype.order = function() {
   var keys = [];
   for (var i = 0; i < this.table.length; i++) {
-    for (var e = this.table [i]; e !== null; e = e.next) {
+    for (var e = this.table[i]; e !== null; e = e.next) {
       keys.push(e.key);
     }
   }
@@ -2935,7 +2941,7 @@ JavaHashMapKeys.prototype.order = function() {
 JavaHashMapKeys.orderOf = function(keys) {
   var map = new JavaHashMapKeys();
   for (var i = 0; i < keys.length; i++) {
-    map.put(keys [i]);
+    map.put(keys[i]);
   }
   return map.order();
 }
@@ -3034,7 +3040,7 @@ JavaKeySet.prototype.iterator = function() {
         if (index >= keys.length) {
           throw new NoSuchElementException();
         }
-        return keys [index++];
+        return keys[index++];
       }
     };
 }
@@ -3113,9 +3119,9 @@ PropertyChangeSupport.prototype.getPropertyChangeListeners = function(propertyNa
     var listeners = this.getListeners(null);
     var entries = this.getEntriesInHashMapOrder();
     for (var i = 0; i < entries.length; i++) {
-      if (entries [i].name !== null) {
-        for (var j = 0; j < entries [i].listeners.length; j++) {
-          listeners.push(new PropertyChangeListenerProxy(entries [i].name, entries [i].listeners [j]));
+      if (entries[i].name !== null) {
+        for (var j = 0; j < entries[i].listeners.length; j++) {
+          listeners.push(new PropertyChangeListenerProxy(entries[i].name, entries[i].listeners [j]));
         }
       }
     }
@@ -3164,8 +3170,8 @@ PropertyChangeSupport.prototype.getListeners = function(name) {
 PropertyChangeSupport.prototype.getEntry = function(name) {
   if (this.map !== null) {
     for (var i = 0; i < this.map.entries.length; i++) {
-      if (this.map.entries [i].name === name) {
-        return this.map.entries [i];
+      if (this.map.entries[i].name === name) {
+        return this.map.entries[i];
       }
     }
   }
@@ -3224,7 +3230,7 @@ PropertyChangeSupport.prototype.getEntriesInHashMapOrder = function() {
   }
   var map = this.map;
   return map.keys.order().map(function(name) {
-      return map.entries [map.entries.map(function(entry) {
+      return map.entries[map.entries.map(function(entry) {
           return entry.name;
         }).indexOf(name)];
     });
@@ -3262,7 +3268,7 @@ StringWriter.prototype.write = function(string) {
  * Returns the string stored in buffer.
  * @return {string} string
  */
-StringWriter.prototype.toString = function(string) {
+StringWriter.prototype.toString = function() {
   return this.buffer;
 }
 
@@ -3275,7 +3281,7 @@ StringWriter.prototype.toString = function(string) {
  * @ignore
  */
 function Format() {
-} 
+}
 
 Format.prototype.format = function(object) {
   return "" + object;
@@ -3284,7 +3290,7 @@ Format.prototype.format = function(object) {
 /**
  * Returns the object parsed from the given string and updates optional parse position.
  * @param {string} string
- * @param {ParsePosition} [parsePosition] 
+ * @param {ParsePosition} [parsePosition]
  * @return the parsed object or if the string can't be parsed, <code>null</code> when position is given
  *              or throws a ParseException if position isn't given
  */
@@ -3303,7 +3309,7 @@ Format.prototype.parseObject = function(string, position) {
 /**
  * Returns the date or number parsed from the given string and updates optional parse position.
  * @param {string} string a date or number with English notation
- * @param {ParsePosition} [parsePosition] 
+ * @param {ParsePosition} [parsePosition]
  * @return the parsed date or number or if the string can't be parsed, <code>null</code> when position is given
  *              or throws a ParseException if position isn't given
  */
@@ -3313,9 +3319,9 @@ Format.prototype.parse = function(string, position) {
       : string.substring(position.getIndex());
   var value = Date.parse(s);
   if (isNaN(value)) {
-    var value = parseInt(s);
+    value = parseInt(s);
     if (isNaN(value)) {
-      var value = parseFloat(s);
+      value = parseFloat(s);
       if (isNaN(value)) {
         if (position === undefined) {
           throw new ParseException(s, 0);
@@ -3324,7 +3330,7 @@ Format.prototype.parse = function(string, position) {
         }
       }
     }
-  } 
+  }
   if (position !== undefined) {
     position.setIndex(string.length);
   }
@@ -3335,8 +3341,8 @@ Format.prototype.clone = function() {
   var clone = Object.create(this);
   for (var attribute in this) {
     if (this.hasOwnProperty(attribute)) {
-      clone [attribute] = this [attribute];
-    } 
+      clone[attribute] = this[attribute];
+    }
   }
   return clone;
 }
@@ -3416,14 +3422,14 @@ NumberFormat.prototype.getMaximumFractionDigits = function() {
 }
 
 /**
- * @return {NumberFormat} 
+ * @return {NumberFormat}
  */
 NumberFormat.getIntegerInstance = function() {
   return new IntegerFormat();
 }
 
 /**
- * @return {NumberFormat} 
+ * @return {NumberFormat}
  */
 NumberFormat.getCurrencyInstance = function() {
   return new CurrencyFormat();
@@ -3442,7 +3448,7 @@ NumberFormat.getCurrencyInstance = function() {
 function DecimalFormat(pattern) {
   NumberFormat.call(this);
   this.checkLocaleChange();
-  
+
   var minimumFractionDigits = 0;
   var maximumFractionDigits = 2;
   if (pattern !== undefined && pattern.trim() != "") {
@@ -3474,11 +3480,11 @@ function DecimalFormat(pattern) {
       this.positivePrefix = this.negativePrefix = part.substring(0, Math.min(part.indexOf('#'), part.indexOf('0')));
     }
   }
-  
+
   if (maximumFractionDigits < minimumFractionDigits) {
     maximumFractionDigits = minimumFractionDigits;
   }
-  
+
   this.setMinimumFractionDigits(minimumFractionDigits);
   this.setMaximumFractionDigits(maximumFractionDigits);
 }
@@ -3500,7 +3506,7 @@ DecimalFormat.prototype.format = function(number) {
       maximumFractionDigits: this.getMaximumFractionDigits(),
       positivePrefix: this.positivePrefix,
       negativePrefix: this.negativePrefix,
-    }); 
+    });
   return formattedNumber;
 }
 
@@ -3528,12 +3534,12 @@ DecimalFormat.prototype.checkLocaleChange = function() {
   // Instantiate format if locale changed
   if (Locale.getDefault() != this.formatLocale) {
     this.formatLocale = Locale.getDefault();
-    this.decimalSeparator = this.formatLocale.match(/(bg|cs|de|el|es|fi|fr|hu|in|it|nl|pl|pt|ru|sl|sr|sv|uk|vi)(_\w\w)?/) 
+    this.decimalSeparator = this.formatLocale.match(/(bg|cs|de|el|es|fi|fr|hu|in|it|nl|pl|pt|ru|sl|sr|sv|uk|vi)(_\w\w)?/)
         ? ","
         : this.formatLocale.match(/(ar)(_\w\w)?/)
             ? "٫"
             : ".";
-    this.groupingSeparator = this.formatLocale.match(/(bg|cs|fi|fr|hu|pl|ru|sv|uk)(_\w\w)?/) 
+    this.groupingSeparator = this.formatLocale.match(/(bg|cs|fi|fr|hu|pl|ru|sv|uk)(_\w\w)?/)
         ? "\u00a0"
         : this.formatLocale.match(/(de|el|es|in|it|nl|pt|sl|sr|vi)(_\w\w)?/)
             ? "."
@@ -3544,7 +3550,7 @@ DecimalFormat.prototype.checkLocaleChange = function() {
 }
 
 /**
- * Returns <code>toLocaleString</code> fixed for environments where <code>options</code> 
+ * Returns <code>toLocaleString</code> fixed for environments where <code>options</code>
  * are not supported (mainly Safari 8/9).
  * @param {number} number
  * @param {string} groupingSeparator
@@ -3563,7 +3569,7 @@ function toLocaleStringUniversal(number, groupingSeparator, groupingUsed, decima
   if (decimalSeparatorIndex === -1) {
     decimalSeparatorIndex = formattedNumber.length;
   }
-  
+
   if (options.maximumFractionDigits === 0) {
     if (decimalSeparatorIndex < formattedNumber.length) {
       // Remove last decimals
@@ -3574,14 +3580,14 @@ function toLocaleStringUniversal(number, groupingSeparator, groupingUsed, decima
     // Limit decimals to the required maximum using an integer with the right number of digits
     formattedNumber = Math.round(number * Math.pow(10, options.maximumFractionDigits)).toString();
     if (Math.abs(number) < 1) {
-      formattedNumber = number > 0 
-          ? '0.' + formattedNumber 
+      formattedNumber = number > 0
+          ? '0.' + formattedNumber
           : '-0.' + formattedNumber.substring(1);
     } else {
       formattedNumber = formattedNumber.substring(0, decimalSeparatorIndex) + '.' + formattedNumber.substring(decimalSeparatorIndex);
     }
   }
-  
+
   // Add a decimal separator if needed followed by the required number of zeros
   if (options.minimumFractionDigits > 0) {
     if (decimalSeparatorIndex === formattedNumber.length) {
@@ -3591,20 +3597,20 @@ function toLocaleStringUniversal(number, groupingSeparator, groupingUsed, decima
       formattedNumber += '0';
     }
   }
-  
+
   if (decimalSeparatorIndex > 3) {
     if (formattedNumber.indexOf(',') === -1) {
       if (groupingUsed) {
         // Add missing grouping separator
         for (var groupingSeparatorIndex = decimalSeparatorIndex - 3; groupingSeparatorIndex > (number > 0 ? 0 : 1); groupingSeparatorIndex -= 3) {
-          formattedNumber = formattedNumber.substring(0, groupingSeparatorIndex) + ',' + formattedNumber.substring(groupingSeparatorIndex); 
+          formattedNumber = formattedNumber.substring(0, groupingSeparatorIndex) + ',' + formattedNumber.substring(groupingSeparatorIndex);
           decimalSeparatorIndex++;
         }
       }
     } else if (!groupingUsed) {
       // Remove grouping separator
       formattedNumber = formattedNumber.replace(/\,/g, "");
-    } 
+    }
   }
 
   formattedNumber = formattedNumber.replace(".", "#");
@@ -3646,13 +3652,13 @@ function parseLocalizedNumber(string, parsePosition, options) {
     string = string.replace(negativePrefix, "-");
   }
 
-  var numberRegExp = integer 
+  var numberRegExp = integer
       ? /\d+/g
-      : new RegExp("^\\-?" 
-            + "((\\d+\\" + decimalSeparator + "?\\d*)" 
+      : new RegExp("^\\-?"
+            + "((\\d+\\" + decimalSeparator + "?\\d*)"
             + "|(\\" + decimalSeparator + "\\d+))", "g"); // Same as /^\-?((\d+\.?\d*)|(\.\d+))/g
-  if (numberRegExp.test(string) 
-      && numberRegExp.lastIndex > 0) {      
+  if (numberRegExp.test(string)
+      && numberRegExp.lastIndex > 0) {
     string = string.substring(0, numberRegExp.lastIndex);
     var number = integer
         ? parseInt(string)
@@ -3661,7 +3667,7 @@ function parseLocalizedNumber(string, parsePosition, options) {
     return number;
   } else {
     return null;
-  } 
+  }
 }
 
 /**
@@ -3686,9 +3692,9 @@ IntegerFormat.prototype.format = function(number) {
   if (number == null) {
     return '';
   }
-  return toLocaleStringUniversal(number, "", false, "", {maximumFractionDigits: 0}); 
+  return toLocaleStringUniversal(number, "", false, "", {maximumFractionDigits: 0});
 }
-  
+
 /**
  * @return {number}
  */
@@ -3718,8 +3724,8 @@ CurrencyFormat.prototype.constructor = CurrencyFormat;
  */
 CurrencyFormat.prototype.format = function(number) {
   try {
-    var priceFormat = new Intl.NumberFormat(Locale.getDefault().replace('_', '-'), { 
-        style: "currency", 
+    var priceFormat = new Intl.NumberFormat(Locale.getDefault().replace('_', '-'), {
+        style: "currency",
         currency: this.currency});
     return priceFormat.format(number);
   } catch(ex) {
@@ -3736,7 +3742,7 @@ CurrencyFormat.prototype.format = function(number) {
     this.setMinimumFractionDigits(fractionDigits);
     this.setMaximumFractionDigits(fractionDigits);
     var price = DecimalFormat.prototype.format.call(this, number);
-    
+
     var formatLocale = Locale.getDefault();
     if (formatLocale === null || formatLocale.indexOf("en") == 0) {
       price = this.currency + price;
@@ -3744,9 +3750,9 @@ CurrencyFormat.prototype.format = function(number) {
       price += " " + this.currency;
     }
     return price;
-  }  
+  }
 }
-  
+
 /**
  * @param {string} currency
  */
@@ -3809,7 +3815,7 @@ var UUID = {}
  */
 UUID.randomUUID = function() {
   if (self.crypto && typeof(self.crypto.randomUUID) === "function") {
-	return crypto.randomUUID();
+    return crypto.randomUUID();
   } else {
     // From https://stackoverflow.com/questions/105034/how-to-create-guid-uuid
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -3930,7 +3936,7 @@ Math.signum = function (value) {
 var KeyStroke = {}
 
 /**
- * Returns a string describing the key event in parameter. 
+ * Returns a string describing the key event in parameter.
  * @param {KeyboardEvent} ev
  * @param {string} [keyEventType] "keyup", "keydown" or "keypress"
  * @return {string} a string describing the key stroke event
@@ -3938,105 +3944,105 @@ var KeyStroke = {}
 KeyStroke.getKeyStrokeForEvent = function(ev, keyEventType) {
   if (KeyStroke.KEY_CODE_TEXTS === undefined) {
     KeyStroke.KEY_CODE_TEXTS = new Array(223);
-    KeyStroke.KEY_CODE_TEXTS [8]  = "BACK_SPACE";
-    KeyStroke.KEY_CODE_TEXTS [9]  = "TAB";
-    KeyStroke.KEY_CODE_TEXTS [13] = "ENTER";
-    KeyStroke.KEY_CODE_TEXTS [16] = "SHIFT";
-    KeyStroke.KEY_CODE_TEXTS [17] = "CONTROL";
-    KeyStroke.KEY_CODE_TEXTS [18] = "ALT";
-    KeyStroke.KEY_CODE_TEXTS [19] = "PAUSE";
-    KeyStroke.KEY_CODE_TEXTS [20] = "CAPS_LOCK";
-    KeyStroke.KEY_CODE_TEXTS [27] = "ESCAPE";
-    KeyStroke.KEY_CODE_TEXTS [33] = "PAGE_UP";
-    KeyStroke.KEY_CODE_TEXTS [34] = "PAGE_DOWN";
-    KeyStroke.KEY_CODE_TEXTS [35] = "END";
-    KeyStroke.KEY_CODE_TEXTS [36] = "HOME";
-    KeyStroke.KEY_CODE_TEXTS [37] = "LEFT";
-    KeyStroke.KEY_CODE_TEXTS [38] = "UP";
-    KeyStroke.KEY_CODE_TEXTS [39] = "RIGHT";
-    KeyStroke.KEY_CODE_TEXTS [40] = "DOWN";
-    KeyStroke.KEY_CODE_TEXTS [45] = "INSERT";
-    KeyStroke.KEY_CODE_TEXTS [46] = "DELETE";
-    KeyStroke.KEY_CODE_TEXTS [48] = "0";
-    KeyStroke.KEY_CODE_TEXTS [49] = "1";
-    KeyStroke.KEY_CODE_TEXTS [50] = "2";
-    KeyStroke.KEY_CODE_TEXTS [51] = "3";
-    KeyStroke.KEY_CODE_TEXTS [52] = "4";
-    KeyStroke.KEY_CODE_TEXTS [53] = "5";
-    KeyStroke.KEY_CODE_TEXTS [54] = "6";
-    KeyStroke.KEY_CODE_TEXTS [55] = "7";
-    KeyStroke.KEY_CODE_TEXTS [56] = "8";
-    KeyStroke.KEY_CODE_TEXTS [57] = "9";
-    KeyStroke.KEY_CODE_TEXTS [65] = "A";
-    KeyStroke.KEY_CODE_TEXTS [66] = "B";
-    KeyStroke.KEY_CODE_TEXTS [67] = "C";
-    KeyStroke.KEY_CODE_TEXTS [68] = "D";
-    KeyStroke.KEY_CODE_TEXTS [69] = "E";
-    KeyStroke.KEY_CODE_TEXTS [70] = "F";
-    KeyStroke.KEY_CODE_TEXTS [71] = "G";
-    KeyStroke.KEY_CODE_TEXTS [72] = "H";
-    KeyStroke.KEY_CODE_TEXTS [73] = "I";
-    KeyStroke.KEY_CODE_TEXTS [74] = "J";
-    KeyStroke.KEY_CODE_TEXTS [75] = "K";
-    KeyStroke.KEY_CODE_TEXTS [76] = "L";
-    KeyStroke.KEY_CODE_TEXTS [77] = "M";
-    KeyStroke.KEY_CODE_TEXTS [78] = "N";
-    KeyStroke.KEY_CODE_TEXTS [79] = "O";
-    KeyStroke.KEY_CODE_TEXTS [80] = "P";
-    KeyStroke.KEY_CODE_TEXTS [81] = "Q";
-    KeyStroke.KEY_CODE_TEXTS [82] = "R";
-    KeyStroke.KEY_CODE_TEXTS [83] = "S";
-    KeyStroke.KEY_CODE_TEXTS [84] = "T";
-    KeyStroke.KEY_CODE_TEXTS [85] = "U";
-    KeyStroke.KEY_CODE_TEXTS [86] = "V";
-    KeyStroke.KEY_CODE_TEXTS [87] = "W";
-    KeyStroke.KEY_CODE_TEXTS [88] = "X";
-    KeyStroke.KEY_CODE_TEXTS [89] = "Y";
-    KeyStroke.KEY_CODE_TEXTS [90] = "Z";
-    KeyStroke.KEY_CODE_TEXTS [91] = "META";
-    KeyStroke.KEY_CODE_TEXTS [92] = "META";
-    KeyStroke.KEY_CODE_TEXTS [96] = "NUMPAD0";
-    KeyStroke.KEY_CODE_TEXTS [97] = "NUMPAD1";
-    KeyStroke.KEY_CODE_TEXTS [98] = "NUMPAD2";
-    KeyStroke.KEY_CODE_TEXTS [99] = "NUMPAD3";
-    KeyStroke.KEY_CODE_TEXTS [100] = "NUMPAD4";
-    KeyStroke.KEY_CODE_TEXTS [101] = "NUMPAD5";
-    KeyStroke.KEY_CODE_TEXTS [102] = "NUMPAD6";
-    KeyStroke.KEY_CODE_TEXTS [103] = "NUMPAD7";
-    KeyStroke.KEY_CODE_TEXTS [104] = "NUMPAD8";
-    KeyStroke.KEY_CODE_TEXTS [105] = "NUMPAD9";
-    KeyStroke.KEY_CODE_TEXTS [106] = "MULTIPLY";
-    KeyStroke.KEY_CODE_TEXTS [107] = "ADD";
-    KeyStroke.KEY_CODE_TEXTS [109] = "VK_SUBTRACT";
-    KeyStroke.KEY_CODE_TEXTS [110] = "VK_DECIMAL";
-    KeyStroke.KEY_CODE_TEXTS [111] = "VK_DIVIDE";
-    KeyStroke.KEY_CODE_TEXTS [112] = "F1";
-    KeyStroke.KEY_CODE_TEXTS [113] = "F2";
-    KeyStroke.KEY_CODE_TEXTS [114] = "F3";
-    KeyStroke.KEY_CODE_TEXTS [115] = "F4";
-    KeyStroke.KEY_CODE_TEXTS [116] = "F5";
-    KeyStroke.KEY_CODE_TEXTS [117] = "F6";
-    KeyStroke.KEY_CODE_TEXTS [118] = "F7";
-    KeyStroke.KEY_CODE_TEXTS [119] = "F8";
-    KeyStroke.KEY_CODE_TEXTS [120] = "F9";
-    KeyStroke.KEY_CODE_TEXTS [121] = "F10";
-    KeyStroke.KEY_CODE_TEXTS [122] = "F11";
-    KeyStroke.KEY_CODE_TEXTS [123] = "F12";
-    KeyStroke.KEY_CODE_TEXTS [144] = "VK_NUM_LOCK";
-    KeyStroke.KEY_CODE_TEXTS [145] = "VK_SCROLL_LOCK";
-    KeyStroke.KEY_CODE_TEXTS [186] = "VK_SEMICOLON";
-    KeyStroke.KEY_CODE_TEXTS [187] = "VK_EQUALS";
-    KeyStroke.KEY_CODE_TEXTS [188] = "VK_COMMA";
-    KeyStroke.KEY_CODE_TEXTS [190] = "VK_PERIOD";
-    KeyStroke.KEY_CODE_TEXTS [191] = "VK_SLASH";
-    KeyStroke.KEY_CODE_TEXTS [219] = "VK_OPEN_BRACKET";
-    KeyStroke.KEY_CODE_TEXTS [220] = "VK_BACK_SLASH";
-    KeyStroke.KEY_CODE_TEXTS [221] = "VK_CLOSE_BRACKET";
-    KeyStroke.KEY_CODE_TEXTS [222] = "VK_QUOTE";
+    KeyStroke.KEY_CODE_TEXTS[8]  = "BACK_SPACE";
+    KeyStroke.KEY_CODE_TEXTS[9]  = "TAB";
+    KeyStroke.KEY_CODE_TEXTS[13] = "ENTER";
+    KeyStroke.KEY_CODE_TEXTS[16] = "SHIFT";
+    KeyStroke.KEY_CODE_TEXTS[17] = "CONTROL";
+    KeyStroke.KEY_CODE_TEXTS[18] = "ALT";
+    KeyStroke.KEY_CODE_TEXTS[19] = "PAUSE";
+    KeyStroke.KEY_CODE_TEXTS[20] = "CAPS_LOCK";
+    KeyStroke.KEY_CODE_TEXTS[27] = "ESCAPE";
+    KeyStroke.KEY_CODE_TEXTS[33] = "PAGE_UP";
+    KeyStroke.KEY_CODE_TEXTS[34] = "PAGE_DOWN";
+    KeyStroke.KEY_CODE_TEXTS[35] = "END";
+    KeyStroke.KEY_CODE_TEXTS[36] = "HOME";
+    KeyStroke.KEY_CODE_TEXTS[37] = "LEFT";
+    KeyStroke.KEY_CODE_TEXTS[38] = "UP";
+    KeyStroke.KEY_CODE_TEXTS[39] = "RIGHT";
+    KeyStroke.KEY_CODE_TEXTS[40] = "DOWN";
+    KeyStroke.KEY_CODE_TEXTS[45] = "INSERT";
+    KeyStroke.KEY_CODE_TEXTS[46] = "DELETE";
+    KeyStroke.KEY_CODE_TEXTS[48] = "0";
+    KeyStroke.KEY_CODE_TEXTS[49] = "1";
+    KeyStroke.KEY_CODE_TEXTS[50] = "2";
+    KeyStroke.KEY_CODE_TEXTS[51] = "3";
+    KeyStroke.KEY_CODE_TEXTS[52] = "4";
+    KeyStroke.KEY_CODE_TEXTS[53] = "5";
+    KeyStroke.KEY_CODE_TEXTS[54] = "6";
+    KeyStroke.KEY_CODE_TEXTS[55] = "7";
+    KeyStroke.KEY_CODE_TEXTS[56] = "8";
+    KeyStroke.KEY_CODE_TEXTS[57] = "9";
+    KeyStroke.KEY_CODE_TEXTS[65] = "A";
+    KeyStroke.KEY_CODE_TEXTS[66] = "B";
+    KeyStroke.KEY_CODE_TEXTS[67] = "C";
+    KeyStroke.KEY_CODE_TEXTS[68] = "D";
+    KeyStroke.KEY_CODE_TEXTS[69] = "E";
+    KeyStroke.KEY_CODE_TEXTS[70] = "F";
+    KeyStroke.KEY_CODE_TEXTS[71] = "G";
+    KeyStroke.KEY_CODE_TEXTS[72] = "H";
+    KeyStroke.KEY_CODE_TEXTS[73] = "I";
+    KeyStroke.KEY_CODE_TEXTS[74] = "J";
+    KeyStroke.KEY_CODE_TEXTS[75] = "K";
+    KeyStroke.KEY_CODE_TEXTS[76] = "L";
+    KeyStroke.KEY_CODE_TEXTS[77] = "M";
+    KeyStroke.KEY_CODE_TEXTS[78] = "N";
+    KeyStroke.KEY_CODE_TEXTS[79] = "O";
+    KeyStroke.KEY_CODE_TEXTS[80] = "P";
+    KeyStroke.KEY_CODE_TEXTS[81] = "Q";
+    KeyStroke.KEY_CODE_TEXTS[82] = "R";
+    KeyStroke.KEY_CODE_TEXTS[83] = "S";
+    KeyStroke.KEY_CODE_TEXTS[84] = "T";
+    KeyStroke.KEY_CODE_TEXTS[85] = "U";
+    KeyStroke.KEY_CODE_TEXTS[86] = "V";
+    KeyStroke.KEY_CODE_TEXTS[87] = "W";
+    KeyStroke.KEY_CODE_TEXTS[88] = "X";
+    KeyStroke.KEY_CODE_TEXTS[89] = "Y";
+    KeyStroke.KEY_CODE_TEXTS[90] = "Z";
+    KeyStroke.KEY_CODE_TEXTS[91] = "META";
+    KeyStroke.KEY_CODE_TEXTS[92] = "META";
+    KeyStroke.KEY_CODE_TEXTS[96] = "NUMPAD0";
+    KeyStroke.KEY_CODE_TEXTS[97] = "NUMPAD1";
+    KeyStroke.KEY_CODE_TEXTS[98] = "NUMPAD2";
+    KeyStroke.KEY_CODE_TEXTS[99] = "NUMPAD3";
+    KeyStroke.KEY_CODE_TEXTS[100] = "NUMPAD4";
+    KeyStroke.KEY_CODE_TEXTS[101] = "NUMPAD5";
+    KeyStroke.KEY_CODE_TEXTS[102] = "NUMPAD6";
+    KeyStroke.KEY_CODE_TEXTS[103] = "NUMPAD7";
+    KeyStroke.KEY_CODE_TEXTS[104] = "NUMPAD8";
+    KeyStroke.KEY_CODE_TEXTS[105] = "NUMPAD9";
+    KeyStroke.KEY_CODE_TEXTS[106] = "MULTIPLY";
+    KeyStroke.KEY_CODE_TEXTS[107] = "ADD";
+    KeyStroke.KEY_CODE_TEXTS[109] = "VK_SUBTRACT";
+    KeyStroke.KEY_CODE_TEXTS[110] = "VK_DECIMAL";
+    KeyStroke.KEY_CODE_TEXTS[111] = "VK_DIVIDE";
+    KeyStroke.KEY_CODE_TEXTS[112] = "F1";
+    KeyStroke.KEY_CODE_TEXTS[113] = "F2";
+    KeyStroke.KEY_CODE_TEXTS[114] = "F3";
+    KeyStroke.KEY_CODE_TEXTS[115] = "F4";
+    KeyStroke.KEY_CODE_TEXTS[116] = "F5";
+    KeyStroke.KEY_CODE_TEXTS[117] = "F6";
+    KeyStroke.KEY_CODE_TEXTS[118] = "F7";
+    KeyStroke.KEY_CODE_TEXTS[119] = "F8";
+    KeyStroke.KEY_CODE_TEXTS[120] = "F9";
+    KeyStroke.KEY_CODE_TEXTS[121] = "F10";
+    KeyStroke.KEY_CODE_TEXTS[122] = "F11";
+    KeyStroke.KEY_CODE_TEXTS[123] = "F12";
+    KeyStroke.KEY_CODE_TEXTS[144] = "VK_NUM_LOCK";
+    KeyStroke.KEY_CODE_TEXTS[145] = "VK_SCROLL_LOCK";
+    KeyStroke.KEY_CODE_TEXTS[186] = "VK_SEMICOLON";
+    KeyStroke.KEY_CODE_TEXTS[187] = "VK_EQUALS";
+    KeyStroke.KEY_CODE_TEXTS[188] = "VK_COMMA";
+    KeyStroke.KEY_CODE_TEXTS[190] = "VK_PERIOD";
+    KeyStroke.KEY_CODE_TEXTS[191] = "VK_SLASH";
+    KeyStroke.KEY_CODE_TEXTS[219] = "VK_OPEN_BRACKET";
+    KeyStroke.KEY_CODE_TEXTS[220] = "VK_BACK_SLASH";
+    KeyStroke.KEY_CODE_TEXTS[221] = "VK_CLOSE_BRACKET";
+    KeyStroke.KEY_CODE_TEXTS[222] = "VK_QUOTE";
   }
-  
-  var keyStroke = ""; 
-  var keyName = KeyStroke.KEY_CODE_TEXTS [ev.keyCode];
+
+  var keyStroke = "";
+  var keyName = KeyStroke.KEY_CODE_TEXTS[ev.keyCode];
   if (keyName) {
     if (ev.ctrlKey) {
       keyStroke += "control ";
@@ -4054,9 +4060,9 @@ KeyStroke.getKeyStrokeForEvent = function(ev, keyEventType) {
         ? keyName.substring(3)
         : keyName;
     if (keyEventType !== undefined) {
-      keyStroke += (keyEventType == "keyup" ? "released " : "pressed "); 
+      keyStroke += (keyEventType == "keyup" ? "released " : "pressed ");
     }
     keyStroke += nameWithoutVK;
-  } 
+  }
   return keyStroke;
 }

@@ -59,8 +59,6 @@
  * @param currency the price currency, noted with ISO 4217 code, or <code>null</code>
  * @param properties additional properties associating a key to a value or <code>null</code>
  * @param contents   additional contents associating a key to a value or <code>null</code>
- * @class
- * @extends CatalogPieceOfFurniture
  * @author Emmanuel Puybaret
  */
 class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindow {
@@ -236,14 +234,14 @@ class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindo
     /** Returns <code>true</code> for the arguments of the modifiable 18-argument shape: a width, a number, fourth (CDW:670). */
     private static isModifiableArguments(args: CatalogDoorOrWindow.ImportedArguments | CatalogDoorOrWindow.NoPlanIconArguments):
             args is CatalogDoorOrWindow.ImportedArguments {
-        return typeof args[3] === 'number';
+        return typeof args[3] === "number";
     }
 
     /** Returns <code>true</code> for the arguments of CDW:474: backFaceShown, a boolean, 24th, where CDW:533 has its model flags. */
     private static isBackFaceShownArguments(args: CatalogDoorOrWindow.BackFacePropertiesArguments
                                                        | CatalogDoorOrWindow.ModelFlagsPropertiesArguments):
             args is CatalogDoorOrWindow.BackFacePropertiesArguments {
-        return typeof args[23] === 'boolean';
+        return typeof args[23] === "boolean";
     }
 
     /** Returns a copy of the given sashes, or the given empty array itself (CDW:719-720). */

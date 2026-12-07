@@ -30,16 +30,16 @@
  * basePlanLocked (false | true) "false"
  * furnitureSortedProperty CDATA #IMPLIED
  * furnitureDescendingSorted (false | true) "false">
- * 
+ *
  * &lt;!ELEMENT property EMPTY>
  * &lt;!ATTLIST property
  * name CDATA #REQUIRED
  * value CDATA #REQUIRED
  * type (STRING|CONTENT) "STRING">
- * 
+ *
  * &lt;!ELEMENT furnitureVisibleProperty EMPTY>
  * &lt;!ATTLIST furnitureVisibleProperty name CDATA #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT environment (property*, (camera | observerCamera)*, texture?, texture?) >
  * &lt;!ATTLIST environment
  * groundColor CDATA #IMPLIED
@@ -61,7 +61,7 @@
  * videoQuality CDATA "0"
  * videoSpeed CDATA #IMPLIED
  * videoFrameRate CDATA "25">
- * 
+ *
  * &lt;!ELEMENT backgroundImage EMPTY>
  * &lt;!ATTLIST backgroundImage
  * image CDATA #REQUIRED
@@ -73,7 +73,7 @@
  * xOrigin CDATA "0"
  * yOrigin CDATA "0"
  * visible (false | true) "true">
- * 
+ *
  * &lt;!ELEMENT print (printedLevel*)>
  * &lt;!ATTLIST print
  * headerFormat CDATA #IMPLIED
@@ -89,10 +89,10 @@
  * paperBottomMargin CDATA #REQUIRED
  * paperRightMargin CDATA #REQUIRED
  * paperOrientation (PORTRAIT | LANDSCAPE | REVERSE_LANDSCAPE) #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT printedLevel EMPTY>
  * &lt;!ATTLIST printedLevel level ID #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT compass (property*)>
  * &lt;!ATTLIST compass
  * x CDATA #REQUIRED
@@ -103,7 +103,7 @@
  * latitude CDATA #IMPLIED
  * timeZone CDATA #IMPLIED
  * visible (false | true) "true">
- * 
+ *
  * &lt;!ENTITY % cameraCommonAttributes
  * 'id ID #IMPLIED
  * name CDATA #IMPLIED
@@ -116,18 +116,18 @@
  * time CDATA #IMPLIED
  * fieldOfView CDATA #REQUIRED
  * renderer CADATA #IMPLIED'>
- * 
+ *
  * &lt;!ELEMENT camera (property*)>
  * &lt;!ATTLIST camera
  * %cameraCommonAttributes;
  * attribute (topCamera | storedCamera | cameraPath) #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT observerCamera (property*)>
  * &lt;!ATTLIST observerCamera
  * %cameraCommonAttributes;
  * attribute (observerCamera | storedCamera | cameraPath) #REQUIRED
  * fixedSize (false | true) "false">
- * 
+ *
  * &lt;!ELEMENT level (property*, backgroundImage?)>
  * &lt;!ATTLIST level
  * id ID #REQUIRED
@@ -138,7 +138,7 @@
  * elevationIndex CDATA "-1"
  * visible (false | true) "true"
  * viewable (false | true) "true">
- * 
+ *
  * &lt;!ENTITY % furnitureCommonAttributes
  * 'id ID #IMPLIED
  * name CDATA #REQUIRED
@@ -155,7 +155,7 @@
  * nameXOffset CDATA "0"
  * nameYOffset CDATA "0"
  * price CDATA #IMPLIED'>
- * 
+ *
  * &lt;!ELEMENT furnitureGroup ((pieceOfFurniture | doorOrWindow | furnitureGroup | light)*, property*, textStyle?)>
  * &lt;!ATTLIST furnitureGroup
  * %furnitureCommonAttributes;
@@ -167,7 +167,7 @@
  * depth CDATA #IMPLIED
  * height CDATA #IMPLIED
  * dropOnTopElevation CDATA #IMPLIED>
- * 
+ *
  * &lt;!ENTITY % pieceOfFurnitureCommonAttributes
  * 'level IDREF #IMPLIED
  * catalogId CDATA #IMPLIED
@@ -195,7 +195,7 @@
  * shininess CDATA #IMPLIED
  * valueAddedTaxPercentage CDATA #IMPLIED
  * currency CDATA #IMPLIED'>
- * 
+ *
  * &lt;!ENTITY % pieceOfFurnitureHorizontalRotationAttributes
  * 'horizontallyRotatable (false | true) "true"
  * pitch CDATA "0"
@@ -203,13 +203,13 @@
  * widthInPlan CDATA #IMPLIED
  * depthInPlan CDATA #IMPLIED
  * heightInPlan CDATA #IMPLIED'>
- * 
+ *
  * &lt;!ELEMENT pieceOfFurniture (property*, textStyle?, texture?, material*, transformation*)>
  * &lt;!ATTLIST pieceOfFurniture
  * %furnitureCommonAttributes;
  * %pieceOfFurnitureCommonAttributes;
  * %pieceOfFurnitureHorizontalRotationAttributes;>
- * 
+ *
  * &lt;!ELEMENT doorOrWindow (sash*, property*, textStyle?, texture?, material*, transformation*)>
  * &lt;!ATTLIST doorOrWindow
  * %furnitureCommonAttributes;
@@ -224,7 +224,7 @@
  * widthDepthDeformable (false | true) "true"
  * cutOutShape CDATA #IMPLIED
  * boundToWall (false | true) "true">
- * 
+ *
  * &lt;!ELEMENT sash EMPTY>
  * &lt;!ATTLIST sash
  * xAxis CDATA #REQUIRED
@@ -232,14 +232,14 @@
  * width CDATA #REQUIRED
  * startAngle CDATA #REQUIRED
  * endAngle CDATA #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT light (lightSource*, lightSourceMaterial*, property*, textStyle?, texture?, material*, transformation*)>
  * &lt;!ATTLIST light
  * %furnitureCommonAttributes;
  * %pieceOfFurnitureCommonAttributes;
  * %pieceOfFurnitureHorizontalRotationAttributes;
  * power CDATA "0.5">
- * 
+ *
  * &lt;!ELEMENT lightSource EMPTY>
  * &lt;!ATTLIST lightSource
  * x CDATA #REQUIRED
@@ -247,17 +247,17 @@
  * z CDATA #REQUIRED
  * color CDATA #REQUIRED
  * diameter CDATA #IMPLIED>
- * 
+ *
  * &lt;!ELEMENT lightSourceMaterial EMPTY>
  * &lt;!ATTLIST lightSourceMaterial
  * name #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT shelfUnit (shelf*, property*, textStyle?, texture?, material*, transformation*)>
  * &lt;!ATTLIST shelfUnit
  * %furnitureCommonAttributes;
  * %pieceOfFurnitureCommonAttributes;
  * %pieceOfFurnitureHorizontalRotationAttributes;>
- * 
+ *
  * &lt;!ELEMENT shelf EMPTY>
  * &lt;!ATTLIST shelf
  * elevation CDATA #IMPLIED
@@ -267,7 +267,7 @@
  * xUpper CDATA #IMPLIED
  * yUpper CDATA #IMPLIED
  * zUpper CDATA #IMPLIED>
- * 
+ *
  * &lt;!ELEMENT textStyle EMPTY>
  * &lt;!ATTLIST textStyle
  * attribute (nameStyle | areaStyle | lengthStyle) #IMPLIED
@@ -276,7 +276,7 @@
  * bold (false | true) "false"
  * italic (false | true) "false"
  * alignment (LEFT | CENTER | RIGHT) "CENTER">
- * 
+ *
  * &lt;!ELEMENT texture EMPTY>
  * &lt;!ATTLIST texture
  * attribute (groundTexture | skyTexture | leftSideTexture | rightSideTexture | floorTexture | ceilingTexture) #IMPLIED
@@ -292,19 +292,19 @@
  * fittingArea (false | true) "false"
  * leftToRightOriented (true | false) "true"
  * image CDATA #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT material (texture?)>
  * &lt;!ATTLIST material
  * name CDATA #REQUIRED
  * key CDATA #IMPLIED
  * color CDATA #IMPLIED
  * shininess CDATA #IMPLIED>
- * 
+ *
  * &lt;!ELEMENT transformation EMPTY>
  * &lt;!ATTLIST transformation
  * name CDATA #REQUIRED
  * matrix CDATA #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT wall (property*, texture?, texture?, baseboard?, baseboard?)>
  * &lt;!ATTLIST wall
  * id ID #REQUIRED
@@ -325,14 +325,14 @@
  * leftSideShininess CDATA "0"
  * rightSideColor CDATA #IMPLIED
  * rightSideShininess CDATA "0">
- * 
+ *
  * &lt;!ELEMENT baseboard (texture?)>
  * &lt;!ATTLIST baseboard
  * attribute (leftSideBaseboard | rightSideBaseboard) #REQUIRED
  * thickness CDATA #REQUIRED
  * height CDATA #REQUIRED
  * color CDATA #IMPLIED>
- * 
+ *
  * &lt;!ELEMENT room (property*, textStyle?, textStyle?, texture?, texture?, point+)>
  * &lt;!ATTLIST room
  * id ID #IMPLIED
@@ -352,12 +352,12 @@
  * ceilingColor CDATA #IMPLIED
  * ceilingShininess CDATA "0"
  * ceilingFlat (false | true) "false">
- * 
+ *
  * &lt;!ELEMENT point EMPTY>
  * &lt;!ATTLIST point
  * x CDATA #REQUIRED
  * y CDATA #REQUIRED>
- * 
+ *
  * &lt;!ELEMENT polyline (property*, point+)>
  * &lt;!ATTLIST polyline
  * id ID #IMPLIED
@@ -373,7 +373,7 @@
  * elevation CDATA #IMPLIED
  * color CDATA #IMPLIED
  * closedPath (false | true) "false">
- * 
+ *
  * &lt;!ELEMENT dimensionLine (property*, textStyle?)>
  * &lt;!ATTLIST dimensionLine
  * id ID #IMPLIED
@@ -389,7 +389,7 @@
  * angle CDATA "0"
  * color CDATA #IMPLIED
  * visibleIn3D (false | true) "false">
- * 
+ *
  * &lt;!ELEMENT label (property*, textStyle?, text)>
  * &lt;!ATTLIST label
  * id ID #IMPLIED
@@ -401,15 +401,13 @@
  * pitch CDATA #IMPLIED
  * color CDATA #IMPLIED
  * outlineColor CDATA #IMPLIED>
- * 
+ *
  * &lt;!ELEMENT text (#PCDATA)>
  * </pre>
  * with <code>home</code> as root element.
  * Attributes named <code>attribute</code> indicate the names of the object fields
  * where some elements should be stored.
  * @author Emmanuel Puybaret
- * @class
- * @extends DefaultHandler
  */
 class HomeXMLHandler extends DefaultHandler {
     public static readonly __class: string = "com.eteks.sweethome3d.io.HomeXMLHandler";
@@ -512,10 +510,10 @@ class HomeXMLHandler extends DefaultHandler {
         const attributesMap: Map<string, string> = new Map();
         for (let i = 0; i < attributes.getLength(); i++) {
             // the adapter decodes the entities jsXmlSaxParser leaves in a value (SAXParserJSweetAdapter.java:63-68, defect 16)
-            attributesMap.set(attributes.getQName(i), attributes.getValue(i).replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+            attributesMap.set(attributes.getQName(i), attributes.getValue(i).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
         }
         this.attributes.push(attributesMap);
-        if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)) {
+        if ("property" !== name && "furnitureVisibleProperty" !== name && "textStyle" !== name) {
             this.properties.push(new Map());
             this.textStyles.push(new Map());
         }
@@ -747,7 +745,7 @@ class HomeXMLHandler extends DefaultHandler {
                 this.parseFloat(attributesMap, "scaleDistanceYEnd"),
                 get("xOrigin") != null ? this.parseFloat(attributesMap, "xOrigin") : 0,
                 get("yOrigin") != null ? this.parseFloat(attributesMap, "yOrigin") : 0,
-                !("false" === get("visible")));
+                "false" !== get("visible"));
             backgroundImage = this.resolveObject(backgroundImage, name, attributesMap) as BackgroundImage;
             if (this.homeElementName != null && this.homeElementName === parent) {
                 this.homeBackgroundImage = backgroundImage;
@@ -763,7 +761,7 @@ class HomeXMLHandler extends DefaultHandler {
                 }
             }
         }
-        if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)) {
+        if ("property" !== name && "furnitureVisibleProperty" !== name && "textStyle" !== name) {
             // Clear properties and text styles that may be cited in child elements
             HomeXMLHandler.pop(this.properties);
             HomeXMLHandler.pop(this.textStyles);
@@ -775,7 +773,7 @@ class HomeXMLHandler extends DefaultHandler {
      * (the adapter's replacement, SAXParserJSweetAdapter.java:41-44 at bb90e71).
      */
     private getCharacters(): string {
-        return this.buffer.toString().replace(/&quot;/g, '\"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        return this.buffer.toString().replace(/&quot;/g, '\"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     }
 
     public endDocument(): void {
@@ -799,13 +797,13 @@ class HomeXMLHandler extends DefaultHandler {
         this.joinedWalls.forEach((joinedWall) => {
             const wall = joinedWall.getWall();
             // Check wall doesn't point to itself (bug in version 6.4)
-            if (joinedWall.getWallAtStartId() != null && !(joinedWall.getWallAtStartId() === wall.getId())) {
+            if (joinedWall.getWallAtStartId() != null && joinedWall.getWallAtStartId() !== wall.getId()) {
                 const joinedWallAtStart = HomeXMLHandler.get(this.joinedWalls, joinedWall.getWallAtStartId());
                 if (joinedWallAtStart != null) {
                     wall.setWallAtStart(joinedWallAtStart.getWall());
                 }
             }
-            if (joinedWall.getWallAtEndId() != null && !(joinedWall.getWallAtEndId() === wall.getId())) {
+            if (joinedWall.getWallAtEndId() != null && joinedWall.getWallAtEndId() !== wall.getId()) {
                 const joinedWallAtEnd = HomeXMLHandler.get(this.joinedWalls, joinedWall.getWallAtEndId());
                 if (joinedWallAtEnd != null) {
                     wall.setWallAtEnd(joinedWallAtEnd.getWall());
@@ -875,7 +873,9 @@ class HomeXMLHandler extends DefaultHandler {
         }
         home.setFurnitureDescendingSorted("true" === HomeXMLHandler.get(attributes, "furnitureDescendingSorted"));
         // the adapter's addition (SweetHome3DJSweetAdapter.java:295-301 at bb90e71): the home's 3D structure, if the file has one
-        if (attributes.get("structure")) {
+        // (the adapter's test is JavaScript truthiness, SweetHome3DJSweetAdapter.java:298: an empty attribute is skipped as an absent one)
+        const structure = attributes.get("structure");
+        if (structure != null && structure !== "") {
             (home as HomeXMLHandler.HomeWithStructure).structure = this.parseContent(this.homeElementName, attributes, "structure");
         }
     }
@@ -906,7 +906,7 @@ class HomeXMLHandler extends DefaultHandler {
             environment.setWallsAlpha(wallsAlpha);
         }
         environment.setAllLevelsVisible("true" === HomeXMLHandler.get(attributes, "allLevelsVisible"));
-        environment.setObserverCameraElevationAdjusted(!("false" === HomeXMLHandler.get(attributes, "observerCameraElevationAdjusted")));
+        environment.setObserverCameraElevationAdjusted("false" !== HomeXMLHandler.get(attributes, "observerCameraElevationAdjusted"));
         const ceillingLightColor = this.parseOptionalColor(attributes, "ceillingLightColor");
         if (ceillingLightColor != null) {
             environment.setCeillingLightColor(ceillingLightColor);
@@ -976,8 +976,8 @@ class HomeXMLHandler extends DefaultHandler {
         });
         const homePrint = new HomePrint(paperOrientation, this.parseFloat(attributes, "paperWidth"), this.parseFloat(attributes, "paperHeight"),
             this.parseFloat(attributes, "paperTopMargin"), this.parseFloat(attributes, "paperLeftMargin"), this.parseFloat(attributes, "paperBottomMargin"),
-            this.parseFloat(attributes, "paperRightMargin"), !("false" === HomeXMLHandler.get(attributes, "furniturePrinted")),
-            !("false" === HomeXMLHandler.get(attributes, "planPrinted")), !("false" === HomeXMLHandler.get(attributes, "view3DPrinted")),
+            this.parseFloat(attributes, "paperRightMargin"), "false" !== HomeXMLHandler.get(attributes, "furniturePrinted"),
+            "false" !== HomeXMLHandler.get(attributes, "planPrinted"), "false" !== HomeXMLHandler.get(attributes, "view3DPrinted"),
             this.parseOptionalFloat(attributes, "planScale"), HomeXMLHandler.get(attributes, "headerFormat"), HomeXMLHandler.get(attributes, "footerFormat"));
         return this.resolveObject(homePrint, "print", attributes) as HomePrint;
     }
@@ -1007,7 +1007,7 @@ class HomeXMLHandler extends DefaultHandler {
         if (timeZone != null) {
             compass.setTimeZone(timeZone);
         }
-        compass.setVisible(!("false" === HomeXMLHandler.get(attributes, "visible")));
+        compass.setVisible("false" !== HomeXMLHandler.get(attributes, "visible"));
     }
 
     /**
@@ -1079,8 +1079,8 @@ class HomeXMLHandler extends DefaultHandler {
         if (elevationIndex != null) {
             level.setElevationIndex(elevationIndex);
         }
-        level.setVisible(!("false" === HomeXMLHandler.get(attributes, "visible")));
-        level.setViewable(!("false" === HomeXMLHandler.get(attributes, "viewable")));
+        level.setVisible("false" !== HomeXMLHandler.get(attributes, "visible"));
+        level.setViewable("false" !== HomeXMLHandler.get(attributes, "viewable"));
     }
 
     /**
@@ -1119,16 +1119,16 @@ class HomeXMLHandler extends DefaultHandler {
         const width = this.parseFloat(attributes, "width");
         const depth = this.parseFloat(attributes, "depth");
         const height = this.parseFloat(attributes, "height");
-        const movable = !("false" === get("movable"));
+        const movable = "false" !== get("movable");
         let modelFlags = this.parseOptionalInteger(attributes, "modelFlags");
         if (modelFlags == null) {
             modelFlags = "true" === get("backFaceShown") ? PieceOfFurniture.SHOW_BACK_FACE : 0;
         }
         const modelSize = this.parseOptionalLong(attributes, "modelSize");
         const creator = get("creator");
-        const resizable = !("false" === get("resizable"));
-        const deformable = !("false" === get("deformable"));
-        const texturable = !("false" === get("texturable"));
+        const resizable = "false" !== get("resizable");
+        const deformable = "false" !== get("deformable");
+        const texturable = "false" !== get("texturable");
         const price = this.parseOptionalDecimal(attributes, "price");
         const valueAddedTaxPercentage = this.parseOptionalDecimal(attributes, "valueAddedTaxPercentage");
         const currency = get("currency");
@@ -1138,12 +1138,12 @@ class HomeXMLHandler extends DefaultHandler {
             const wallThickness = get("wallThickness") != null ? this.parseFloat(attributes, "wallThickness") : 1;
             const wallDistance = get("wallDistance") != null ? this.parseFloat(attributes, "wallDistance") : 0;
             let cutOutShape = get("cutOutShape");
-            if (cutOutShape == null && !("doorOrWindow" === elementName)) {
+            if (cutOutShape == null && "doorOrWindow" !== elementName) {
                 // Set default cut out shape set on old HomePieceOfFurniture instances with doorOrWindow attribute set to true
                 cutOutShape = PieceOfFurniture.DEFAULT_CUT_OUT_SHAPE;
             }
             const wallCutOutOnBothSides = "true" === get("wallCutOutOnBothSides");
-            const widthDepthDeformable = !("false" === get("widthDepthDeformable"));
+            const widthDepthDeformable = "false" !== get("widthDepthDeformable");
             const catalogDoorOrWindow = new CatalogDoorOrWindow(catalogId, name, description, information, license, tags,
                 creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, cutOutShape, wallThickness,
                 wallDistance, wallCutOutOnBothSides, widthDepthDeformable, this.sashes.slice(0), modelRotation, modelFlags, modelSize, creator,
@@ -1151,7 +1151,7 @@ class HomeXMLHandler extends DefaultHandler {
             piece = id != null ? new HomeDoorOrWindow(id, catalogDoorOrWindow) : new HomeDoorOrWindow(catalogDoorOrWindow);
         } else {
             const staircaseCutOutShape = get("staircaseCutOutShape");
-            const horizontallyRotatable = !("false" === get("horizontallyRotatable"));
+            const horizontallyRotatable = "false" !== get("horizontallyRotatable");
             if ("light" === elementName) {
                 const catalogLight = new CatalogLight(catalogId, name, description, information, license, tags, creationDate, grade,
                     icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, this.lightSources.slice(0),
@@ -1210,7 +1210,7 @@ class HomeXMLHandler extends DefaultHandler {
         if (nameYOffset != null) {
             piece.setNameYOffset(nameYOffset);
         }
-        piece.setVisible(!("false" === HomeXMLHandler.get(attributes, "visible")));
+        piece.setVisible("false" !== HomeXMLHandler.get(attributes, "visible"));
         if (!(piece instanceof HomeFurnitureGroup)) {
             // Location is computed for HomeFurnitureGroup instances during their creation
             const x = this.parseOptionalFloat(attributes, "x");
@@ -1282,7 +1282,7 @@ class HomeXMLHandler extends DefaultHandler {
             if (piece instanceof HomeLight && HomeXMLHandler.get(attributes, "power") != null) {
                 piece.setPower(this.parseFloat(attributes, "power"));
             } else if (piece instanceof HomeDoorOrWindow && ("doorOrWindow" === elementName)) {
-                piece.setBoundToWall(!("false" === HomeXMLHandler.get(attributes, "boundToWall")));
+                piece.setBoundToWall("false" !== HomeXMLHandler.get(attributes, "boundToWall"));
                 const wallWidth = this.parseOptionalFloat(attributes, "wallWidth");
                 if (wallWidth != null) {
                     piece.setWallWidth(wallWidth);
@@ -1404,14 +1404,14 @@ class HomeXMLHandler extends DefaultHandler {
         if (areaYOffset != null) {
             room.setAreaYOffset(areaYOffset);
         }
-        room.setFloorVisible(!("false" === HomeXMLHandler.get(attributes, "floorVisible")));
+        room.setFloorVisible("false" !== HomeXMLHandler.get(attributes, "floorVisible"));
         room.setFloorColor(this.parseOptionalColor(attributes, "floorColor"));
         room.setFloorTexture(HomeXMLHandler.get(this.textures, "floorTexture"));
         const floorShininess = this.parseOptionalFloat(attributes, "floorShininess");
         if (floorShininess != null) {
             room.setFloorShininess(floorShininess);
         }
-        room.setCeilingVisible(!("false" === HomeXMLHandler.get(attributes, "ceilingVisible")));
+        room.setCeilingVisible("false" !== HomeXMLHandler.get(attributes, "ceilingVisible"));
         room.setCeilingColor(this.parseOptionalColor(attributes, "ceilingColor"));
         room.setCeilingTexture(HomeXMLHandler.get(this.textures, "ceilingTexture"));
         const ceilingShininess = this.parseOptionalFloat(attributes, "ceilingShininess");
@@ -1612,7 +1612,7 @@ class HomeXMLHandler extends DefaultHandler {
             get("yOffset") != null ? this.parseFloat(attributes, "yOffset") : 0,
             get("angle") != null ? this.parseFloat(attributes, "angle") : 0,
             get("scale") != null ? this.parseFloat(attributes, "scale") : 1,
-            "true" === get("fittingArea"), !("false" === get("leftToRightOriented")));
+            "true" === get("fittingArea"), "false" !== get("leftToRightOriented"));
         return this.resolveObject(texture, elementName, attributes) as HomeTexture;
     }
 
@@ -1640,10 +1640,8 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalColor(attributes: Map<string, string>, name: string): number | null {
         const color = HomeXMLHandler.get(attributes, name);
         if (color != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for color attribute " + name, () => {
-                // Need to use parseLong in case parsed number is bigger than 2^31
-                return Long.parseLongToInt(color, 16);
-            });
+            // Need to use parseLong in case parsed number is bigger than 2^31
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for color attribute " + name, () => Long.parseLongToInt(color, 16));
         } else {
             return null;
         }
@@ -1652,9 +1650,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalInteger(attributes: Map<string, string>, name: string): number | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute " + name, () => {
-                return Integer.parseInt(value);
-            });
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute " + name, () => Integer.parseInt(value));
         } else {
             return null;
         }
@@ -1663,9 +1659,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalLong(attributes: Map<string, string>, name: string): number | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute " + name, () => {
-                return Long.parseLong(value);
-            });
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute " + name, () => Long.parseLong(value));
         } else {
             return null;
         }
@@ -1674,9 +1668,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalDecimal(attributes: Map<string, string>, name: string): Big | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => {
-                return BigDecimal.parse(value);
-            });
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => BigDecimal.parse(value));
         } else {
             return null;
         }
@@ -1839,7 +1831,6 @@ namespace HomeXMLHandler {
 
     /**
      * Class storing the ID of the walls connected to a given wall.
-     * @class
      */
     export class JoinedWall {
         public static readonly __class: string = "com.eteks.sweethome3d.io.HomeXMLHandler.JoinedWall";
@@ -1870,4 +1861,3 @@ namespace HomeXMLHandler {
     }
 
 }
-

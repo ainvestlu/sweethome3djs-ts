@@ -75,7 +75,9 @@ function strictProgram(root) {
  * as strictProblems: a method or function with a body and no return type (`: void` included: the signature says what a call gives);
  * `Array<T>` where `T[]` is the form (a union is `(A | B)[]`); a local declared `const x: T = <expression>` whose initializer already
  * has the type `T` the checker would infer for `const x = <expression>` (a `let` widens a literal, a `const` keeps it); an annotation
- * that widens or narrows is kept. PlanController.ts is exempt until batch 3.
+ * that widens or narrows is kept; a truthiness test of a value that can be null; `!(a === b)`; `=== null` and `!== null`; a loose test of
+ * `length`; a function called at once; an arrow function whose block is one return; a single-quoted string that holds no double quote;
+ * a TypeScript parameter property. PlanController.ts is exempt until batch 3.
  */
 export function styleProblems(root, files) {
   if (files.length === 0) return [];
@@ -88,8 +90,48 @@ export function styleProblems(root, files) {
     const rel = relative(root, sf.fileName).split(sep).join('/');
     if (rel === PLAN_CONTROLLER) continue;
     const add = (node, label) => out.push(`${rel}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}: ${label}`);
+    // a value that can be null or undefined, tested by truthiness (`if (x)`, `!x`, `x ? a : b`, an operand of && or || in one): `!= null` says what is meant
+    const nullableTested = (e) => {
+      let x = e;
+      while (ts.isParenthesizedExpression(x)) x = x.expression;
+      if (ts.isBinaryExpression(x) && (x.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken || x.operatorToken.kind === ts.SyntaxKind.BarBarToken)) {
+        nullableTested(x.left);
+        nullableTested(x.right);
+      } else if (ts.isPrefixUnaryExpression(x) && x.operator === ts.SyntaxKind.ExclamationToken) {
+        nullableTested(x.operand);
+      } else if (!ts.isBinaryExpression(x)) {
+        const t = checker.getTypeAtLocation(x);
+        const parts = t.isUnion() ? t.types : [t];
+        const nullish = (p) => p.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void);
+        if (parts.some(nullish) && parts.some((p) => !nullish(p))) add(x, 'truthiness test of a value that can be null');
+      }
+    };
     const visit = (n) => {
-      if ((ts.isMethodDeclaration(n) || ts.isFunctionDeclaration(n)) && n.body && !n.type) add(n, 'method without a return type');
+      if (ts.isIfStatement(n) || ts.isWhileStatement(n) || ts.isDoStatement(n)) nullableTested(n.expression);
+      if (ts.isForStatement(n) && n.condition) nullableTested(n.condition);
+      if (ts.isConditionalExpression(n)) nullableTested(n.condition);
+      if (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken) nullableTested(n.operand);
+      const K = ts.SyntaxKind;
+      // `!(a === b)` is `a !== b`
+      if (ts.isPrefixUnaryExpression(n) && n.operator === K.ExclamationToken && ts.isParenthesizedExpression(n.operand)
+          && ts.isBinaryExpression(n.operand.expression)
+          && [K.EqualsEqualsEqualsToken, K.ExclamationEqualsEqualsToken, K.EqualsEqualsToken, K.ExclamationEqualsToken].includes(n.operand.expression.operatorToken.kind)) add(n, 'negated equality');
+      // null is tested loosely, `x == null` (undefined counts as absent too); `=== undefined` and `typeof` stay where undefined is told apart
+      if (ts.isBinaryExpression(n) && [K.EqualsEqualsEqualsToken, K.ExclamationEqualsEqualsToken].includes(n.operatorToken.kind)
+          && (n.left.kind === K.NullKeyword || n.right.kind === K.NullKeyword)) add(n, 'strict null comparison');
+      // an array's emptiness is `length === 0` or `length !== 0`
+      if (ts.isBinaryExpression(n) && [K.EqualsEqualsToken, K.ExclamationEqualsToken].includes(n.operatorToken.kind)
+          && ts.isPropertyAccessExpression(n.left) && n.left.name.text === 'length' && ts.isNumericLiteral(n.right)) add(n, 'loose length test');
+      // JSweet's expansion of a lambda called at once; a block with one return is an expression
+      if (ts.isCallExpression(n) && ts.isParenthesizedExpression(n.expression)
+          && (ts.isArrowFunction(n.expression.expression) || ts.isFunctionExpression(n.expression.expression))) add(n, 'function called at once');
+      if (ts.isArrowFunction(n) && ts.isBlock(n.body) && n.body.statements.length === 1 && ts.isReturnStatement(n.body.statements[0])
+          && n.body.statements[0].expression) add(n, 'arrow function with a block of one return');
+      // double quotes, except a string that holds one
+      if (ts.isStringLiteral(n) && n.getText(sf)[0] === "'" && !n.getText(sf).includes('"')) add(n, 'single-quoted string');
+      if (ts.isMethodDeclaration(n) && n.body && !n.type) add(n, 'method without a return type');
+      if (ts.isFunctionDeclaration(n) && n.body && !n.type) add(n, 'method without a return type');
+      if (ts.isParameter(n) && n.modifiers && n.modifiers.length && ts.isConstructorDeclaration(n.parent)) add(n, 'TypeScript parameter property');
       if (ts.isTypeReferenceNode(n) && n.typeName.getText(sf) === 'Array' && n.typeArguments && n.typeArguments.length === 1) add(n, 'Array<T> type');
       if (ts.isVariableDeclaration(n) && n.type && n.initializer && ts.isIdentifier(n.name) && ts.isVariableDeclarationList(n.parent)
           && !ts.isForOfStatement(n.parent.parent) && !ts.isForInStatement(n.parent.parent)) {
@@ -111,7 +153,7 @@ export function styleProblems(root, files) {
     };
     visit(sf);
   }
-  return out;
+  return [...new Set(out)];
 }
 
 /**
@@ -159,9 +201,17 @@ const IDIOMS = [
   [/\bnew Number\(/g, 'JSweet boxed number', () => ''],                                // `new Number(x).valueOf()`: x
   [/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$.]+\]|\(\))*) != null && \1 instanceof /g, 'JSweet dead null guard before instanceof', () => ''],  // Java's instanceof is false for null
   // JSweet's JSDoc (AP-T4, item 70): the controllers' style has the types in the signature only. `{@link X}` is prose, not a type.
-  [/(?:^\s*\*|\/\*\*)\s*@param\s+\{(?!@)/g, 'typed @param tag', () => ''],                          // ` * @param {string} name`: ` * @param name the prose`, or no line
-  [/(?:^\s*\*|\/\*\*)\s*@returns?\s+\{(?!@)/g, 'typed @return tag', () => ''],                      // ` * @return {Home} the home`: ` * @return the home`, or no line
+  [/(?:^\s*\*|\/\*\*)\s*@param\s*(?:[\w$]+\s+)?\{(?!@)/g, 'typed @param tag', () => ''],                          // ` * @param {string} name`: ` * @param name the prose`, or no line
+  [/(?:^\s*\*|\/\*\*)\s*@returns?\s*\{(?!@)/g, 'typed @return tag', () => ''],                      // ` * @return {Home} the home`: ` * @return the home`, or no line
+  // `@param{T}`, `@param x {T}` and `@return{T}` are typed tags too (AP-T5, batch 2). The class, its parent and its enum constants are in the
+  // declaration: `@class`, `@extends`, `@enum`, `@property {T} NAME` and `@type {T}` carry nothing it does not (PlanController.ts: batch 3).
+  [/(?:^\s*\*|\/\*\*)\s*@(?:class|extends|enum|property|type|typedef)\b/g, 'JSweet type tag', () => '', PENDING],
   [/(?:^\s*\*|\/\*\*)\s*@private\b/g, 'JSweet @private tag', () => ''],                  // the keyword `private` says it; a member private in Java but public here keeps a "private in Java" note
+  // `for (`, `if (`, `switch (`, `catch (`, `while (`: a space after the keyword (PlanController.ts has 73 without, until batch 3)
+  [/(?<![\w.$])(?:for|if|switch|catch|while)\(/g, 'keyword without a space before its parenthesis', () => '', PENDING],
+  // JSweet's `!x.equals(y)` before the style pass of the model: the test of two strings or numbers is `a !== b`
+  [/\b(\w+(?:\.\w+)*) !== (\w+(?:\.\w+)*) && \(\1 == null \|\| !\(\1 === \2\)\)/g, 'JSweet equals test', () => ''],
+  [/[ \t]+$/g, 'trailing whitespace', () => '', PENDING],                            // an empty doc line is ` *`
   // The class registrations (AP-T5, batch 2): `public static readonly __class` and `__interfaces`, the list written in the class body
   // (bin/lib/java-signatures.mjs reads only that form), none for a class that implements nothing.
   [/^\w+\["__interfaces"\]\s*=/g, 'bracket __interfaces assignment', () => ''],                  // `Wall["__interfaces"] = [...]` after the class: the audit does not read it
@@ -173,7 +223,9 @@ const IDIOMS = [
 export function idiomProblems(root, files) {
   const out = [];
   for (const f of files) {
-    readFileSync(join(root, f), 'utf8').split('\n').forEach((line, i) => {
+    const text = readFileSync(join(root, f), 'utf8');
+    if (/\n\n$/.test(text) && f !== PLAN_CONTROLLER) out.push(`${f}:${text.split('\n').length - 1}: trailing blank lines`);
+    text.split('\n').forEach((line, i) => {
       for (const [re, label, show, pending] of IDIOMS) {
         if (pending && f === PLAN_CONTROLLER) continue;
         for (const m of line.matchAll(re)) out.push(`${f}:${i + 1}: ${label}${show(m[0]) ? ' ' + show(m[0]) : ''}`);

@@ -27,7 +27,7 @@ class Compass extends HomeObject implements Selectable {
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['pointsCache', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["pointsCache", "propertyChangeSupport"];
 
     /**
      * The time zone of a new compass, always "UTC". Java takes the machine's zone, <code>TimeZone.getDefault()</code>
@@ -252,7 +252,7 @@ class Compass extends HomeObject implements Selectable {
      * rotated point a float (defect 172, the bridge Path2DFloat; geom.js's iterator adds in doubles).
      */
     public getPoints(): number[][] {
-        if (this.pointsCache === null) {
+        if (this.pointsCache == null) {
             if (this.diameter < 0) {
                 // Java reads its RectIterator, done at once for a negative size: currentSegment throws (defect 174)
                 throw new NoSuchElementException("rect iterator out of bounds");

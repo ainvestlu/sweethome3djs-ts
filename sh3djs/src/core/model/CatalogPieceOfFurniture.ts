@@ -56,7 +56,6 @@
  * @param currency the price currency, noted with ISO 4217 code, or <code>null</code>
  * @param properties additional properties associating a key to a value or <code>null</code>
  * @param contents   additional contents associating a key to a value or <code>null</code>
- * @class
  * @author Emmanuel Puybaret
  */
 class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
@@ -307,26 +306,26 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     /** Returns <code>true</code> for the arguments of the 3D importer's 16-argument shape: a width, a number, fourth (CPF:734). */
     private static isImportedArguments(args: CatalogPieceOfFurniture.ImportedArguments | CatalogPieceOfFurniture.DoorOrWindowFlagArguments
                                              | CatalogPieceOfFurniture.PlanIconArguments): args is CatalogPieceOfFurniture.ImportedArguments {
-        return typeof args[3] === 'number';
+        return typeof args[3] === "number";
     }
 
     /** Returns <code>true</code> for the arguments of the deprecated shape: a width, a number, sixth (CPF:133), where CPF:191 has a model. */
     private static isDoorOrWindowFlagArguments(args: CatalogPieceOfFurniture.DoorOrWindowFlagArguments | CatalogPieceOfFurniture.PlanIconArguments):
             args is CatalogPieceOfFurniture.DoorOrWindowFlagArguments {
-        return typeof args[5] === 'number';
+        return typeof args[5] === "number";
     }
 
     /** Returns <code>true</code> for the arguments of the 3D importer's 18-argument shape: a width, a number, fourth (CPF:768). */
     private static isImportedIconArguments(args: CatalogPieceOfFurniture.ImportedIconArguments | CatalogPieceOfFurniture.DeformableArguments):
             args is CatalogPieceOfFurniture.ImportedIconArguments {
-        return typeof args[3] === 'number';
+        return typeof args[3] === "number";
     }
 
     /** Returns <code>true</code> for the arguments of CPF:502: backFaceShown, a boolean, nineteenth, where CPF:556 has its model flags. */
     private static isBackFacePropertiesArguments(args: CatalogPieceOfFurniture.BackFacePropertiesArguments
                                                        | CatalogPieceOfFurniture.ModelFlagsPropertiesArguments):
             args is CatalogPieceOfFurniture.BackFacePropertiesArguments {
-        return typeof args[18] === 'boolean';
+        return typeof args[18] === "boolean";
     }
 
     /** CPF:734-743: a piece of the 3D importer, made now, modifiable, with an icon pitch of -PI/16 and a scale of 1. */
@@ -722,7 +721,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      */
     public getProperty(name: string | null): string | null {
         const propertyValue = this.getPropertyValue(name);
-        return typeof propertyValue === 'string' ? propertyValue : null;
+        return typeof propertyValue === "string" ? propertyValue : null;
     }
 
     /**
@@ -839,7 +838,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             let search = "";
             for (const criterion of this.getFilterCriteria()) {
                 if (search.length !== 0) {
-                    search += '|';
+                    search += "|";
                 }
                 search += criterion;
             }

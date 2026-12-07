@@ -25,7 +25,7 @@ class Camera extends HomeObject {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Camera";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static readonly __transients: string[] = ['lens', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["lens", "propertyChangeSupport"];
 
     private name: string | null;
 

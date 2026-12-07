@@ -20,7 +20,6 @@
 /**
  * A view of a threaded task.
  * @author Emmanuel Puybaret
- * @class
  */
 interface ThreadedTaskView extends View {
     /**
@@ -34,4 +33,3 @@ interface ThreadedTaskView extends View {
      */
     setTaskRunning(taskRunning: boolean, executingView: View): void;
 }
-

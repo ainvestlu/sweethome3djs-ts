@@ -20,7 +20,6 @@
 /**
  * A view able to transfer data.
  * @author Emmanuel Puybaret
- * @class
  */
 interface TransferableView extends View {
     /**
@@ -34,7 +33,6 @@ namespace TransferableView {
 
     /**
      * Data types.
-     * @class
      */
     export class DataType {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.TransferableView.DataType";
@@ -61,11 +59,8 @@ namespace TransferableView {
 
     /**
      * An observer to follow the data created for transfer.
-     * @class
      */
     export interface TransferObserver {
         dataReady(data: unknown[]): void;
     }
 }
-
-

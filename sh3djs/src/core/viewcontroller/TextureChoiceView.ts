@@ -20,7 +20,6 @@
 /**
  * A view that edits the texture of its controller.
  * @author Emmanuel Puybaret
- * @class
  */
 interface TextureChoiceView extends View {
     /**
@@ -30,4 +29,3 @@ interface TextureChoiceView extends View {
      */
     confirmDeleteSelectedCatalogTexture(): boolean;
 }
-

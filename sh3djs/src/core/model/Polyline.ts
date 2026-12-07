@@ -27,8 +27,8 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>): the styles are saved by their names. */
-    public static readonly __transients: string[] = ['capStyle', 'joinStyle', 'dashStyle', 'startArrowStyle', 'endArrowStyle',
-        'polylinePathCache', 'shapeCache', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["capStyle", "joinStyle", "dashStyle", "startArrowStyle", "endArrowStyle",
+        "polylinePathCache", "shapeCache", "propertyChangeSupport"];
 
     /** The color of a polyline made without one: opaque black, the Java int <code>0xFF000000</code>. */
     private static readonly DEFAULT_COLOR: number = 0xFF000000 | 0;
@@ -840,7 +840,7 @@ namespace Polyline {
          * (<code>java.lang.Enum.compareTo</code>); a null <code>other</code> throws, as in Java (docs/FORK.md, defect 73).
          */
         public compareTo(other: DashStyle_$WRAPPER | DashStyle): number {
-            return this._$ordinal - (typeof other === 'number' ? other : other._$ordinal);
+            return this._$ordinal - (typeof other === "number" ? other : other._$ordinal);
         }
     }
 

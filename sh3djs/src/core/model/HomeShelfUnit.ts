@@ -33,7 +33,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
     ];
 
     /** The fields the page's recorder does not send (Java's transient ones and the cache). */
-    public static readonly __transients: string[] = ['shapeCache', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["shapeCache", "propertyChangeSupport"];
 
     // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
     private shelfElevations: number[] | null;
@@ -95,7 +95,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
      */
     private static isShelfUnitPropertiesArguments(args: HomeShelfUnit.ShelfUnitPropertiesArguments | HomeShelfUnit.IdArguments):
             args is HomeShelfUnit.ShelfUnitPropertiesArguments {
-        return args[1] instanceof Array || args[1] === null;
+        return args[1] instanceof Array || args[1] == null;
     }
 
     /**
@@ -176,4 +176,3 @@ namespace HomeShelfUnit {
     /** The arguments of any of the constructors. */
     export type Arguments = ShelfUnitArguments | ShelfUnitPropertiesArguments | IdArguments | IdPropertiesArguments;
 }
-

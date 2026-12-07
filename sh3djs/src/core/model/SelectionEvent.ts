@@ -24,7 +24,7 @@
 class SelectionEvent extends EventObject {
     public static readonly __class: string = "com.eteks.sweethome3d.model.SelectionEvent";
 
-    public static readonly __transients: string[] = ['source'];
+    public static readonly __transients: string[] = ["source"];
 
     private readonly oldSelectedItems: unknown[] | null;
 

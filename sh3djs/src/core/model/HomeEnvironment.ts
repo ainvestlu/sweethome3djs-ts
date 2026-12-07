@@ -25,7 +25,7 @@ class HomeEnvironment extends HomeObject {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomeEnvironment";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>): the ratios are saved by their names. */
-    public static readonly __transients: string[] = ['photoAspectRatio', 'videoAspectRatio', 'propertyChangeSupport'];
+    public static readonly __transients: string[] = ["photoAspectRatio", "videoAspectRatio", "propertyChangeSupport"];
 
     /** The ground color of a default environment (<code>HomeEnvironment.java:95</code>). */
     private static readonly DEFAULT_GROUND_COLOR: number = 0xA8A8A8;

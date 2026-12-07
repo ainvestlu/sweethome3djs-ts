@@ -20,7 +20,6 @@
 /**
  * A factory that specifies how to create the 3D objects from Sweet Home 3D model objects.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Object3DFactory {
     /**

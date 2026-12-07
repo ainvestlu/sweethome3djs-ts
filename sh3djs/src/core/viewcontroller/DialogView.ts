@@ -20,7 +20,6 @@
 /**
  * The view that displays a pane in a dialog.
  * @author Emmanuel Puybaret
- * @class
  */
 interface DialogView extends View {
     /**
@@ -28,4 +27,3 @@ interface DialogView extends View {
      */
     displayView(parentView: View): void;
 }
-

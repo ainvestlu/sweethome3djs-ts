@@ -20,7 +20,6 @@
 /**
  * Content manager.
  * @author Emmanuel Puybaret
- * @class
  */
 interface ContentManager {
     /**
@@ -60,5 +59,3 @@ namespace ContentManager {
         SWEET_HOME_3D, MODEL, IMAGE, CSV, SVG, OBJ, PNG, JPEG, MOV, PDF, LANGUAGE_LIBRARY, TEXTURES_LIBRARY, FURNITURE_LIBRARY, PLUGIN, PHOTOS_DIRECTORY, USER_DEFINED
     }
 }
-
-
