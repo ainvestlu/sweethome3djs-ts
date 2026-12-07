@@ -100,7 +100,7 @@ const IDIOMS = [
   [/\blet array\d* = /g, 'JSweet for-each wrapper', () => ''],                         // `{ let array = xs; for (const x of array) { { ... } } }`: write `for (const x of xs) { ... }`
   [/push\.apply/g, 'JSweet addAll lambda', () => ''],                                  // `((l1, l2) => l1.push.apply(l1, l2))(a, b)`: a for-of that pushes
   [/\bnew Number\(/g, 'JSweet boxed number', () => ''],                                // `new Number(x).valueOf()`: x
-  [/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$.]+\])*) != null && \1 instanceof /g, 'JSweet dead null guard before instanceof', () => ''],  // Java's instanceof is false for null
+  [/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$.]+\]|\(\))*) != null && \1 instanceof /g, 'JSweet dead null guard before instanceof', () => ''],  // Java's instanceof is false for null
 ];
 
 /** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. */

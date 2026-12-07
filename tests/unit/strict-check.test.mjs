@@ -144,8 +144,9 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
     'var q = new Number(r).valueOf();',                        // 19: a boxed number
     'if (item != null && item instanceof Wall) {}',            // 20: a dead null guard
     'if (a.b[i] != null && a.b[i] instanceof Wall) {}',        // 21: the same on an element
+    'if (a.get() != null && a.get() instanceof Wall) {}',      // 22: the same on a call
     // legitimate code: another operand, a real array variable, a block of its own, a spread-free push
-    'if (item != null && other instanceof Wall) {} var array = 1; xs.push(item); for (const x of xs) { { y(x); } }',  // 22
+    'if (item != null && other instanceof Wall) {} var array = 1; xs.push(item); for (const x of xs) { { y(x); } }',  // 23
   ].join('\n') + '\n';
   const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: text });
   try {
@@ -169,6 +170,7 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
       `${BAD}:19: JSweet boxed number`,
       `${BAD}:20: JSweet dead null guard before instanceof`,
       `${BAD}:21: JSweet dead null guard before instanceof`,
+      `${BAD}:22: JSweet dead null guard before instanceof`,
     ]);
   } finally { rmSync(root, { recursive: true }); }
 });
