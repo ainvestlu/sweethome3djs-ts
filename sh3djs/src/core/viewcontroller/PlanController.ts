@@ -175,12 +175,12 @@ class PlanController extends FurnitureController implements Controller {
 
     private insideWallsAreaCache: java.awt.geom.Area | null = null;
 
-    private roomPathsCache: Array<java.awt.geom.GeneralPath> | null = null;
+    private roomPathsCache: java.awt.geom.GeneralPath[] | null = null;
 
     private furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area>;
 
     /** Private in Java, public here: other classes call it. */
-    draggedItems: Array<Selectable> | null = null;
+    draggedItems: Selectable[] | null = null;
 
     /** Private in Java, public here: other classes call it. */
     feedbackDisplayed: boolean;
@@ -240,7 +240,7 @@ class PlanController extends FurnitureController implements Controller {
         this.compassResizeState = new PlanController.CompassResizeState(this);
         this.setState(this.selectionState);
         this.addPlanModelListeners();
-        const scale: number | null = home.getNumericProperty(PlanController.SCALE_VISUAL_PROPERTY);
+        const scale = home.getNumericProperty(PlanController.SCALE_VISUAL_PROPERTY);
         if (scale != null) {
             this.setScale(scale);
         }
@@ -260,10 +260,10 @@ class PlanController extends FurnitureController implements Controller {
      * Changes current state of controller.
      * Protected in Java, public here: other classes call it.
      */
-    setState(state: PlanController.ControllerState) {
+    setState(state: PlanController.ControllerState): void {
         let oldMode: PlanController.Mode | null = null;
-        let oldModificationState: boolean = false;
-        let oldBasePlanModificationState: boolean = false;
+        let oldModificationState = false;
+        let oldBasePlanModificationState = false;
         if (this.state != null) {
             oldMode = this.state.getMode();
             oldModificationState = this.state.isModificationState();
@@ -287,7 +287,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Adds the property change <code>listener</code> in parameter to this controller.
      */
-    public addPropertyChangeListener(property: string | null, listener: PropertyChangeListener) {
+    public addPropertyChangeListener(property: string | null, listener: PropertyChangeListener): void {
         if (property == null) {
             throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()\" because \"property\" is null");
         }
@@ -297,7 +297,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Removes the property change <code>listener</code> in parameter from this controller.
      */
-    public removePropertyChangeListener(property: string | null, listener: PropertyChangeListener) {
+    public removePropertyChangeListener(property: string | null, listener: PropertyChangeListener): void {
         if (property == null) {
             throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.viewcontroller.PlanController$Property.name()\" because \"property\" is null");
         }
@@ -314,8 +314,8 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Sets the active mode of this controller and fires a <code>PropertyChangeEvent</code>.
      */
-    public setMode(mode: PlanController.Mode) {
-        const oldMode: PlanController.Mode = this.state.getMode();
+    public setMode(mode: PlanController.Mode): void {
+        const oldMode = this.state.getMode();
         if (mode !== oldMode) {
             this.state.setMode(mode);
             this.propertyChangeSupport.firePropertyChange("MODE", oldMode, mode);
@@ -341,21 +341,21 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Deletes the selection in home.
      */
-    public deleteSelection() {
+    public deleteSelection(): void {
         this.state.deleteSelection();
     }
 
     /**
      * Escapes of current action.
      */
-    public escape() {
+    public escape(): void {
         this.state.escape();
     }
 
     /**
      * Moves the selection of (<code>dx</code>,<code>dy</code>) in home.
      */
-    public moveSelection(dx: number, dy: number) {
+    public moveSelection(dx: number, dy: number): void {
         this.state.moveSelection(Math.fround(dx), Math.fround(dy));
     }
 
@@ -363,7 +363,7 @@ class PlanController extends FurnitureController implements Controller {
      * Toggles temporary magnetism feature of user preferences.
      * @param magnetismToggled if <code>true</code> then magnetism feature is toggled.
      */
-    public toggleMagnetism(magnetismToggled: boolean) {
+    public toggleMagnetism(magnetismToggled: boolean): void {
         this.state.toggleMagnetism(magnetismToggled);
     }
 
@@ -371,7 +371,7 @@ class PlanController extends FurnitureController implements Controller {
      * Activates or deactivates alignment feature.
      * @param alignmentActivated if <code>true</code> then alignment is active.
      */
-    public setAlignmentActivated(alignmentActivated: boolean) {
+    public setAlignmentActivated(alignmentActivated: boolean): void {
         this.state.setAlignmentActivated(alignmentActivated);
     }
 
@@ -379,7 +379,7 @@ class PlanController extends FurnitureController implements Controller {
      * Activates or deactivates duplication feature.
      * @param duplicationActivated if <code>true</code> then duplication is active.
      */
-    public setDuplicationActivated(duplicationActivated: boolean) {
+    public setDuplicationActivated(duplicationActivated: boolean): void {
         this.state.setDuplicationActivated(duplicationActivated);
     }
 
@@ -387,14 +387,14 @@ class PlanController extends FurnitureController implements Controller {
      * Activates or deactivates edition.
      * @param editionActivated if <code>true</code> then edition is active
      */
-    public setEditionActivated(editionActivated: boolean) {
+    public setEditionActivated(editionActivated: boolean): void {
         this.state.setEditionActivated(editionActivated);
     }
 
     /**
      * Updates an editable property with the entered <code>value</code>.
      */
-    public updateEditableProperty(editableProperty: string, value: number) {
+    public updateEditableProperty(editableProperty: string, value: number): void {
         this.state.updateEditableProperty(editableProperty, value);
     }
 
@@ -413,13 +413,13 @@ class PlanController extends FurnitureController implements Controller {
      * @java pressMouse(float,float,int,boolean,boolean,boolean,boolean,com.eteks.sweethome3d.viewcontroller.View.PointerType)
      */
     public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType | null): void;
-    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentOrDuplicationActivated: boolean, duplicationActivated: boolean = false, magnetismToggled: boolean = false, pointerType: View.PointerType | null = null) {
+    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentOrDuplicationActivated: boolean, duplicationActivated: boolean = false, magnetismToggled: boolean = false, pointerType: View.PointerType | null = null): void {
         if (arguments.length === 5) {
             this.pressMouse(x, y, clickCount, shiftDown, shiftDown, alignmentOrDuplicationActivated, shiftDown, null);
         } else if (arguments.length === 7) {
             this.pressMouse(x, y, clickCount, shiftDown, alignmentOrDuplicationActivated, duplicationActivated, magnetismToggled, null);
         } else {
-            const alignmentActivated: boolean = alignmentOrDuplicationActivated;
+            const alignmentActivated = alignmentOrDuplicationActivated;
             x = Math.fround(x);
             y = Math.fround(y);
             this.xLastMousePress = x;
@@ -438,14 +438,14 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Processes a mouse button released event.
      */
-    public releaseMouse(x: number, y: number) {
+    public releaseMouse(x: number, y: number): void {
         this.state.releaseMouse(Math.fround(x), Math.fround(y));
     }
 
     /**
      * Processes a mouse button moved event.
      */
-    public moveMouse(x: number, y: number) {
+    public moveMouse(x: number, y: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
         this.xLastMouseMove = x;
@@ -456,14 +456,14 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Processes a zoom event.
      */
-    public zoom(factor: number) {
+    public zoom(factor: number): void {
         this.state.zoom(Math.fround(factor));
     }
 
     /**
      * Sets whether requested feedback should be displayed in the view or not.
      */
-    public setFeedbackDisplayed(displayed: boolean) {
+    public setFeedbackDisplayed(displayed: boolean): void {
         this.feedbackDisplayed = displayed;
         this.getView().deleteFeedback();
     }
@@ -891,10 +891,10 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the modification of the item selected in plan.
      */
-    public modifySelectedItem() {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+    public modifySelectedItem(): void {
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1) {
-            const item: Selectable = selectedItems[0];
+            const item = selectedItems[0];
             if (item instanceof HomePieceOfFurniture) {
                 this.modifySelectedFurniture();
             } else if (item instanceof Wall) {
@@ -918,7 +918,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the modification of selected walls.
      */
-    public modifySelectedWalls() {
+    public modifySelectedWalls(): void {
         if (!(Home.getWallsSubList(this.planHome.getSelectedItems()).length == 0)) {
             new WallController(this.planHome, this.planPreferences, this.planViewFactory, this.planContentManager, this.planUndoSupport).displayView(this.getView());
         }
@@ -927,12 +927,12 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Locks home base plan.
      */
-    public lockBasePlan() {
+    public lockBasePlan(): void {
         if (!this.planHome.isBasePlanLocked()) {
-            const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-            const selection: Array<Selectable> = this.planHome.getSelectedItems();
+            const allLevelsSelection = this.planHome.isAllLevelsSelection();
+            const selection: Selectable[] = this.planHome.getSelectedItems();
             const oldSelection: Selectable[] = selection.slice(0);
-            const newSelection: Array<Selectable> = this.getItemsNotPartOfBasePlan(selection);
+            const newSelection: Selectable[] = this.getItemsNotPartOfBasePlan(selection);
             const newSelectedItems: Selectable[] = newSelection.slice(0);
             this.planHome.setBasePlanLocked(true);
             this.selectItemsWithAllLevelsSelection(newSelection, allLevelsSelection);
@@ -956,8 +956,8 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the items among the given list that are not part of the base plan.
      */
-    private getItemsNotPartOfBasePlan(items: Array<Selectable>): Array<Selectable> {
-        const itemsNotPartOfBasePlan: Array<Selectable> = [];
+    private getItemsNotPartOfBasePlan(items: Selectable[]): Selectable[] {
+        const itemsNotPartOfBasePlan: Selectable[] = [];
         for (const item of items) {
             if (!this.isItemPartOfBasePlan(item)) {
                 itemsNotPartOfBasePlan.push(item);
@@ -969,10 +969,10 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Unlocks home base plan.
      */
-    public unlockBasePlan() {
+    public unlockBasePlan(): void {
         if (this.planHome.isBasePlanLocked()) {
-            const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-            const selection: Array<Selectable> = this.planHome.getSelectedItems();
+            const allLevelsSelection = this.planHome.isAllLevelsSelection();
+            const selection: Selectable[] = this.planHome.getSelectedItems();
             const selectedItems: Selectable[] = selection.slice(0);
             this.planHome.setBasePlanLocked(false);
             this.planHome.setAllLevelsSelection(false);
@@ -1025,38 +1025,38 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Flips horizontally selected objects.
      */
-    public flipHorizontally() {
+    public flipHorizontally(): void {
         this.flipSelectedItems(true);
     }
 
     /**
      * Flips vertically selected objects.
      */
-    public flipVertically() {
+    public flipVertically(): void {
         this.flipSelectedItems(false);
     }
 
-    private flipSelectedItems(horizontally: boolean) {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+    private flipSelectedItems(horizontally: boolean): void {
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (!(selectedItems.length == 0)) {
             const flippedItems: Selectable[] = selectedItems.slice(0);
-            const itemTextBaseOffsets: Array<number[] | null> = PlanController.newArray<number[] | null>(flippedItems.length, null);
-            for(let i: number = 0; i < itemTextBaseOffsets.length; i++) {
+            const itemTextBaseOffsets = PlanController.newArray<number[] | null>(flippedItems.length, null);
+            for(let i = 0; i < itemTextBaseOffsets.length; i++) {
                 if (flippedItems[i] instanceof HomeFurnitureGroup) {
-                    const group: HomeFurnitureGroup = flippedItems[i] as HomeFurnitureGroup;
-                    const furniture: Array<HomePieceOfFurniture> = group.getAllFurniture();
+                    const group = flippedItems[i] as HomeFurnitureGroup;
+                    const furniture: HomePieceOfFurniture[] = group.getAllFurniture();
                     const groupTextBaseOffsets: number[] = PlanController.newArray(furniture.length + 1, 0);
                     itemTextBaseOffsets[i] = groupTextBaseOffsets;
                     groupTextBaseOffsets[0] = this.getTextBaseOffset(group.getName(), group.getNameStyle(), group.constructor as ClassOf<Selectable>);
-                    for(let j: number = 0; j < furniture.length; j++) {
-                        const piece: HomePieceOfFurniture = furniture[j];
+                    for(let j = 0; j < furniture.length; j++) {
+                        const piece = furniture[j];
                         groupTextBaseOffsets[j + 1] = this.getTextBaseOffset(piece.getName(), piece.getNameStyle(), piece.constructor as ClassOf<Selectable>);
                     }
                 } else if (flippedItems[i] instanceof HomePieceOfFurniture) {
-                    const piece: HomePieceOfFurniture = flippedItems[i] as HomePieceOfFurniture;
+                    const piece = flippedItems[i] as HomePieceOfFurniture;
                     itemTextBaseOffsets[i] = [this.getTextBaseOffset(piece.getName(), piece.getNameStyle(), piece.constructor as ClassOf<Selectable>)];
                 } else if (flippedItems[i] instanceof Room) {
-                    const room: Room = flippedItems[i] as Room;
+                    const room = flippedItems[i] as Room;
                     itemTextBaseOffsets[i] = [this.getTextBaseOffset(room.getName(), room.getNameStyle(), room.constructor as ClassOf<Selectable>), this.getTextBaseOffset(this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(room.getArea()), room.getAreaStyle(), room.constructor as ClassOf<Selectable>)];
                 }
             }
@@ -1070,11 +1070,11 @@ class PlanController extends FurnitureController implements Controller {
      * Flips the <code>items</code>.
      * Private in Java, public here: other classes call it.
      */
-    doFlipItems(items: Selectable[], itemTextBaseOffsets: Array<number[] | null>, horizontalFlip: boolean) {
-        let minX: number = 3.4028235E38;
-        let minY: number = 3.4028235E38;
-        let maxX: number = -3.4028235E38;
-        let maxY: number = -3.4028235E38;
+    doFlipItems(items: Selectable[], itemTextBaseOffsets: (number[] | null)[], horizontalFlip: boolean): void {
+        let minX = 3.4028235E38;
+        let minY = 3.4028235E38;
+        let maxX = -3.4028235E38;
+        let maxY = -3.4028235E38;
         for (const item of items) {
             if (!(item instanceof ObserverCamera)) {
                 for (const point of item.getPoints()) {
@@ -1085,10 +1085,10 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         }
-        const symmetryX: number = Math.fround(Math.fround(minX + maxX) / 2);
-        const symmetryY: number = Math.fround(Math.fround(minY + maxY) / 2);
-        const flippedItems: Array<Selectable> = items.slice(0);
-        for(let i: number = 0; i < items.length; i++) {
+        const symmetryX = Math.fround(Math.fround(minX + maxX) / 2);
+        const symmetryY = Math.fround(Math.fround(minY + maxY) / 2);
+        const flippedItems: Selectable[] = items.slice(0);
+        for(let i = 0; i < items.length; i++) {
             this.flipItem(items[i], itemTextBaseOffsets[i], 0, horizontalFlip ? symmetryX : symmetryY, horizontalFlip, flippedItems);
         }
     }
@@ -1102,9 +1102,9 @@ class PlanController extends FurnitureController implements Controller {
      * @param horizontalFlip if <code>true</code> the item should be flipped horizontally otherwise vertically
      * @param flippedItems list of all the items that must be flipped
      */
-    protected flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Array<Selectable>) {
+    protected flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Selectable[]): void {
         if (item instanceof HomePieceOfFurniture) {
-            const piece: HomePieceOfFurniture = item;
+            const piece = item;
             if (horizontalFlip) {
                 piece.setX(PlanController.mirror(axisCoordinate, piece.getX()));
                 piece.setAngle(-piece.getAngle());
@@ -1121,16 +1121,16 @@ class PlanController extends FurnitureController implements Controller {
                 piece.setModelMirrored(!piece.isModelMirrored());
             }
             if (item instanceof HomeFurnitureGroup) {
-                const furniture: Array<HomePieceOfFurniture> = item.getAllFurniture();
-                for(let i: number = 0; i < furniture.length; i++) {
+                const furniture: HomePieceOfFurniture[] = item.getAllFurniture();
+                for(let i = 0; i < furniture.length; i++) {
                     PlanController.flipPieceOfFurnitureName(furniture[i], itemTextBaseOffsets![i + 1], horizontalFlip);
                 }
             }
         } else if (item instanceof Wall) {
-            const wall: Wall = item;
+            const wall = item;
             if (horizontalFlip) {
                 wall.setXStart(PlanController.mirror(axisCoordinate, wall.getXStart()));
-                const wallAtStart: Wall | null = wall.getWallAtStart();
+                const wallAtStart = wall.getWallAtStart();
                 if (wallAtStart != null && !(flippedItems.indexOf(wallAtStart) >= 0)) {
                     if (wallAtStart.getWallAtStart() === wall) {
                         wallAtStart.setXStart(PlanController.mirror(axisCoordinate, wallAtStart.getXStart()));
@@ -1139,7 +1139,7 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
                 wall.setXEnd(PlanController.mirror(axisCoordinate, wall.getXEnd()));
-                const wallAtEnd: Wall | null = wall.getWallAtEnd();
+                const wallAtEnd = wall.getWallAtEnd();
                 if (wallAtEnd != null && !(flippedItems.indexOf(wallAtEnd) >= 0)) {
                     if (wallAtEnd.getWallAtStart() === wall) {
                         wallAtEnd.setXStart(PlanController.mirror(axisCoordinate, wallAtEnd.getXStart()));
@@ -1149,7 +1149,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             } else {
                 wall.setYStart(PlanController.mirror(axisCoordinate, wall.getYStart()));
-                const wallAtStart: Wall | null = wall.getWallAtStart();
+                const wallAtStart = wall.getWallAtStart();
                 if (wallAtStart != null && !(flippedItems.indexOf(wallAtStart) >= 0)) {
                     if (wallAtStart.getWallAtStart() === wall) {
                         wallAtStart.setYStart(PlanController.mirror(axisCoordinate, wallAtStart.getYStart()));
@@ -1158,7 +1158,7 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
                 wall.setYEnd(PlanController.mirror(axisCoordinate, wall.getYEnd()));
-                const wallAtEnd: Wall | null = wall.getWallAtEnd();
+                const wallAtEnd = wall.getWallAtEnd();
                 if (wallAtEnd != null && !(flippedItems.indexOf(wallAtEnd) >= 0)) {
                     if (wallAtEnd.getWallAtStart() === wall) {
                         wallAtEnd.setYStart(PlanController.mirror(axisCoordinate, wallAtEnd.getYStart()));
@@ -1167,13 +1167,13 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
             }
-            const arcExtent: number | null = wall.getArcExtent();
+            const arcExtent = wall.getArcExtent();
             if (arcExtent != null) {
                 wall.setArcExtent(-arcExtent);
             }
             PlanController.reverseWallSidesStyle(wall);
         } else if (item instanceof Room) {
-            const room: Room = item;
+            const room = item;
             const points: number[][] = room.getPoints();
             for (const point of points) {
                 if (horizontalFlip) {
@@ -1183,8 +1183,8 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
             room.setPoints(points);
-            const nameStyle: TextStyle | null = room.getNameStyle();
-            const areaStyle: TextStyle | null = room.getAreaStyle();
+            const nameStyle = room.getNameStyle();
+            const areaStyle = room.getAreaStyle();
             if (horizontalFlip) {
                 room.setNameXOffset(-room.getNameXOffset());
                 room.setAreaXOffset(-room.getAreaXOffset());
@@ -1204,7 +1204,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             } else {
                 room.setNameYOffset(-room.getNameYOffset());
-                let baseOffset: number = itemTextBaseOffsets![0]; // V4-T9-P1
+                let baseOffset = itemTextBaseOffsets![0]; // V4-T9-P1
                 room.setNameXOffset(Math.fround(room.getNameXOffset() - Math.fround(baseOffset * Math.fround(Math.sin(room.getNameAngle())))));
                 room.setNameYOffset(Math.fround(room.getNameYOffset() - Math.fround(baseOffset * Math.fround(Math.cos(room.getNameAngle())))));
                 room.setAreaYOffset(-room.getAreaYOffset());
@@ -1215,7 +1215,7 @@ class PlanController extends FurnitureController implements Controller {
             room.setNameAngle(-room.getNameAngle());
             room.setAreaAngle(-room.getAreaAngle());
         } else if (item instanceof Polyline) {
-            const polyline: Polyline = item;
+            const polyline = item;
             const points: number[][] = polyline.getPoints();
             for (const point of points) {
                 if (horizontalFlip) {
@@ -1226,7 +1226,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             polyline.setPoints(points);
         } else if (item instanceof DimensionLine) {
-            const dimensionLine: DimensionLine = item;
+            const dimensionLine = item;
             if (dimensionLine.isElevationDimensionLine()) {
                 if (horizontalFlip) {
                     dimensionLine.setXStart(PlanController.mirror(axisCoordinate, dimensionLine.getXStart()));
@@ -1240,10 +1240,10 @@ class PlanController extends FurnitureController implements Controller {
                 dimensionLine.setOffset(-dimensionLine.getOffset());
             } else {
                 if (horizontalFlip) {
-                    const xStart: number = dimensionLine.getXStart();
+                    const xStart = dimensionLine.getXStart();
                     dimensionLine.setXStart(PlanController.mirror(axisCoordinate, dimensionLine.getXEnd()));
                     dimensionLine.setXEnd(PlanController.mirror(axisCoordinate, xStart));
-                    const yStart: number = dimensionLine.getYStart();
+                    const yStart = dimensionLine.getYStart();
                     dimensionLine.setYStart(dimensionLine.getYEnd());
                     dimensionLine.setYEnd(yStart);
                 } else {
@@ -1253,7 +1253,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         } else if (item instanceof Label) {
-            const label: Label = item;
+            const label = item;
             if (horizontalFlip) {
                 label.setX(PlanController.mirror(axisCoordinate, label.getX()));
                 label.setAngle(-label.getAngle());
@@ -1265,7 +1265,7 @@ class PlanController extends FurnitureController implements Controller {
                     label.setAngle(-label.getAngle());
                 }
             }
-            const style: TextStyle | null = label.getStyle();
+            const style = label.getStyle();
             if (style != null) {
                 if (style.getAlignment() === TextStyle.Alignment.LEFT) {
                     label.setStyle(style.deriveStyleWithAlignment(TextStyle.Alignment.RIGHT));
@@ -1274,7 +1274,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         } else if (item instanceof Compass) {
-            const compass: Compass = item;
+            const compass = item;
             if (horizontalFlip) {
                 compass.setX(PlanController.mirror(axisCoordinate, compass.getX()));
                 compass.setNorthDirection(-compass.getNorthDirection());
@@ -1296,10 +1296,10 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Flips the name of the given <code>piece</code>.
      */
-    private static flipPieceOfFurnitureName(piece: HomePieceOfFurniture, nameBaseOffset: number, horizontalFlip: boolean) {
+    private static flipPieceOfFurnitureName(piece: HomePieceOfFurniture, nameBaseOffset: number, horizontalFlip: boolean): void {
         if (horizontalFlip) {
             piece.setNameXOffset(-piece.getNameXOffset());
-            const nameStyle: TextStyle | null = piece.getNameStyle();
+            const nameStyle = piece.getNameStyle();
             if (nameStyle != null) {
                 if (nameStyle.getAlignment() === TextStyle.Alignment.LEFT) {
                     piece.setNameStyle(nameStyle.deriveStyleWithAlignment(TextStyle.Alignment.RIGHT));
@@ -1333,7 +1333,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns <code>piece.getName().trim()</code> as Java evaluates it: a piece with no name throws Java's NullPointerException.
      */
     private static trimPieceName(piece: HomePieceOfFurniture): string {
-        const name: string | null = piece.getName();
+        const name = piece.getName();
         if (name == null) {
             throw new TypeError('Cannot invoke "String.trim()" because the return value of "com.eteks.sweethome3d.model.HomePieceOfFurniture.getName()" is null');
         }
@@ -1354,10 +1354,10 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls how selected walls are joined.
      */
-    public joinSelectedWalls() {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
-        const selectedWalls: Array<Wall> = Home.getWallsSubList(selectedItems);
-        const walls: Array<Wall | null> = [null, null];
+    public joinSelectedWalls(): void {
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
+        const selectedWalls: Wall[] = Home.getWallsSubList(selectedItems);
+        const walls: (Wall | null)[] = [null, null];
         for (const wall of selectedWalls) {
             if ((wall.getArcExtent() == null || wall.getArcExtent() === 0.0) && (wall.getWallAtStart() == null || wall.getWallAtEnd() == null)) {
                 if (walls[0] == null) {
@@ -1370,14 +1370,14 @@ class PlanController extends FurnitureController implements Controller {
         }
         if (walls[1] == null) {
             selectedWalls.sort((wall1, wall2) => {
-                const firstWall: Wall | null = walls[0];
+                const firstWall = walls[0];
                 if (firstWall == null) {
                     throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Wall.getXStart()" because "this.val$walls[0]" is null');
                 }
                 const intersection1: number[] = PlanController.computeIntersection(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
                 const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
-                const closestPoint1: number = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection1[0], intersection1[1]));
-                const closestPoint2: number = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection2[0], intersection2[1]));
+                const closestPoint1 = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection1[0], intersection1[1]));
+                const closestPoint2 = Math.min(java.awt.geom.Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection2[0], intersection2[1]));
                 return Double.compare(closestPoint1, closestPoint2);
             });
             if (selectedWalls.length < 2) {
@@ -1389,12 +1389,12 @@ class PlanController extends FurnitureController implements Controller {
         }
         if (walls[1] != null) {
             // walls[0] is set whenever walls[1] is: the loop sets it first, and the sort below throws before walls[1] is read when it is null (V4-T9-F1)
-            const firstWall: Wall = walls[0]!; // V4-T9-P16
-            const secondWall: Wall = walls[1];
-            const firstWallAngle: number = Math.atan2(Math.fround(firstWall.getYEnd() - firstWall.getYStart()), Math.fround(firstWall.getXEnd() - firstWall.getXStart()));
-            const secondWallAngle: number = Math.atan2(Math.fround(secondWall.getYEnd() - secondWall.getYStart()), Math.fround(secondWall.getXEnd() - secondWall.getXStart()));
-            const wallsAngle: number = Math.abs(firstWallAngle - secondWallAngle) % Math.PI;
-            const parallel: boolean = wallsAngle <= Math.PI / 360 || (Math.PI - wallsAngle) <= Math.PI / 360;
+            const firstWall = walls[0]!; // V4-T9-P16
+            const secondWall = walls[1];
+            const firstWallAngle = Math.atan2(Math.fround(firstWall.getYEnd() - firstWall.getYStart()), Math.fround(firstWall.getXEnd() - firstWall.getXStart()));
+            const secondWallAngle = Math.atan2(Math.fround(secondWall.getYEnd() - secondWall.getYStart()), Math.fround(secondWall.getXEnd() - secondWall.getXStart()));
+            const wallsAngle = Math.abs(firstWallAngle - secondWallAngle) % Math.PI;
+            const parallel = wallsAngle <= Math.PI / 360 || (Math.PI - wallsAngle) <= Math.PI / 360;
             let joinPoint: number[] | null = null;
             if (!parallel) {
                 joinPoint = PlanController.computeIntersection(firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd(), secondWall.getXStart(), secondWall.getYStart(), secondWall.getXEnd(), secondWall.getYEnd());
@@ -1406,8 +1406,8 @@ class PlanController extends FurnitureController implements Controller {
                         joinPoint = [secondWall.getXEnd(), secondWall.getYEnd()];
                     }
                 } else if (secondWall.getWallAtStart() == null && secondWall.getWallAtEnd() == null) {
-                    const wallStartDistanceToSegment: number = java.awt.geom.Line2D.ptSegDistSq(secondWall.getXStart(), secondWall.getYStart(), secondWall.getXEnd(), secondWall.getYEnd(), firstWall.getXStart(), firstWall.getYStart());
-                    const wallEndDistanceToSegment: number = java.awt.geom.Line2D.ptSegDistSq(secondWall.getXStart(), secondWall.getYStart(), secondWall.getXEnd(), secondWall.getYEnd(), firstWall.getXEnd(), firstWall.getYEnd());
+                    const wallStartDistanceToSegment = java.awt.geom.Line2D.ptSegDistSq(secondWall.getXStart(), secondWall.getYStart(), secondWall.getXEnd(), secondWall.getYEnd(), firstWall.getXStart(), firstWall.getYStart());
+                    const wallEndDistanceToSegment = java.awt.geom.Line2D.ptSegDistSq(secondWall.getXStart(), secondWall.getYStart(), secondWall.getXEnd(), secondWall.getYEnd(), firstWall.getXEnd(), firstWall.getYEnd());
                     if (wallStartDistanceToSegment > 0.01 && wallEndDistanceToSegment > 0.01) {
                         if (firstWall.getWallAtEnd() != null || firstWall.getWallAtStart() == null && wallStartDistanceToSegment <= wallEndDistanceToSegment) {
                             if (java.awt.geom.Point2D.distanceSq(secondWall.getXStart(), secondWall.getYStart(), firstWall.getXStart(), firstWall.getYStart()) < java.awt.geom.Point2D.distanceSq(secondWall.getXEnd(), secondWall.getYEnd(), firstWall.getXStart(), firstWall.getYStart())) {
@@ -1437,12 +1437,12 @@ class PlanController extends FurnitureController implements Controller {
      * Joins two walls at the given point.
      * Private in Java, public here: other classes call it.
      */
-    doJoinWalls(joinedWalls: PlanController.JoinedWall[], joinPoint: number[]) {
+    doJoinWalls(joinedWalls: PlanController.JoinedWall[], joinPoint: number[]): void {
         const walls: Wall[] = [joinedWalls[0].getWall(), joinedWalls[1].getWall()];
-        let connected: boolean = false;
-        for(let i: number = 0; i < 2; i++) {
-            let joinAtEnd: boolean = walls[i].getWallAtEnd() == null;
-            let joinAtStart: boolean = walls[i].getWallAtStart() == null;
+        let connected = false;
+        for(let i = 0; i < 2; i++) {
+            let joinAtEnd = walls[i].getWallAtEnd() == null;
+            let joinAtStart = walls[i].getWallAtStart() == null;
             if (joinAtStart && joinAtEnd) {
                 if (java.awt.geom.Point2D.distanceSq(walls[i].getXStart(), walls[i].getYStart(), joinPoint[0], joinPoint[1]) < java.awt.geom.Point2D.distanceSq(walls[i].getXEnd(), walls[i].getYEnd(), joinPoint[0], joinPoint[1])) {
                     joinAtEnd = false;
@@ -1477,9 +1477,9 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the direction reverse of selected walls.
      */
-    public reverseSelectedWallsDirection() {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
-        const selectedWalls: Array<Wall> = Home.getWallsSubList(selectedItems);
+    public reverseSelectedWallsDirection(): void {
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
+        const selectedWalls: Wall[] = Home.getWallsSubList(selectedItems);
         if (!(selectedWalls.length == 0)) {
             const reversedWalls: Wall[] = selectedWalls.slice(0);
             this.doReverseWallsDirection(reversedWalls);
@@ -1492,12 +1492,12 @@ class PlanController extends FurnitureController implements Controller {
      * Reverses the <code>walls</code> direction.
      * Private in Java, public here: other classes call it.
      */
-    doReverseWallsDirection(walls: Wall[]) {
+    doReverseWallsDirection(walls: Wall[]): void {
         for (const wall of walls) {
-            const xStart: number = wall.getXStart();
-            const yStart: number = wall.getYStart();
-            const xEnd: number = wall.getXEnd();
-            const yEnd: number = wall.getYEnd();
+            const xStart = wall.getXStart();
+            const yStart = wall.getYStart();
+            const xEnd = wall.getXEnd();
+            const yEnd = wall.getYEnd();
             wall.setXStart(xEnd);
             wall.setYStart(yEnd);
             wall.setXEnd(xStart);
@@ -1505,10 +1505,10 @@ class PlanController extends FurnitureController implements Controller {
             if (wall.getArcExtent() != null) {
                 wall.setArcExtent(-wall.getArcExtent()!);
             }
-            const wallAtStart: Wall | null = wall.getWallAtStart();
+            const wallAtStart = wall.getWallAtStart();
             const joinedAtEndOfWallAtStart = wallAtStart != null && wallAtStart.getWallAtEnd() === wall;
             const joinedAtStartOfWallAtStart = wallAtStart != null && wallAtStart.getWallAtStart() === wall;
-            const wallAtEnd: Wall | null = wall.getWallAtEnd();
+            const wallAtEnd = wall.getWallAtEnd();
             const joinedAtEndOfWallAtEnd = wallAtEnd != null && wallAtEnd.getWallAtEnd() === wall;
             const joinedAtStartOfWallAtEnd = wallAtEnd != null && wallAtEnd.getWallAtStart() === wall;
             wall.setWallAtStart(wallAtEnd);
@@ -1523,9 +1523,9 @@ class PlanController extends FurnitureController implements Controller {
             } else if (joinedAtStartOfWallAtEnd) {
                 wallAtEnd.setWallAtStart(wall);
             }
-            const heightAtEnd: number | null = wall.getHeightAtEnd();
+            const heightAtEnd = wall.getHeightAtEnd();
             if (heightAtEnd != null) {
-                const height: number | null = wall.getHeight();
+                const height = wall.getHeight();
                 wall.setHeight(heightAtEnd);
                 wall.setHeightAtEnd(height);
             }
@@ -1536,15 +1536,15 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Exchanges the style of wall sides.
      */
-    private static reverseWallSidesStyle(wall: Wall) {
-        const rightSideColor: number | null = wall.getRightSideColor();
-        const rightSideTexture: HomeTexture | null = wall.getRightSideTexture();
-        const leftSideShininess: number = wall.getLeftSideShininess();
-        const leftSideBaseboard: Baseboard | null = wall.getLeftSideBaseboard();
-        const leftSideColor: number | null = wall.getLeftSideColor();
-        const leftSideTexture: HomeTexture | null = wall.getLeftSideTexture();
-        const rightSideShininess: number = wall.getRightSideShininess();
-        const rightSideBaseboard: Baseboard | null = wall.getRightSideBaseboard();
+    private static reverseWallSidesStyle(wall: Wall): void {
+        const rightSideColor = wall.getRightSideColor();
+        const rightSideTexture = wall.getRightSideTexture();
+        const leftSideShininess = wall.getLeftSideShininess();
+        const leftSideBaseboard = wall.getLeftSideBaseboard();
+        const leftSideColor = wall.getLeftSideColor();
+        const leftSideTexture = wall.getLeftSideTexture();
+        const rightSideShininess = wall.getRightSideShininess();
+        const rightSideBaseboard = wall.getRightSideBaseboard();
         wall.setLeftSideColor(rightSideColor);
         wall.setLeftSideTexture(rightSideTexture);
         wall.setLeftSideShininess(rightSideShininess);
@@ -1558,30 +1558,30 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the split of the selected wall in two joined walls of equal length.
      */
-    public splitSelectedWall() {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
-        const selectedWalls: Array<Wall> = Home.getWallsSubList(selectedItems);
+    public splitSelectedWall(): void {
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
+        const selectedWalls: Wall[] = Home.getWallsSubList(selectedItems);
         if (selectedWalls.length === 1) {
-            const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-            const basePlanLocked: boolean = this.planHome.isBasePlanLocked();
-            const splitWall: Wall = selectedWalls[0];
-            const splitJoinedWall: PlanController.JoinedWall = new PlanController.JoinedWall(splitWall);
-            const xStart: number = splitWall.getXStart();
-            const yStart: number = splitWall.getYStart();
-            const xEnd: number = splitWall.getXEnd();
-            const yEnd: number = splitWall.getYEnd();
-            const xMiddle: number = Math.fround(Math.fround(xStart + xEnd) / 2);
-            const yMiddle: number = Math.fround(Math.fround(yStart + yEnd) / 2);
-            const wallAtStart: Wall | null = splitWall.getWallAtStart();
+            const allLevelsSelection = this.planHome.isAllLevelsSelection();
+            const basePlanLocked = this.planHome.isBasePlanLocked();
+            const splitWall = selectedWalls[0];
+            const splitJoinedWall = new PlanController.JoinedWall(splitWall);
+            const xStart = splitWall.getXStart();
+            const yStart = splitWall.getYStart();
+            const xEnd = splitWall.getXEnd();
+            const yEnd = splitWall.getYEnd();
+            const xMiddle = Math.fround(Math.fround(xStart + xEnd) / 2);
+            const yMiddle = Math.fround(Math.fround(yStart + yEnd) / 2);
+            const wallAtStart = splitWall.getWallAtStart();
             const joinedAtEndOfWallAtStart = wallAtStart != null && wallAtStart.getWallAtEnd() === splitWall;
             const joinedAtStartOfWallAtStart = wallAtStart != null && wallAtStart.getWallAtStart() === splitWall;
-            const wallAtEnd: Wall | null = splitWall.getWallAtEnd();
+            const wallAtEnd = splitWall.getWallAtEnd();
             const joinedAtEndOfWallAtEnd = wallAtEnd != null && wallAtEnd.getWallAtEnd() === splitWall;
             const joinedAtStartOfWallAtEnd = wallAtEnd != null && wallAtEnd.getWallAtStart() === splitWall;
-            const firstWall: Wall = splitWall.duplicate() as Wall;
+            const firstWall = splitWall.duplicate() as Wall;
             this.planHome.addWall(firstWall);
             firstWall.setLevel(splitWall.getLevel());
-            const secondWall: Wall = splitWall.duplicate() as Wall;
+            const secondWall = splitWall.duplicate() as Wall;
             this.planHome.addWall(secondWall);
             secondWall.setLevel(splitWall.getLevel());
             firstWall.setXEnd(xMiddle);
@@ -1589,11 +1589,11 @@ class PlanController extends FurnitureController implements Controller {
             secondWall.setXStart(xMiddle);
             secondWall.setYStart(yMiddle);
             if (splitWall.getHeightAtEnd() != null) {
-                const splitWallHeight: number | null = splitWall.getHeight();
+                const splitWallHeight = splitWall.getHeight();
                 if (splitWallHeight == null) {
                     throw new TypeError("Cannot invoke \"java.lang.Float.floatValue()\" because the return value of \"com.eteks.sweethome3d.model.Wall.getHeight()\" is null");
                 }
-                const heightAtMiddle: number = Math.fround(Math.fround(splitWallHeight + splitWall.getHeightAtEnd()!) / 2);
+                const heightAtMiddle = Math.fround(Math.fround(splitWallHeight + splitWall.getHeightAtEnd()!) / 2);
                 firstWall.setHeightAtEnd(heightAtMiddle);
                 secondWall.setHeight(heightAtMiddle);
             }
@@ -1620,7 +1620,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the modification of the selected rooms.
      */
-    public modifySelectedRooms() {
+    public modifySelectedRooms(): void {
         if (!(Home.getRoomsSubList(this.planHome.getSelectedItems()).length == 0)) {
             new RoomController(this.planHome, this.planPreferences, this.planViewFactory, this.planContentManager, this.planUndoSupport).displayView(this.getView());
         }
@@ -1630,14 +1630,14 @@ class PlanController extends FurnitureController implements Controller {
      * Creates a new label using its controller.
      * Protected in Java, public here: other classes call it.
      */
-    createLabel(x: number, y: number) {
+    createLabel(x: number, y: number): void {
         new LabelController(this.planHome, x, y, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
     }
 
     /**
      * Controls the modification of the selected labels.
      */
-    public modifySelectedLabels() {
+    public modifySelectedLabels(): void {
         if (!(Home.getLabelsSubList(this.planHome.getSelectedItems()).length == 0)) {
             new LabelController(this.planHome, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
         }
@@ -1646,7 +1646,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the modification of the selected polylines.
      */
-    public modifySelectedPolylines() {
+    public modifySelectedPolylines(): void {
         if (!(Home.getPolylinesSubList(this.planHome.getSelectedItems()).length == 0)) {
             new PolylineController(this.planHome, this.planPreferences, this.planViewFactory, this.planContentManager, this.planUndoSupport).displayView(this.getView());
         }
@@ -1655,7 +1655,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the modification of the selected labels.
      */
-    public modifySelectedDimensionLines() {
+    public modifySelectedDimensionLines(): void {
         if (!(Home.getDimensionLinesSubList(this.planHome.getSelectedItems()).length == 0)) {
             new DimensionLineController(this.planHome, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
         }
@@ -1664,21 +1664,21 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the modification of the compass.
      */
-    public modifyCompass() {
+    public modifyCompass(): void {
         new CompassController(this.planHome, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
     }
 
     /**
      * Controls the modification of the observer camera.
      */
-    public modifyObserverCamera() {
+    public modifyObserverCamera(): void {
         new ObserverCameraController(this.planHome, this.planPreferences, this.planViewFactory).displayView(this.getView());
     }
 
     /**
      * Toggles bold style of texts in selected items.
      */
-    public toggleBoldStyle() {
+    public toggleBoldStyle(): void {
         let selectionBoldStyle: boolean | null = null;
         for (const item of this.planHome.getSelectedItems()) {
             let bold: boolean | null;
@@ -1687,7 +1687,7 @@ class PlanController extends FurnitureController implements Controller {
             } else if ((item instanceof HomePieceOfFurniture) && item.isVisible()) {
                 bold = this.getItemTextStyle(item, item.getNameStyle()).isBold();
             } else if (item instanceof Room) {
-                const room: Room = item;
+                const room = item;
                 bold = this.getItemTextStyle(room, room.getNameStyle()).isBold();
                 if (bold !== this.getItemTextStyle(room, room.getAreaStyle()).isBold()) {
                     bold = null;
@@ -1709,37 +1709,37 @@ class PlanController extends FurnitureController implements Controller {
         } else {
             selectionBoldStyle = !selectionBoldStyle;
         }
-        const itemsWithText: Array<Selectable> = [];
-        const oldTextStyles: Array<TextStyle> = [];
-        const textStyles: Array<TextStyle> = [];
+        const itemsWithText: Selectable[] = [];
+        const oldTextStyles: TextStyle[] = [];
+        const textStyles: TextStyle[] = [];
         for (const item of this.planHome.getSelectedItems()) {
             if (item instanceof Label) {
-                const label: Label = item;
+                const label = item;
                 itemsWithText.push(label);
-                const oldTextStyle: TextStyle = this.getItemTextStyle(label, label.getStyle());
+                const oldTextStyle = this.getItemTextStyle(label, label.getStyle());
                 oldTextStyles.push(oldTextStyle);
                 textStyles.push(oldTextStyle.deriveBoldStyle(selectionBoldStyle));
             } else if (item instanceof HomePieceOfFurniture) {
-                const piece: HomePieceOfFurniture = item;
+                const piece = item;
                 if (piece.isVisible()) {
                     itemsWithText.push(piece);
-                    const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
+                    const oldNameStyle = this.getItemTextStyle(piece, piece.getNameStyle());
                     oldTextStyles.push(oldNameStyle);
                     textStyles.push(oldNameStyle.deriveBoldStyle(selectionBoldStyle));
                 }
             } else if (item instanceof Room) {
-                const room: Room = item;
+                const room = item;
                 itemsWithText.push(room);
-                const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
+                const oldNameStyle = this.getItemTextStyle(room, room.getNameStyle());
                 oldTextStyles.push(oldNameStyle);
                 textStyles.push(oldNameStyle.deriveBoldStyle(selectionBoldStyle));
-                const oldAreaStyle: TextStyle = this.getItemTextStyle(room, room.getAreaStyle());
+                const oldAreaStyle = this.getItemTextStyle(room, room.getAreaStyle());
                 oldTextStyles.push(oldAreaStyle);
                 textStyles.push(oldAreaStyle.deriveBoldStyle(selectionBoldStyle));
             } else if (item instanceof DimensionLine) {
-                const dimensionLine: DimensionLine = item;
+                const dimensionLine = item;
                 itemsWithText.push(dimensionLine);
-                const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
+                const oldLengthStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                 oldTextStyles.push(oldLengthStyle);
                 textStyles.push(oldLengthStyle.deriveBoldStyle(selectionBoldStyle));
             }
@@ -1761,7 +1761,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Toggles italic style of texts in selected items.
      */
-    public toggleItalicStyle() {
+    public toggleItalicStyle(): void {
         let selectionItalicStyle: boolean | null = null;
         for (const item of this.planHome.getSelectedItems()) {
             let italic: boolean | null;
@@ -1770,7 +1770,7 @@ class PlanController extends FurnitureController implements Controller {
             } else if ((item instanceof HomePieceOfFurniture) && item.isVisible()) {
                 italic = this.getItemTextStyle(item, item.getNameStyle()).isItalic();
             } else if (item instanceof Room) {
-                const room: Room = item;
+                const room = item;
                 italic = this.getItemTextStyle(room, room.getNameStyle()).isItalic();
                 if (italic !== this.getItemTextStyle(room, room.getAreaStyle()).isItalic()) {
                     italic = null;
@@ -1792,37 +1792,37 @@ class PlanController extends FurnitureController implements Controller {
         } else {
             selectionItalicStyle = !selectionItalicStyle;
         }
-        const itemsWithText: Array<Selectable> = [];
-        const oldTextStyles: Array<TextStyle> = [];
-        const textStyles: Array<TextStyle> = [];
+        const itemsWithText: Selectable[] = [];
+        const oldTextStyles: TextStyle[] = [];
+        const textStyles: TextStyle[] = [];
         for (const item of this.planHome.getSelectedItems()) {
             if (item instanceof Label) {
-                const label: Label = item;
+                const label = item;
                 itemsWithText.push(label);
-                const oldTextStyle: TextStyle = this.getItemTextStyle(label, label.getStyle());
+                const oldTextStyle = this.getItemTextStyle(label, label.getStyle());
                 oldTextStyles.push(oldTextStyle);
                 textStyles.push(oldTextStyle.deriveItalicStyle(selectionItalicStyle));
             } else if (item instanceof HomePieceOfFurniture) {
-                const piece: HomePieceOfFurniture = item;
+                const piece = item;
                 if (piece.isVisible()) {
                     itemsWithText.push(piece);
-                    const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
+                    const oldNameStyle = this.getItemTextStyle(piece, piece.getNameStyle());
                     oldTextStyles.push(oldNameStyle);
                     textStyles.push(oldNameStyle.deriveItalicStyle(selectionItalicStyle));
                 }
             } else if (item instanceof Room) {
-                const room: Room = item;
+                const room = item;
                 itemsWithText.push(room);
-                const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
+                const oldNameStyle = this.getItemTextStyle(room, room.getNameStyle());
                 oldTextStyles.push(oldNameStyle);
                 textStyles.push(oldNameStyle.deriveItalicStyle(selectionItalicStyle));
-                const oldAreaStyle: TextStyle = this.getItemTextStyle(room, room.getAreaStyle());
+                const oldAreaStyle = this.getItemTextStyle(room, room.getAreaStyle());
                 oldTextStyles.push(oldAreaStyle);
                 textStyles.push(oldAreaStyle.deriveItalicStyle(selectionItalicStyle));
             } else if (item instanceof DimensionLine) {
-                const dimensionLine: DimensionLine = item;
+                const dimensionLine = item;
                 itemsWithText.push(dimensionLine);
-                const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
+                const oldLengthStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                 oldTextStyles.push(oldLengthStyle);
                 textStyles.push(oldLengthStyle.deriveItalicStyle(selectionItalicStyle));
             }
@@ -1833,52 +1833,52 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Increase the size of texts in selected items.
      */
-    public increaseTextSize() {
+    public increaseTextSize(): void {
         this.applyFactorToTextSize(Math.fround(1.1));
     }
 
     /**
      * Decrease the size of texts in selected items.
      */
-    public decreaseTextSize() {
+    public decreaseTextSize(): void {
         this.applyFactorToTextSize(Math.fround(1 / Math.fround(1.1)));
     }
 
     /**
      * Applies a factor to the font size of the texts of the selected items in home.
      */
-    private applyFactorToTextSize(factor: number) {
-        const itemsWithText: Array<Selectable> = [];
-        const oldTextStyles: Array<TextStyle> = [];
-        const textStyles: Array<TextStyle> = [];
+    private applyFactorToTextSize(factor: number): void {
+        const itemsWithText: Selectable[] = [];
+        const oldTextStyles: TextStyle[] = [];
+        const textStyles: TextStyle[] = [];
         for (const item of this.planHome.getSelectedItems()) {
             if (item instanceof Label) {
-                const label: Label = item;
+                const label = item;
                 itemsWithText.push(label);
-                const oldLabelStyle: TextStyle = this.getItemTextStyle(item, label.getStyle());
+                const oldLabelStyle = this.getItemTextStyle(item, label.getStyle());
                 oldTextStyles.push(oldLabelStyle);
                 textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLabelStyle.getFontSize() * factor))));
             } else if (item instanceof HomePieceOfFurniture) {
-                const piece: HomePieceOfFurniture = item;
+                const piece = item;
                 if (piece.isVisible()) {
                     itemsWithText.push(piece);
-                    const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
+                    const oldNameStyle = this.getItemTextStyle(piece, piece.getNameStyle());
                     oldTextStyles.push(oldNameStyle);
                     textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
                 }
             } else if (item instanceof Room) {
-                const room: Room = item;
+                const room = item;
                 itemsWithText.push(room);
-                const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
+                const oldNameStyle = this.getItemTextStyle(room, room.getNameStyle());
                 oldTextStyles.push(oldNameStyle);
                 textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
-                const oldAreaStyle: TextStyle = this.getItemTextStyle(room, room.getAreaStyle());
+                const oldAreaStyle = this.getItemTextStyle(room, room.getAreaStyle());
                 oldTextStyles.push(oldAreaStyle);
                 textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldAreaStyle.getFontSize() * factor))));
             } else if (item instanceof DimensionLine) {
-                const dimensionLine: DimensionLine = item;
+                const dimensionLine = item;
                 itemsWithText.push(dimensionLine);
-                const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
+                const oldLengthStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                 oldTextStyles.push(oldLengthStyle);
                 textStyles.push(oldLengthStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLengthStyle.getFontSize() * factor))));
             }
@@ -1889,9 +1889,9 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Changes the style of items and posts an undoable change style operation.
      */
-    private modifyTextStyle(items: Selectable[], oldStyles: TextStyle[], styles: TextStyle[]) {
-        const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-        const oldSelectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+    private modifyTextStyle(items: Selectable[], oldStyles: TextStyle[], styles: TextStyle[]): void {
+        const allLevelsSelection = this.planHome.isAllLevelsSelection();
+        const oldSelectedItems: Selectable[] = this.planHome.getSelectedItems();
         const oldSelection: Selectable[] = oldSelectedItems.slice(0);
         PlanController.doModifyTextStyle(items, styles);
         this.planUndoSupport.postEdit(new PlanController.TextStyleModificationUndoableEdit(this, this.planPreferences, oldSelection, allLevelsSelection, oldStyles, items, styles));
@@ -1901,18 +1901,18 @@ class PlanController extends FurnitureController implements Controller {
      * Changes the style of items.
      * Private in Java, public here: other classes call it.
      */
-    static doModifyTextStyle(items: Selectable[], styles: TextStyle[]) {
-        let styleIndex: number = 0;
+    static doModifyTextStyle(items: Selectable[], styles: TextStyle[]): void {
+        let styleIndex = 0;
         for (const item of items) {
             if (item instanceof Label) {
                 item.setStyle(styles[styleIndex++]);
             } else if (item instanceof HomePieceOfFurniture) {
-                const piece: HomePieceOfFurniture = item;
+                const piece = item;
                 if (piece.isVisible()) {
                     piece.setNameStyle(styles[styleIndex++]);
                 }
             } else if (item instanceof Room) {
-                const room: Room = item;
+                const room = item;
                 room.setNameStyle(styles[styleIndex++]);
                 room.setAreaStyle(styles[styleIndex++]);
             } else if (item instanceof DimensionLine) {
@@ -1945,15 +1945,15 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the scale in plan view and and fires a <code>PropertyChangeEvent</code>.
      */
-    public setScale(scale: number) {
+    public setScale(scale: number): void {
         scale = Math.fround(scale);
         scale = Math.max(this.getMinimumScale(), Math.min(scale, this.getMaximumScale()));
         if (scale !== this.getView().getScale()) {
-            const oldScale: number = this.getView().getScale();
+            const oldScale = this.getView().getScale();
             this.furnitureSidesCache.clear();
             if (this.getView() != null) {
-                const x: number = this.getView().convertXModelToScreen(this.getXLastMouseMove());
-                const y: number = this.getView().convertXModelToScreen(this.getYLastMouseMove());
+                const x = this.getView().convertXModelToScreen(this.getXLastMouseMove());
+                const y = this.getView().convertXModelToScreen(this.getYLastMouseMove());
                 this.getView().setScale(scale);
                 this.planHome.getObserverCamera().setPlanScale(scale < 0.4 ? Math.fround(Math.fround(0.4) / scale) : 1.0);
                 this.moveMouse(this.getView().convertXPixelToModel(x), this.getView().convertYPixelToModel(y));
@@ -1966,15 +1966,15 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Sets the selected level in home.
      */
-    public setSelectedLevel(level: Level | null) {
+    public setSelectedLevel(level: Level | null): void {
         this.planHome.setSelectedLevel(level);
     }
 
     /**
      * Selects all visible items in the selected level of home.
      */
-    public selectAll() {
-        const all: Array<Selectable> = this.getVisibleItemsAtSelectedLevel();
+    public selectAll(): void {
+        const all: Selectable[] = this.getVisibleItemsAtSelectedLevel();
         if (this.planHome.isBasePlanLocked()) {
             this.planHome.setSelectedItems(this.getItemsNotPartOfBasePlan(all));
         } else {
@@ -1986,9 +1986,9 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the viewable and selectable home items at the selected level, except camera.
      */
-    private getVisibleItemsAtSelectedLevel(): Array<Selectable> {
-        const selectableItems: Array<Selectable> = [];
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+    private getVisibleItemsAtSelectedLevel(): Selectable[] {
+        const selectableItems: Selectable[] = [];
+        const selectedLevel = this.planHome.getSelectedLevel();
         for (const item of this.planHome.getSelectableViewableItems()) {
             if (item instanceof HomePieceOfFurniture) {
                 if (this.isPieceOfFurnitureVisibleAtSelectedLevel(item)) {
@@ -2004,8 +2004,8 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Selects all visible items in all levels of home.
      */
-    public selectAllAtAllLevels() {
-        let allItems: Array<Selectable> = this.planHome.getSelectableViewableItems().slice(0);
+    public selectAllAtAllLevels(): void {
+        let allItems: Selectable[] = this.planHome.getSelectableViewableItems().slice(0);
         if (this.planHome.isBasePlanLocked()) {
             allItems = this.getItemsNotPartOfBasePlan(allItems);
         }
@@ -2017,17 +2017,17 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the visible (fully or partially) rooms at the selected level in home.
      * Private in Java, public here: other classes call it.
      */
-    getDetectableRoomsAtSelectedLevel(): Array<Room> {
-        const rooms: Array<Room> = this.planHome.getRooms();
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
-        const levels: Array<Level> = this.planHome.getLevels();
+    getDetectableRoomsAtSelectedLevel(): Room[] {
+        const rooms: Room[] = this.planHome.getRooms();
+        const selectedLevel = this.planHome.getSelectedLevel();
+        const levels: Level[] = this.planHome.getLevels();
         if (selectedLevel == null || levels.length <= 1) {
             return rooms;
         } else {
-            const visibleRooms: Array<Room> = [];
-            const selectedLevelIndex: number = levels.indexOf(selectedLevel);
-            const level0: boolean = levels[0] === selectedLevel || levels[selectedLevelIndex - 1].getElevation() === selectedLevel.getElevation();
-            const otherLevel: Level = levels[level0 && selectedLevelIndex < levels.length - 1 ? selectedLevelIndex + 1 : selectedLevelIndex - 1];
+            const visibleRooms: Room[] = [];
+            const selectedLevelIndex = levels.indexOf(selectedLevel);
+            const level0 = levels[0] === selectedLevel || levels[selectedLevelIndex - 1].getElevation() === selectedLevel.getElevation();
+            const otherLevel = levels[level0 && selectedLevelIndex < levels.length - 1 ? selectedLevelIndex + 1 : selectedLevelIndex - 1];
             for (const room of rooms) {
                 if (room.isAtLevel(selectedLevel) || otherLevel != null && room.isAtLevel(otherLevel) && (level0 && room.isFloorVisible() || !level0 && room.isCeilingVisible())) {
                     visibleRooms.push(room);
@@ -2041,17 +2041,17 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the visible (fully or partially) walls at the selected level in home.
      * Private in Java, public here: other classes call it.
      */
-    getDetectableWallsAtSelectedLevel(): Array<Wall> {
-        const walls: Array<Wall> = this.planHome.getWalls();
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
-        const levels: Array<Level> = this.planHome.getLevels();
+    getDetectableWallsAtSelectedLevel(): Wall[] {
+        const walls: Wall[] = this.planHome.getWalls();
+        const selectedLevel = this.planHome.getSelectedLevel();
+        const levels: Level[] = this.planHome.getLevels();
         if (selectedLevel == null || levels.length <= 1) {
             return walls;
         } else {
-            const visibleWalls: Array<Wall> = [];
-            const selectedLevelIndex: number = levels.indexOf(selectedLevel);
-            const level0: boolean = levels[0] === selectedLevel || levels[selectedLevelIndex - 1].getElevation() === selectedLevel.getElevation();
-            const otherLevel: Level = levels[level0 && selectedLevelIndex < levels.length - 1 ? selectedLevelIndex + 1 : selectedLevelIndex - 1];
+            const visibleWalls: Wall[] = [];
+            const selectedLevelIndex = levels.indexOf(selectedLevel);
+            const level0 = levels[0] === selectedLevel || levels[selectedLevelIndex - 1].getElevation() === selectedLevel.getElevation();
+            const otherLevel = levels[level0 && selectedLevelIndex < levels.length - 1 ? selectedLevelIndex + 1 : selectedLevelIndex - 1];
             for (const wall of walls) {
                 if (wall.isAtLevel(selectedLevel) || otherLevel != null && wall.isAtLevel(otherLevel)) {
                     visibleWalls.push(wall);
@@ -2075,7 +2075,7 @@ class PlanController extends FurnitureController implements Controller {
         return this.getView().getVerticalRuler();
     }
 
-    addPlanModelListeners() {
+    addPlanModelListeners(): void {
         this.selectionListener = {
             selectionChanged: () => {
                 this.selectLevelFromSelectedItems();
@@ -2093,13 +2093,13 @@ class PlanController extends FurnitureController implements Controller {
             }
         });
         this.wallChangeListener = (ev: PropertyChangeEvent) => {
-            const propertyName: string = ev.getPropertyName();
+            const propertyName = ev.getPropertyName();
             if (("X_START" === propertyName) || ("X_END" === propertyName) || ("Y_START" === propertyName) || ("Y_END" === propertyName) || ("WALL_AT_START" === propertyName) || ("WALL_AT_END" === propertyName) || ("THICKNESS" === propertyName) || ("ARC_EXTENT" === propertyName) || ("LEVEL" === propertyName) || ("HEIGHT" === propertyName) || ("HEIGHT_AT_END" === propertyName) || ("LEFT_SIDE_BASEBOARD" === propertyName) || ("RIGHT_SIDE_BASEBOARD" === propertyName)) {
                 this.resetAreaCache();
                 const wall: Wall = ev.getSource();
                 if (!wall.isAtLevel(this.planHome.getSelectedLevel())) {
                     const selectedItems: Selectable[] = this.planHome.getSelectedItems().slice(0);
-                    const index: number = selectedItems.indexOf(wall);
+                    const index = selectedItems.indexOf(wall);
                     if (index >= 0) {
                         selectedItems.splice(index, 1);
                         this.selectItemsWithAllLevelsSelection(selectedItems, this.planHome.isAllLevelsSelection());
@@ -2119,14 +2119,14 @@ class PlanController extends FurnitureController implements Controller {
             this.resetAreaCache();
         });
         const furnitureChangeListener = (ev: PropertyChangeEvent): void => {
-            const propertyName: string = ev.getPropertyName();
+            const propertyName = ev.getPropertyName();
             if (("X" === propertyName) || ("Y" === propertyName) || ("WIDTH_IN_PLAN" === propertyName) || ("DEPTH_IN_PLAN" === propertyName)) {
                 this.furnitureSidesCache.delete(ev.getSource());
             }
         };
         this.furnitureSizeChangeListener = (ev: PropertyChangeEvent) => {
             const piece: HomePieceOfFurniture = ev.getSource();
-            const propertyName: string = ev.getPropertyName();
+            const propertyName = ev.getPropertyName();
             if (("MODEL" === propertyName) || ("MODEL_MIRRORED" === propertyName) || ("MODEL_ROTATION" === propertyName) || ("WIDTH" === propertyName) || ("DEPTH" === propertyName) || ("HEIGHT" === propertyName) || ("ROLL" === propertyName) || ("PITCH" === propertyName)) {
                 const size: number[] = this.getView().getPieceOfFurnitureSizeInPlan(piece);
                 if (size != null) {
@@ -2134,7 +2134,7 @@ class PlanController extends FurnitureController implements Controller {
                     piece.setDepthInPlan(size[1]);
                     piece.setHeightInPlan(size[2]);
                 } else if ("WIDTH" === propertyName) {
-                    const scale: number = Math.fround(piece.getWidth() / ev.getOldValue());
+                    const scale = Math.fround(piece.getWidth() / ev.getOldValue());
                     piece.setWidthInPlan(scale * piece.getWidthInPlan());
                     piece.setDepthInPlan(scale * piece.getDepthInPlan());
                     piece.setHeightInPlan(scale * piece.getHeightInPlan());
@@ -2151,7 +2151,7 @@ class PlanController extends FurnitureController implements Controller {
             }
         }
         this.planHome.addFurnitureListener((ev: CollectionEvent<HomePieceOfFurniture>) => {
-            const piece: HomePieceOfFurniture = ev.getItem();
+            const piece = ev.getItem();
             if (ev.getType() === CollectionEvent.Type.ADD) {
                 piece.addPropertyChangeListener(furnitureChangeListener);
                 piece.addPropertyChangeListener(this.furnitureSizeChangeListener);
@@ -2186,7 +2186,7 @@ class PlanController extends FurnitureController implements Controller {
         return this.selectionListener;
     }
 
-    private resetAreaCache() {
+    private resetAreaCache(): void {
         this.wallsAreaCache = null;
         this.wallsIncludingBaseboardsAreaCache = null;
         this.insideWallsAreaCache = null;
@@ -2197,7 +2197,7 @@ class PlanController extends FurnitureController implements Controller {
      * Displays in plan view the feedback of <code>draggedItems</code>,
      * during a drag and drop operation initiated from outside of plan view.
      */
-    public startDraggedItems(draggedItems: Array<Selectable>, x: number, y: number) {
+    public startDraggedItems(draggedItems: Selectable[], x: number, y: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
         this.draggedItems = draggedItems;
@@ -2224,7 +2224,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Deletes in plan view the feedback of the dragged items.
      */
-    public stopDraggedItems() {
+    public stopDraggedItems(): void {
         if (this.state !== this.getDragAndDropState()) {
             throw new IllegalStateException("Controller isn\'t in a drag and drop state");
         }
@@ -2245,9 +2245,9 @@ class PlanController extends FurnitureController implements Controller {
      * to appear on the top of the latter.
      * Protected in Java, public here: other classes call it.
      */
-    adjustMagnetizedPieceOfFurniture(piece: HomePieceOfFurniture, x: number, y: number) {
-        const pieceElevationAdjusted: boolean = this.adjustPieceOfFurnitureElevation(piece, false, 3.4028235E38) != null;
-        const magnetWall: Wall | null = this.adjustPieceOfFurnitureOnWallAt(piece, x, y, true);
+    adjustMagnetizedPieceOfFurniture(piece: HomePieceOfFurniture, x: number, y: number): void {
+        const pieceElevationAdjusted = this.adjustPieceOfFurnitureElevation(piece, false, 3.4028235E38) != null;
+        const magnetWall = this.adjustPieceOfFurnitureOnWallAt(piece, x, y, true);
         let referencePiece: HomePieceOfFurniture | null = null;
         if (!pieceElevationAdjusted) {
             referencePiece = this.adjustPieceOfFurnitureSideBySideAt(piece, magnetWall == null, magnetWall);
@@ -2266,12 +2266,12 @@ class PlanController extends FurnitureController implements Controller {
     adjustPieceOfFurnitureOnWallAt(piece: HomePieceOfFurniture, x: number, y: number, forceOrientation: boolean): Wall | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const margin: number = Math.fround(PlanController.PIXEL_MARGIN / this.getScale());
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+        const margin = Math.fround(PlanController.PIXEL_MARGIN / this.getScale());
+        const selectedLevel = this.planHome.getSelectedLevel();
         const piecePoints: number[][] = piece.getPoints();
-        const includeBaseboards: boolean = !piece.isDoorOrWindow() && piece.getElevation() === 0;
-        const wallsArea: java.awt.geom.Area = this.getWallsArea(includeBaseboards);
-        const walls: Array<Wall> = this.planHome.getWalls();
+        const includeBaseboards = !piece.isDoorOrWindow() && piece.getElevation() === 0;
+        const wallsArea = this.getWallsArea(includeBaseboards);
+        const walls: Wall[] = this.planHome.getWalls();
         let referenceWall: Wall | null = null;
         let referenceWallArcExtent: number | null = null;
         if (forceOrientation || !piece.isDoorOrWindow()) {
@@ -2284,22 +2284,22 @@ class PlanController extends FurnitureController implements Controller {
             }
         }
         if (referenceWall == null) {
-            const pieceAreaWithMargin: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) - margin, Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) - margin, piece.getWidthInPlan() + (2 * margin), piece.getDepthInPlan() + (2 * margin), piece.getAngle()));
-            let intersectionWithReferenceWallSurface: number = 0;
+            const pieceAreaWithMargin = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) - margin, Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) - margin, piece.getWidthInPlan() + (2 * margin), piece.getDepthInPlan() + (2 * margin), piece.getAngle()));
+            let intersectionWithReferenceWallSurface = 0;
             for (const wall of walls) {
                 if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.getStartPointToEndPointDistance() > 0) {
                     const wallPoints: number[][] = wall.getPoints(includeBaseboards);
-                    const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wallPoints));
+                    const wallAreaIntersection = new java.awt.geom.Area(this.getPath(wallPoints));
                     wallAreaIntersection.intersect(pieceAreaWithMargin);
                     if (!wallAreaIntersection.isEmpty()) {
-                        const surface: number = this.getArea(wallAreaIntersection);
+                        const surface = this.getArea(wallAreaIntersection);
                         if (surface > intersectionWithReferenceWallSurface) {
                             intersectionWithReferenceWallSurface = surface;
                             if (forceOrientation) {
                                 referenceWall = this.getReferenceWall(wall, x, y);
                                 referenceWallArcExtent = wall.getArcExtent();
                             } else {
-                                const intersectionBounds: java.awt.geom.Rectangle2D = wallAreaIntersection.getBounds2D();
+                                const intersectionBounds = wallAreaIntersection.getBounds2D();
                                 referenceWall = this.getReferenceWall(wall, intersectionBounds.getCenterX(), intersectionBounds.getCenterY());
                                 referenceWallArcExtent = wall.getArcExtent();
                             }
@@ -2309,31 +2309,31 @@ class PlanController extends FurnitureController implements Controller {
             }
         }
         if (referenceWall != null) {
-            let xPiece: number = x;
-            let yPiece: number = y;
-            let pieceAngle: number = piece.getAngle();
-            const halfWidth: number = (piece.getWidthInPlan() / 2);
-            let halfDepth: number = (piece.getDepthInPlan() / 2);
-            const wallAngle: number = Math.atan2(Math.fround(referenceWall.getYEnd() - referenceWall.getYStart()), Math.fround(referenceWall.getXEnd() - referenceWall.getXStart()));
+            let xPiece = x;
+            let yPiece = y;
+            let pieceAngle = piece.getAngle();
+            const halfWidth = (piece.getWidthInPlan() / 2);
+            let halfDepth = (piece.getDepthInPlan() / 2);
+            const wallAngle = Math.atan2(Math.fround(referenceWall.getYEnd() - referenceWall.getYStart()), Math.fround(referenceWall.getXEnd() - referenceWall.getXStart()));
             const wallPoints: number[][] = referenceWall.getPoints(includeBaseboards);
-            const magnetizedAtRight: boolean = wallAngle > -Math.PI / 2 && wallAngle <= Math.PI / 2;
-            const cosWallAngle: number = Math.cos(wallAngle);
-            const sinWallAngle: number = Math.sin(wallAngle);
-            const distanceToLeftSide: number = wallPoints[0][0] !== wallPoints[0][1] || wallPoints[1][0] !== wallPoints[1][1] ? java.awt.geom.Line2D.ptLineDist(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], x, y) : java.awt.geom.Point2D.distance(wallPoints[0][0], wallPoints[0][1], x, y);
-            const distanceToRightSide: number = wallPoints[2][0] !== wallPoints[2][1] || wallPoints[3][0] !== wallPoints[3][1] ? java.awt.geom.Line2D.ptLineDist(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], x, y) : java.awt.geom.Point2D.distance(wallPoints[2][0], wallPoints[2][1], x, y);
-            const adjustOrientation: boolean = forceOrientation || piece.isDoorOrWindow() || referenceWall.containsPoint(x, y, includeBaseboards, margin);
+            const magnetizedAtRight = wallAngle > -Math.PI / 2 && wallAngle <= Math.PI / 2;
+            const cosWallAngle = Math.cos(wallAngle);
+            const sinWallAngle = Math.sin(wallAngle);
+            const distanceToLeftSide = wallPoints[0][0] !== wallPoints[0][1] || wallPoints[1][0] !== wallPoints[1][1] ? java.awt.geom.Line2D.ptLineDist(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], x, y) : java.awt.geom.Point2D.distance(wallPoints[0][0], wallPoints[0][1], x, y);
+            const distanceToRightSide = wallPoints[2][0] !== wallPoints[2][1] || wallPoints[3][0] !== wallPoints[3][1] ? java.awt.geom.Line2D.ptLineDist(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], x, y) : java.awt.geom.Point2D.distance(wallPoints[2][0], wallPoints[2][1], x, y);
+            const adjustOrientation = forceOrientation || piece.isDoorOrWindow() || referenceWall.containsPoint(x, y, includeBaseboards, margin);
             if (adjustOrientation) {
-                const distanceToPieceLeftSide: number = java.awt.geom.Line2D.ptLineDist(piecePoints[0][0], piecePoints[0][1], piecePoints[3][0], piecePoints[3][1], x, y);
-                const distanceToPieceRightSide: number = java.awt.geom.Line2D.ptLineDist(piecePoints[1][0], piecePoints[1][1], piecePoints[2][0], piecePoints[2][1], x, y);
-                const distanceToPieceSide: number = pieceAngle > (3 * Math.PI / 2 + 1.0E-6) || pieceAngle < (Math.PI / 2 + 1.0E-6) ? distanceToPieceLeftSide : distanceToPieceRightSide;
+                const distanceToPieceLeftSide = java.awt.geom.Line2D.ptLineDist(piecePoints[0][0], piecePoints[0][1], piecePoints[3][0], piecePoints[3][1], x, y);
+                const distanceToPieceRightSide = java.awt.geom.Line2D.ptLineDist(piecePoints[1][0], piecePoints[1][1], piecePoints[2][0], piecePoints[2][1], x, y);
+                const distanceToPieceSide = pieceAngle > (3 * Math.PI / 2 + 1.0E-6) || pieceAngle < (Math.PI / 2 + 1.0E-6) ? distanceToPieceLeftSide : distanceToPieceRightSide;
                 pieceAngle = Math.fround(distanceToRightSide < distanceToLeftSide ? wallAngle : wallAngle + Math.PI);
                 if (piece.isDoorOrWindow()) {
-                    const thicknessEpsilon: number = Math.fround(0.00075);
+                    const thicknessEpsilon = Math.fround(0.00075);
                     let wallDistance: number;
                     if (referenceWallArcExtent == null || referenceWallArcExtent === 0) {
                         wallDistance = (thicknessEpsilon / 2);
                         if (piece instanceof HomeDoorOrWindow) {
-                            const doorOrWindow: HomeDoorOrWindow = piece;
+                            const doorOrWindow = piece;
                             if (piece.isResizable() && this.isItemResizable(piece) && doorOrWindow.isWidthDepthDeformable() && doorOrWindow.getModelTransformations() == null) {
                                 piece.setDepth(thicknessEpsilon + Math.fround(referenceWall.getThickness() / doorOrWindow.getWallThickness()));
                                 piece.setDepthInPlan(piece.getDepth());
@@ -2346,7 +2346,7 @@ class PlanController extends FurnitureController implements Controller {
                     } else {
                         wallDistance = (-referenceWall.getThickness() / 2);
                         if (piece instanceof HomeDoorOrWindow) {
-                            const doorOrWindow: HomeDoorOrWindow = piece;
+                            const doorOrWindow = piece;
                             wallDistance = Math.fround(wallDistance + Math.fround(piece.getDepth() * Math.fround(doorOrWindow.getWallDistance() + (doorOrWindow.getWallThickness() / 2))));
                         }
                     }
@@ -2366,11 +2366,11 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 } else {
                     if (distanceToRightSide < distanceToLeftSide) {
-                        const pointIndicator: number = java.awt.geom.Line2D.relativeCCW(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], x, y);
+                        const pointIndicator = java.awt.geom.Line2D.relativeCCW(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], x, y);
                         xPiece = Math.fround(xPiece + (pointIndicator * sinWallAngle * distanceToRightSide - sinWallAngle * halfDepth));
                         yPiece = Math.fround(yPiece + (-pointIndicator * cosWallAngle * distanceToRightSide + cosWallAngle * halfDepth));
                     } else {
-                        const pointIndicator: number = java.awt.geom.Line2D.relativeCCW(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], x, y);
+                        const pointIndicator = java.awt.geom.Line2D.relativeCCW(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], x, y);
                         xPiece = Math.fround(xPiece + (-pointIndicator * sinWallAngle * distanceToLeftSide + sinWallAngle * halfDepth));
                         yPiece = Math.fround(yPiece + (pointIndicator * cosWallAngle * distanceToLeftSide - cosWallAngle * halfDepth));
                     }
@@ -2385,10 +2385,10 @@ class PlanController extends FurnitureController implements Controller {
             } else {
                 const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd());
                 const pieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle - wallAngle);
-                const rotatedBoundingBoxDepth: number = pieceBoundingBox.getBounds2D().getHeight();
-                const relativeCCWToPieceCenterSignum: number = Math.signum(centerLine.relativeCCW(piece.getX(), piece.getY()));
-                const relativeCCWToPointSignum: number = Math.signum(centerLine.relativeCCW(x, y));
-                let distance: number = relativeCCWToPieceCenterSignum * (-referenceWall.getThickness() / 2 + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
+                const rotatedBoundingBoxDepth = pieceBoundingBox.getBounds2D().getHeight();
+                const relativeCCWToPieceCenterSignum = Math.signum(centerLine.relativeCCW(piece.getX(), piece.getY()));
+                const relativeCCWToPointSignum = Math.signum(centerLine.relativeCCW(x, y));
+                let distance = relativeCCWToPieceCenterSignum * (-referenceWall.getThickness() / 2 + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
                 if (includeBaseboards) {
                     if (relativeCCWToPieceCenterSignum > 0 && referenceWall.getLeftSideBaseboard() != null) {
                         distance -= relativeCCWToPieceCenterSignum * referenceWall.getLeftSideBaseboard()!.getThickness();
@@ -2409,32 +2409,32 @@ class PlanController extends FurnitureController implements Controller {
                 yPiece = Math.fround(piece.getY() + Math.fround(distance * cosWallAngle));
             }
             if (!piece.isDoorOrWindow() && (referenceWall.getArcExtent() == null || !adjustOrientation || java.awt.geom.Line2D.relativeCCW(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd(), x, y) > 0)) {
-                const wallsAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(wallsArea);
-                const adjustedPieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(xPiece - halfWidth, yPiece - halfDepth, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle));
+                const wallsAreaIntersection = new java.awt.geom.Area(wallsArea);
+                const adjustedPieceArea = new java.awt.geom.Area(this.getRotatedRectangle(xPiece - halfWidth, yPiece - halfDepth, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle));
                 wallsAreaIntersection.subtract(new java.awt.geom.Area(this.getPath(wallPoints)));
                 wallsAreaIntersection.intersect(adjustedPieceArea);
                 if (!wallsAreaIntersection.isEmpty()) {
-                    const closestWallIntersectionPath: java.awt.geom.GeneralPath | null = this.getClosestPath(this.getAreaPaths(wallsAreaIntersection), x, y);
+                    const closestWallIntersectionPath = this.getClosestPath(this.getAreaPaths(wallsAreaIntersection), x, y);
                     if (closestWallIntersectionPath != null) {
                         adjustedPieceArea.subtract(wallsArea);
                         if (adjustedPieceArea.isEmpty()) {
                             return null;
                         } else {
-                            const adjustedPieceAreaPaths: Array<java.awt.geom.GeneralPath> = this.getAreaPaths(adjustedPieceArea);
-                            const angleDifference: number = (wallAngle - pieceAngle + 2 * Math.PI) % Math.PI;
+                            const adjustedPieceAreaPaths: java.awt.geom.GeneralPath[] = this.getAreaPaths(adjustedPieceArea);
+                            const angleDifference = (wallAngle - pieceAngle + 2 * Math.PI) % Math.PI;
                             if (angleDifference < 1.0E-5 || Math.PI - angleDifference < 1.0E-5 || adjustedPieceAreaPaths.length < 2) {
-                                const adjustedPiecePathInArea: java.awt.geom.GeneralPath | null = this.getClosestPath(adjustedPieceAreaPaths, x, y);
-                                const adjustingArea: java.awt.geom.Area = new java.awt.geom.Area(closestWallIntersectionPath);
+                                const adjustedPiecePathInArea = this.getClosestPath(adjustedPieceAreaPaths, x, y);
+                                const adjustingArea = new java.awt.geom.Area(closestWallIntersectionPath);
                                 for (const path of adjustedPieceAreaPaths) {
                                     if (path !== adjustedPiecePathInArea) {
                                         adjustingArea.add(new java.awt.geom.Area(path));
                                     }
                                 }
                                 const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(-wallAngle);
-                                const adjustingAreaBounds: java.awt.geom.Rectangle2D = adjustingArea.createTransformedArea(rotation).getBounds2D();
-                                const adjustedPiecePathInAreaBounds: java.awt.geom.Rectangle2D = Path2DFloat.createTransformedShape(adjustedPiecePathInArea!, rotation).getBounds2D(); // V4-T9-P3
+                                const adjustingAreaBounds = adjustingArea.createTransformedArea(rotation).getBounds2D();
+                                const adjustedPiecePathInAreaBounds = Path2DFloat.createTransformedShape(adjustedPiecePathInArea!, rotation).getBounds2D(); // V4-T9-P3
                                 if (!adjustingAreaBounds.contains(adjustedPiecePathInAreaBounds)) {
-                                    const adjustLeftBorder: number = Math.signum(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
+                                    const adjustLeftBorder = Math.signum(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
                                     xPiece += adjustingAreaBounds.getWidth() * cosWallAngle * adjustLeftBorder;
                                     yPiece += adjustingAreaBounds.getWidth() * sinWallAngle * adjustLeftBorder;
                                 }
@@ -2468,14 +2468,14 @@ class PlanController extends FurnitureController implements Controller {
     private getReferenceWall(wall: Wall, x: number, y: number): Wall {
         x = Math.fround(x);
         y = Math.fround(y);
-        const arcExtent: number | null = wall.getArcExtent();
+        const arcExtent = wall.getArcExtent();
         if (arcExtent == null || arcExtent === 0) {
             return wall;
         } else {
-            const angle: number = Math.atan2(Math.fround(wall.getYArcCircleCenter() - y), Math.fround(x - wall.getXArcCircleCenter()));
-            const radius: number = java.awt.geom.Point2D.distance(wall.getXArcCircleCenter(), wall.getYArcCircleCenter(), wall.getXStart(), wall.getYStart());
-            const epsilonAngle: number = Math.fround(0.001);
-            const wallPart: Wall = new Wall((wall.getXArcCircleCenter() + Math.cos(angle + epsilonAngle) * radius), (wall.getYArcCircleCenter() - Math.sin(angle + epsilonAngle) * radius), (wall.getXArcCircleCenter() + Math.cos(angle - epsilonAngle) * radius), (wall.getYArcCircleCenter() - Math.sin(angle - epsilonAngle) * radius), wall.getThickness(), 0);
+            const angle = Math.atan2(Math.fround(wall.getYArcCircleCenter() - y), Math.fround(x - wall.getXArcCircleCenter()));
+            const radius = java.awt.geom.Point2D.distance(wall.getXArcCircleCenter(), wall.getYArcCircleCenter(), wall.getXStart(), wall.getYStart());
+            const epsilonAngle = Math.fround(0.001);
+            const wallPart = new Wall((wall.getXArcCircleCenter() + Math.cos(angle + epsilonAngle) * radius), (wall.getYArcCircleCenter() - Math.sin(angle + epsilonAngle) * radius), (wall.getXArcCircleCenter() + Math.cos(angle - epsilonAngle) * radius), (wall.getYArcCircleCenter() - Math.sin(angle - epsilonAngle) * radius), wall.getThickness(), 0);
             wallPart.setLeftSideBaseboard(wall.getLeftSideBaseboard());
             wallPart.setRightSideBaseboard(wall.getRightSideBaseboard());
             return wallPart;
@@ -2485,15 +2485,15 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the closest path among <code>paths</code> ones to the given point.
      */
-    private getClosestPath(paths: Array<java.awt.geom.GeneralPath>, x: number, y: number): java.awt.geom.GeneralPath | null {
+    private getClosestPath(paths: java.awt.geom.GeneralPath[], x: number, y: number): java.awt.geom.GeneralPath | null {
         x = Math.fround(x);
         y = Math.fround(y);
         let closestPath: java.awt.geom.GeneralPath | null = null;
-        let closestPathDistance: number = 1.7976931348623157E308;
+        let closestPathDistance = 1.7976931348623157E308;
         for (const path of paths) {
             const pathPoints: number[][] = this.getPathPoints(path, true);
-            for(let i: number = 0; i < pathPoints.length; i++) {
-                const distanceToPath: number = java.awt.geom.Line2D.ptSegDistSq(pathPoints[i][0], pathPoints[i][1], pathPoints[(i + 1) % pathPoints.length][0], pathPoints[(i + 1) % pathPoints.length][1], x, y);
+            for(let i = 0; i < pathPoints.length; i++) {
+                const distanceToPath = java.awt.geom.Line2D.ptSegDistSq(pathPoints[i][0], pathPoints[i][1], pathPoints[(i + 1) % pathPoints.length][0], pathPoints[(i + 1) % pathPoints.length][1], x, y);
                 if (distanceToPath < closestPathDistance) {
                     closestPathDistance = distanceToPath;
                     closestPath = path;
@@ -2508,13 +2508,13 @@ class PlanController extends FurnitureController implements Controller {
      * along a <code>wall</code>.
      * Private in Java, public here: other classes call it.
      */
-    getDimensionLinesAlongWall(piece: HomePieceOfFurniture, wall: Wall): Array<DimensionLine> {
+    getDimensionLinesAlongWall(piece: HomePieceOfFurniture, wall: Wall): DimensionLine[] {
         const piecePoints: number[][] = piece.getPoints();
-        const angle: number = piece.getAngle();
+        const angle = piece.getAngle();
         const wallPoints: number[][] = wall.getPoints();
         let pieceLeftPoint: number[];
         let pieceRightPoint: number[];
-        const piecePoint: number[] = piece.isDoorOrWindow() ? piecePoints[3] : piecePoints[0];
+        const piecePoint = piece.isDoorOrWindow() ? piecePoints[3] : piecePoints[0];
         if (java.awt.geom.Line2D.ptLineDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], piecePoint[0], piecePoint[1]) <= java.awt.geom.Line2D.ptLineDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], piecePoint[0], piecePoint[1])) {
             pieceLeftPoint = PlanController.computeIntersectionWithPoint1(wallPoints[0], wallPoints[1], piecePoints[0], piecePoints[3]);
             pieceRightPoint = PlanController.computeIntersectionWithPoint1(wallPoints[0], wallPoints[1], piecePoints[1], piecePoints[2]);
@@ -2522,26 +2522,26 @@ class PlanController extends FurnitureController implements Controller {
             pieceLeftPoint = PlanController.computeIntersectionWithPoint1(wallPoints[2], wallPoints[3], piecePoints[0], piecePoints[3]);
             pieceRightPoint = PlanController.computeIntersectionWithPoint1(wallPoints[2], wallPoints[3], piecePoints[1], piecePoints[2]);
         }
-        const dimensionLines: Array<DimensionLine> = [];
+        const dimensionLines: DimensionLine[] = [];
         let wallEndPointJoinedToPieceLeftPoint: number[] | null = null;
         let wallEndPointJoinedToPieceRightPoint: number[] | null = null;
-        const roomPaths: Array<java.awt.geom.GeneralPath> = this.getRoomPathsFromWalls();
-        for(let i: number = 0; i < roomPaths.length && wallEndPointJoinedToPieceLeftPoint == null && wallEndPointJoinedToPieceRightPoint == null; i++) {
+        const roomPaths: java.awt.geom.GeneralPath[] = this.getRoomPathsFromWalls();
+        for(let i = 0; i < roomPaths.length && wallEndPointJoinedToPieceLeftPoint == null && wallEndPointJoinedToPieceRightPoint == null; i++) {
             const roomPoints: number[][] = this.getPathPoints(roomPaths[i], true);
-            for(let j: number = 0; j < roomPoints.length; j++) {
-                const startPoint: number[] = roomPoints[j];
-                const endPoint: number[] = roomPoints[(j + 1) % roomPoints.length];
-                const deltaX: number = Math.fround(endPoint[0] - startPoint[0]);
-                const deltaY: number = Math.fround(endPoint[1] - startPoint[1]);
-                const segmentAngle: number = Math.abs(deltaX) < 1.0E-5 ? Math.PI / 2 : (Math.abs(deltaY) < 1.0E-5 ? 0 : Math.atan2(deltaY, deltaX));
-                const angleDifference: number = (segmentAngle - angle + 2 * Math.PI) % Math.PI;
+            for(let j = 0; j < roomPoints.length; j++) {
+                const startPoint = roomPoints[j];
+                const endPoint = roomPoints[(j + 1) % roomPoints.length];
+                const deltaX = Math.fround(endPoint[0] - startPoint[0]);
+                const deltaY = Math.fround(endPoint[1] - startPoint[1]);
+                const segmentAngle = Math.abs(deltaX) < 1.0E-5 ? Math.PI / 2 : (Math.abs(deltaY) < 1.0E-5 ? 0 : Math.atan2(deltaY, deltaX));
+                const angleDifference = (segmentAngle - angle + 2 * Math.PI) % Math.PI;
                 if (angleDifference < 1.0E-5 || Math.PI - angleDifference < 1.0E-5) {
-                    const segmentContainsLeftPoint: boolean = java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], pieceLeftPoint[0], pieceLeftPoint[1]) < 1.0E-4;
-                    const segmentContainsRightPoint: boolean = java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], pieceRightPoint[0], pieceRightPoint[1]) < 1.0E-4;
+                    const segmentContainsLeftPoint = java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], pieceLeftPoint[0], pieceLeftPoint[1]) < 1.0E-4;
+                    const segmentContainsRightPoint = java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], pieceRightPoint[0], pieceRightPoint[1]) < 1.0E-4;
                     if (segmentContainsLeftPoint || segmentContainsRightPoint) {
                         if (segmentContainsLeftPoint) {
-                            const startPointToLeftPointDistance: number = java.awt.geom.Point2D.distanceSq(startPoint[0], startPoint[1], pieceLeftPoint[0], pieceLeftPoint[1]);
-                            const startPointToRightPointDistance: number = java.awt.geom.Point2D.distanceSq(startPoint[0], startPoint[1], pieceRightPoint[0], pieceRightPoint[1]);
+                            const startPointToLeftPointDistance = java.awt.geom.Point2D.distanceSq(startPoint[0], startPoint[1], pieceLeftPoint[0], pieceLeftPoint[1]);
+                            const startPointToRightPointDistance = java.awt.geom.Point2D.distanceSq(startPoint[0], startPoint[1], pieceRightPoint[0], pieceRightPoint[1]);
                             if (startPointToLeftPointDistance < startPointToRightPointDistance || !segmentContainsRightPoint) {
                                 wallEndPointJoinedToPieceLeftPoint = startPoint.slice(0);
                             } else {
@@ -2549,8 +2549,8 @@ class PlanController extends FurnitureController implements Controller {
                             }
                         }
                         if (segmentContainsRightPoint) {
-                            const endPointToLeftPointDistance: number = java.awt.geom.Point2D.distanceSq(endPoint[0], endPoint[1], pieceLeftPoint[0], pieceLeftPoint[1]);
-                            const endPointToRightPointDistance: number = java.awt.geom.Point2D.distanceSq(endPoint[0], endPoint[1], pieceRightPoint[0], pieceRightPoint[1]);
+                            const endPointToLeftPointDistance = java.awt.geom.Point2D.distanceSq(endPoint[0], endPoint[1], pieceLeftPoint[0], pieceLeftPoint[1]);
+                            const endPointToRightPointDistance = java.awt.geom.Point2D.distanceSq(endPoint[0], endPoint[1], pieceRightPoint[0], pieceRightPoint[1]);
                             if (endPointToLeftPointDistance < endPointToRightPointDistance && segmentContainsLeftPoint) {
                                 wallEndPointJoinedToPieceRightPoint = startPoint.slice(0);
                             } else {
@@ -2562,7 +2562,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         }
-        const pieceFrontSideAlongWallSide: boolean = !piece.isDoorOrWindow() && java.awt.geom.Line2D.ptLineDistSq(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), piecePoint[0], piecePoint[1]) > java.awt.geom.Line2D.ptLineDistSq(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), piecePoints[3][0], piecePoints[3][1]);
+        const pieceFrontSideAlongWallSide = !piece.isDoorOrWindow() && java.awt.geom.Line2D.ptLineDistSq(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), piecePoint[0], piecePoint[1]) > java.awt.geom.Line2D.ptLineDistSq(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), piecePoints[3][0], piecePoints[3][1]);
         if (wallEndPointJoinedToPieceLeftPoint != null) {
             let offset: number;
             if (pieceFrontSideAlongWallSide) {
@@ -2581,7 +2581,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             dimensionLines.push(this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(pieceRightPoint, wallEndPointJoinedToPieceRightPoint, offset, 0, false));
         }
-        for(let i: number = dimensionLines.length - 1; i >= 0; i--) {
+        for(let i = dimensionLines.length - 1; i >= 0; i--) {
             if (dimensionLines[i].getLength() < Math.fround(0.01)) {
                 dimensionLines.splice(i, 1)[0];
             }
@@ -2594,28 +2594,28 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public static computeIntersection(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number, xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] {
-        let x: number = xPoint2;
-        let y: number = yPoint2;
-        const alpha1: number = Math.fround(Math.fround(yPoint2 - yPoint1) / Math.fround(xPoint2 - xPoint1));
-        const alpha2: number = Math.fround(Math.fround(yPoint4 - yPoint3) / Math.fround(xPoint4 - xPoint3));
+        let x = xPoint2;
+        let y = yPoint2;
+        const alpha1 = Math.fround(Math.fround(yPoint2 - yPoint1) / Math.fround(xPoint2 - xPoint1));
+        const alpha2 = Math.fround(Math.fround(yPoint4 - yPoint3) / Math.fround(xPoint4 - xPoint3));
         if (alpha1 !== alpha2) {
             if (Math.abs(alpha1) > 4000) {
                 if (Math.abs(alpha2) < 4000) {
                     x = xPoint1;
-                    const beta2: number = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
+                    const beta2 = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
                     y = Math.fround(Math.fround(alpha2 * x) + beta2);
                 }
             } else if (Math.abs(alpha2) > 4000) {
                 if (Math.abs(alpha1) < 4000) {
                     x = xPoint3;
-                    const beta1: number = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
+                    const beta1 = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
-                const sameSignum: boolean = Math.signum(alpha1) === Math.signum(alpha2);
+                const sameSignum = Math.signum(alpha1) === Math.signum(alpha2);
                 if (Math.abs(Math.fround(alpha1 - alpha2)) > 1.0E-5 && (!sameSignum || Math.fround(Math.abs(alpha1) > Math.abs(alpha2) ? alpha1 / alpha2 : alpha2 / alpha1) > 1.004)) {
-                    const beta1: number = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
-                    const beta2: number = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
+                    const beta1 = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
+                    const beta2 = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
                     x = Math.fround(Math.fround(beta2 - beta1) / Math.fround(alpha1 - alpha2));
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
@@ -2633,12 +2633,12 @@ class PlanController extends FurnitureController implements Controller {
     adjustPieceOfFurnitureElevation(piece: HomePieceOfFurniture, adjustOnlyNullElevation: boolean, margin: number): HomePieceOfFurniture | null {
         margin = Math.fround(margin);
         if (!adjustOnlyNullElevation || !piece.isDoorOrWindow() && piece.getElevation() === 0) {
-            let distanceToClosestShelf: number = 3.4028235E38;
-            const pieceElevation: number = piece.getElevation();
-            let closestShelfElevation: number = pieceElevation;
-            let surroundingFurniture: Array<HomePieceOfFurniture>;
+            let distanceToClosestShelf = 3.4028235E38;
+            const pieceElevation = piece.getElevation();
+            let closestShelfElevation = pieceElevation;
+            let surroundingFurniture: HomePieceOfFurniture[];
             if (adjustOnlyNullElevation || piece.getElevation() === 0) {
-                const highestSurroundingPiece: HomePieceOfFurniture | null = this.getHighestSurroundingPieceOfFurniture(piece);
+                const highestSurroundingPiece = this.getHighestSurroundingPieceOfFurniture(piece);
                 if (highestSurroundingPiece != null) {
                     surroundingFurniture = [highestSurroundingPiece];
                 } else {
@@ -2646,7 +2646,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             } else {
                 surroundingFurniture = this.getSurroundingFurniture(piece);
-                let containsShelfUnits: boolean = false;
+                let containsShelfUnits = false;
                 for (const surroundingPiece of surroundingFurniture) {
                     if (surroundingPiece instanceof HomeShelfUnit) {
                         containsShelfUnits = true;
@@ -2659,11 +2659,11 @@ class PlanController extends FurnitureController implements Controller {
             for (const surroundingPiece of surroundingFurniture) {
                 let shelfElevations: number[] = [];
                 if (!adjustOnlyNullElevation && (surroundingPiece instanceof HomeShelfUnit) && !surroundingPiece.isHorizontallyRotated()) {
-                    const shelfUnit: HomeShelfUnit = surroundingPiece;
+                    const shelfUnit = surroundingPiece;
                     const shelfBoxes: BoxBounds[] = shelfUnit.getShelfBoxes();
                     if (shelfBoxes.length > 0) {
                         shelfElevations = PlanController.newArray(shelfBoxes.length, 0);
-                        for(let i: number = 0; i < shelfElevations.length; i++) {
+                        for(let i = 0; i < shelfElevations.length; i++) {
                             shelfElevations[i] = shelfBoxes[i].getZLower();
                         }
                     } else {
@@ -2675,7 +2675,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
                 if (shelfElevations.length !== 0) {
                     for (const shelfElevation of shelfElevations) {
-                        let elevation: number = surroundingPiece.getElevation();
+                        let elevation = surroundingPiece.getElevation();
                         if (surroundingPiece.isHorizontallyRotated()) {
                             elevation = Math.fround(elevation + surroundingPiece.getHeightInPlan());
                         } else {
@@ -2684,7 +2684,7 @@ class PlanController extends FurnitureController implements Controller {
                         if (surroundingPiece.getLevel() != null) {
                             elevation = Math.fround(elevation + Math.fround(surroundingPiece.getLevel()!.getElevation() - (piece.getLevel() != null ? piece.getLevel()!.getElevation() : this.planHome.getSelectedLevel()!.getElevation()) /* V4-T9-P4 */));
                         }
-                        const distanceToShelf: number = Math.abs(Math.fround(pieceElevation - elevation));
+                        const distanceToShelf = Math.abs(Math.fround(pieceElevation - elevation));
                         if (distanceToClosestShelf > distanceToShelf) {
                             distanceToClosestShelf = distanceToShelf;
                             closestShelfElevation = elevation;
@@ -2708,16 +2708,16 @@ class PlanController extends FurnitureController implements Controller {
      */
     adjustPieceOfFurnitureSideBySideAt(piece: HomePieceOfFurniture, forceOrientation: boolean, magnetWall: Wall | null): HomePieceOfFurniture | null {
         let piecePoints: number[][] = piece.getPoints();
-        const pieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(piecePoints));
-        const doorOrWindowBoundToWall: boolean = (piece instanceof HomeDoorOrWindow) && piece.isBoundToWall();
-        const pieceElevation: number = piece.getGroundElevation();
-        const margin: number = 2 * PlanController.PIXEL_MARGIN / this.getScale();
+        const pieceArea = new java.awt.geom.Area(this.getPath(piecePoints));
+        const doorOrWindowBoundToWall = (piece instanceof HomeDoorOrWindow) && piece.isBoundToWall();
+        const pieceElevation = piece.getGroundElevation();
+        const margin = 2 * PlanController.PIXEL_MARGIN / this.getScale();
         let referencePiece: HomePieceOfFurniture | null = null;
         let intersectionWithReferencePieceArea: java.awt.geom.Area | null = null;
-        let intersectionWithReferencePieceSurface: number = 0;
+        let intersectionWithReferencePieceSurface = 0;
         let referencePiecePoints: number[][] | null = null;
         for (const homePiece of this.planHome.getFurniture()) {
-            const homePieceElevation: number = homePiece.getGroundElevation();
+            const homePieceElevation = homePiece.getGroundElevation();
             if (homePiece !== piece && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < Math.fround(homePieceElevation + homePiece.getHeightInPlan()) && Math.fround(pieceElevation + piece.getHeightInPlan()) > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())) {
                 const points: number[][] = homePiece.getPoints();
                 let marginArea: java.awt.geom.Area | undefined;
@@ -2728,17 +2728,17 @@ class PlanController extends FurnitureController implements Controller {
                     marginArea = this.furnitureSidesCache.get(homePiece);
                     if (marginArea == null) {
                         const pieceSideWalls: Wall[] = [];
-                        for(let i: number = 0; i < points.length; i++) {
+                        for(let i = 0; i < points.length; i++) {
                             pieceSideWalls[i] = new Wall(points[i][0], points[i][1], points[(i + 1) % points.length][0], points[(i + 1) % points.length][1], margin, 0);
                         }
-                        for(let i: number = 0; i < pieceSideWalls.length; i++) {
+                        for(let i = 0; i < pieceSideWalls.length; i++) {
                             pieceSideWalls[(i + 1) % pieceSideWalls.length].setWallAtStart(pieceSideWalls[i]);
                             pieceSideWalls[i].setWallAtEnd(pieceSideWalls[(i + 1) % pieceSideWalls.length]);
                         }
-                        const pieceSidePointsLength: number = pieceSideWalls.length * 2 + 2;
+                        const pieceSidePointsLength = pieceSideWalls.length * 2 + 2;
                         const pieceSidePoints: number[][] = [];
                         let pieceSideWallPoints: number[][] | null = null;
-                        for(let i: number = 0; i < pieceSideWalls.length; i++) {
+                        for(let i = 0; i < pieceSideWalls.length; i++) {
                             pieceSideWallPoints = pieceSideWalls[i].getPoints();
                             pieceSidePoints[i] = pieceSideWallPoints[0];
                             pieceSidePoints[pieceSidePointsLength - i - 1] = pieceSideWallPoints[3];
@@ -2749,17 +2749,17 @@ class PlanController extends FurnitureController implements Controller {
                         this.furnitureSidesCache.set(homePiece, marginArea);
                     }
                 }
-                const intersection: java.awt.geom.Area = new java.awt.geom.Area(marginArea);
+                const intersection = new java.awt.geom.Area(marginArea);
                 intersection.intersect(pieceArea);
                 if (!intersection.isEmpty()) {
-                    const exclusiveOr: java.awt.geom.Area = new java.awt.geom.Area(pieceArea);
+                    const exclusiveOr = new java.awt.geom.Area(pieceArea);
                     exclusiveOr.exclusiveOr(intersection);
                     if (exclusiveOr.isSingular()) {
-                        const insideArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(points));
+                        const insideArea = new java.awt.geom.Area(this.getPath(points));
                         insideArea.subtract(marginArea);
                         insideArea.intersect(pieceArea);
                         if (insideArea.isEmpty()) {
-                            const surface: number = this.getArea(intersection);
+                            const surface = this.getArea(intersection);
                             if (surface > intersectionWithReferencePieceSurface) {
                                 intersectionWithReferencePieceSurface = surface;
                                 referencePiece = homePiece;
@@ -2776,7 +2776,7 @@ class PlanController extends FurnitureController implements Controller {
             if (doorOrWindowBoundToWall && referencePiece.isDoorOrWindow()) {
                 alignedOnReferencePieceFrontOrBackSide = false;
             } else {
-                const referencePieceLargerBoundingBox: java.awt.geom.GeneralPath = this.getRotatedRectangle(referencePiece.getX() - referencePiece.getWidthInPlan(), referencePiece.getY() - referencePiece.getDepthInPlan(), (referencePiece.getWidthInPlan() * 2), (referencePiece.getDepthInPlan() * 2), referencePiece.getAngle());
+                const referencePieceLargerBoundingBox = this.getRotatedRectangle(referencePiece.getX() - referencePiece.getWidthInPlan(), referencePiece.getY() - referencePiece.getDepthInPlan(), (referencePiece.getWidthInPlan() * 2), (referencePiece.getDepthInPlan() * 2), referencePiece.getAngle());
                 const pathPoints: number[][] = this.getPathPoints(referencePieceLargerBoundingBox, false);
                 alignedOnReferencePieceFrontOrBackSide = this.isAreaLargerOnFrontOrBackSide(intersectionWithReferencePieceArea!, pathPoints); // V4-T9-P6
             }
@@ -2784,18 +2784,18 @@ class PlanController extends FurnitureController implements Controller {
                 piece.setAngle(referencePiece.getAngle());
             }
             const pieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getAngle() - referencePiece.getAngle());
-            let deltaX: number = 0;
-            let deltaY: number = 0;
+            let deltaX = 0;
+            let deltaY = 0;
             if (!alignedOnReferencePieceFrontOrBackSide) {
                 const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referencePiece.getX(), referencePiece.getY(), (Math.fround(referencePiecePoints![0][0] + referencePiecePoints![1][0]) / 2), (Math.fround(referencePiecePoints![0][1] + referencePiecePoints![1][1]) / 2)); // V4-T9-P6
-                const rotatedBoundingBoxWidth: number = pieceBoundingBox.getBounds2D().getWidth();
-                const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getWidthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxWidth / 2);
+                const rotatedBoundingBoxWidth = pieceBoundingBox.getBounds2D().getWidth();
+                const distance = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getWidthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxWidth / 2);
                 deltaX = distance * Math.cos(referencePiece.getAngle());
                 deltaY = distance * Math.sin(referencePiece.getAngle());
             } else {
                 const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referencePiece.getX(), referencePiece.getY(), (Math.fround(referencePiecePoints![2][0] + referencePiecePoints![1][0]) / 2), (Math.fround(referencePiecePoints![2][1] + referencePiecePoints![1][1]) / 2)); // V4-T9-P6
-                const rotatedBoundingBoxDepth: number = pieceBoundingBox.getBounds2D().getHeight();
-                const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getDepthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
+                const rotatedBoundingBoxDepth = pieceBoundingBox.getBounds2D().getHeight();
+                const distance = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getDepthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
                 deltaX = -distance * Math.sin(referencePiece.getAngle());
                 deltaY = distance * Math.cos(referencePiece.getAngle());
                 if (!this.isIntersectionEmptyWithPiece(piece, magnetWall, deltaX, deltaY)) {
@@ -2809,18 +2809,18 @@ class PlanController extends FurnitureController implements Controller {
                 if (forceOrientation) {
                     piecePoints = piece.getPoints();
                 }
-                const alignedOnPieceFrontOrBackSide: boolean = this.isAreaLargerOnFrontOrBackSide(intersectionWithReferencePieceArea!, piecePoints); // V4-T9-P6
+                const alignedOnPieceFrontOrBackSide = this.isAreaLargerOnFrontOrBackSide(intersectionWithReferencePieceArea!, piecePoints); // V4-T9-P6
                 const referencePieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, referencePiece.getWidthInPlan(), referencePiece.getDepthInPlan(), referencePiece.getAngle() - piece.getAngle());
                 if (!alignedOnPieceFrontOrBackSide) {
                     const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(piece.getX(), piece.getY(), (Math.fround(piecePoints[0][0] + piecePoints[1][0]) / 2), (Math.fround(piecePoints[0][1] + piecePoints[1][1]) / 2));
-                    const rotatedBoundingBoxWidth: number = referencePieceBoundingBox.getBounds2D().getWidth();
-                    const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getWidthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxWidth / 2);
+                    const rotatedBoundingBoxWidth = referencePieceBoundingBox.getBounds2D().getWidth();
+                    const distance = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getWidthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxWidth / 2);
                     deltaX = -(distance * Math.cos(piece.getAngle()));
                     deltaY = -(distance * Math.sin(piece.getAngle()));
                 } else {
                     const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(piece.getX(), piece.getY(), (Math.fround(piecePoints[2][0] + piecePoints[1][0]) / 2), (Math.fround(piecePoints[2][1] + piecePoints[1][1]) / 2));
-                    const rotatedBoundingBoxDepth: number = referencePieceBoundingBox.getBounds2D().getHeight();
-                    const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getDepthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxDepth / 2);
+                    const rotatedBoundingBoxDepth = referencePieceBoundingBox.getBounds2D().getHeight();
+                    const distance = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getDepthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxDepth / 2);
                     deltaX = -(-distance * Math.sin(piece.getAngle()));
                     deltaY = -(distance * Math.cos(piece.getAngle()));
                     if (!this.isIntersectionEmptyWithPiece(piece, magnetWall, deltaX, deltaY)) {
@@ -2843,37 +2843,37 @@ class PlanController extends FurnitureController implements Controller {
      * @see #adjustMagnetizedPieceOfFurniture(HomePieceOfFurniture, float, float)
      */
     adjustPieceOfFurnitureInShelfBox(piece: HomePieceOfFurniture, forceOrientation: boolean): HomePieceOfFurniture | null {
-        const pieceElevation: number = piece.getGroundElevation();
+        const pieceElevation = piece.getGroundElevation();
         let piecePoints: number[][] = piece.getPoints();
         let pieceArea: java.awt.geom.Area | null = null;
-        let largestIntersectionSurface: number = 0;
+        let largestIntersectionSurface = 0;
         let intersectedShelfUnit: HomeShelfUnit | null = null;
         let largestShelfPoints: java.awt.geom.Point2D[] | null = null;
-        const surroundingFurniture: Array<HomePieceOfFurniture> = this.getSurroundingFurniture(piece);
-        let pieceSurface: number = 0;
+        const surroundingFurniture: HomePieceOfFurniture[] = this.getSurroundingFurniture(piece);
+        let pieceSurface = 0;
         for (const surroundingPiece of surroundingFurniture) {
             if ((surroundingPiece instanceof HomeShelfUnit) && !surroundingPiece.isHorizontallyRotated()) {
-                const shelfUnit: HomeShelfUnit = surroundingPiece;
-                const shelfUnitElevation: number = shelfUnit.getGroundElevation();
+                const shelfUnit = surroundingPiece;
+                const shelfUnitElevation = shelfUnit.getGroundElevation();
                 for (const shelfBox of shelfUnit.getShelfBoxes()) {
                     if (Math.abs(Math.fround(Math.fround(shelfUnitElevation + Math.fround(shelfBox.getZLower() * shelfUnit.getHeight())) - pieceElevation)) < 0.1) {
                         const shelfPoints: java.awt.geom.Point2D[] = [new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXLower() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth())), new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXUpper() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYUpper()) * shelfUnit.getDepth())), new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXUpper() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYLower()) * shelfUnit.getDepth())), new java.awt.geom.Point2D.Float(Math.fround(shelfBox.getXLower() * shelfUnit.getWidth()), Math.fround(Math.fround(1 - shelfBox.getYLower()) * shelfUnit.getDepth()))];
-                        const transform: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getTranslateInstance(Math.fround(shelfUnit.getX() - (shelfUnit.getWidth() / 2)), Math.fround(shelfUnit.getY() - (shelfUnit.getDepth() / 2)));
+                        const transform = java.awt.geom.AffineTransform.getTranslateInstance(Math.fround(shelfUnit.getX() - (shelfUnit.getWidth() / 2)), Math.fround(shelfUnit.getY() - (shelfUnit.getDepth() / 2)));
                         transform.concatenate(java.awt.geom.AffineTransform.getRotateInstance(shelfUnit.getAngle(), (shelfUnit.getWidth() / 2), (shelfUnit.getDepth() / 2)));
                         if (shelfUnit.isModelMirrored()) {
                             transform.concatenate(new java.awt.geom.AffineTransform(-1, 0, 0, 1, shelfUnit.getWidth(), 0));
                         }
-                        for(let i: number = 0; i < shelfPoints.length; i++) {
+                        for(let i = 0; i < shelfPoints.length; i++) {
                             transform.transform(shelfPoints[i], shelfPoints[i]);
                             shelfPoints[i].setLocation(Math.fround(shelfPoints[i].getX()), Math.fround(shelfPoints[i].getY()));
                         }
-                        const shelfPath: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+                        const shelfPath = new java.awt.geom.GeneralPath();
                         shelfPath.moveTo(shelfPoints[0].getX(), shelfPoints[0].getY());
                         shelfPath.lineTo(shelfPoints[1].getX(), shelfPoints[1].getY());
                         shelfPath.lineTo(shelfPoints[2].getX(), shelfPoints[2].getY());
                         shelfPath.lineTo(shelfPoints[3].getX(), shelfPoints[3].getY());
                         shelfPath.closePath();
-                        const intersectionWithShelf: java.awt.geom.Area = new java.awt.geom.Area(shelfPath);
+                        const intersectionWithShelf = new java.awt.geom.Area(shelfPath);
                         if (pieceArea == null) {
                             pieceArea = new java.awt.geom.Area(this.getPath(piecePoints));
                         }
@@ -2882,7 +2882,7 @@ class PlanController extends FurnitureController implements Controller {
                             if (pieceSurface === 0) {
                                 pieceSurface = this.getArea(pieceArea);
                             }
-                            const intersectionSurface: number = Math.fround(pieceSurface - this.getArea(intersectionWithShelf));
+                            const intersectionSurface = Math.fround(pieceSurface - this.getArea(intersectionWithShelf));
                             intersectedShelfUnit = shelfUnit;
                             if (Math.abs(intersectionSurface) > 0.01 && intersectionSurface < Math.fround(pieceSurface / 4) && largestIntersectionSurface < intersectionSurface) {
                                 largestIntersectionSurface = intersectionSurface;
@@ -2898,11 +2898,11 @@ class PlanController extends FurnitureController implements Controller {
             piecePoints = piece.getPoints();
         }
         if (largestShelfPoints != null) {
-            const largestShelfUnit: HomeShelfUnit = intersectedShelfUnit!; // V4-T9-P6: intersectedShelfUnit is set before largestShelfPoints
-            let widthDelta: number = 0;
-            for(let i: number = 0; i < piecePoints.length; i++) {
+            const largestShelfUnit = intersectedShelfUnit!; // V4-T9-P6: intersectedShelfUnit is set before largestShelfPoints
+            let widthDelta = 0;
+            for(let i = 0; i < piecePoints.length; i++) {
                 if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), piecePoints[i][0], piecePoints[i][1]) === (largestShelfUnit.isModelMirrored() ? 1 : -1)) {
-                    const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), piecePoints[i][0], piecePoints[i][1]));
+                    const distance = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), piecePoints[i][0], piecePoints[i][1]));
                     if (distance > widthDelta) {
                         widthDelta = distance;
                     }
@@ -2912,9 +2912,9 @@ class PlanController extends FurnitureController implements Controller {
                 widthDelta = Math.fround(Math.sqrt(widthDelta)) * (largestShelfUnit.isModelMirrored() ? -1 : 1);
                 piece.move(widthDelta * Math.fround(Math.cos(largestShelfUnit.getAngle())), widthDelta * Math.fround(Math.sin(largestShelfUnit.getAngle())));
             } else {
-                for(let i: number = 0; i < piecePoints.length; i++) {
+                for(let i = 0; i < piecePoints.length; i++) {
                     if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]) === (largestShelfUnit.isModelMirrored() ? -1 : 1)) {
-                        const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]));
+                        const distance = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]));
                         if (distance > widthDelta) {
                             widthDelta = distance;
                         }
@@ -2925,10 +2925,10 @@ class PlanController extends FurnitureController implements Controller {
                     piece.move(widthDelta * Math.fround(Math.cos(largestShelfUnit.getAngle())), widthDelta * Math.fround(Math.sin(largestShelfUnit.getAngle())));
                 }
             }
-            let depthDelta: number = 0;
-            for(let i: number = 0; i < piecePoints.length; i++) {
+            let depthDelta = 0;
+            for(let i = 0; i < piecePoints.length; i++) {
                 if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), piecePoints[i][0], piecePoints[i][1]) === (largestShelfUnit.isModelMirrored() ? -1 : 1)) {
-                    const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), piecePoints[i][0], piecePoints[i][1]));
+                    const distance = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[0].getX(), largestShelfPoints[0].getY(), largestShelfPoints[1].getX(), largestShelfPoints[1].getY(), piecePoints[i][0], piecePoints[i][1]));
                     if (distance > depthDelta) {
                         depthDelta = distance;
                     }
@@ -2938,9 +2938,9 @@ class PlanController extends FurnitureController implements Controller {
                 depthDelta = Math.fround(Math.sqrt(depthDelta));
                 piece.move(depthDelta * -Math.fround(Math.sin(largestShelfUnit.getAngle())), depthDelta * Math.fround(Math.cos(largestShelfUnit.getAngle())));
             } else {
-                for(let i: number = 0; i < piecePoints.length; i++) {
+                for(let i = 0; i < piecePoints.length; i++) {
                     if (java.awt.geom.Line2D.relativeCCW(largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]) === (largestShelfUnit.isModelMirrored() ? 1 : -1)) {
-                        const distance: number = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]));
+                        const distance = Math.fround(java.awt.geom.Line2D.ptLineDistSq(largestShelfPoints[3].getX(), largestShelfPoints[3].getY(), largestShelfPoints[2].getX(), largestShelfPoints[2].getY(), piecePoints[i][0], piecePoints[i][1]));
                         if (distance > depthDelta) {
                             depthDelta = distance;
                         }
@@ -2962,24 +2962,24 @@ class PlanController extends FurnitureController implements Controller {
      * than with the left and right sides of this rectangle.
      */
     private isAreaLargerOnFrontOrBackSide(area: java.awt.geom.Area, piecePoints: number[][]): boolean {
-        const pieceFrontAndBackQuarters: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+        const pieceFrontAndBackQuarters = new java.awt.geom.GeneralPath();
         pieceFrontAndBackQuarters.moveTo(piecePoints[0][0], piecePoints[0][1]);
         pieceFrontAndBackQuarters.lineTo(piecePoints[2][0], piecePoints[2][1]);
         pieceFrontAndBackQuarters.lineTo(piecePoints[3][0], piecePoints[3][1]);
         pieceFrontAndBackQuarters.lineTo(piecePoints[1][0], piecePoints[1][1]);
         pieceFrontAndBackQuarters.closePath();
-        const intersectionWithFrontOrBack: java.awt.geom.Area = new java.awt.geom.Area(area);
+        const intersectionWithFrontOrBack = new java.awt.geom.Area(area);
         intersectionWithFrontOrBack.intersect(new java.awt.geom.Area(pieceFrontAndBackQuarters));
         if (intersectionWithFrontOrBack.isEmpty()) {
             return false;
         } else {
-            const pieceLeftAndRightQuarters: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+            const pieceLeftAndRightQuarters = new java.awt.geom.GeneralPath();
             pieceLeftAndRightQuarters.moveTo(piecePoints[0][0], piecePoints[0][1]);
             pieceLeftAndRightQuarters.lineTo(piecePoints[2][0], piecePoints[2][1]);
             pieceLeftAndRightQuarters.lineTo(piecePoints[1][0], piecePoints[1][1]);
             pieceLeftAndRightQuarters.lineTo(piecePoints[3][0], piecePoints[3][1]);
             pieceLeftAndRightQuarters.closePath();
-            const intersectionWithLeftAndRight: java.awt.geom.Area = new java.awt.geom.Area(area);
+            const intersectionWithLeftAndRight = new java.awt.geom.Area(area);
             intersectionWithLeftAndRight.intersect(new java.awt.geom.Area(pieceLeftAndRightQuarters));
             return this.getArea(intersectionWithFrontOrBack) > this.getArea(intersectionWithLeftAndRight);
         }
@@ -3000,8 +3000,8 @@ class PlanController extends FurnitureController implements Controller {
     private isIntersectionEmpty(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture, deltaX: number, deltaY: number): boolean {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
-        const intersection: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + deltaX, Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + deltaY, piece1.getWidthInPlan(), piece1.getDepth(), piece1.getAngle()));
-        const epsilon: number = Math.fround(0.01);
+        const intersection = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + deltaX, Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + deltaY, piece1.getWidthInPlan(), piece1.getDepth(), piece1.getAngle()));
+        const epsilon = Math.fround(0.01);
         intersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece2.getX() - (piece2.getWidthInPlan() / 2)) - epsilon, Math.fround(piece2.getY() - (piece2.getDepthInPlan() / 2)) - epsilon, piece2.getWidthInPlan() + (2 * epsilon), piece2.getDepthInPlan() + (2 * epsilon), piece2.getAngle())));
         return intersection.isEmpty();
     }
@@ -3010,7 +3010,7 @@ class PlanController extends FurnitureController implements Controller {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
         if (wall != null) {
-            const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wall.getPoints()));
+            const wallAreaIntersection = new java.awt.geom.Area(this.getPath(wall.getPoints()));
             wallAreaIntersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) + deltaX, Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) + deltaY, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getAngle())));
             return this.getArea(wallAreaIntersection) < Math.fround(1.0E-4);
         }
@@ -3039,10 +3039,10 @@ class PlanController extends FurnitureController implements Controller {
     getMeasuringDimensionLineAt(x: number, y: number, magnetismEnabled: boolean): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const margin: number = this.getSelectionMargin();
+        const margin = this.getSelectionMargin();
         for (const piece of this.planHome.getFurniture()) {
             if (this.isPieceOfFurnitureVisibleAtSelectedLevel(piece)) {
-                const dimensionLine: DimensionLine | null = this.getDimensionLineBetweenPointsAt(piece.getPoints(), x, y, margin, magnetismEnabled);
+                const dimensionLine = this.getDimensionLineBetweenPointsAt(piece.getPoints(), x, y, margin, magnetismEnabled);
                 if (dimensionLine != null) {
                     return dimensionLine;
                 }
@@ -3050,7 +3050,7 @@ class PlanController extends FurnitureController implements Controller {
         }
         for (const roomPath of this.getRoomPathsFromWalls()) {
             if (roomPath.intersects(Math.fround(x - margin), Math.fround(y - margin), (2 * margin), (2 * margin))) {
-                const dimensionLine: DimensionLine | null = this.getDimensionLineBetweenPointsAt(this.getPathPoints(roomPath, true), x, y, margin, magnetismEnabled);
+                const dimensionLine = this.getDimensionLineBetweenPointsAt(this.getPathPoints(roomPath, true), x, y, margin, magnetismEnabled);
                 if (dimensionLine != null) {
                     return dimensionLine;
                 }
@@ -3058,7 +3058,7 @@ class PlanController extends FurnitureController implements Controller {
         }
         for (const room of this.planHome.getRooms()) {
             if (this.isLevelNullOrViewable(room.getLevel()) && room.isAtLevel(this.planHome.getSelectedLevel())) {
-                const dimensionLine: DimensionLine | null = this.getDimensionLineBetweenPointsAt(room.getPoints(), x, y, margin, magnetismEnabled);
+                const dimensionLine = this.getDimensionLineBetweenPointsAt(room.getPoints(), x, y, margin, magnetismEnabled);
                 if (dimensionLine != null) {
                     return dimensionLine;
                 }
@@ -3076,9 +3076,9 @@ class PlanController extends FurnitureController implements Controller {
         x = Math.fround(x);
         y = Math.fround(y);
         margin = Math.fround(margin);
-        for(let i: number = 0; i < points.length; i++) {
-            const nextPointIndex: number = (i + 1) % points.length;
-            const distanceBetweenPointsSq: number = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1]);
+        for(let i = 0; i < points.length; i++) {
+            const nextPointIndex = (i + 1) % points.length;
+            const distanceBetweenPointsSq = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1]);
             if (distanceBetweenPointsSq > 0.01 && java.awt.geom.Line2D.ptSegDistSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1], x, y) <= Math.fround(margin * margin)) {
                 return this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(points[i], points[nextPointIndex], 0, distanceBetweenPointsSq, magnetismEnabled);
             }
@@ -3098,8 +3098,8 @@ class PlanController extends FurnitureController implements Controller {
         point1 = Float.toFloatArray(point1);
         point2 = Float.toFloatArray(point2);
         offset = Math.fround(offset);
-        const angle: number = Math.atan2(Math.fround(point1[1] - point2[1]), Math.fround(point2[0] - point1[0]));
-        const reverse: boolean = angle <= -Math.PI / 2 || angle > Math.PI / 2;
+        const angle = Math.atan2(Math.fround(point1[1] - point2[1]), Math.fround(point2[0] - point1[0]));
+        const reverse = angle <= -Math.PI / 2 || angle > Math.PI / 2;
         let xStart: number;
         let yStart: number;
         let xEnd: number;
@@ -3117,7 +3117,7 @@ class PlanController extends FurnitureController implements Controller {
             yEnd = point2[1];
         }
         if (magnetismEnabled) {
-            const magnetizedLength: number = this.planPreferences.getLengthUnit().getMagnetizedLength(Math.fround(Math.sqrt(distanceBetweenPointsSq)), this.getView().getPixelLength());
+            const magnetizedLength = this.planPreferences.getLengthUnit().getMagnetizedLength(Math.fround(Math.sqrt(distanceBetweenPointsSq)), this.getView().getPixelLength());
             if (reverse) {
                 xEnd = point2[0] - Math.fround(magnetizedLength * Math.cos(angle));
                 yEnd = point2[1] + Math.fround(magnetizedLength * Math.sin(angle));
@@ -3129,29 +3129,29 @@ class PlanController extends FurnitureController implements Controller {
         return new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
     }
 
-    public addLevel() {
+    public addLevel(): void {
         this.addLevelWithSameElevation(false);
     }
 
     /**
      * Controls the creation of a new level at same elevation.
      */
-    public addLevelAtSameElevation() {
+    public addLevelAtSameElevation(): void {
         this.addLevelWithSameElevation(true);
     }
 
-    public addLevelWithSameElevation(sameElevation: boolean) {
-        const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-        const oldSelectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+    public addLevelWithSameElevation(sameElevation: boolean): void {
+        const allLevelsSelection = this.planHome.isAllLevelsSelection();
+        const oldSelectedItems: Selectable[] = this.planHome.getSelectedItems();
         const oldSelection: Selectable[] = oldSelectedItems.slice(0);
-        const oldSelectedLevel: Level | null = this.planHome.getSelectedLevel();
-        const homeBackgroundImage: BackgroundImage | null = this.planHome.getBackgroundImage();
-        let levels: Array<Level> = this.planHome.getLevels();
-        const newWallHeight: number = this.planPreferences.getNewWallHeight();
-        const newFloorThickness: number = this.planPreferences.getNewFloorThickness();
+        const oldSelectedLevel = this.planHome.getSelectedLevel();
+        const homeBackgroundImage = this.planHome.getBackgroundImage();
+        let levels: Level[] = this.planHome.getLevels();
+        const newWallHeight = this.planPreferences.getNewWallHeight();
+        const newFloorThickness = this.planPreferences.getNewFloorThickness();
         let level0: Level | null;
         if ((levels.length == 0)) {
-            const level0Name: string = this.planPreferences.getLocalizedString(PlanController, "levelName", 0);
+            const level0Name = this.planPreferences.getLocalizedString(PlanController, "levelName", 0);
             level0 = this.createLevel(level0Name, 0, newFloorThickness, newWallHeight);
             this.moveHomeItemsToLevel(level0);
             level0.setBackgroundImage(homeBackgroundImage);
@@ -3160,14 +3160,14 @@ class PlanController extends FurnitureController implements Controller {
         } else {
             level0 = null;
         }
-        const newLevelName: string = this.planPreferences.getLocalizedString(PlanController, "levelName", levels.length);
+        const newLevelName = this.planPreferences.getLocalizedString(PlanController, "levelName", levels.length);
         let newLevel: Level;
         if (sameElevation) {
-            const referencedLevel: Level | null = level0 != null ? level0 : this.planHome.getSelectedLevel();
+            const referencedLevel = level0 != null ? level0 : this.planHome.getSelectedLevel();
             Objects.requireTarget(referencedLevel, "com.eteks.sweethome3d.model.Level.getElevation()", "referencedLevel");
             newLevel = this.createLevel(newLevelName, referencedLevel.getElevation(), referencedLevel.getFloorThickness(), referencedLevel.getHeight());
         } else {
-            const newLevelElevation: number = Math.fround(levels[levels.length - 1].getElevation() + newWallHeight) + newFloorThickness;
+            const newLevelElevation = Math.fround(levels[levels.length - 1].getElevation() + newWallHeight) + newFloorThickness;
             newLevel = this.createLevel(newLevelName, newLevelElevation, newFloorThickness, newWallHeight);
         }
         this.setSelectedLevel(newLevel);
@@ -3181,7 +3181,7 @@ class PlanController extends FurnitureController implements Controller {
         elevation = Math.fround(elevation);
         floorThickness = Math.fround(floorThickness);
         height = Math.fround(height);
-        const newLevel: Level = new Level(name, elevation, floorThickness, height);
+        const newLevel = new Level(name, elevation, floorThickness, height);
         this.planHome.addLevel(newLevel);
         return newLevel;
     }
@@ -3191,7 +3191,7 @@ class PlanController extends FurnitureController implements Controller {
      * and labels.
      * Private in Java, public here: other classes call it.
      */
-    moveHomeItemsToLevel(level: Level | null) {
+    moveHomeItemsToLevel(level: Level | null): void {
         for (const piece of this.planHome.getFurniture()) {
             piece.setLevel(level);
         }
@@ -3215,8 +3215,8 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Toggles the viewability of the selected level.
      */
-    public toggleSelectedLevelViewability() {
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+    public toggleSelectedLevelViewability(): void {
+        const selectedLevel = this.planHome.getSelectedLevel();
         Objects.requireTarget(selectedLevel, "com.eteks.sweethome3d.model.Level.isViewable()", "selectedLevel");
         selectedLevel.setViewable(!selectedLevel.isViewable());
         this.planUndoSupport.postEdit(new PlanController.LevelViewabilityModificationUndoableEdit(this, this.planPreferences, selectedLevel));
@@ -3225,11 +3225,11 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Makes the selected level the only viewable one.
      */
-    public setSelectedLevelOnlyViewable() {
+    public setSelectedLevelOnlyViewable(): void {
         const viewableLevels: Level[] = this.getLevels(true);
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+        const selectedLevel = this.planHome.getSelectedLevel();
         Objects.requireTarget(selectedLevel, "com.eteks.sweethome3d.model.Level.isViewable()", "selectedLevel");
-        const selectedLevelViewable: boolean = selectedLevel.isViewable();
+        const selectedLevelViewable = selectedLevel.isViewable();
         if (viewableLevels.length !== 1 || !selectedLevelViewable) {
             PlanController.setLevelsViewability(viewableLevels, false);
             selectedLevel.setViewable(true);
@@ -3240,10 +3240,10 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Makes all levels viewable.
      */
-    public setAllLevelsViewable() {
+    public setAllLevelsViewable(): void {
         const unviewableLevels: Level[] = this.getLevels(false);
         if (unviewableLevels.length > 0) {
-            const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+            const selectedLevel = this.planHome.getSelectedLevel();
             PlanController.setLevelsViewability(unviewableLevels, true);
             this.planUndoSupport.postEdit(new PlanController.AllLevelsViewabilityModificationUndoableEdit(this, this.planPreferences, selectedLevel, unviewableLevels));
         }
@@ -3253,7 +3253,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns levels which are viewable or not according to parameter.
      */
     private getLevels(viewable: boolean): Level[] {
-        const levels: Array<Level> = [];
+        const levels: Level[] = [];
         for (const level of this.planHome.getLevels()) {
             if (level.isViewable() === viewable) {
                 levels.push(level);
@@ -3263,13 +3263,13 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     /** Private in Java, public here: other classes call it. */
-    static setLevelsViewability(levels: Level[], viewable: boolean) {
+    static setLevelsViewability(levels: Level[], viewable: boolean): void {
         for (const level of levels) {
             level.setViewable(viewable);
         }
     }
 
-    public modifySelectedLevel() {
+    public modifySelectedLevel(): void {
         if (this.planHome.getSelectedLevel() != null) {
             new LevelController(this.planHome, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
         }
@@ -3278,17 +3278,17 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Deletes the selected level and the items that belongs to it.
      */
-    public deleteSelectedLevel() {
+    public deleteSelectedLevel(): void {
         this.planUndoSupport.beginUpdate();
-        const levelFurniture: Array<HomePieceOfFurniture> = [];
-        const oldSelectedLevel: Level | null = this.planHome.getSelectedLevel();
+        const levelFurniture: HomePieceOfFurniture[] = [];
+        const oldSelectedLevel = this.planHome.getSelectedLevel();
         for (const piece of this.planHome.getFurniture()) {
             if (piece.getLevel() === oldSelectedLevel) {
                 levelFurniture.push(piece);
             }
         }
         this.deleteFurniture(levelFurniture);
-        const levelOtherItems: Array<Selectable> = [];
+        const levelOtherItems: Selectable[] = [];
         this.addLevelItemsAtSelectedLevel(this.planHome.getWalls(), levelOtherItems);
         this.addLevelItemsAtSelectedLevel(this.planHome.getRooms(), levelOtherItems);
         this.addLevelItemsAtSelectedLevel(this.planHome.getDimensionLines(), levelOtherItems);
@@ -3296,7 +3296,7 @@ class PlanController extends FurnitureController implements Controller {
         this.postDeleteItems(levelOtherItems, this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
         this.doDeleteItems(levelOtherItems);
         this.planHome.deleteLevel(oldSelectedLevel);
-        const levels: Array<Level> = this.planHome.getLevels();
+        const levels: Level[] = this.planHome.getLevels();
         let remainingLevel: Level | null;
         let remainingLevelElevation: number | null;
         let remainingLevelViewable: boolean;
@@ -3315,8 +3315,8 @@ class PlanController extends FurnitureController implements Controller {
         this.planUndoSupport.endUpdate();
     }
 
-    private addLevelItemsAtSelectedLevel(items: Array<Selectable>, levelItems: Array<Selectable>) {
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+    private addLevelItemsAtSelectedLevel(items: Selectable[], levelItems: Selectable[]): void {
+        const selectedLevel = this.planHome.getSelectedLevel();
         for (const item of items) {
             if (Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") && item.getLevel() === selectedLevel) {
                 levelItems.push(item);
@@ -3337,7 +3337,7 @@ class PlanController extends FurnitureController implements Controller {
         yStart = Math.fround(yStart);
         xEnd = Math.fround(xEnd);
         yEnd = Math.fround(yEnd);
-        const newWall: Wall = new Wall(xStart, yStart, xEnd, yEnd, this.planPreferences.getNewWallThickness(), this.planPreferences.getNewWallHeight(), this.planPreferences.getNewWallPattern());
+        const newWall = new Wall(xStart, yStart, xEnd, yEnd, this.planPreferences.getNewWallThickness(), this.planPreferences.getNewWallHeight(), this.planPreferences.getNewWallPattern());
         this.planHome.addWall(newWall);
         if (wallStartAtStart != null) {
             newWall.setWallAtStart(wallStartAtStart);
@@ -3354,7 +3354,7 @@ class PlanController extends FurnitureController implements Controller {
      * <code>wallStartAtEnd</code> or the end of <code>wallEndAtEnd</code>.
      * Private in Java, public here: other classes call it.
      */
-    joinNewWallEndToWall(wall: Wall, wallStartAtEnd: Wall | null, wallEndAtEnd: Wall | null) {
+    joinNewWallEndToWall(wall: Wall, wallStartAtEnd: Wall | null, wallEndAtEnd: Wall | null): void {
         if (wallStartAtEnd != null) {
             wall.setWallAtEnd(wallStartAtEnd);
             wallStartAtEnd.setWallAtStart(wall);
@@ -3376,7 +3376,7 @@ class PlanController extends FurnitureController implements Controller {
     getWallStartAt(x: number, y: number, ignoredWall: Wall | null): Wall | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const margin: number = Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale());
+        const margin = Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale());
         for (const wall of this.planHome.getWalls()) {
             if (wall !== ignoredWall && this.isLevelNullOrViewable(wall.getLevel()) && wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.getWallAtStart() == null && wall.containsWallStartAt(x, y, margin)) {
                 return wall;
@@ -3393,7 +3393,7 @@ class PlanController extends FurnitureController implements Controller {
     getWallEndAt(x: number, y: number, ignoredWall: Wall | null): Wall | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const margin: number = Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale());
+        const margin = Math.fround(PlanController.WALL_ENDS_PIXEL_MARGIN / this.getScale());
         for (const wall of this.planHome.getWalls()) {
             if (wall !== ignoredWall && this.isLevelNullOrViewable(wall.getLevel()) && wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.getWallAtEnd() == null && wall.containsWallEndAt(x, y, margin)) {
                 return wall;
@@ -3407,7 +3407,7 @@ class PlanController extends FurnitureController implements Controller {
      * Private in Java, public here: other classes call it.
      */
     getIndicatorMargin(): number {
-        let indicatorPixelMagin: number = PlanController.INDICATOR_PIXEL_MARGIN;
+        let indicatorPixelMagin = PlanController.INDICATOR_PIXEL_MARGIN;
         if (this.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
             indicatorPixelMagin *= 3;
         }
@@ -3422,10 +3422,10 @@ class PlanController extends FurnitureController implements Controller {
     getResizedWallStartAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Wall) && this.isItemResizable(selectedItems[0])) {
-            const wall: Wall = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const wall = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.containsWallStartAt(x, y, margin)) {
                 return wall;
             }
@@ -3440,10 +3440,10 @@ class PlanController extends FurnitureController implements Controller {
     getResizedWallEndAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Wall) && this.isItemResizable(selectedItems[0])) {
-            const wall: Wall = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const wall = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.containsWallEndAt(x, y, margin)) {
                 return wall;
             }
@@ -3458,10 +3458,10 @@ class PlanController extends FurnitureController implements Controller {
     getArcExtentWallAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Wall) && this.isItemResizable(selectedItems[0])) {
-            const wall: Wall = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const wall = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (wall.isAtLevel(this.planHome.getSelectedLevel()) && wall.isMiddlePointAt(x, y, margin)) {
                 return wall;
             }
@@ -3476,7 +3476,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     createRoom(roomPoints: number[][]): Room {
         roomPoints = Float.toFloatArray2D(roomPoints);
-        const newRoom: Room = new Room(roomPoints);
+        const newRoom = new Room(roomPoints);
         newRoom.setFloorColor(this.planPreferences.getNewRoomFloorColor());
         this.planHome.addRoom(newRoom);
         return newRoom;
@@ -3494,27 +3494,27 @@ class PlanController extends FurnitureController implements Controller {
             if (roomPath.contains(x, y)) {
                 for (const piece of this.getVisibleDoorsAndWindowsAtGround(this.planHome.getFurniture())) {
                     const doorPoints: number[][] = piece.getPoints();
-                    let intersectionCount: number = 0;
-                    for(let i: number = 0; i < doorPoints.length; i++) {
+                    let intersectionCount = 0;
+                    for(let i = 0; i < doorPoints.length; i++) {
                         if (roomPath.contains(doorPoints[i][0], doorPoints[i][1])) {
                             intersectionCount++;
                         }
                     }
                     if (doorPoints.length === 4) {
-                        const epsilon: number = Math.fround(0.05);
+                        const epsilon = Math.fround(0.05);
                         let doorStepPoints: number[][] | null = null;
                         if ((piece instanceof HomeDoorOrWindow) && piece.isWallCutOutOnBothSides()) {
-                            const door: HomeDoorOrWindow = piece;
-                            const selectedLevel: Level | null = this.planHome.getSelectedLevel();
-                            const doorArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(doorPoints));
-                            const wallsDoorIntersection: java.awt.geom.Area = new java.awt.geom.Area();
+                            const door = piece;
+                            const selectedLevel = this.planHome.getSelectedLevel();
+                            const doorArea = new java.awt.geom.Area(this.getPath(doorPoints));
+                            const wallsDoorIntersection = new java.awt.geom.Area();
                             for (const wall of this.planHome.getWalls()) {
                                 if (wall.isAtLevel(selectedLevel) && door.isParallelToWall(wall)) {
-                                    const wallPath: java.awt.geom.GeneralPath = this.getPath(wall.getPoints());
-                                    let intersectionArea: java.awt.geom.Area = new java.awt.geom.Area(wallPath);
+                                    const wallPath = this.getPath(wall.getPoints());
+                                    let intersectionArea = new java.awt.geom.Area(wallPath);
                                     intersectionArea.intersect(doorArea);
                                     if (!intersectionArea.isEmpty()) {
-                                        const deeperDoor: HomePieceOfFurniture = door.clone();
+                                        const deeperDoor = door.clone();
                                         deeperDoor.setDepthInPlan(deeperDoor.getDepth() + (4 * wall.getThickness()));
                                         intersectionArea = new java.awt.geom.Area(wallPath);
                                         intersectionArea.intersect(new java.awt.geom.Area(this.getPath(deeperDoor.getPoints())));
@@ -3525,14 +3525,14 @@ class PlanController extends FurnitureController implements Controller {
                             if (!wallsDoorIntersection.isEmpty() && wallsDoorIntersection.isSingular()) {
                                 const intersectionPoints: number[][] = this.getPathPoints(this.getPathWithArea(wallsDoorIntersection), true);
                                 if (intersectionPoints.length === 4) {
-                                    const doorMiddleY: number = Math.fround(door.getY() + Math.fround(door.getDepth() * Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDistance()) + (door.getWallThickness() / 2))));
-                                    const halfWidth: number = (door.getWidth() / 2);
+                                    const doorMiddleY = Math.fround(door.getY() + Math.fround(door.getDepth() * Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDistance()) + (door.getWallThickness() / 2))));
+                                    const halfWidth = (door.getWidth() / 2);
                                     const doorMiddlePoints: number[] = [Math.fround(door.getX() - halfWidth), doorMiddleY, Math.fround(door.getX() + halfWidth), doorMiddleY];
                                     const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(door.getAngle(), door.getX(), door.getY());
                                     Path2DFloat.transformed(doorMiddlePoints, rotation);
-                                    for(let i: number = 0; i < intersectionPoints.length - 1; i++) {
+                                    for(let i = 0; i < intersectionPoints.length - 1; i++) {
                                         if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)) {
-                                            const inPoint1: number = i;
+                                            const inPoint1 = i;
                                             let outPoint1: number;
                                             let outPoint2: number;
                                             if (roomPath.intersects(Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), epsilon, epsilon)) {
@@ -3563,13 +3563,13 @@ class PlanController extends FurnitureController implements Controller {
                             }
                         }
                         if (doorStepPoints == null && intersectionCount === 2) {
-                            const wallsDoorIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getWallsArea(false));
+                            const wallsDoorIntersection = new java.awt.geom.Area(this.getWallsArea(false));
                             wallsDoorIntersection.intersect(new java.awt.geom.Area(this.getPath(doorPoints)));
                             const intersectionPoints: number[][] = this.getPathPoints(this.getPathWithArea(wallsDoorIntersection), false);
                             if (intersectionPoints.length === 4) {
-                                for(let i: number = 0; i < intersectionPoints.length; i++) {
+                                for(let i = 0; i < intersectionPoints.length; i++) {
                                     if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)) {
-                                        const inPoint1: number = i;
+                                        const inPoint1 = i;
                                         let inPoint2: number;
                                         let outPoint1: number;
                                         let outPoint2: number;
@@ -3593,15 +3593,15 @@ class PlanController extends FurnitureController implements Controller {
                             }
                         }
                         if (doorStepPoints != null) {
-                            const path: java.awt.geom.GeneralPath = this.getPath(doorStepPoints);
-                            const bounds2D: java.awt.geom.Rectangle2D = path.getBounds2D();
-                            const transform: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getTranslateInstance(bounds2D.getCenterX(), bounds2D.getCenterY());
-                            const min: number = Math.min(bounds2D.getWidth(), bounds2D.getHeight());
-                            const scale: number = (min + epsilon) / min;
+                            const path = this.getPath(doorStepPoints);
+                            const bounds2D = path.getBounds2D();
+                            const transform = java.awt.geom.AffineTransform.getTranslateInstance(bounds2D.getCenterX(), bounds2D.getCenterY());
+                            const min = Math.min(bounds2D.getWidth(), bounds2D.getHeight());
+                            const scale = (min + epsilon) / min;
                             transform.scale(scale, scale);
                             transform.translate(-bounds2D.getCenterX(), -bounds2D.getCenterY());
                             const doorStepPath: java.awt.Shape = Path2DFloat.createTransformedShape(path, transform);
-                            const halfDoorRoomUnion: java.awt.geom.Area = new java.awt.geom.Area(doorStepPath);
+                            const halfDoorRoomUnion = new java.awt.geom.Area(doorStepPath);
                             halfDoorRoomUnion.add(new java.awt.geom.Area(roomPath));
                             roomPath = this.getPathWithArea(halfDoorRoomUnion);
                         }
@@ -3616,8 +3616,8 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns all the visible doors and windows with a null elevation in the given <code>furniture</code>.
      */
-    private getVisibleDoorsAndWindowsAtGround(furniture: Array<HomePieceOfFurniture>): Array<HomePieceOfFurniture> {
-        const doorsAndWindows: Array<HomePieceOfFurniture> = [];
+    private getVisibleDoorsAndWindowsAtGround(furniture: HomePieceOfFurniture[]): HomePieceOfFurniture[] {
+        const doorsAndWindows: HomePieceOfFurniture[] = [];
         for (const piece of furniture) {
             if (this.isPieceOfFurnitureVisibleAtSelectedLevel(piece) && piece.getElevation() === 0) {
                 if (piece instanceof HomeFurnitureGroup) {
@@ -3639,10 +3639,10 @@ class PlanController extends FurnitureController implements Controller {
     getResizedRoomAt(x: number, y: number): Room | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const room = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getPointIndexAt(x, y, margin) !== -1) {
                 return room;
             }
@@ -3657,10 +3657,10 @@ class PlanController extends FurnitureController implements Controller {
     getRoomNameAt(x: number, y: number): Room | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const room = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()!).length > 0 && room.isNameCenterPointAt(x, y, margin)) {
                 return room;
             }
@@ -3676,10 +3676,10 @@ class PlanController extends FurnitureController implements Controller {
     getRoomRotatedNameAt(x: number, y: number): Room | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const room = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()!).length > 0 && this.isTextAnglePointAt(room, room.getName()!, room.getNameStyle(), Math.fround(room.getXCenter() + room.getNameXOffset()), Math.fround(room.getYCenter() + room.getNameYOffset()), room.getNameAngle(), x, y, margin)) {
                 return room;
             }
@@ -3694,10 +3694,10 @@ class PlanController extends FurnitureController implements Controller {
     getRoomAreaAt(x: number, y: number): Room | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const room = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.isAreaVisible() && room.isAreaCenterPointAt(x, y, margin)) {
                 return room;
             }
@@ -3713,14 +3713,14 @@ class PlanController extends FurnitureController implements Controller {
     getRoomRotatedAreaAt(x: number, y: number): Room | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const room = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.isAreaVisible()) {
-                const area: number = room.getArea();
+                const area = room.getArea();
                 if (area > 0.01) {
-                    const areaText: string = this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(area);
+                    const areaText = this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(area);
                     if (this.isTextAnglePointAt(room, areaText, room.getAreaStyle(), Math.fround(room.getXCenter() + room.getAreaXOffset()), Math.fround(room.getYCenter() + room.getAreaYOffset()), room.getAreaAngle(), x, y, margin)) {
                         return room;
                     }
@@ -3742,18 +3742,18 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Deletes the point of the selected room at the given coordinates and posts an undoable operation.
      */
-    public deletePointFromSelectedRoom(x: number, y: number) {
+    public deletePointFromSelectedRoom(x: number, y: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
-            const index: number = room.getPointIndexAt(x, y, this.getIndicatorMargin());
+            const room = selectedItems[0];
+            const index = room.getPointIndexAt(x, y, this.getIndicatorMargin());
             if (index >= 0) {
                 const points: number[][] = room.getPoints();
-                const point: number[] = points[index];
-                const xPoint: number = point[0];
-                const yPoint: number = point[1];
+                const point = points[index];
+                const xPoint = point[0];
+                const yPoint = point[1];
                 room.removePoint(index);
                 this.planHome.setSelectedItems([room]);
                 this.planUndoSupport.postEdit(new PlanController.RoomPointDeletionUndoableEdit(this, this.planPreferences, selectedItems.slice(0), room, index, xPoint, yPoint));
@@ -3768,7 +3768,7 @@ class PlanController extends FurnitureController implements Controller {
         x = Math.fround(x);
         y = Math.fround(y);
         if (this.isItemResizable(room) && room.containsPoint(x, y, 0)) {
-            const roomPoints: number[][] | null = this.computeRoomPointsAt(x, y);
+            const roomPoints = this.computeRoomPointsAt(x, y);
             return roomPoints != null && !Arrays.deepEquals(room.getPoints(), roomPoints);
         }
         return false;
@@ -3777,14 +3777,14 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Controls the recomputation of the points of the selected room at the given coordinates.
      */
-    public recomputeSelectedRoomPoints(x: number, y: number) {
+    public recomputeSelectedRoomPoints(x: number, y: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
+            const room = selectedItems[0];
             const oldPoints: number[][] = room.getPoints();
-            const newPoints: number[][] | null = this.computeRoomPointsAt(x, y);
+            const newPoints = this.computeRoomPointsAt(x, y);
             if (newPoints != null) {
                 room.setPoints(newPoints);
                 this.planHome.setSelectedItems([room]);
@@ -3796,25 +3796,25 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Adds a point to the selected room at the given coordinates and posts an undoable operation.
      */
-    public addPointToSelectedRoom(x: number, y: number) {
+    public addPointToSelectedRoom(x: number, y: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemResizable(selectedItems[0])) {
-            const room: Room = selectedItems[0];
+            const room = selectedItems[0];
             const points: number[][] = room.getPoints();
-            let closestSegmentIndex: number = -1;
-            let smallestDistance: number = 1.7976931348623157E308;
-            for(let i: number = 0; i < points.length; i++) {
-                const point: number[] = points[i];
-                const nextPoint: number[] = points[(i + 1) % points.length];
-                const distanceToSegment: number = java.awt.geom.Line2D.ptSegDistSq(point[0], point[1], nextPoint[0], nextPoint[1], x, y);
+            let closestSegmentIndex = -1;
+            let smallestDistance = 1.7976931348623157E308;
+            for(let i = 0; i < points.length; i++) {
+                const point = points[i];
+                const nextPoint = points[(i + 1) % points.length];
+                const distanceToSegment = java.awt.geom.Line2D.ptSegDistSq(point[0], point[1], nextPoint[0], nextPoint[1], x, y);
                 if (smallestDistance > distanceToSegment) {
                     smallestDistance = distanceToSegment;
                     closestSegmentIndex = i;
                 }
             }
-            const index: number = closestSegmentIndex + 1;
+            const index = closestSegmentIndex + 1;
             room.addPoint(x, y, index);
             this.planHome.setSelectedItems([room]);
             this.planUndoSupport.postEdit(new PlanController.RoomPointAdditionUndoableEdit(this, this.planPreferences, selectedItems.slice(0), room, index, x, y));
@@ -3844,7 +3844,7 @@ class PlanController extends FurnitureController implements Controller {
             xEnd = Math.fround(xEnd);
             yEnd = Math.fround(yEnd);
             offset = Math.fround(offset);
-            const newDimensionLine: DimensionLine = new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
+            const newDimensionLine = new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
             this.planHome.addDimensionLine(newDimensionLine);
             return newDimensionLine;
         }
@@ -3858,10 +3858,10 @@ class PlanController extends FurnitureController implements Controller {
     getResizedDimensionLineStartAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])) {
-            const dimensionLine: DimensionLine = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const dimensionLine = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.containsStartExtensionLinetAt(x, y, margin)) {
                 return dimensionLine;
             }
@@ -3877,10 +3877,10 @@ class PlanController extends FurnitureController implements Controller {
     getResizedDimensionLineEndAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])) {
-            const dimensionLine: DimensionLine = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const dimensionLine = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.containsEndExtensionLineAt(x, y, margin)) {
                 return dimensionLine;
             }
@@ -3896,10 +3896,10 @@ class PlanController extends FurnitureController implements Controller {
     getOffsetDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])) {
-            const dimensionLine: DimensionLine = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const dimensionLine = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && (dimensionLine.isMiddlePointAt(x, y, margin) || dimensionLine.isTopPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0))) {
                 return dimensionLine;
             }
@@ -3915,10 +3915,10 @@ class PlanController extends FurnitureController implements Controller {
     getPitchRotatedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof DimensionLine) && this.isItemMovable(selectedItems[0])) {
-            const dimensionLine: DimensionLine = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const dimensionLine = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.isElevationDimensionLine() && dimensionLine.isBottomPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0)) {
                 return dimensionLine;
             }
@@ -3934,10 +3934,10 @@ class PlanController extends FurnitureController implements Controller {
     getElevatedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof DimensionLine) && this.isItemMovable(selectedItems[0])) {
-            const dimensionLine: DimensionLine = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const dimensionLine = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.isLeftPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0)) {
                 return dimensionLine;
             }
@@ -3954,10 +3954,10 @@ class PlanController extends FurnitureController implements Controller {
     getHeightResizedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof DimensionLine) && this.isItemResizable(selectedItems[0])) {
-            const dimensionLine: DimensionLine = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const dimensionLine = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (dimensionLine.isAtLevel(this.planHome.getSelectedLevel()) && dimensionLine.isRightPointAt(x, y, margin) && !dimensionLine.containsPoint(x, y, 0)) {
                 return dimensionLine;
             }
@@ -3971,8 +3971,8 @@ class PlanController extends FurnitureController implements Controller {
      * Protected in Java, public here: other classes call it.
      */
     createPolyline(polylinePoints: number[][]): Polyline {
-        const newPolyline: Polyline = new Polyline(polylinePoints);
-        const lengthUnit: LengthUnit = this.planPreferences.getLengthUnit();
+        const newPolyline = new Polyline(polylinePoints);
+        const lengthUnit = this.planPreferences.getLengthUnit();
         newPolyline.setThickness(lengthUnit.isMetric() ? 2 : LengthUnit.inchToCentimeter(1));
         this.planHome.addPolyline(newPolyline);
         return newPolyline;
@@ -3985,10 +3985,10 @@ class PlanController extends FurnitureController implements Controller {
     getResizedPolylineAt(x: number, y: number): Polyline | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Polyline) && this.isItemResizable(selectedItems[0])) {
-            const polyline: Polyline = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const polyline = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (polyline.isAtLevel(this.planHome.getSelectedLevel()) && polyline.getPointIndexAt(x, y, margin) !== -1) {
                 return polyline;
             }
@@ -4001,7 +4001,7 @@ class PlanController extends FurnitureController implements Controller {
      * Private in Java, public here: other classes call it.
      */
     getSelectionMargin(): number {
-        let indicatorPixelMagin: number = PlanController.PIXEL_MARGIN;
+        let indicatorPixelMagin = PlanController.PIXEL_MARGIN;
         if (this.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
             indicatorPixelMagin *= 2;
         }
@@ -4015,7 +4015,7 @@ class PlanController extends FurnitureController implements Controller {
     isItemSelectedAt(x: number, y: number): boolean {
         x = Math.fround(x);
         y = Math.fround(y);
-        const margin: number = this.getSelectionMargin();
+        const margin = this.getSelectionMargin();
         for (const item of this.planHome.getSelectedItems()) {
             if (item.containsPoint(x, y, margin)) {
                 return true;
@@ -4033,7 +4033,7 @@ class PlanController extends FurnitureController implements Controller {
     public getSelectableItemAtWithIgnoreGroupsFurniture(x: number, y: number, ignoreGroupsFurniture: boolean): Selectable | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectableItems: Array<Selectable> = this.getSelectableItemsAtWithStopAtFirstItem(x, y, true, ignoreGroupsFurniture);
+        const selectableItems: Selectable[] = this.getSelectableItemsAtWithStopAtFirstItem(x, y, true, ignoreGroupsFurniture);
         if (selectableItems.length !== 0) {
             return selectableItems[0];
         } else {
@@ -4041,27 +4041,27 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    public getSelectableItemsAt(x: number, y: number): Array<Selectable> {
+    public getSelectableItemsAt(x: number, y: number): Selectable[] {
         x = Math.fround(x);
         y = Math.fround(y);
         return this.getSelectableItemsAtWithStopAtFirstItem(x, y, false, true);
     }
 
-    public getSelectableItemsAtWithStopAtFirstItem(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Array<Selectable> {
+    public getSelectableItemsAtWithStopAtFirstItem(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Selectable[] {
         x = Math.fround(x);
         y = Math.fround(y);
-        const items: Array<Selectable> = [];
-        const margin: number = this.getSelectionMargin();
-        const textMargin: number = margin / 2;
-        const camera: ObserverCamera = this.planHome.getObserverCamera();
+        const items: Selectable[] = [];
+        const margin = this.getSelectionMargin();
+        const textMargin = margin / 2;
+        const camera = this.planHome.getObserverCamera();
         if (camera != null && camera === this.planHome.getCamera() && camera.containsPoint(x, y, margin)) {
             items.push(camera);
             if (stopAtFirstItem) {
                 return items;
             }
         }
-        const basePlanLocked: boolean = this.planHome.isBasePlanLocked();
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+        const basePlanLocked = this.planHome.isBasePlanLocked();
+        const selectedLevel = this.planHome.getSelectedLevel();
         for (const label of this.planHome.getLabels()) {
             if ((!basePlanLocked || !this.isItemPartOfBasePlan(label)) && this.isLevelNullOrViewable(label.getLevel()) && label.isAtLevel(selectedLevel) && (label.containsPoint(x, y, margin) || this.isItemTextAt(label, label.getText(), label.getStyle(), label.getX(), label.getY(), label.getAngle(), x, y, textMargin))) {
                 items.push(label);
@@ -4078,9 +4078,9 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         }
-        const polylines: Array<Polyline> = this.planHome.getPolylines();
-        for(let i: number = polylines.length - 1; i >= 0; i--) {
-            const polyline: Polyline = polylines[i];
+        const polylines: Polyline[] = this.planHome.getPolylines();
+        for(let i = polylines.length - 1; i >= 0; i--) {
+            const polyline = polylines[i];
             if ((!basePlanLocked || !this.isItemPartOfBasePlan(polyline)) && this.isLevelNullOrViewable(polyline.getLevel()) && polyline.isAtLevel(selectedLevel) && polyline.containsPoint(x, y, margin)) {
                 items.push(polyline);
                 if (stopAtFirstItem) {
@@ -4088,11 +4088,11 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
         }
-        const furniture: Array<HomePieceOfFurniture> = this.planHome.getFurniture();
-        const foundFurniture: Array<HomePieceOfFurniture> = [];
+        const furniture: HomePieceOfFurniture[] = this.planHome.getFurniture();
+        const foundFurniture: HomePieceOfFurniture[] = [];
         let foundPiece: HomePieceOfFurniture | null = null;
-        for(let i: number = furniture.length - 1; i >= 0; i--) {
-            const piece: HomePieceOfFurniture = furniture[i];
+        for(let i = furniture.length - 1; i >= 0; i--) {
+            const piece = furniture[i];
             if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && this.isPieceOfFurnitureVisibleAtSelectedLevel(piece)) {
                 if (piece.containsPoint(x, y, margin)) {
                     foundFurniture.push(piece);
@@ -4100,7 +4100,7 @@ class PlanController extends FurnitureController implements Controller {
                         foundPiece = piece;
                     }
                 } else if (foundPiece == null) {
-                    const pieceName: string | null = piece.getName();
+                    const pieceName = piece.getName();
                     if (pieceName != null && piece.isNameVisible() && this.isItemTextAt(piece, pieceName, piece.getNameStyle(), piece.getX() + piece.getNameXOffset(), piece.getY() + piece.getNameYOffset(), piece.getNameAngle(), x, y, textMargin)) {
                         foundFurniture.push(piece);
                         foundPiece = piece;
@@ -4111,7 +4111,7 @@ class PlanController extends FurnitureController implements Controller {
         if (foundPiece == null && basePlanLocked) {
             for (const item of this.planHome.getSelectedItems()) {
                 if (item instanceof HomePieceOfFurniture) {
-                    const piece: HomePieceOfFurniture = item;
+                    const piece = item;
                     if (!this.isItemPartOfBasePlan(piece) && this.isPieceOfFurnitureVisibleAtSelectedLevel(piece) && (piece.containsPoint(x, y, margin) || piece.getName() != null && piece.isNameVisible() && this.isItemTextAt(piece, piece.getName()!, piece.getNameStyle(), piece.getX() + piece.getNameXOffset(), piece.getY() + piece.getNameYOffset(), piece.getNameAngle(), x, y, textMargin))) {
                         foundFurniture.push(piece);
                         foundPiece = piece;
@@ -4124,14 +4124,14 @@ class PlanController extends FurnitureController implements Controller {
         }
         if (foundPiece != null && stopAtFirstItem) {
             if (!ignoreGroupsFurniture && (foundPiece instanceof HomeFurnitureGroup)) {
-                const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+                const selectedItems: Selectable[] = this.planHome.getSelectedItems();
                 if (selectedItems.length >= 1) {
                     if ((selectedItems.length === 1 && selectedItems[0] === foundPiece) || selectedItems.every((selectedItem: Selectable) => (foundPiece.getAllFurniture() as Selectable[]).indexOf(selectedItem) >= 0)) {
                         for (const selectedItem of selectedItems) {
                             if (selectedItem instanceof HomeFurnitureGroup) {
-                                const groupFurniture: Array<HomePieceOfFurniture> = selectedItem.getFurniture();
-                                for(let i: number = groupFurniture.length - 1; i >= 0; i--) {
-                                    const piece: HomePieceOfFurniture = groupFurniture[i];
+                                const groupFurniture: HomePieceOfFurniture[] = selectedItem.getFurniture();
+                                for(let i = groupFurniture.length - 1; i >= 0; i--) {
+                                    const piece = groupFurniture[i];
                                     if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && !(selectedItems.indexOf(piece) >= 0) && piece.containsPoint(x, y, margin)) {
                                         return [piece];
                                     }
@@ -4140,9 +4140,9 @@ class PlanController extends FurnitureController implements Controller {
                         }
                         for (const selectedItem of selectedItems) {
                             if (selectedItem instanceof HomePieceOfFurniture) {
-                                const groupFurniture: Array<HomePieceOfFurniture> = this.getFurnitureInSameGroup(selectedItem);
-                                for(let i: number = groupFurniture.length - 1; i >= 0; i--) {
-                                    const piece: HomePieceOfFurniture = groupFurniture[i];
+                                const groupFurniture: HomePieceOfFurniture[] = this.getFurnitureInSameGroup(selectedItem);
+                                for(let i = groupFurniture.length - 1; i >= 0; i--) {
+                                    const piece = groupFurniture[i];
                                     if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && piece.containsPoint(x, y, margin)) {
                                         return [piece];
                                     }
@@ -4166,10 +4166,10 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
             }
-            const rooms: Array<Room> = this.planHome.getRooms();
+            const rooms: Room[] = this.planHome.getRooms();
             let foundRoom: Room | null = null;
-            for(let i: number = rooms.length - 1; i >= 0; i--) {
-                const room: Room = rooms[i];
+            for(let i = rooms.length - 1; i >= 0; i--) {
+                const room = rooms[i];
                 if ((!basePlanLocked || !this.isItemPartOfBasePlan(room)) && this.isLevelNullOrViewable(room.getLevel()) && room.isAtLevel(selectedLevel)) {
                     if (room.containsPoint(x, y, margin)) {
                         items.push(room);
@@ -4177,13 +4177,13 @@ class PlanController extends FurnitureController implements Controller {
                             foundRoom = room;
                         }
                     } else {
-                        const roomName: string | null = room.getName();
+                        const roomName = room.getName();
                         if (roomName != null && this.isItemTextAt(room, roomName, room.getNameStyle(), room.getXCenter() + room.getNameXOffset(), room.getYCenter() + room.getNameYOffset(), room.getNameAngle(), x, y, textMargin)) {
                             items.push(room);
                             foundRoom = room;
                         }
                         if (room.isAreaVisible()) {
-                            const areaText: string = this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(room.getArea());
+                            const areaText = this.planPreferences.getLengthUnit().getAreaFormatWithUnit().format(room.getArea());
                             if (this.isItemTextAt(room, areaText, room.getAreaStyle(), room.getXCenter() + room.getAreaXOffset(), room.getYCenter() + room.getAreaYOffset(), room.getAreaAngle(), x, y, textMargin)) {
                                 items.push(room);
                                 foundRoom = room;
@@ -4195,7 +4195,7 @@ class PlanController extends FurnitureController implements Controller {
             if (foundRoom != null && stopAtFirstItem) {
                 return [foundRoom];
             } else {
-                const compass: Compass = this.planHome.getCompass();
+                const compass = this.planHome.getCompass();
                 if ((!basePlanLocked || !this.isItemPartOfBasePlan(compass)) && compass.containsPoint(x, y, textMargin)) {
                     items.push(compass);
                 }
@@ -4227,19 +4227,19 @@ class PlanController extends FurnitureController implements Controller {
      * <code>y0</code>), (<code>x1</code>, <code>y1</code>) opposite corners.
      * Protected in Java, public here: other classes call it.
      */
-    getSelectableItemsIntersectingRectangle(x0: number, y0: number, x1: number, y1: number): Array<Selectable> {
+    getSelectableItemsIntersectingRectangle(x0: number, y0: number, x1: number, y1: number): Selectable[] {
         x0 = Math.fround(x0);
         y0 = Math.fround(y0);
         x1 = Math.fround(x1);
         y1 = Math.fround(y1);
-        const items: Array<Selectable> = [];
-        const basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+        const items: Selectable[] = [];
+        const basePlanLocked = this.planHome.isBasePlanLocked();
         for (const item of this.getVisibleItemsAtSelectedLevel()) {
             if ((!basePlanLocked || !this.isItemPartOfBasePlan(item)) && item.intersectsRectangle(x0, y0, x1, y1)) {
                 items.push(item);
             }
         }
-        const camera: ObserverCamera = this.planHome.getObserverCamera();
+        const camera = this.planHome.getObserverCamera();
         if (camera != null && camera.intersectsRectangle(x0, y0, x1, y1)) {
             items.push(camera);
         }
@@ -4254,9 +4254,9 @@ class PlanController extends FurnitureController implements Controller {
     getRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedMovablePieceOfFurniture();
+        const selectedPiece = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.isTopLeftPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4272,9 +4272,9 @@ class PlanController extends FurnitureController implements Controller {
     getElevatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedMovablePieceOfFurniture();
+        const selectedPiece = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.isTopRightPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4291,9 +4291,9 @@ class PlanController extends FurnitureController implements Controller {
     getHeightResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedResizablePieceOfFurniture();
+        const selectedPiece = this.getSelectedResizablePieceOfFurniture();
         if (selectedPiece != null) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (!selectedPiece.isHorizontallyRotated() && selectedPiece.isBottomLeftPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4310,9 +4310,9 @@ class PlanController extends FurnitureController implements Controller {
     getPitchRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedMovablePieceOfFurniture();
+        const selectedPiece = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null && this.getView().isFurnitureSizeInPlanSupported()) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.getPitch() !== 0 && selectedPiece.isBottomLeftPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4329,9 +4329,9 @@ class PlanController extends FurnitureController implements Controller {
     getRollRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedMovablePieceOfFurniture();
+        const selectedPiece = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null && this.getView().isFurnitureSizeInPlanSupported()) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.getRoll() !== 0 && selectedPiece.isBottomLeftPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4348,9 +4348,9 @@ class PlanController extends FurnitureController implements Controller {
     getWidthAndDepthResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedResizablePieceOfFurniture();
+        const selectedPiece = this.getSelectedResizablePieceOfFurniture();
         if (selectedPiece != null) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.isBottomRightPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4362,7 +4362,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected item if selection contains one selected movable piece of furniture.
      */
     private getSelectedMovablePieceOfFurniture(): HomePieceOfFurniture | null {
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedPieceOfFurniture();
+        const selectedPiece = this.getSelectedPieceOfFurniture();
         if (selectedPiece != null && this.isItemMovable(selectedPiece)) {
             return selectedPiece;
         }
@@ -4373,7 +4373,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected item if selection contains one selected resizable piece of furniture.
      */
     private getSelectedResizablePieceOfFurniture(): HomePieceOfFurniture | null {
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedPieceOfFurniture();
+        const selectedPiece = this.getSelectedPieceOfFurniture();
         if (selectedPiece != null && selectedPiece.isResizable() && this.isItemResizable(selectedPiece)) {
             return selectedPiece;
         }
@@ -4384,9 +4384,9 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected item if selection contains one selected piece of furniture.
      */
     private getSelectedPieceOfFurniture(): HomePieceOfFurniture | null {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof HomePieceOfFurniture)) {
-            const piece: HomePieceOfFurniture = selectedItems[0];
+            const piece = selectedItems[0];
             if (this.isPieceOfFurnitureVisibleAtSelectedLevel(piece)) {
                 return piece;
             }
@@ -4402,9 +4402,9 @@ class PlanController extends FurnitureController implements Controller {
     getModifiedLightPowerAt(x: number, y: number): HomeLight | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedPieceOfFurniture();
+        const selectedPiece = this.getSelectedPieceOfFurniture();
         if (selectedPiece instanceof HomeLight) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.isBottomLeftPointAt(x, y, margin) && !selectedPiece.containsPoint(x, y, 0)) {
                 return selectedPiece;
             }
@@ -4420,9 +4420,9 @@ class PlanController extends FurnitureController implements Controller {
     getPieceOfFurnitureNameAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedMovablePieceOfFurniture();
+        const selectedPiece = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.isNameVisible() && PlanController.trimPieceName(selectedPiece).length > 0 && selectedPiece.isNameCenterPointAt(x, y, margin)) {
                 return selectedPiece;
             }
@@ -4438,9 +4438,9 @@ class PlanController extends FurnitureController implements Controller {
     getPieceOfFurnitureRotatedNameAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedPiece: HomePieceOfFurniture | null = this.getSelectedMovablePieceOfFurniture();
+        const selectedPiece = this.getSelectedMovablePieceOfFurniture();
         if (selectedPiece != null) {
-            const margin: number = this.getIndicatorMargin();
+            const margin = this.getIndicatorMargin();
             if (selectedPiece.isNameVisible() && PlanController.trimPieceName(selectedPiece).length > 0 && this.isTextAnglePointAt(selectedPiece, selectedPiece.getName(), selectedPiece.getNameStyle(), selectedPiece.getX() + selectedPiece.getNameXOffset(), selectedPiece.getY() + selectedPiece.getNameYOffset(), selectedPiece.getNameAngle(), x, y, margin)) {
                 return selectedPiece;
             }
@@ -4485,10 +4485,10 @@ class PlanController extends FurnitureController implements Controller {
     getRotatedLabelAt(x: number, y: number): Label | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Label) && this.isItemMovable(selectedItems[0])) {
-            const label: Label = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const label = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             if (label.isAtLevel(this.planHome.getSelectedLevel()) && this.isTextAnglePointAt(label, label.getText(), label.getStyle(), label.getX(), label.getY(), label.getAngle(), x, y, margin)) {
                 return label;
             }
@@ -4503,13 +4503,13 @@ class PlanController extends FurnitureController implements Controller {
     getElevatedLabelAt(x: number, y: number): Label | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Label)) {
-            const label: Label = selectedItems[0];
+            const label = selectedItems[0];
             if (label.getPitch() != null && this.isItemMovable(label)) {
-                const margin: number = this.getIndicatorMargin();
+                const margin = this.getIndicatorMargin();
                 if (label.isAtLevel(this.planHome.getSelectedLevel())) {
-                    let style: TextStyle | null = label.getStyle();
+                    let style = label.getStyle();
                     if (style == null) {
                         style = this.planPreferences.getDefaultTextStyle(label.constructor as ClassOf<Selectable>);
                     }
@@ -4543,13 +4543,13 @@ class PlanController extends FurnitureController implements Controller {
     getYawRotatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Camera) && this.isItemResizable(selectedItems[0])) {
-            const camera: ObserverCamera = selectedItems[0] as ObserverCamera;
-            const margin: number = this.getIndicatorMargin();
+            const camera = selectedItems[0] as ObserverCamera;
+            const margin = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
-            const xMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2;
-            const yMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[0][1] + cameraPoints[3][1]) / 2;
+            const xMiddleFirstAndLastPoint = Math.fround(cameraPoints[0][0] + cameraPoints[3][0]) / 2;
+            const yMiddleFirstAndLastPoint = Math.fround(cameraPoints[0][1] + cameraPoints[3][1]) / 2;
             if (Math.abs(Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.containsPoint(x, y, 0)) {
                 return camera;
             }
@@ -4565,13 +4565,13 @@ class PlanController extends FurnitureController implements Controller {
     getPitchRotatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Camera) && this.isItemResizable(selectedItems[0])) {
-            const camera: ObserverCamera = selectedItems[0] as ObserverCamera;
-            const margin: number = this.getIndicatorMargin();
+            const camera = selectedItems[0] as ObserverCamera;
+            const margin = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
-            const xMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2;
-            const yMiddleFirstAndLastPoint: number = Math.fround(cameraPoints[1][1] + cameraPoints[2][1]) / 2;
+            const xMiddleFirstAndLastPoint = Math.fround(cameraPoints[1][0] + cameraPoints[2][0]) / 2;
+            const yMiddleFirstAndLastPoint = Math.fround(cameraPoints[1][1] + cameraPoints[2][1]) / 2;
             if (Math.abs(Math.fround(x - xMiddleFirstAndLastPoint)) <= margin && Math.abs(Math.fround(y - yMiddleFirstAndLastPoint)) <= margin && !camera.containsPoint(x, y, 0)) {
                 return camera;
             }
@@ -4587,13 +4587,13 @@ class PlanController extends FurnitureController implements Controller {
     getElevatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Camera) && this.isItemResizable(selectedItems[0])) {
-            const camera: ObserverCamera = selectedItems[0] as ObserverCamera;
-            const margin: number = this.getIndicatorMargin();
+            const camera = selectedItems[0] as ObserverCamera;
+            const margin = this.getIndicatorMargin();
             const cameraPoints: number[][] = camera.getPoints();
-            const xMiddleFirstAndSecondPoint: number = Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2;
-            const yMiddleFirstAndSecondPoint: number = Math.fround(cameraPoints[0][1] + cameraPoints[1][1]) / 2;
+            const xMiddleFirstAndSecondPoint = Math.fround(cameraPoints[0][0] + cameraPoints[1][0]) / 2;
+            const yMiddleFirstAndSecondPoint = Math.fround(cameraPoints[0][1] + cameraPoints[1][1]) / 2;
             if (Math.abs(Math.fround(x - xMiddleFirstAndSecondPoint)) <= margin && Math.abs(Math.fround(y - yMiddleFirstAndSecondPoint)) <= margin && !camera.containsPoint(x, y, 0)) {
                 return camera;
             }
@@ -4609,13 +4609,13 @@ class PlanController extends FurnitureController implements Controller {
     getRotatedCompassAt(x: number, y: number): Compass | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Compass) && this.isItemMovable(selectedItems[0])) {
-            const compass: Compass = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const compass = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             const compassPoints: number[][] = compass.getPoints();
-            const xMiddleThirdAndFourthPoint: number = Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2;
-            const yMiddleThirdAndFourthPoint: number = Math.fround(compassPoints[2][1] + compassPoints[3][1]) / 2;
+            const xMiddleThirdAndFourthPoint = Math.fround(compassPoints[2][0] + compassPoints[3][0]) / 2;
+            const yMiddleThirdAndFourthPoint = Math.fround(compassPoints[2][1] + compassPoints[3][1]) / 2;
             if (Math.abs(Math.fround(x - xMiddleThirdAndFourthPoint)) <= margin && Math.abs(Math.fround(y - yMiddleThirdAndFourthPoint)) <= margin && !compass.containsPoint(x, y, 0)) {
                 return compass;
             }
@@ -4631,13 +4631,13 @@ class PlanController extends FurnitureController implements Controller {
     getResizedCompassAt(x: number, y: number): Compass | null {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Compass) && this.isItemMovable(selectedItems[0])) {
-            const compass: Compass = selectedItems[0];
-            const margin: number = this.getIndicatorMargin();
+            const compass = selectedItems[0];
+            const margin = this.getIndicatorMargin();
             const compassPoints: number[][] = compass.getPoints();
-            const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
-            const yMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
+            const xMiddleSecondAndThirdPoint = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
+            const yMiddleSecondAndThirdPoint = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
             if (Math.abs(Math.fround(x - xMiddleSecondAndThirdPoint)) <= margin && Math.abs(Math.fround(y - yMiddleSecondAndThirdPoint)) <= margin && !compass.containsPoint(x, y, 0)) {
                 return compass;
             }
@@ -4648,8 +4648,8 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Deletes <code>items</code> in plan and record it as an undoable operation.
      */
-    public deleteItems(items: Array<Selectable>) {
-        const deletedItems: Array<Selectable> = [];
+    public deleteItems(items: Selectable[]): void {
+        const deletedItems: Selectable[] = [];
         for (const item of items) {
             if (this.isItemDeletable(item)) {
                 deletedItems.push(item);
@@ -4658,11 +4658,11 @@ class PlanController extends FurnitureController implements Controller {
         if (!(deletedItems.length == 0)) {
             this.planUndoSupport.beginUpdate();
             this.planHome.removeSelectionListener(this.selectionListener);
-            const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-            const selectedItems: Array<Selectable> = items.slice(0);
+            const allLevelsSelection = this.planHome.isAllLevelsSelection();
+            const selectedItems: Selectable[] = items.slice(0);
             this.planUndoSupport.postEdit(new PlanController.ItemsDeletionStartUndoableEdit(this, this.planHome, allLevelsSelection, selectedItems.slice(0)));
             this.deleteFurniture(Home.getFurnitureSubList(deletedItems));
-            const deletedOtherItems: Array<Selectable> = Home.getWallsSubList(deletedItems).slice(0);
+            const deletedOtherItems: Selectable[] = Home.getWallsSubList(deletedItems).slice(0);
             for (const added of Home.getRoomsSubList(deletedItems)) {
                 deletedOtherItems.push(added);
             }
@@ -4686,43 +4686,43 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Posts an undoable delete items operation about <code>deletedItems</code>.
      */
-    private postDeleteItems(deletedItems: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
-        const deletedWalls: Array<Wall> = Home.getWallsSubList(deletedItems);
+    private postDeleteItems(deletedItems: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
+        const deletedWalls: Wall[] = Home.getWallsSubList(deletedItems);
         const joinedDeletedWalls: PlanController.JoinedWall[] = PlanController.JoinedWall.getJoinedWalls(deletedWalls);
-        const deletedRooms: Array<Room> = Home.getRoomsSubList(deletedItems);
-        const homeRooms: Array<Room> = this.planHome.getRooms();
-        const sortedMap: Map<number, Room> = new Map<number, Room>();
+        const deletedRooms: Room[] = Home.getRoomsSubList(deletedItems);
+        const homeRooms: Room[] = this.planHome.getRooms();
+        const sortedMap = new Map<number, Room>();
         for (const room of deletedRooms) {
             sortedMap.set(homeRooms.indexOf(room), room);
         }
-        const sortedRooms: Array<[number, Room]> = [];
+        const sortedRooms: [number, Room][] = [];
         sortedMap.forEach((room, index) => { sortedRooms.push([index, room]); });
         sortedRooms.sort((entry1, entry2) => entry1[0] - entry2[0]);
         const rooms: Room[] = sortedRooms.map((entry) => entry[1]);
         const roomsIndices: number[] = sortedRooms.map((entry) => entry[0]);
-        const roomsLevels: Array<Level | null> | null = rooms.map((room) => room.getLevel());
-        const deletedDimensionLines: Array<DimensionLine> = Home.getDimensionLinesSubList(deletedItems);
+        const roomsLevels: (Level | null)[] = rooms.map((room) => room.getLevel());
+        const deletedDimensionLines: DimensionLine[] = Home.getDimensionLinesSubList(deletedItems);
         const dimensionLines: DimensionLine[] = deletedDimensionLines.slice(0);
-        const dimensionLinesLevels: Array<Level | null> | null = PlanController.newArray<Level | null>(dimensionLines.length, null);
-        for(let i: number = 0; i < dimensionLines.length; i++) {
+        const dimensionLinesLevels = PlanController.newArray<Level | null>(dimensionLines.length, null);
+        for(let i = 0; i < dimensionLines.length; i++) {
             dimensionLinesLevels[i] = dimensionLines[i].getLevel();
         }
-        const deletedPolylines: Array<Polyline> = Home.getPolylinesSubList(deletedItems);
-        const homePolylines: Array<Polyline> = this.planHome.getPolylines();
-        const sortedPolylinesMap: Map<number, Polyline> = new Map<number, Polyline>();
+        const deletedPolylines: Polyline[] = Home.getPolylinesSubList(deletedItems);
+        const homePolylines: Polyline[] = this.planHome.getPolylines();
+        const sortedPolylinesMap = new Map<number, Polyline>();
         for (const polyline of deletedPolylines) {
             sortedPolylinesMap.set(homePolylines.indexOf(polyline), polyline);
         }
-        const sortedPolylines: Array<[number, Polyline]> = [];
+        const sortedPolylines: [number, Polyline][] = [];
         sortedPolylinesMap.forEach((polyline, index) => { sortedPolylines.push([index, polyline]); });
         sortedPolylines.sort((entry1, entry2) => entry1[0] - entry2[0]);
         const polylines: Polyline[] = sortedPolylines.map((entry) => entry[1]);
         const polylinesIndices: number[] = sortedPolylines.map((entry) => entry[0]);
-        const polylinesLevels: Array<Level | null> | null = polylines.map((polyline) => polyline.getLevel());
-        const deletedLabels: Array<Label> = Home.getLabelsSubList(deletedItems);
+        const polylinesLevels: (Level | null)[] = polylines.map((polyline) => polyline.getLevel());
+        const deletedLabels: Label[] = Home.getLabelsSubList(deletedItems);
         const labels: Label[] = deletedLabels.slice(0);
-        const labelsLevels: Array<Level | null> | null = PlanController.newArray<Level | null>(labels.length, null);
-        for(let i: number = 0; i < labels.length; i++) {
+        const labelsLevels = PlanController.newArray<Level | null>(labels.length, null);
+        for(let i = 0; i < labels.length; i++) {
             labelsLevels[i] = labels[i].getLevel();
         }
         this.planUndoSupport.postEdit(new PlanController.ItemsDeletionUndoableEdit(this, this.planPreferences, basePlanLocked, allLevelsSelection, deletedItems.slice(0), joinedDeletedWalls, rooms, roomsIndices, roomsLevels, dimensionLines, dimensionLinesLevels, polylines, polylinesIndices, polylinesLevels, labels, labelsLevels));
@@ -4732,8 +4732,8 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes <code>items</code> from home.
      * Private in Java, public here: other classes call it.
      */
-    doDeleteItems(items: Array<Selectable>) {
-        let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+    doDeleteItems(items: Selectable[]): void {
+        let basePlanLocked = this.planHome.isBasePlanLocked();
         for (const item of items) {
             if (item instanceof Wall) {
                 this.planHome.deleteWall(item);
@@ -4749,7 +4749,7 @@ class PlanController extends FurnitureController implements Controller {
                 this.planHome.deletePieceOfFurniture(item);
             }
             // Java's `basePlanLocked &= !isItemPartOfBasePlan(item)`: both operands are evaluated
-            const itemPartOfBasePlan: boolean = this.isItemPartOfBasePlan(item);
+            const itemPartOfBasePlan = this.isItemPartOfBasePlan(item);
             basePlanLocked = basePlanLocked && !itemPartOfBasePlan;
         }
         this.planHome.setBasePlanLocked(basePlanLocked);
@@ -4761,11 +4761,11 @@ class PlanController extends FurnitureController implements Controller {
      * <code>dy</code>) units and record it as undoable operation.
      * Private in Java, public here: other classes call it.
      */
-    moveAndShowSelectedItems(dx: number, dy: number) {
+    moveAndShowSelectedItems(dx: number, dy: number): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
-        const movedItems: Array<Selectable> = [];
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
+        const movedItems: Selectable[] = [];
         for (const item of selectedItems) {
             if (this.isItemMovable(item)) {
                 movedItems.push(item);
@@ -4783,25 +4783,25 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Moves <code>items</code> of (<code>dx</code>, <code>dy</code>) units.
      */
-    public moveItems(items: Array<Selectable>, dx: number, dy: number) {
+    public moveItems(items: Selectable[], dx: number, dy: number): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         for (const item of items) {
             if (item instanceof Wall) {
-                const wall: Wall = item;
+                const wall = item;
                 wall.removePropertyChangeListener(this.wallChangeListener);
-                PlanController.moveWallStartPoint(wall, wall.getXStart() + dx, wall.getYStart() + dy, !((items as Array<Selectable | null>).indexOf(wall.getWallAtStart()) >= 0));
-                PlanController.moveWallEndPoint(wall, wall.getXEnd() + dx, wall.getYEnd() + dy, !((items as Array<Selectable | null>).indexOf(wall.getWallAtEnd()) >= 0));
+                PlanController.moveWallStartPoint(wall, wall.getXStart() + dx, wall.getYStart() + dy, !((items as (Selectable | null)[]).indexOf(wall.getWallAtStart()) >= 0));
+                PlanController.moveWallEndPoint(wall, wall.getXEnd() + dx, wall.getYEnd() + dy, !((items as (Selectable | null)[]).indexOf(wall.getWallAtEnd()) >= 0));
                 this.resetAreaCache();
                 wall.addPropertyChangeListener(this.wallChangeListener);
             } else {
-                let boundToWall: boolean = false;
+                let boundToWall = false;
                 if (item instanceof HomeDoorOrWindow) {
                     boundToWall = item.isBoundToWall();
                 }
                 item.move(dx, dy);
                 if (boundToWall) {
-                    const itemArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(item.getPoints()));
+                    const itemArea = new java.awt.geom.Area(this.getPath(item.getPoints()));
                     itemArea.intersect(this.getWallsArea(true));
                     (item as HomeDoorOrWindow).setBoundToWall(!itemArea.isEmpty());
                 }
@@ -4813,14 +4813,14 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>wall</code> start point to (<code>xStart</code>, <code>yStart</code>)
      * and the wall point joined to its start point if <code>moveWallAtStart</code> is true.
      */
-    private static moveWallStartPoint(wall: Wall, xStart: number, yStart: number, moveWallAtStart: boolean) {
+    private static moveWallStartPoint(wall: Wall, xStart: number, yStart: number, moveWallAtStart: boolean): void {
         xStart = Math.fround(xStart);
         yStart = Math.fround(yStart);
-        const oldXStart: number = wall.getXStart();
-        const oldYStart: number = wall.getYStart();
+        const oldXStart = wall.getXStart();
+        const oldYStart = wall.getYStart();
         wall.setXStart(xStart);
         wall.setYStart(yStart);
-        const wallAtStart: Wall | null = wall.getWallAtStart();
+        const wallAtStart = wall.getWallAtStart();
         if (wallAtStart != null && moveWallAtStart) {
             if (wallAtStart.getWallAtStart() === wall && (wallAtStart.getWallAtEnd() !== wall || (wallAtStart.getXStart() === oldXStart && wallAtStart.getYStart() === oldYStart))) {
                 wallAtStart.setXStart(xStart);
@@ -4836,14 +4836,14 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>wall</code> end point to (<code>xEnd</code>, <code>yEnd</code>)
      * and the wall point joined to its end if <code>moveWallAtEnd</code> is true.
      */
-    private static moveWallEndPoint(wall: Wall, xEnd: number, yEnd: number, moveWallAtEnd: boolean) {
+    private static moveWallEndPoint(wall: Wall, xEnd: number, yEnd: number, moveWallAtEnd: boolean): void {
         xEnd = Math.fround(xEnd);
         yEnd = Math.fround(yEnd);
-        const oldXEnd: number = wall.getXEnd();
-        const oldYEnd: number = wall.getYEnd();
+        const oldXEnd = wall.getXEnd();
+        const oldYEnd = wall.getYEnd();
         wall.setXEnd(xEnd);
         wall.setYEnd(yEnd);
-        const wallAtEnd: Wall | null = wall.getWallAtEnd();
+        const wallAtEnd = wall.getWallAtEnd();
         if (wallAtEnd != null && moveWallAtEnd) {
             if (wallAtEnd.getWallAtStart() === wall && (wallAtEnd.getWallAtEnd() !== wall || (wallAtEnd.getXStart() === oldXEnd && wallAtEnd.getYStart() === oldYEnd))) {
                 wallAtEnd.setXStart(xEnd);
@@ -4861,7 +4861,7 @@ class PlanController extends FurnitureController implements Controller {
      * to (<code>x</code>, <code>y</code>) if <code>editingStartPoint</code> is false.
      * Private in Java, public here: other classes call it.
      */
-    static moveWallPoint(wall: Wall, x: number, y: number, startPoint: boolean) {
+    static moveWallPoint(wall: Wall, x: number, y: number, startPoint: boolean): void {
         x = Math.fround(x);
         y = Math.fround(y);
         if (startPoint) {
@@ -4875,7 +4875,7 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>room</code> point at the given index to (<code>x</code>, <code>y</code>).
      * Private in Java, public here: other classes call it.
      */
-    static moveRoomPoint(room: Room, x: number, y: number, pointIndex: number) {
+    static moveRoomPoint(room: Room, x: number, y: number, pointIndex: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
         room.setPoint(x, y, pointIndex);
@@ -4887,7 +4887,7 @@ class PlanController extends FurnitureController implements Controller {
      * to (<code>x</code>, <code>y</code>) if <code>editingStartPoint</code> is false.
      * Private in Java, public here: other classes call it.
      */
-    static moveDimensionLinePoint(dimensionLine: DimensionLine, x: number, y: number, startPoint: boolean) {
+    static moveDimensionLinePoint(dimensionLine: DimensionLine, x: number, y: number, startPoint: boolean): void {
         x = Math.fround(x);
         y = Math.fround(y);
         if (startPoint) {
@@ -4903,9 +4903,9 @@ class PlanController extends FurnitureController implements Controller {
      * Swaps start and end points of the given dimension line.
      * Private in Java, public here: other classes call it.
      */
-    static reverseDimensionLine(dimensionLine: DimensionLine) {
-        const swappedX: number = dimensionLine.getXStart();
-        const swappedY: number = dimensionLine.getYStart();
+    static reverseDimensionLine(dimensionLine: DimensionLine): void {
+        const swappedX = dimensionLine.getXStart();
+        const swappedY = dimensionLine.getYStart();
         dimensionLine.setXStart(dimensionLine.getXEnd());
         dimensionLine.setYStart(dimensionLine.getYEnd());
         dimensionLine.setXEnd(swappedX);
@@ -4914,22 +4914,22 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     /** Protected in Java, public here: other classes call it. */
-    selectAndShowItems(items: Array<Selectable>) {
+    selectAndShowItems(items: Selectable[]): void {
         this.selectAndShowItemsWithAllLevelsSelection(items, false);
     }
 
-    public selectAndShowItemsWithAllLevelsSelection(items: Array<Selectable>, allLevelsSelection: boolean) {
+    public selectAndShowItemsWithAllLevelsSelection(items: Selectable[], allLevelsSelection: boolean): void {
         this.selectItemsWithAllLevelsSelection(items, allLevelsSelection);
         this.selectLevelFromSelectedItems();
         this.getView().makeSelectionVisible();
     }
 
     /** Protected in Java, public here: other classes call it. */
-    selectItems(items: Array<Selectable>) {
+    selectItems(items: Selectable[]): void {
         this.selectItemsWithAllLevelsSelection(items, false);
     }
 
-    public selectItemsWithAllLevelsSelection(items: Array<Selectable>, allLevelsSelection: boolean) {
+    public selectItemsWithAllLevelsSelection(items: Selectable[], allLevelsSelection: boolean): void {
         this.planHome.removeSelectionListener(this.selectionListener);
         this.planHome.setSelectedItems(items);
         this.planHome.addSelectionListener(this.selectionListener);
@@ -4939,15 +4939,15 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Selects the given <code>item</code>.
      */
-    public selectItem(item: Selectable) {
+    public selectItem(item: Selectable): void {
         this.selectItems([item]);
     }
 
     /**
      * Toggles the selection of the given <code>item</code>.
      */
-    public toggleItemSelection(item: Selectable) {
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems().slice(0);
+    public toggleItemSelection(item: Selectable): void {
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems().slice(0);
         if ((selectedItems.indexOf(item) >= 0)) {
             selectedItems.splice(selectedItems.indexOf(item), 1); // the item is in the list: the test above
         } else {
@@ -4960,15 +4960,15 @@ class PlanController extends FurnitureController implements Controller {
      * Deselects all walls in plan.
      * Private in Java, public here: other classes call it.
      */
-    deselectAll() {
-        const emptyList: Array<Selectable> = [];
+    deselectAll(): void {
+        const emptyList: Selectable[] = [];
         this.selectItems(emptyList);
     }
 
     /**
      * Adds <code>items</code> to home and post an undoable operation.
      */
-    public addItems(items: Array<Selectable>) {
+    public addItems(items: Selectable[]): void {
         this.planUndoSupport.beginUpdate();
         this.addFurniture(Home.getFurnitureSubList(items));
         this.addWalls(Home.getWallsSubList(items));
@@ -4988,11 +4988,11 @@ class PlanController extends FurnitureController implements Controller {
     public addFurniture(furniture: HomePieceOfFurniture[], beforePiece: HomePieceOfFurniture | null = null): void {
         super.addFurniture(furniture, beforePiece);
         if (arguments.length === 1 && this.planPreferences.isMagnetismEnabled()) {
-            const wallsArea: java.awt.geom.Area = this.getWallsArea(false);
+            const wallsArea = this.getWallsArea(false);
             for (const piece of furniture) {
                 if (piece instanceof HomeDoorOrWindow) {
                     const piecePoints: number[][] = piece.getPoints();
-                    const pieceAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(piecePoints));
+                    const pieceAreaIntersection = new java.awt.geom.Area(this.getPath(piecePoints));
                     pieceAreaIntersection.intersect(wallsArea);
                     if (!pieceAreaIntersection.isEmpty() && Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIntersection)) > 0.999) {
                         piece.setBoundToWall(true);
@@ -5005,7 +5005,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Adds <code>walls</code> to home and post an undoable new wall operation.
      */
-    public addWalls(walls: Array<Wall>) {
+    public addWalls(walls: Wall[]): void {
         for (const wall of walls) {
             this.planHome.addWall(wall);
         }
@@ -5016,18 +5016,18 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable new wall operation, about <code>newWalls</code>.
      * Private in Java, public here: other classes call it.
      */
-    postCreateWalls(newWalls: Array<Wall>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    postCreateWalls(newWalls: Wall[], oldSelectedItems: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean): void {
         if (newWalls.length > 0) {
-            let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+            let basePlanLocked = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
                 for (const wall of newWalls) {
                     // Java's `basePlanLocked &= !isItemPartOfBasePlan(wall)`: both operands are evaluated
-                    const wallPartOfBasePlan: boolean = this.isItemPartOfBasePlan(wall);
+                    const wallPartOfBasePlan = this.isItemPartOfBasePlan(wall);
                     basePlanLocked = basePlanLocked && !wallPartOfBasePlan;
                 }
                 this.planHome.setBasePlanLocked(basePlanLocked);
             }
-            const newBasePlanLocked: boolean = basePlanLocked;
+            const newBasePlanLocked = basePlanLocked;
             const joinedNewWalls: PlanController.JoinedWall[] = PlanController.JoinedWall.getJoinedWalls(newWalls);
             const oldSelection: Selectable[] = oldSelectedItems.slice(0);
             this.planUndoSupport.postEdit(new PlanController.WallsCreationUndoableEdit(this, this.planPreferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, joinedNewWalls, newBasePlanLocked));
@@ -5039,16 +5039,16 @@ class PlanController extends FurnitureController implements Controller {
      * them to other walls if necessary.
      * Private in Java, public here: other classes call it.
      */
-    doAddWalls(joinedWalls: PlanController.JoinedWall[], basePlanLocked: boolean) {
+    doAddWalls(joinedWalls: PlanController.JoinedWall[], basePlanLocked: boolean): void {
         for (const joinedNewWall of joinedWalls) {
-            const wall: Wall = joinedNewWall.getWall();
+            const wall = joinedNewWall.getWall();
             this.planHome.addWall(wall);
             wall.setLevel(joinedNewWall.getLevel());
         }
         this.planHome.setBasePlanLocked(basePlanLocked);
         for (const joinedNewWall of joinedWalls) {
-            const wall: Wall = joinedNewWall.getWall();
-            const wallAtStart: Wall | null = joinedNewWall.getWallAtStart();
+            const wall = joinedNewWall.getWall();
+            const wallAtStart = joinedNewWall.getWallAtStart();
             if (wallAtStart != null) {
                 wall.setWallAtStart(wallAtStart);
                 if (joinedNewWall.isJoinedAtEndOfWallAtStart()) {
@@ -5057,7 +5057,7 @@ class PlanController extends FurnitureController implements Controller {
                     wallAtStart.setWallAtStart(wall);
                 }
             }
-            const wallAtEnd: Wall | null = joinedNewWall.getWallAtEnd();
+            const wallAtEnd = joinedNewWall.getWallAtEnd();
             if (wallAtEnd != null) {
                 wall.setWallAtEnd(wallAtEnd);
                 if (joinedNewWall.isJoinedAtStartOfWallAtEnd()) {
@@ -5073,7 +5073,7 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes walls referenced in <code>joinedDeletedWalls</code>.
      * Private in Java, public here: other classes call it.
      */
-    doDeleteWalls(joinedDeletedWalls: PlanController.JoinedWall[], basePlanLocked: boolean) {
+    doDeleteWalls(joinedDeletedWalls: PlanController.JoinedWall[], basePlanLocked: boolean): void {
         for (const joinedWall of joinedDeletedWalls) {
             this.planHome.deleteWall(joinedWall.getWall());
         }
@@ -5083,40 +5083,40 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Add <code>newRooms</code> to home and post an undoable new room line operation.
      */
-    public addRooms(rooms: Array<Room>) {
+    public addRooms(rooms: Room[]): void {
         const newRooms: Room[] = rooms.slice(0);
         const roomsIndex: number[] = PlanController.newArray(rooms.length, 0);
-        let endIndex: number = this.planHome.getRooms().length;
-        for(let i: number = 0; i < roomsIndex.length; i++) {
+        let endIndex = this.planHome.getRooms().length;
+        for(let i = 0; i < roomsIndex.length; i++) {
             roomsIndex[i] = endIndex++;
             this.planHome.addRoom(newRooms[i], roomsIndex[i]);
         }
         this.postCreateRooms(newRooms, roomsIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
     }
 
-    private postCreateRooms(newRooms: Room[], roomsIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    private postCreateRooms(newRooms: Room[], roomsIndex: number[], oldSelectedItems: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean): void {
         if (newRooms.length > 0) {
-            let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+            let basePlanLocked = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
                 for (const room of newRooms) {
                     // Java's `basePlanLocked &= !isItemPartOfBasePlan(room)`: both operands are evaluated
-                    const roomPartOfBasePlan: boolean = this.isItemPartOfBasePlan(room);
+                    const roomPartOfBasePlan = this.isItemPartOfBasePlan(room);
                     basePlanLocked = basePlanLocked && !roomPartOfBasePlan;
                 }
                 this.planHome.setBasePlanLocked(basePlanLocked);
             }
-            const newBasePlanLocked: boolean = basePlanLocked;
+            const newBasePlanLocked = basePlanLocked;
             const oldSelection: Selectable[] = oldSelectedItems.slice(0);
-            const roomsLevel: Level | null = this.planHome.getSelectedLevel();
+            const roomsLevel = this.planHome.getSelectedLevel();
             this.planUndoSupport.postEdit(new PlanController.RoomsCreationUndoableEdit(this, this.planPreferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, newRooms, roomsIndex, roomsLevel, newBasePlanLocked));
         }
     }
 
-    postCreateRoomsWithRooms(rooms: Array<Room>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
+    postCreateRoomsWithRooms(rooms: Room[], oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
         const newRooms: Room[] = rooms.slice(0);
         const roomsIndex: number[] = PlanController.newArray(rooms.length, 0);
-        const homeRooms: Array<Room> = this.planHome.getRooms();
-        for(let i: number = 0; i < roomsIndex.length; i++) {
+        const homeRooms: Room[] = this.planHome.getRooms();
+        for(let i = 0; i < roomsIndex.length; i++) {
             roomsIndex[i] = homeRooms.lastIndexOf(newRooms[i]);
         }
         this.postCreateRooms(newRooms, roomsIndex, oldSelection, basePlanLocked, allLevelsSelection);
@@ -5126,8 +5126,8 @@ class PlanController extends FurnitureController implements Controller {
      * Adds the <code>rooms</code> to plan component.
      * Private in Java, public here: other classes call it.
      */
-    doAddRooms(rooms: Room[], roomsIndices: number[], roomsLevels: Array<Level | null> | null, uniqueRoomsLevel: Level | null, basePlanLocked: boolean) {
-        for(let i: number = 0; i < roomsIndices.length; i++) {
+    doAddRooms(rooms: Room[], roomsIndices: number[], roomsLevels: (Level | null)[] | null, uniqueRoomsLevel: Level | null, basePlanLocked: boolean): void {
+        for(let i = 0; i < roomsIndices.length; i++) {
             this.planHome.addRoom(rooms[i], roomsIndices[i]);
             rooms[i].setLevel(roomsLevels != null ? roomsLevels[i] : uniqueRoomsLevel);
         }
@@ -5138,7 +5138,7 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes <code>rooms</code>.
      * Private in Java, public here: other classes call it.
      */
-    doDeleteRooms(rooms: Room[], basePlanLocked: boolean) {
+    doDeleteRooms(rooms: Room[], basePlanLocked: boolean): void {
         for (const room of rooms) {
             this.planHome.deleteRoom(room);
         }
@@ -5148,7 +5148,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Add <code>dimensionLines</code> to home and post an undoable new dimension line operation.
      */
-    public addDimensionLines(dimensionLines: Array<DimensionLine>) {
+    public addDimensionLines(dimensionLines: DimensionLine[]): void {
         for (const dimensionLine of dimensionLines) {
             this.planHome.addDimensionLine(dimensionLine);
         }
@@ -5159,21 +5159,21 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable new dimension line operation, about <code>newDimensionLines</code>.
      * Private in Java, public here: other classes call it.
      */
-    postCreateDimensionLines(newDimensionLines: Array<DimensionLine>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    postCreateDimensionLines(newDimensionLines: DimensionLine[], oldSelectedItems: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean): void {
         if (newDimensionLines.length > 0) {
-            let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+            let basePlanLocked = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
                 for (const dimensionLine of newDimensionLines) {
                     // Java's `basePlanLocked &= !isItemPartOfBasePlan(dimensionLine)`: both operands are evaluated
-                    const dimensionLinePartOfBasePlan: boolean = this.isItemPartOfBasePlan(dimensionLine);
+                    const dimensionLinePartOfBasePlan = this.isItemPartOfBasePlan(dimensionLine);
                     basePlanLocked = basePlanLocked && !dimensionLinePartOfBasePlan;
                 }
                 this.planHome.setBasePlanLocked(basePlanLocked);
             }
-            const newBasePlanLocked: boolean = basePlanLocked;
+            const newBasePlanLocked = basePlanLocked;
             const dimensionLines: DimensionLine[] = newDimensionLines.slice(0);
             const oldSelection: Selectable[] = oldSelectedItems.slice(0);
-            const dimensionLinesLevel: Level | null = this.planHome.getSelectedLevel();
+            const dimensionLinesLevel = this.planHome.getSelectedLevel();
             this.planUndoSupport.postEdit(new PlanController.DimensionLinesCreationUndoableEdit(this, this.planPreferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, dimensionLines, dimensionLinesLevel, newBasePlanLocked));
         }
     }
@@ -5182,9 +5182,9 @@ class PlanController extends FurnitureController implements Controller {
      * Adds the dimension lines in <code>dimensionLines</code> to plan component.
      * Private in Java, public here: other classes call it.
      */
-    doAddDimensionLines(dimensionLines: DimensionLine[], dimensionLinesLevels: Array<Level | null> | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean) {
-        for(let i: number = 0; i < dimensionLines.length; i++) {
-            const dimensionLine: DimensionLine = dimensionLines[i];
+    doAddDimensionLines(dimensionLines: DimensionLine[], dimensionLinesLevels: (Level | null)[] | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean): void {
+        for(let i = 0; i < dimensionLines.length; i++) {
+            const dimensionLine = dimensionLines[i];
             this.planHome.addDimensionLine(dimensionLine);
             dimensionLine.setLevel(dimensionLinesLevels != null ? dimensionLinesLevels[i] : uniqueDimensionLinesLevel);
         }
@@ -5195,7 +5195,7 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes dimension lines in <code>dimensionLines</code>.
      * Private in Java, public here: other classes call it.
      */
-    doDeleteDimensionLines(dimensionLines: DimensionLine[], basePlanLocked: boolean) {
+    doDeleteDimensionLines(dimensionLines: DimensionLine[], basePlanLocked: boolean): void {
         for (const dimensionLine of dimensionLines) {
             this.planHome.deleteDimensionLine(dimensionLine);
         }
@@ -5205,40 +5205,40 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Adds <code>polylines</code> to home and posts an undoable new polyline line operation.
      */
-    public addPolylines(polylines: Array<Polyline>) {
+    public addPolylines(polylines: Polyline[]): void {
         const newPolylines: Polyline[] = polylines.slice(0);
         const polylinesIndex: number[] = PlanController.newArray(polylines.length, 0);
-        let endIndex: number = this.planHome.getPolylines().length;
-        for(let i: number = 0; i < polylinesIndex.length; i++) {
+        let endIndex = this.planHome.getPolylines().length;
+        for(let i = 0; i < polylinesIndex.length; i++) {
             polylinesIndex[i] = endIndex++;
             this.planHome.addPolyline(newPolylines[i], polylinesIndex[i]);
         }
         this.postCreatePolylines(newPolylines, polylinesIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
     }
 
-    private postCreatePolylines(newPolylines: Polyline[], polylinesIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    private postCreatePolylines(newPolylines: Polyline[], polylinesIndex: number[], oldSelectedItems: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean): void {
         if (newPolylines.length > 0) {
-            let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+            let basePlanLocked = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
                 for (const polyline of newPolylines) {
                     // Java's `basePlanLocked &= !isItemPartOfBasePlan(polyline)`: both operands are evaluated
-                    const polylinePartOfBasePlan: boolean = this.isItemPartOfBasePlan(polyline);
+                    const polylinePartOfBasePlan = this.isItemPartOfBasePlan(polyline);
                     basePlanLocked = basePlanLocked && !polylinePartOfBasePlan;
                 }
                 this.planHome.setBasePlanLocked(basePlanLocked);
             }
-            const newBasePlanLocked: boolean = basePlanLocked;
+            const newBasePlanLocked = basePlanLocked;
             const oldSelection: Selectable[] = oldSelectedItems.slice(0);
-            const polylinesLevel: Level | null = this.planHome.getSelectedLevel();
+            const polylinesLevel = this.planHome.getSelectedLevel();
             this.planUndoSupport.postEdit(new PlanController.PolylinesCreationUndoableEdit(this, this.planPreferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, newPolylines, polylinesIndex, polylinesLevel, newBasePlanLocked));
         }
     }
 
-    postCreatePolylinesWithPolylines(polylines: Array<Polyline>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
+    postCreatePolylinesWithPolylines(polylines: Polyline[], oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
         const newPolylines: Polyline[] = polylines.slice(0);
         const polylinesIndex: number[] = PlanController.newArray(polylines.length, 0);
-        const homePolylines: Array<Polyline> = this.planHome.getPolylines();
-        for(let i: number = 0; i < polylinesIndex.length; i++) {
+        const homePolylines: Polyline[] = this.planHome.getPolylines();
+        for(let i = 0; i < polylinesIndex.length; i++) {
             polylinesIndex[i] = homePolylines.lastIndexOf(newPolylines[i]);
         }
         this.postCreatePolylines(newPolylines, polylinesIndex, oldSelection, basePlanLocked, allLevelsSelection);
@@ -5248,8 +5248,8 @@ class PlanController extends FurnitureController implements Controller {
      * Adds the <code>polylines</code> to plan component.
      * Private in Java, public here: other classes call it.
      */
-    doAddPolylines(polylines: Polyline[], polylinesIndex: number[], polylinesLevels: Array<Level | null> | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean) {
-        for(let i: number = 0; i < polylinesIndex.length; i++) {
+    doAddPolylines(polylines: Polyline[], polylinesIndex: number[], polylinesLevels: (Level | null)[] | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean): void {
+        for(let i = 0; i < polylinesIndex.length; i++) {
             this.planHome.addPolyline(polylines[i], polylinesIndex[i]);
             polylines[i].setLevel(polylinesLevels != null ? polylinesLevels[i] : uniqueDimensionLinesLevel);
         }
@@ -5260,7 +5260,7 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes <code>polylines</code>.
      * Private in Java, public here: other classes call it.
      */
-    doDeletePolylines(polylines: Polyline[], basePlanLocked: boolean) {
+    doDeletePolylines(polylines: Polyline[], basePlanLocked: boolean): void {
         for (const polyline of polylines) {
             this.planHome.deletePolyline(polyline);
         }
@@ -5270,7 +5270,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Add <code>labels</code> to home and post an undoable new label operation.
      */
-    public addLabels(labels: Array<Label>) {
+    public addLabels(labels: Label[]): void {
         for (const label of labels) {
             this.planHome.addLabel(label);
         }
@@ -5280,21 +5280,21 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Posts an undoable new label operation, about <code>newLabels</code>.
      */
-    private postCreateLabels(newLabels: Array<Label>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    private postCreateLabels(newLabels: Label[], oldSelectedItems: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean): void {
         if (newLabels.length > 0) {
-            let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
+            let basePlanLocked = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
                 for (const label of newLabels) {
                     // Java's `basePlanLocked &= !isItemPartOfBasePlan(label)`: both operands are evaluated
-                    const labelPartOfBasePlan: boolean = this.isItemPartOfBasePlan(label);
+                    const labelPartOfBasePlan = this.isItemPartOfBasePlan(label);
                     basePlanLocked = basePlanLocked && !labelPartOfBasePlan;
                 }
                 this.planHome.setBasePlanLocked(basePlanLocked);
             }
-            const newBasePlanLocked: boolean = basePlanLocked;
+            const newBasePlanLocked = basePlanLocked;
             const labels: Label[] = newLabels.slice(0);
             const oldSelection: Selectable[] = oldSelectedItems.slice(0);
-            const labelsLevel: Level | null = this.planHome.getSelectedLevel();
+            const labelsLevel = this.planHome.getSelectedLevel();
             this.planUndoSupport.postEdit(new PlanController.LabelsCreationUndoableEdit(this, this.planPreferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, labels, labelsLevel, newBasePlanLocked));
         }
     }
@@ -5303,9 +5303,9 @@ class PlanController extends FurnitureController implements Controller {
      * Adds the labels in <code>labels</code> to plan component.
      * Private in Java, public here: other classes call it.
      */
-    doAddLabels(labels: Label[], labelsLevels: Array<Level | null> | null, uniqueLabelLevel: Level | null, basePlanLocked: boolean) {
-        for(let i: number = 0; i < labels.length; i++) {
-            const label: Label = labels[i];
+    doAddLabels(labels: Label[], labelsLevels: (Level | null)[] | null, uniqueLabelLevel: Level | null, basePlanLocked: boolean): void {
+        for(let i = 0; i < labels.length; i++) {
+            const label = labels[i];
             this.planHome.addLabel(label);
             label.setLevel(labelsLevels != null ? labelsLevels[i] : uniqueLabelLevel);
         }
@@ -5316,7 +5316,7 @@ class PlanController extends FurnitureController implements Controller {
      * Deletes labels in <code>labels</code>.
      * Private in Java, public here: other classes call it.
      */
-    doDeleteLabels(labels: Label[], basePlanLocked: boolean) {
+    doDeleteLabels(labels: Label[], basePlanLocked: boolean): void {
         for (const label of labels) {
             this.planHome.deleteLabel(label);
         }
@@ -5327,9 +5327,9 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>label</code> angle change.
      * Private in Java, public here: other classes call it.
      */
-    postLabelRotation(label: Label, oldAngle: number) {
+    postLabelRotation(label: Label, oldAngle: number): void {
         oldAngle = Math.fround(oldAngle);
-        const newAngle: number = label.getAngle();
+        const newAngle = label.getAngle();
         if (newAngle !== oldAngle) {
             this.planUndoSupport.postEdit(new PlanController.LabelRotationUndoableEdit(this, this.planPreferences, oldAngle, label, newAngle));
         }
@@ -5339,9 +5339,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support an elevation change on <code>label</code>.
      * Private in Java, public here: other classes call it.
      */
-    postLabelElevation(label: Label, oldElevation: number) {
+    postLabelElevation(label: Label, oldElevation: number): void {
         oldElevation = Math.fround(oldElevation);
-        const newElevation: number = label.getElevation();
+        const newElevation = label.getElevation();
         if (newElevation !== oldElevation) {
             this.planUndoSupport.postEdit(new PlanController.LabelElevationModificationUndoableEdit(this, this.planPreferences, oldElevation, label, newElevation));
         }
@@ -5352,12 +5352,12 @@ class PlanController extends FurnitureController implements Controller {
      * of <code>movedItems</code>.
      * Private in Java, public here: other classes call it.
      */
-    postItemsMove(movedItems: Array<Selectable>, oldSelectedItems: Array<Selectable>, dx: number, dy: number) {
+    postItemsMove(movedItems: Selectable[], oldSelectedItems: Selectable[], dx: number, dy: number): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         if (dx !== 0 || dy !== 0) {
             const itemsArray: Selectable[] = movedItems.slice(0);
-            const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
+            const allLevelsSelection = this.planHome.isAllLevelsSelection();
             const oldSelection: Selectable[] = oldSelectedItems.slice(0);
             this.planUndoSupport.postEdit(new PlanController.ItemsMovingUndoableEdit(this, this.planPreferences, oldSelection, allLevelsSelection, itemsArray, dx, dy));
         }
@@ -5368,7 +5368,7 @@ class PlanController extends FurnitureController implements Controller {
      * selects them and make them visible.
      * Private in Java, public here: other classes call it.
      */
-    doMoveAndShowItems(movedItems: Selectable[], selectedItems: Selectable[], dx: number, dy: number, allLevelsSelection: boolean) {
+    doMoveAndShowItems(movedItems: Selectable[], selectedItems: Selectable[], dx: number, dy: number, allLevelsSelection: boolean): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         this.planHome.setAllLevelsSelection(allLevelsSelection);
@@ -5381,15 +5381,15 @@ class PlanController extends FurnitureController implements Controller {
      * of the given <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureMove(piece: HomePieceOfFurniture, dx: number, dy: number, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean) {
+    postPieceOfFurnitureMove(piece: HomePieceOfFurniture, dx: number, dy: number, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         oldAngle = Math.fround(oldAngle);
         oldDepth = Math.fround(oldDepth);
         oldElevation = Math.fround(oldElevation);
-        const newAngle: number = piece.getAngle();
-        const newDepth: number = piece.getDepth();
-        const newElevation: number = piece.getElevation();
+        const newAngle = piece.getAngle();
+        const newDepth = piece.getDepth();
+        const newElevation = piece.getElevation();
         if (dx !== 0 || dy !== 0 || newAngle !== oldAngle || newDepth !== oldDepth || newElevation !== oldElevation) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureMovingUndoableEdit(this, this.planPreferences, oldAngle, oldDepth, oldElevation, oldDoorOrWindowBoundToWall, piece, dx, dy, newAngle, newDepth, newElevation));
         }
@@ -5399,17 +5399,17 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about duplication <code>items</code>.
      * Private in Java, public here: other classes call it.
      */
-    postItemsDuplication(items: Array<Selectable>, oldSelection: Array<Selectable>) {
-        const basePlanLocked: boolean = this.planHome.isBasePlanLocked();
-        const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-        const furniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(items);
+    postItemsDuplication(items: Selectable[], oldSelection: Selectable[]): void {
+        const basePlanLocked = this.planHome.isBasePlanLocked();
+        const allLevelsSelection = this.planHome.isAllLevelsSelection();
+        const furniture: HomePieceOfFurniture[] = Home.getFurnitureSubList(items);
         for (const piece of furniture) {
             this.planHome.deletePieceOfFurniture(piece);
         }
         this.planUndoSupport.beginUpdate();
         this.planUndoSupport.postEdit(new PlanController.DuplicationStartUndoableEdit(this, oldSelection.slice(0), allLevelsSelection));
         this.addFurniture(furniture);
-        const emptyList: Array<Selectable> = [];
+        const emptyList: Selectable[] = [];
         this.postCreateWalls(Home.getWallsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.postCreateRoomsWithRooms(Home.getRoomsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.postCreatePolylinesWithPolylines(Home.getPolylinesSubList(items), emptyList, basePlanLocked, allLevelsSelection);
@@ -5424,7 +5424,7 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>wall</code> resizing.
      * Private in Java, public here: other classes call it.
      */
-    postWallResize(wall: Wall, oldX: number, oldY: number, startPoint: boolean) {
+    postWallResize(wall: Wall, oldX: number, oldY: number, startPoint: boolean): void {
         oldX = Math.fround(oldX);
         oldY = Math.fround(oldY);
         let newX: number;
@@ -5445,8 +5445,8 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>wall</code> arc extent change.
      * Private in Java, public here: other classes call it.
      */
-    postWallArcExtent(wall: Wall, oldArcExtent: number | null) {
-        const newArcExtent: number | null = wall.getArcExtent();
+    postWallArcExtent(wall: Wall, oldArcExtent: number | null): void {
+        const newArcExtent = wall.getArcExtent();
         if (oldArcExtent != null) {
             oldArcExtent = Math.fround(oldArcExtent);
         }
@@ -5459,12 +5459,12 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>room</code> resizing.
      * Private in Java, public here: other classes call it.
      */
-    postRoomResize(room: Room, oldX: number, oldY: number, pointIndex: number) {
+    postRoomResize(room: Room, oldX: number, oldY: number, pointIndex: number): void {
         oldX = Math.fround(oldX);
         oldY = Math.fround(oldY);
-        const roomPoint: number[] = room.getPoints()[pointIndex];
-        const newX: number = roomPoint[0];
-        const newY: number = roomPoint[1];
+        const roomPoint = room.getPoints()[pointIndex];
+        const newX = roomPoint[0];
+        const newY = roomPoint[1];
         if (newX !== oldX || newY !== oldY) {
             const undoableEdit: javax.swing.undo.UndoableEdit = new PlanController.RoomResizingUndoableEdit(this, this.planPreferences, oldX, oldY, room, pointIndex, newX, newY);
             this.planUndoSupport.postEdit(undoableEdit);
@@ -5475,11 +5475,11 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>room</code> name offset change.
      * Private in Java, public here: other classes call it.
      */
-    postRoomNameOffset(room: Room, oldNameXOffset: number, oldNameYOffset: number) {
+    postRoomNameOffset(room: Room, oldNameXOffset: number, oldNameYOffset: number): void {
         oldNameXOffset = Math.fround(oldNameXOffset);
         oldNameYOffset = Math.fround(oldNameYOffset);
-        const newNameXOffset: number = room.getNameXOffset();
-        const newNameYOffset: number = room.getNameYOffset();
+        const newNameXOffset = room.getNameXOffset();
+        const newNameYOffset = room.getNameYOffset();
         if (newNameXOffset !== oldNameXOffset || newNameYOffset !== oldNameYOffset) {
             this.planUndoSupport.postEdit(new PlanController.RoomNameOffsetModificationUndoableEdit(this, this.planPreferences, oldNameXOffset, oldNameYOffset, room, newNameXOffset, newNameYOffset));
         }
@@ -5489,9 +5489,9 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>room</code> name angle change.
      * Private in Java, public here: other classes call it.
      */
-    postRoomNameRotation(room: Room, oldNameAngle: number) {
+    postRoomNameRotation(room: Room, oldNameAngle: number): void {
         oldNameAngle = Math.fround(oldNameAngle);
-        const newNameAngle: number = room.getNameAngle();
+        const newNameAngle = room.getNameAngle();
         if (newNameAngle !== oldNameAngle) {
             this.planUndoSupport.postEdit(new PlanController.RoomNameRotationUndoableEdit(this, this.planPreferences, oldNameAngle, room, newNameAngle));
         }
@@ -5501,11 +5501,11 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>room</code> area offset change.
      * Private in Java, public here: other classes call it.
      */
-    postRoomAreaOffset(room: Room, oldAreaXOffset: number, oldAreaYOffset: number) {
+    postRoomAreaOffset(room: Room, oldAreaXOffset: number, oldAreaYOffset: number): void {
         oldAreaXOffset = Math.fround(oldAreaXOffset);
         oldAreaYOffset = Math.fround(oldAreaYOffset);
-        const newAreaXOffset: number = room.getAreaXOffset();
-        const newAreaYOffset: number = room.getAreaYOffset();
+        const newAreaXOffset = room.getAreaXOffset();
+        const newAreaYOffset = room.getAreaYOffset();
         if (newAreaXOffset !== oldAreaXOffset || newAreaYOffset !== oldAreaYOffset) {
             this.planUndoSupport.postEdit(new PlanController.RoomAreaOffsetModificationUndoableEdit(this, this.planPreferences, oldAreaXOffset, oldAreaYOffset, room, newAreaXOffset, newAreaYOffset));
         }
@@ -5515,9 +5515,9 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>room</code> area angle change.
      * Private in Java, public here: other classes call it.
      */
-    postRoomAreaRotation(room: Room, oldAreaAngle: number) {
+    postRoomAreaRotation(room: Room, oldAreaAngle: number): void {
         oldAreaAngle = Math.fround(oldAreaAngle);
-        const newAreaAngle: number = room.getAreaAngle();
+        const newAreaAngle = room.getAreaAngle();
         if (newAreaAngle !== oldAreaAngle) {
             this.planUndoSupport.postEdit(new PlanController.RoomAreaRotationUndoableEdit(this, this.planPreferences, oldAreaAngle, room, newAreaAngle));
         }
@@ -5527,9 +5527,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support an angle change on <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureRotation(piece: HomePieceOfFurniture, oldAngle: number, oldDoorOrWindowBoundToWall: boolean) {
+    postPieceOfFurnitureRotation(piece: HomePieceOfFurniture, oldAngle: number, oldDoorOrWindowBoundToWall: boolean): void {
         oldAngle = Math.fround(oldAngle);
-        const newAngle: number = piece.getAngle();
+        const newAngle = piece.getAngle();
         if (newAngle !== oldAngle) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureRotationUndoableEdit(this, this.planPreferences, oldAngle, oldDoorOrWindowBoundToWall, piece, newAngle));
         }
@@ -5539,12 +5539,12 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a pitch change on <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurniturePitchRotation(piece: HomePieceOfFurniture, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number) {
+    postPieceOfFurniturePitchRotation(piece: HomePieceOfFurniture, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number): void {
         oldPitch = Math.fround(oldPitch);
         oldWidthInPlan = Math.fround(oldWidthInPlan);
         oldDepthInPlan = Math.fround(oldDepthInPlan);
         oldHeightInPlan = Math.fround(oldHeightInPlan);
-        const newPitch: number = piece.getPitch();
+        const newPitch = piece.getPitch();
         if (newPitch !== oldPitch) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurniturePitchRotationUndoableEdit(this, this.planPreferences, oldPitch, oldWidthInPlan, oldDepthInPlan, oldHeightInPlan, piece, newPitch, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan()));
         }
@@ -5554,7 +5554,7 @@ class PlanController extends FurnitureController implements Controller {
      * Sets the pitch angle on the given piece without computing new size in plan.
      * Private in Java, public here: other classes call it.
      */
-    setPieceOfFurniturePitch(piece: HomePieceOfFurniture, pitch: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
+    setPieceOfFurniturePitch(piece: HomePieceOfFurniture, pitch: number, widthInPlan: number, depthInPlan: number, heightInPlan: number): void {
         pitch = Math.fround(pitch);
         widthInPlan = Math.fround(widthInPlan);
         depthInPlan = Math.fround(depthInPlan);
@@ -5571,12 +5571,12 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a roll change on <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureRollRotation(piece: HomePieceOfFurniture, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number) {
+    postPieceOfFurnitureRollRotation(piece: HomePieceOfFurniture, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number): void {
         oldRoll = Math.fround(oldRoll);
         oldWidthInPlan = Math.fround(oldWidthInPlan);
         oldDepthInPlan = Math.fround(oldDepthInPlan);
         oldHeightInPlan = Math.fround(oldHeightInPlan);
-        const newRoll: number = piece.getRoll();
+        const newRoll = piece.getRoll();
         if (newRoll !== oldRoll) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureRollRotationUndoableEdit(this, this.planPreferences, oldRoll, oldWidthInPlan, oldDepthInPlan, oldHeightInPlan, piece, newRoll, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan()));
         }
@@ -5586,7 +5586,7 @@ class PlanController extends FurnitureController implements Controller {
      * Sets the roll angle on the given piece without computing new size in plan.
      * Private in Java, public here: other classes call it.
      */
-    setPieceOfFurnitureRoll(piece: HomePieceOfFurniture, roll: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
+    setPieceOfFurnitureRoll(piece: HomePieceOfFurniture, roll: number, widthInPlan: number, depthInPlan: number, heightInPlan: number): void {
         roll = Math.fround(roll);
         widthInPlan = Math.fround(widthInPlan);
         depthInPlan = Math.fround(depthInPlan);
@@ -5603,9 +5603,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support an elevation change on <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureElevation(piece: HomePieceOfFurniture, oldElevation: number) {
+    postPieceOfFurnitureElevation(piece: HomePieceOfFurniture, oldElevation: number): void {
         oldElevation = Math.fround(oldElevation);
-        const newElevation: number = piece.getElevation();
+        const newElevation = piece.getElevation();
         if (newElevation !== oldElevation) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureElevationModificationUndoableEdit(this, this.planPreferences, oldElevation, piece, newElevation));
         }
@@ -5615,7 +5615,7 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a height change on <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureHeightResize(resizedPiece: PlanController.ResizedPieceOfFurniture) {
+    postPieceOfFurnitureHeightResize(resizedPiece: PlanController.ResizedPieceOfFurniture): void {
         if (resizedPiece.getPieceOfFurniture().getHeight() !== resizedPiece.getHeight()) {
             this.postPieceOfFurnitureResize(resizedPiece, "undoPieceOfFurnitureHeightResizeName");
         }
@@ -5625,8 +5625,8 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a width and depth change on <code>piece</code>.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureWidthAndDepthResize(resizedPiece: PlanController.ResizedPieceOfFurniture) {
-        const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
+    postPieceOfFurnitureWidthAndDepthResize(resizedPiece: PlanController.ResizedPieceOfFurniture): void {
+        const piece = resizedPiece.getPieceOfFurniture();
         if (piece.getWidth() !== resizedPiece.getWidth() || piece.getDepth() !== resizedPiece.getDepth()) {
             this.postPieceOfFurnitureResize(resizedPiece, "undoPieceOfFurnitureWidthAndDepthResizeName");
         }
@@ -5635,9 +5635,9 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Post to undo support a size change on <code>piece</code>.
      */
-    private postPieceOfFurnitureResize(resizedPiece: PlanController.ResizedPieceOfFurniture, presentationNameKey: string) {
-        const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
-        const doorOrWindowBoundToWall: boolean = (piece instanceof HomeDoorOrWindow) && piece.isBoundToWall();
+    private postPieceOfFurnitureResize(resizedPiece: PlanController.ResizedPieceOfFurniture, presentationNameKey: string): void {
+        const piece = resizedPiece.getPieceOfFurniture();
+        const doorOrWindowBoundToWall = (piece instanceof HomeDoorOrWindow) && piece.isBoundToWall();
         this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureResizingUndoableEdit(this, this.planPreferences, presentationNameKey, doorOrWindowBoundToWall, resizedPiece, piece.getX(), piece.getY(), piece.getWidth(), piece.getDepth(), piece.getHeight()));
     }
 
@@ -5645,11 +5645,11 @@ class PlanController extends FurnitureController implements Controller {
      * Sets the size of the given piece of furniture.
      * Private in Java, public here: other classes call it.
      */
-    setPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture, width: number, depth: number, height: number) {
+    setPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture, width: number, depth: number, height: number): void {
         width = Math.fround(width);
         depth = Math.fround(depth);
         height = Math.fround(height);
-        const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
+        const piece = resizedPiece.getPieceOfFurniture();
         piece.removePropertyChangeListener(this.furnitureSizeChangeListener);
         if (piece instanceof HomeFurnitureGroup) {
             for (const childPiece of piece.getAllFurniture()) {
@@ -5669,8 +5669,8 @@ class PlanController extends FurnitureController implements Controller {
      * Resets the size of the given piece of furniture.
      * Private in Java, public here: other classes call it.
      */
-    resetPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture) {
-        const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
+    resetPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture): void {
+        const piece = resizedPiece.getPieceOfFurniture();
         piece.removePropertyChangeListener(this.furnitureSizeChangeListener);
         if (piece instanceof HomeFurnitureGroup) {
             for (const childPiece of piece.getAllFurniture()) {
@@ -5690,9 +5690,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a power modification on <code>light</code>.
      * Private in Java, public here: other classes call it.
      */
-    postLightPowerModification(light: HomeLight, oldPower: number) {
+    postLightPowerModification(light: HomeLight, oldPower: number): void {
         oldPower = Math.fround(oldPower);
-        const newPower: number = light.getPower();
+        const newPower = light.getPower();
         if (newPower !== oldPower) {
             this.planUndoSupport.postEdit(new PlanController.LightPowerModificationUndoableEdit(this, this.planPreferences, oldPower, light, newPower));
         }
@@ -5702,11 +5702,11 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>piece</code> name offset change.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureNameOffset(piece: HomePieceOfFurniture, oldNameXOffset: number, oldNameYOffset: number) {
+    postPieceOfFurnitureNameOffset(piece: HomePieceOfFurniture, oldNameXOffset: number, oldNameYOffset: number): void {
         oldNameXOffset = Math.fround(oldNameXOffset);
         oldNameYOffset = Math.fround(oldNameYOffset);
-        const newNameXOffset: number = piece.getNameXOffset();
-        const newNameYOffset: number = piece.getNameYOffset();
+        const newNameXOffset = piece.getNameXOffset();
+        const newNameYOffset = piece.getNameYOffset();
         if (newNameXOffset !== oldNameXOffset || newNameYOffset !== oldNameYOffset) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureNameOffsetModificationUndoableEdit(this, this.planPreferences, oldNameXOffset, oldNameYOffset, piece, newNameXOffset, newNameYOffset));
         }
@@ -5716,9 +5716,9 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>piece</code> name angle change.
      * Private in Java, public here: other classes call it.
      */
-    postPieceOfFurnitureNameRotation(piece: HomePieceOfFurniture, oldNameAngle: number) {
+    postPieceOfFurnitureNameRotation(piece: HomePieceOfFurniture, oldNameAngle: number): void {
         oldNameAngle = Math.fround(oldNameAngle);
-        const newNameAngle: number = piece.getNameAngle();
+        const newNameAngle = piece.getNameAngle();
         if (newNameAngle !== oldNameAngle) {
             this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureNameRotationUndoableEdit(this, this.planPreferences, oldNameAngle, piece, newNameAngle));
         }
@@ -5728,7 +5728,7 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>dimensionLine</code> resizing.
      * Private in Java, public here: other classes call it.
      */
-    postDimensionLineResize(dimensionLine: DimensionLine, oldX: number, oldY: number, startPoint: boolean, reversed: boolean) {
+    postDimensionLineResize(dimensionLine: DimensionLine, oldX: number, oldY: number, startPoint: boolean, reversed: boolean): void {
         oldX = Math.fround(oldX);
         oldY = Math.fround(oldY);
         let newX: number;
@@ -5749,9 +5749,9 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>dimensionLine</code> offset change.
      * Private in Java, public here: other classes call it.
      */
-    postDimensionLineOffset(dimensionLine: DimensionLine, oldOffset: number) {
+    postDimensionLineOffset(dimensionLine: DimensionLine, oldOffset: number): void {
         oldOffset = Math.fround(oldOffset);
-        const newOffset: number = dimensionLine.getOffset();
+        const newOffset = dimensionLine.getOffset();
         if (newOffset !== oldOffset) {
             this.planUndoSupport.postEdit(new PlanController.DimensionLineOffsetModificationUndoableEdit(this, this.planPreferences, oldOffset, dimensionLine, newOffset));
         }
@@ -5761,9 +5761,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a pitch angle change on <code>dimensionLine</code>.
      * Private in Java, public here: other classes call it.
      */
-    postDimensionLinePitchRotation(dimensionLine: DimensionLine, oldPitch: number) {
+    postDimensionLinePitchRotation(dimensionLine: DimensionLine, oldPitch: number): void {
         oldPitch = Math.fround(oldPitch);
-        const newPitch: number = dimensionLine.getPitch();
+        const newPitch = dimensionLine.getPitch();
         if (newPitch !== oldPitch) {
             this.planUndoSupport.postEdit(new PlanController.DimensionLinePitchRotationUndoableEdit(this, this.planPreferences, oldPitch, dimensionLine, newPitch));
         }
@@ -5773,9 +5773,9 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>dimensionLine</code> height change.
      * Private in Java, public here: other classes call it.
      */
-    postDimensionLineHeight(dimensionLine: DimensionLine, oldHeight: number) {
+    postDimensionLineHeight(dimensionLine: DimensionLine, oldHeight: number): void {
         oldHeight = Math.fround(oldHeight);
-        const newHeight: number = Math.fround(dimensionLine.getElevationEnd() - dimensionLine.getElevationStart());
+        const newHeight = Math.fround(dimensionLine.getElevationEnd() - dimensionLine.getElevationStart());
         if (newHeight !== oldHeight) {
             this.planUndoSupport.postEdit(new PlanController.DimensionLineHeightResizingUndoableEdit(this, this.planPreferences, oldHeight, dimensionLine, newHeight));
         }
@@ -5785,9 +5785,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support an elevation change on <code>dimensionLine</code>.
      * Private in Java, public here: other classes call it.
      */
-    postDimensionLineElevation(dimensionLine: DimensionLine, oldElevation: number) {
+    postDimensionLineElevation(dimensionLine: DimensionLine, oldElevation: number): void {
         oldElevation = Math.fround(oldElevation);
-        const newElevation: number = dimensionLine.getElevationStart();
+        const newElevation = dimensionLine.getElevationStart();
         if (newElevation !== oldElevation) {
             this.planUndoSupport.postEdit(new PlanController.DimensionLineElevationModificationUndoableEdit(this, this.planPreferences, oldElevation, dimensionLine, newElevation));
         }
@@ -5797,12 +5797,12 @@ class PlanController extends FurnitureController implements Controller {
      * Posts an undoable operation about <code>polyline</code> resizing.
      * Private in Java, public here: other classes call it.
      */
-    postPolylineResize(polyline: Polyline, oldX: number, oldY: number, pointIndex: number) {
+    postPolylineResize(polyline: Polyline, oldX: number, oldY: number, pointIndex: number): void {
         oldX = Math.fround(oldX);
         oldY = Math.fround(oldY);
-        const polylinePoint: number[] = polyline.getPoints()[pointIndex];
-        const newX: number = polylinePoint[0];
-        const newY: number = polylinePoint[1];
+        const polylinePoint = polyline.getPoints()[pointIndex];
+        const newX = polylinePoint[0];
+        const newY = polylinePoint[1];
         if (newX !== oldX || newY !== oldY) {
             this.planUndoSupport.postEdit(new PlanController.PolylineResizingUndoableEdit(this, this.planPreferences, oldX, oldY, polyline, pointIndex, newX, newY));
         }
@@ -5812,9 +5812,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a north direction change on <code>compass</code>.
      * Private in Java, public here: other classes call it.
      */
-    postCompassRotation(compass: Compass, oldNorthDirection: number) {
+    postCompassRotation(compass: Compass, oldNorthDirection: number): void {
         oldNorthDirection = Math.fround(oldNorthDirection);
-        const newNorthDirection: number = compass.getNorthDirection();
+        const newNorthDirection = compass.getNorthDirection();
         if (newNorthDirection !== oldNorthDirection) {
             this.planUndoSupport.postEdit(new PlanController.CompassRotationUndoableEdit(this, this.planPreferences, oldNorthDirection, compass, newNorthDirection));
         }
@@ -5824,9 +5824,9 @@ class PlanController extends FurnitureController implements Controller {
      * Post to undo support a size change on <code>compass</code>.
      * Private in Java, public here: other classes call it.
      */
-    postCompassResize(compass: Compass, oldDiameter: number) {
+    postCompassResize(compass: Compass, oldDiameter: number): void {
         oldDiameter = Math.fround(oldDiameter);
-        const newDiameter: number = compass.getDiameter();
+        const newDiameter = compass.getDiameter();
         if (newDiameter !== oldDiameter) {
             this.planUndoSupport.postEdit(new PlanController.CompassResizingUndoableEdit(this, this.planPreferences, oldDiameter, compass, newDiameter));
         }
@@ -5837,15 +5837,15 @@ class PlanController extends FurnitureController implements Controller {
      * Private in Java, public here: other classes call it.
      */
     getPathPoints(path: java.awt.geom.GeneralPath, removeAlignedPoints: boolean): number[][] {
-        const pathPoints: Array<number[]> = [];
+        const pathPoints: number[][] = [];
         let previousPathPoint: number[] | null = null;
         for(const it: java.awt.geom.PathIterator = path.getPathIterator(null); !it.isDone(); it.next()) {
             const pathPoint: number[] = [0, 0];
             if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE && (previousPathPoint == null || !Arrays.equals(pathPoint, previousPathPoint))) {
-                let replacePoint: boolean = false;
+                let replacePoint = false;
                 if (removeAlignedPoints && pathPoints.length > 1) {
-                    const lastLineStartPoint: number[] = pathPoints[pathPoints.length - 2];
-                    const lastLineEndPoint: number[] = previousPathPoint!; // V4-T9-P1: a point was stored before pathPoints holds two
+                    const lastLineStartPoint = pathPoints[pathPoints.length - 2];
+                    const lastLineEndPoint = previousPathPoint!; // V4-T9-P1: a point was stored before pathPoints holds two
                     replacePoint = java.awt.geom.Line2D.ptLineDistSq(lastLineStartPoint[0], lastLineStartPoint[1], lastLineEndPoint[0], lastLineEndPoint[1], pathPoint[0], pathPoint[1]) < 1.0E-4;
                 }
                 if (replacePoint) {
@@ -5867,11 +5867,11 @@ class PlanController extends FurnitureController implements Controller {
      * the current set of home walls.
      * Private in Java, public here: other classes call it.
      */
-    getRoomPathsFromWalls(): Array<java.awt.geom.GeneralPath> {
+    getRoomPathsFromWalls(): java.awt.geom.GeneralPath[] {
         if (this.roomPathsCache == null) {
-            const wallsArea: java.awt.geom.Area = this.getWallsArea(false);
-            const roomPaths: Array<java.awt.geom.GeneralPath> = this.getAreaPaths(wallsArea);
-            const insideWallsArea: java.awt.geom.Area = new java.awt.geom.Area(wallsArea);
+            const wallsArea = this.getWallsArea(false);
+            const roomPaths: java.awt.geom.GeneralPath[] = this.getAreaPaths(wallsArea);
+            const insideWallsArea = new java.awt.geom.Area(wallsArea);
             for (const roomPath of roomPaths) {
                 insideWallsArea.add(new java.awt.geom.Area(roomPath));
             }
@@ -5885,8 +5885,8 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the paths described by the given <code>area</code>.
      * Private in Java, public here: other classes call it.
      */
-    getAreaPaths(area: java.awt.geom.Area): Array<java.awt.geom.GeneralPath> {
-        const roomPaths: Array<java.awt.geom.GeneralPath> = [];
+    getAreaPaths(area: java.awt.geom.Area): java.awt.geom.GeneralPath[] {
+        const roomPaths: java.awt.geom.GeneralPath[] = [];
         let roomPath: java.awt.geom.GeneralPath | null = null;
         let previousRoomPoint: number[] | null = null;
         for(const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
@@ -5932,8 +5932,8 @@ class PlanController extends FurnitureController implements Controller {
      */
     getWallsArea(includeBaseboards: boolean): java.awt.geom.Area {
         if (!includeBaseboards && this.wallsAreaCache == null || includeBaseboards && this.wallsIncludingBaseboardsAreaCache == null) {
-            const wallsArea: java.awt.geom.Area = new java.awt.geom.Area();
-            const selectedLevel: Level | null = this.planHome.getSelectedLevel();
+            const wallsArea = new java.awt.geom.Area();
+            const selectedLevel = this.planHome.getSelectedLevel();
             for (const wall of this.planHome.getWalls()) {
                 if (wall.isAtLevel(selectedLevel)) {
                     wallsArea.add(new java.awt.geom.Area(this.getPath(wall.getPoints(includeBaseboards))));
@@ -5950,10 +5950,10 @@ class PlanController extends FurnitureController implements Controller {
 
     /** Private in Java, public here: other classes call it. */
     public getPath(points: number[][]): java.awt.geom.GeneralPath {
-        const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+        const path = new java.awt.geom.GeneralPath();
         // Java's points [0][0] of an empty array throws an ArrayIndexOutOfBoundsException (defect 520)
         path.moveTo(points[Objects.checkArrayIndex(0, points.length)][0], points[0][1]);
-        for(let i: number = 1; i < points.length; i++) {
+        for(let i = 1; i < points.length; i++) {
             path.lineTo(points[i][0], points[i][1]);
         }
         path.closePath();
@@ -5961,7 +5961,7 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     getPathWithArea(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
-        const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+        const path = new java.awt.geom.GeneralPath();
         const point: number[] = [0, 0];
         for(const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
             const segment: number = it.currentSegment(point);
@@ -5983,9 +5983,9 @@ class PlanController extends FurnitureController implements Controller {
      * Selects the level of the first elevatable item in the current selection
      * if no selected item is visible at the selected level.
      */
-    private selectLevelFromSelectedItems() {
-        const selectedLevel: Level | null = this.planHome.getSelectedLevel();
-        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
+    private selectLevelFromSelectedItems(): void {
+        const selectedLevel = this.planHome.getSelectedLevel();
+        const selectedItems: Selectable[] = this.planHome.getSelectedItems();
         for (const item of selectedItems) {
             if (Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") && item.isAtLevel(selectedLevel)) {
                 return;
@@ -6067,13 +6067,13 @@ namespace PlanController {
             this.newSelectedItems = newSelectedItems;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.home.setBasePlanLocked(false);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.setBasePlanLocked(true);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.newSelectedItems.slice(0), this.allLevelsSelection);
@@ -6106,13 +6106,13 @@ namespace PlanController {
             this.allLevelsSelection = allLevelsSelection;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.home.setBasePlanLocked(true);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.setBasePlanLocked(false);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), false);
@@ -6135,11 +6135,11 @@ namespace PlanController {
 
         private items: Selectable[];
 
-        private itemTextBaseOffsets: Array<number[] | null>;
+        private itemTextBaseOffsets: (number[] | null)[];
 
         private horizontalFlip: boolean;
 
-        public constructor(controller: PlanController, preferences: UserPreferences, allLevelsSelection: boolean, items: Selectable[], itemTextBaseOffsets: Array<number[] | null>, horizontalFlip: boolean) {
+        public constructor(controller: PlanController, preferences: UserPreferences, allLevelsSelection: boolean, items: Selectable[], itemTextBaseOffsets: (number[] | null)[], horizontalFlip: boolean) {
             super(preferences, PlanController, "undoFlipName");
             this.controller = controller;
             this.allLevelsSelection = allLevelsSelection;
@@ -6148,13 +6148,13 @@ namespace PlanController {
             this.horizontalFlip = horizontalFlip;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doFlipItems(this.items, this.itemTextBaseOffsets, this.horizontalFlip);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.items.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doFlipItems(this.items, this.itemTextBaseOffsets, this.horizontalFlip);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.items.slice(0), this.allLevelsSelection);
@@ -6190,10 +6190,10 @@ namespace PlanController {
             this.joinPoint = joinPoint;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             for (const joinedWall of this.joinedWalls) {
-                const wall: Wall = joinedWall.getWall();
+                const wall = joinedWall.getWall();
                 wall.setWallAtStart(joinedWall.getWallAtStart());
                 if (joinedWall.getWallAtStart() != null) {
                     if (joinedWall.isJoinedAtEndOfWallAtStart()) {
@@ -6218,7 +6218,7 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doJoinWalls(this.joinedWalls, this.joinPoint);
         }
@@ -6250,13 +6250,13 @@ namespace PlanController {
             this.walls = walls;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doReverseWallsDirection(this.walls);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doReverseWallsDirection(this.walls);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.walls.slice(0), false);
@@ -6301,14 +6301,14 @@ namespace PlanController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doDeleteWalls([this.firstJoinedWall, this.secondJoinedWall], this.oldBasePlanLocked);
             this.controller.doAddWalls([this.splitJoinedWall], this.oldBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doDeleteWalls([this.splitJoinedWall], this.newBasePlanLocked);
             this.controller.doAddWalls([this.firstJoinedWall, this.secondJoinedWall], this.newBasePlanLocked);
@@ -6348,13 +6348,13 @@ namespace PlanController {
             this.styles = styles;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             PlanController.doModifyTextStyle(this.items, this.oldStyles);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             PlanController.doModifyTextStyle(this.items, this.styles);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
@@ -6399,7 +6399,7 @@ namespace PlanController {
             this.newLevel = newLevel;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.setSelectedLevel(this.oldSelectedLevel);
             this.home.deleteLevel(this.newLevel);
@@ -6411,7 +6411,7 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             if (this.level0 != null) {
                 this.home.addLevel(this.level0);
@@ -6444,13 +6444,13 @@ namespace PlanController {
             this.selectedLevel = selectedLevel;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.setSelectedLevel(this.selectedLevel);
             this.selectedLevel.setViewable(!this.selectedLevel.isViewable());
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.setSelectedLevel(this.selectedLevel);
             this.selectedLevel.setViewable(!this.selectedLevel.isViewable());
@@ -6483,14 +6483,14 @@ namespace PlanController {
             this.viewableLevels = viewableLevels;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.setSelectedLevel(this.selectedLevel);
             PlanController.setLevelsViewability(this.viewableLevels, true);
             this.selectedLevel.setViewable(this.selectedLevelViewable);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.setSelectedLevel(this.selectedLevel);
             PlanController.setLevelsViewability(this.viewableLevels, false);
@@ -6521,13 +6521,13 @@ namespace PlanController {
             this.unviewableLevels = unviewableLevels;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.setSelectedLevel(this.selectedLevel);
             PlanController.setLevelsViewability(this.unviewableLevels, false);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.setSelectedLevel(this.selectedLevel);
             PlanController.setLevelsViewability(this.unviewableLevels, true);
@@ -6566,7 +6566,7 @@ namespace PlanController {
             this.remainingLevelViewable = remainingLevelViewable;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             if (this.remainingLevel != null) {
                 this.remainingLevel.setElevation(Float.unbox(this.remainingLevelElevation, '"this.remainingLevelElevation"'));
@@ -6576,7 +6576,7 @@ namespace PlanController {
             this.controller.setSelectedLevel(this.oldSelectedLevel);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.deleteLevel(this.oldSelectedLevel);
             if (this.remainingLevel != null) {
@@ -6618,13 +6618,13 @@ namespace PlanController {
             this.y = y;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.removePoint(this.index);
             this.controller.selectAndShowItems(this.oldSelection.slice(0));
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.addPoint(this.x, this.y, this.index);
             this.controller.selectAndShowItems([this.room]);
@@ -6663,13 +6663,13 @@ namespace PlanController {
             this.yPoint = yPoint;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.addPoint(this.xPoint, this.yPoint, this.index);
             this.controller.selectAndShowItems(this.oldSelection.slice(0));
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.removePoint(this.index);
             this.controller.selectAndShowItems([this.room]);
@@ -6705,13 +6705,13 @@ namespace PlanController {
             this.newPoints = newPoints;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.setPoints(this.oldPoints);
             this.controller.selectAndShowItems(this.oldSelection.slice(0));
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.setPoints(this.newPoints);
             this.controller.selectAndShowItems([this.room]);
@@ -6744,12 +6744,12 @@ namespace PlanController {
             this.selectedItems = selectedItems;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.removeSelectionListener(this.controller.getSelectionListener());
         }
@@ -6775,7 +6775,7 @@ namespace PlanController {
             this.home = home;
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.addSelectionListener(this.controller.getSelectionListener());
         }
@@ -6805,23 +6805,23 @@ namespace PlanController {
 
         private roomsIndices: number[];
 
-        private roomsLevels: Array<Level | null> | null;
+        private roomsLevels: (Level | null)[] | null;
 
         private dimensionLines: DimensionLine[];
 
-        private dimensionLinesLevels: Array<Level | null> | null;
+        private dimensionLinesLevels: (Level | null)[] | null;
 
         private polylines: Polyline[];
 
         private polylinesIndices: number[];
 
-        private polylinesLevels: Array<Level | null> | null;
+        private polylinesLevels: (Level | null)[] | null;
 
         private labels: Label[];
 
-        private labelsLevels: Array<Level | null> | null;
+        private labelsLevels: (Level | null)[] | null;
 
-        public constructor(controller: PlanController, preferences: UserPreferences, basePlanLocked: boolean, allLevelsSelection: boolean, deletedItems: Selectable[], joinedDeletedWalls: PlanController.JoinedWall[], rooms: Room[], roomsIndices: number[], roomsLevels: Array<Level | null> | null, dimensionLines: DimensionLine[], dimensionLinesLevels: Array<Level | null> | null, polylines: Polyline[], polylinesIndices: number[], polylinesLevels: Array<Level | null> | null, labels: Label[], labelsLevels: Array<Level | null> | null) {
+        public constructor(controller: PlanController, preferences: UserPreferences, basePlanLocked: boolean, allLevelsSelection: boolean, deletedItems: Selectable[], joinedDeletedWalls: PlanController.JoinedWall[], rooms: Room[], roomsIndices: number[], roomsLevels: (Level | null)[] | null, dimensionLines: DimensionLine[], dimensionLinesLevels: (Level | null)[] | null, polylines: Polyline[], polylinesIndices: number[], polylinesLevels: (Level | null)[] | null, labels: Label[], labelsLevels: (Level | null)[] | null) {
             super(preferences, PlanController, "undoDeleteSelectionName");
             this.controller = controller;
             this.basePlanLocked = basePlanLocked;
@@ -6840,7 +6840,7 @@ namespace PlanController {
             this.labelsLevels = labelsLevels;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doAddWalls(this.joinedDeletedWalls, this.basePlanLocked);
             this.controller.doAddRooms(this.rooms, this.roomsIndices, this.roomsLevels, null, this.basePlanLocked);
@@ -6850,7 +6850,7 @@ namespace PlanController {
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.deletedItems.slice(0), this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.selectItems(this.deletedItems.slice(0));
             this.controller.doDeleteWalls(this.joinedDeletedWalls, this.basePlanLocked);
@@ -6881,7 +6881,7 @@ namespace PlanController {
             this.items = items;
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.setSelectedItems(this.items.slice(0));
         }
@@ -6919,13 +6919,13 @@ namespace PlanController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doDeleteWalls(this.joinedNewWalls, this.oldBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doAddWalls(this.joinedNewWalls, this.newBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(PlanController.JoinedWall.getWalls(this.joinedNewWalls), false);
@@ -6970,13 +6970,13 @@ namespace PlanController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doDeleteRooms(this.newRooms, this.oldBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doAddRooms(this.newRooms, this.roomsIndex, null, this.roomsLevel, this.newBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.newRooms.slice(0), false);
@@ -7018,13 +7018,13 @@ namespace PlanController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doDeleteDimensionLines(this.dimensionLines, this.oldBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doAddDimensionLines(this.dimensionLines, null, this.dimensionLinesLevel, this.newBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.dimensionLines.slice(0), false);
@@ -7069,13 +7069,13 @@ namespace PlanController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doDeletePolylines(this.newPolylines, this.oldBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doAddPolylines(this.newPolylines, this.polylinesIndex, null, this.polylinesLevel, this.newBasePlanLocked);
             this.controller.selectAndShowItems(this.newPolylines.slice(0));
@@ -7117,13 +7117,13 @@ namespace PlanController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doDeleteLabels(this.labels, this.oldBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doAddLabels(this.labels, null, this.labelsLevel, this.newBasePlanLocked);
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.labels.slice(0), false);
@@ -7156,13 +7156,13 @@ namespace PlanController {
             this.newAngle = newAngle;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.label.setAngle(this.oldAngle);
             this.controller.selectAndShowItems([this.label]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.label.setAngle(this.newAngle);
             this.controller.selectAndShowItems([this.label]);
@@ -7195,13 +7195,13 @@ namespace PlanController {
             this.newElevation = newElevation;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.label.setElevation(this.oldElevation);
             this.controller.selectAndShowItems([this.label]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.label.setElevation(this.newElevation);
             this.controller.selectAndShowItems([this.label]);
@@ -7240,12 +7240,12 @@ namespace PlanController {
             this.dy = dy;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.doMoveAndShowItems(this.itemsArray, this.oldSelection, -this.dx, -this.dy, this.allLevelsSelection);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.doMoveAndShowItems(this.itemsArray, this.itemsArray, this.dx, this.dy, this.allLevelsSelection);
         }
@@ -7298,7 +7298,7 @@ namespace PlanController {
             this.newElevation = newElevation;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.piece.move(-this.dx, -this.dy);
             this.piece.setAngle(this.oldAngle);
@@ -7312,7 +7312,7 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.piece.move(this.dx, this.dy);
             this.piece.setAngle(this.newAngle);
@@ -7347,7 +7347,7 @@ namespace PlanController {
             this.allLevelsSelection = allLevelsSelection;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
@@ -7373,7 +7373,7 @@ namespace PlanController {
             this.items = items;
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.selectAndShowItems(this.items.slice(0));
         }
@@ -7414,13 +7414,13 @@ namespace PlanController {
             this.newY = newY;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             PlanController.moveWallPoint(this.wall, this.oldX, this.oldY, this.startPoint);
             this.controller.selectAndShowItems([this.wall]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             PlanController.moveWallPoint(this.wall, this.newX, this.newY, this.startPoint);
             this.controller.selectAndShowItems([this.wall]);
@@ -7453,13 +7453,13 @@ namespace PlanController {
             this.newArcExtent = newArcExtent;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.wall.setArcExtent(this.oldArcExtent);
             this.controller.selectAndShowItems([this.wall]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.wall.setArcExtent(this.newArcExtent);
             this.controller.selectAndShowItems([this.wall]);
@@ -7501,13 +7501,13 @@ namespace PlanController {
             this.newY = newY;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             PlanController.moveRoomPoint(this.room, this.oldX, this.oldY, this.pointIndex);
             this.controller.selectAndShowItems([this.room]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             PlanController.moveRoomPoint(this.room, this.newX, this.newY, this.pointIndex);
             this.controller.selectAndShowItems([this.room]);
@@ -7546,14 +7546,14 @@ namespace PlanController {
             this.newNameYOffset = newNameYOffset;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.setNameXOffset(this.oldNameXOffset);
             this.room.setNameYOffset(this.oldNameYOffset);
             this.controller.selectAndShowItems([this.room]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.setNameXOffset(this.newNameXOffset);
             this.room.setNameYOffset(this.newNameYOffset);
@@ -7587,13 +7587,13 @@ namespace PlanController {
             this.newNameAngle = newNameAngle;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.setNameAngle(this.oldNameAngle);
             this.controller.selectAndShowItems([this.room]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.setNameAngle(this.newNameAngle);
             this.controller.selectAndShowItems([this.room]);
@@ -7632,14 +7632,14 @@ namespace PlanController {
             this.newAreaYOffset = newAreaYOffset;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.setAreaXOffset(this.oldAreaXOffset);
             this.room.setAreaYOffset(this.oldAreaYOffset);
             this.controller.selectAndShowItems([this.room]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.setAreaXOffset(this.newAreaXOffset);
             this.room.setAreaYOffset(this.newAreaYOffset);
@@ -7673,13 +7673,13 @@ namespace PlanController {
             this.newAreaAngle = newAreaAngle;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.room.setAreaAngle(this.oldAreaAngle);
             this.controller.selectAndShowItems([this.room]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.room.setAreaAngle(this.newAreaAngle);
             this.controller.selectAndShowItems([this.room]);
@@ -7715,7 +7715,7 @@ namespace PlanController {
             this.newAngle = newAngle;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.piece.setAngle(this.oldAngle);
             if (this.piece instanceof HomeDoorOrWindow) {
@@ -7724,7 +7724,7 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.piece.setAngle(this.newAngle);
             this.controller.selectAndShowItems([this.piece]);
@@ -7775,13 +7775,13 @@ namespace PlanController {
             this.newHeightInPlan = newHeightInPlan;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.setPieceOfFurniturePitch(this.piece, this.oldPitch, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.setPieceOfFurniturePitch(this.piece, this.newPitch, this.newWidthInPlan, this.newDepthInPlan, this.newHeightInPlan);
             this.controller.selectAndShowItems([this.piece]);
@@ -7832,13 +7832,13 @@ namespace PlanController {
             this.newHeightInPlan = newHeightInPlan;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.setPieceOfFurnitureRoll(this.piece, this.oldRoll, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.controller.setPieceOfFurnitureRoll(this.piece, this.newRoll, this.newWidthInPlan, this.newDepthInPlan, this.newHeightInPlan);
             this.controller.selectAndShowItems([this.piece]);
@@ -7871,13 +7871,13 @@ namespace PlanController {
             this.newElevation = newElevation;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.piece.setElevation(this.oldElevation);
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.piece.setElevation(this.newElevation);
             this.controller.selectAndShowItems([this.piece]);
@@ -7922,15 +7922,15 @@ namespace PlanController {
             this.newHeight = newHeight;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.controller.resetPieceOfFurnitureSize(this.resizedPiece);
             this.controller.selectAndShowItems([this.resizedPiece.getPieceOfFurniture()]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
-            const piece: HomePieceOfFurniture = this.resizedPiece.getPieceOfFurniture();
+            const piece = this.resizedPiece.getPieceOfFurniture();
             piece.setX(this.newX);
             piece.setY(this.newY);
             this.controller.setPieceOfFurnitureSize(this.resizedPiece, this.newWidth, this.newDepth, this.newHeight);
@@ -7967,13 +7967,13 @@ namespace PlanController {
             this.newPower = newPower;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.light.setPower(this.oldPower);
             this.controller.selectAndShowItems([this.light]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.light.setPower(this.newPower);
             this.controller.selectAndShowItems([this.light]);
@@ -8012,14 +8012,14 @@ namespace PlanController {
             this.newNameYOffset = newNameYOffset;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.piece.setNameXOffset(this.oldNameXOffset);
             this.piece.setNameYOffset(this.oldNameYOffset);
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.piece.setNameXOffset(this.newNameXOffset);
             this.piece.setNameYOffset(this.newNameYOffset);
@@ -8053,13 +8053,13 @@ namespace PlanController {
             this.newNameAngle = newNameAngle;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.piece.setNameAngle(this.oldNameAngle);
             this.controller.selectAndShowItems([this.piece]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.piece.setNameAngle(this.newNameAngle);
             this.controller.selectAndShowItems([this.piece]);
@@ -8104,7 +8104,7 @@ namespace PlanController {
             this.reversed = reversed;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             if (this.reversed) {
                 PlanController.reverseDimensionLine(this.dimensionLine);
@@ -8115,7 +8115,7 @@ namespace PlanController {
             this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             if (this.reversed) {
                 PlanController.moveDimensionLinePoint(this.dimensionLine, this.newX, this.newY, !this.startPoint);
@@ -8153,13 +8153,13 @@ namespace PlanController {
             this.newOffset = newOffset;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.dimensionLine.setOffset(this.oldOffset);
             this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.dimensionLine.setOffset(this.newOffset);
             this.controller.selectAndShowItems([this.dimensionLine]);
@@ -8192,13 +8192,13 @@ namespace PlanController {
             this.newPitch = newPitch;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.dimensionLine.setPitch(this.oldPitch);
             this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.dimensionLine.setPitch(this.newPitch);
             this.controller.selectAndShowItems([this.dimensionLine]);
@@ -8231,13 +8231,13 @@ namespace PlanController {
             this.newHeight = newHeight;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.dimensionLine.setElevationEnd(this.dimensionLine.getElevationStart() + this.oldHeight);
             this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.dimensionLine.setElevationEnd(this.dimensionLine.getElevationStart() + this.newHeight);
             this.controller.selectAndShowItems([this.dimensionLine]);
@@ -8270,13 +8270,13 @@ namespace PlanController {
             this.newElevation = newElevation;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.dimensionLine.setElevationStart(this.oldElevation);
             this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.dimensionLine.setElevationStart(this.newElevation);
             this.controller.selectAndShowItems([this.dimensionLine]);
@@ -8318,13 +8318,13 @@ namespace PlanController {
             this.newY = newY;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.polyline.setPoint(this.oldX, this.oldY, this.pointIndex);
             this.controller.selectAndShowItems([this.polyline]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.polyline.setPoint(this.newX, this.newY, this.pointIndex);
             this.controller.selectAndShowItems([this.polyline]);
@@ -8357,13 +8357,13 @@ namespace PlanController {
             this.oldNorthDirection = oldNorthDirection;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.compass.setNorthDirection(this.oldNorthDirection);
             this.controller.selectAndShowItems([this.compass]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.compass.setNorthDirection(this.newNorthDirection);
             this.controller.selectAndShowItems([this.compass]);
@@ -8396,13 +8396,13 @@ namespace PlanController {
             this.newDiameter = newDiameter;
         }
 
-        public undo() {
+        public undo(): void {
             super.undo();
             this.compass.setDiameter(this.oldDiameter);
             this.controller.selectAndShowItems([this.compass]);
         }
 
-        public redo() {
+        public redo(): void {
             super.redo();
             this.compass.setDiameter(this.newDiameter);
             this.controller.selectAndShowItems([this.compass]);
@@ -8450,14 +8450,14 @@ namespace PlanController {
             this.height = piece.getHeight();
             this.doorOrWindowBoundToWall = (piece instanceof HomeDoorOrWindow) && piece.isBoundToWall();
             if (piece instanceof HomeFurnitureGroup) {
-                const groupFurniture: Array<HomePieceOfFurniture> = piece.getAllFurniture();
+                const groupFurniture: HomePieceOfFurniture[] = piece.getAllFurniture();
                 this.groupFurnitureX = PlanController.newArray(groupFurniture.length, 0);
                 this.groupFurnitureY = PlanController.newArray(groupFurniture.length, 0);
                 this.groupFurnitureWidth = PlanController.newArray(groupFurniture.length, 0);
                 this.groupFurnitureDepth = PlanController.newArray(groupFurniture.length, 0);
                 this.groupFurnitureHeight = PlanController.newArray(groupFurniture.length, 0);
-                for(let i: number = 0; i < groupFurniture.length; i++) {
-                    const groupPiece: HomePieceOfFurniture = groupFurniture[i];
+                for(let i = 0; i < groupFurniture.length; i++) {
+                    const groupPiece = groupFurniture[i];
                     this.groupFurnitureX[i] = groupPiece.getX();
                     this.groupFurnitureY[i] = groupPiece.getY();
                     this.groupFurnitureWidth[i] = groupPiece.getWidth();
@@ -8493,7 +8493,7 @@ namespace PlanController {
             return this.doorOrWindowBoundToWall;
         }
 
-        public reset() {
+        public reset(): void {
             this.piece.setX(this.x);
             this.piece.setY(this.y);
             ResizedPieceOfFurniture.setPieceOfFurnitureSize(this.piece, this.width, this.depth, this.height);
@@ -8501,9 +8501,9 @@ namespace PlanController {
                 this.piece.setBoundToWall(this.doorOrWindowBoundToWall);
             }
             if (this.piece instanceof HomeFurnitureGroup) {
-                const groupFurniture: Array<HomePieceOfFurniture> = this.piece.getAllFurniture();
-                for(let i: number = 0; i < groupFurniture.length; i++) {
-                    const groupPiece: HomePieceOfFurniture = groupFurniture[i];
+                const groupFurniture: HomePieceOfFurniture[] = this.piece.getAllFurniture();
+                for(let i = 0; i < groupFurniture.length; i++) {
+                    const groupPiece = groupFurniture[i];
                     if (this.piece.isResizable()) {
                         groupPiece.setX(this.groupFurnitureX![i]); // V4-T9-P8
                         groupPiece.setY(this.groupFurnitureY![i]); // V4-T9-P8
@@ -8513,13 +8513,13 @@ namespace PlanController {
             }
         }
 
-        public static setPieceOfFurnitureSize(piece: HomePieceOfFurniture, width: number, depth: number, height: number) {
+        public static setPieceOfFurnitureSize(piece: HomePieceOfFurniture, width: number, depth: number, height: number): void {
             // Java's float parameters, quotient and products (PlanController.java:8731-8754, defect 478)
             width = Math.fround(width);
             depth = Math.fround(depth);
             height = Math.fround(height);
             if (piece.isHorizontallyRotated()) {
-                const scale: number = Math.fround(width / piece.getWidth());
+                const scale = Math.fround(width / piece.getWidth());
                 piece.scale(scale);
                 piece.setWidthInPlan(scale * piece.getWidthInPlan());
                 piece.setDepthInPlan(scale * piece.getDepthInPlan());
@@ -8532,13 +8532,13 @@ namespace PlanController {
                     }
                 }
             } else {
-                const widthInPlan: number = Math.fround(piece.getWidthInPlan() * width) / piece.getWidth();
+                const widthInPlan = Math.fround(piece.getWidthInPlan() * width) / piece.getWidth();
                 piece.setWidth(width);
                 piece.setWidthInPlan(widthInPlan);
-                const depthInPlan: number = Math.fround(piece.getDepthInPlan() * depth) / piece.getDepth();
+                const depthInPlan = Math.fround(piece.getDepthInPlan() * depth) / piece.getDepth();
                 piece.setDepth(depth);
                 piece.setDepthInPlan(depthInPlan);
-                const heightInPlan: number = Math.fround(piece.getHeightInPlan() * height) / piece.getHeight();
+                const heightInPlan = Math.fround(piece.getHeightInPlan() * height) / piece.getHeight();
                 piece.setHeight(height);
                 piece.setHeightInPlan(heightInPlan);
                 if (piece instanceof HomeFurnitureGroup) {
@@ -8637,9 +8637,9 @@ namespace PlanController {
          * A helper method that builds an array of <code>JoinedWall</code> objects
          * for a given list of walls.
          */
-        public static getJoinedWalls(walls: Array<Wall>): PlanController.JoinedWall[] {
+        public static getJoinedWalls(walls: Wall[]): PlanController.JoinedWall[] {
             const joinedWalls: PlanController.JoinedWall[] = [];
-            for(let i: number = 0; i < walls.length; i++) {
+            for(let i = 0; i < walls.length; i++) {
                 joinedWalls[i] = new PlanController.JoinedWall(walls[i]);
             }
             return joinedWalls;
@@ -8649,9 +8649,9 @@ namespace PlanController {
          * A helper method that builds a list of <code>Wall</code> objects
          * for a given array of <code>JoinedWall</code> objects.
          */
-        public static getWalls(joinedWalls: PlanController.JoinedWall[]): Array<Wall> {
+        public static getWalls(joinedWalls: PlanController.JoinedWall[]): Wall[] {
             const walls: Wall[] = [];
-            for(let i: number = 0; i < joinedWalls.length; i++) {
+            for(let i = 0; i < joinedWalls.length; i++) {
                 walls[i] = joinedWalls[i].getWall();
             }
             return walls.slice(0);
@@ -8692,15 +8692,15 @@ namespace PlanController {
             this.x = x;
             this.y = y;
             if (xStart === x) {
-                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(Math.fround(yStart - y)), maxLengthDelta);
+                const magnetizedLength = unit.getMagnetizedLength(Math.abs(Math.fround(yStart - y)), maxLengthDelta);
                 this.y = Math.fround(yStart + Math.fround(magnetizedLength * Math.signum(y - yStart)));
             } else if (yStart === y) {
-                const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(Math.fround(xStart - x)), maxLengthDelta);
+                const magnetizedLength = unit.getMagnetizedLength(Math.abs(Math.fround(xStart - x)), maxLengthDelta);
                 this.x = Math.fround(xStart + Math.fround(magnetizedLength * Math.signum(x - xStart)));
             } else {
-                const angleStep: number = 2 * Math.PI / circleSteps;
-                const angle: number = Math.atan2(Math.fround(yStart - y), Math.fround(x - xStart));
-                const previousStepAngle: number = Math.floor(angle / angleStep) * angleStep;
+                const angleStep = 2 * Math.PI / circleSteps;
+                const angle = Math.atan2(Math.fround(yStart - y), Math.fround(x - xStart));
+                const previousStepAngle = Math.floor(angle / angleStep) * angleStep;
                 let angle1: number;
                 let tanAngle1: number;
                 let angle2: number;
@@ -8716,15 +8716,15 @@ namespace PlanController {
                     angle2 = previousStepAngle;
                     tanAngle2 = Math.tan(previousStepAngle);
                 }
-                const firstQuarterTanAngle1: number = Math.abs(tanAngle1);
-                const firstQuarterTanAngle2: number = Math.abs(tanAngle2);
-                const xEnd1: number = Math.abs(Math.fround(xStart - x));
-                const yEnd2: number = Math.abs(Math.fround(yStart - y));
-                let xEnd2: number = 0;
+                const firstQuarterTanAngle1 = Math.abs(tanAngle1);
+                const firstQuarterTanAngle2 = Math.abs(tanAngle2);
+                const xEnd1 = Math.abs(Math.fround(xStart - x));
+                const yEnd2 = Math.abs(Math.fround(yStart - y));
+                let xEnd2 = 0;
                 if (firstQuarterTanAngle2 > 1.0E-10) {
                     xEnd2 = Math.fround(yEnd2 / firstQuarterTanAngle2);
                 }
-                let yEnd1: number = 0;
+                let yEnd1 = 0;
                 if (firstQuarterTanAngle1 < 1.0E10) {
                     yEnd1 = Math.fround(xEnd1 * firstQuarterTanAngle1);
                 }
@@ -8736,7 +8736,7 @@ namespace PlanController {
                     magnetismAngle = angle1;
                     this.y = Math.fround(yStart - Math.fround(Math.fround(x - xStart) * tanAngle1));
                 }
-                const magnetizedLength: number = unit.getMagnetizedLength(Math.fround(java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y)), maxLengthDelta);
+                const magnetizedLength = unit.getMagnetizedLength(Math.fround(java.awt.geom.Point2D.distance(xStart, yStart, this.x, this.y)), maxLengthDelta);
                 this.x = Math.fround(xStart + Math.fround(magnetizedLength * Math.cos(magnetismAngle)));
                 this.y = Math.fround(yStart - Math.fround(magnetizedLength * Math.sin(magnetismAngle)));
                 this.angle = Math.fround(magnetismAngle);
@@ -8753,7 +8753,7 @@ namespace PlanController {
         /**
          * Sets the abscissa of end point.
          */
-        protected setX(x: number) {
+        protected setX(x: number): void {
             this.x = Math.fround(x);
         }
 
@@ -8767,7 +8767,7 @@ namespace PlanController {
         /**
          * Sets the ordinate of end point.
          */
-        protected setY(y: number) {
+        protected setY(y: number): void {
             this.y = Math.fround(y);
         }
 
@@ -8807,12 +8807,12 @@ namespace PlanController {
         /**
          * Java's four-parameter constructor, which the two-parameter one calls with <code>null</code> and -1.
          */
-        private magnetize(__parent: PlanController, editedRoom: Room | null, editedPointIndex: number, x: number, y: number) {
+        private magnetize(__parent: PlanController, editedRoom: Room | null, editedPointIndex: number, x: number, y: number): void {
             // Java's float parameters and the float square of the margin (PlanController.java:9188-9206, defect 482)
             x = Math.fround(x);
             y = Math.fround(y);
-            const margin: number = __parent.getSelectionMargin();
-            let smallestDistance: number = 1.7976931348623157E308;
+            const margin = __parent.getSelectionMargin();
+            let smallestDistance = 1.7976931348623157E308;
             for (const roomPath of __parent.getRoomPathsFromWalls()) {
                 smallestDistance = this.updateMagnetizedPoint(-1, x, y, smallestDistance, __parent.getPathPoints(roomPath, false));
             }
@@ -8829,9 +8829,9 @@ namespace PlanController {
         private updateMagnetizedPoint(editedPointIndex: number, x: number, y: number, smallestDistance: number, points: number[][]): number {
             x = Math.fround(x);
             y = Math.fround(y);
-            for(let i: number = 0; i < points.length; i++) {
+            for(let i = 0; i < points.length; i++) {
                 if (i !== editedPointIndex) {
-                    const distance: number = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], x, y);
+                    const distance = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], x, y);
                     if (distance < smallestDistance) {
                         this.x = points[i][0];
                         this.y = points[i][1];
@@ -8868,15 +8868,15 @@ namespace PlanController {
      */
     export abstract class ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState";
-        public enter() {
+        public enter(): void {
         }
 
-        public exit() {
+        public exit(): void {
         }
 
         public abstract getMode(): PlanController.Mode;
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
         }
 
         public isModificationState(): boolean {
@@ -8887,40 +8887,40 @@ namespace PlanController {
             return false;
         }
 
-        public deleteSelection() {
+        public deleteSelection(): void {
         }
 
-        public escape() {
+        public escape(): void {
         }
 
-        public moveSelection(dx: number, dy: number) {
+        public moveSelection(dx: number, dy: number): void {
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
         }
 
-        public updateEditableProperty(editableField: string, value: number) {
+        public updateEditableProperty(editableField: string, value: number): void {
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
         }
 
-        public zoom(factor: number) {
+        public zoom(factor: number): void {
         }
 
         constructor() {
@@ -8942,11 +8942,11 @@ namespace PlanController {
             x = Math.fround(x);
             y = Math.fround(y);
             super(xWall, yWall, x, y, __parent.planPreferences.getLengthUnit(), __parent.getView().getPixelLength());
-            const margin: number = Math.fround(PlanController.PIXEL_MARGIN / __parent.getScale());
-            let deltaXToClosestWall: number = Infinity;
-            let deltaYToClosestWall: number = Infinity;
-            let xClosestWall: number = 0;
-            let yClosestWall: number = 0;
+            const margin = Math.fround(PlanController.PIXEL_MARGIN / __parent.getScale());
+            let deltaXToClosestWall = Infinity;
+            let deltaYToClosestWall = Infinity;
+            let xClosestWall = 0;
+            let yClosestWall = 0;
             for (const wall of __parent.getDetectableWallsAtSelectedLevel()) {
                 if (wall !== editedWall) {
                     if (Math.abs(Math.fround(this.getX() - wall.getXStart())) < margin && (editedWall == null || !this.equalsWallPoint(wall.getXStart(), wall.getYStart(), editedWall))) {
@@ -8974,10 +8974,10 @@ namespace PlanController {
                 }
             }
             if (editedWall != null) {
-                const alpha: number = -Math.tan(this.getAngle());
-                const beta: number = Math.abs(alpha) < 1.0E10 ? yWall - alpha * xWall : Infinity;
+                const alpha = -Math.tan(this.getAngle());
+                const beta = Math.abs(alpha) < 1.0E10 ? yWall - alpha * xWall : Infinity;
                 if (deltaXToClosestWall !== Infinity && Math.abs(alpha) > 1.0E-10) {
-                    const newX: number = Math.fround((yClosestWall - beta) / alpha);
+                    const newX = Math.fround((yClosestWall - beta) / alpha);
                     if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), newX, yClosestWall) <= Math.fround(margin * margin)) {
                         this.setX(newX);
                         this.setY(yClosestWall);
@@ -8985,7 +8985,7 @@ namespace PlanController {
                     }
                 }
                 if (deltaYToClosestWall !== Infinity && beta !== Infinity) {
-                    const newY: number = Math.fround(alpha * xClosestWall + beta);
+                    const newY = Math.fround(alpha * xClosestWall + beta);
                     if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), xClosestWall, newY) <= Math.fround(margin * margin)) {
                         this.setX(xClosestWall);
                         this.setY(newY);
@@ -9027,15 +9027,15 @@ namespace PlanController {
             x = Math.fround(x);
             y = Math.fround(y);
             super(xRoom, yRoom, x, y, __parent.planPreferences.getLengthUnit(), __parent.getView().getPixelLength());
-            const planScale: number = __parent.getScale();
-            const margin: number = Math.fround(PlanController.PIXEL_MARGIN / planScale);
-            let deltaXToClosestObject: number = Infinity;
-            let deltaYToClosestObject: number = Infinity;
-            let xClosestObject: number = 0;
-            let yClosestObject: number = 0;
+            const planScale = __parent.getScale();
+            const margin = Math.fround(PlanController.PIXEL_MARGIN / planScale);
+            let deltaXToClosestObject = Infinity;
+            let deltaYToClosestObject = Infinity;
+            let xClosestObject = 0;
+            let yClosestObject = 0;
             for (const room of __parent.getDetectableRoomsAtSelectedLevel()) {
                 const roomPoints: number[][] = room.getPoints();
-                for(let i: number = 0; i < roomPoints.length; i++) {
+                for(let i = 0; i < roomPoints.length; i++) {
                     if (editedPointIndex === -1 || (i !== editedPointIndex && roomPoints.length > 2)) {
                         if (Math.abs(Math.fround(this.getX() - roomPoints[i][0])) < margin && Math.abs(deltaYToClosestObject) > Math.abs(Math.fround(this.getY() - roomPoints[i][1]))) {
                             xClosestObject = roomPoints[i][0];
@@ -9051,7 +9051,7 @@ namespace PlanController {
             for (const wall of __parent.getDetectableWallsAtSelectedLevel()) {
                 let wallPoints: number[][] = wall.getPoints();
                 wallPoints = [wallPoints[0], wallPoints[(wallPoints.length / 2|0) - 1], wallPoints[(wallPoints.length / 2|0)], wallPoints[wallPoints.length - 1]];
-                for(let i: number = 0; i < wallPoints.length; i++) {
+                for(let i = 0; i < wallPoints.length; i++) {
                     if (Math.abs(Math.fround(this.getX() - wallPoints[i][0])) < margin && Math.abs(deltaYToClosestObject) > Math.abs(Math.fround(this.getY() - wallPoints[i][1]))) {
                         xClosestObject = wallPoints[i][0];
                         deltaYToClosestObject = Math.fround(this.getY() - wallPoints[i][1]);
@@ -9063,10 +9063,10 @@ namespace PlanController {
                 }
             }
             if (editedRoom != null) {
-                const alpha: number = -Math.tan(this.getAngle());
-                const beta: number = Math.abs(alpha) < 1.0E10 ? yRoom - alpha * xRoom : Infinity;
+                const alpha = -Math.tan(this.getAngle());
+                const beta = Math.abs(alpha) < 1.0E10 ? yRoom - alpha * xRoom : Infinity;
                 if (deltaXToClosestObject !== Infinity && Math.abs(alpha) > 1.0E-10) {
-                    const newX: number = Math.fround((yClosestObject - beta) / alpha);
+                    const newX = Math.fround((yClosestObject - beta) / alpha);
                     if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), newX, yClosestObject) <= Math.fround(margin * margin)) {
                         this.setX(newX);
                         this.setY(yClosestObject);
@@ -9074,7 +9074,7 @@ namespace PlanController {
                     }
                 }
                 if (deltaYToClosestObject !== Infinity && beta !== Infinity) {
-                    const newY: number = Math.fround(alpha * xClosestObject + beta);
+                    const newY = Math.fround(alpha * xClosestObject + beta);
                     if (java.awt.geom.Point2D.distanceSq(this.getX(), this.getY(), xClosestObject, newY) <= Math.fround(margin * margin)) {
                         this.setX(xClosestObject);
                         this.setY(newY);
@@ -9106,11 +9106,11 @@ namespace PlanController {
             this.state = state;
         }
 
-        public enter() {
+        public enter(): void {
             this.state.enter();
         }
 
-        public exit() {
+        public exit(): void {
             this.state.exit();
         }
 
@@ -9118,7 +9118,7 @@ namespace PlanController {
             return this.state.getMode();
         }
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             this.state.setMode(mode);
         }
 
@@ -9130,51 +9130,51 @@ namespace PlanController {
             return this.state.isBasePlanModificationState();
         }
 
-        public deleteSelection() {
+        public deleteSelection(): void {
             this.state.deleteSelection();
         }
 
-        public escape() {
+        public escape(): void {
             this.state.escape();
         }
 
-        public moveSelection(dx: number, dy: number) {
+        public moveSelection(dx: number, dy: number): void {
             this.state.moveSelection(dx, dy);
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.state.toggleMagnetism(magnetismToggled);
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.state.setAlignmentActivated(alignmentActivated);
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
             this.state.setDuplicationActivated(duplicationActivated);
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
             this.state.setEditionActivated(editionActivated);
         }
 
-        public updateEditableProperty(editableField: string, value: number) {
+        public updateEditableProperty(editableField: string, value: number): void {
             this.state.updateEditableProperty(editableField, value);
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             this.state.pressMouse(x, y, clickCount, shiftDown, duplicationActivated);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.state.releaseMouse(x, y);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             this.state.moveMouse(x, y);
         }
 
-        public zoom(factor: number) {
+        public zoom(factor: number): void {
             this.state.zoom(factor);
         }
     }
@@ -9188,7 +9188,7 @@ namespace PlanController {
     export abstract class AbstractModeChangeState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractModeChangeState";
         protected readonly __parent: PlanController;
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
             } else if (mode === PlanController.Mode.PANNING) {
@@ -9206,17 +9206,17 @@ namespace PlanController {
             }
         }
 
-        public deleteSelection() {
+        public deleteSelection(): void {
             this.__parent.deleteItems(this.__parent.planHome.getSelectedItems());
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public moveSelection(dx: number, dy: number) {
+        public moveSelection(dx: number, dy: number): void {
             this.__parent.moveAndShowSelectedItems(dx, dy);
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public zoom(factor: number) {
+        public zoom(factor: number): void {
             this.__parent.setScale(this.__parent.getScale() * factor);
         }
 
@@ -9244,13 +9244,13 @@ namespace PlanController {
 
         private mouseMoved: boolean = false;
 
-        private oldSelection!: Array<Selectable>;
+        private oldSelection!: Selectable[];
 
         private selectionUpdateNeeded: boolean = false;
 
-        private movedItems!: Array<Selectable>;
+        private movedItems!: Selectable[];
 
-        private duplicatedItems: Array<Selectable> | null = null;
+        private duplicatedItems: Selectable[] | null = null;
 
         private movedPieceOfFurniture: HomePieceOfFurniture | null = null;
 
@@ -9286,13 +9286,13 @@ namespace PlanController {
             return this.basePlanModification;
         }
 
-        public enter() {
+        public enter(): void {
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
             this.mouseMoved = false;
-            const selectableItemsUnderCursor: Array<Selectable> = this.__parent.getSelectableItemsAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
-            const selectableItemsAndGroupsFurnitureUnderCursor: Array<Selectable> = selectableItemsUnderCursor.slice(0);
-            const selectionMargin: number = this.__parent.getSelectionMargin();
+            const selectableItemsUnderCursor: Selectable[] = this.__parent.getSelectableItemsAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
+            const selectableItemsAndGroupsFurnitureUnderCursor: Selectable[] = selectableItemsUnderCursor.slice(0);
+            const selectionMargin = this.__parent.getSelectionMargin();
             for (const item of selectableItemsUnderCursor) {
                 if (item instanceof HomeFurnitureGroup) {
                     for (const piece of item.getAllFurniture()) {
@@ -9308,7 +9308,7 @@ namespace PlanController {
             if (this.selectionUpdateNeeded && this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH) {
                 this.__parent.selectItem(this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), false)!); // V4-T9-P9
             }
-            const selectedItems: Array<Selectable> = this.__parent.planHome.getSelectedItems();
+            const selectedItems: Selectable[] = this.__parent.planHome.getSelectedItems();
             this.movedItems = [];
             this.basePlanModification = false;
             for (const item of selectedItems) {
@@ -9336,7 +9336,7 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH && this.selectionUpdateNeeded) {
                 this.__parent.setState(new SelectionMoveState.SelectionMoveState$0(this.__parent, this.__parent.getPanningState()));
             } else {
@@ -9344,7 +9344,7 @@ namespace PlanController {
                     this.toggleDuplication(this.duplicationActivated);
                 }
                 if (this.alignmentActivated) {
-                    const alignedPoint: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
+                    const alignedPoint = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
                     x = alignedPoint.getX();
                     y = alignedPoint.getY();
                 }
@@ -9358,8 +9358,8 @@ namespace PlanController {
                     this.movedPieceOfFurniture.setElevation(this.elevationMovedPieceOfFurniture);
                     this.movedPieceOfFurniture.move(x - this.__parent.getXLastMousePress(), y - this.__parent.getYLastMousePress());
                     if (this.magnetismEnabled && !this.alignmentActivated) {
-                        const elevationAdjusted: boolean = this.__parent.adjustPieceOfFurnitureElevation(this.movedPieceOfFurniture, true, 3.4028235E38) != null;
-                        const magnetWall: Wall | null = this.__parent.adjustPieceOfFurnitureOnWallAt(this.movedPieceOfFurniture, x, y, false);
+                        const elevationAdjusted = this.__parent.adjustPieceOfFurnitureElevation(this.movedPieceOfFurniture, true, 3.4028235E38) != null;
+                        const magnetWall = this.__parent.adjustPieceOfFurnitureOnWallAt(this.movedPieceOfFurniture, x, y, false);
                         let referencePiece: HomePieceOfFurniture | null = null;
                         if (!elevationAdjusted) {
                             referencePiece = this.__parent.adjustPieceOfFurnitureSideBySideAt(this.movedPieceOfFurniture, false, magnetWall);
@@ -9386,7 +9386,7 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             if (this.mouseMoved) {
                 if (this.movedItems.length > 0 && !(this.movedItems[0] instanceof Camera)) {
                     if (this.duplicatedItems != null) {
@@ -9399,7 +9399,7 @@ namespace PlanController {
                 }
             } else {
                 if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH || !this.__parent.planHome.getSelectedItems().every((item: Selectable) => this.oldSelection.indexOf(item) < 0)) {
-                    const itemUnderCursor: Selectable | null = this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, false);
+                    const itemUnderCursor = this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, false);
                     if (itemUnderCursor != null) {
                         this.__parent.selectItem(itemUnderCursor);
                     } else {
@@ -9410,7 +9410,7 @@ namespace PlanController {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.movedPieceOfFurniture != null) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
@@ -9420,7 +9420,7 @@ namespace PlanController {
             }
         }
 
-        public escape() {
+        public escape(): void {
             if (this.mouseMoved) {
                 if (this.duplicatedItems != null) {
                     this.__parent.doDeleteItems(this.movedItems);
@@ -9445,7 +9445,7 @@ namespace PlanController {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
             duplicationActivated = !this.__parent.planHome.isAllLevelsSelection() && duplicationActivated;
             if (this.mouseMoved) {
                 this.toggleDuplication(duplicationActivated);
@@ -9453,7 +9453,7 @@ namespace PlanController {
             this.duplicationActivated = duplicationActivated;
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH && this.selectionUpdateNeeded && !this.duplicationActivated) {
                 this.__parent.setState(this.__parent.getSelectionState());
                 this.__parent.pressMouse(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), 1, true, false, false, false, this.__parent.getPointerTypeLastMousePress());
@@ -9468,7 +9468,7 @@ namespace PlanController {
             }
         }
 
-        private toggleDuplication(duplicationActivated: boolean) {
+        private toggleDuplication(duplicationActivated: boolean): void {
             if (this.movedItems.length > 1 || (this.movedItems.length === 1 && !(this.movedItems[0] instanceof Camera) && !(this.movedItems[0] instanceof Compass))) {
                 if (duplicationActivated && this.duplicatedItems == null) {
                     this.duplicatedItems = this.movedItems;
@@ -9518,7 +9518,7 @@ namespace PlanController {
             }
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
             this.duplicatedItems = null;
             this.movedPieceOfFurniture = null;
@@ -9535,17 +9535,17 @@ namespace PlanController {
 
         export class SelectionMoveState$0 extends PlanController.ControllerStateDecorator {
             private readonly __parent: PlanController;
-            public enter() {
+            public enter(): void {
                 super.enter();
                 this.pressMouse(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), 1, this.__parent.wasShiftDownLastMousePress(), this.__parent.wasDuplicationActivatedLastMousePress());
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
 
-            public releaseMouse(x: number, y: number) {
+            public releaseMouse(x: number, y: number): void {
                 this.escape();
             }
 
-            public escape() {
+            public escape(): void {
                 super.escape();
                 this.__parent.setState(this.__parent.getSelectionState());
             }
@@ -9569,7 +9569,7 @@ namespace PlanController {
     export class RectangleSelectionState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RectangleSelectionState";
         private readonly __parent: PlanController;
-        private selectedItemsMousePressed!: Array<Selectable>;
+        private selectedItemsMousePressed!: Selectable[];
 
         private ignoreRectangleSelection: boolean = false;
 
@@ -9583,13 +9583,13 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
-            const itemUnderCursor: Selectable | null = this.__parent.getSelectableItemAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
+        public enter(): void {
+            const itemUnderCursor = this.__parent.getSelectableItemAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             if (itemUnderCursor == null && !this.__parent.wasShiftDownLastMousePress()) {
                 this.__parent.deselectAll();
             }
             this.selectedItemsMousePressed = this.__parent.planHome.getSelectedItems().slice(0);
-            const furniture: Array<HomePieceOfFurniture> = this.__parent.planHome.getFurniture();
+            const furniture: HomePieceOfFurniture[] = this.__parent.planHome.getFurniture();
             this.ignoreRectangleSelection = false;
             for (const item of this.selectedItemsMousePressed) {
                 if ((item instanceof HomePieceOfFurniture) && !(furniture.indexOf(item) >= 0)) {
@@ -9600,27 +9600,27 @@ namespace PlanController {
             this.mouseMoved = false;
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             this.mouseMoved = true;
             if (!this.ignoreRectangleSelection) {
                 this.updateSelectedItems(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.selectedItemsMousePressed);
                 if (this.__parent.feedbackDisplayed) {
-                    const planView: PlanView = this.__parent.getView();
+                    const planView = this.__parent.getView();
                     planView.setRectangleFeedback(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y);
                 }
                 this.__parent.planView!.makePointVisible(x, y); // V4-T9-P12
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             if (!this.mouseMoved) {
-                const itemUnderCursor: Selectable | null = this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, false);
+                const itemUnderCursor = this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, false);
                 if (itemUnderCursor != null) {
                     if ((this.selectedItemsMousePressed.indexOf(itemUnderCursor) >= 0)) {
                         this.selectedItemsMousePressed.splice(this.selectedItemsMousePressed.indexOf(itemUnderCursor), 1); // List.remove of an item it contains (V4-T5-10)
                     } else {
-                        for(let i: number = this.selectedItemsMousePressed.length - 1; i >= 0; i--) {
-                            const item: Selectable = this.selectedItemsMousePressed[i];
+                        for(let i = this.selectedItemsMousePressed.length - 1; i >= 0; i--) {
+                            const item = this.selectedItemsMousePressed[i];
                             if ((item instanceof Camera) || ((itemUnderCursor instanceof HomePieceOfFurniture) && (item instanceof HomeFurnitureGroup) && (item.getAllFurniture().indexOf(itemUnderCursor) >= 0)) || ((itemUnderCursor instanceof HomeFurnitureGroup) && (item instanceof HomePieceOfFurniture) && (itemUnderCursor.getAllFurniture().indexOf(item) >= 0))) {
                                 this.selectedItemsMousePressed.splice(i, 1)[0];
                             }
@@ -9635,11 +9635,11 @@ namespace PlanController {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
         }
 
@@ -9648,9 +9648,9 @@ namespace PlanController {
          * items that intersects the rectangle at coordinates (<code>x0</code>,
          * <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
          */
-        private updateSelectedItems(x0: number, y0: number, x1: number, y1: number, selectedItemsMousePressed: Array<Selectable>) {
-            let selectedItems: Array<Selectable>;
-            const shiftDown: boolean = this.__parent.wasShiftDownLastMousePress();
+        private updateSelectedItems(x0: number, y0: number, x1: number, y1: number, selectedItemsMousePressed: Selectable[]): void {
+            let selectedItems: Selectable[];
+            const shiftDown = this.__parent.wasShiftDownLastMousePress();
             if (shiftDown) {
                 selectedItems = selectedItemsMousePressed.slice(0);
             } else {
@@ -9695,7 +9695,7 @@ namespace PlanController {
             return PlanController.Mode.PANNING;
         }
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
             } else if (mode === PlanController.Mode.WALL_CREATION) {
@@ -9711,16 +9711,16 @@ namespace PlanController {
             }
         }
 
-        public enter() {
+        public enter(): void {
             this.__parent.getView().setCursor(PlanView.CursorType.PANNING);
         }
 
-        public moveSelection(dx: number, dy: number) {
+        public moveSelection(dx: number, dy: number): void {
             // Java's float products (PlanController.java:10191, defect 483)
             this.__parent.getView().moveView(Math.fround(dx * 10), Math.fround(dy * 10));
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (clickCount === 1) {
                 this.xLastMouseMove = this.__parent.getView().convertXModelToScreen(x);
                 this.yLastMouseMove = this.__parent.getView().convertYModelToScreen(y);
@@ -9730,10 +9730,10 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.xLastMouseMove != null) {
-                const newX: number = this.__parent.getView().convertXModelToScreen(x);
-                const newY: number = this.__parent.getView().convertYModelToScreen(y);
+                const newX = this.__parent.getView().convertXModelToScreen(x);
+                const newY = this.__parent.getView().convertYModelToScreen(y);
                 // Java's float quotients (defect 483) of an int difference, wrapped to 32 bits and widened to a float (defect 492), by the float scale (PlanController.java:10210)
                 this.__parent.getView().moveView(Math.fround(Math.fround((this.xLastMouseMove - newX) | 0) / this.__parent.getScale()),
                     Math.fround(Math.fround((this.yLastMouseMove! - newY) | 0) / this.__parent.getScale())); // V4-T9-P10
@@ -9742,15 +9742,15 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.xLastMouseMove = null;
         }
 
-        public escape() {
+        public escape(): void {
             this.xLastMouseMove = null;
         }
 
-        public zoom(factor: number) {
+        public zoom(factor: number): void {
             this.__parent.setScale(this.__parent.getScale() * factor);
         }
 
@@ -9798,10 +9798,10 @@ namespace PlanController {
             return this.draggedPieceOfFurniture != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.draggedPieceOfFurniture);
         }
 
-        public enter() {
+        public enter(): void {
             this.xLastMouseMove = 0;
             this.yLastMouseMove = 0;
-            const draggedItems: Array<Selectable> | null = this.__parent.draggedItems;
+            const draggedItems = this.__parent.draggedItems;
             if (this.__parent.feedbackDisplayed) {
                 this.__parent.getView().setDraggedItemsFeedback(draggedItems);
             }
@@ -9819,12 +9819,12 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const draggedItems: Array<Selectable> | null = this.__parent.draggedItems;
+        public moveMouse(x: number, y: number): void {
+            const draggedItems = this.__parent.draggedItems;
             if (draggedItems == null) {
                 throw new TypeError('Cannot invoke "java.util.Collection.toArray()" because "c" is null');
             }
-            const draggedItemsFeedback: Array<Selectable> = draggedItems.slice(0);
+            const draggedItemsFeedback: Selectable[] = draggedItems.slice(0);
             this.__parent.moveItems(draggedItems, x - this.xLastMouseMove, y - this.yLastMouseMove);
             if (this.draggedPieceOfFurniture != null && this.__parent.planPreferences.isMagnetismEnabled()) {
                 this.draggedPieceOfFurniture.setX(this.xDraggedPieceOfFurniture);
@@ -9836,8 +9836,8 @@ namespace PlanController {
                 }
                 this.draggedPieceOfFurniture.setElevation(this.elevationDraggedPieceOfFurniture);
                 this.draggedPieceOfFurniture.move(x, y);
-                const elevationAdjusted: boolean = this.__parent.adjustPieceOfFurnitureElevation(this.draggedPieceOfFurniture, false, 3.4028235E38) != null;
-                const magnetWall: Wall | null = this.__parent.adjustPieceOfFurnitureOnWallAt(this.draggedPieceOfFurniture, x, y, true);
+                const elevationAdjusted = this.__parent.adjustPieceOfFurnitureElevation(this.draggedPieceOfFurniture, false, 3.4028235E38) != null;
+                const magnetWall = this.__parent.adjustPieceOfFurnitureOnWallAt(this.draggedPieceOfFurniture, x, y, true);
                 let referencePiece: HomePieceOfFurniture | null = null;
                 if (!elevationAdjusted) {
                     referencePiece = this.__parent.adjustPieceOfFurnitureSideBySideAt(this.draggedPieceOfFurniture, magnetWall == null, magnetWall);
@@ -9858,7 +9858,7 @@ namespace PlanController {
             this.yLastMouseMove = y;
         }
 
-        public exit() {
+        public exit(): void {
             this.draggedPieceOfFurniture = null;
             this.__parent.getView().deleteFeedback();
         }
@@ -9886,7 +9886,7 @@ namespace PlanController {
 
         private wallThicknessToolTipFeedback: string | null = null;
 
-        public enter() {
+        public enter(): void {
             this.wallLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "wallLengthToolTipFeedback");
             try {
                 this.wallAngleToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "wallAngleToolTipFeedback");
@@ -9900,12 +9900,12 @@ namespace PlanController {
         }
 
         protected getToolTipFeedbackText(wall: Wall, ignoreArcExtent: boolean): string {
-            const arcExtent: number | null = wall.getArcExtent();
+            const arcExtent = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null) {
                 return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.roundToLong(Math.toDegrees(arcExtent))); // Java's long Math.round(double) (defect 519)
             } else {
-                const startPointToEndPointDistance: number = wall.getStartPointToEndPointDistance();
-                let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.wallLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(startPointToEndPointDistance));
+                const startPointToEndPointDistance = wall.getStartPointToEndPointDistance();
+                let toolTipFeedbackText = "<html>" + CoreTools.format(this.wallLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(startPointToEndPointDistance));
                 if (this.wallAngleToolTipFeedback != null && this.wallAngleToolTipFeedback.length > 0) {
                     toolTipFeedbackText += "<br>" + CoreTools.format(this.wallAngleToolTipFeedback, this.getWallAngleInDegreesWithStartPointToEndPointDistance(wall, startPointToEndPointDistance));
                 }
@@ -9923,19 +9923,19 @@ namespace PlanController {
         public getWallAngleInDegreesWithStartPointToEndPointDistance(wall: Wall, startPointToEndPointDistance: number): number {
             // Java's float parameter, differences, quotients, products and sums (PlanController.java:10445-10475, defect 494)
             startPointToEndPointDistance = Math.fround(startPointToEndPointDistance);
-            const wallAtStart: Wall | null = wall.getWallAtStart();
+            const wallAtStart = wall.getWallAtStart();
             if (wallAtStart != null) {
-                const wallAtStartSegmentDistance: number = wallAtStart.getStartPointToEndPointDistance();
+                const wallAtStartSegmentDistance = wallAtStart.getStartPointToEndPointDistance();
                 if (startPointToEndPointDistance !== 0 && wallAtStartSegmentDistance !== 0) {
-                    const xWallVector: number = Math.fround(Math.fround(wall.getXEnd() - wall.getXStart()) / startPointToEndPointDistance);
-                    const yWallVector: number = Math.fround(Math.fround(wall.getYEnd() - wall.getYStart()) / startPointToEndPointDistance);
-                    let xWallAtStartVector: number = Math.fround(Math.fround(wallAtStart.getXEnd() - wallAtStart.getXStart()) / wallAtStartSegmentDistance);
-                    let yWallAtStartVector: number = Math.fround(Math.fround(wallAtStart.getYEnd() - wallAtStart.getYStart()) / wallAtStartSegmentDistance);
+                    const xWallVector = Math.fround(Math.fround(wall.getXEnd() - wall.getXStart()) / startPointToEndPointDistance);
+                    const yWallVector = Math.fround(Math.fround(wall.getYEnd() - wall.getYStart()) / startPointToEndPointDistance);
+                    let xWallAtStartVector = Math.fround(Math.fround(wallAtStart.getXEnd() - wallAtStart.getXStart()) / wallAtStartSegmentDistance);
+                    let yWallAtStartVector = Math.fround(Math.fround(wallAtStart.getYEnd() - wallAtStart.getYStart()) / wallAtStartSegmentDistance);
                     if (wallAtStart.getWallAtStart() === wall) {
                         xWallAtStartVector = -xWallAtStartVector;
                         yWallAtStartVector = -yWallAtStartVector;
                     }
-                    let wallAngle: number = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
+                    let wallAngle = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
                         Math.fround(Math.fround(xWallVector * xWallAtStartVector) + Math.fround(yWallVector * yWallAtStartVector)))));
                     if (wallAngle > 180) {
                         wallAngle -= 360;
@@ -9963,10 +9963,10 @@ namespace PlanController {
             x = Math.fround(x);
             y = Math.fround(y);
             const arcCenter: number[] = this.getCircumscribedCircleCenter(x1, y1, x2, y2, x, y);
-            const startPointToBissectorLine1Distance: number = java.awt.geom.Point2D.distance(x1, y1, x2, y2) / 2;
-            const arcCenterToWallDistance: number = ((value) => Number.NEGATIVE_INFINITY === value || Number.POSITIVE_INFINITY === value)(arcCenter[0]) || ((value) => Number.NEGATIVE_INFINITY === value || Number.POSITIVE_INFINITY === value)(arcCenter[1]) ? Infinity : java.awt.geom.Line2D.ptLineDist(x1, y1, x2, y2, arcCenter[0], arcCenter[1]);
-            const mousePosition: number = java.awt.geom.Line2D.relativeCCW(x1, y1, x2, y2, x, y);
-            const centerPosition: number = java.awt.geom.Line2D.relativeCCW(x1, y1, x2, y2, arcCenter[0], arcCenter[1]);
+            const startPointToBissectorLine1Distance = java.awt.geom.Point2D.distance(x1, y1, x2, y2) / 2;
+            const arcCenterToWallDistance = ((value) => Number.NEGATIVE_INFINITY === value || Number.POSITIVE_INFINITY === value)(arcCenter[0]) || ((value) => Number.NEGATIVE_INFINITY === value || Number.POSITIVE_INFINITY === value)(arcCenter[1]) ? Infinity : java.awt.geom.Line2D.ptLineDist(x1, y1, x2, y2, arcCenter[0], arcCenter[1]);
+            const mousePosition = java.awt.geom.Line2D.relativeCCW(x1, y1, x2, y2, x, y);
+            const centerPosition = java.awt.geom.Line2D.relativeCCW(x1, y1, x2, y2, arcCenter[0], arcCenter[1]);
             let arcExtent: number;
             if (centerPosition === mousePosition) {
                 arcExtent = Math.fround(Math.PI + 2 * Math.atan2(arcCenterToWallDistance, startPointToBissectorLine1Distance));
@@ -10001,9 +10001,9 @@ namespace PlanController {
             y1 = Math.fround(y1);
             x2 = Math.fround(x2);
             y2 = Math.fround(y2);
-            const xMiddlePoint: number = Math.fround(Math.fround(x1 + x2) / 2);
-            const yMiddlePoint: number = Math.fround(Math.fround(y1 + y2) / 2);
-            const bissectorLineAlpha: number = Math.fround(Math.fround(x1 - x2) / Math.fround(y2 - y1));
+            const xMiddlePoint = Math.fround(Math.fround(x1 + x2) / 2);
+            const yMiddlePoint = Math.fround(Math.fround(y1 + y2) / 2);
+            const bissectorLineAlpha = Math.fround(Math.fround(x1 - x2) / Math.fround(y2 - y1));
             if (bissectorLineAlpha > 1.0E10) {
                 return [[xMiddlePoint, yMiddlePoint], [xMiddlePoint, Math.fround(yMiddlePoint + 1)]];
             } else {
@@ -10011,8 +10011,8 @@ namespace PlanController {
             }
         }
 
-        protected showWallAngleFeedback(wall: Wall, ignoreArcExtent: boolean) {
-            const arcExtent: number | null = wall.getArcExtent();
+        protected showWallAngleFeedback(wall: Wall, ignoreArcExtent: boolean): void {
+            const arcExtent = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null) {
                 if (arcExtent < 0) {
                     this.__parent.getView().setAngleFeedback(wall.getXArcCircleCenter(), wall.getYArcCircleCenter(), wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd());
@@ -10020,7 +10020,7 @@ namespace PlanController {
                     this.__parent.getView().setAngleFeedback(wall.getXArcCircleCenter(), wall.getYArcCircleCenter(), wall.getXEnd(), wall.getYEnd(), wall.getXStart(), wall.getYStart());
                 }
             } else if (this.wallAngleToolTipFeedback != null && this.wallAngleToolTipFeedback.length > 0) {
-                const wallAtStart: Wall | null = wall.getWallAtStart();
+                const wallAtStart = wall.getWallAtStart();
                 if (wallAtStart != null) {
                     if (wallAtStart.getWallAtStart() === wall) {
                         if (this.getWallAngleInDegrees(wall) > 0) {
@@ -10082,7 +10082,7 @@ namespace PlanController {
             return this.selectedPiece != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.selectedPiece);
         }
 
-        public enter() {
+        public enter(): void {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
             this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             // Java's float differences and cast (PlanController.java:11497-11498, defect 499)
@@ -10091,24 +10091,24 @@ namespace PlanController {
             this.doorOrWindowBoundToWall = (this.selectedPiece instanceof HomeDoorOrWindow) && this.selectedPiece.isBoundToWall();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldAngle), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (x !== this.selectedPiece.getX() || y !== this.selectedPiece.getY()) {
                 // Java's float differences, cast, sums, step, quotient and product (PlanController.java:11517-11525, defect 499)
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedPiece.getY() - y), Math.fround(x - this.selectedPiece.getX())));
-                let newAngle: number = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedPiece.getY() - y), Math.fround(x - this.selectedPiece.getX())));
+                let newAngle = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
-                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureRotationState.STEP_COUNT);
+                    const angleStep = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureRotationState.STEP_COUNT);
                     newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:11525, defect 500)
                 }
                 this.selectedPiece.setAngle(newAngle);
-                const planView: PlanView = this.__parent.getView();
+                const planView = this.__parent.getView();
                 planView.makePointVisible(x, y);
                 if (this.__parent.feedbackDisplayed) {
                     planView.setToolTipFeedback(this.getToolTipFeedbackText(newAngle), x, y);
@@ -10116,22 +10116,22 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureRotation(this.selectedPiece, this.oldAngle, this.doorOrWindowBoundToWall);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPiece.setAngle(this.oldAngle);
             if (this.selectedPiece instanceof HomeDoorOrWindow) {
                 this.selectedPiece.setBoundToWall(this.doorOrWindowBoundToWall);
@@ -10139,8 +10139,8 @@ namespace PlanController {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -10190,23 +10190,23 @@ namespace PlanController {
             return this.selectedPiece != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.selectedPiece);
         }
 
-        public enter() {
+        public enter(): void {
             this.pitchRotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "pitchRotationToolTipFeedback");
             this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.oldPitch = this.selectedPiece.getPitch();
             this.oldWidthInPlan = this.selectedPiece.getWidthInPlan();
             this.oldDepthInPlan = this.selectedPiece.getDepthInPlan();
             this.oldHeightInPlan = this.selectedPiece.getHeightInPlan();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldPitch), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float differences and cast (PlanController.java:11631-11633, defect 501)
-            let newPitch: number = Math.fround(this.oldPitch - Math.fround(y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedPiece.getAngle()) * Math.PI / 360 + Math.fround(x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedPiece.getAngle()) * Math.PI / 360);
+            let newPitch = Math.fround(this.oldPitch - Math.fround(y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedPiece.getAngle()) * Math.PI / 360 + Math.fround(x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedPiece.getAngle()) * Math.PI / 360);
             if (Math.abs(newPitch) < 1.0E-8) {
                 newPitch = 0;
             }
@@ -10216,18 +10216,18 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurniturePitchRotation(this.selectedPiece, this.oldPitch, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPiece.setPitch(this.oldPitch);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -10277,23 +10277,23 @@ namespace PlanController {
             return this.selectedPiece != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.selectedPiece);
         }
 
-        public enter() {
+        public enter(): void {
             this.rollRotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rollRotationToolTipFeedback");
             this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.oldRoll = this.selectedPiece.getRoll();
             this.oldWidthInPlan = this.selectedPiece.getWidthInPlan();
             this.oldDepthInPlan = this.selectedPiece.getDepthInPlan();
             this.oldHeightInPlan = this.selectedPiece.getHeightInPlan();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldRoll), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float differences and cast (PlanController.java:11717-11719, defect 503)
-            let newRoll: number = Math.fround(this.oldRoll + Math.fround(y - this.__parent.getYLastMousePress()) * Math.sin(this.selectedPiece.getAngle()) * Math.PI / 360 + Math.fround(x - this.__parent.getXLastMousePress()) * Math.cos(this.selectedPiece.getAngle()) * Math.PI / 360);
+            let newRoll = Math.fround(this.oldRoll + Math.fround(y - this.__parent.getYLastMousePress()) * Math.sin(this.selectedPiece.getAngle()) * Math.PI / 360 + Math.fround(x - this.__parent.getXLastMousePress()) * Math.cos(this.selectedPiece.getAngle()) * Math.PI / 360);
             if (Math.abs(newRoll) < 1.0E-8) {
                 newRoll = 0;
             }
@@ -10303,18 +10303,18 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureRollRotation(this.selectedPiece, this.oldRoll, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPiece.setRoll(this.oldRoll);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -10361,26 +10361,26 @@ namespace PlanController {
             return this.selectedPiece != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.selectedPiece);
         }
 
-        public enter() {
+        public enter(): void {
             this.elevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
             this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
-            const elevationPoint: number[] = this.selectedPiece.getPoints()[1];
+            const elevationPoint = this.selectedPiece.getPoints()[1];
             this.deltaYToElevationPoint = Math.fround(this.__parent.getYLastMousePress() - elevationPoint[1]); // Java's float difference (PlanController.java:11787, defect 505)
             this.oldElevation = this.selectedPiece.getElevation();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldElevation), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            const topRightPoint: number[] = this.selectedPiece.getPoints()[1];
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            const topRightPoint = this.selectedPiece.getPoints()[1];
             // Java's float differences (PlanController.java:11804-11805, defect 505)
-            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - topRightPoint[1]);
-            let newElevation: number = Math.fround(this.oldElevation - deltaY);
+            const deltaY = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - topRightPoint[1]);
+            let newElevation = Math.fround(this.oldElevation - deltaY);
             newElevation = Math.min(Math.max(newElevation, 0.0), this.__parent.planPreferences.getLengthUnit().getMaximumElevation());
             if (this.magnetismEnabled) {
                 newElevation = this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength());
@@ -10395,23 +10395,23 @@ namespace PlanController {
             planView.makeSelectionVisible();
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureElevation(this.selectedPiece, this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPiece.setElevation(this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -10460,28 +10460,28 @@ namespace PlanController {
             return this.resizedPiece != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.resizedPiece.getPieceOfFurniture());
         }
 
-        public enter() {
+        public enter(): void {
             this.resizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "heightResizeToolTipFeedback");
-            const selectedPiece: HomePieceOfFurniture = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
+            const selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.resizedPiece = new PlanController.ResizedPieceOfFurniture(selectedPiece);
             const resizedPiecePoints: number[][] = selectedPiece.getPoints();
             this.resizePoint = resizedPiecePoints[3];
             this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.resizePoint[1]); // Java's float difference (PlanController.java:11896, defect 506)
             this.topLeftPoint = resizedPiecePoints[0];
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(selectedPiece.getHeight()), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            const selectedPiece: HomePieceOfFurniture = this.resizedPiece.getPieceOfFurniture();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            const selectedPiece = this.resizedPiece.getPieceOfFurniture();
             // Java's float differences, quotient and products (PlanController.java:11913-11932, defect 506)
-            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToResizePoint) - this.resizePoint[1]);
-            let newHeight: number = Math.fround(this.resizedPiece.getHeight() - deltaY);
+            const deltaY = Math.fround(Math.fround(y - this.deltaYToResizePoint) - this.resizePoint[1]);
+            let newHeight = Math.fround(this.resizedPiece.getHeight() - deltaY);
             newHeight = Math.max(newHeight, 0.0);
             if (this.magnetismEnabled) {
                 newHeight = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newHeight, planView.getPixelLength())); // Java's floats of its length unit (PlanController.java:11916-11920, defect 518)
@@ -10490,14 +10490,14 @@ namespace PlanController {
             if (selectedPiece.isDeformable() && !selectedPiece.isHorizontallyRotated() && selectedPiece.getModelTransformations() == null) {
                 this.__parent.setPieceOfFurnitureSize(this.resizedPiece, this.resizedPiece.getWidth(), this.resizedPiece.getDepth(), newHeight);
             } else {
-                const scale: number = Math.fround(newHeight / this.resizedPiece.getHeight());
-                const newWidth: number = Math.fround(this.resizedPiece.getWidth() * scale);
-                const newDepth: number = Math.fround(this.resizedPiece.getDepth() * scale);
-                const angle: number = selectedPiece.getAngle();
-                const cos: number = Math.cos(angle);
-                const sin: number = Math.sin(angle);
-                const newX: number = (this.topLeftPoint[0] + (newWidth * cos - newDepth * sin) / 2.0);
-                const newY: number = (this.topLeftPoint[1] + (newWidth * sin + newDepth * cos) / 2.0);
+                const scale = Math.fround(newHeight / this.resizedPiece.getHeight());
+                const newWidth = Math.fround(this.resizedPiece.getWidth() * scale);
+                const newDepth = Math.fround(this.resizedPiece.getDepth() * scale);
+                const angle = selectedPiece.getAngle();
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+                const newX = (this.topLeftPoint[0] + (newWidth * cos - newDepth * sin) / 2.0);
+                const newY = (this.topLeftPoint[1] + (newWidth * sin + newDepth * cos) / 2.0);
                 selectedPiece.setX(newX);
                 selectedPiece.setY(newY);
                 this.__parent.setPieceOfFurnitureSize(this.resizedPiece, newWidth, newDepth, newHeight);
@@ -10508,23 +10508,23 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureHeightResize(this.resizedPiece);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.__parent.resetPieceOfFurnitureSize(this.resizedPiece);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -10584,11 +10584,11 @@ namespace PlanController {
             return this.resizedPiece != null && this.__parent.isPieceOfFurniturePartOfBasePlan(this.resizedPiece.getPieceOfFurniture());
         }
 
-        public enter() {
+        public enter(): void {
             this.widthResizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "widthResizeToolTipFeedback");
             this.depthResizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "depthResizeToolTipFeedback");
             this.heightResizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "heightResizeToolTipFeedback");
-            const selectedPiece: HomePieceOfFurniture = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
+            const selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.resizedPiece = new PlanController.ResizedPieceOfFurniture(selectedPiece);
             this.resizedPieceWidthInPlan = selectedPiece.getWidthInPlan();
             const resizedPiecePoints: number[][] = selectedPiece.getPoints();
@@ -10600,32 +10600,32 @@ namespace PlanController {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.widthOrDepthResizingActivated = this.__parent.wasDuplicationActivatedLastMousePress();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(selectedPiece.getWidth(), selectedPiece.getDepth(), selectedPiece.getHeight()), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            const selectedPiece: HomePieceOfFurniture = this.resizedPiece.getPieceOfFurniture();
-            const angle: number = selectedPiece.getAngle();
-            const cos: number = Math.cos(angle);
-            const sin: number = Math.sin(angle);
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            const selectedPiece = this.resizedPiece.getPieceOfFurniture();
+            const angle = selectedPiece.getAngle();
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
             // Java's float differences, casts, quotient and products, and the float magnetised and minimum lengths its unit answers (PlanController.java:12056-12099, defect 507)
-            const deltaX: number = Math.fround(Math.fround(x - this.deltaXToResizePoint) - this.topLeftPoint[0]);
-            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToResizePoint) - this.topLeftPoint[1]);
-            let newWidth: number = Math.fround(deltaY * sin + deltaX * cos);
+            const deltaX = Math.fround(Math.fround(x - this.deltaXToResizePoint) - this.topLeftPoint[0]);
+            const deltaY = Math.fround(Math.fround(y - this.deltaYToResizePoint) - this.topLeftPoint[1]);
+            let newWidth = Math.fround(deltaY * sin + deltaX * cos);
             if (this.magnetismEnabled) {
                 newWidth = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newWidth, planView.getPixelLength()));
             }
             newWidth = Math.min(Math.max(newWidth, Math.fround(this.__parent.planPreferences.getLengthUnit().getMinimumLength())), this.__parent.planPreferences.getLengthUnit().getMaximumLength());
-            let newDepth: number = this.resizedPiece.getDepth();
-            let newHeight: number = this.resizedPiece.getHeight();
-            let doorOrWindowBoundToWall: boolean = this.resizedPiece.isDoorOrWindowBoundToWall();
+            let newDepth = this.resizedPiece.getDepth();
+            let newHeight = this.resizedPiece.getHeight();
+            let doorOrWindowBoundToWall = this.resizedPiece.isDoorOrWindowBoundToWall();
             if (this.isProprortionallyResized(selectedPiece)) {
-                const scale: number = Math.fround(newWidth / this.resizedPieceWidthInPlan);
+                const scale = Math.fround(newWidth / this.resizedPieceWidthInPlan);
                 newWidth = Math.fround(this.resizedPiece.getWidth() * scale);
                 newDepth = Math.fround(this.resizedPiece.getDepth() * scale);
                 newHeight = Math.fround(this.resizedPiece.getHeight() * scale);
@@ -10651,8 +10651,8 @@ namespace PlanController {
             if (this.resizedPiece.isDoorOrWindowBoundToWall()) {
                 (selectedPiece as HomeDoorOrWindow).setBoundToWall(this.magnetismEnabled && doorOrWindowBoundToWall);
             }
-            const newX: number = (this.topLeftPoint[0] + (selectedPiece.getWidthInPlan() * cos - selectedPiece.getDepthInPlan() * sin) / 2.0);
-            const newY: number = (this.topLeftPoint[1] + (selectedPiece.getWidthInPlan() * sin + selectedPiece.getDepthInPlan() * cos) / 2.0);
+            const newX = (this.topLeftPoint[0] + (selectedPiece.getWidthInPlan() * cos - selectedPiece.getDepthInPlan() * sin) / 2.0);
+            const newY = (this.topLeftPoint[1] + (selectedPiece.getWidthInPlan() * sin + selectedPiece.getDepthInPlan() * cos) / 2.0);
             selectedPiece.setX(newX);
             selectedPiece.setY(newY);
             planView.makePointVisible(x, y);
@@ -10668,39 +10668,39 @@ namespace PlanController {
             return !piece.isDeformable() || piece.isHorizontallyRotated() || piece.getModelTransformations() != null || this.alignmentActivated;
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureWidthAndDepthResize(this.resizedPiece);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
             this.widthOrDepthResizingActivated = duplicationActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.__parent.resetPieceOfFurnitureSize(this.resizedPiece);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
 
         private getToolTipFeedbackText(width: number, depth: number, height: number): string {
-            let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.widthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(width));
+            let toolTipFeedbackText = "<html>" + CoreTools.format(this.widthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(width));
             if (!(this.resizedPiece.getPieceOfFurniture() instanceof HomeDoorOrWindow) || !(this.resizedPiece.getPieceOfFurniture() as HomeDoorOrWindow).isBoundToWall() || this.isProprortionallyResized(this.resizedPiece.getPieceOfFurniture())) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.depthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(depth));
             }
@@ -10741,25 +10741,25 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.lightPowerToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "lightPowerToolTipFeedback");
             this.selectedLight = this.__parent.planHome.getSelectedItems()[0] as HomeLight;
-            const resizePoint: number[] = this.selectedLight.getPoints()[3];
+            const resizePoint = this.selectedLight.getPoints()[3];
             this.deltaXToModificationPoint = Math.fround(this.__parent.getXLastMousePress() - resizePoint[0]); // Java's float difference (PlanController.java:12217, defect 508)
             this.oldPower = this.selectedLight.getPower();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldPower), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            const bottomLeftPoint: number[] = this.selectedLight.getPoints()[3];
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            const bottomLeftPoint = this.selectedLight.getPoints()[3];
             // Java's float differences, quotient, product and sum (PlanController.java:12232-12233, defect 508)
-            const deltaX: number = Math.fround(Math.fround(x - this.deltaXToModificationPoint) - bottomLeftPoint[0]);
-            let newPower: number = Math.fround(this.oldPower + Math.fround(Math.fround(deltaX / 100.0) * this.__parent.getScale()));
+            const deltaX = Math.fround(Math.fround(x - this.deltaXToModificationPoint) - bottomLeftPoint[0]);
+            let newPower = Math.fround(this.oldPower + Math.fround(Math.fround(deltaX / 100.0) * this.__parent.getScale()));
             newPower = Math.min(Math.max(newPower, 0.0), 1.0);
             this.selectedLight.setPower(newPower);
             planView.makePointVisible(x, y);
@@ -10768,18 +10768,18 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postLightPowerModification(this.selectedLight, this.oldPower);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedLight.setPower(this.oldPower);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -10823,20 +10823,20 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             this.oldNameXOffset = this.selectedPiece.getNameXOffset();
             this.oldNameYOffset = this.selectedPiece.getNameYOffset();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.alignmentActivated) {
-                const alignedPoint: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
+                const alignedPoint = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
                 x = alignedPoint.getX();
                 y = alignedPoint.getY();
             }
@@ -10848,23 +10848,23 @@ namespace PlanController {
             this.__parent.getView().makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureNameOffset(this.selectedPiece, this.oldNameXOffset, this.oldNameYOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPiece.setNameXOffset(this.oldNameXOffset);
             this.selectedPiece.setNameYOffset(this.oldNameYOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -10903,24 +10903,24 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedPiece = this.__parent.planHome.getSelectedItems()[0] as HomePieceOfFurniture;
             // Java's float sums, differences and cast (PlanController.java:12371-12372, defect 511)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedPiece.getX()) - this.selectedPiece.getNameXOffset())));
             this.oldNameAngle = this.selectedPiece.getNameAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float sums, differences, cast, step, quotient and product (PlanController.java:12383-12394, defect 511)
             if (x !== Math.fround(this.selectedPiece.getX() + this.selectedPiece.getNameXOffset()) || y !== Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset())) {
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()) - y), Math.fround(Math.fround(x - this.selectedPiece.getX()) - this.selectedPiece.getNameXOffset())));
-                let newAngle: number = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedPiece.getY() + this.selectedPiece.getNameYOffset()) - y), Math.fround(Math.fround(x - this.selectedPiece.getX()) - this.selectedPiece.getNameXOffset())));
+                let newAngle = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
-                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureNameRotationState.STEP_COUNT);
+                    const angleStep = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureNameRotationState.STEP_COUNT);
                     newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:12394, defect 512)
                 }
                 this.selectedPiece.setNameAngle(newAngle);
@@ -10928,27 +10928,27 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPieceOfFurnitureNameRotation(this.selectedPiece, this.oldNameAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPiece.setNameAngle(this.oldNameAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -10987,33 +10987,33 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "cameraYawRotationToolTipFeedback");
             this.selectedCamera = this.__parent.planHome.getSelectedItems()[0] as ObserverCamera;
             this.oldYaw = this.selectedCamera.getYaw();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
             this.angleLastMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - this.yLastMouseMove), Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))); // Java's float differences and cast (PlanController.java:12466-12467, defect 513)
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldYaw), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (x !== this.selectedCamera.getX() || y !== this.selectedCamera.getY()) {
                 // Java's float differences, products, sums and casts (PlanController.java:12480-12495, defect 513); the sign of the products' difference needs no round of the difference
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - y), Math.fround(x - this.selectedCamera.getX())));
-                let deltaYaw: number = Math.fround(this.angleLastMouseMove - angleMouseMove);
-                const orientation: number = Math.signum(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - y), Math.fround(x - this.selectedCamera.getX())));
+                let deltaYaw = Math.fround(this.angleLastMouseMove - angleMouseMove);
+                const orientation = Math.signum(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
                     - Math.fround(Math.fround(this.yLastMouseMove - this.selectedCamera.getY()) * Math.fround(x - this.selectedCamera.getX())));
                 if (orientation < 0 && deltaYaw > 0) {
                     deltaYaw = Math.fround(deltaYaw - Math.fround(Math.PI * 2.0));
                 } else if (orientation > 0 && deltaYaw < 0) {
                     deltaYaw = Math.fround(deltaYaw + Math.fround(Math.PI * 2.0));
                 }
-                const newYaw: number = Math.fround(this.selectedCamera.getYaw() + deltaYaw);
+                const newYaw = Math.fround(this.selectedCamera.getYaw() + deltaYaw);
                 this.selectedCamera.setYaw(newYaw);
                 if (this.__parent.feedbackDisplayed) {
                     this.__parent.getView().setToolTipFeedback(this.getToolTipFeedbackText(newYaw), x, y);
@@ -11024,17 +11024,17 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedCamera.setYaw(this.oldYaw);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -11073,20 +11073,20 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "cameraPitchRotationToolTipFeedback");
             this.selectedCamera = this.__parent.planHome.getSelectedItems()[0] as ObserverCamera;
             this.oldPitch = this.selectedCamera.getPitch();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldPitch), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float differences and cast (PlanController.java:12568-12570, defect 515)
-            let newPitch: number = Math.fround(this.oldPitch + Math.fround(y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedCamera.getYaw()) * Math.PI / 360 - Math.fround(x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedCamera.getYaw()) * Math.PI / 360);
+            let newPitch = Math.fround(this.oldPitch + Math.fround(y - this.__parent.getYLastMousePress()) * Math.cos(this.selectedCamera.getYaw()) * Math.PI / 360 - Math.fround(x - this.__parent.getXLastMousePress()) * Math.sin(this.selectedCamera.getYaw()) * Math.PI / 360);
             newPitch = Math.max(newPitch, -Math.fround(Math.PI) / 2); // Java's -(float)Math.PI / 2 (PlanController.java:12573)
             newPitch = Math.min(newPitch, Math.fround(Math.PI) / 2);
             this.selectedCamera.setPitch(newPitch);
@@ -11095,17 +11095,17 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedCamera.setPitch(this.oldPitch);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -11146,23 +11146,23 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.cameraElevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "cameraElevationToolTipFeedback");
             this.observerHeightToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "observerHeightToolTipFeedback");
             this.selectedCamera = this.__parent.planHome.getSelectedItems()[0] as ObserverCamera;
             this.oldElevation = this.selectedCamera.getZ();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldElevation), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float difference and cast and the float minimum (PlanController.java:12646-12650, defect 517)
-            let newElevation: number = Math.fround(this.oldElevation - Math.fround(y - this.__parent.getYLastMousePress()));
-            const levels: Array<Level> = this.__parent.planHome.getLevels();
-            const minimumElevation: number = levels.length === 0 ? 10 : Math.fround(10 + levels[0].getElevation());
+            let newElevation = Math.fround(this.oldElevation - Math.fround(y - this.__parent.getYLastMousePress()));
+            const levels: Level[] = this.__parent.planHome.getLevels();
+            const minimumElevation = levels.length === 0 ? 10 : Math.fround(10 + levels[0].getElevation());
             newElevation = Math.min(Math.max(newElevation, minimumElevation), this.__parent.planPreferences.getLengthUnit().getMaximumElevation());
             this.selectedCamera.setZ(newElevation);
             if (this.__parent.feedbackDisplayed) {
@@ -11170,23 +11170,23 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedCamera.setZ(this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
 
         private getToolTipFeedbackText(elevation: number): string {
-            let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.cameraElevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(elevation));
+            let toolTipFeedbackText = "<html>" + CoreTools.format(this.cameraElevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(elevation));
             if (!this.selectedCamera.isFixedSize() && elevation >= 70 && elevation <= 218.75) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.observerHeightToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(Math.fround(Math.fround(elevation * 15) / 14))); // Java's float product and quotient (PlanController.java:12683, defect 517)
             }
@@ -11216,7 +11216,7 @@ namespace PlanController {
 
         private newDimensionLine: DimensionLine | null = null;
 
-        private oldSelection!: Array<Selectable>;
+        private oldSelection!: Selectable[];
 
         private oldBasePlanLocked: boolean = false;
 
@@ -11240,7 +11240,7 @@ namespace PlanController {
             return true;
         }
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             this.escape();
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -11257,7 +11257,7 @@ namespace PlanController {
             }
         }
 
-        public enter() {
+        public enter(): void {
             this.oldSelection = this.__parent.planHome.getSelectedItems();
             this.oldBasePlanLocked = this.__parent.planHome.isBasePlanLocked();
             this.oldAllLevelsSelection = this.__parent.planHome.isAllLevelsSelection();
@@ -11269,7 +11269,7 @@ namespace PlanController {
             this.__parent.deselectAll();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
-            const dimensionLine: DimensionLine | null = this.__parent.getMeasuringDimensionLineAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), this.magnetismEnabled);
+            const dimensionLine = this.__parent.getMeasuringDimensionLineAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), this.magnetismEnabled);
             if (this.__parent.feedbackDisplayed) {
                 if (dimensionLine != null) {
                     this.__parent.getView().setDimensionLinesFeedback([dimensionLine]);
@@ -11278,20 +11278,20 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             planView.deleteFeedback();
             if (this.offsetChoice) {
-                const distanceToDimensionLine: number = java.awt.geom.Line2D.ptLineDist(this.newDimensionLine!.getXStart(), this.newDimensionLine!.getYStart(), this.newDimensionLine!.getXEnd(), this.newDimensionLine!.getYEnd(), x, y); // V4-T9-P13
+                const distanceToDimensionLine = java.awt.geom.Line2D.ptLineDist(this.newDimensionLine!.getXStart(), this.newDimensionLine!.getYStart(), this.newDimensionLine!.getXEnd(), this.newDimensionLine!.getYEnd(), x, y); // V4-T9-P13
                 if (this.newDimensionLine!.getLength() > 0) { // V4-T9-P13
-                    const relativeCCW: number = java.awt.geom.Line2D.relativeCCW(this.newDimensionLine!.getXStart(), this.newDimensionLine!.getYStart(), this.newDimensionLine!.getXEnd(), this.newDimensionLine!.getYEnd(), x, y); // V4-T9-P13
+                    const relativeCCW = java.awt.geom.Line2D.relativeCCW(this.newDimensionLine!.getXStart(), this.newDimensionLine!.getYStart(), this.newDimensionLine!.getXEnd(), this.newDimensionLine!.getYEnd(), x, y); // V4-T9-P13
                     this.newDimensionLine!.setOffset(-Math.signum(relativeCCW) * distanceToDimensionLine); // V4-T9-P13
                 }
             } else {
                 let newX: number;
                 let newY: number;
                 if (this.magnetismEnabled || this.alignmentActivated) {
-                    const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.xStart, this.yStart, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                    const point = new PlanController.PointWithAngleMagnetism(this.xStart, this.yStart, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                     newX = point.getX();
                     newY = point.getY();
                 } else {
@@ -11322,9 +11322,9 @@ namespace PlanController {
          * Swaps start and end point of the created dimension line if needed
          * to ensure its text is never upside down.
          */
-        private updateReversedDimensionLine() {
-            const angle: number = this.getDimensionLineAngle();
-            const reverse: boolean = angle < -Math.PI / 2 || angle > Math.PI / 2;
+        private updateReversedDimensionLine(): void {
+            const angle = this.getDimensionLineAngle();
+            const reverse = angle < -Math.PI / 2 || angle > Math.PI / 2;
             if (reverse !== this.editingStartPoint) {
                 PlanController.reverseDimensionLine(this.newDimensionLine!); // V4-T9-P13
                 this.editingStartPoint = !this.editingStartPoint;
@@ -11343,9 +11343,9 @@ namespace PlanController {
             }
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (this.newDimensionLine == null && clickCount === 2) {
-                const dimensionLine: DimensionLine | null = this.__parent.getMeasuringDimensionLineAt(x, y, this.magnetismEnabled);
+                const dimensionLine = this.__parent.getMeasuringDimensionLineAt(x, y, this.magnetismEnabled);
                 if (dimensionLine != null) {
                     this.newDimensionLine = this.__parent.createDimensionLine(dimensionLine.getXStart(), dimensionLine.getYStart(), dimensionLine.getXEnd(), dimensionLine.getYEnd(), dimensionLine.getOffset());
                     if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
@@ -11361,20 +11361,20 @@ namespace PlanController {
                     this.validateDrawnDimensionLine();
                 } else {
                     this.offsetChoice = true;
-                    const planView: PlanView = this.__parent.getView();
+                    const planView = this.__parent.getView();
                     planView.setCursor(PlanView.CursorType.HEIGHT);
                     planView.deleteFeedback();
                 }
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH && this.newDimensionLine != null) {
                 this.validateDrawnDimensionLine();
             }
         }
 
-        private validateDrawnDimensionLine() {
+        private validateDrawnDimensionLine(): void {
             this.__parent.selectItem(this.newDimensionLine!); // V4-T9-P13
             this.__parent.postCreateDimensionLines([this.newDimensionLine!], this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection); // V4-T9-P13
             this.newDimensionLine = null;
@@ -11385,8 +11385,8 @@ namespace PlanController {
             }
         }
 
-        public setEditionActivated(editionActivated: boolean) {
-            const planView: PlanView = this.__parent.getView();
+        public setEditionActivated(editionActivated: boolean): void {
+            const planView = this.__parent.getView();
             if (editionActivated) {
                 planView.deleteFeedback();
                 if (this.newDimensionLine == null) {
@@ -11399,8 +11399,8 @@ namespace PlanController {
                 this.showDimensionLineFeedback();
             } else {
                 if (this.newDimensionLine == null) {
-                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
-                    const defaultLength: number = lengthUnit.isMetric() ? 100 : Math.fround(LengthUnit.footToCentimeter(3)); // Java's float (PlanController.java:13002, defect 522)
+                    const lengthUnit = this.__parent.planPreferences.getLengthUnit();
+                    const defaultLength = lengthUnit.isMetric() ? 100 : Math.fround(LengthUnit.footToCentimeter(3)); // Java's float (PlanController.java:13002, defect 522)
                     this.newDimensionLine = this.__parent.createDimensionLine(this.xStart, this.yStart, this.xStart + defaultLength, this.yStart, 0);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
@@ -11413,9 +11413,9 @@ namespace PlanController {
             }
         }
 
-        public updateEditableProperty(editableProperty: string, value: number | null) {
+        public updateEditableProperty(editableProperty: string, value: number | null): void {
             // Java's float maximum length and floatValue, minimum, differences and casts (PlanController.java:13018-13066, defect 522)
-            const maximumLength: number = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
+            const maximumLength = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
             if (this.newDimensionLine == null) {
                 switch(editableProperty) {
                 case "X":
@@ -11429,7 +11429,7 @@ namespace PlanController {
                 }
             } else if (this.offsetChoice) {
                 if (editableProperty === "OFFSET") {
-                    let offset: number = value != null ? value : 0;
+                    let offset = value != null ? value : 0;
                     offset = Math.max(-maximumLength, Math.min(offset, maximumLength));
                     this.newDimensionLine.setOffset(offset);
                 }
@@ -11438,15 +11438,15 @@ namespace PlanController {
                 let newY: number;
                 switch(editableProperty) {
                 case "LENGTH":
-                    let length: number = value != null ? Math.fround(value) : 0;
+                    let length = value != null ? Math.fround(value) : 0;
                     length = Math.max(Math.fround(0.001), Math.min(length, maximumLength));
-                    let dimensionLineAngle: number = this.getDimensionLineAngle();
+                    let dimensionLineAngle = this.getDimensionLineAngle();
                     newX = this.xStart + length * Math.cos(dimensionLineAngle);
                     newY = this.yStart - length * Math.sin(dimensionLineAngle);
                     break;
                 case "ANGLE":
                     dimensionLineAngle = Math.toRadians(value != null ? Math.fround(value) : 0);
-                    const dimensionLineLength: number = this.newDimensionLine.getLength();
+                    const dimensionLineLength = this.newDimensionLine.getLength();
                     newX = this.xStart + dimensionLineLength * Math.cos(dimensionLineAngle);
                     newY = this.yStart - dimensionLineLength * Math.sin(dimensionLineAngle);
                     break;
@@ -11464,8 +11464,8 @@ namespace PlanController {
             this.showDimensionLineFeedback();
         }
 
-        private showDimensionLineFeedback() {
-            const planView: PlanView = this.__parent.getView();
+        private showDimensionLineFeedback(): void {
+            const planView = this.__parent.getView();
             if (this.newDimensionLine == null) {
                 if (this.__parent.feedbackDisplayed) {
                     planView.setAlignmentFeedback(DimensionLine, null, this.xStart, this.yStart, true);
@@ -11490,19 +11490,19 @@ namespace PlanController {
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.newDimensionLine != null && !this.offsetChoice) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             if (this.newDimensionLine != null) {
                 this.__parent.planHome.deleteDimensionLine(this.newDimensionLine);
             }
@@ -11513,7 +11513,7 @@ namespace PlanController {
             }
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
             this.newDimensionLine = null;
         }
@@ -11565,8 +11565,8 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
-            const planView: PlanView = this.__parent.getView();
+        public enter(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.editingStartPoint = this.selectedDimensionLine === this.__parent.getResizedDimensionLineStartAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
@@ -11581,7 +11581,7 @@ namespace PlanController {
             let xResizePoint: number;
             let yResizePoint: number;
             // Java's float quotient, products, differences and distance (PlanController.java:13195-13237, defect 523)
-            const alpha1: number = Math.fround(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()) / Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart()));
+            const alpha1 = Math.fround(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()) / Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart()));
             if (Math.abs(alpha1) > 100000.0) {
                 xResizePoint = this.__parent.getXLastMousePress();
                 if (this.editingStartPoint) {
@@ -11597,8 +11597,8 @@ namespace PlanController {
                 }
                 yResizePoint = this.__parent.getYLastMousePress();
             } else {
-                const beta1: number = Math.fround(this.__parent.getYLastMousePress() - Math.fround(alpha1 * this.__parent.getXLastMousePress()));
-                const alpha2: number = Math.fround(-1 / alpha1);
+                const beta1 = Math.fround(this.__parent.getYLastMousePress() - Math.fround(alpha1 * this.__parent.getXLastMousePress()));
+                const alpha2 = Math.fround(-1 / alpha1);
                 let beta2: number;
                 if (this.editingStartPoint) {
                     beta2 = Math.fround(this.selectedDimensionLine.getYStart() - Math.fround(alpha2 * this.selectedDimensionLine.getXStart()));
@@ -11625,25 +11625,25 @@ namespace PlanController {
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             // Java's float differences, sums and casts (PlanController.java:13247-13324, defect 523)
-            const xResizePoint: number = Math.fround(x - this.deltaXToResizePoint);
-            const yResizePoint: number = Math.fround(y - this.deltaYToResizePoint);
+            const xResizePoint = Math.fround(x - this.deltaXToResizePoint);
+            const yResizePoint = Math.fround(y - this.deltaYToResizePoint);
             if (this.editingStartPoint) {
-                const distanceFromResizePointToDimensionLineEnd: number = java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd());
-                const distanceFromDimensionLineStartToDimensionLineEnd: number = Math.sqrt(distanceFromResizePointToDimensionLineEnd * distanceFromResizePointToDimensionLineEnd - this.distanceFromResizePointToDimensionBaseLine * this.distanceFromResizePointToDimensionBaseLine);
+                const distanceFromResizePointToDimensionLineEnd = java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd());
+                const distanceFromDimensionLineStartToDimensionLineEnd = Math.sqrt(distanceFromResizePointToDimensionLineEnd * distanceFromResizePointToDimensionLineEnd - this.distanceFromResizePointToDimensionBaseLine * this.distanceFromResizePointToDimensionBaseLine);
                 if (distanceFromDimensionLineStartToDimensionLineEnd > 0) {
-                    let dimensionLineRelativeAngle: number = -Math.atan2(this.distanceFromResizePointToDimensionBaseLine, distanceFromDimensionLineStartToDimensionLineEnd);
+                    let dimensionLineRelativeAngle = -Math.atan2(this.distanceFromResizePointToDimensionBaseLine, distanceFromDimensionLineStartToDimensionLineEnd);
                     if (this.selectedDimensionLine.getOffset() >= 0) {
                         dimensionLineRelativeAngle = -dimensionLineRelativeAngle;
                     }
-                    const resizePointToDimensionLineEndAngle: number = Math.atan2(Math.fround(yResizePoint - this.selectedDimensionLine.getYEnd()), Math.fround(xResizePoint - this.selectedDimensionLine.getXEnd()));
-                    const dimensionLineStartToDimensionLineEndAngle: number = dimensionLineRelativeAngle + resizePointToDimensionLineEndAngle;
-                    let xNewStartPoint: number = Math.fround(this.selectedDimensionLine.getXEnd() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle)));
-                    let yNewStartPoint: number = Math.fround(this.selectedDimensionLine.getYEnd() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle)));
+                    const resizePointToDimensionLineEndAngle = Math.atan2(Math.fround(yResizePoint - this.selectedDimensionLine.getYEnd()), Math.fround(xResizePoint - this.selectedDimensionLine.getXEnd()));
+                    const dimensionLineStartToDimensionLineEndAngle = dimensionLineRelativeAngle + resizePointToDimensionLineEndAngle;
+                    let xNewStartPoint = Math.fround(this.selectedDimensionLine.getXEnd() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle)));
+                    let yNewStartPoint = Math.fround(this.selectedDimensionLine.getYEnd() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle)));
                     if (this.alignmentActivated || this.magnetismEnabled) {
-                        const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), xNewStartPoint, yNewStartPoint, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                        const point = new PlanController.PointWithAngleMagnetism(this.selectedDimensionLine.getXEnd(), this.selectedDimensionLine.getYEnd(), xNewStartPoint, yNewStartPoint, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                         xNewStartPoint = point.getX();
                         yNewStartPoint = point.getY();
                     }
@@ -11656,19 +11656,19 @@ namespace PlanController {
                     planView.deleteFeedback();
                 }
             } else {
-                const distanceFromResizePointToDimensionLineStart: number = java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart());
-                const distanceFromDimensionLineStartToDimensionLineEnd: number = Math.sqrt(distanceFromResizePointToDimensionLineStart * distanceFromResizePointToDimensionLineStart - this.distanceFromResizePointToDimensionBaseLine * this.distanceFromResizePointToDimensionBaseLine);
+                const distanceFromResizePointToDimensionLineStart = java.awt.geom.Point2D.distance(xResizePoint, yResizePoint, this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart());
+                const distanceFromDimensionLineStartToDimensionLineEnd = Math.sqrt(distanceFromResizePointToDimensionLineStart * distanceFromResizePointToDimensionLineStart - this.distanceFromResizePointToDimensionBaseLine * this.distanceFromResizePointToDimensionBaseLine);
                 if (distanceFromDimensionLineStartToDimensionLineEnd > 0) {
-                    let dimensionLineRelativeAngle: number = Math.atan2(this.distanceFromResizePointToDimensionBaseLine, distanceFromDimensionLineStartToDimensionLineEnd);
+                    let dimensionLineRelativeAngle = Math.atan2(this.distanceFromResizePointToDimensionBaseLine, distanceFromDimensionLineStartToDimensionLineEnd);
                     if (this.selectedDimensionLine.getOffset() >= 0) {
                         dimensionLineRelativeAngle = -dimensionLineRelativeAngle;
                     }
-                    const resizePointToDimensionLineStartAngle: number = Math.atan2(Math.fround(yResizePoint - this.selectedDimensionLine.getYStart()), Math.fround(xResizePoint - this.selectedDimensionLine.getXStart()));
-                    const dimensionLineStartToDimensionLineEndAngle: number = dimensionLineRelativeAngle + resizePointToDimensionLineStartAngle;
-                    let xNewEndPoint: number = Math.fround(this.selectedDimensionLine.getXStart() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle)));
-                    let yNewEndPoint: number = Math.fround(this.selectedDimensionLine.getYStart() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle)));
+                    const resizePointToDimensionLineStartAngle = Math.atan2(Math.fround(yResizePoint - this.selectedDimensionLine.getYStart()), Math.fround(xResizePoint - this.selectedDimensionLine.getXStart()));
+                    const dimensionLineStartToDimensionLineEndAngle = dimensionLineRelativeAngle + resizePointToDimensionLineStartAngle;
+                    let xNewEndPoint = Math.fround(this.selectedDimensionLine.getXStart() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.cos(dimensionLineStartToDimensionLineEndAngle)));
+                    let yNewEndPoint = Math.fround(this.selectedDimensionLine.getYStart() + Math.fround(distanceFromDimensionLineStartToDimensionLineEnd * Math.sin(dimensionLineStartToDimensionLineEndAngle)));
                     if (this.alignmentActivated || this.magnetismEnabled) {
-                        const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), xNewEndPoint, yNewEndPoint, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                        const point = new PlanController.PointWithAngleMagnetism(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), xNewEndPoint, yNewEndPoint, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                         xNewEndPoint = point.getX();
                         yNewEndPoint = point.getY();
                     }
@@ -11688,8 +11688,8 @@ namespace PlanController {
          * Swaps start and end point of the dimension line if needed
          * to ensure its text is never upside down.
          */
-        private updateReversedDimensionLine() {
-            const angle: number = this.getDimensionLineAngle();
+        private updateReversedDimensionLine(): void {
+            const angle = this.getDimensionLineAngle();
             if (angle < -Math.PI / 2 || angle > Math.PI / 2) {
                 PlanController.reverseDimensionLine(this.selectedDimensionLine);
                 this.editingStartPoint = !this.editingStartPoint;
@@ -11705,22 +11705,22 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postDimensionLineResize(this.selectedDimensionLine, this.oldX, this.oldY, this.editingStartPoint, this.reversedDimensionLine);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             if (this.reversedDimensionLine) {
                 PlanController.reverseDimensionLine(this.selectedDimensionLine);
                 this.editingStartPoint = !this.editingStartPoint;
@@ -11729,8 +11729,8 @@ namespace PlanController {
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.deleteFeedback();
             planView.setResizeIndicatorVisible(false);
         }
@@ -11770,25 +11770,25 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.oldOffset = this.selectedDimensionLine.getOffset();
-            const angle: number = this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart() ? Math.atan2(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()), Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart())) : this.selectedDimensionLine.getPitch();
+            const angle = this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart() ? Math.atan2(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()), Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart())) : this.selectedDimensionLine.getPitch();
             // Java's float casts, products, sums and differences (PlanController.java:13421-13430, defect 524)
-            const dx: number = Math.fround(Math.fround(-Math.sin(angle)) * this.oldOffset);
-            const dy: number = Math.fround(Math.fround(Math.cos(angle)) * this.oldOffset);
-            const xMiddle: number = Math.fround(Math.fround(this.selectedDimensionLine.getXStart() + this.selectedDimensionLine.getXEnd()) / 2 + dx);
-            const yMiddle: number = Math.fround(Math.fround(this.selectedDimensionLine.getYStart() + this.selectedDimensionLine.getYEnd()) / 2 + dy);
+            const dx = Math.fround(Math.fround(-Math.sin(angle)) * this.oldOffset);
+            const dy = Math.fround(Math.fround(Math.cos(angle)) * this.oldOffset);
+            const xMiddle = Math.fround(Math.fround(this.selectedDimensionLine.getXStart() + this.selectedDimensionLine.getXEnd()) / 2 + dx);
+            const yMiddle = Math.fround(Math.fround(this.selectedDimensionLine.getYStart() + this.selectedDimensionLine.getYEnd()) / 2 + dy);
             this.deltaXToOffsetPoint = Math.fround(this.__parent.getXLastMousePress() - xMiddle);
             this.deltaYToOffsetPoint = Math.fround(this.__parent.getYLastMousePress() - yMiddle);
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float differences (PlanController.java:13448-13449, defect 524); the distance takes no round: setOffset rounds the product with -1, 0 or 1, and 0 times a finite float is a zero on both sides (a sign of 0 comes from a point on the line to within double rounding, which is not a distance of at most 1 at large coordinates; V4-T7-2)
-            const newX: number = Math.fround(x - this.deltaXToOffsetPoint);
-            const newY: number = Math.fround(y - this.deltaYToOffsetPoint);
+            const newX = Math.fround(x - this.deltaXToOffsetPoint);
+            const newY = Math.fround(y - this.deltaYToOffsetPoint);
             let distanceToDimensionLine: number;
             let relativeCCW: number;
             if (this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart()) {
@@ -11804,17 +11804,17 @@ namespace PlanController {
             this.__parent.getView().makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postDimensionLineOffset(this.selectedDimensionLine, this.oldOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedDimensionLine.setOffset(this.oldOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -11858,7 +11858,7 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             // Java's float differences and cast (PlanController.java:13515-13516, defect 525)
             this.pitchMousePress = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedDimensionLine.getXStart())));
@@ -11868,13 +11868,13 @@ namespace PlanController {
             this.__parent.getView().setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (x !== this.selectedDimensionLine.getXStart() || y !== this.selectedDimensionLine.getYStart()) {
                 // Java's float differences, cast, sums, step, quotient and product (PlanController.java:13535-13545, defect 525)
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - y), Math.fround(x - this.selectedDimensionLine.getXStart())));
-                let newPitch: number = Math.fround((Math.fround(Math.fround(this.oldPitch - angleMouseMove) + this.pitchMousePress) + 2 * Math.PI) % (2 * Math.PI));
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - y), Math.fround(x - this.selectedDimensionLine.getXStart())));
+                let newPitch = Math.fround((Math.fround(Math.fround(this.oldPitch - angleMouseMove) + this.pitchMousePress) + 2 * Math.PI) % (2 * Math.PI));
                 if (this.alignmentActivated || this.magnetismEnabled) {
-                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_COUNT);
+                    const angleStep = Math.fround(2 * Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_COUNT);
                     newPitch = Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:13545, defect 526)
                 }
                 this.selectedDimensionLine.setPitch(newPitch);
@@ -11882,27 +11882,27 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postDimensionLinePitchRotation(this.selectedDimensionLine, this.oldPitch);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedDimensionLine.setPitch(this.oldPitch);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -11939,18 +11939,18 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.oldHeight = Math.fround(this.selectedDimensionLine.getElevationEnd() - this.selectedDimensionLine.getElevationStart()); // Java's float difference (PlanController.java:13607, defect 527)
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float differences and its length unit's floats (PlanController.java:13621-13628, defect 527)
-            const deltaY: number = Math.fround(y - this.__parent.getYLastMousePress());
-            let newHeight: number = Math.max(Math.fround(this.oldHeight - deltaY), 0.0);
+            const deltaY = Math.fround(y - this.__parent.getYLastMousePress());
+            let newHeight = Math.max(Math.fround(this.oldHeight - deltaY), 0.0);
             if (this.magnetismEnabled) {
                 newHeight = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newHeight, this.__parent.planView!.getPixelLength())); // V4-T9-P12
             }
@@ -11959,22 +11959,22 @@ namespace PlanController {
             this.__parent.getView().makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postDimensionLineHeight(this.selectedDimensionLine, this.oldHeight);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedDimensionLine.setElevationEnd(this.selectedDimensionLine.getElevationStart() + this.oldHeight);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -12014,23 +12014,23 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.elevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
             this.oldElevation = this.selectedDimensionLine.getElevationStart();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldElevation), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             // Java's float differences and its length unit's floats (PlanController.java:13722-13729, defect 528)
-            const deltaY: number = Math.fround(y - this.__parent.getYLastMousePress());
-            let newElevation: number = Math.max(Math.fround(this.oldElevation - deltaY), 0.0);
+            const deltaY = Math.fround(y - this.__parent.getYLastMousePress());
+            let newElevation = Math.max(Math.fround(this.oldElevation - deltaY), 0.0);
             if (this.magnetismEnabled) {
                 newElevation = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength()));
             }
@@ -12042,23 +12042,23 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postDimensionLineElevation(this.selectedDimensionLine, this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedDimensionLine.setElevationStart(this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -12088,7 +12088,7 @@ namespace PlanController {
 
         private roomSideAngleToolTipFeedback: string | null = null;
 
-        public enter() {
+        public enter(): void {
             this.roomSideLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "roomSideLengthToolTipFeedback");
             try {
                 this.roomDiagonalLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "roomDiagonalLengthToolTipFeedback");
@@ -12101,11 +12101,11 @@ namespace PlanController {
         }
 
         protected getToolTipFeedbackText(room: Room, pointIndex: number): string {
-            const length: number = this.getRoomSideLength(room, pointIndex);
-            const angle: number = this.getRoomSideAngle(room, pointIndex);
-            let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.roomSideLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(length));
+            const length = this.getRoomSideLength(room, pointIndex);
+            const angle = this.getRoomSideAngle(room, pointIndex);
+            let toolTipFeedbackText = "<html>" + CoreTools.format(this.roomSideLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(length));
             if (this.roomDiagonalLengthToolTipFeedback != null && this.roomDiagonalLengthToolTipFeedback.length > 0 && room.getPointCount() > 2) {
-                const diagonalLength: number = this.getRoomDiagonalLength(room, pointIndex);
+                const diagonalLength = this.getRoomDiagonalLength(room, pointIndex);
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.roomDiagonalLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(diagonalLength));
             }
             if (this.roomSideAngleToolTipFeedback != null && this.roomSideAngleToolTipFeedback.length > 0) {
@@ -12116,34 +12116,34 @@ namespace PlanController {
 
         protected getRoomSideLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
-            const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
+            const previousPoint = points[(pointIndex + points.length - 1) % points.length];
             return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:13896, defect 529)
         }
 
         protected getRoomDiagonalLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             if (points.length > 2) {
-                const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
+                const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
                 return Math.fround(java.awt.geom.Point2D.distance(points[pointIndex][0], points[pointIndex][1], previousPreviousPoint[0], previousPreviousPoint[1])); // Java's (float) cast (PlanController.java:13903, defect 529)
             } else {
                 throw new IllegalArgumentException("Room doesn\'t have at least 3 points");
             }
         }
 
-        protected getTriangulationDimensionLines(room: Room, pointIndex: number): Array<DimensionLine> {
+        protected getTriangulationDimensionLines(room: Room, pointIndex: number): DimensionLine[] {
             const points: number[][] = room.getPoints();
-            const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-            const dimensionLines: Array<DimensionLine> = [];
-            const offset: number = 20 / this.__parent.getView().getScale();
+            const previousPoint = points[(pointIndex + points.length - 1) % points.length];
+            const dimensionLines: DimensionLine[] = [];
+            const offset = 20 / this.__parent.getView().getScale();
             if (!Arrays.equals(points[pointIndex], previousPoint)) {
                 dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, points[pointIndex], this.isDimensionInsideRoom(room, previousPoint, points[pointIndex]) ? -offset : offset, false));
             }
             if (points.length > 2) {
-                const nextPoint: number[] = points[pointIndex + 1 < points.length ? pointIndex + 1 : 0];
+                const nextPoint = points[pointIndex + 1 < points.length ? pointIndex + 1 : 0];
                 if (!Arrays.equals(points[pointIndex], nextPoint)) {
                     dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], nextPoint, this.isDimensionInsideRoom(room, points[pointIndex], nextPoint) ? -offset : offset, false));
                 }
-                const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
+                const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
                 if (points.length === 3) {
                     dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, previousPreviousPoint, this.isDimensionInsideRoom(room, previousPoint, previousPreviousPoint) ? -offset : offset, false));
                 } else if (!Arrays.equals(points[pointIndex], previousPreviousPoint)) {
@@ -12166,18 +12166,18 @@ namespace PlanController {
          */
         protected getRoomSideAngle(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
-            const point: number[] = points[pointIndex];
-            const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-            const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
+            const point = points[pointIndex];
+            const previousPoint = points[(pointIndex + points.length - 1) % points.length];
+            const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
             // Java's float casts, quotients, products and differences (PlanController.java:13955-13978, defect 529)
-            const sideLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
-            const previousSideLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
+            const sideLength = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
+            const previousSideLength = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
             if (previousPreviousPoint !== point && sideLength !== 0 && previousSideLength !== 0) {
-                const xSideVector: number = Math.fround(Math.fround(point[0] - previousPoint[0]) / sideLength);
-                const ySideVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / sideLength);
-                const xPreviousSideVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSideLength);
-                const yPreviousSideVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSideLength);
-                let sideAngle: number = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))));
+                const xSideVector = Math.fround(Math.fround(point[0] - previousPoint[0]) / sideLength);
+                const ySideVector = Math.fround(Math.fround(point[1] - previousPoint[1]) / sideLength);
+                const xPreviousSideVector = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSideLength);
+                const yPreviousSideVector = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSideLength);
+                let sideAngle = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))));
                 if (sideAngle > 180) {
                     sideAngle -= 360;
                 }
@@ -12190,11 +12190,11 @@ namespace PlanController {
             }
         }
 
-        protected showRoomAngleFeedback(room: Room, pointIndex: number) {
+        protected showRoomAngleFeedback(room: Room, pointIndex: number): void {
             const points: number[][] = room.getPoints();
             if (this.roomSideAngleToolTipFeedback != null && this.roomSideAngleToolTipFeedback.length > 0 && points.length > 2) {
-                const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-                const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
+                const previousPoint = points[(pointIndex + points.length - 1) % points.length];
+                const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
                 if (this.getRoomSideAngle(room, pointIndex) > 0) {
                     this.__parent.getView().setAngleFeedback(previousPoint[0], previousPoint[1], previousPreviousPoint[0], previousPreviousPoint[1], points[pointIndex][0], points[pointIndex][1]);
                 } else {
@@ -12238,20 +12238,20 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             this.oldNameXOffset = this.selectedRoom.getNameXOffset();
             this.oldNameYOffset = this.selectedRoom.getNameYOffset();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.alignmentActivated) {
-                const alignedPoint: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
+                const alignedPoint = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
                 x = alignedPoint.getX();
                 y = alignedPoint.getY();
             }
@@ -12263,23 +12263,23 @@ namespace PlanController {
             this.__parent.getView().makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postRoomNameOffset(this.selectedRoom, this.oldNameXOffset, this.oldNameYOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedRoom.setNameXOffset(this.oldNameXOffset);
             this.selectedRoom.setNameYOffset(this.oldNameYOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -12318,24 +12318,24 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             // Java's float sums, differences and cast (PlanController.java:14652-14675, defect 533)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getNameYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedRoom.getXCenter()) - this.selectedRoom.getNameXOffset())));
             this.oldNameAngle = this.selectedRoom.getNameAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float sums, differences, cast, step, quotient and product (PlanController.java:14652-14675, defect 533)
             if (x !== Math.fround(this.selectedRoom.getXCenter() + this.selectedRoom.getNameXOffset()) || y !== Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getNameYOffset())) {
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getNameYOffset()) - y), Math.fround(Math.fround(x - this.selectedRoom.getXCenter()) - this.selectedRoom.getNameXOffset())));
-                let newAngle: number = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getNameYOffset()) - y), Math.fround(Math.fround(x - this.selectedRoom.getXCenter()) - this.selectedRoom.getNameXOffset())));
+                let newAngle = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
-                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / RoomNameRotationState.STEP_COUNT);
+                    const angleStep = Math.fround(2 * Math.fround(Math.PI) / RoomNameRotationState.STEP_COUNT);
                     newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14675, defect 534)
                 }
                 this.selectedRoom.setNameAngle(newAngle);
@@ -12343,27 +12343,27 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postRoomNameRotation(this.selectedRoom, this.oldNameAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedRoom.setNameAngle(this.oldNameAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -12402,20 +12402,20 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             this.oldAreaXOffset = this.selectedRoom.getAreaXOffset();
             this.oldAreaYOffset = this.selectedRoom.getAreaYOffset();
             this.xLastMouseMove = this.__parent.getXLastMousePress();
             this.yLastMouseMove = this.__parent.getYLastMousePress();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.alignmentActivated) {
-                const alignedPoint: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
+                const alignedPoint = new PlanController.PointWithAngleMagnetism(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), x, y, this.__parent.planPreferences.getLengthUnit(), this.__parent.getView().getPixelLength(), 4);
                 x = alignedPoint.getX();
                 y = alignedPoint.getY();
             }
@@ -12427,23 +12427,23 @@ namespace PlanController {
             this.__parent.getView().makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postRoomAreaOffset(this.selectedRoom, this.oldAreaXOffset, this.oldAreaYOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedRoom.setAreaXOffset(this.oldAreaXOffset);
             this.selectedRoom.setAreaYOffset(this.oldAreaYOffset);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -12482,24 +12482,24 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
             // Java's float sums, differences and cast (PlanController.java:14819-14842, defect 536)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()) - this.__parent.getYLastMousePress()), Math.fround(Math.fround(this.__parent.getXLastMousePress() - this.selectedRoom.getXCenter()) - this.selectedRoom.getAreaXOffset())));
             this.oldAreaAngle = this.selectedRoom.getAreaAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             // Java's float sums, differences, cast, step, quotient and product (PlanController.java:14819-14842, defect 536)
             if (x !== Math.fround(this.selectedRoom.getXCenter() + this.selectedRoom.getAreaXOffset()) || y !== Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset())) {
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()) - y), Math.fround(Math.fround(x - this.selectedRoom.getXCenter()) - this.selectedRoom.getAreaXOffset())));
-                let newAngle: number = Math.fround(Math.fround(this.oldAreaAngle - angleMouseMove) + this.angleMousePress);
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(Math.fround(this.selectedRoom.getYCenter() + this.selectedRoom.getAreaYOffset()) - y), Math.fround(Math.fround(x - this.selectedRoom.getXCenter()) - this.selectedRoom.getAreaXOffset())));
+                let newAngle = Math.fround(Math.fround(this.oldAreaAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
-                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / RoomAreaRotationState.STEP_COUNT);
+                    const angleStep = Math.fround(2 * Math.fround(Math.PI) / RoomAreaRotationState.STEP_COUNT);
                     newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14842, defect 537)
                 }
                 this.selectedRoom.setAreaAngle(newAngle);
@@ -12507,27 +12507,27 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postRoomAreaRotation(this.selectedRoom, this.oldAreaAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedRoom.setAreaAngle(this.oldAreaAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -12550,7 +12550,7 @@ namespace PlanController {
 
         private polylineSegmentAngleToolTipFeedback: string | null = null;
 
-        public enter() {
+        public enter(): void {
             this.polylineSegmentLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "polylineSegmentLengthToolTipFeedback");
             try {
                 this.polylineSegmentAngleToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "polylineSegmentAngleToolTipFeedback");
@@ -12559,9 +12559,9 @@ namespace PlanController {
         }
 
         protected getToolTipFeedbackText(polyline: Polyline, pointIndex: number): string {
-            const length: number = this.getPolylineSegmentLength(polyline, pointIndex);
-            const angle: number = this.getPolylineSegmentAngle(polyline, pointIndex);
-            let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.polylineSegmentLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(length));
+            const length = this.getPolylineSegmentLength(polyline, pointIndex);
+            const angle = this.getPolylineSegmentAngle(polyline, pointIndex);
+            let toolTipFeedbackText = "<html>" + CoreTools.format(this.polylineSegmentLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(length));
             if (this.polylineSegmentAngleToolTipFeedback != null && this.polylineSegmentAngleToolTipFeedback.length > 0) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.polylineSegmentAngleToolTipFeedback, angle);
             }
@@ -12573,7 +12573,7 @@ namespace PlanController {
                 pointIndex++;
             }
             const points: number[][] = polyline.getPoints();
-            const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
+            const previousPoint = points[(pointIndex + points.length - 1) % points.length];
             return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:14961, defect 538)
         }
 
@@ -12585,18 +12585,18 @@ namespace PlanController {
                 pointIndex++;
             }
             const points: number[][] = polyline.getPoints();
-            const point: number[] = points[pointIndex];
-            const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-            const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
+            const point = points[pointIndex];
+            const previousPoint = points[(pointIndex + points.length - 1) % points.length];
+            const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
             // Java's float casts, quotients, products and differences (PlanController.java:14972-14993, defect 538)
-            const segmentLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
-            const previousSegmentLength: number = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
+            const segmentLength = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
+            const previousSegmentLength = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
             if (previousPreviousPoint !== point && segmentLength !== 0 && previousSegmentLength !== 0) {
-                const xSegmentVector: number = Math.fround(Math.fround(point[0] - previousPoint[0]) / segmentLength);
-                const ySegmentVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / segmentLength);
-                const xPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength);
-                const yPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength);
-                let segmentAngle: number = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))));
+                const xSegmentVector = Math.fround(Math.fround(point[0] - previousPoint[0]) / segmentLength);
+                const ySegmentVector = Math.fround(Math.fround(point[1] - previousPoint[1]) / segmentLength);
+                const xPreviousSegmentVector = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength);
+                const yPreviousSegmentVector = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength);
+                let segmentAngle = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))));
                 if (segmentAngle > 180) {
                     segmentAngle -= 360;
                 }
@@ -12609,11 +12609,11 @@ namespace PlanController {
             }
         }
 
-        protected showPolylineAngleFeedback(polyline: Polyline, pointIndex: number) {
+        protected showPolylineAngleFeedback(polyline: Polyline, pointIndex: number): void {
             const points: number[][] = polyline.getPoints();
             if (this.polylineSegmentAngleToolTipFeedback != null && this.polylineSegmentAngleToolTipFeedback.length > 0 && (pointIndex >= 2 || points.length > 2 && polyline.isClosedPath())) {
-                const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
-                const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
+                const previousPoint = points[(pointIndex + points.length - 1) % points.length];
+                const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
                 this.__parent.getView().setAngleFeedback(previousPoint[0], previousPoint[1], previousPreviousPoint[0], previousPreviousPoint[1], points[pointIndex][0], points[pointIndex][1]);
             }
         }
@@ -12657,24 +12657,24 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.selectedLabel = this.__parent.planHome.getSelectedItems()[0] as Label;
             // Java's float differences and cast (PlanController.java:15551-15552, defect 541)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedLabel.getX())));
             this.oldAngle = this.selectedLabel.getAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (x !== this.selectedLabel.getX() || y !== this.selectedLabel.getY()) {
                 // Java's float differences, cast, sums, step, quotient and product (PlanController.java:15569-15577, defect 541)
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - y), Math.fround(x - this.selectedLabel.getX())));
-                let newAngle: number = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - y), Math.fround(x - this.selectedLabel.getX())));
+                let newAngle = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
-                    const angleStep: number = Math.fround(2 * Math.fround(Math.PI) / LabelRotationState.STEP_COUNT);
+                    const angleStep = Math.fround(2 * Math.fround(Math.PI) / LabelRotationState.STEP_COUNT);
                     newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15577, defect 542)
                 }
                 this.selectedLabel.setAngle(newAngle);
@@ -12682,27 +12682,27 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postLabelRotation(this.selectedLabel, this.oldAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedLabel.setAngle(this.oldAngle);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().setResizeIndicatorVisible(false);
         }
 
@@ -12743,29 +12743,29 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.elevationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "elevationToolTipFeedback");
             this.selectedLabel = this.__parent.planHome.getSelectedItems()[0] as Label;
-            const textStyle: TextStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
+            const textStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
             // Java's float sum, quotient and difference (PlanController.java:15657, defect 543)
             this.deltaYToElevationPoint = Math.fround(this.__parent.getYLastMousePress() - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
             this.oldElevation = this.selectedLabel.getElevation();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldElevation), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            const textStyle: TextStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            const textStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
             // Java's float differences and its length unit's floats (PlanController.java:15675-15680, defect 543)
-            const deltaY: number = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
-            let newElevation: number = Math.fround(this.oldElevation - deltaY);
+            const deltaY = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
+            let newElevation = Math.fround(this.oldElevation - deltaY);
             newElevation = Math.min(Math.max(newElevation, 0.0), this.__parent.planPreferences.getLengthUnit().getMaximumElevation());
             if (this.magnetismEnabled) {
                 newElevation = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newElevation, planView.getPixelLength()));
@@ -12777,23 +12777,23 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postLabelElevation(this.selectedLabel, this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedLabel.setElevation(this.oldElevation);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -12837,29 +12837,29 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
             this.selectedCompass = this.__parent.planHome.getSelectedItems()[0] as Compass;
             // Java's float differences and cast (PlanController.java:15755-15756, defect 544)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedCompass.getX())));
             this.oldNorthDirection = this.selectedCompass.getNorthDirection();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldNorthDirection), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (x !== this.selectedCompass.getX() || y !== this.selectedCompass.getY()) {
                 // Java's float differences, cast, sums, step, quotient, product and remainder (PlanController.java:15774-15780, defect 544)
-                const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - y), Math.fround(x - this.selectedCompass.getX())));
-                let newNorthDirection: number = Math.fround(Math.fround(this.oldNorthDirection - angleMouseMove) + this.angleMousePress);
-                const angleStep: number = Math.fround(Math.fround(Math.PI) / 180);
+                const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - y), Math.fround(x - this.selectedCompass.getX())));
+                let newNorthDirection = Math.fround(Math.fround(this.oldNorthDirection - angleMouseMove) + this.angleMousePress);
+                const angleStep = Math.fround(Math.fround(Math.PI) / 180);
                 newNorthDirection = Math.fround(Math.roundToInt(Math.fround(newNorthDirection / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15779, defect 545)
                 newNorthDirection = Math.fround((newNorthDirection + 2 * Math.PI) % (2 * Math.PI));
                 this.selectedCompass.setNorthDirection(newNorthDirection);
-                const planView: PlanView = this.__parent.getView();
+                const planView = this.__parent.getView();
                 planView.makePointVisible(x, y);
                 if (this.__parent.feedbackDisplayed) {
                     planView.setToolTipFeedback(this.getToolTipFeedbackText(newNorthDirection), x, y);
@@ -12867,18 +12867,18 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postCompassRotation(this.selectedCompass, this.oldNorthDirection);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedCompass.setNorthDirection(this.oldNorthDirection);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -12924,27 +12924,27 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             this.resizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "diameterToolTipFeedback");
             this.selectedCompass = this.__parent.planHome.getSelectedItems()[0] as Compass;
             const compassPoints: number[][] = this.selectedCompass.getPoints();
             // Java's float sums, quotients and differences (PlanController.java:15833-15836, defect 546); the halving of a float is exact but for a subnormal sum, which the difference that follows absorbs
-            const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
-            const yMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
+            const xMiddleSecondAndThirdPoint = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
+            const yMiddleSecondAndThirdPoint = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
             this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - xMiddleSecondAndThirdPoint);
             this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - yMiddleSecondAndThirdPoint);
             this.oldDiameter = this.selectedCompass.getDiameter();
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.oldDiameter), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             // Java's float differences, cast, product and its length unit's floats (PlanController.java:15855-15859, defect 546)
-            let newDiameter: number = Math.fround(Math.fround(java.awt.geom.Point2D.distance(this.selectedCompass.getX(), this.selectedCompass.getY(), Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) * 2);
+            let newDiameter = Math.fround(Math.fround(java.awt.geom.Point2D.distance(this.selectedCompass.getX(), this.selectedCompass.getY(), Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) * 2);
             newDiameter = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newDiameter, planView.getPixelLength()));
             newDiameter = Math.min(Math.max(newDiameter, Math.fround(this.__parent.planPreferences.getLengthUnit().getMinimumLength())), Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength() / 10));
             this.selectedCompass.setDiameter(newDiameter);
@@ -12954,18 +12954,18 @@ namespace PlanController {
             }
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postCompassResize(this.selectedCompass, this.oldDiameter);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedCompass.setDiameter(this.oldDiameter);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -12995,7 +12995,7 @@ namespace PlanController {
             return PlanController.Mode.SELECTION;
         }
 
-        public enter() {
+        public enter(): void {
             if (this.__parent.getView() != null) {
                 if (this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH) {
                     this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
@@ -13005,7 +13005,7 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.__parent.getRotatedLabelAt(x, y) != null || this.__parent.getYawRotatedCameraAt(x, y) != null || this.__parent.getPitchRotatedCameraAt(x, y) != null) {
                 this.__parent.getView().setCursor(PlanView.CursorType.ROTATION);
             } else if (this.__parent.getElevatedLabelAt(x, y) != null || this.__parent.getElevatedCameraAt(x, y) != null) {
@@ -13043,7 +13043,7 @@ namespace PlanController {
             }
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (clickCount === 1) {
                 if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
                     this.moveMouse(x, y);
@@ -13114,14 +13114,14 @@ namespace PlanController {
                     }
                 }
             } else if (clickCount === 2) {
-                const item: Selectable | null = this.__parent.getSelectableItemAt(x, y);
+                const item = this.__parent.getSelectableItemAt(x, y);
                 if (!shiftDown && item != null) {
                     this.__parent.modifySelectedItem();
                 }
             }
         }
 
-        public exit() {
+        public exit(): void {
             if (this.__parent.getView() != null) {
                 this.__parent.planHome.removeSelectionListener(this.selectionListener);
                 this.__parent.getView().setResizeIndicatorVisible(false);
@@ -13154,14 +13154,14 @@ namespace PlanController {
             return PlanController.Mode.WALL_CREATION;
         }
 
-        public enter() {
+        public enter(): void {
             this.__parent.getView().setCursor(PlanView.CursorType.DRAW);
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.magnetismEnabled) {
-                const point: PlanController.WallPointWithAngleMagnetism = new PlanController.WallPointWithAngleMagnetism(this.__parent, null, x, y, x, y);
+                const point = new PlanController.WallPointWithAngleMagnetism(this.__parent, null, x, y, x, y);
                 x = point.getX();
                 y = point.getY();
             }
@@ -13170,11 +13170,11 @@ namespace PlanController {
             }
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             this.__parent.setState(this.__parent.getWallDrawingState());
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
             if (editionActivated) {
                 this.__parent.setState(this.__parent.getWallDrawingState());
                 // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (PlanController.java:10370, defect 493)
@@ -13182,14 +13182,14 @@ namespace PlanController {
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
         }
 
@@ -13213,15 +13213,15 @@ namespace PlanController {
             return PlanController.Mode.DIMENSION_LINE_CREATION;
         }
 
-        public enter() {
+        public enter(): void {
             this.__parent.getView().setCursor(PlanView.CursorType.DRAW);
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.__parent.feedbackDisplayed) {
                 this.__parent.getView().setAlignmentFeedback(DimensionLine, null, x, y, false);
-                const dimensionLine: DimensionLine | null = this.__parent.getMeasuringDimensionLineAt(x, y, this.magnetismEnabled);
+                const dimensionLine = this.__parent.getMeasuringDimensionLineAt(x, y, this.magnetismEnabled);
                 if (dimensionLine != null) {
                     this.__parent.getView().setDimensionLinesFeedback([dimensionLine]);
                 } else {
@@ -13230,7 +13230,7 @@ namespace PlanController {
             }
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (clickCount === 1) {
                 if (this.__parent.wasDuplicationActivatedLastMousePress()) {
                     this.__parent.getView().deleteFeedback();
@@ -13241,7 +13241,7 @@ namespace PlanController {
             }
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
             if (editionActivated) {
                 this.__parent.setState(this.__parent.getDimensionLineDrawingState());
                 // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (defect 521)
@@ -13249,14 +13249,14 @@ namespace PlanController {
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
         }
 
@@ -13280,18 +13280,18 @@ namespace PlanController {
             return PlanController.Mode.ROOM_CREATION;
         }
 
-        public enter() {
+        public enter(): void {
             this.__parent.getView().setCursor(PlanView.CursorType.DRAW);
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
             if (this.__parent.feedbackDisplayed && this.magnetismEnabled) {
-                const point: PlanController.PointMagnetizedToClosestWallOrRoomPoint = new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, x, y);
+                const point = new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, x, y);
                 if (point.isMagnetized()) {
                     this.__parent.getView().setAlignmentFeedback(Room, null, point.getX(), point.getY(), point.isMagnetized());
                 } else {
-                    const pointWithAngleMagnetism: PlanController.RoomPointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, null, -1, this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove(), this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
+                    const pointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, null, -1, this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove(), this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
                     this.__parent.getView().setAlignmentFeedback(Room, null, pointWithAngleMagnetism.getX(), pointWithAngleMagnetism.getY(), point.isMagnetized());
                 }
             } else {
@@ -13299,11 +13299,11 @@ namespace PlanController {
             }
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             this.__parent.setState(this.__parent.getRoomDrawingState());
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
             if (editionActivated) {
                 this.__parent.setState(this.__parent.getRoomDrawingState());
                 // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (defect 521)
@@ -13311,14 +13311,14 @@ namespace PlanController {
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
         }
 
@@ -13340,15 +13340,15 @@ namespace PlanController {
             return PlanController.Mode.POLYLINE_CREATION;
         }
 
-        public enter() {
+        public enter(): void {
             this.__parent.getView().setCursor(PlanView.CursorType.DRAW);
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             this.__parent.setState(this.__parent.getPolylineDrawingState());
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
             if (editionActivated) {
                 this.__parent.setState(this.__parent.getPolylineDrawingState());
                 // Java's PlanController.this.setEditionActivated: the controller's, which hands it to the new state (defect 521)
@@ -13374,11 +13374,11 @@ namespace PlanController {
             return PlanController.Mode.LABEL_CREATION;
         }
 
-        public enter() {
+        public enter(): void {
             this.__parent.getView().setCursor(PlanView.CursorType.DRAW);
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             this.__parent.createLabel(x, y);
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -13418,13 +13418,13 @@ namespace PlanController {
 
         private lastWall: Wall | null = null;
 
-        private oldSelection!: Array<Selectable>;
+        private oldSelection!: Selectable[];
 
         private oldBasePlanLocked: boolean = false;
 
         private oldAllLevelsSelection: boolean = false;
 
-        private newWalls!: Array<Wall>;
+        private newWalls!: Wall[];
 
         private magnetismEnabled: boolean = false;
 
@@ -13448,7 +13448,7 @@ namespace PlanController {
             return true;
         }
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             this.escape();
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -13465,7 +13465,7 @@ namespace PlanController {
             }
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.oldSelection = this.__parent.planHome.getSelectedItems();
             this.oldBasePlanLocked = this.__parent.planHome.isBasePlanLocked();
@@ -13485,7 +13485,7 @@ namespace PlanController {
                     this.xStart = this.wallStartAtStart.getXStart();
                     this.yStart = this.wallStartAtStart.getYStart();
                 } else if (this.magnetismEnabled) {
-                    const point: PlanController.WallPointWithAngleMagnetism = new PlanController.WallPointWithAngleMagnetism(this.__parent, null, this.xStart, this.yStart, this.xStart, this.yStart);
+                    const point = new PlanController.WallPointWithAngleMagnetism(this.__parent, null, this.xStart, this.yStart, this.xStart, this.yStart);
                     this.xStart = point.getX();
                     this.yStart = point.getY();
                 }
@@ -13503,16 +13503,16 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             let xEnd: number;
             let yEnd: number;
             if (this.alignmentActivated) {
-                const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.xStart, this.yStart, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                const point = new PlanController.PointWithAngleMagnetism(this.xStart, this.yStart, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                 xEnd = point.getX();
                 yEnd = point.getY();
             } else if (this.magnetismEnabled) {
-                const point: PlanController.WallPointWithAngleMagnetism = new PlanController.WallPointWithAngleMagnetism(this.__parent, this.newWall, this.xStart, this.yStart, x, y);
+                const point = new PlanController.WallPointWithAngleMagnetism(this.__parent, this.newWall, this.xStart, this.yStart, x, y);
                 xEnd = point.getX();
                 yEnd = point.getY();
             } else {
@@ -13555,9 +13555,9 @@ namespace PlanController {
             this.yLastEnd = yEnd;
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (clickCount === 2) {
-                const selectableItem: Selectable | null = this.__parent.getSelectableItemAt(x, y);
+                const selectableItem = this.__parent.getSelectableItemAt(x, y);
                 if (this.newWalls.length === 0 && (selectableItem instanceof Room)) {
                     this.createWallsAroundRoom(selectableItem);
                 } else {
@@ -13589,16 +13589,16 @@ namespace PlanController {
         /**
          * Creates walls around the given <code>room</code>.
          */
-        private createWallsAroundRoom(room: Room) {
+        private createWallsAroundRoom(room: Room): void {
             if (room.isSingular()) {
                 let roomPoints: number[][] = room.getPoints();
-                const pointsList: Array<number[]> = roomPoints.slice(0);
+                const pointsList: number[][] = roomPoints.slice(0);
                 if (!room.isClockwise()) {
                     pointsList.reverse();
                 }
-                for(let i: number = 0; i < pointsList.length; ) {
-                    const point: number[] = pointsList[i];
-                    const nextPoint: number[] = pointsList[(i + 1) % pointsList.length];
+                for(let i = 0; i < pointsList.length; ) {
+                    const point = pointsList[i];
+                    const nextPoint = pointsList[(i + 1) % pointsList.length];
                     if (point[0] === nextPoint[0] && point[1] === nextPoint[1]) {
                         pointsList.splice(i, 1)[0];
                     } else {
@@ -13607,18 +13607,18 @@ namespace PlanController {
                 }
                 roomPoints = pointsList.slice(0);
                 // Java's float half thickness, differences, casts and halves (PlanController.java:10795-10882, defect 495)
-                const halfWallThickness: number = Math.fround(this.__parent.planPreferences.getNewWallThickness() / 2);
+                const halfWallThickness = Math.fround(this.__parent.planPreferences.getNewWallThickness() / 2);
                 const largerRoomPoints: number[][] = [];
-                for(let i: number = 0; i < roomPoints.length; i++) {
-                    const point: number[] = roomPoints[i];
-                    const previousPoint: number[] = roomPoints[(i + roomPoints.length - 1) % roomPoints.length];
-                    const nextPoint: number[] = roomPoints[(i + 1) % roomPoints.length];
-                    const previousAngle: number = Math.atan2(Math.fround(point[0] - previousPoint[0]), Math.fround(previousPoint[1] - point[1]));
-                    let deltaX: number = Math.fround(Math.cos(previousAngle) * halfWallThickness);
-                    let deltaY: number = Math.fround(Math.sin(previousAngle) * halfWallThickness);
+                for(let i = 0; i < roomPoints.length; i++) {
+                    const point = roomPoints[i];
+                    const previousPoint = roomPoints[(i + roomPoints.length - 1) % roomPoints.length];
+                    const nextPoint = roomPoints[(i + 1) % roomPoints.length];
+                    const previousAngle = Math.atan2(Math.fround(point[0] - previousPoint[0]), Math.fround(previousPoint[1] - point[1]));
+                    let deltaX = Math.fround(Math.cos(previousAngle) * halfWallThickness);
+                    let deltaY = Math.fround(Math.sin(previousAngle) * halfWallThickness);
                     const point1: number[] = [Math.fround(previousPoint[0] - deltaX), Math.fround(previousPoint[1] - deltaY)];
                     const point2: number[] = [Math.fround(point[0] - deltaX), Math.fround(point[1] - deltaY)];
-                    const nextAngle: number = Math.atan2(Math.fround(nextPoint[0] - point[0]), Math.fround(point[1] - nextPoint[1]));
+                    const nextAngle = Math.atan2(Math.fround(nextPoint[0] - point[0]), Math.fround(point[1] - nextPoint[1]));
                     deltaX = Math.fround(Math.cos(nextAngle) * halfWallThickness);
                     deltaY = Math.fround(Math.sin(nextAngle) * halfWallThickness);
                     const point3: number[] = [Math.fround(point[0] - deltaX), Math.fround(point[1] - deltaY)];
@@ -13626,17 +13626,17 @@ namespace PlanController {
                     largerRoomPoints[i] = PlanController.computeIntersectionWithPoint1(point1, point2, point3, point4);
                 }
                 let lastWall: Wall | null = null;
-                const wallsArea: java.awt.geom.Area = this.__parent.getWallsArea(false);
+                const wallsArea = this.__parent.getWallsArea(false);
                 const thinThickness: number = 0.05;
-                for(let i: number = 0; i < largerRoomPoints.length; i++) {
-                    const sidePoint: number[] = largerRoomPoints[i];
-                    const nextSidePoint: number[] = largerRoomPoints[(i + 1) % roomPoints.length];
-                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
+                for(let i = 0; i < largerRoomPoints.length; i++) {
+                    const sidePoint = largerRoomPoints[i];
+                    const nextSidePoint = largerRoomPoints[(i + 1) % roomPoints.length];
+                    const lineArea = new java.awt.geom.Area(this.__parent.getPath(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
                     lineArea.subtract(wallsArea);
-                    const newWallPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getAreaPaths(lineArea);
-                    const roomSideWalls: Array<Wall> = [];
-                    let ignoredWall: number = 0;
-                    for(let j: number = 0; j < newWallPaths.length; j++) {
+                    const newWallPaths: java.awt.geom.GeneralPath[] = this.__parent.getAreaPaths(lineArea);
+                    const roomSideWalls: Wall[] = [];
+                    let ignoredWall = 0;
+                    for(let j = 0; j < newWallPaths.length; j++) {
                         let newWallPoints: number[][] = this.__parent.getPathPoints(newWallPaths[j], false);
                         if (newWallPoints.length > 4) {
                             newWallPoints = this.__parent.getPathPoints(newWallPaths[j], true);
@@ -13695,7 +13695,7 @@ namespace PlanController {
             }
         }
 
-        private validateDrawnWalls() {
+        private validateDrawnWalls(): void {
             if (this.newWalls.length > 0) {
                 this.__parent.postCreateWalls(this.newWalls, this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 this.__parent.selectItems(this.newWalls);
@@ -13707,7 +13707,7 @@ namespace PlanController {
             }
         }
 
-        private endWallCreation() {
+        private endWallCreation(): void {
             this.lastWall = this.wallEndAtStart = this.newWall;
             this.wallStartAtStart = null;
             this.xStart = this.newWall!.getXEnd(); // V4-T9-P13
@@ -13716,8 +13716,8 @@ namespace PlanController {
             this.wallArcExtent = null;
         }
 
-        public setEditionActivated(editionActivated: boolean) {
-            const planView: PlanView = this.__parent.getView();
+        public setEditionActivated(editionActivated: boolean): void {
+            const planView = this.__parent.getView();
             if (editionActivated) {
                 planView.deleteFeedback();
                 if (this.newWalls.length === 0 && this.wallEndAtStart == null && this.wallStartAtStart == null) {
@@ -13737,9 +13737,9 @@ namespace PlanController {
                 }
             } else {
                 if (this.newWall == null) {
-                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit = this.__parent.planPreferences.getLengthUnit();
                     // Java's float length and sum (PlanController.java:10977-10978, defect 495)
-                    const defaultLength: number = !lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
+                    const defaultLength = !lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.xLastEnd = Math.fround(this.xStart + defaultLength);
                     this.yLastEnd = this.yStart;
                     this.newWall = this.__parent.createWall(this.xStart, this.yStart, this.xLastEnd, this.yLastEnd, this.wallStartAtStart, this.wallEndAtStart);
@@ -13770,12 +13770,12 @@ namespace PlanController {
             }
         }
 
-        private createNextWall() {
-            const previousWall: Wall = (this.wallEndAtStart != null ? this.wallEndAtStart : this.wallStartAtStart)!; // V4-T9-P14
+        private createNextWall(): void {
+            const previousWall = (this.wallEndAtStart != null ? this.wallEndAtStart : this.wallStartAtStart)!; // V4-T9-P14
             // Java's float differences and casts (PlanController.java:11020-11026, defect 495)
-            let previousWallAngle: number = Math.PI - Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
+            let previousWallAngle = Math.PI - Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
             previousWallAngle -= Math.PI / 2;
-            const previousWallSegmentDistance: number = previousWall.getStartPointToEndPointDistance();
+            const previousWallSegmentDistance = previousWall.getStartPointToEndPointDistance();
             this.xLastEnd = Math.fround(this.xStart + previousWallSegmentDistance * Math.cos(previousWallAngle));
             this.yLastEnd = Math.fround(this.yStart - previousWallSegmentDistance * Math.sin(previousWallAngle));
             this.newWall = this.__parent.createWall(this.xStart, this.yStart, this.xLastEnd, this.yLastEnd, this.wallStartAtStart, previousWall);
@@ -13785,10 +13785,10 @@ namespace PlanController {
             this.__parent.deselectAll();
         }
 
-        public updateEditableProperty(editableProperty: string, value: number | null) {
+        public updateEditableProperty(editableProperty: string, value: number | null): void {
             // Java's floatValue, float maximum length and minimum, differences and casts (PlanController.java:11036-11082, defect 495)
             if (this.newWall == null) {
-                const maximumLength: number = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
+                const maximumLength = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
                 switch(editableProperty) {
                 case "X":
                     this.xStart = value != null ? Math.fround(value) : 0;
@@ -13802,11 +13802,11 @@ namespace PlanController {
             } else {
                 if (editableProperty === "THICKNESS") {
                     // Java's floatValue: setThickness rounds first, and the round commutes with this clamp (fround(0.01) is 0.01f, 1000 a float; V4-T3-F2)
-                    let thickness: number = value != null ? Math.abs(value) : 0;
+                    let thickness = value != null ? Math.abs(value) : 0;
                     thickness = Math.max(0.01, Math.min(thickness, 1000));
                     this.newWall.setThickness(thickness);
                 } else if (editableProperty === "ARC_EXTENT") {
-                    const arcExtent: number = Math.toRadians(value != null ? value : 0);
+                    const arcExtent = Math.toRadians(value != null ? value : 0);
                     // Java's Math.signum(double), which keeps a zero's sign (PlanController.java:11056, defect 496)
                     this.wallArcExtent = Math.fround(Math.signum(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
                     this.newWall.setArcExtent(this.wallArcExtent);
@@ -13817,19 +13817,19 @@ namespace PlanController {
                 } else {
                     switch(editableProperty) {
                     case "LENGTH":
-                        let length: number = value != null ? Math.fround(value) : 0;
+                        let length = value != null ? Math.fround(value) : 0;
                         length = Math.max(Math.fround(0.001), Math.min(length, Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength())));
-                        let wallAngle: number = Math.PI - Math.atan2(Math.fround(this.yStart - this.yLastEnd), Math.fround(this.xStart - this.xLastEnd));
+                        let wallAngle = Math.PI - Math.atan2(Math.fround(this.yStart - this.yLastEnd), Math.fround(this.xStart - this.xLastEnd));
                         this.xLastEnd = Math.fround(this.xStart + length * Math.cos(wallAngle));
                         this.yLastEnd = Math.fround(this.yStart - length * Math.sin(wallAngle));
                         break;
                     case "ANGLE":
                         wallAngle = Math.toRadians(value != null ? value : 0);
-                        const previousWall: Wall | null = this.newWall.getWallAtStart();
+                        const previousWall = this.newWall.getWallAtStart();
                         if (previousWall != null && previousWall.getStartPointToEndPointDistance() > 0) {
                             wallAngle -= Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
                         }
-                        const startPointToEndPointDistance: number = this.newWall.getStartPointToEndPointDistance();
+                        const startPointToEndPointDistance = this.newWall.getStartPointToEndPointDistance();
                         this.xLastEnd = Math.fround(this.xStart + startPointToEndPointDistance * Math.cos(wallAngle));
                         this.yLastEnd = Math.fround(this.yStart - startPointToEndPointDistance * Math.sin(wallAngle));
                         break;
@@ -13845,8 +13845,8 @@ namespace PlanController {
             }
         }
 
-        private showWallFeedback() {
-            const planView: PlanView = this.__parent.getView();
+        private showWallFeedback(): void {
+            const planView = this.__parent.getView();
             if (this.newWall == null) {
                 planView.setAlignmentFeedback(Wall, null, this.xStart, this.yStart, true);
                 planView.makePointVisible(this.xStart, this.yStart);
@@ -13865,23 +13865,23 @@ namespace PlanController {
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.newWall != null) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
             this.roundWall = duplicationActivated;
         }
 
-        public escape() {
+        public escape(): void {
             if (this.newWall != null) {
                 this.__parent.planHome.deleteWall(this.newWall);
                 this.newWalls.splice(this.newWalls.indexOf(this.newWall), 1); // every new wall was added to the list when it was made
@@ -13889,8 +13889,8 @@ namespace PlanController {
             this.validateDrawnWalls();
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.deleteFeedback();
             this.wallStartAtStart = null;
             this.wallEndAtStart = null;
@@ -13942,7 +13942,7 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.selectedWall = this.__parent.planHome.getSelectedItems()[0] as Wall;
             this.startPoint = this.selectedWall === this.__parent.getResizedWallStartAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
@@ -13958,7 +13958,7 @@ namespace PlanController {
             this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.selectedWall, true), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
@@ -13968,19 +13968,19 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             // Java's float differences (PlanController.java:11232-11233, defect 497)
-            let newX: number = Math.fround(x - this.deltaXToResizePoint);
-            let newY: number = Math.fround(y - this.deltaYToResizePoint);
-            const opositeEndX: number = this.startPoint ? this.selectedWall.getXEnd() : this.selectedWall.getXStart();
-            const opositeEndY: number = this.startPoint ? this.selectedWall.getYEnd() : this.selectedWall.getYStart();
+            let newX = Math.fround(x - this.deltaXToResizePoint);
+            let newY = Math.fround(y - this.deltaYToResizePoint);
+            const opositeEndX = this.startPoint ? this.selectedWall.getXEnd() : this.selectedWall.getXStart();
+            const opositeEndY = this.startPoint ? this.selectedWall.getYEnd() : this.selectedWall.getYStart();
             if (this.alignmentActivated) {
-                const point: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(opositeEndX, opositeEndY, newX, newY, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                const point = new PlanController.PointWithAngleMagnetism(opositeEndX, opositeEndY, newX, newY, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                 newX = point.getX();
                 newY = point.getY();
             } else if (this.magnetismEnabled) {
-                const point: PlanController.WallPointWithAngleMagnetism = new PlanController.WallPointWithAngleMagnetism(this.__parent, this.selectedWall, opositeEndX, opositeEndY, newX, newY);
+                const point = new PlanController.WallPointWithAngleMagnetism(this.__parent, this.selectedWall, opositeEndX, opositeEndY, newX, newY);
                 newX = point.getX();
                 newY = point.getY();
             }
@@ -13994,20 +13994,20 @@ namespace PlanController {
             planView.makePointVisible(x, y);
         }
 
-        private getDimensionLinesAlongWall(wall: Wall): Array<DimensionLine> {
-            const dimensionLines: Array<DimensionLine> = [];
+        private getDimensionLinesAlongWall(wall: Wall): DimensionLine[] {
+            const dimensionLines: DimensionLine[] = [];
             if (wall.getArcExtent() == null || wall.getArcExtent() === 0) {
                 // the float 0.01f the lengths are compared with (PlanController.java:11299-11304, defect 497; item 11's :11299 half); the float offset is rounded by
                 // getDimensionLineBetweenPoints, its only receiver (V4-T3-F2)
-                const offset: number = 20 / this.__parent.getView().getScale();
+                const offset = 20 / this.__parent.getView().getScale();
                 const wallPoints: number[][] = wall.getPoints();
-                const roomPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getRoomPathsFromWalls();
-                for(let i: number = 0; i < roomPaths.length; i++) {
+                const roomPaths: java.awt.geom.GeneralPath[] = this.__parent.getRoomPathsFromWalls();
+                for(let i = 0; i < roomPaths.length; i++) {
                     const roomPoints: number[][] = this.__parent.getPathPoints(roomPaths[i], true);
-                    for(let j: number = 0; j < roomPoints.length; j++) {
-                        const startPoint: number[] = roomPoints[j];
-                        const endPoint: number[] = roomPoints[(j + 1) % roomPoints.length];
-                        const segmentPartOfLeftSide: boolean = java.awt.geom.Line2D.ptLineDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], startPoint[0], startPoint[1]) < 1.0E-4 && java.awt.geom.Line2D.ptLineDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], endPoint[0], endPoint[1]) < 1.0E-4;
+                    for(let j = 0; j < roomPoints.length; j++) {
+                        const startPoint = roomPoints[j];
+                        const endPoint = roomPoints[(j + 1) % roomPoints.length];
+                        const segmentPartOfLeftSide = java.awt.geom.Line2D.ptLineDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], startPoint[0], startPoint[1]) < 1.0E-4 && java.awt.geom.Line2D.ptLineDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], endPoint[0], endPoint[1]) < 1.0E-4;
                         let segmentAccepted: boolean;
                         if (segmentPartOfLeftSide) {
                             segmentAccepted = java.awt.geom.Line2D.ptSegDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], startPoint[0], startPoint[1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], endPoint[0], endPoint[1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], wallPoints[0][0], wallPoints[0][1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], wallPoints[1][0], wallPoints[1][1]) < 1.0E-4;
@@ -14019,7 +14019,7 @@ namespace PlanController {
                         }
                     }
                 }
-                for(let i: number = dimensionLines.length - 1; i >= 0; i--) {
+                for(let i = dimensionLines.length - 1; i >= 0; i--) {
                     if (dimensionLines[i].getLength() < Math.fround(0.01)) {
                         dimensionLines.splice(i, 1)[0];
                     }
@@ -14039,28 +14039,28 @@ namespace PlanController {
             return wall.containsPoint(dimensionPoint[0], dimensionPoint[1], 0);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postWallResize(this.selectedWall, this.oldX, this.oldY, this.startPoint);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             PlanController.moveWallPoint(this.selectedWall, this.oldX, this.oldY, this.startPoint);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -14102,24 +14102,24 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.selectedWall = this.__parent.planHome.getSelectedItems()[0] as Wall;
             this.oldArcExtent = this.selectedWall.getArcExtent();
             const wallPoints: number[][] = this.selectedWall.getPoints();
-            let leftSideMiddlePointIndex: number = (wallPoints.length / 4|0);
-            const rightSideMiddlePointIndex: number = wallPoints.length - 1 - leftSideMiddlePointIndex;
+            let leftSideMiddlePointIndex = (wallPoints.length / 4|0);
+            const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
             if (wallPoints.length % 4 === 0) {
                 leftSideMiddlePointIndex--;
             }
             // Java's float sums, halves and differences (PlanController.java:11392-11395, defect 498)
-            const middleX: number = Math.fround(Math.fround(wallPoints[leftSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex][0]) / 2);
-            const middleY: number = Math.fround(Math.fround(wallPoints[leftSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex][1]) / 2);
+            const middleX = Math.fround(Math.fround(wallPoints[leftSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex][0]) / 2);
+            const middleY = Math.fround(Math.fround(wallPoints[leftSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex][1]) / 2);
             this.deltaXToMiddlePoint = Math.fround(this.__parent.getXLastMousePress() - middleX);
             this.deltaYToMiddlePoint = Math.fround(this.__parent.getYLastMousePress() - middleY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.selectedWall, false), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
@@ -14127,12 +14127,12 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             // Java's float cast (PlanController.java:11417, defect 498); the float differences newX and newY are rounded by getArcExtent's entry, their only receiver (V4-T3-F2)
-            const newX: number = x - this.deltaXToMiddlePoint;
-            const newY: number = y - this.deltaYToMiddlePoint;
-            let arcExtent: number = this.getArcExtent(this.selectedWall.getXStart(), this.selectedWall.getYStart(), this.selectedWall.getXEnd(), this.selectedWall.getYEnd(), newX, newY);
+            const newX = x - this.deltaXToMiddlePoint;
+            const newY = y - this.deltaYToMiddlePoint;
+            let arcExtent = this.getArcExtent(this.selectedWall.getXStart(), this.selectedWall.getYStart(), this.selectedWall.getXEnd(), this.selectedWall.getYEnd(), newX, newY);
             if (this.alignmentActivated || this.magnetismEnabled) {
                 arcExtent = Math.fround(Math.toRadians(Number(Math.roundToLong(Math.toDegrees(arcExtent))))); // Java's long Math.round(double) (defect 519)
             }
@@ -14144,28 +14144,28 @@ namespace PlanController {
             planView.makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postWallArcExtent(this.selectedWall, this.oldArcExtent);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedWall.setArcExtent(this.oldArcExtent);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -14191,7 +14191,7 @@ namespace PlanController {
 
         private newPoint: number[] | null = null;
 
-        private oldSelection!: Array<Selectable>;
+        private oldSelection!: Selectable[];
 
         private oldBasePlanLocked: boolean = false;
 
@@ -14215,7 +14215,7 @@ namespace PlanController {
             return true;
         }
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             this.escape();
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -14232,7 +14232,7 @@ namespace PlanController {
             }
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.oldSelection = this.__parent.planHome.getSelectedItems();
             this.oldBasePlanLocked = this.__parent.planHome.isBasePlanLocked();
@@ -14241,12 +14241,12 @@ namespace PlanController {
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
             if (this.magnetismEnabled) {
-                const point: PlanController.PointMagnetizedToClosestWallOrRoomPoint = new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
+                const point = new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
                 if (point.isMagnetized()) {
                     this.xPreviousPoint = point.getX();
                     this.yPreviousPoint = point.getY();
                 } else {
-                    const pointWithAngleMagnetism: PlanController.RoomPointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, null, -1, this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove(), this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
+                    const pointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, null, -1, this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove(), this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
                     this.xPreviousPoint = pointWithAngleMagnetism.getX();
                     this.yPreviousPoint = pointWithAngleMagnetism.getY();
                 }
@@ -14263,24 +14263,24 @@ namespace PlanController {
             this.__parent.deselectAll();
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            let xEnd: number = x;
-            let yEnd: number = y;
-            let magnetizedPoint: boolean = false;
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            let xEnd = x;
+            let yEnd = y;
+            let magnetizedPoint = false;
             if (this.alignmentActivated) {
-                const pointWithAngleMagnetism: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.xPreviousPoint, this.yPreviousPoint, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                const pointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.xPreviousPoint, this.yPreviousPoint, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                 xEnd = pointWithAngleMagnetism.getX();
                 yEnd = pointWithAngleMagnetism.getY();
             } else if (this.magnetismEnabled) {
-                const point: PlanController.PointMagnetizedToClosestWallOrRoomPoint = this.newRoom != null ? new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, this.newRoom, this.newRoom.getPointCount() - 1, x, y) : new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, x, y);
+                const point = this.newRoom != null ? new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, this.newRoom, this.newRoom.getPointCount() - 1, x, y) : new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, x, y);
                 magnetizedPoint = point.isMagnetized();
                 if (magnetizedPoint) {
                     xEnd = point.getX();
                     yEnd = point.getY();
                 } else {
-                    const editedPointIndex: number = this.newRoom != null ? this.newRoom.getPointCount() - 1 : -1;
-                    const pointWithAngleMagnetism: PlanController.RoomPointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, this.newRoom, editedPointIndex, this.xPreviousPoint, this.yPreviousPoint, x, y);
+                    const editedPointIndex = this.newRoom != null ? this.newRoom.getPointCount() - 1 : -1;
+                    const pointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, this.newRoom, editedPointIndex, this.xPreviousPoint, this.yPreviousPoint, x, y);
                     xEnd = pointWithAngleMagnetism.getX();
                     yEnd = pointWithAngleMagnetism.getY();
                 }
@@ -14311,17 +14311,17 @@ namespace PlanController {
          * The new room is added to home and selected
          */
         private createAndSelectRoom(xStart: number, yStart: number, xEnd: number, yEnd: number): Room {
-            const newRoom: Room = this.__parent.createRoom([[xStart, yStart], [xEnd, yEnd]]);
+            const newRoom = this.__parent.createRoom([[xStart, yStart], [xEnd, yEnd]]);
             const insideWallsArea: java.awt.geom.Area | null = this.__parent.getInsideWallsArea();
             newRoom.setCeilingVisible(insideWallsArea.contains(xStart, yStart));
             this.__parent.selectItem(newRoom);
             return newRoom;
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (clickCount === 2) {
                 if (this.newRoom == null) {
-                    const roomPoints: number[][] | null = this.__parent.computeRoomPointsAt(x, y);
+                    const roomPoints = this.__parent.computeRoomPointsAt(x, y);
                     if (roomPoints != null) {
                         this.newRoom = this.__parent.createRoom(roomPoints);
                         this.__parent.selectItem(this.newRoom);
@@ -14333,7 +14333,7 @@ namespace PlanController {
             }
         }
 
-        private validateDrawnRoom() {
+        private validateDrawnRoom(): void {
             if (this.newRoom != null) {
                 const points: number[][] = this.newRoom.getPoints();
                 if (points.length < 3) {
@@ -14349,12 +14349,12 @@ namespace PlanController {
             }
         }
 
-        private endRoomSide() {
+        private endRoomSide(): void {
             if (this.newRoom != null && this.getRoomSideLength(this.newRoom, this.newRoom.getPointCount() - 1) > 0) {
                 this.newPoint = [0, 0];
                 if (this.newRoom.isCeilingVisible()) {
                     const roomPoints: number[][] = this.newRoom.getPoints();
-                    const lastPoint: number[] = roomPoints[roomPoints.length - 1];
+                    const lastPoint = roomPoints[roomPoints.length - 1];
                     if (!this.__parent.getInsideWallsArea().contains(lastPoint[0], lastPoint[1])) {
                         this.newRoom.setCeilingVisible(false);
                     }
@@ -14362,8 +14362,8 @@ namespace PlanController {
             }
         }
 
-        public setEditionActivated(editionActivated: boolean) {
-            const planView: PlanView = this.__parent.getView();
+        public setEditionActivated(editionActivated: boolean): void {
+            const planView = this.__parent.getView();
             if (editionActivated) {
                 planView.deleteFeedback();
                 if (this.newRoom == null) {
@@ -14382,9 +14382,9 @@ namespace PlanController {
                 this.showRoomFeedback();
             } else {
                 if (this.newRoom == null) {
-                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit = this.__parent.planPreferences.getLengthUnit();
                     // Java's float length (PlanController.java:14241-14243, defect 530); the sum takes no round: createRoom's Room rounds its points (V4-T3-F2)
-                    const defaultLength: number = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
+                    const defaultLength = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.newRoom = this.createAndSelectRoom(this.xPreviousPoint, this.yPreviousPoint, this.xPreviousPoint + defaultLength, this.yPreviousPoint);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
@@ -14405,23 +14405,23 @@ namespace PlanController {
             }
         }
 
-        private createNextSide() {
+        private createNextSide(): void {
             const points: number[][] = this.newRoom!.getPoints(); // V4-T9-P13
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
             // Java's float differences (PlanController.java:14261-14262, defect 530)
-            let previousSideAngle: number = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
+            let previousSideAngle = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
             previousSideAngle -= Math.PI / 2;
-            const previousSideLength: number = this.getRoomSideLength(this.newRoom!, points.length - 1); // V4-T9-P13
+            const previousSideLength = this.getRoomSideLength(this.newRoom!, points.length - 1); // V4-T9-P13
             this.newRoom!.addPoint((this.xPreviousPoint + previousSideLength * Math.cos(previousSideAngle)), (this.yPreviousPoint - previousSideLength * Math.sin(previousSideAngle))); // V4-T9-P13
             this.newPoint = null;
             this.lastPointCreationTime = Date.now();
         }
 
-        public updateEditableProperty(editableProperty: string, value: number | null) {
+        public updateEditableProperty(editableProperty: string, value: number | null): void {
             if (this.newRoom == null) {
                 // Java's float maximum length, floatValue, minimum, differences, products and quotient (PlanController.java:14280-14376, defect 530); the new points take no round: setPoint rounds
-                const maximumLength: number = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
+                const maximumLength = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
                 switch(editableProperty) {
                 case "X":
                     this.xPreviousPoint = value != null ? Math.fround(value) : 0;
@@ -14433,28 +14433,28 @@ namespace PlanController {
                     break;
                 }
             } else {
-                const planView: PlanView = this.__parent.getView();
+                const planView = this.__parent.getView();
                 const roomPoints: number[][] = this.newRoom.getPoints();
-                const previousPoint: number[] = roomPoints[roomPoints.length - 2];
-                const point: number[] = roomPoints[roomPoints.length - 1];
+                const previousPoint = roomPoints[roomPoints.length - 2];
+                const point = roomPoints[roomPoints.length - 1];
                 switch(editableProperty) {
                 case "LENGTH":
-                    let sideLength: number = value != null ? Math.fround(value) : 0;
+                    let sideLength = value != null ? Math.fround(value) : 0;
                     sideLength = Math.max(Math.fround(0.001), Math.min(sideLength, Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength())));
-                    let sideAngle: number = Math.PI - Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(previousPoint[0] - point[0]));
-                    let newX: number = previousPoint[0] + sideLength * Math.cos(sideAngle);
-                    let newY: number = previousPoint[1] - sideLength * Math.sin(sideAngle);
+                    let sideAngle = Math.PI - Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(previousPoint[0] - point[0]));
+                    let newX = previousPoint[0] + sideLength * Math.cos(sideAngle);
+                    let newY = previousPoint[1] - sideLength * Math.sin(sideAngle);
                     this.newRoom.setPoint(newX, newY, roomPoints.length - 1);
                     if (roomPoints.length > 2) {
                         planView.setToolTipEditedPropertyValue("DIAGONAL", this.getRoomDiagonalLength(this.newRoom, roomPoints.length - 1));
                     }
                     break;
                 case "DIAGONAL":
-                    const diagonalLength: number = value != null ? Math.fround(value) : 0;
+                    const diagonalLength = value != null ? Math.fround(value) : 0;
                     sideLength = this.getRoomSideLength(this.newRoom, roomPoints.length - 1);
-                    const previousSideLength: number = this.getRoomSideLength(this.newRoom, roomPoints.length - 2);
+                    const previousSideLength = this.getRoomSideLength(this.newRoom, roomPoints.length - 2);
                     if (diagonalLength >= sideLength && diagonalLength <= sideLength + previousSideLength) {
-                        const cosAngle: number = Math.fround(Math.fround(Math.fround(Math.fround(sideLength * sideLength) + Math.fround(previousSideLength * previousSideLength)) - Math.fround(diagonalLength * diagonalLength)) / Math.fround(2 * sideLength * previousSideLength));
+                        const cosAngle = Math.fround(Math.fround(Math.fround(Math.fround(sideLength * sideLength) + Math.fround(previousSideLength * previousSideLength)) - Math.fround(diagonalLength * diagonalLength)) / Math.fround(2 * sideLength * previousSideLength));
                         sideAngle = Math.signum(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
                         // a room of two points has no roomPoints [length - 3]: Java's ArrayIndexOutOfBoundsException (PlanController.java:14329-14330, defect 547)
                         sideAngle -= Math.atan2(Math.fround(roomPoints[Objects.checkArrayIndex(roomPoints.length - 3, roomPoints.length)][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
@@ -14484,8 +14484,8 @@ namespace PlanController {
             this.showRoomFeedback();
         }
 
-        private showRoomFeedback() {
-            const planView: PlanView = this.__parent.getView();
+        private showRoomFeedback(): void {
+            const planView = this.__parent.getView();
             if (this.newRoom == null) {
                 if (this.__parent.feedbackDisplayed) {
                     planView.setAlignmentFeedback(Room, null, this.xPreviousPoint, this.yPreviousPoint, true);
@@ -14493,38 +14493,38 @@ namespace PlanController {
                 planView.makePointVisible(this.xPreviousPoint, this.yPreviousPoint);
             } else {
                 const roomPoints: number[][] = this.newRoom.getPoints();
-                const editedPoint: number[] = roomPoints[roomPoints.length - 1];
+                const editedPoint = roomPoints[roomPoints.length - 1];
                 if (this.__parent.feedbackDisplayed) {
                     planView.setAlignmentFeedback(Room, this.newRoom, editedPoint[0], editedPoint[1], false);
                     this.showRoomAngleFeedback(this.newRoom, roomPoints.length - 1);
                     planView.setDimensionLinesFeedback(this.getTriangulationDimensionLines(this.newRoom, roomPoints.length - 1));
                 }
-                const previousPoint: number[] = roomPoints[roomPoints.length - 2];
+                const previousPoint = roomPoints[roomPoints.length - 2];
                 planView.makePointVisible(previousPoint[0], previousPoint[1]);
                 planView.makePointVisible(editedPoint[0], editedPoint[1]);
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.newRoom != null) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             if (this.newRoom != null && this.newPoint == null) {
                 this.newRoom.removePoint(this.newRoom.getPointCount() - 1);
             }
             this.validateDrawnRoom();
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
             this.newRoom = null;
             this.newPoint = null;
@@ -14571,10 +14571,10 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.selectedRoom = this.__parent.planHome.getSelectedItems()[0] as Room;
-            const margin: number = this.__parent.getIndicatorMargin();
+            const margin = this.__parent.getIndicatorMargin();
             this.roomPointIndex = this.selectedRoom.getPointIndexAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), margin);
             const roomPoints: number[][] = this.selectedRoom.getPoints();
             this.oldX = roomPoints[this.roomPointIndex][0];
@@ -14584,7 +14584,7 @@ namespace PlanController {
             this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
             if (this.__parent.feedbackDisplayed) {
                 planView.setToolTipFeedback(this.getToolTipFeedbackText(this.selectedRoom, this.roomPointIndex), this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
@@ -14593,28 +14593,28 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
             // Java's float differences, handed to the magnetism as floats (PlanController.java:14478-14479, defect 531)
-            let newX: number = Math.fround(x - this.deltaXToResizePoint);
-            let newY: number = Math.fround(y - this.deltaYToResizePoint);
+            let newX = Math.fround(x - this.deltaXToResizePoint);
+            let newY = Math.fround(y - this.deltaYToResizePoint);
             const roomPoints: number[][] = this.selectedRoom.getPoints();
-            const previousPointIndex: number = this.roomPointIndex === 0 ? roomPoints.length - 1 : this.roomPointIndex - 1;
-            const xPreviousPoint: number = roomPoints[previousPointIndex][0];
-            const yPreviousPoint: number = roomPoints[previousPointIndex][1];
-            let magnetizedPoint: boolean = false;
+            const previousPointIndex = this.roomPointIndex === 0 ? roomPoints.length - 1 : this.roomPointIndex - 1;
+            const xPreviousPoint = roomPoints[previousPointIndex][0];
+            const yPreviousPoint = roomPoints[previousPointIndex][1];
+            let magnetizedPoint = false;
             if (this.alignmentActivated) {
-                const pointWithAngleMagnetism: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(xPreviousPoint, yPreviousPoint, newX, newY, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                const pointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(xPreviousPoint, yPreviousPoint, newX, newY, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                 newX = pointWithAngleMagnetism.getX();
                 newY = pointWithAngleMagnetism.getY();
             } else if (this.magnetismEnabled) {
-                const point: PlanController.PointMagnetizedToClosestWallOrRoomPoint = new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, this.selectedRoom, this.roomPointIndex, newX, newY);
+                const point = new PlanController.PointMagnetizedToClosestWallOrRoomPoint(this.__parent, this.selectedRoom, this.roomPointIndex, newX, newY);
                 magnetizedPoint = point.isMagnetized();
                 if (magnetizedPoint) {
                     newX = point.getX();
                     newY = point.getY();
                 } else {
-                    const pointWithAngleMagnetism: PlanController.RoomPointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, this.selectedRoom, this.roomPointIndex, xPreviousPoint, yPreviousPoint, newX, newY);
+                    const pointWithAngleMagnetism = new PlanController.RoomPointWithAngleMagnetism(this.__parent, this.selectedRoom, this.roomPointIndex, xPreviousPoint, yPreviousPoint, newX, newY);
                     newX = pointWithAngleMagnetism.getX();
                     newY = pointWithAngleMagnetism.getY();
                 }
@@ -14629,28 +14629,28 @@ namespace PlanController {
             planView.makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postRoomResize(this.selectedRoom, this.oldX, this.oldY, this.roomPointIndex);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             PlanController.moveRoomPoint(this.selectedRoom, this.oldX, this.oldY, this.roomPointIndex);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
@@ -14676,7 +14676,7 @@ namespace PlanController {
 
         private newPoint: number[] | null = null;
 
-        private oldSelection!: Array<Selectable>;
+        private oldSelection!: Selectable[];
 
         private oldBasePlanLocked: boolean = false;
 
@@ -14702,7 +14702,7 @@ namespace PlanController {
             return true;
         }
 
-        public setMode(mode: PlanController.Mode) {
+        public setMode(mode: PlanController.Mode): void {
             this.escape();
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -14719,7 +14719,7 @@ namespace PlanController {
             }
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.oldSelection = this.__parent.planHome.getSelectedItems();
             this.oldBasePlanLocked = this.__parent.planHome.isBasePlanLocked();
@@ -14733,12 +14733,12 @@ namespace PlanController {
             this.__parent.deselectAll();
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            let xEnd: number = x;
-            let yEnd: number = y;
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            let xEnd = x;
+            let yEnd = y;
             if (this.alignmentActivated || this.magnetismEnabled) {
-                const pointWithAngleMagnetism: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.xPreviousPoint, this.yPreviousPoint, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                const pointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(this.xPreviousPoint, this.yPreviousPoint, x, y, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                 xEnd = pointWithAngleMagnetism.getX();
                 yEnd = pointWithAngleMagnetism.getY();
             }
@@ -14771,7 +14771,7 @@ namespace PlanController {
          * The new polyline is added to home and selected
          */
         private createAndSelectPolyline(xStart: number, yStart: number, xEnd: number, yEnd: number): Polyline {
-            const newPolyline: Polyline = this.__parent.createPolyline([[xStart, yStart], [xEnd, yEnd]]);
+            const newPolyline = this.__parent.createPolyline([[xStart, yStart], [xEnd, yEnd]]);
             if (this.curvedPolyline) {
                 newPolyline.setJoinStyle(Polyline.JoinStyle.CURVED);
             }
@@ -14779,10 +14779,10 @@ namespace PlanController {
             return newPolyline;
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, duplicationActivated: boolean): void {
             if (clickCount === 2) {
                 if (this.newPolyline != null) {
-                    const pointIndex: number = this.newPolyline.getPointIndexAt(x, y, this.__parent.getSelectionMargin());
+                    const pointIndex = this.newPolyline.getPointIndexAt(x, y, this.__parent.getSelectionMargin());
                     if (pointIndex === 0) {
                         this.newPolyline.removePoint(this.newPolyline.getPointCount() - 1);
                         this.newPolyline.setClosedPath(true);
@@ -14800,7 +14800,7 @@ namespace PlanController {
             }
         }
 
-        private validateDrawnPolyline() {
+        private validateDrawnPolyline(): void {
             if (this.newPolyline != null) {
                 const points: number[][] = this.newPolyline.getPoints();
                 if (points.length < 2) {
@@ -14816,7 +14816,7 @@ namespace PlanController {
             }
         }
 
-        private endPolylineSegment() {
+        private endPolylineSegment(): void {
             if (this.newPolyline != null && this.getPolylineSegmentLength(this.newPolyline, this.newPolyline.getPointCount() - 1) > 0) {
                 this.newPoint = [0, 0];
                 if (this.newPolyline.getPointCount() <= 2 && this.curvedPolyline && this.newPolyline.getJoinStyle() !== Polyline.JoinStyle.CURVED) {
@@ -14825,8 +14825,8 @@ namespace PlanController {
             }
         }
 
-        public setEditionActivated(editionActivated: boolean) {
-            const planView: PlanView = this.__parent.getView();
+        public setEditionActivated(editionActivated: boolean): void {
+            const planView = this.__parent.getView();
             if (editionActivated) {
                 planView.deleteFeedback();
                 if (this.newPolyline == null) {
@@ -14841,9 +14841,9 @@ namespace PlanController {
                 this.showPolylineFeedback();
             } else {
                 if (this.newPolyline == null) {
-                    const lengthUnit: LengthUnit = this.__parent.planPreferences.getLengthUnit();
+                    const lengthUnit = this.__parent.planPreferences.getLengthUnit();
                     // Java's float length (PlanController.java:15225-15227, defect 539); the sum takes no round: the Polyline rounds its points (V4-T3-F2)
-                    const defaultLength: number = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
+                    const defaultLength = lengthUnit.isMetric() ? 300 : Math.fround(LengthUnit.footToCentimeter(10));
                     this.newPolyline = this.createAndSelectPolyline(this.xPreviousPoint, this.yPreviousPoint, this.xPreviousPoint + defaultLength, this.yPreviousPoint);
                     planView.deleteFeedback();
                     this.setEditionActivated(true);
@@ -14865,20 +14865,20 @@ namespace PlanController {
             }
         }
 
-        private createNextSegment() {
+        private createNextSegment(): void {
             const points: number[][] = this.newPolyline!.getPoints(); // V4-T9-P13
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
             // Java's float differences (PlanController.java:15247-15248, defect 539)
-            let previousSegmentAngle: number = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
+            let previousSegmentAngle = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
             previousSegmentAngle -= Math.PI / 2;
-            const previousSegmentLength: number = this.getPolylineSegmentLength(this.newPolyline!, points.length - 1); // V4-T9-P13
+            const previousSegmentLength = this.getPolylineSegmentLength(this.newPolyline!, points.length - 1); // V4-T9-P13
             this.newPolyline!.addPoint((this.xPreviousPoint + previousSegmentLength * Math.cos(previousSegmentAngle)), (this.yPreviousPoint - previousSegmentLength * Math.sin(previousSegmentAngle))); // V4-T9-P13
             this.newPoint = null;
             this.lastPointCreationTime = Date.now();
         }
 
-        public updateEditableProperty(editableProperty: string, value: number | null) {
+        public updateEditableProperty(editableProperty: string, value: number | null): void {
             if (this.newPolyline == null) {
                 switch(editableProperty) {
                 case "X":
@@ -14893,15 +14893,15 @@ namespace PlanController {
                 }
             } else {
                 const points: number[][] = this.newPolyline.getPoints();
-                const previousPoint: number[] = points[points.length - 2];
-                const point: number[] = points[points.length - 1];
+                const previousPoint = points[points.length - 2];
+                const point = points[points.length - 1];
                 let newX: number;
                 let newY: number;
                 switch(editableProperty) {
                 case "LENGTH":
-                    let length: number = value != null ? Math.fround(value) : 0;
+                    let length = value != null ? Math.fround(value) : 0;
                     length = Math.max(Math.fround(0.001), Math.min(length, Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength())));
-                    let segmentAngle: number = Math.PI - Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(previousPoint[0] - point[0]));
+                    let segmentAngle = Math.PI - Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(previousPoint[0] - point[0]));
                     newX = previousPoint[0] + length * Math.cos(segmentAngle);
                     newY = previousPoint[1] - length * Math.sin(segmentAngle);
                     break;
@@ -14910,7 +14910,7 @@ namespace PlanController {
                     if (points.length > 2) {
                         segmentAngle -= Math.atan2(Math.fround(points[points.length - 3][1] - previousPoint[1]), Math.fround(points[points.length - 3][0] - previousPoint[0]));
                     }
-                    const segmentLength: number = this.getPolylineSegmentLength(this.newPolyline, points.length - 1);
+                    const segmentLength = this.getPolylineSegmentLength(this.newPolyline, points.length - 1);
                     newX = previousPoint[0] + segmentLength * Math.cos(segmentAngle);
                     newY = previousPoint[1] - segmentLength * Math.sin(segmentAngle);
                     break;
@@ -14922,8 +14922,8 @@ namespace PlanController {
             this.showPolylineFeedback();
         }
 
-        private showPolylineFeedback() {
-            const planView: PlanView = this.__parent.getView();
+        private showPolylineFeedback(): void {
+            const planView = this.__parent.getView();
             if (this.newPolyline == null) {
                 if (this.__parent.feedbackDisplayed) {
                     planView.setAlignmentFeedback(Polyline, null, this.xPreviousPoint, this.yPreviousPoint, true);
@@ -14931,8 +14931,8 @@ namespace PlanController {
                 planView.makePointVisible(this.xPreviousPoint, this.yPreviousPoint);
             } else {
                 const points: number[][] = this.newPolyline.getPoints();
-                const previousPoint: number[] = points[points.length - 2];
-                const editedPoint: number[] = points[points.length - 1];
+                const previousPoint = points[points.length - 2];
+                const editedPoint = points[points.length - 1];
                 if (this.__parent.feedbackDisplayed) {
                     if (this.newPolyline.getJoinStyle() !== Polyline.JoinStyle.CURVED) {
                         this.showPolylineAngleFeedback(this.newPolyline, points.length - 1);
@@ -14944,30 +14944,30 @@ namespace PlanController {
             }
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             if (this.newPolyline != null) {
                 this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
             }
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
             this.curvedPolyline = duplicationActivated;
         }
 
-        public escape() {
+        public escape(): void {
             if (this.newPolyline != null && this.newPoint == null) {
                 this.newPolyline.removePoint(this.newPolyline.getPointCount() - 1);
             }
             this.validateDrawnPolyline();
         }
 
-        public exit() {
+        public exit(): void {
             this.__parent.getView().deleteFeedback();
             this.newPolyline = null;
             this.newPoint = null;
@@ -14986,7 +14986,7 @@ namespace PlanController {
      */
     export class PolylineResizeState extends PlanController.AbstractPolylineState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizeState";
-        private polylines!: Array<Polyline>;
+        private polylines!: Polyline[];
 
         private selectedPolyline!: Polyline;
 
@@ -15016,12 +15016,12 @@ namespace PlanController {
             return true;
         }
 
-        public enter() {
+        public enter(): void {
             super.enter();
             this.selectedPolyline = this.__parent.planHome.getSelectedItems()[0] as Polyline;
             this.polylines = this.__parent.planHome.getPolylines().slice(0);
             this.polylines.splice(this.polylines.indexOf(this.selectedPolyline), 1); // Java's list of the other polylines, which nothing reads (a selected polyline the home does not hold would drop the last one: harmless)
-            const margin: number = this.__parent.getIndicatorMargin();
+            const margin = this.__parent.getIndicatorMargin();
             this.polylinePointIndex = this.selectedPolyline.getPointIndexAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), margin);
             const polylinePoints: number[][] = this.selectedPolyline.getPoints();
             this.oldX = polylinePoints[this.polylinePointIndex][0];
@@ -15031,9 +15031,9 @@ namespace PlanController {
             this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
-            const planView: PlanView = this.__parent.getView();
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
-            const toolTipFeedbackText: string = this.getToolTipFeedbackText(this.selectedPolyline, this.polylinePointIndex);
+            const toolTipFeedbackText = this.getToolTipFeedbackText(this.selectedPolyline, this.polylinePointIndex);
             if (this.__parent.feedbackDisplayed && toolTipFeedbackText != null) {
                 planView.setToolTipFeedback(toolTipFeedbackText, this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
                 if (this.selectedPolyline.getJoinStyle() !== Polyline.JoinStyle.CURVED) {
@@ -15042,16 +15042,16 @@ namespace PlanController {
             }
         }
 
-        public moveMouse(x: number, y: number) {
-            const planView: PlanView = this.__parent.getView();
-            let newX: number = x - this.deltaXToResizePoint;
-            let newY: number = y - this.deltaYToResizePoint;
+        public moveMouse(x: number, y: number): void {
+            const planView = this.__parent.getView();
+            let newX = x - this.deltaXToResizePoint;
+            let newY = y - this.deltaYToResizePoint;
             if (this.alignmentActivated || this.magnetismEnabled) {
                 const polylinePoints: number[][] = this.selectedPolyline.getPoints();
-                const previousPointIndex: number = this.polylinePointIndex === 0 ? (this.selectedPolyline.isClosedPath() ? polylinePoints.length - 1 : 1) : this.polylinePointIndex - 1;
-                const xPreviousPoint: number = polylinePoints[previousPointIndex][0];
-                const yPreviousPoint: number = polylinePoints[previousPointIndex][1];
-                const pointWithAngleMagnetism: PlanController.PointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(xPreviousPoint, yPreviousPoint, newX, newY, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
+                const previousPointIndex = this.polylinePointIndex === 0 ? (this.selectedPolyline.isClosedPath() ? polylinePoints.length - 1 : 1) : this.polylinePointIndex - 1;
+                const xPreviousPoint = polylinePoints[previousPointIndex][0];
+                const yPreviousPoint = polylinePoints[previousPointIndex][1];
+                const pointWithAngleMagnetism = new PlanController.PointWithAngleMagnetism(xPreviousPoint, yPreviousPoint, newX, newY, this.__parent.planPreferences.getLengthUnit(), planView.getPixelLength());
                 newX = pointWithAngleMagnetism.getX();
                 newY = pointWithAngleMagnetism.getY();
             }
@@ -15065,28 +15065,28 @@ namespace PlanController {
             planView.makePointVisible(x, y);
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             this.__parent.postPolylineResize(this.selectedPolyline, this.oldX, this.oldY, this.polylinePointIndex);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== magnetismToggled;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
             this.alignmentActivated = alignmentActivated;
             this.moveMouse(this.__parent.getXLastMouseMove(), this.__parent.getYLastMouseMove());
         }
 
-        public escape() {
+        public escape(): void {
             this.selectedPolyline.setPoint(this.oldX, this.oldY, this.polylinePointIndex);
             this.__parent.setState(this.__parent.getSelectionState());
         }
 
-        public exit() {
-            const planView: PlanView = this.__parent.getView();
+        public exit(): void {
+            const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(false);
             planView.deleteFeedback();
         }
