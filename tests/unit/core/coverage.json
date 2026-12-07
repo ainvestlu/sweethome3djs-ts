@@ -3169,23 +3169,23 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 19409,
-      "total": 19409
+      "covered": 19377,
+      "total": 19377
     },
     "branches": {
-      "covered": 3714,
-      "total": 3853
+      "covered": 3699,
+      "total": 3830
     },
     "functions": {
-      "covered": 1074,
-      "total": 1074
+      "covered": 1072,
+      "total": 1072
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 54,
+        "dispatch": 50,
         "lazyStatic": 0,
-        "overloadThrow": 15
+        "overloadThrow": 13
       },
       "lines": 0,
       "functions": 0
@@ -3195,7 +3195,7 @@
       "namespaceMerge": 4
     },
     "leftovers": {
-      "dispatchChain": 15,
+      "dispatchChain": 13,
       "lazyStatic": 7,
       "fieldDefault": 649
     }

@@ -3276,24 +3276,6 @@ class PlanController extends FurnitureController implements Controller {
         return intersection.isEmpty();
     }
 
-    /**
-     * Returns <code>true</code> if the given pieces don't intersect once the first is moved from
-     * (<code>deltaX</code>, <code>deltaY</code>) vector.
-     * @param {HomePieceOfFurniture} piece1
-     * @param {HomePieceOfFurniture} piece2
-     * @param {number} deltaX
-     * @param {number} deltaY
-     * @return {boolean}
-     * @private
-     */
-    public isIntersectionEmpty(piece1?: any, piece2?: any, deltaX?: any, deltaY?: any): boolean {
-        if (((piece1 != null && piece1 instanceof <any>HomePieceOfFurniture) || piece1 === null) && ((piece2 != null && piece2 instanceof <any>HomePieceOfFurniture) || piece2 === null) && ((typeof deltaX === 'number') || deltaX === null) && ((typeof deltaY === 'number') || deltaY === null)) {
-            return <any>this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$float$float(piece1, piece2, deltaX, deltaY);
-        } else if (((piece1 != null && piece1 instanceof <any>HomePieceOfFurniture) || piece1 === null) && ((piece2 != null && piece2 instanceof <any>Wall) || piece2 === null) && ((typeof deltaX === 'number') || deltaX === null) && ((typeof deltaY === 'number') || deltaY === null)) {
-            return <any>this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece1, piece2, deltaX, deltaY);
-        } else throw new Error('invalid overload');
-    }
-
     isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece: HomePieceOfFurniture, wall: Wall, deltaX: number, deltaY: number): boolean {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
@@ -7001,20 +6983,6 @@ class PlanController extends FurnitureController implements Controller {
         };}
         path.closePath();
         return path;
-    }
-
-    /**
-     * Returns the shape matching the coordinates in <code>points</code> array.
-     * @param {float[][]} points
-     * @return {java.awt.geom.GeneralPath}
-     * @private
-     */
-    public getPath(points?: any): java.awt.geom.GeneralPath {
-        if (((points != null && points instanceof <any>Array && (points.length == 0 || points[0] == null ||points[0] instanceof Array)) || points === null)) {
-            return <any>this.getPath$float_A_A(points);
-        } else if (((points != null && points instanceof <any>java.awt.geom.Area) || points === null)) {
-            return <any>this.getPath$java_awt_geom_Area(points);
-        } else throw new Error('invalid overload');
     }
 
     getPath$java_awt_geom_Area(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
@@ -17384,7 +17352,7 @@ namespace PlanController {
                 for(let i: number = 0; i < largerRoomPoints.length; i++) {{
                     const sidePoint: number[] = largerRoomPoints[i];
                     const nextSidePoint: number[] = largerRoomPoints[(i + 1) % roomPoints.length];
-                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
+                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath$float_A_A(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
                     lineArea.subtract(wallsArea);
                     const newWallPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getAreaPaths(lineArea);
                     const roomSideWalls: Array<Wall> = <any>([]);

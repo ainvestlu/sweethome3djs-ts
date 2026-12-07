@@ -79,6 +79,22 @@ import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureName
 
 export { readScenarios };
 
+/**
+ * The overload of a Java method the core mangles (<code>name$type$type</code>, one function per Java overload, no dispatcher for the private ones) that the arguments of a "call" fit: a number for
+ * a float, double or int, a boolean, an array of arrays for a float[][], an Area, a null for any object, an item of the named model class. Exactly one must fit.
+ */
+function overloadOf(page, target, method, args) {
+  const fits = (type, arg) => (/^(float|double|int)$/.test(type) ? typeof arg === 'number' : type === 'boolean' ? typeof arg === 'boolean' : arg === null
+    ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area
+      : arg instanceof page[type.split('_').pop()]);
+  const found = Object.getOwnPropertyNames(Object.getPrototypeOf(target)).filter((name) => name.startsWith(`${method}$`)
+    && name.split('$').length - 1 === args.length && name.split('$').slice(1).every((type, i) => fits(type, args[i])));
+  if (found.length !== 1) {
+    throw new Error(`${found.length === 0 ? 'no' : 'ambiguous'} overload ${method}/${args.length}`);
+  }
+  return target[found[0]].bind(target);
+}
+
 /** The ids a scenario may not use: the harness's own names. */
 export const RESERVED_IDS = ['c', 'home', 'prefs', 'view', 'state', 'top', 'obs', 'env', 'compass'];
 
@@ -610,7 +626,7 @@ export function playScenario(page, commands) {
         const target = name === 'c' ? c : name === 'view' ? c.getView() : name === 'state' ? c.state : items.get(name);
         const args = tk.slice(2).map((s) => parse(s, method));
         // a static method of the controller's class (computeIntersection) is found on the class
-        const result = typeof target[method] === 'function' ? target[method](...args) : target.constructor[method](...args);
+        const result = typeof target[method] === 'function' ? target[method](...args) : typeof target.constructor[method] === 'function' ? target.constructor[method](...args) : overloadOf(page, target, method, args)(...args);
         if (result !== undefined) {
           loose = true;
           const shown = method === 'getPointerTypeLastMousePress' && result !== null ? page.View.PointerType[result] : v(result, method.replace(/^get/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase());
