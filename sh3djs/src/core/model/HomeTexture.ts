@@ -96,7 +96,7 @@ class HomeTexture implements TextureImage {
         if (arguments.length <= 3) {
             // (texture[, angle[, leftToRightOriented]]), HT:50-75: this(texture, 0, 0, angle, 1, false, leftToRightOriented), the
             // angle 0 and left to right by default
-            leftToRightOriented = yOffset === undefined ? true : <boolean>yOffset;
+            leftToRightOriented = yOffset === undefined ? true : yOffset as boolean;
             angle = xOffset === undefined ? 0 : xOffset;
             xOffset = 0;
             yOffset = 0;
@@ -104,9 +104,9 @@ class HomeTexture implements TextureImage {
             fittingArea = false;
         } else if (arguments.length === 4) {
             // (texture, angle, scale, leftToRightOriented), HT:85-87: this(texture, 0, 0, angle, scale, false, leftToRightOriented)
-            leftToRightOriented = <boolean>angle;
+            leftToRightOriented = angle as boolean;
             angle = xOffset;
-            scale = <number>yOffset;
+            scale = yOffset as number;
             xOffset = 0;
             yOffset = 0;
             fittingArea = false;
@@ -132,12 +132,12 @@ class HomeTexture implements TextureImage {
         this.width = texture.getWidth();
         this.height = texture.getHeight();
         // the float parameters of every Java constructor (HT:60-114): a double that is not a float is its float (docs/FORK.md, defect 400)
-        this.xOffset = Math.fround(<number>xOffset);
-        this.yOffset = Math.fround(<number>yOffset);
-        this.angle = Math.fround(<number>angle);
-        this.scale = Math.fround(<number>scale);
-        this.fittingArea = <boolean>fittingArea;
-        this.leftToRightOriented = <boolean>leftToRightOriented;
+        this.xOffset = Math.fround(xOffset as number);
+        this.yOffset = Math.fround(yOffset as number);
+        this.angle = Math.fround(angle as number);
+        this.scale = Math.fround(scale as number);
+        this.fittingArea = fittingArea as boolean;
+        this.leftToRightOriented = leftToRightOriented as boolean;
     }
 
     /** Returns the catalog ID of this texture or <code>null</code> if it doesn't exist. */
@@ -245,7 +245,7 @@ class HomeTexture implements TextureImage {
      * <code>URLContent</code>), else <code>Object.equals</code>, the identity.
      */
     private static contentEquals(content: Content, other: Content | null): boolean {
-        const javaObject = <{ equals?(object: Content | null): boolean }>content;
+        const javaObject = content as { equals?(object: Content | null): boolean };
         return javaObject.equals ? javaObject.equals(other) : content === other;
     }
 
@@ -254,7 +254,7 @@ class HomeTexture implements TextureImage {
      * the identity hash of the bridge <code>System.identityHashCode</code> (docs/FORK.md, defect 109).
      */
     private static contentHashCode(content: Content): number {
-        const javaObject = <{ hashCode?(): number }>content;
+        const javaObject = content as { hashCode?(): number };
         return javaObject.hashCode ? javaObject.hashCode() : System.identityHashCode(content);
     }
 }

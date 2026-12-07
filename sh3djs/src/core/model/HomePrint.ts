@@ -77,9 +77,9 @@ class HomePrint {
         // and its printed levels are null, as its this(...) call gives them (HomePrint.java:69-70)
         if (arguments.length === 13) {
             footerFormat = headerFormat;
-            headerFormat = <string | null>planScale;
-            planScale = <number | null>view3DPrinted;
-            view3DPrinted = <boolean>printedLevels;
+            headerFormat = planScale as string | null;
+            planScale = view3DPrinted as number | null;
+            view3DPrinted = printedLevels as boolean;
             printedLevels = null;
         } else {
             // HomePrint.java:77-90: each argument in its place
@@ -97,11 +97,11 @@ class HomePrint {
         this.planPrinted = planPrinted;
         // Java keeps an unmodifiable view of the list (HomePrint.java:100-102); the JS edition keeps a copy, its array form of a
         // List (no caller changes the list it passed)
-        this.printedLevels = printedLevels != null ? (<Level[]>printedLevels).slice(0) : null;
-        this.view3DPrinted = <boolean>view3DPrinted;
-        this.planScale = planScale == null ? null : Math.fround(<number>planScale);
+        this.printedLevels = printedLevels != null ? (printedLevels as Level[]).slice(0) : null;
+        this.view3DPrinted = view3DPrinted as boolean;
+        this.planScale = planScale == null ? null : Math.fround(planScale as number);
         this.headerFormat = headerFormat;
-        this.footerFormat = <string | null>footerFormat;
+        this.footerFormat = footerFormat as string | null;
     }
 
     /** Returns the paper orientation. */

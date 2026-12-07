@@ -19,46 +19,46 @@
  */
 /**
  * Creates a catalog door or window of the default catalog.
- * @param {string} id    the id of the new door or window, or <code>null</code>
- * @param {string} name  the name of the new door or window
- * @param {string} description the description of the new door or window
- * @param {string} information additional information associated to the new door or window
- * @param {string} license license of the new door or window
- * @param {java.lang.String[]} tags tags associated to the new door or window
- * @param {number} creationDate creation date of the new door or window in milliseconds since the epoch
- * @param {number} grade grade of the new door or window or <code>null</code>
- * @param {Object} icon content of the icon of the new door or window
- * @param {Object} planIcon content of the icon of the new piece displayed in plan
- * @param {Object} model content of the 3D model of the new door or window
- * @param {number} width  the width in centimeters of the new door or window
- * @param {number} depth  the depth in centimeters of the new door or window
- * @param {number} height  the height in centimeters of the new door or window
- * @param {number} elevation  the elevation in centimeters of the new door or window
- * @param {number} dropOnTopElevation a percentage of the height at which should be placed
+ * @param id    the id of the new door or window, or <code>null</code>
+ * @param name  the name of the new door or window
+ * @param description the description of the new door or window
+ * @param information additional information associated to the new door or window
+ * @param license license of the new door or window
+ * @param tags tags associated to the new door or window
+ * @param creationDate creation date of the new door or window in milliseconds since the epoch
+ * @param grade grade of the new door or window or <code>null</code>
+ * @param icon content of the icon of the new door or window
+ * @param planIcon content of the icon of the new piece displayed in plan
+ * @param model content of the 3D model of the new door or window
+ * @param width  the width in centimeters of the new door or window
+ * @param depth  the depth in centimeters of the new door or window
+ * @param height  the height in centimeters of the new door or window
+ * @param elevation  the elevation in centimeters of the new door or window
+ * @param dropOnTopElevation a percentage of the height at which should be placed
  * an object dropped on the new piece
- * @param {boolean} movable if <code>true</code>, the new door or window is movable
- * @param {string} cutOutShape the shape used to cut out walls that intersect the new door or window
- * @param {number} wallThickness a value in percentage of the depth of the new door or window
- * @param {number} wallDistance a distance in percentage of the depth of the new door or window
- * @param {boolean} wallCutOutOnBothSides  if <code>true</code> the new door or window should cut out
+ * @param movable if <code>true</code>, the new door or window is movable
+ * @param cutOutShape the shape used to cut out walls that intersect the new door or window
+ * @param wallThickness a value in percentage of the depth of the new door or window
+ * @param wallDistance a distance in percentage of the depth of the new door or window
+ * @param wallCutOutOnBothSides  if <code>true</code> the new door or window should cut out
  * the both sides of the walls it intersects
- * @param {boolean} widthDepthDeformable if <code>false</code>, the width and depth of the new door or window may
+ * @param widthDepthDeformable if <code>false</code>, the width and depth of the new door or window may
  * not be changed independently from each other
- * @param {com.eteks.sweethome3d.model.Sash[]} sashes the sashes attached to the new door or window
- * @param {float[][]} modelRotation the rotation 3 by 3 matrix applied to the door or window model
- * @param {number} modelFlags flags which should be applied to piece model
- * @param {number} modelSize size of the 3D model of the new light
- * @param {string} creator the creator of the model
- * @param {boolean} resizable if <code>true</code>, the size of the new door or window may be edited
- * @param {boolean} deformable if <code>true</code>, the width, depth and height of the new piece may
+ * @param sashes the sashes attached to the new door or window
+ * @param modelRotation the rotation 3 by 3 matrix applied to the door or window model
+ * @param modelFlags flags which should be applied to piece model
+ * @param modelSize size of the 3D model of the new light
+ * @param creator the creator of the model
+ * @param resizable if <code>true</code>, the size of the new door or window may be edited
+ * @param deformable if <code>true</code>, the width, depth and height of the new piece may
  * change independently from each other
- * @param {boolean} texturable if <code>false</code> this piece should always keep the same color or texture.
- * @param {Big} price the price of the new door or window, or <code>null</code>
- * @param {Big} valueAddedTaxPercentage the Value Added Tax percentage applied to the
+ * @param texturable if <code>false</code> this piece should always keep the same color or texture.
+ * @param price the price of the new door or window, or <code>null</code>
+ * @param valueAddedTaxPercentage the Value Added Tax percentage applied to the
  * price of the new door or window or <code>null</code>
- * @param {string} currency the price currency, noted with ISO 4217 code, or <code>null</code>
- * @param {Object} properties additional properties associating a key to a value or <code>null</code>
- * @param {Object} contents   additional contents associating a key to a value or <code>null</code>
+ * @param currency the price currency, noted with ISO 4217 code, or <code>null</code>
+ * @param properties additional properties associating a key to a value or <code>null</code>
+ * @param contents   additional contents associating a key to a value or <code>null</code>
  * @class
  * @extends CatalogPieceOfFurniture
  * @author Emmanuel Puybaret

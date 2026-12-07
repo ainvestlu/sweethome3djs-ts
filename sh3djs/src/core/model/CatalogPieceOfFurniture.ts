@@ -20,42 +20,42 @@
 /**
  * Creates a catalog piece of furniture of the default catalog.
  * <br>Caution: The constructor of <code>CatalogPieceOfFurniture</code> was modified in version 5.5 with incompatible changes with previous versions and might require some changes in your program.
- * @param {string} id    the id of the new piece or <code>null</code>
- * @param {string} name  the name of the new piece
- * @param {string} description the description of the new piece
- * @param {string} information additional information associated to the new piece
- * @param {string} license license of the new piece
- * @param {java.lang.String[]} tags tags associated to the new piece
- * @param {number} creationDate creation date of the new piece in milliseconds since the epoch
- * @param {number} grade grade of the piece of furniture or <code>null</code>
- * @param {Object} icon content of the icon of the new piece
- * @param {Object} planIcon content of the icon of the new piece displayed in plan
- * @param {Object} model content of the 3D model of the new piece
- * @param {number} width  the width in centimeters of the new piece
- * @param {number} depth  the depth in centimeters of the new piece
- * @param {number} height  the height in centimeters of the new piece
- * @param {number} elevation  the elevation in centimeters of the new piece
- * @param {number} dropOnTopElevation  a percentage of the height at which should be placed
+ * @param id    the id of the new piece or <code>null</code>
+ * @param name  the name of the new piece
+ * @param description the description of the new piece
+ * @param information additional information associated to the new piece
+ * @param license license of the new piece
+ * @param tags tags associated to the new piece
+ * @param creationDate creation date of the new piece in milliseconds since the epoch
+ * @param grade grade of the piece of furniture or <code>null</code>
+ * @param icon content of the icon of the new piece
+ * @param planIcon content of the icon of the new piece displayed in plan
+ * @param model content of the 3D model of the new piece
+ * @param width  the width in centimeters of the new piece
+ * @param depth  the depth in centimeters of the new piece
+ * @param height  the height in centimeters of the new piece
+ * @param elevation  the elevation in centimeters of the new piece
+ * @param dropOnTopElevation  a percentage of the height at which should be placed
  * an object dropped on the new piece
- * @param {boolean} movable if <code>true</code>, the new piece is movable
- * @param {string} staircaseCutOutShape the shape used to cut out upper levels when they intersect
+ * @param movable if <code>true</code>, the new piece is movable
+ * @param staircaseCutOutShape the shape used to cut out upper levels when they intersect
  * with the piece like a staircase
- * @param {float[][]} modelRotation the rotation 3 by 3 matrix applied to the piece model
- * @param {number} modelFlags flags which should be applied to piece model
- * @param {number} modelSize size of the 3D model of the new piece
- * @param {string} creator the creator of the model
- * @param {boolean} resizable if <code>true</code>, the size of the new piece may be edited
- * @param {boolean} deformable if <code>true</code>, the width, depth and height of the new piece may
+ * @param modelRotation the rotation 3 by 3 matrix applied to the piece model
+ * @param modelFlags flags which should be applied to piece model
+ * @param modelSize size of the 3D model of the new piece
+ * @param creator the creator of the model
+ * @param resizable if <code>true</code>, the size of the new piece may be edited
+ * @param deformable if <code>true</code>, the width, depth and height of the new piece may
  * change independently from each other
- * @param {boolean} texturable if <code>false</code> this piece should always keep the same color or texture
- * @param {boolean} horizontallyRotatable if <code>false</code> this piece
+ * @param texturable if <code>false</code> this piece should always keep the same color or texture
+ * @param horizontallyRotatable if <code>false</code> this piece
  * should not rotate around an horizontal axis
- * @param {Big} price the price of the new piece or <code>null</code>
- * @param {Big} valueAddedTaxPercentage the Value Added Tax percentage applied to the
+ * @param price the price of the new piece or <code>null</code>
+ * @param valueAddedTaxPercentage the Value Added Tax percentage applied to the
  * price of the new piece or <code>null</code>
- * @param {string} currency the price currency, noted with ISO 4217 code, or <code>null</code>
- * @param {Object} properties additional properties associating a key to a value or <code>null</code>
- * @param {Object} contents   additional contents associating a key to a value or <code>null</code>
+ * @param currency the price currency, noted with ISO 4217 code, or <code>null</code>
+ * @param properties additional properties associating a key to a value or <code>null</code>
+ * @param contents   additional contents associating a key to a value or <code>null</code>
  * @class
  * @author Emmanuel Puybaret
  */

@@ -19,44 +19,44 @@
  */
 /**
  * Creates a catalog shelf unit of the default catalog.
- * @param {string} id    the id of the shelf unit or <code>null</code>
- * @param {string} name  the name of the shelf unit
- * @param {string} description the description of the shelf unit
- * @param {string} information additional information associated to the shelf unit
- * @param {string} license license of the shelf unit
- * @param {java.lang.String[]} tags tags associated to the shelf unit
- * @param {number} creationDate creation date of the shelf unit in milliseconds since the epoch
- * @param {number} grade grade of the piece of furniture or <code>null</code>
- * @param {Object} icon content of the icon of the shelf unit
- * @param {Object} planIcon content of the icon of the shelf unit displayed in plan
- * @param {Object} model content of the 3D model of the shelf unit
- * @param {number} width  the width in centimeters of the shelf unit
- * @param {number} depth  the depth in centimeters of the shelf unit
- * @param {number} height  the height in centimeters of the shelf unit
- * @param {number} elevation  the elevation in centimeters of the shelf unit
- * @param {number} dropOnTopElevation  a percentage of the height at which should be placed
+ * @param id    the id of the shelf unit or <code>null</code>
+ * @param name  the name of the shelf unit
+ * @param description the description of the shelf unit
+ * @param information additional information associated to the shelf unit
+ * @param license license of the shelf unit
+ * @param tags tags associated to the shelf unit
+ * @param creationDate creation date of the shelf unit in milliseconds since the epoch
+ * @param grade grade of the piece of furniture or <code>null</code>
+ * @param icon content of the icon of the shelf unit
+ * @param planIcon content of the icon of the shelf unit displayed in plan
+ * @param model content of the 3D model of the shelf unit
+ * @param width  the width in centimeters of the shelf unit
+ * @param depth  the depth in centimeters of the shelf unit
+ * @param height  the height in centimeters of the shelf unit
+ * @param elevation  the elevation in centimeters of the shelf unit
+ * @param dropOnTopElevation  a percentage of the height at which should be placed
  * an object dropped on the shelf unit
- * @param {float[]} shelfElevations shelf elevation(s) at which other objects can be placed on the shelf unit
- * @param {com.eteks.sweethome3d.model.BoxBounds[]} shelfBoxes coordinates of the shelf box(es) in which other objects can be placed in the shelf unit
- * @param {boolean} movable if <code>true</code>, the shelf unit is movable
- * @param {string} staircaseCutOutShape the shape used to cut out upper levels when they intersect
+ * @param shelfElevations shelf elevation(s) at which other objects can be placed on the shelf unit
+ * @param shelfBoxes coordinates of the shelf box(es) in which other objects can be placed in the shelf unit
+ * @param movable if <code>true</code>, the shelf unit is movable
+ * @param staircaseCutOutShape the shape used to cut out upper levels when they intersect
  * with the piece like a staircase
- * @param {float[][]} modelRotation the rotation 3 by 3 matrix applied to the piece model
- * @param {number} modelFlags flags which should be applied to piece model
- * @param {number} modelSize size of the 3D model of the shelf unit
- * @param {string} creator the creator of the model
- * @param {boolean} resizable if <code>true</code>, the size of the shelf unit may be edited
- * @param {boolean} deformable if <code>true</code>, the width, depth and height of the shelf unit may
+ * @param modelRotation the rotation 3 by 3 matrix applied to the piece model
+ * @param modelFlags flags which should be applied to piece model
+ * @param modelSize size of the 3D model of the shelf unit
+ * @param creator the creator of the model
+ * @param resizable if <code>true</code>, the size of the shelf unit may be edited
+ * @param deformable if <code>true</code>, the width, depth and height of the shelf unit may
  * change independently from each other
- * @param {boolean} texturable if <code>false</code> this piece should always keep the same color or texture
- * @param {boolean} horizontallyRotatable if <code>false</code> this piece
+ * @param texturable if <code>false</code> this piece should always keep the same color or texture
+ * @param horizontallyRotatable if <code>false</code> this piece
  * should not rotate around an horizontal axis
- * @param {Big} price the price of the shelf unit or <code>null</code>
- * @param {Big} valueAddedTaxPercentage the Value Added Tax percentage applied to the
+ * @param price the price of the shelf unit or <code>null</code>
+ * @param valueAddedTaxPercentage the Value Added Tax percentage applied to the
  * price of the shelf unit or <code>null</code>
- * @param {string} currency the price currency, noted with ISO 4217 code, or <code>null</code>
- * @param {Object} properties additional properties associating a key to a value or <code>null</code>
- * @param {Object} contents   additional contents associating a key to a value or <code>null</code>
+ * @param currency the price currency, noted with ISO 4217 code, or <code>null</code>
+ * @param properties additional properties associating a key to a value or <code>null</code>
+ * @param contents   additional contents associating a key to a value or <code>null</code>
  * @class
  * @extends CatalogPieceOfFurniture
  * @author Emmanuel Puybaret

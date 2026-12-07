@@ -291,7 +291,7 @@ abstract class HomeObject {
         } else {
             let hash: JavaHashMapKeys;
             if (this.getPropertyCount() === 1) {
-                hash = new JavaHashMapKeys([keys.singleton !== undefined ? keys.singleton : (keys.hash as JavaHashMapKeys).order()[0]]);
+                hash = new JavaHashMapKeys([keys.singleton !== undefined ? keys.singleton : keys.hash.order()[0]]);
                 HomeObject.propertyKeys.set(this, { hash });
             } else {
                 hash = keys.hash as JavaHashMapKeys;
@@ -329,7 +329,7 @@ abstract class HomeObject {
         if (keys == null) {
             return JavaKeySet.of([]);
         } else if (keys.hash === undefined) {
-            return JavaKeySet.of([keys.singleton as string | null]);
+            return JavaKeySet.of([keys.singleton]);
         }
         return keys.hash.keySet();
     }

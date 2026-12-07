@@ -50,16 +50,16 @@ class HomeMaterial {
             // HM:42-44: this(name, null, color, texture, shininess)
             this.name = name;
             this.key = null;
-            this.color = <number | null>keyOrColor;
-            this.texture = <HomeTexture | null>colorOrTexture;
-            this.shininess = HomeMaterial.floatOf(<number | null>textureOrShininess);
+            this.color = keyOrColor as number | null;
+            this.texture = colorOrTexture as HomeTexture | null;
+            this.shininess = HomeMaterial.floatOf(textureOrShininess as number | null);
         } else {
             // HM:50-56
             this.name = name;
-            this.key = <string | null>keyOrColor;
-            this.color = <number | null>colorOrTexture;
-            this.texture = <HomeTexture | null>textureOrShininess;
-            this.shininess = HomeMaterial.floatOf(<number | null>shininess);
+            this.key = keyOrColor as string | null;
+            this.color = colorOrTexture as number | null;
+            this.texture = textureOrShininess as HomeTexture | null;
+            this.shininess = HomeMaterial.floatOf(shininess as number | null);
         }
     }
 
