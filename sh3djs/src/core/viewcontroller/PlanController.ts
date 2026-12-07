@@ -33,7 +33,7 @@ class PlanController extends FurnitureController implements Controller {
     public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController";
     private static SCALE_VISUAL_PROPERTY: string = "com.eteks.sweethome3d.SweetHome3D.PlanScale";
 
-    /** Private in Java, public here: the state classes of the namespace call it. */
+    /** Private in Java, public here: other classes call it. */
     static PIXEL_MARGIN: number = 4;
 
     private static INDICATOR_PIXEL_MARGIN: number = 5;
@@ -52,7 +52,7 @@ class PlanController extends FurnitureController implements Controller {
 
     private propertyChangeSupport: PropertyChangeSupport;
 
-    /** Private in Java, public here: the state classes of the namespace call it. */
+    /** Private in Java, public here: other classes call it. */
     planView: PlanView | null = null;
 
     private selectionListener!: SelectionListener;
@@ -177,13 +177,12 @@ class PlanController extends FurnitureController implements Controller {
 
     private roomPathsCache: Array<java.awt.geom.GeneralPath> | null = null;
 
-    /** Private in Java, public here: the state classes of the namespace call it. */
-    furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area>;
+    private furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area>;
 
-    /** Private in Java, public here: the state classes of the namespace call it. */
+    /** Private in Java, public here: other classes call it. */
     draggedItems: Array<Selectable> | null = null;
 
-    /** Private in Java, public here: the state classes of the namespace call it. */
+    /** Private in Java, public here: other classes call it. */
     feedbackDisplayed: boolean;
 
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
@@ -259,6 +258,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Changes current state of controller.
+     * Protected in Java, public here: other classes call it.
      */
     setState(state: PlanController.ControllerState) {
         let oldMode: PlanController.Mode | null = null;
@@ -477,6 +477,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selection state.
+     * Protected in Java, public here: other classes call it.
      */
     getSelectionState(): PlanController.ControllerState {
         return this.selectionState;
@@ -484,6 +485,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selection move state.
+     * Protected in Java, public here: other classes call it.
      */
     getSelectionMoveState(): PlanController.ControllerState {
         return this.selectionMoveState;
@@ -491,6 +493,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the rectangle selection state.
+     * Protected in Java, public here: other classes call it.
      */
     getRectangleSelectionState(): PlanController.ControllerState {
         return this.rectangleSelectionState;
@@ -498,6 +501,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the panning state.
+     * Protected in Java, public here: other classes call it.
      */
     getPanningState(): PlanController.ControllerState {
         return this.panningState;
@@ -506,12 +510,13 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the drag and drop state.
      */
-    getDragAndDropState(): PlanController.ControllerState {
+    protected getDragAndDropState(): PlanController.ControllerState {
         return this.dragAndDropState;
     }
 
     /**
      * Returns the wall creation state.
+     * Protected in Java, public here: other classes call it.
      */
     getWallCreationState(): PlanController.ControllerState {
         return this.wallCreationState;
@@ -519,6 +524,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the wall drawing state.
+     * Protected in Java, public here: other classes call it.
      */
     getWallDrawingState(): PlanController.ControllerState {
         return this.wallDrawingState;
@@ -526,6 +532,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the wall resize state.
+     * Protected in Java, public here: other classes call it.
      */
     getWallResizeState(): PlanController.ControllerState {
         return this.wallResizeState;
@@ -533,6 +540,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the wall arc extent state.
+     * Protected in Java, public here: other classes call it.
      */
     getWallArcExtentState(): PlanController.ControllerState {
         return this.wallArcExtentState;
@@ -540,6 +548,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureRotationState(): PlanController.ControllerState {
         return this.pieceOfFurnitureRotationState;
@@ -547,6 +556,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece pitch rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurniturePitchRotationState(): PlanController.ControllerState {
         return this.pieceOfFurniturePitchRotationState;
@@ -554,6 +564,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece roll rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureRollRotationState(): PlanController.ControllerState {
         return this.pieceOfFurnitureRollRotationState;
@@ -561,6 +572,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece elevation state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureElevationState(): PlanController.ControllerState {
         return this.pieceOfFurnitureElevationState;
@@ -568,6 +580,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece height state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureHeightState(): PlanController.ControllerState {
         return this.pieceOfFurnitureHeightState;
@@ -575,6 +588,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece resize state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureResizeState(): PlanController.ControllerState {
         return this.pieceOfFurnitureResizeState;
@@ -582,6 +596,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the light power modification state.
+     * Protected in Java, public here: other classes call it.
      */
     getLightPowerModificationState(): PlanController.ControllerState {
         return this.lightPowerModificationState;
@@ -589,6 +604,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece name offset state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureNameOffsetState(): PlanController.ControllerState {
         return this.pieceOfFurnitureNameOffsetState;
@@ -596,6 +612,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the piece name rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getPieceOfFurnitureNameRotationState(): PlanController.ControllerState {
         return this.pieceOfFurnitureNameRotationState;
@@ -603,6 +620,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the camera yaw rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getCameraYawRotationState(): PlanController.ControllerState {
         return this.cameraYawRotationState;
@@ -610,6 +628,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the camera pitch rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getCameraPitchRotationState(): PlanController.ControllerState {
         return this.cameraPitchRotationState;
@@ -617,6 +636,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the camera elevation state.
+     * Protected in Java, public here: other classes call it.
      */
     getCameraElevationState(): PlanController.ControllerState {
         return this.cameraElevationState;
@@ -624,6 +644,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the dimension line creation state.
+     * Protected in Java, public here: other classes call it.
      */
     getDimensionLineCreationState(): PlanController.ControllerState {
         return this.dimensionLineCreationState;
@@ -631,6 +652,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the dimension line drawing state.
+     * Protected in Java, public here: other classes call it.
      */
     getDimensionLineDrawingState(): PlanController.ControllerState {
         return this.dimensionLineDrawingState;
@@ -638,6 +660,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the dimension line resize state.
+     * Protected in Java, public here: other classes call it.
      */
     getDimensionLineResizeState(): PlanController.ControllerState {
         return this.dimensionLineResizeState;
@@ -645,6 +668,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the dimension line offset state.
+     * Protected in Java, public here: other classes call it.
      */
     getDimensionLineOffsetState(): PlanController.ControllerState {
         return this.dimensionLineOffsetState;
@@ -659,7 +683,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the dimension line height state.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getDimensionLineHeightState(): PlanController.ControllerState {
         return this.dimensionLineHeightState;
@@ -674,6 +698,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room creation state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomCreationState(): PlanController.ControllerState {
         return this.roomCreationState;
@@ -681,6 +706,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room drawing state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomDrawingState(): PlanController.ControllerState {
         return this.roomDrawingState;
@@ -688,6 +714,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room resize state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomResizeState(): PlanController.ControllerState {
         return this.roomResizeState;
@@ -695,6 +722,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room area offset state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomAreaOffsetState(): PlanController.ControllerState {
         return this.roomAreaOffsetState;
@@ -702,6 +730,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room area rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomAreaRotationState(): PlanController.ControllerState {
         return this.roomAreaRotationState;
@@ -709,6 +738,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room name offset state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomNameOffsetState(): PlanController.ControllerState {
         return this.roomNameOffsetState;
@@ -716,6 +746,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the room name rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getRoomNameRotationState(): PlanController.ControllerState {
         return this.roomNameRotationState;
@@ -723,6 +754,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the polyline creation state.
+     * Protected in Java, public here: other classes call it.
      */
     getPolylineCreationState(): PlanController.ControllerState {
         return this.polylineCreationState;
@@ -730,6 +762,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the polyline drawing state.
+     * Protected in Java, public here: other classes call it.
      */
     getPolylineDrawingState(): PlanController.ControllerState {
         return this.polylineDrawingState;
@@ -737,6 +770,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the polyline resize state.
+     * Protected in Java, public here: other classes call it.
      */
     getPolylineResizeState(): PlanController.ControllerState {
         return this.polylineResizeState;
@@ -744,6 +778,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the label creation state.
+     * Protected in Java, public here: other classes call it.
      */
     getLabelCreationState(): PlanController.ControllerState {
         return this.labelCreationState;
@@ -751,6 +786,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the label rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getLabelRotationState(): PlanController.ControllerState {
         return this.labelRotationState;
@@ -758,6 +794,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the label elevation state.
+     * Protected in Java, public here: other classes call it.
      */
     getLabelElevationState(): PlanController.ControllerState {
         return this.labelElevationState;
@@ -765,6 +802,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the compass rotation state.
+     * Protected in Java, public here: other classes call it.
      */
     getCompassRotationState(): PlanController.ControllerState {
         return this.compassRotationState;
@@ -772,6 +810,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the compass resize state.
+     * Protected in Java, public here: other classes call it.
      */
     getCompassResizeState(): PlanController.ControllerState {
         return this.compassResizeState;
@@ -779,6 +818,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the abscissa of mouse position at last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     getXLastMousePress(): number {
         return this.xLastMousePress;
@@ -786,6 +826,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the ordinate of mouse position at last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     getYLastMousePress(): number {
         return this.yLastMousePress;
@@ -793,6 +834,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns <code>true</code> if shift key was down at last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     wasShiftDownLastMousePress(): boolean {
         return this.shiftDownLastMousePress;
@@ -800,6 +842,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns <code>true</code> if magnetism was toggled at last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     wasMagnetismToggledLastMousePress(): boolean {
         return this.magnetismToggledLastMousePress;
@@ -807,6 +850,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns <code>true</code> if alignment was activated at last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     wasAlignmentActivatedLastMousePress(): boolean {
         return this.alignmentActivatedLastMousePress;
@@ -814,6 +858,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns <code>true</code> if duplication was activated at last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     wasDuplicationActivatedLastMousePress(): boolean {
         return this.duplicationActivatedLastMousePress;
@@ -821,6 +866,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the pointer type used at the last mouse press.
+     * Protected in Java, public here: other classes call it.
      */
     getPointerTypeLastMousePress(): View.PointerType | null {
         return this.pointerTypeLastMousePress;
@@ -828,6 +874,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the abscissa of mouse position at last mouse move.
+     * Protected in Java, public here: other classes call it.
      */
     getXLastMouseMove(): number {
         return this.xLastMouseMove;
@@ -835,6 +882,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the ordinate of mouse position at last mouse move.
+     * Protected in Java, public here: other classes call it.
      */
     getYLastMouseMove(): number {
         return this.yLastMouseMove;
@@ -895,6 +943,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns <code>true</code> it the given <code>item</code> belongs
      * to the base plan.
+     * Protected in Java, public here: other classes call it.
      */
     isItemPartOfBasePlan(item: Selectable): boolean {
         if (item instanceof HomePieceOfFurniture) {
@@ -934,6 +983,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns <code>true</code> if the given <code>item</code> may be moved
      * in the plan. Default implementation returns <code>true</code>.
+     * Protected in Java, public here: other classes call it.
      */
     isItemMovable(item: Selectable): boolean {
         if (item instanceof HomePieceOfFurniture) {
@@ -947,6 +997,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns <code>true</code> if the given <code>item</code> may be resized.
      * Default implementation returns <code>false</code> if the given <code>item</code>
      * is a non resizable piece of furniture.
+     * Protected in Java, public here: other classes call it.
      */
     isItemResizable(item: Selectable): boolean {
         if (item instanceof HomePieceOfFurniture) {
@@ -961,6 +1012,7 @@ class PlanController extends FurnitureController implements Controller {
      * Default implementation returns <code>true</code> except if the given <code>item</code>
      * is a camera or a compass or if the given <code>item</code> isn't a
      * {@linkplain #isPieceOfFurnitureDeletable(HomePieceOfFurniture) deletable piece of furniture}.
+     * Protected in Java, public here: other classes call it.
      */
     isItemDeletable(item: Selectable): boolean {
         if (item instanceof HomePieceOfFurniture) {
@@ -984,7 +1036,7 @@ class PlanController extends FurnitureController implements Controller {
         this.flipSelectedItems(false);
     }
 
-    flipSelectedItems(horizontally: boolean) {
+    private flipSelectedItems(horizontally: boolean) {
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (!(selectedItems.length == 0)) {
             const flippedItems: Selectable[] = selectedItems.slice(0);
@@ -1016,6 +1068,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Flips the <code>items</code>.
+     * Private in Java, public here: other classes call it.
      */
     doFlipItems(items: Selectable[], itemTextBaseOffsets: Array<number[] | null>, horizontalFlip: boolean) {
         let minX: number = 3.4028235E38;
@@ -1049,7 +1102,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param horizontalFlip if <code>true</code> the item should be flipped horizontally otherwise vertically
      * @param flippedItems list of all the items that must be flipped
      */
-    flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Array<Selectable>) {
+    protected flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Array<Selectable>) {
         if (item instanceof HomePieceOfFurniture) {
             const piece: HomePieceOfFurniture = item;
             if (horizontalFlip) {
@@ -1243,7 +1296,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Flips the name of the given <code>piece</code>.
      */
-    static flipPieceOfFurnitureName(piece: HomePieceOfFurniture, nameBaseOffset: number, horizontalFlip: boolean) {
+    private static flipPieceOfFurnitureName(piece: HomePieceOfFurniture, nameBaseOffset: number, horizontalFlip: boolean) {
         if (horizontalFlip) {
             piece.setNameXOffset(-piece.getNameXOffset());
             const nameStyle: TextStyle | null = piece.getNameStyle();
@@ -1290,7 +1343,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the offset between the vertical middle of the text and its base.
      */
-    getTextBaseOffset(text: string | null, textStyle: TextStyle | null, itemClass: ClassOf<Selectable>): number {
+    private getTextBaseOffset(text: string | null, textStyle: TextStyle | null, itemClass: ClassOf<Selectable>): number {
         if (textStyle == null) {
             textStyle = this.planPreferences.getDefaultTextStyle(itemClass);
         }
@@ -1382,6 +1435,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Joins two walls at the given point.
+     * Private in Java, public here: other classes call it.
      */
     doJoinWalls(joinedWalls: PlanController.JoinedWall[], joinPoint: number[]) {
         const walls: Wall[] = [joinedWalls[0].getWall(), joinedWalls[1].getWall()];
@@ -1436,6 +1490,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Reverses the <code>walls</code> direction.
+     * Private in Java, public here: other classes call it.
      */
     doReverseWallsDirection(walls: Wall[]) {
         for (const wall of walls) {
@@ -1481,7 +1536,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Exchanges the style of wall sides.
      */
-    static reverseWallSidesStyle(wall: Wall) {
+    private static reverseWallSidesStyle(wall: Wall) {
         const rightSideColor: number | null = wall.getRightSideColor();
         const rightSideTexture: HomeTexture | null = wall.getRightSideTexture();
         const leftSideShininess: number = wall.getLeftSideShininess();
@@ -1573,6 +1628,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Creates a new label using its controller.
+     * Protected in Java, public here: other classes call it.
      */
     createLabel(x: number, y: number) {
         new LabelController(this.planHome, x, y, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
@@ -1693,7 +1749,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns <code>textStyle</code> if not null or the default text style.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getItemTextStyle(item: Selectable, textStyle: TextStyle | null): TextStyle {
         if (textStyle == null) {
@@ -1791,7 +1847,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Applies a factor to the font size of the texts of the selected items in home.
      */
-    applyFactorToTextSize(factor: number) {
+    private applyFactorToTextSize(factor: number) {
         const itemsWithText: Array<Selectable> = [];
         const oldTextStyles: Array<TextStyle> = [];
         const textStyles: Array<TextStyle> = [];
@@ -1833,7 +1889,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Changes the style of items and posts an undoable change style operation.
      */
-    modifyTextStyle(items: Selectable[], oldStyles: TextStyle[], styles: TextStyle[]) {
+    private modifyTextStyle(items: Selectable[], oldStyles: TextStyle[], styles: TextStyle[]) {
         const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
         const oldSelectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         const oldSelection: Selectable[] = oldSelectedItems.slice(0);
@@ -1843,6 +1899,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Changes the style of items.
+     * Private in Java, public here: other classes call it.
      */
     static doModifyTextStyle(items: Selectable[], styles: TextStyle[]) {
         let styleIndex: number = 0;
@@ -1958,7 +2015,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the visible (fully or partially) rooms at the selected level in home.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getDetectableRoomsAtSelectedLevel(): Array<Room> {
         const rooms: Array<Room> = this.planHome.getRooms();
@@ -1982,7 +2039,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the visible (fully or partially) walls at the selected level in home.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getDetectableWallsAtSelectedLevel(): Array<Wall> {
         const walls: Array<Wall> = this.planHome.getWalls();
@@ -2123,13 +2180,13 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selection listener add to the controlled home.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getSelectionListener(): SelectionListener {
         return this.selectionListener;
     }
 
-    resetAreaCache() {
+    private resetAreaCache() {
         this.wallsAreaCache = null;
         this.wallsIncludingBaseboardsAreaCache = null;
         this.insideWallsAreaCache = null;
@@ -2186,6 +2243,7 @@ class PlanController extends FurnitureController implements Controller {
      * If the <code>piece</code> isn't a door or a window, its bounding box is included in
      * the one of an other object and its elevation is equal to zero, it will be elevated
      * to appear on the top of the latter.
+     * Protected in Java, public here: other classes call it.
      */
     adjustMagnetizedPieceOfFurniture(piece: HomePieceOfFurniture, x: number, y: number) {
         const pieceElevationAdjusted: boolean = this.adjustPieceOfFurnitureElevation(piece, false, 3.4028235E38) != null;
@@ -2203,7 +2261,7 @@ class PlanController extends FurnitureController implements Controller {
      * Attempts to move and resize <code>piece</code> depending on the wall under the
      * point (<code>x</code>, <code>y</code>) and returns that wall it it exists.
      * @see #adjustMagnetizedPieceOfFurniture(HomePieceOfFurniture, float, float)
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     adjustPieceOfFurnitureOnWallAt(piece: HomePieceOfFurniture, x: number, y: number, forceOrientation: boolean): Wall | null {
         x = Math.fround(x);
@@ -2448,6 +2506,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the dimension lines that indicates how is placed a given <code>piece</code>
      * along a <code>wall</code>.
+     * Private in Java, public here: other classes call it.
      */
     getDimensionLinesAlongWall(piece: HomePieceOfFurniture, wall: Wall): Array<DimensionLine> {
         const piecePoints: number[][] = piece.getPoints();
@@ -2568,6 +2627,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Attempts to elevate <code>piece</code> depending on the shelf units which surrounds it or the highest piece that includes
      * its bounding box and returns that piece.
+     * Private in Java, public here: other classes call it.
      * @see #adjustMagnetizedPieceOfFurniture(HomePieceOfFurniture, float, float)
      */
     adjustPieceOfFurnitureElevation(piece: HomePieceOfFurniture, adjustOnlyNullElevation: boolean, margin: number): HomePieceOfFurniture | null {
@@ -2644,7 +2704,7 @@ class PlanController extends FurnitureController implements Controller {
      * Attempts to align <code>piece</code> on the borders of home furniture at the same elevation
      * that intersects with it and returns that piece.
      * @see #adjustMagnetizedPieceOfFurniture(HomePieceOfFurniture, float, float)
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     adjustPieceOfFurnitureSideBySideAt(piece: HomePieceOfFurniture, forceOrientation: boolean, magnetWall: Wall | null): HomePieceOfFurniture | null {
         let piecePoints: number[][] = piece.getPoints();
@@ -2779,6 +2839,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Attempts to keep <code>piece</code> in the shelf boxes it intersects with at the same elevation
      * and returns that shelf unit.
+     * Private in Java, public here: other classes call it.
      * @see #adjustMagnetizedPieceOfFurniture(HomePieceOfFurniture, float, float)
      */
     adjustPieceOfFurnitureInShelfBox(piece: HomePieceOfFurniture, forceOrientation: boolean): HomePieceOfFurniture | null {
@@ -2927,7 +2988,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the area of the given shape.
      */
-    getArea(area: java.awt.geom.Area): number {
+    private getArea(area: java.awt.geom.Area): number {
         const pathPoints: number[][] = this.getPathPoints(this.getPathWithArea(area), false);
         if (pathPoints.length > 1) {
             return new Room(pathPoints).getArea();
@@ -2973,7 +3034,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the dimension line that measures the side of a piece, the length of a room side
      * or the length of a wall side at (<code>x</code>, <code>y</code>) point,
      * or <code>null</code> if it doesn't exist.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getMeasuringDimensionLineAt(x: number, y: number, magnetismEnabled: boolean): DimensionLine | null {
         x = Math.fround(x);
@@ -3025,6 +3086,7 @@ class PlanController extends FurnitureController implements Controller {
         return null;
     }
 
+    /** Private in Java, public here: other classes call it. */
     getDimensionLineBetweenPoints(point1: number[], point2: number[], offset: number, magnetismEnabled: boolean): DimensionLine {
         point1 = Float.toFloatArray(point1);
         point2 = Float.toFloatArray(point2);
@@ -3115,7 +3177,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns a new level added to home.
      */
-    createLevel(name: string, elevation: number, floorThickness: number, height: number): Level {
+    protected createLevel(name: string, elevation: number, floorThickness: number, height: number): Level {
         elevation = Math.fround(elevation);
         floorThickness = Math.fround(floorThickness);
         height = Math.fround(height);
@@ -3127,6 +3189,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Moves to the given <code>level</code> all existing furniture, walls, rooms, dimension lines
      * and labels.
+     * Private in Java, public here: other classes call it.
      */
     moveHomeItemsToLevel(level: Level | null) {
         for (const piece of this.planHome.getFurniture()) {
@@ -3199,6 +3262,7 @@ class PlanController extends FurnitureController implements Controller {
         return levels.slice(0);
     }
 
+    /** Private in Java, public here: other classes call it. */
     static setLevelsViewability(levels: Level[], viewable: boolean) {
         for (const level of levels) {
             level.setViewable(viewable);
@@ -3251,7 +3315,7 @@ class PlanController extends FurnitureController implements Controller {
         this.planUndoSupport.endUpdate();
     }
 
-    addLevelItemsAtSelectedLevel(items: Array<Selectable>, levelItems: Array<Selectable>) {
+    private addLevelItemsAtSelectedLevel(items: Array<Selectable>, levelItems: Array<Selectable>) {
         const selectedLevel: Level | null = this.planHome.getSelectedLevel();
         for (const item of items) {
             if (Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") && item.getLevel() === selectedLevel) {
@@ -3266,6 +3330,7 @@ class PlanController extends FurnitureController implements Controller {
      * end points. The new wall is added to home and its start point is joined
      * to the start of <code>wallStartAtStart</code> or
      * the end of <code>wallEndAtStart</code>.
+     * Protected in Java, public here: other classes call it.
      */
     createWall(xStart: number, yStart: number, xEnd: number, yEnd: number, wallStartAtStart: Wall | null, wallEndAtStart: Wall | null): Wall {
         xStart = Math.fround(xStart);
@@ -3287,6 +3352,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Joins the end point of <code>wall</code> to the start of
      * <code>wallStartAtEnd</code> or the end of <code>wallEndAtEnd</code>.
+     * Private in Java, public here: other classes call it.
      */
     joinNewWallEndToWall(wall: Wall, wallStartAtEnd: Wall | null, wallEndAtEnd: Wall | null) {
         if (wallStartAtEnd != null) {
@@ -3305,7 +3371,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the wall at (<code>x</code>, <code>y</code>) point,
      * which has a start point not joined to any wall.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getWallStartAt(x: number, y: number, ignoredWall: Wall | null): Wall | null {
         x = Math.fround(x);
@@ -3322,7 +3388,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the wall at (<code>x</code>, <code>y</code>) point,
      * which has a end point not joined to any wall.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getWallEndAt(x: number, y: number, ignoredWall: Wall | null): Wall | null {
         x = Math.fround(x);
@@ -3338,7 +3404,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the tolerance margin to handle an indicator.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getIndicatorMargin(): number {
         let indicatorPixelMagin: number = PlanController.INDICATOR_PIXEL_MARGIN;
@@ -3351,7 +3417,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected wall with a start point
      * at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedWallStartAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
@@ -3369,7 +3435,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected wall with an end point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedWallEndAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
@@ -3387,7 +3453,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected wall with a middle point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getArcExtentWallAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
@@ -3406,6 +3472,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns a new room instance with the given points.
      * The new room is added to home.
+     * Protected in Java, public here: other classes call it.
      */
     createRoom(roomPoints: number[][]): Room {
         roomPoints = Float.toFloatArray2D(roomPoints);
@@ -3418,7 +3485,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the points of the room matching the closed path that contains the point at the given
      * coordinates or <code>null</code> if there's no closed path at this point.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     computeRoomPointsAt(x: number, y: number): number[][] | null {
         x = Math.fround(x);
@@ -3567,7 +3634,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected room with a point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedRoomAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3585,7 +3652,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected room with its name center point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRoomNameAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3604,7 +3671,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected room with its
      * name angle point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRoomRotatedNameAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3622,7 +3689,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected room with its area center point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRoomAreaAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3641,7 +3708,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected room with its
      * area angle point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRoomRotatedAreaAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3756,15 +3823,18 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Displays the dimension line editor for a new dimension line at the point.
+     * Protected in Java, public here: other classes call it.
      * @java createDimensionLine(float,float)
      */
     createDimensionLine(x: number, y: number): void;
     /**
      * Returns a new dimension instance joining (<code>xStart</code>, <code>yStart</code>) and (<code>xEnd</code>, <code>yEnd</code>) points.
      * The new dimension line is added to home.
+     * Protected in Java, public here: other classes call it.
      * @java createDimensionLine(float,float,float,float,float)
      */
     public createDimensionLine(xStart: number, yStart: number, xEnd: number, yEnd: number, offset: number): DimensionLine;
+    /** Protected in Java, public here: other classes call it. */
     public createDimensionLine(xStart: number, yStart: number, xEnd: number = 0, yEnd: number = 0, offset: number = 0): DimensionLine | void {
         if (arguments.length === 2) {
             new DimensionLineController(this.planHome, xStart, yStart, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
@@ -3783,7 +3853,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected dimension line with an end extension line
      * at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedDimensionLineStartAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -3802,7 +3872,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected dimension line with an end extension line
      * at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedDimensionLineEndAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -3821,7 +3891,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected dimension line with a point
      * at (<code>x</code>, <code>y</code>) at its middle.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getOffsetDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -3840,7 +3910,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to rotate the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getPitchRotatedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -3859,7 +3929,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to elevate the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getElevatedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -3879,7 +3949,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to resize the height
      * of the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getHeightResizedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -3898,6 +3968,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns a new polyline instance with the given points.
      * The new polyline is added to home.
+     * Protected in Java, public here: other classes call it.
      */
     createPolyline(polylinePoints: number[][]): Polyline {
         const newPolyline: Polyline = new Polyline(polylinePoints);
@@ -3909,7 +3980,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected polyline with a point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedPolylineAt(x: number, y: number): Polyline | null {
         x = Math.fround(x);
@@ -3927,7 +3998,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the tolerance margin to select an item.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getSelectionMargin(): number {
         let indicatorPixelMagin: number = PlanController.PIXEL_MARGIN;
@@ -3939,7 +4010,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected item at (<code>x</code>, <code>y</code>) point.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     isItemSelectedAt(x: number, y: number): boolean {
         x = Math.fround(x);
@@ -4154,6 +4225,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the items that intersects with the rectangle of (<code>x0</code>,
      * <code>y0</code>), (<code>x1</code>, <code>y1</code>) opposite corners.
+     * Protected in Java, public here: other classes call it.
      */
     getSelectableItemsIntersectingRectangle(x0: number, y0: number, x1: number, y1: number): Array<Selectable> {
         x0 = Math.fround(x0);
@@ -4177,7 +4249,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to rotate the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4195,7 +4267,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to elevate the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getElevatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4214,7 +4286,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to resize the height
      * of the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getHeightResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4233,7 +4305,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to rotate the piece
      * around the pitch axis.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getPitchRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4252,7 +4324,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to rotate the piece
      * around the roll axis.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRollRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4271,7 +4343,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selected piece of furniture with a point
      * at (<code>x</code>, <code>y</code>) that can be used to resize
      * the width and the depth of the piece.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getWidthAndDepthResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4325,7 +4397,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected light with a point at (<code>x</code>, <code>y</code>)
      * that can be used to resize the power of the light.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getModifiedLightPowerAt(x: number, y: number): HomeLight | null {
         x = Math.fround(x);
@@ -4343,7 +4415,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected piece of furniture with its
      * name center point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getPieceOfFurnitureNameAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4361,7 +4433,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected piece of furniture with its
      * name angle point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getPieceOfFurnitureRotatedNameAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4408,7 +4480,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected label with its angle point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRotatedLabelAt(x: number, y: number): Label | null {
         x = Math.fround(x);
@@ -4426,7 +4498,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the selected label with its elevation point at (<code>x</code>, <code>y</code>).
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getElevatedLabelAt(x: number, y: number): Label | null {
         x = Math.fround(x);
@@ -4466,7 +4538,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected camera with a point at (<code>x</code>, <code>y</code>)
      * that can be used to change the camera yaw angle.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getYawRotatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
@@ -4488,7 +4560,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected camera with a point at (<code>x</code>, <code>y</code>)
      * that can be used to change the camera pitch angle.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getPitchRotatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
@@ -4510,7 +4582,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected camera with a point at (<code>x</code>, <code>y</code>)
      * that can be used to change the camera elevation.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getElevatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
@@ -4532,7 +4604,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected compass with a point
      * at (<code>x</code>, <code>y</code>) that can be used to rotate it.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getRotatedCompassAt(x: number, y: number): Compass | null {
         x = Math.fround(x);
@@ -4554,7 +4626,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the selected compass with a point
      * at (<code>x</code>, <code>y</code>) that can be used to resize it.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getResizedCompassAt(x: number, y: number): Compass | null {
         x = Math.fround(x);
@@ -4614,7 +4686,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Posts an undoable delete items operation about <code>deletedItems</code>.
      */
-    postDeleteItems(deletedItems: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
+    private postDeleteItems(deletedItems: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
         const deletedWalls: Array<Wall> = Home.getWallsSubList(deletedItems);
         const joinedDeletedWalls: PlanController.JoinedWall[] = PlanController.JoinedWall.getJoinedWalls(deletedWalls);
         const deletedRooms: Array<Room> = Home.getRoomsSubList(deletedItems);
@@ -4658,6 +4730,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deletes <code>items</code> from home.
+     * Private in Java, public here: other classes call it.
      */
     doDeleteItems(items: Array<Selectable>) {
         let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
@@ -4686,6 +4759,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Moves and shows selected items in plan component of (<code>dx</code>,
      * <code>dy</code>) units and record it as undoable operation.
+     * Private in Java, public here: other classes call it.
      */
     moveAndShowSelectedItems(dx: number, dy: number) {
         dx = Math.fround(dx);
@@ -4739,7 +4813,7 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>wall</code> start point to (<code>xStart</code>, <code>yStart</code>)
      * and the wall point joined to its start point if <code>moveWallAtStart</code> is true.
      */
-    static moveWallStartPoint(wall: Wall, xStart: number, yStart: number, moveWallAtStart: boolean) {
+    private static moveWallStartPoint(wall: Wall, xStart: number, yStart: number, moveWallAtStart: boolean) {
         xStart = Math.fround(xStart);
         yStart = Math.fround(yStart);
         const oldXStart: number = wall.getXStart();
@@ -4762,7 +4836,7 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>wall</code> end point to (<code>xEnd</code>, <code>yEnd</code>)
      * and the wall point joined to its end if <code>moveWallAtEnd</code> is true.
      */
-    static moveWallEndPoint(wall: Wall, xEnd: number, yEnd: number, moveWallAtEnd: boolean) {
+    private static moveWallEndPoint(wall: Wall, xEnd: number, yEnd: number, moveWallAtEnd: boolean) {
         xEnd = Math.fround(xEnd);
         yEnd = Math.fround(yEnd);
         const oldXEnd: number = wall.getXEnd();
@@ -4785,6 +4859,7 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>wall</code> start point to (<code>x</code>, <code>y</code>)
      * if <code>editingStartPoint</code> is true or <code>wall</code> end point
      * to (<code>x</code>, <code>y</code>) if <code>editingStartPoint</code> is false.
+     * Private in Java, public here: other classes call it.
      */
     static moveWallPoint(wall: Wall, x: number, y: number, startPoint: boolean) {
         x = Math.fround(x);
@@ -4798,6 +4873,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Moves <code>room</code> point at the given index to (<code>x</code>, <code>y</code>).
+     * Private in Java, public here: other classes call it.
      */
     static moveRoomPoint(room: Room, x: number, y: number, pointIndex: number) {
         x = Math.fround(x);
@@ -4809,6 +4885,7 @@ class PlanController extends FurnitureController implements Controller {
      * Moves <code>dimensionLine</code> start point to (<code>x</code>, <code>y</code>)
      * if <code>editingStartPoint</code> is true or <code>dimensionLine</code> end point
      * to (<code>x</code>, <code>y</code>) if <code>editingStartPoint</code> is false.
+     * Private in Java, public here: other classes call it.
      */
     static moveDimensionLinePoint(dimensionLine: DimensionLine, x: number, y: number, startPoint: boolean) {
         x = Math.fround(x);
@@ -4824,6 +4901,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Swaps start and end points of the given dimension line.
+     * Private in Java, public here: other classes call it.
      */
     static reverseDimensionLine(dimensionLine: DimensionLine) {
         const swappedX: number = dimensionLine.getXStart();
@@ -4835,6 +4913,7 @@ class PlanController extends FurnitureController implements Controller {
         dimensionLine.setOffset(-dimensionLine.getOffset());
     }
 
+    /** Protected in Java, public here: other classes call it. */
     selectAndShowItems(items: Array<Selectable>) {
         this.selectAndShowItemsWithAllLevelsSelection(items, false);
     }
@@ -4845,6 +4924,7 @@ class PlanController extends FurnitureController implements Controller {
         this.getView().makeSelectionVisible();
     }
 
+    /** Protected in Java, public here: other classes call it. */
     selectItems(items: Array<Selectable>) {
         this.selectItemsWithAllLevelsSelection(items, false);
     }
@@ -4878,6 +4958,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deselects all walls in plan.
+     * Private in Java, public here: other classes call it.
      */
     deselectAll() {
         const emptyList: Array<Selectable> = [];
@@ -4933,6 +5014,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable new wall operation, about <code>newWalls</code>.
+     * Private in Java, public here: other classes call it.
      */
     postCreateWalls(newWalls: Array<Wall>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newWalls.length > 0) {
@@ -4955,7 +5037,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Adds the walls in <code>joinedWalls</code> to plan component, joins
      * them to other walls if necessary.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doAddWalls(joinedWalls: PlanController.JoinedWall[], basePlanLocked: boolean) {
         for (const joinedNewWall of joinedWalls) {
@@ -4989,7 +5071,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deletes walls referenced in <code>joinedDeletedWalls</code>.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doDeleteWalls(joinedDeletedWalls: PlanController.JoinedWall[], basePlanLocked: boolean) {
         for (const joinedWall of joinedDeletedWalls) {
@@ -5012,7 +5094,7 @@ class PlanController extends FurnitureController implements Controller {
         this.postCreateRooms(newRooms, roomsIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
     }
 
-    public postCreateRooms(newRooms: Room[], roomsIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    private postCreateRooms(newRooms: Room[], roomsIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newRooms.length > 0) {
             let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
@@ -5042,7 +5124,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Adds the <code>rooms</code> to plan component.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doAddRooms(rooms: Room[], roomsIndices: number[], roomsLevels: Array<Level | null> | null, uniqueRoomsLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < roomsIndices.length; i++) {
@@ -5054,7 +5136,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deletes <code>rooms</code>.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doDeleteRooms(rooms: Room[], basePlanLocked: boolean) {
         for (const room of rooms) {
@@ -5075,6 +5157,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable new dimension line operation, about <code>newDimensionLines</code>.
+     * Private in Java, public here: other classes call it.
      */
     postCreateDimensionLines(newDimensionLines: Array<DimensionLine>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newDimensionLines.length > 0) {
@@ -5097,7 +5180,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Adds the dimension lines in <code>dimensionLines</code> to plan component.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doAddDimensionLines(dimensionLines: DimensionLine[], dimensionLinesLevels: Array<Level | null> | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < dimensionLines.length; i++) {
@@ -5110,7 +5193,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deletes dimension lines in <code>dimensionLines</code>.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doDeleteDimensionLines(dimensionLines: DimensionLine[], basePlanLocked: boolean) {
         for (const dimensionLine of dimensionLines) {
@@ -5133,7 +5216,7 @@ class PlanController extends FurnitureController implements Controller {
         this.postCreatePolylines(newPolylines, polylinesIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
     }
 
-    public postCreatePolylines(newPolylines: Polyline[], polylinesIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    private postCreatePolylines(newPolylines: Polyline[], polylinesIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newPolylines.length > 0) {
             let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
@@ -5163,7 +5246,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Adds the <code>polylines</code> to plan component.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doAddPolylines(polylines: Polyline[], polylinesIndex: number[], polylinesLevels: Array<Level | null> | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < polylinesIndex.length; i++) {
@@ -5175,7 +5258,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deletes <code>polylines</code>.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doDeletePolylines(polylines: Polyline[], basePlanLocked: boolean) {
         for (const polyline of polylines) {
@@ -5197,7 +5280,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Posts an undoable new label operation, about <code>newLabels</code>.
      */
-    postCreateLabels(newLabels: Array<Label>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    private postCreateLabels(newLabels: Array<Label>, oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newLabels.length > 0) {
             let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
             if (basePlanLocked) {
@@ -5218,7 +5301,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Adds the labels in <code>labels</code> to plan component.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doAddLabels(labels: Label[], labelsLevels: Array<Level | null> | null, uniqueLabelLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < labels.length; i++) {
@@ -5231,7 +5314,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Deletes labels in <code>labels</code>.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doDeleteLabels(labels: Label[], basePlanLocked: boolean) {
         for (const label of labels) {
@@ -5242,6 +5325,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>label</code> angle change.
+     * Private in Java, public here: other classes call it.
      */
     postLabelRotation(label: Label, oldAngle: number) {
         oldAngle = Math.fround(oldAngle);
@@ -5253,6 +5337,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support an elevation change on <code>label</code>.
+     * Private in Java, public here: other classes call it.
      */
     postLabelElevation(label: Label, oldElevation: number) {
         oldElevation = Math.fround(oldElevation);
@@ -5265,6 +5350,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Posts an undoable operation of a (<code>dx</code>, <code>dy</code>) move
      * of <code>movedItems</code>.
+     * Private in Java, public here: other classes call it.
      */
     postItemsMove(movedItems: Array<Selectable>, oldSelectedItems: Array<Selectable>, dx: number, dy: number) {
         dx = Math.fround(dx);
@@ -5280,7 +5366,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Moves <code>movedItems</code> of (<code>dx</code>, <code>dy</code>) pixels,
      * selects them and make them visible.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     doMoveAndShowItems(movedItems: Selectable[], selectedItems: Selectable[], dx: number, dy: number, allLevelsSelection: boolean) {
         dx = Math.fround(dx);
@@ -5293,6 +5379,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Posts an undoable operation of a (<code>dx</code>, <code>dy</code>) move
      * of the given <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureMove(piece: HomePieceOfFurniture, dx: number, dy: number, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean) {
         dx = Math.fround(dx);
@@ -5310,6 +5397,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about duplication <code>items</code>.
+     * Private in Java, public here: other classes call it.
      */
     postItemsDuplication(items: Array<Selectable>, oldSelection: Array<Selectable>) {
         const basePlanLocked: boolean = this.planHome.isBasePlanLocked();
@@ -5334,6 +5422,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>wall</code> resizing.
+     * Private in Java, public here: other classes call it.
      */
     postWallResize(wall: Wall, oldX: number, oldY: number, startPoint: boolean) {
         oldX = Math.fround(oldX);
@@ -5354,6 +5443,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>wall</code> arc extent change.
+     * Private in Java, public here: other classes call it.
      */
     postWallArcExtent(wall: Wall, oldArcExtent: number | null) {
         const newArcExtent: number | null = wall.getArcExtent();
@@ -5367,6 +5457,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>room</code> resizing.
+     * Private in Java, public here: other classes call it.
      */
     postRoomResize(room: Room, oldX: number, oldY: number, pointIndex: number) {
         oldX = Math.fround(oldX);
@@ -5382,6 +5473,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>room</code> name offset change.
+     * Private in Java, public here: other classes call it.
      */
     postRoomNameOffset(room: Room, oldNameXOffset: number, oldNameYOffset: number) {
         oldNameXOffset = Math.fround(oldNameXOffset);
@@ -5395,6 +5487,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>room</code> name angle change.
+     * Private in Java, public here: other classes call it.
      */
     postRoomNameRotation(room: Room, oldNameAngle: number) {
         oldNameAngle = Math.fround(oldNameAngle);
@@ -5406,6 +5499,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>room</code> area offset change.
+     * Private in Java, public here: other classes call it.
      */
     postRoomAreaOffset(room: Room, oldAreaXOffset: number, oldAreaYOffset: number) {
         oldAreaXOffset = Math.fround(oldAreaXOffset);
@@ -5419,6 +5513,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>room</code> area angle change.
+     * Private in Java, public here: other classes call it.
      */
     postRoomAreaRotation(room: Room, oldAreaAngle: number) {
         oldAreaAngle = Math.fround(oldAreaAngle);
@@ -5430,6 +5525,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support an angle change on <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureRotation(piece: HomePieceOfFurniture, oldAngle: number, oldDoorOrWindowBoundToWall: boolean) {
         oldAngle = Math.fround(oldAngle);
@@ -5441,6 +5537,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a pitch change on <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurniturePitchRotation(piece: HomePieceOfFurniture, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number) {
         oldPitch = Math.fround(oldPitch);
@@ -5455,7 +5552,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Sets the pitch angle on the given piece without computing new size in plan.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     setPieceOfFurniturePitch(piece: HomePieceOfFurniture, pitch: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
         pitch = Math.fround(pitch);
@@ -5472,6 +5569,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a roll change on <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureRollRotation(piece: HomePieceOfFurniture, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number) {
         oldRoll = Math.fround(oldRoll);
@@ -5486,7 +5584,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Sets the roll angle on the given piece without computing new size in plan.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     setPieceOfFurnitureRoll(piece: HomePieceOfFurniture, roll: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
         roll = Math.fround(roll);
@@ -5503,6 +5601,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support an elevation change on <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureElevation(piece: HomePieceOfFurniture, oldElevation: number) {
         oldElevation = Math.fround(oldElevation);
@@ -5514,6 +5613,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a height change on <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureHeightResize(resizedPiece: PlanController.ResizedPieceOfFurniture) {
         if (resizedPiece.getPieceOfFurniture().getHeight() !== resizedPiece.getHeight()) {
@@ -5523,6 +5623,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a width and depth change on <code>piece</code>.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureWidthAndDepthResize(resizedPiece: PlanController.ResizedPieceOfFurniture) {
         const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
@@ -5534,7 +5635,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Post to undo support a size change on <code>piece</code>.
      */
-    postPieceOfFurnitureResize(resizedPiece: PlanController.ResizedPieceOfFurniture, presentationNameKey: string) {
+    private postPieceOfFurnitureResize(resizedPiece: PlanController.ResizedPieceOfFurniture, presentationNameKey: string) {
         const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
         const doorOrWindowBoundToWall: boolean = (piece instanceof HomeDoorOrWindow) && piece.isBoundToWall();
         this.planUndoSupport.postEdit(new PlanController.PieceOfFurnitureResizingUndoableEdit(this, this.planPreferences, presentationNameKey, doorOrWindowBoundToWall, resizedPiece, piece.getX(), piece.getY(), piece.getWidth(), piece.getDepth(), piece.getHeight()));
@@ -5542,6 +5643,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Sets the size of the given piece of furniture.
+     * Private in Java, public here: other classes call it.
      */
     setPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture, width: number, depth: number, height: number) {
         width = Math.fround(width);
@@ -5565,6 +5667,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Resets the size of the given piece of furniture.
+     * Private in Java, public here: other classes call it.
      */
     resetPieceOfFurnitureSize(resizedPiece: PlanController.ResizedPieceOfFurniture) {
         const piece: HomePieceOfFurniture = resizedPiece.getPieceOfFurniture();
@@ -5585,6 +5688,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a power modification on <code>light</code>.
+     * Private in Java, public here: other classes call it.
      */
     postLightPowerModification(light: HomeLight, oldPower: number) {
         oldPower = Math.fround(oldPower);
@@ -5596,6 +5700,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>piece</code> name offset change.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureNameOffset(piece: HomePieceOfFurniture, oldNameXOffset: number, oldNameYOffset: number) {
         oldNameXOffset = Math.fround(oldNameXOffset);
@@ -5609,6 +5714,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>piece</code> name angle change.
+     * Private in Java, public here: other classes call it.
      */
     postPieceOfFurnitureNameRotation(piece: HomePieceOfFurniture, oldNameAngle: number) {
         oldNameAngle = Math.fround(oldNameAngle);
@@ -5620,6 +5726,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>dimensionLine</code> resizing.
+     * Private in Java, public here: other classes call it.
      */
     postDimensionLineResize(dimensionLine: DimensionLine, oldX: number, oldY: number, startPoint: boolean, reversed: boolean) {
         oldX = Math.fround(oldX);
@@ -5640,6 +5747,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>dimensionLine</code> offset change.
+     * Private in Java, public here: other classes call it.
      */
     postDimensionLineOffset(dimensionLine: DimensionLine, oldOffset: number) {
         oldOffset = Math.fround(oldOffset);
@@ -5651,6 +5759,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a pitch angle change on <code>dimensionLine</code>.
+     * Private in Java, public here: other classes call it.
      */
     postDimensionLinePitchRotation(dimensionLine: DimensionLine, oldPitch: number) {
         oldPitch = Math.fround(oldPitch);
@@ -5662,6 +5771,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>dimensionLine</code> height change.
+     * Private in Java, public here: other classes call it.
      */
     postDimensionLineHeight(dimensionLine: DimensionLine, oldHeight: number) {
         oldHeight = Math.fround(oldHeight);
@@ -5673,6 +5783,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support an elevation change on <code>dimensionLine</code>.
+     * Private in Java, public here: other classes call it.
      */
     postDimensionLineElevation(dimensionLine: DimensionLine, oldElevation: number) {
         oldElevation = Math.fround(oldElevation);
@@ -5684,6 +5795,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Posts an undoable operation about <code>polyline</code> resizing.
+     * Private in Java, public here: other classes call it.
      */
     postPolylineResize(polyline: Polyline, oldX: number, oldY: number, pointIndex: number) {
         oldX = Math.fround(oldX);
@@ -5698,6 +5810,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a north direction change on <code>compass</code>.
+     * Private in Java, public here: other classes call it.
      */
     postCompassRotation(compass: Compass, oldNorthDirection: number) {
         oldNorthDirection = Math.fround(oldNorthDirection);
@@ -5709,6 +5822,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Post to undo support a size change on <code>compass</code>.
+     * Private in Java, public here: other classes call it.
      */
     postCompassResize(compass: Compass, oldDiameter: number) {
         oldDiameter = Math.fround(oldDiameter);
@@ -5720,6 +5834,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the points of a general path which contains only one path.
+     * Private in Java, public here: other classes call it.
      */
     getPathPoints(path: java.awt.geom.GeneralPath, removeAlignedPoints: boolean): number[][] {
         const pathPoints: Array<number[]> = [];
@@ -5750,6 +5865,7 @@ class PlanController extends FurnitureController implements Controller {
     /**
      * Returns the list of closed paths that may define rooms from
      * the current set of home walls.
+     * Private in Java, public here: other classes call it.
      */
     getRoomPathsFromWalls(): Array<java.awt.geom.GeneralPath> {
         if (this.roomPathsCache == null) {
@@ -5767,7 +5883,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the paths described by the given <code>area</code>.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getAreaPaths(area: java.awt.geom.Area): Array<java.awt.geom.GeneralPath> {
         const roomPaths: Array<java.awt.geom.GeneralPath> = [];
@@ -5801,7 +5917,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the area that includes walls and inside walls area.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getInsideWallsArea(): java.awt.geom.Area {
         if (this.insideWallsAreaCache == null) {
@@ -5812,7 +5928,7 @@ class PlanController extends FurnitureController implements Controller {
 
     /**
      * Returns the area covered by walls.
-     * Private in Java, public here: the state classes of the namespace call it.
+     * Private in Java, public here: other classes call it.
      */
     getWallsArea(includeBaseboards: boolean): java.awt.geom.Area {
         if (!includeBaseboards && this.wallsAreaCache == null || includeBaseboards && this.wallsIncludingBaseboardsAreaCache == null) {
@@ -5832,6 +5948,7 @@ class PlanController extends FurnitureController implements Controller {
         return (includeBaseboards ? this.wallsIncludingBaseboardsAreaCache : this.wallsAreaCache)!; // V4-T9-P2: the cache of the case was just filled when it was null
     }
 
+    /** Private in Java, public here: other classes call it. */
     public getPath(points: number[][]): java.awt.geom.GeneralPath {
         const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
         // Java's points [0][0] of an empty array throws an ArrayIndexOutOfBoundsException (defect 520)
@@ -5866,7 +5983,7 @@ class PlanController extends FurnitureController implements Controller {
      * Selects the level of the first elevatable item in the current selection
      * if no selected item is visible at the selected level.
      */
-    selectLevelFromSelectedItems() {
+    private selectLevelFromSelectedItems() {
         const selectedLevel: Level | null = this.planHome.getSelectedLevel();
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         for (const item of selectedItems) {
@@ -5907,9 +6024,9 @@ namespace PlanController {
 
         public static readonly LABEL_CREATION: Mode = new Mode("LABEL_CREATION");
 
-        __name: string;
+        private readonly __name: string;
 
-        constructor(name: string) {
+        protected constructor(name: string) {
             this.__name = name;
         }
 
@@ -5931,15 +6048,15 @@ namespace PlanController {
     export class LockingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LockingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        home: Home;
+        private home: Home;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        newSelectedItems: Selectable[];
+        private newSelectedItems: Selectable[];
 
         public constructor(controller: PlanController, home: Home, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, newSelectedItems: Selectable[]) {
             super(preferences, PlanController, "undoLockBasePlan");
@@ -5973,13 +6090,13 @@ namespace PlanController {
     export class UnlockingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.UnlockingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        home: Home;
+        private home: Home;
 
-        selectedItems: Selectable[];
+        private selectedItems: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
         public constructor(controller: PlanController, home: Home, preferences: UserPreferences, selectedItems: Selectable[], allLevelsSelection: boolean) {
             super(preferences, PlanController, "undoUnlockBasePlan");
@@ -6012,15 +6129,15 @@ namespace PlanController {
     export class FlippingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.FlippingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        items: Selectable[];
+        private items: Selectable[];
 
-        itemTextBaseOffsets: Array<number[] | null>;
+        private itemTextBaseOffsets: Array<number[] | null>;
 
-        horizontalFlip: boolean;
+        private horizontalFlip: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, allLevelsSelection: boolean, items: Selectable[], itemTextBaseOffsets: Array<number[] | null>, horizontalFlip: boolean) {
             super(preferences, PlanController, "undoFlipName");
@@ -6054,15 +6171,15 @@ namespace PlanController {
     export class WallsJoiningUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsJoiningUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        joinedWalls: PlanController.JoinedWall[];
+        private joinedWalls: PlanController.JoinedWall[];
 
-        joinPoint: number[];
+        private joinPoint: number[];
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, joinedWalls: PlanController.JoinedWall[], joinPoint: number[]) {
             super(preferences, PlanController, "undoJoinWallsName");
@@ -6117,13 +6234,13 @@ namespace PlanController {
     export class WallsDirectionReversingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsDirectionReversingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        walls: Wall[];
+        private walls: Wall[];
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, walls: Wall[]) {
             super(preferences, PlanController, "undoReverseWallsDirectionName");
@@ -6156,21 +6273,21 @@ namespace PlanController {
     export class WallSplittingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallSplittingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        oldBasePlanLocked: boolean;
+        private oldBasePlanLocked: boolean;
 
-        oldAllLevelsSelection: boolean;
+        private oldAllLevelsSelection: boolean;
 
-        splitJoinedWall: PlanController.JoinedWall;
+        private splitJoinedWall: PlanController.JoinedWall;
 
-        firstJoinedWall: PlanController.JoinedWall;
+        private firstJoinedWall: PlanController.JoinedWall;
 
-        secondJoinedWall: PlanController.JoinedWall;
+        private secondJoinedWall: PlanController.JoinedWall;
 
-        newBasePlanLocked: boolean;
+        private newBasePlanLocked: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, splitJoinedWall: PlanController.JoinedWall, firstJoinedWall: PlanController.JoinedWall, secondJoinedWall: PlanController.JoinedWall, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoSplitWallName");
@@ -6209,17 +6326,17 @@ namespace PlanController {
     export class TextStyleModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.TextStyleModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        oldStyles: TextStyle[];
+        private oldStyles: TextStyle[];
 
-        items: Selectable[];
+        private items: Selectable[];
 
-        styles: TextStyle[];
+        private styles: TextStyle[];
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, oldStyles: TextStyle[], items: Selectable[], styles: TextStyle[]) {
             super(preferences, PlanController, "undoModifyTextStyleName");
@@ -6254,21 +6371,21 @@ namespace PlanController {
     export class LevelAdditionUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelAdditionUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        home: Home;
+        private home: Home;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        oldSelectedLevel: Level | null;
+        private oldSelectedLevel: Level | null;
 
-        level0: Level | null;
+        private level0: Level | null;
 
-        homeBackgroundImage: BackgroundImage | null;
+        private homeBackgroundImage: BackgroundImage | null;
 
-        newLevel: Level;
+        private newLevel: Level;
 
         public constructor(controller: PlanController, home: Home, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, oldSelectedLevel: Level | null, level0: Level | null, homeBackgroundImage: BackgroundImage | null, newLevel: Level) {
             super(preferences, PlanController, "undoAddLevel");
@@ -6317,9 +6434,9 @@ namespace PlanController {
     export class LevelViewabilityModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelViewabilityModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        selectedLevel: Level;
+        private selectedLevel: Level;
 
         public constructor(controller: PlanController, preferences: UserPreferences, selectedLevel: Level) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
@@ -6350,13 +6467,13 @@ namespace PlanController {
     export class LevelsViewabilityModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelsViewabilityModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        selectedLevel: Level;
+        private selectedLevel: Level;
 
-        selectedLevelViewable: boolean;
+        private selectedLevelViewable: boolean;
 
-        viewableLevels: Level[];
+        private viewableLevels: Level[];
 
         public constructor(controller: PlanController, preferences: UserPreferences, selectedLevel: Level, selectedLevelViewable: boolean, viewableLevels: Level[]) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
@@ -6391,11 +6508,11 @@ namespace PlanController {
     export class AllLevelsViewabilityModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AllLevelsViewabilityModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        selectedLevel: Level | null;
+        private selectedLevel: Level | null;
 
-        unviewableLevels: Level[];
+        private unviewableLevels: Level[];
 
         public constructor(controller: PlanController, preferences: UserPreferences, selectedLevel: Level | null, unviewableLevels: Level[]) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
@@ -6427,17 +6544,17 @@ namespace PlanController {
     export class LevelDeletionUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LevelDeletionUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        home: Home;
+        private home: Home;
 
-        oldSelectedLevel: Level | null;
+        private oldSelectedLevel: Level | null;
 
-        remainingLevel: Level | null;
+        private remainingLevel: Level | null;
 
-        remainingLevelElevation: number | null;
+        private remainingLevelElevation: number | null;
 
-        remainingLevelViewable: boolean;
+        private remainingLevelViewable: boolean;
 
         public constructor(controller: PlanController, home: Home, preferences: UserPreferences, oldSelectedLevel: Level | null, remainingLevel: Level | null, remainingLevelElevation: number | null, remainingLevelViewable: boolean) {
             super(preferences, PlanController, "undoDeleteSelectedLevel");
@@ -6479,17 +6596,17 @@ namespace PlanController {
     export class RoomPointAdditionUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointAdditionUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        room: Room;
+        private room: Room;
 
-        index: number;
+        private index: number;
 
-        x: number;
+        private x: number;
 
-        y: number;
+        private y: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], room: Room, index: number, x: number, y: number) {
             super(preferences, PlanController, "undoAddRoomPointName");
@@ -6524,17 +6641,17 @@ namespace PlanController {
     export class RoomPointDeletionUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointDeletionUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        room: Room;
+        private room: Room;
 
-        index: number;
+        private index: number;
 
-        xPoint: number;
+        private xPoint: number;
 
-        yPoint: number;
+        private yPoint: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], room: Room, index: number, xPoint: number, yPoint: number) {
             super(preferences, PlanController, "undoDeleteRoomPointName");
@@ -6569,15 +6686,15 @@ namespace PlanController {
     export class RoomPointsModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointsModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        room: Room;
+        private room: Room;
 
-        oldPoints: number[][];
+        private oldPoints: number[][];
 
-        newPoints: number[][];
+        private newPoints: number[][];
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], room: Room, oldPoints: number[][], newPoints: number[][]) {
             super(preferences, PlanController, "undoRecomputeRoomPointsName");
@@ -6611,13 +6728,13 @@ namespace PlanController {
     export class ItemsDeletionStartUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionStartUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        home: Home;
+        private home: Home;
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        selectedItems: Selectable[];
+        private selectedItems: Selectable[];
 
         public constructor(controller: PlanController, home: Home, allLevelsSelection: boolean, selectedItems: Selectable[]) {
             super();
@@ -6648,9 +6765,9 @@ namespace PlanController {
     export class ItemsDeletionEndUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionEndUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        home: Home;
+        private home: Home;
 
         public constructor(controller: PlanController, home: Home) {
             super();
@@ -6674,35 +6791,35 @@ namespace PlanController {
     export class ItemsDeletionUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        basePlanLocked: boolean;
+        private basePlanLocked: boolean;
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        deletedItems: Selectable[];
+        private deletedItems: Selectable[];
 
-        joinedDeletedWalls: PlanController.JoinedWall[];
+        private joinedDeletedWalls: PlanController.JoinedWall[];
 
-        rooms: Room[];
+        private rooms: Room[];
 
-        roomsIndices: number[];
+        private roomsIndices: number[];
 
-        roomsLevels: Array<Level | null> | null;
+        private roomsLevels: Array<Level | null> | null;
 
-        dimensionLines: DimensionLine[];
+        private dimensionLines: DimensionLine[];
 
-        dimensionLinesLevels: Array<Level | null> | null;
+        private dimensionLinesLevels: Array<Level | null> | null;
 
-        polylines: Polyline[];
+        private polylines: Polyline[];
 
-        polylinesIndices: number[];
+        private polylinesIndices: number[];
 
-        polylinesLevels: Array<Level | null> | null;
+        private polylinesLevels: Array<Level | null> | null;
 
-        labels: Label[];
+        private labels: Label[];
 
-        labelsLevels: Array<Level | null> | null;
+        private labelsLevels: Array<Level | null> | null;
 
         public constructor(controller: PlanController, preferences: UserPreferences, basePlanLocked: boolean, allLevelsSelection: boolean, deletedItems: Selectable[], joinedDeletedWalls: PlanController.JoinedWall[], rooms: Room[], roomsIndices: number[], roomsLevels: Array<Level | null> | null, dimensionLines: DimensionLine[], dimensionLinesLevels: Array<Level | null> | null, polylines: Polyline[], polylinesIndices: number[], polylinesLevels: Array<Level | null> | null, labels: Label[], labelsLevels: Array<Level | null> | null) {
             super(preferences, PlanController, "undoDeleteSelectionName");
@@ -6754,9 +6871,9 @@ namespace PlanController {
     export class ItemsAdditionEndUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsAdditionEndUndoableEdit";
-        home: Home;
+        private home: Home;
 
-        items: Selectable[];
+        private items: Selectable[];
 
         constructor(home: Home, preferences: UserPreferences, items: Selectable[]) {
             super(preferences, PlanController, "undoAddItemsName");
@@ -6780,17 +6897,17 @@ namespace PlanController {
     export class WallsCreationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsCreationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        oldBasePlanLocked: boolean;
+        private oldBasePlanLocked: boolean;
 
-        oldAllLevelsSelection: boolean;
+        private oldAllLevelsSelection: boolean;
 
-        joinedNewWalls: PlanController.JoinedWall[];
+        private joinedNewWalls: PlanController.JoinedWall[];
 
-        newBasePlanLocked: boolean;
+        private newBasePlanLocked: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, joinedNewWalls: PlanController.JoinedWall[], newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateWallsName");
@@ -6825,21 +6942,21 @@ namespace PlanController {
     export class RoomsCreationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomsCreationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        oldBasePlanLocked: boolean;
+        private oldBasePlanLocked: boolean;
 
-        oldAllLevelsSelection: boolean;
+        private oldAllLevelsSelection: boolean;
 
-        newRooms: Room[];
+        private newRooms: Room[];
 
-        roomsIndex: number[];
+        private roomsIndex: number[];
 
-        roomsLevel: Level | null;
+        private roomsLevel: Level | null;
 
-        newBasePlanLocked: boolean;
+        private newBasePlanLocked: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newRooms: Room[], roomsIndex: number[], roomsLevel: Level | null, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateRoomsName");
@@ -6876,19 +6993,19 @@ namespace PlanController {
     export class DimensionLinesCreationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinesCreationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        oldBasePlanLocked: boolean;
+        private oldBasePlanLocked: boolean;
 
-        oldAllLevelsSelection: boolean;
+        private oldAllLevelsSelection: boolean;
 
-        dimensionLines: DimensionLine[];
+        private dimensionLines: DimensionLine[];
 
-        dimensionLinesLevel: Level | null;
+        private dimensionLinesLevel: Level | null;
 
-        newBasePlanLocked: boolean;
+        private newBasePlanLocked: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, dimensionLines: DimensionLine[], dimensionLinesLevel: Level | null, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateDimensionLinesName");
@@ -6924,21 +7041,21 @@ namespace PlanController {
     export class PolylinesCreationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylinesCreationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        oldBasePlanLocked: boolean;
+        private oldBasePlanLocked: boolean;
 
-        oldAllLevelsSelection: boolean;
+        private oldAllLevelsSelection: boolean;
 
-        newPolylines: Polyline[];
+        private newPolylines: Polyline[];
 
-        polylinesIndex: number[];
+        private polylinesIndex: number[];
 
-        polylinesLevel: Level | null;
+        private polylinesLevel: Level | null;
 
-        newBasePlanLocked: boolean;
+        private newBasePlanLocked: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newPolylines: Polyline[], polylinesIndex: number[], polylinesLevel: Level | null, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreatePolylinesName");
@@ -6975,19 +7092,19 @@ namespace PlanController {
     export class LabelsCreationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelsCreationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        oldBasePlanLocked: boolean;
+        private oldBasePlanLocked: boolean;
 
-        oldAllLevelsSelection: boolean;
+        private oldAllLevelsSelection: boolean;
 
-        labels: Label[];
+        private labels: Label[];
 
-        labelsLevel: Level | null;
+        private labelsLevel: Level | null;
 
-        newBasePlanLocked: boolean;
+        private newBasePlanLocked: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, labels: Label[], labelsLevel: Level | null, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateLabelsName");
@@ -7023,13 +7140,13 @@ namespace PlanController {
     export class LabelRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldAngle: number;
+        private oldAngle: number;
 
-        label: Label;
+        private label: Label;
 
-        newAngle: number;
+        private newAngle: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldAngle: number, label: Label, newAngle: number) {
             super(preferences, PlanController, "undoLabelRotationName");
@@ -7062,13 +7179,13 @@ namespace PlanController {
     export class LabelElevationModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldElevation: number;
+        private oldElevation: number;
 
-        label: Label;
+        private label: Label;
 
-        newElevation: number;
+        private newElevation: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldElevation: number, label: Label, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoLabelRaiseName" : "undoLabelLowerName");
@@ -7101,17 +7218,17 @@ namespace PlanController {
     export class ItemsMovingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsMovingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
-        itemsArray: Selectable[];
+        private itemsArray: Selectable[];
 
-        dx: number;
+        private dx: number;
 
-        dy: number;
+        private dy: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldSelection: Selectable[], allLevelsSelection: boolean, items: Selectable[], dx: number, dy: number) {
             super(preferences, PlanController, "undoMoveSelectionName");
@@ -7144,27 +7261,27 @@ namespace PlanController {
     export class PieceOfFurnitureMovingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureMovingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldAngle: number;
+        private oldAngle: number;
 
-        oldDepth: number;
+        private oldDepth: number;
 
-        oldElevation: number;
+        private oldElevation: number;
 
-        oldDoorOrWindowBoundToWall: boolean;
+        private oldDoorOrWindowBoundToWall: boolean;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        dx: number;
+        private dx: number;
 
-        dy: number;
+        private dy: number;
 
-        newAngle: number;
+        private newAngle: number;
 
-        newDepth: number;
+        private newDepth: number;
 
-        newElevation: number;
+        private newElevation: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, dx: number, dy: number, newAngle: number, newDepth: number, newElevation: number) {
             super(preferences, PlanController, "undoMoveSelectionName");
@@ -7217,11 +7334,11 @@ namespace PlanController {
     export class DuplicationStartUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationStartUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldSelection: Selectable[];
+        private oldSelection: Selectable[];
 
-        allLevelsSelection: boolean;
+        private allLevelsSelection: boolean;
 
         public constructor(controller: PlanController, oldSelection: Selectable[], allLevelsSelection: boolean) {
             super();
@@ -7246,9 +7363,9 @@ namespace PlanController {
     export class DuplicationEndUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationEndUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        items: Selectable[];
+        private items: Selectable[];
 
         public constructor(controller: PlanController, preferences: UserPreferences, items: Selectable[]) {
             super(preferences, PlanController, "undoDuplicateSelectionName");
@@ -7272,19 +7389,19 @@ namespace PlanController {
     export class WallResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldX: number;
+        private oldX: number;
 
-        oldY: number;
+        private oldY: number;
 
-        wall: Wall;
+        private wall: Wall;
 
-        startPoint: boolean;
+        private startPoint: boolean;
 
-        newX: number;
+        private newX: number;
 
-        newY: number;
+        private newY: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, wall: Wall, startPoint: boolean, newX: number, newY: number) {
             super(preferences, PlanController, "undoWallResizeName");
@@ -7320,13 +7437,13 @@ namespace PlanController {
     export class WallArcExtentModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldArcExtent: number | null;
+        private oldArcExtent: number | null;
 
-        wall: Wall;
+        private wall: Wall;
 
-        newArcExtent: number | null;
+        private newArcExtent: number | null;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldArcExtent: number | null, wall: Wall, newArcExtent: number | null) {
             super(preferences, PlanController, "undoWallArcExtentName");
@@ -7359,19 +7476,19 @@ namespace PlanController {
     export class RoomResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldX: number;
+        private oldX: number;
 
-        oldY: number;
+        private oldY: number;
 
-        room: Room;
+        private room: Room;
 
-        pointIndex: number;
+        private pointIndex: number;
 
-        newX: number;
+        private newX: number;
 
-        newY: number;
+        private newY: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, room: Room, pointIndex: number, newX: number, newY: number) {
             super(preferences, PlanController, "undoRoomResizeName");
@@ -7407,17 +7524,17 @@ namespace PlanController {
     export class RoomNameOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldNameXOffset: number;
+        private oldNameXOffset: number;
 
-        oldNameYOffset: number;
+        private oldNameYOffset: number;
 
-        room: Room;
+        private room: Room;
 
-        newNameXOffset: number;
+        private newNameXOffset: number;
 
-        newNameYOffset: number;
+        private newNameYOffset: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldNameXOffset: number, oldNameYOffset: number, room: Room, newNameXOffset: number, newNameYOffset: number) {
             super(preferences, PlanController, "undoRoomNameOffsetName");
@@ -7454,13 +7571,13 @@ namespace PlanController {
     export class RoomNameRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldNameAngle: number;
+        private oldNameAngle: number;
 
-        room: Room;
+        private room: Room;
 
-        newNameAngle: number;
+        private newNameAngle: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldNameAngle: number, room: Room, newNameAngle: number) {
             super(preferences, PlanController, "undoRoomNameRotationName");
@@ -7493,17 +7610,17 @@ namespace PlanController {
     export class RoomAreaOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldAreaXOffset: number;
+        private oldAreaXOffset: number;
 
-        oldAreaYOffset: number;
+        private oldAreaYOffset: number;
 
-        room: Room;
+        private room: Room;
 
-        newAreaXOffset: number;
+        private newAreaXOffset: number;
 
-        newAreaYOffset: number;
+        private newAreaYOffset: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldAreaXOffset: number, oldAreaYOffset: number, room: Room, newAreaXOffset: number, newAreaYOffset: number) {
             super(preferences, PlanController, "undoRoomAreaOffsetName");
@@ -7540,13 +7657,13 @@ namespace PlanController {
     export class RoomAreaRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldAreaAngle: number;
+        private oldAreaAngle: number;
 
-        room: Room;
+        private room: Room;
 
-        newAreaAngle: number;
+        private newAreaAngle: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldAreaAngle: number, room: Room, newAreaAngle: number) {
             super(preferences, PlanController, "undoRoomAreaRotationName");
@@ -7579,15 +7696,15 @@ namespace PlanController {
     export class PieceOfFurnitureRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldAngle: number;
+        private oldAngle: number;
 
-        oldDoorOrWindowBoundToWall: boolean;
+        private oldDoorOrWindowBoundToWall: boolean;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        newAngle: number;
+        private newAngle: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldAngle: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, newAngle: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
@@ -7624,25 +7741,25 @@ namespace PlanController {
     export class PieceOfFurniturePitchRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldPitch: number;
+        private oldPitch: number;
 
-        oldWidthInPlan: number;
+        private oldWidthInPlan: number;
 
-        oldDepthInPlan: number;
+        private oldDepthInPlan: number;
 
-        oldHeightInPlan: number;
+        private oldHeightInPlan: number;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        newPitch: number;
+        private newPitch: number;
 
-        newWidthInPlan: number;
+        private newWidthInPlan: number;
 
-        newDepthInPlan: number;
+        private newDepthInPlan: number;
 
-        newHeightInPlan: number;
+        private newHeightInPlan: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newPitch: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
@@ -7681,25 +7798,25 @@ namespace PlanController {
     export class PieceOfFurnitureRollRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldRoll: number;
+        private oldRoll: number;
 
-        oldWidthInPlan: number;
+        private oldWidthInPlan: number;
 
-        oldDepthInPlan: number;
+        private oldDepthInPlan: number;
 
-        oldHeightInPlan: number;
+        private oldHeightInPlan: number;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        newRoll: number;
+        private newRoll: number;
 
-        newWidthInPlan: number;
+        private newWidthInPlan: number;
 
-        newDepthInPlan: number;
+        private newDepthInPlan: number;
 
-        newHeightInPlan: number;
+        private newHeightInPlan: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newRoll: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
@@ -7738,13 +7855,13 @@ namespace PlanController {
     export class PieceOfFurnitureElevationModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldElevation: number;
+        private oldElevation: number;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        newElevation: number;
+        private newElevation: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldElevation: number, piece: HomePieceOfFurniture, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoPieceOfFurnitureRaiseName" : "undoPieceOfFurnitureLowerName");
@@ -7777,21 +7894,21 @@ namespace PlanController {
     export class PieceOfFurnitureResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        doorOrWindowBoundToWall: boolean;
+        private doorOrWindowBoundToWall: boolean;
 
-        resizedPiece: PlanController.ResizedPieceOfFurniture;
+        private resizedPiece: PlanController.ResizedPieceOfFurniture;
 
-        newX: number;
+        private newX: number;
 
-        newY: number;
+        private newY: number;
 
-        newWidth: number;
+        private newWidth: number;
 
-        newDepth: number;
+        private newDepth: number;
 
-        newHeight: number;
+        private newHeight: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, presentationNameKey: string, doorOrWindowBoundToWall: boolean, resizedPiece: PlanController.ResizedPieceOfFurniture, newX: number, newY: number, newWidth: number, newDepth: number, newHeight: number) {
             super(preferences, PlanController, presentationNameKey);
@@ -7834,13 +7951,13 @@ namespace PlanController {
     export class LightPowerModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldPower: number;
+        private oldPower: number;
 
-        light: HomeLight;
+        private light: HomeLight;
 
-        newPower: number;
+        private newPower: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldPower: number, light: HomeLight, newPower: number) {
             super(preferences, PlanController, "undoLightPowerModificationName");
@@ -7873,17 +7990,17 @@ namespace PlanController {
     export class PieceOfFurnitureNameOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldNameXOffset: number;
+        private oldNameXOffset: number;
 
-        oldNameYOffset: number;
+        private oldNameYOffset: number;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        newNameXOffset: number;
+        private newNameXOffset: number;
 
-        newNameYOffset: number;
+        private newNameYOffset: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldNameXOffset: number, oldNameYOffset: number, piece: HomePieceOfFurniture, newNameXOffset: number, newNameYOffset: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureNameOffsetName");
@@ -7920,13 +8037,13 @@ namespace PlanController {
     export class PieceOfFurnitureNameRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldNameAngle: number;
+        private oldNameAngle: number;
 
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        newNameAngle: number;
+        private newNameAngle: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldNameAngle: number, piece: HomePieceOfFurniture, newNameAngle: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureNameRotationName");
@@ -7959,21 +8076,21 @@ namespace PlanController {
     export class DimensionLineResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldX: number;
+        private oldX: number;
 
-        oldY: number;
+        private oldY: number;
 
-        dimensionLine: DimensionLine;
+        private dimensionLine: DimensionLine;
 
-        newX: number;
+        private newX: number;
 
-        newY: number;
+        private newY: number;
 
-        startPoint: boolean;
+        private startPoint: boolean;
 
-        reversed: boolean;
+        private reversed: boolean;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, dimensionLine: DimensionLine, newX: number, newY: number, startPoint: boolean, reversed: boolean) {
             super(preferences, PlanController, "undoDimensionLineResizeName");
@@ -8020,13 +8137,13 @@ namespace PlanController {
     export class DimensionLineOffsetModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldOffset: number;
+        private oldOffset: number;
 
-        dimensionLine: DimensionLine;
+        private dimensionLine: DimensionLine;
 
-        newOffset: number;
+        private newOffset: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldOffset: number, dimensionLine: DimensionLine, newOffset: number) {
             super(preferences, PlanController, "undoDimensionLineOffsetName");
@@ -8059,13 +8176,13 @@ namespace PlanController {
     export class DimensionLinePitchRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldPitch: number;
+        private oldPitch: number;
 
-        dimensionLine: DimensionLine;
+        private dimensionLine: DimensionLine;
 
-        newPitch: number;
+        private newPitch: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldPitch: number, dimensionLine: DimensionLine, newPitch: number) {
             super(preferences, PlanController, "undoDimensionLineRotationName");
@@ -8098,13 +8215,13 @@ namespace PlanController {
     export class DimensionLineHeightResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldHeight: number;
+        private oldHeight: number;
 
-        dimensionLine: DimensionLine;
+        private dimensionLine: DimensionLine;
 
-        newHeight: number;
+        private newHeight: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldHeight: number, dimensionLine: DimensionLine, newHeight: number) {
             super(preferences, PlanController, "undoDimensionLineHeightResizeName");
@@ -8137,13 +8254,13 @@ namespace PlanController {
     export class DimensionLineElevationModificationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationModificationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldElevation: number;
+        private oldElevation: number;
 
-        dimensionLine: DimensionLine;
+        private dimensionLine: DimensionLine;
 
-        newElevation: number;
+        private newElevation: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldElevation: number, dimensionLine: DimensionLine, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoDimensionLineRaiseName" : "undoDimensionLineLowerName");
@@ -8176,19 +8293,19 @@ namespace PlanController {
     export class PolylineResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldX: number;
+        private oldX: number;
 
-        oldY: number;
+        private oldY: number;
 
-        polyline: Polyline;
+        private polyline: Polyline;
 
-        pointIndex: number;
+        private pointIndex: number;
 
-        newX: number;
+        private newX: number;
 
-        newY: number;
+        private newY: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldX: number, oldY: number, polyline: Polyline, pointIndex: number, newX: number, newY: number) {
             super(preferences, PlanController, "undoPolylineResizeName");
@@ -8224,13 +8341,13 @@ namespace PlanController {
     export class CompassRotationUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldNorthDirection: number;
+        private oldNorthDirection: number;
 
-        compass: Compass;
+        private compass: Compass;
 
-        newNorthDirection: number;
+        private newNorthDirection: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldNorthDirection: number, compass: Compass, newNorthDirection: number) {
             super(preferences, PlanController, "undoCompassRotationName");
@@ -8263,13 +8380,13 @@ namespace PlanController {
     export class CompassResizingUndoableEdit extends LocalizedUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizingUndoableEdit";
-        controller: PlanController;
+        private controller: PlanController;
 
-        oldDiameter: number;
+        private oldDiameter: number;
 
-        compass: Compass;
+        private compass: Compass;
 
-        newDiameter: number;
+        private newDiameter: number;
 
         public constructor(controller: PlanController, preferences: UserPreferences, oldDiameter: number, compass: Compass, newDiameter: number) {
             super(preferences, PlanController, "undoCompassResizeName");
@@ -8300,29 +8417,29 @@ namespace PlanController {
      */
     export class ResizedPieceOfFurniture {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ResizedPieceOfFurniture";
-        piece: HomePieceOfFurniture;
+        private piece: HomePieceOfFurniture;
 
-        x: number = 0;
+        private x: number = 0;
 
-        y: number = 0;
+        private y: number = 0;
 
-        width: number = 0;
+        private width: number = 0;
 
-        depth: number = 0;
+        private depth: number = 0;
 
-        height: number = 0;
+        private height: number = 0;
 
-        doorOrWindowBoundToWall: boolean = false;
+        private doorOrWindowBoundToWall: boolean = false;
 
-        groupFurnitureX: number[] | null = null;
+        private groupFurnitureX: number[] | null = null;
 
-        groupFurnitureY: number[] | null = null;
+        private groupFurnitureY: number[] | null = null;
 
-        groupFurnitureWidth: number[] | null = null;
+        private groupFurnitureWidth: number[] | null = null;
 
-        groupFurnitureDepth: number[] | null = null;
+        private groupFurnitureDepth: number[] | null = null;
 
-        groupFurnitureHeight: number[] | null = null;
+        private groupFurnitureHeight: number[] | null = null;
 
         public constructor(piece: HomePieceOfFurniture) {
             this.piece = piece;
@@ -8443,25 +8560,25 @@ namespace PlanController {
      */
     export class JoinedWall {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall";
-        wall: Wall;
+        private wall: Wall;
 
-        level: Level | null;
+        private level: Level | null;
 
-        xStart: number = 0;
+        private xStart: number = 0;
 
-        yStart: number = 0;
+        private yStart: number = 0;
 
-        xEnd: number = 0;
+        private xEnd: number = 0;
 
-        yEnd: number = 0;
+        private yEnd: number = 0;
 
-        wallAtStart: Wall | null;
+        private wallAtStart: Wall | null;
 
-        wallAtEnd: Wall | null;
+        private wallAtEnd: Wall | null;
 
-        joinedAtEndOfWallAtStart: boolean = false;
+        private joinedAtEndOfWallAtStart: boolean = false;
 
-        joinedAtStartOfWallAtEnd: boolean = false;
+        private joinedAtStartOfWallAtEnd: boolean = false;
 
         public constructor(wall: Wall) {
             this.wall = wall;
@@ -8548,13 +8665,13 @@ namespace PlanController {
      */
     export class PointWithAngleMagnetism {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PointWithAngleMagnetism";
-        static CIRCLE_STEPS_15_DEG: number = 24;
+        private static CIRCLE_STEPS_15_DEG: number = 24;
 
-        x: number = 0;
+        private x: number = 0;
 
-        y: number = 0;
+        private y: number = 0;
 
-        angle: number = 0;
+        private angle: number = 0;
 
         /**
          * Create a point that applies angle magnetism to point (<code>x</code>, <code>y</code>).
@@ -8636,7 +8753,7 @@ namespace PlanController {
         /**
          * Sets the abscissa of end point.
          */
-        setX(x: number) {
+        protected setX(x: number) {
             this.x = Math.fround(x);
         }
 
@@ -8650,11 +8767,11 @@ namespace PlanController {
         /**
          * Sets the ordinate of end point.
          */
-        setY(y: number) {
+        protected setY(y: number) {
             this.y = Math.fround(y);
         }
 
-        getAngle(): number {
+        protected getAngle(): number {
             return this.angle;
         }
     }
@@ -8666,11 +8783,11 @@ namespace PlanController {
      */
     export class PointMagnetizedToClosestWallOrRoomPoint {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PointMagnetizedToClosestWallOrRoomPoint";
-        x: number = 0;
+        private x: number = 0;
 
-        y: number = 0;
+        private y: number = 0;
 
-        magnetized: boolean = false;
+        private magnetized: boolean = false;
 
         /**
          * Creates a point that applies magnetism to point (<code>x</code>, <code>y</code>).
@@ -8709,7 +8826,7 @@ namespace PlanController {
             }
         }
 
-        updateMagnetizedPoint(editedPointIndex: number, x: number, y: number, smallestDistance: number, points: number[][]): number {
+        private updateMagnetizedPoint(editedPointIndex: number, x: number, y: number, smallestDistance: number, points: number[][]): number {
             x = Math.fround(x);
             y = Math.fround(y);
             for(let i: number = 0; i < points.length; i++) {
@@ -8818,7 +8935,6 @@ namespace PlanController {
      */
     export class WallPointWithAngleMagnetism extends PlanController.PointWithAngleMagnetism {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallPointWithAngleMagnetism";
-        public __parent: PlanController;
         public constructor(__parent: PlanController, editedWall: Wall | null, xWall: number, yWall: number, x: number, y: number) {
             // Java's float parameters, margin, differences and casts (PlanController.java:9003-9086, defect 480)
             xWall = Math.fround(xWall);
@@ -8826,7 +8942,6 @@ namespace PlanController {
             x = Math.fround(x);
             y = Math.fround(y);
             super(xWall, yWall, x, y, __parent.planPreferences.getLengthUnit(), __parent.getView().getPixelLength());
-            this.__parent = __parent;
             const margin: number = Math.fround(PlanController.PIXEL_MARGIN / __parent.getScale());
             let deltaXToClosestWall: number = Infinity;
             let deltaYToClosestWall: number = Infinity;
@@ -8890,7 +9005,7 @@ namespace PlanController {
          * Returns <code>true</code> if <code>wall</code> start or end point
          * equals the point (<code>x</code>, <code>y</code>).
          */
-        equalsWallPoint(x: number, y: number, wall: Wall): boolean {
+        private equalsWallPoint(x: number, y: number, wall: Wall): boolean {
             x = Math.fround(x);
             y = Math.fround(y);
             return x === wall.getXStart() && y === wall.getYStart() || x === wall.getXEnd() && y === wall.getYEnd();
@@ -8905,7 +9020,6 @@ namespace PlanController {
      */
     export class RoomPointWithAngleMagnetism extends PlanController.PointWithAngleMagnetism {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointWithAngleMagnetism";
-        public __parent: PlanController;
         public constructor(__parent: PlanController, editedRoom: Room | null, editedPointIndex: number, xRoom: number, yRoom: number, x: number, y: number) {
             // Java's float parameters, margin, differences and casts (PlanController.java:9093-9169, defect 481)
             xRoom = Math.fround(xRoom);
@@ -8913,7 +9027,6 @@ namespace PlanController {
             x = Math.fround(x);
             y = Math.fround(y);
             super(xRoom, yRoom, x, y, __parent.planPreferences.getLengthUnit(), __parent.getView().getPixelLength());
-            this.__parent = __parent;
             const planScale: number = __parent.getScale();
             const margin: number = Math.fround(PlanController.PIXEL_MARGIN / planScale);
             let deltaXToClosestObject: number = Infinity;
@@ -8986,7 +9099,7 @@ namespace PlanController {
      */
     export abstract class ControllerStateDecorator extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerStateDecorator";
-        state: PlanController.ControllerState;
+        private state: PlanController.ControllerState;
 
         public constructor(state: PlanController.ControllerState) {
             super();
@@ -9074,7 +9187,7 @@ namespace PlanController {
      */
     export abstract class AbstractModeChangeState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractModeChangeState";
-        public __parent: PlanController;
+        protected readonly __parent: PlanController;
         public setMode(mode: PlanController.Mode) {
             if (mode === PlanController.Mode.SELECTION) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -9124,42 +9237,42 @@ namespace PlanController {
      */
     export class SelectionMoveState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionMoveState";
-        public __parent: PlanController;
-        xLastMouseMove: number = 0;
+        private readonly __parent: PlanController;
+        private xLastMouseMove: number = 0;
 
-        yLastMouseMove: number = 0;
+        private yLastMouseMove: number = 0;
 
-        mouseMoved: boolean = false;
+        private mouseMoved: boolean = false;
 
-        oldSelection!: Array<Selectable>;
+        private oldSelection!: Array<Selectable>;
 
-        selectionUpdateNeeded: boolean = false;
+        private selectionUpdateNeeded: boolean = false;
 
-        movedItems!: Array<Selectable>;
+        private movedItems!: Array<Selectable>;
 
-        duplicatedItems: Array<Selectable> | null = null;
+        private duplicatedItems: Array<Selectable> | null = null;
 
-        movedPieceOfFurniture: HomePieceOfFurniture | null = null;
+        private movedPieceOfFurniture: HomePieceOfFurniture | null = null;
 
-        angleMovedPieceOfFurniture: number = 0;
+        private angleMovedPieceOfFurniture: number = 0;
 
-        depthMovedPieceOfFurniture: number = 0;
+        private depthMovedPieceOfFurniture: number = 0;
 
-        elevationMovedPieceOfFurniture: number = 0;
+        private elevationMovedPieceOfFurniture: number = 0;
 
-        xMovedPieceOfFurniture: number = 0;
+        private xMovedPieceOfFurniture: number = 0;
 
-        yMovedPieceOfFurniture: number = 0;
+        private yMovedPieceOfFurniture: number = 0;
 
-        movedDoorOrWindowBoundToWall: boolean = false;
+        private movedDoorOrWindowBoundToWall: boolean = false;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        duplicationActivated: boolean = false;
+        private duplicationActivated: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        basePlanModification: boolean = false;
+        private basePlanModification: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -9355,7 +9468,7 @@ namespace PlanController {
             }
         }
 
-        toggleDuplication(duplicationActivated: boolean) {
+        private toggleDuplication(duplicationActivated: boolean) {
             if (this.movedItems.length > 1 || (this.movedItems.length === 1 && !(this.movedItems[0] instanceof Camera) && !(this.movedItems[0] instanceof Compass))) {
                 if (duplicationActivated && this.duplicatedItems == null) {
                     this.duplicatedItems = this.movedItems;
@@ -9455,12 +9568,12 @@ namespace PlanController {
      */
     export class RectangleSelectionState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RectangleSelectionState";
-        public __parent: PlanController;
-        selectedItemsMousePressed!: Array<Selectable>;
+        private readonly __parent: PlanController;
+        private selectedItemsMousePressed!: Array<Selectable>;
 
-        ignoreRectangleSelection: boolean = false;
+        private ignoreRectangleSelection: boolean = false;
 
-        mouseMoved: boolean = false;
+        private mouseMoved: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -9535,7 +9648,7 @@ namespace PlanController {
          * items that intersects the rectangle at coordinates (<code>x0</code>,
          * <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
          */
-        updateSelectedItems(x0: number, y0: number, x1: number, y1: number, selectedItemsMousePressed: Array<Selectable>) {
+        private updateSelectedItems(x0: number, y0: number, x1: number, y1: number, selectedItemsMousePressed: Array<Selectable>) {
             let selectedItems: Array<Selectable>;
             const shiftDown: boolean = this.__parent.wasShiftDownLastMousePress();
             if (shiftDown) {
@@ -9573,10 +9686,10 @@ namespace PlanController {
      */
     export class PanningState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PanningState";
-        public __parent: PlanController;
-        xLastMouseMove: number | null = null;
+        private readonly __parent: PlanController;
+        private xLastMouseMove: number | null = null;
 
-        yLastMouseMove: number | null = null;
+        private yLastMouseMove: number | null = null;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.PANNING;
@@ -9656,22 +9769,22 @@ namespace PlanController {
      */
     export class DragAndDropState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DragAndDropState";
-        public __parent: PlanController;
-        xLastMouseMove: number = 0;
+        private readonly __parent: PlanController;
+        private xLastMouseMove: number = 0;
 
-        yLastMouseMove: number = 0;
+        private yLastMouseMove: number = 0;
 
-        draggedPieceOfFurniture: HomePieceOfFurniture | null = null;
+        private draggedPieceOfFurniture: HomePieceOfFurniture | null = null;
 
-        xDraggedPieceOfFurniture: number = 0;
+        private xDraggedPieceOfFurniture: number = 0;
 
-        yDraggedPieceOfFurniture: number = 0;
+        private yDraggedPieceOfFurniture: number = 0;
 
-        angleDraggedPieceOfFurniture: number = 0;
+        private angleDraggedPieceOfFurniture: number = 0;
 
-        depthDraggedPieceOfFurniture: number = 0;
+        private depthDraggedPieceOfFurniture: number = 0;
 
-        elevationDraggedPieceOfFurniture: number = 0;
+        private elevationDraggedPieceOfFurniture: number = 0;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -9764,14 +9877,14 @@ namespace PlanController {
      */
     export abstract class AbstractWallState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractWallState";
-        public __parent: PlanController;
-        wallLengthToolTipFeedback!: string;
+        protected readonly __parent: PlanController;
+        private wallLengthToolTipFeedback!: string;
 
-        wallAngleToolTipFeedback: string | null = null;
+        private wallAngleToolTipFeedback: string | null = null;
 
-        wallArcExtentToolTipFeedback!: string;
+        private wallArcExtentToolTipFeedback!: string;
 
-        wallThicknessToolTipFeedback: string | null = null;
+        private wallThicknessToolTipFeedback: string | null = null;
 
         public enter() {
             this.wallLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "wallLengthToolTipFeedback");
@@ -9786,7 +9899,7 @@ namespace PlanController {
             }
         }
 
-        getToolTipFeedbackText(wall: Wall, ignoreArcExtent: boolean): string {
+        protected getToolTipFeedbackText(wall: Wall, ignoreArcExtent: boolean): string {
             const arcExtent: number | null = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null) {
                 return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.roundToLong(Math.toDegrees(arcExtent))); // Java's long Math.round(double) (defect 519)
@@ -9803,7 +9916,7 @@ namespace PlanController {
             }
         }
 
-        getWallAngleInDegrees(wall: Wall): number {
+        protected getWallAngleInDegrees(wall: Wall): number {
             return this.getWallAngleInDegreesWithStartPointToEndPointDistance(wall, wall.getStartPointToEndPointDistance());
         }
 
@@ -9841,7 +9954,7 @@ namespace PlanController {
          * Returns arc extent from the circumscribed circle of the triangle
          * with vertices (x1, y1) (x2, y2) (x, y).
          */
-        getArcExtent(x1: number, y1: number, x2: number, y2: number, x: number, y: number): number {
+        protected getArcExtent(x1: number, y1: number, x2: number, y2: number, x: number, y: number): number {
             // Java's float parameters, casts and minimum (PlanController.java:10481-10498, defect 494)
             x1 = Math.fround(x1);
             y1 = Math.fround(y1);
@@ -9868,7 +9981,7 @@ namespace PlanController {
         /**
          * Returns the circumscribed circle of the triangle with vertices (x1, y1) (x2, y2) (x, y).
          */
-        getCircumscribedCircleCenter(x1: number, y1: number, x2: number, y2: number, x: number, y: number): number[] {
+        private getCircumscribedCircleCenter(x1: number, y1: number, x2: number, y2: number, x: number, y: number): number[] {
             // Java's float parameters (PlanController.java:10503, defect 494)
             x1 = Math.fround(x1);
             y1 = Math.fround(y1);
@@ -9882,7 +9995,7 @@ namespace PlanController {
             return arcCenter;
         }
 
-        getBissectorLine(x1: number, y1: number, x2: number, y2: number): number[][] {
+        private getBissectorLine(x1: number, y1: number, x2: number, y2: number): number[][] {
             // Java's float parameters, sums, halves, differences and quotient (PlanController.java:10511-10521, defect 494)
             x1 = Math.fround(x1);
             y1 = Math.fround(y1);
@@ -9898,7 +10011,7 @@ namespace PlanController {
             }
         }
 
-        showWallAngleFeedback(wall: Wall, ignoreArcExtent: boolean) {
+        protected showWallAngleFeedback(wall: Wall, ignoreArcExtent: boolean) {
             const arcExtent: number | null = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null) {
                 if (arcExtent < 0) {
@@ -9940,22 +10053,22 @@ namespace PlanController {
      */
     export class PieceOfFurnitureRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationState";
-        public __parent: PlanController;
-        static STEP_COUNT: number = 24;
+        private readonly __parent: PlanController;
+        private static STEP_COUNT: number = 24;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        selectedPiece!: HomePieceOfFurniture;
+        private selectedPiece!: HomePieceOfFurniture;
 
-        angleMousePress: number = 0;
+        private angleMousePress: number = 0;
 
-        oldAngle: number = 0;
+        private oldAngle: number = 0;
 
-        doorOrWindowBoundToWall: boolean = false;
+        private doorOrWindowBoundToWall: boolean = false;
 
-        rotationToolTipFeedback!: string;
+        private rotationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10032,7 +10145,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(angle: number): string {
+        private getToolTipFeedbackText(angle: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11579, defect 500)
             return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
@@ -10052,18 +10165,18 @@ namespace PlanController {
      */
     export class PieceOfFurniturePitchRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationState";
-        public __parent: PlanController;
-        selectedPiece!: HomePieceOfFurniture;
+        private readonly __parent: PlanController;
+        private selectedPiece!: HomePieceOfFurniture;
 
-        oldPitch: number = 0;
+        private oldPitch: number = 0;
 
-        oldWidthInPlan: number = 0;
+        private oldWidthInPlan: number = 0;
 
-        oldDepthInPlan: number = 0;
+        private oldDepthInPlan: number = 0;
 
-        oldHeightInPlan: number = 0;
+        private oldHeightInPlan: number = 0;
 
-        pitchRotationToolTipFeedback!: string;
+        private pitchRotationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10119,7 +10232,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(pitch: number): string {
+        private getToolTipFeedbackText(pitch: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11665, defect 502)
             return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(pitch)) + BigInt(360)) % BigInt(360));
         }
@@ -10139,18 +10252,18 @@ namespace PlanController {
      */
     export class PieceOfFurnitureRollRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationState";
-        public __parent: PlanController;
-        selectedPiece!: HomePieceOfFurniture;
+        private readonly __parent: PlanController;
+        private selectedPiece!: HomePieceOfFurniture;
 
-        oldRoll: number = 0;
+        private oldRoll: number = 0;
 
-        oldWidthInPlan: number = 0;
+        private oldWidthInPlan: number = 0;
 
-        oldDepthInPlan: number = 0;
+        private oldDepthInPlan: number = 0;
 
-        oldHeightInPlan: number = 0;
+        private oldHeightInPlan: number = 0;
 
-        rollRotationToolTipFeedback!: string;
+        private rollRotationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10206,7 +10319,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(roll: number): string {
+        private getToolTipFeedbackText(roll: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11751, defect 504)
             return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(roll)) + BigInt(360)) % BigInt(360));
         }
@@ -10225,16 +10338,16 @@ namespace PlanController {
      */
     export class PieceOfFurnitureElevationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private readonly __parent: PlanController;
+        private magnetismEnabled: boolean = false;
 
-        deltaYToElevationPoint: number = 0;
+        private deltaYToElevationPoint: number = 0;
 
-        selectedPiece!: HomePieceOfFurniture;
+        private selectedPiece!: HomePieceOfFurniture;
 
-        oldElevation: number = 0;
+        private oldElevation: number = 0;
 
-        elevationToolTipFeedback!: string;
+        private elevationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10303,7 +10416,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(height: number): string {
+        private getToolTipFeedbackText(height: number): string {
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -10322,18 +10435,18 @@ namespace PlanController {
      */
     export class PieceOfFurnitureHeightState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureHeightState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private readonly __parent: PlanController;
+        private magnetismEnabled: boolean = false;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        resizedPiece!: PlanController.ResizedPieceOfFurniture;
+        private resizedPiece!: PlanController.ResizedPieceOfFurniture;
 
-        topLeftPoint!: number[];
+        private topLeftPoint!: number[];
 
-        resizePoint!: number[];
+        private resizePoint!: number[];
 
-        resizeToolTipFeedback!: string;
+        private resizeToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10416,7 +10529,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(height: number): string {
+        private getToolTipFeedbackText(height: number): string {
             return CoreTools.format(this.resizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -10434,30 +10547,30 @@ namespace PlanController {
      */
     export class PieceOfFurnitureResizeState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizeState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private readonly __parent: PlanController;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        widthOrDepthResizingActivated: boolean = false;
+        private widthOrDepthResizingActivated: boolean = false;
 
-        deltaXToResizePoint: number = 0;
+        private deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        resizedPiece!: PlanController.ResizedPieceOfFurniture;
+        private resizedPiece!: PlanController.ResizedPieceOfFurniture;
 
-        resizedPieceWidthInPlan: number = 0;
+        private resizedPieceWidthInPlan: number = 0;
 
-        resizePoint!: number[];
+        private resizePoint!: number[];
 
-        topLeftPoint!: number[];
+        private topLeftPoint!: number[];
 
-        widthResizeToolTipFeedback!: string;
+        private widthResizeToolTipFeedback!: string;
 
-        depthResizeToolTipFeedback!: string;
+        private depthResizeToolTipFeedback!: string;
 
-        heightResizeToolTipFeedback!: string;
+        private heightResizeToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10551,7 +10664,7 @@ namespace PlanController {
         /**
          * Returns <code>true</code> if the <code>piece</code> should be proportionally resized.
          */
-        isProprortionallyResized(piece: HomePieceOfFurniture): boolean {
+        private isProprortionallyResized(piece: HomePieceOfFurniture): boolean {
             return !piece.isDeformable() || piece.isHorizontallyRotated() || piece.getModelTransformations() != null || this.alignmentActivated;
         }
 
@@ -10586,7 +10699,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(width: number, depth: number, height: number): string {
+        private getToolTipFeedbackText(width: number, depth: number, height: number): string {
             let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.widthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(width));
             if (!(this.resizedPiece.getPieceOfFurniture() instanceof HomeDoorOrWindow) || !(this.resizedPiece.getPieceOfFurniture() as HomeDoorOrWindow).isBoundToWall() || this.isProprortionallyResized(this.resizedPiece.getPieceOfFurniture())) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.depthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(depth));
@@ -10611,14 +10724,14 @@ namespace PlanController {
      */
     export class LightPowerModificationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationState";
-        public __parent: PlanController;
-        deltaXToModificationPoint: number = 0;
+        private readonly __parent: PlanController;
+        private deltaXToModificationPoint: number = 0;
 
-        selectedLight!: HomeLight;
+        private selectedLight!: HomeLight;
 
-        oldPower: number = 0;
+        private oldPower: number = 0;
 
-        lightPowerToolTipFeedback!: string;
+        private lightPowerToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10671,7 +10784,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(power: number): string {
+        private getToolTipFeedbackText(power: number): string {
             return CoreTools.format(this.lightPowerToolTipFeedback, Math.roundToInt(Math.fround(power * 100))); // Java's float product (defect 508) and int Math.round(float) (defect 509) (PlanController.java:12266)
         }
 
@@ -10689,18 +10802,18 @@ namespace PlanController {
      */
     export class PieceOfFurnitureNameOffsetState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetState";
-        public __parent: PlanController;
-        selectedPiece!: HomePieceOfFurniture;
+        private readonly __parent: PlanController;
+        private selectedPiece!: HomePieceOfFurniture;
 
-        oldNameXOffset: number = 0;
+        private oldNameXOffset: number = 0;
 
-        oldNameYOffset: number = 0;
+        private oldNameYOffset: number = 0;
 
-        xLastMouseMove: number = 0;
+        private xLastMouseMove: number = 0;
 
-        yLastMouseMove: number = 0;
+        private yLastMouseMove: number = 0;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10769,18 +10882,18 @@ namespace PlanController {
      */
     export class PieceOfFurnitureNameRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationState";
-        public __parent: PlanController;
-        static STEP_COUNT: number = 24;
+        private readonly __parent: PlanController;
+        private static STEP_COUNT: number = 24;
 
-        selectedPiece!: HomePieceOfFurniture;
+        private selectedPiece!: HomePieceOfFurniture;
 
-        oldNameAngle: number = 0;
+        private oldNameAngle: number = 0;
 
-        angleMousePress: number = 0;
+        private angleMousePress: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10853,18 +10966,18 @@ namespace PlanController {
      */
     export class CameraYawRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraYawRotationState";
-        public __parent: PlanController;
-        selectedCamera!: ObserverCamera;
+        private readonly __parent: PlanController;
+        private selectedCamera!: ObserverCamera;
 
-        oldYaw: number = 0;
+        private oldYaw: number = 0;
 
-        xLastMouseMove: number = 0;
+        private xLastMouseMove: number = 0;
 
-        yLastMouseMove: number = 0;
+        private yLastMouseMove: number = 0;
 
-        angleLastMouseMove: number = 0;
+        private angleLastMouseMove: number = 0;
 
-        rotationToolTipFeedback!: string;
+        private rotationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10926,7 +11039,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(angle: number): string {
+        private getToolTipFeedbackText(angle: number): string {
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:12528-12529, defect 514)
             return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
@@ -10945,12 +11058,12 @@ namespace PlanController {
      */
     export class CameraPitchRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraPitchRotationState";
-        public __parent: PlanController;
-        selectedCamera!: ObserverCamera;
+        private readonly __parent: PlanController;
+        private selectedCamera!: ObserverCamera;
 
-        oldPitch: number = 0;
+        private oldPitch: number = 0;
 
-        rotationToolTipFeedback!: string;
+        private rotationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -10997,7 +11110,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(angle: number): string {
+        private getToolTipFeedbackText(angle: number): string {
             // Java's long Math.round(double) and its long remainder (PlanController.java:12603-12604, defect 516)
             return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle)) % BigInt(360));
         }
@@ -11016,14 +11129,14 @@ namespace PlanController {
      */
     export class CameraElevationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraElevationState";
-        public __parent: PlanController;
-        selectedCamera!: ObserverCamera;
+        private readonly __parent: PlanController;
+        private selectedCamera!: ObserverCamera;
 
-        oldElevation: number = 0;
+        private oldElevation: number = 0;
 
-        cameraElevationToolTipFeedback!: string;
+        private cameraElevationToolTipFeedback!: string;
 
-        observerHeightToolTipFeedback!: string;
+        private observerHeightToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -11072,7 +11185,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(elevation: number): string {
+        private getToolTipFeedbackText(elevation: number): string {
             let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.cameraElevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(elevation));
             if (!this.selectedCamera.isFixedSize() && elevation >= 70 && elevation <= 218.75) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.observerHeightToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(Math.fround(Math.fround(elevation * 15) / 14))); // Java's float product and quotient (PlanController.java:12683, defect 517)
@@ -11094,26 +11207,26 @@ namespace PlanController {
      */
     export class DimensionLineDrawingState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineDrawingState";
-        public __parent: PlanController;
-        xStart: number = 0;
+        private readonly __parent: PlanController;
+        private xStart: number = 0;
 
-        yStart: number = 0;
+        private yStart: number = 0;
 
-        editingStartPoint: boolean = false;
+        private editingStartPoint: boolean = false;
 
-        newDimensionLine: DimensionLine | null = null;
+        private newDimensionLine: DimensionLine | null = null;
 
-        oldSelection!: Array<Selectable>;
+        private oldSelection!: Array<Selectable>;
 
-        oldBasePlanLocked: boolean = false;
+        private oldBasePlanLocked: boolean = false;
 
-        oldAllLevelsSelection: boolean = false;
+        private oldAllLevelsSelection: boolean = false;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        offsetChoice: boolean = false;
+        private offsetChoice: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.DIMENSION_LINE_CREATION;
@@ -11209,7 +11322,7 @@ namespace PlanController {
          * Swaps start and end point of the created dimension line if needed
          * to ensure its text is never upside down.
          */
-        updateReversedDimensionLine() {
+        private updateReversedDimensionLine() {
             const angle: number = this.getDimensionLineAngle();
             const reverse: boolean = angle < -Math.PI / 2 || angle > Math.PI / 2;
             if (reverse !== this.editingStartPoint) {
@@ -11218,7 +11331,7 @@ namespace PlanController {
             }
         }
 
-        getDimensionLineAngle(): number {
+        private getDimensionLineAngle(): number {
             if (this.newDimensionLine!.getLength() === 0) { // V4-T9-P13
                 return 0;
             } else {
@@ -11261,7 +11374,7 @@ namespace PlanController {
             }
         }
 
-        validateDrawnDimensionLine() {
+        private validateDrawnDimensionLine() {
             this.__parent.selectItem(this.newDimensionLine!); // V4-T9-P13
             this.__parent.postCreateDimensionLines([this.newDimensionLine!], this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection); // V4-T9-P13
             this.newDimensionLine = null;
@@ -11351,7 +11464,7 @@ namespace PlanController {
             this.showDimensionLineFeedback();
         }
 
-        showDimensionLineFeedback() {
+        private showDimensionLineFeedback() {
             const planView: PlanView = this.__parent.getView();
             if (this.newDimensionLine == null) {
                 if (this.__parent.feedbackDisplayed) {
@@ -11419,26 +11532,26 @@ namespace PlanController {
      */
     export class DimensionLineResizeState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizeState";
-        public __parent: PlanController;
-        selectedDimensionLine!: DimensionLine;
+        private readonly __parent: PlanController;
+        private selectedDimensionLine!: DimensionLine;
 
-        editingStartPoint: boolean = false;
+        private editingStartPoint: boolean = false;
 
-        oldX: number = 0;
+        private oldX: number = 0;
 
-        oldY: number = 0;
+        private oldY: number = 0;
 
-        reversedDimensionLine: boolean = false;
+        private reversedDimensionLine: boolean = false;
 
-        deltaXToResizePoint: number = 0;
+        private deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        distanceFromResizePointToDimensionBaseLine: number = 0;
+        private distanceFromResizePointToDimensionBaseLine: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -11575,7 +11688,7 @@ namespace PlanController {
          * Swaps start and end point of the dimension line if needed
          * to ensure its text is never upside down.
          */
-        updateReversedDimensionLine() {
+        private updateReversedDimensionLine() {
             const angle: number = this.getDimensionLineAngle();
             if (angle < -Math.PI / 2 || angle > Math.PI / 2) {
                 PlanController.reverseDimensionLine(this.selectedDimensionLine);
@@ -11584,7 +11697,7 @@ namespace PlanController {
             }
         }
 
-        getDimensionLineAngle(): number {
+        private getDimensionLineAngle(): number {
             if (this.selectedDimensionLine.getLength() === 0) {
                 return 0;
             } else {
@@ -11636,14 +11749,14 @@ namespace PlanController {
      */
     export class DimensionLineOffsetState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetState";
-        public __parent: PlanController;
-        selectedDimensionLine!: DimensionLine;
+        private readonly __parent: PlanController;
+        private selectedDimensionLine!: DimensionLine;
 
-        oldOffset: number = 0;
+        private oldOffset: number = 0;
 
-        deltaXToOffsetPoint: number = 0;
+        private deltaXToOffsetPoint: number = 0;
 
-        deltaYToOffsetPoint: number = 0;
+        private deltaYToOffsetPoint: number = 0;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -11720,18 +11833,18 @@ namespace PlanController {
      */
     export class DimensionLinePitchRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationState";
-        public __parent: PlanController;
-        static STEP_COUNT: number = 24;
+        private readonly __parent: PlanController;
+        private static STEP_COUNT: number = 24;
 
-        selectedDimensionLine!: DimensionLine;
+        private selectedDimensionLine!: DimensionLine;
 
-        oldPitch: number = 0;
+        private oldPitch: number = 0;
 
-        pitchMousePress: number = 0;
+        private pitchMousePress: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -11807,12 +11920,12 @@ namespace PlanController {
      */
     export class DimensionLineHeightState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightState";
-        public __parent: PlanController;
-        selectedDimensionLine!: DimensionLine;
+        private readonly __parent: PlanController;
+        private selectedDimensionLine!: DimensionLine;
 
-        oldHeight: number = 0;
+        private oldHeight: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -11880,14 +11993,14 @@ namespace PlanController {
      */
     export class DimensionLineElevationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationState";
-        public __parent: PlanController;
-        selectedDimensionLine!: DimensionLine;
+        private readonly __parent: PlanController;
+        private selectedDimensionLine!: DimensionLine;
 
-        elevationToolTipFeedback!: string;
+        private elevationToolTipFeedback!: string;
 
-        oldElevation: number = 0;
+        private oldElevation: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -11950,7 +12063,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(height: number): string {
+        private getToolTipFeedbackText(height: number): string {
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -11968,12 +12081,12 @@ namespace PlanController {
      */
     export abstract class AbstractRoomState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractRoomState";
-        public __parent: PlanController;
-        roomSideLengthToolTipFeedback!: string;
+        protected readonly __parent: PlanController;
+        private roomSideLengthToolTipFeedback!: string;
 
-        roomDiagonalLengthToolTipFeedback: string | null = null;
+        private roomDiagonalLengthToolTipFeedback: string | null = null;
 
-        roomSideAngleToolTipFeedback: string | null = null;
+        private roomSideAngleToolTipFeedback: string | null = null;
 
         public enter() {
             this.roomSideLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "roomSideLengthToolTipFeedback");
@@ -11987,7 +12100,7 @@ namespace PlanController {
             }
         }
 
-        getToolTipFeedbackText(room: Room, pointIndex: number): string {
+        protected getToolTipFeedbackText(room: Room, pointIndex: number): string {
             const length: number = this.getRoomSideLength(room, pointIndex);
             const angle: number = this.getRoomSideAngle(room, pointIndex);
             let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.roomSideLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(length));
@@ -12001,13 +12114,13 @@ namespace PlanController {
             return toolTipFeedbackText;
         }
 
-        getRoomSideLength(room: Room, pointIndex: number): number {
+        protected getRoomSideLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
             return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:13896, defect 529)
         }
 
-        getRoomDiagonalLength(room: Room, pointIndex: number): number {
+        protected getRoomDiagonalLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             if (points.length > 2) {
                 const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
@@ -12017,7 +12130,7 @@ namespace PlanController {
             }
         }
 
-        getTriangulationDimensionLines(room: Room, pointIndex: number): Array<DimensionLine> {
+        protected getTriangulationDimensionLines(room: Room, pointIndex: number): Array<DimensionLine> {
             const points: number[][] = room.getPoints();
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
             const dimensionLines: Array<DimensionLine> = [];
@@ -12040,7 +12153,7 @@ namespace PlanController {
             return dimensionLines;
         }
 
-        isDimensionInsideRoom(room: Room, point1: number[], point2: number[]): boolean {
+        private isDimensionInsideRoom(room: Room, point1: number[], point2: number[]): boolean {
             // Java's float differences, cast and sum (PlanController.java:13945-13947, defect 529)
             const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
             const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + 1.0)];
@@ -12051,7 +12164,7 @@ namespace PlanController {
         /**
          * Returns room side angle at the given point index in degrees.
          */
-        getRoomSideAngle(room: Room, pointIndex: number): number {
+        protected getRoomSideAngle(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             const point: number[] = points[pointIndex];
             const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
@@ -12077,7 +12190,7 @@ namespace PlanController {
             }
         }
 
-        showRoomAngleFeedback(room: Room, pointIndex: number) {
+        protected showRoomAngleFeedback(room: Room, pointIndex: number) {
             const points: number[][] = room.getPoints();
             if (this.roomSideAngleToolTipFeedback != null && this.roomSideAngleToolTipFeedback.length > 0 && points.length > 2) {
                 const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
@@ -12104,18 +12217,18 @@ namespace PlanController {
      */
     export class RoomNameOffsetState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetState";
-        public __parent: PlanController;
-        selectedRoom!: Room;
+        private readonly __parent: PlanController;
+        private selectedRoom!: Room;
 
-        oldNameXOffset: number = 0;
+        private oldNameXOffset: number = 0;
 
-        oldNameYOffset: number = 0;
+        private oldNameYOffset: number = 0;
 
-        xLastMouseMove: number = 0;
+        private xLastMouseMove: number = 0;
 
-        yLastMouseMove: number = 0;
+        private yLastMouseMove: number = 0;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12184,18 +12297,18 @@ namespace PlanController {
      */
     export class RoomNameRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationState";
-        public __parent: PlanController;
-        static STEP_COUNT: number = 24;
+        private readonly __parent: PlanController;
+        private static STEP_COUNT: number = 24;
 
-        selectedRoom!: Room;
+        private selectedRoom!: Room;
 
-        oldNameAngle: number = 0;
+        private oldNameAngle: number = 0;
 
-        angleMousePress: number = 0;
+        private angleMousePress: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12268,18 +12381,18 @@ namespace PlanController {
      */
     export class RoomAreaOffsetState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetState";
-        public __parent: PlanController;
-        selectedRoom!: Room;
+        private readonly __parent: PlanController;
+        private selectedRoom!: Room;
 
-        oldAreaXOffset: number = 0;
+        private oldAreaXOffset: number = 0;
 
-        oldAreaYOffset: number = 0;
+        private oldAreaYOffset: number = 0;
 
-        xLastMouseMove: number = 0;
+        private xLastMouseMove: number = 0;
 
-        yLastMouseMove: number = 0;
+        private yLastMouseMove: number = 0;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12348,18 +12461,18 @@ namespace PlanController {
      */
     export class RoomAreaRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationState";
-        public __parent: PlanController;
-        static STEP_COUNT: number = 24;
+        private readonly __parent: PlanController;
+        private static STEP_COUNT: number = 24;
 
-        selectedRoom!: Room;
+        private selectedRoom!: Room;
 
-        oldAreaAngle: number = 0;
+        private oldAreaAngle: number = 0;
 
-        angleMousePress: number = 0;
+        private angleMousePress: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12432,10 +12545,10 @@ namespace PlanController {
      */
     export abstract class AbstractPolylineState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractPolylineState";
-        public __parent: PlanController;
-        polylineSegmentLengthToolTipFeedback!: string;
+        protected readonly __parent: PlanController;
+        private polylineSegmentLengthToolTipFeedback!: string;
 
-        polylineSegmentAngleToolTipFeedback: string | null = null;
+        private polylineSegmentAngleToolTipFeedback: string | null = null;
 
         public enter() {
             this.polylineSegmentLengthToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "polylineSegmentLengthToolTipFeedback");
@@ -12445,7 +12558,7 @@ namespace PlanController {
             }
         }
 
-        getToolTipFeedbackText(polyline: Polyline, pointIndex: number): string {
+        protected getToolTipFeedbackText(polyline: Polyline, pointIndex: number): string {
             const length: number = this.getPolylineSegmentLength(polyline, pointIndex);
             const angle: number = this.getPolylineSegmentAngle(polyline, pointIndex);
             let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.polylineSegmentLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(length));
@@ -12455,7 +12568,7 @@ namespace PlanController {
             return toolTipFeedbackText;
         }
 
-        getPolylineSegmentLength(polyline: Polyline, pointIndex: number): number {
+        protected getPolylineSegmentLength(polyline: Polyline, pointIndex: number): number {
             if (pointIndex === 0 && !polyline.isClosedPath()) {
                 pointIndex++;
             }
@@ -12467,7 +12580,7 @@ namespace PlanController {
         /**
          * Returns polyline segment angle at the given point index in degrees.
          */
-        getPolylineSegmentAngle(polyline: Polyline, pointIndex: number): number {
+        protected getPolylineSegmentAngle(polyline: Polyline, pointIndex: number): number {
             if (pointIndex === 0 && !polyline.isClosedPath()) {
                 pointIndex++;
             }
@@ -12496,7 +12609,7 @@ namespace PlanController {
             }
         }
 
-        showPolylineAngleFeedback(polyline: Polyline, pointIndex: number) {
+        protected showPolylineAngleFeedback(polyline: Polyline, pointIndex: number) {
             const points: number[][] = polyline.getPoints();
             if (this.polylineSegmentAngleToolTipFeedback != null && this.polylineSegmentAngleToolTipFeedback.length > 0 && (pointIndex >= 2 || points.length > 2 && polyline.isClosedPath())) {
                 const previousPoint: number[] = points[(pointIndex + points.length - 1) % points.length];
@@ -12519,18 +12632,18 @@ namespace PlanController {
      */
     export class LabelRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationState";
-        public __parent: PlanController;
-        static STEP_COUNT: number = 24;
+        private readonly __parent: PlanController;
+        private static STEP_COUNT: number = 24;
 
-        selectedLabel!: Label;
+        private selectedLabel!: Label;
 
-        oldAngle: number = 0;
+        private oldAngle: number = 0;
 
-        angleMousePress: number = 0;
+        private angleMousePress: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12607,16 +12720,16 @@ namespace PlanController {
      */
     export class LabelElevationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private readonly __parent: PlanController;
+        private magnetismEnabled: boolean = false;
 
-        deltaYToElevationPoint: number = 0;
+        private deltaYToElevationPoint: number = 0;
 
-        selectedLabel!: Label;
+        private selectedLabel!: Label;
 
-        oldElevation: number = 0;
+        private oldElevation: number = 0;
 
-        elevationToolTipFeedback!: string;
+        private elevationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12685,7 +12798,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(height: number): string {
+        private getToolTipFeedbackText(height: number): string {
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -12703,14 +12816,14 @@ namespace PlanController {
      */
     export class CompassRotationState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationState";
-        public __parent: PlanController;
-        selectedCompass!: Compass;
+        private readonly __parent: PlanController;
+        private selectedCompass!: Compass;
 
-        angleMousePress: number = 0;
+        private angleMousePress: number = 0;
 
-        oldNorthDirection: number = 0;
+        private oldNorthDirection: number = 0;
 
-        rotationToolTipFeedback!: string;
+        private rotationToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12770,7 +12883,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(angle: number): string {
+        private getToolTipFeedbackText(angle: number): string {
             return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15801, defect 545)
         }
 
@@ -12788,16 +12901,16 @@ namespace PlanController {
      */
     export class CompassResizeState extends PlanController.ControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizeState";
-        public __parent: PlanController;
-        selectedCompass!: Compass;
+        private readonly __parent: PlanController;
+        private selectedCompass!: Compass;
 
-        oldDiameter: number = 0;
+        private oldDiameter: number = 0;
 
-        deltaXToResizePoint: number = 0;
+        private deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        resizeToolTipFeedback!: string;
+        private resizeToolTipFeedback!: string;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -12857,7 +12970,7 @@ namespace PlanController {
             planView.deleteFeedback();
         }
 
-        getToolTipFeedbackText(diameter: number): string {
+        private getToolTipFeedbackText(diameter: number): string {
             return CoreTools.format(this.resizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(diameter));
         }
 
@@ -12876,8 +12989,7 @@ namespace PlanController {
      */
     export class SelectionState extends PlanController.AbstractModeChangeState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.SelectionState";
-        public __parent: PlanController;
-        selectionListener: SelectionListener;
+        private selectionListener: SelectionListener;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -13018,7 +13130,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
             this.selectionListener = {
                 selectionChanged: () => {
                     const selectedItems: Selectable[] = this.__parent.planHome.getSelectedItems();
@@ -13037,8 +13148,7 @@ namespace PlanController {
      */
     export class WallCreationState extends PlanController.AbstractModeChangeState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallCreationState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.WALL_CREATION;
@@ -13085,7 +13195,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13098,8 +13207,7 @@ namespace PlanController {
      */
     export class DimensionLineCreationState extends PlanController.AbstractModeChangeState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineCreationState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.DIMENSION_LINE_CREATION;
@@ -13154,7 +13262,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13167,8 +13274,7 @@ namespace PlanController {
      */
     export class RoomCreationState extends PlanController.AbstractModeChangeState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomCreationState";
-        public __parent: PlanController;
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.ROOM_CREATION;
@@ -13218,7 +13324,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13231,7 +13336,6 @@ namespace PlanController {
      */
     export class PolylineCreationState extends PlanController.AbstractModeChangeState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineCreationState";
-        public __parent: PlanController;
         public getMode(): PlanController.Mode {
             return PlanController.Mode.POLYLINE_CREATION;
         }
@@ -13254,7 +13358,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13267,7 +13370,6 @@ namespace PlanController {
      */
     export class LabelCreationState extends PlanController.AbstractModeChangeState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelCreationState";
-        public __parent: PlanController;
         public getMode(): PlanController.Mode {
             return PlanController.Mode.LABEL_CREATION;
         }
@@ -13285,7 +13387,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13297,44 +13398,43 @@ namespace PlanController {
      */
     export class WallDrawingState extends PlanController.AbstractWallState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallDrawingState";
-        public __parent: PlanController;
-        xStart: number = 0;
+        private xStart: number = 0;
 
-        yStart: number = 0;
+        private yStart: number = 0;
 
-        xLastEnd: number = 0;
+        private xLastEnd: number = 0;
 
-        yLastEnd: number = 0;
+        private yLastEnd: number = 0;
 
-        wallStartAtStart: Wall | null = null;
+        private wallStartAtStart: Wall | null = null;
 
-        wallEndAtStart: Wall | null = null;
+        private wallEndAtStart: Wall | null = null;
 
-        newWall: Wall | null = null;
+        private newWall: Wall | null = null;
 
-        wallStartAtEnd: Wall | null = null;
+        private wallStartAtEnd: Wall | null = null;
 
-        wallEndAtEnd: Wall | null = null;
+        private wallEndAtEnd: Wall | null = null;
 
-        lastWall: Wall | null = null;
+        private lastWall: Wall | null = null;
 
-        oldSelection!: Array<Selectable>;
+        private oldSelection!: Array<Selectable>;
 
-        oldBasePlanLocked: boolean = false;
+        private oldBasePlanLocked: boolean = false;
 
-        oldAllLevelsSelection: boolean = false;
+        private oldAllLevelsSelection: boolean = false;
 
-        newWalls!: Array<Wall>;
+        private newWalls!: Array<Wall>;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        roundWall: boolean = false;
+        private roundWall: boolean = false;
 
-        lastWallCreationTime: number = 0;
+        private lastWallCreationTime: number = 0;
 
-        wallArcExtent: number | null = null;
+        private wallArcExtent: number | null = null;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.WALL_CREATION;
@@ -13489,7 +13589,7 @@ namespace PlanController {
         /**
          * Creates walls around the given <code>room</code>.
          */
-        createWallsAroundRoom(room: Room) {
+        private createWallsAroundRoom(room: Room) {
             if (room.isSingular()) {
                 let roomPoints: number[][] = room.getPoints();
                 const pointsList: Array<number[]> = roomPoints.slice(0);
@@ -13595,7 +13695,7 @@ namespace PlanController {
             }
         }
 
-        validateDrawnWalls() {
+        private validateDrawnWalls() {
             if (this.newWalls.length > 0) {
                 this.__parent.postCreateWalls(this.newWalls, this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 this.__parent.selectItems(this.newWalls);
@@ -13607,7 +13707,7 @@ namespace PlanController {
             }
         }
 
-        endWallCreation() {
+        private endWallCreation() {
             this.lastWall = this.wallEndAtStart = this.newWall;
             this.wallStartAtStart = null;
             this.xStart = this.newWall!.getXEnd(); // V4-T9-P13
@@ -13670,7 +13770,7 @@ namespace PlanController {
             }
         }
 
-        createNextWall() {
+        private createNextWall() {
             const previousWall: Wall = (this.wallEndAtStart != null ? this.wallEndAtStart : this.wallStartAtStart)!; // V4-T9-P14
             // Java's float differences and casts (PlanController.java:11020-11026, defect 495)
             let previousWallAngle: number = Math.PI - Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
@@ -13745,7 +13845,7 @@ namespace PlanController {
             }
         }
 
-        showWallFeedback() {
+        private showWallFeedback() {
             const planView: PlanView = this.__parent.getView();
             if (this.newWall == null) {
                 planView.setAlignmentFeedback(Wall, null, this.xStart, this.yStart, true);
@@ -13803,7 +13903,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13815,22 +13914,21 @@ namespace PlanController {
      */
     export class WallResizeState extends PlanController.AbstractWallState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizeState";
-        public __parent: PlanController;
-        selectedWall!: Wall;
+        private selectedWall!: Wall;
 
-        startPoint: boolean = false;
+        private startPoint: boolean = false;
 
-        oldX: number = 0;
+        private oldX: number = 0;
 
-        oldY: number = 0;
+        private oldY: number = 0;
 
-        deltaXToResizePoint: number = 0;
+        private deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -13896,7 +13994,7 @@ namespace PlanController {
             planView.makePointVisible(x, y);
         }
 
-        getDimensionLinesAlongWall(wall: Wall): Array<DimensionLine> {
+        private getDimensionLinesAlongWall(wall: Wall): Array<DimensionLine> {
             const dimensionLines: Array<DimensionLine> = [];
             if (wall.getArcExtent() == null || wall.getArcExtent() === 0) {
                 // the float 0.01f the lengths are compared with (PlanController.java:11299-11304, defect 497; item 11's :11299 half); the float offset is rounded by
@@ -13933,7 +14031,7 @@ namespace PlanController {
             return dimensionLines;
         }
 
-        isDimensionInsideWall(wall: Wall, point1: number[], point2: number[]): boolean {
+        private isDimensionInsideWall(wall: Wall, point1: number[], point2: number[]): boolean {
             // Java's float differences, cast and sum (PlanController.java:11313-11315, defect 497)
             const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
             const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + Math.fround(0.01))];
@@ -13969,7 +14067,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -13981,18 +14078,17 @@ namespace PlanController {
      */
     export class WallArcExtentState extends PlanController.AbstractWallState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentState";
-        public __parent: PlanController;
-        selectedWall!: Wall;
+        private selectedWall!: Wall;
 
-        oldArcExtent: number | null = null;
+        private oldArcExtent: number | null = null;
 
-        deltaXToMiddlePoint: number = 0;
+        private deltaXToMiddlePoint: number = 0;
 
-        deltaYToMiddlePoint: number = 0;
+        private deltaYToMiddlePoint: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -14076,7 +14172,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -14088,26 +14183,25 @@ namespace PlanController {
      */
     export class RoomDrawingState extends PlanController.AbstractRoomState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomDrawingState";
-        public __parent: PlanController;
-        xPreviousPoint: number = 0;
+        private xPreviousPoint: number = 0;
 
-        yPreviousPoint: number = 0;
+        private yPreviousPoint: number = 0;
 
-        newRoom: Room | null = null;
+        private newRoom: Room | null = null;
 
-        newPoint: number[] | null = null;
+        private newPoint: number[] | null = null;
 
-        oldSelection!: Array<Selectable>;
+        private oldSelection!: Array<Selectable>;
 
-        oldBasePlanLocked: boolean = false;
+        private oldBasePlanLocked: boolean = false;
 
-        oldAllLevelsSelection: boolean = false;
+        private oldAllLevelsSelection: boolean = false;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        lastPointCreationTime: number = 0;
+        private lastPointCreationTime: number = 0;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.ROOM_CREATION;
@@ -14216,7 +14310,7 @@ namespace PlanController {
          * <code>yStart</code>) and (<code>xEnd</code>, <code>yEnd</code>) points.
          * The new room is added to home and selected
          */
-        createAndSelectRoom(xStart: number, yStart: number, xEnd: number, yEnd: number): Room {
+        private createAndSelectRoom(xStart: number, yStart: number, xEnd: number, yEnd: number): Room {
             const newRoom: Room = this.__parent.createRoom([[xStart, yStart], [xEnd, yEnd]]);
             const insideWallsArea: java.awt.geom.Area | null = this.__parent.getInsideWallsArea();
             newRoom.setCeilingVisible(insideWallsArea.contains(xStart, yStart));
@@ -14239,7 +14333,7 @@ namespace PlanController {
             }
         }
 
-        validateDrawnRoom() {
+        private validateDrawnRoom() {
             if (this.newRoom != null) {
                 const points: number[][] = this.newRoom.getPoints();
                 if (points.length < 3) {
@@ -14255,7 +14349,7 @@ namespace PlanController {
             }
         }
 
-        endRoomSide() {
+        private endRoomSide() {
             if (this.newRoom != null && this.getRoomSideLength(this.newRoom, this.newRoom.getPointCount() - 1) > 0) {
                 this.newPoint = [0, 0];
                 if (this.newRoom.isCeilingVisible()) {
@@ -14311,7 +14405,7 @@ namespace PlanController {
             }
         }
 
-        createNextSide() {
+        private createNextSide() {
             const points: number[][] = this.newRoom!.getPoints(); // V4-T9-P13
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
@@ -14390,7 +14484,7 @@ namespace PlanController {
             this.showRoomFeedback();
         }
 
-        showRoomFeedback() {
+        private showRoomFeedback() {
             const planView: PlanView = this.__parent.getView();
             if (this.newRoom == null) {
                 if (this.__parent.feedbackDisplayed) {
@@ -14438,7 +14532,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -14450,22 +14543,21 @@ namespace PlanController {
      */
     export class RoomResizeState extends PlanController.AbstractRoomState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizeState";
-        public __parent: PlanController;
-        selectedRoom!: Room;
+        private selectedRoom!: Room;
 
-        roomPointIndex: number = 0;
+        private roomPointIndex: number = 0;
 
-        oldX: number = 0;
+        private oldX: number = 0;
 
-        oldY: number = 0;
+        private oldY: number = 0;
 
-        deltaXToResizePoint: number = 0;
+        private deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -14565,7 +14657,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -14577,28 +14668,27 @@ namespace PlanController {
      */
     export class PolylineDrawingState extends PlanController.AbstractPolylineState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineDrawingState";
-        public __parent: PlanController;
-        xPreviousPoint: number = 0;
+        private xPreviousPoint: number = 0;
 
-        yPreviousPoint: number = 0;
+        private yPreviousPoint: number = 0;
 
-        newPolyline: Polyline | null = null;
+        private newPolyline: Polyline | null = null;
 
-        newPoint: number[] | null = null;
+        private newPoint: number[] | null = null;
 
-        oldSelection!: Array<Selectable>;
+        private oldSelection!: Array<Selectable>;
 
-        oldBasePlanLocked: boolean = false;
+        private oldBasePlanLocked: boolean = false;
 
-        oldAllLevelsSelection: boolean = false;
+        private oldAllLevelsSelection: boolean = false;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
-        curvedPolyline: boolean = false;
+        private curvedPolyline: boolean = false;
 
-        lastPointCreationTime: number = 0;
+        private lastPointCreationTime: number = 0;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.POLYLINE_CREATION;
@@ -14680,7 +14770,7 @@ namespace PlanController {
          * <code>yStart</code>) and (<code>xEnd</code>, <code>yEnd</code>) points.
          * The new polyline is added to home and selected
          */
-        createAndSelectPolyline(xStart: number, yStart: number, xEnd: number, yEnd: number): Polyline {
+        private createAndSelectPolyline(xStart: number, yStart: number, xEnd: number, yEnd: number): Polyline {
             const newPolyline: Polyline = this.__parent.createPolyline([[xStart, yStart], [xEnd, yEnd]]);
             if (this.curvedPolyline) {
                 newPolyline.setJoinStyle(Polyline.JoinStyle.CURVED);
@@ -14710,7 +14800,7 @@ namespace PlanController {
             }
         }
 
-        validateDrawnPolyline() {
+        private validateDrawnPolyline() {
             if (this.newPolyline != null) {
                 const points: number[][] = this.newPolyline.getPoints();
                 if (points.length < 2) {
@@ -14726,7 +14816,7 @@ namespace PlanController {
             }
         }
 
-        endPolylineSegment() {
+        private endPolylineSegment() {
             if (this.newPolyline != null && this.getPolylineSegmentLength(this.newPolyline, this.newPolyline.getPointCount() - 1) > 0) {
                 this.newPoint = [0, 0];
                 if (this.newPolyline.getPointCount() <= 2 && this.curvedPolyline && this.newPolyline.getJoinStyle() !== Polyline.JoinStyle.CURVED) {
@@ -14775,7 +14865,7 @@ namespace PlanController {
             }
         }
 
-        createNextSegment() {
+        private createNextSegment() {
             const points: number[][] = this.newPolyline!.getPoints(); // V4-T9-P13
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
@@ -14832,7 +14922,7 @@ namespace PlanController {
             this.showPolylineFeedback();
         }
 
-        showPolylineFeedback() {
+        private showPolylineFeedback() {
             const planView: PlanView = this.__parent.getView();
             if (this.newPolyline == null) {
                 if (this.__parent.feedbackDisplayed) {
@@ -14885,7 +14975,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 
@@ -14897,24 +14986,23 @@ namespace PlanController {
      */
     export class PolylineResizeState extends PlanController.AbstractPolylineState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizeState";
-        public __parent: PlanController;
-        polylines!: Array<Polyline>;
+        private polylines!: Array<Polyline>;
 
-        selectedPolyline!: Polyline;
+        private selectedPolyline!: Polyline;
 
-        polylinePointIndex: number = 0;
+        private polylinePointIndex: number = 0;
 
-        oldX: number = 0;
+        private oldX: number = 0;
 
-        oldY: number = 0;
+        private oldY: number = 0;
 
-        deltaXToResizePoint: number = 0;
+        private deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number = 0;
+        private deltaYToResizePoint: number = 0;
 
-        magnetismEnabled: boolean = false;
+        private magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean = false;
+        private alignmentActivated: boolean = false;
 
         public getMode(): PlanController.Mode {
             return PlanController.Mode.SELECTION;
@@ -15005,7 +15093,6 @@ namespace PlanController {
 
         constructor(__parent: PlanController) {
             super(__parent);
-            this.__parent = __parent;
         }
     }
 }

@@ -462,8 +462,8 @@ namespace HomeController3D {
     export abstract class EditingCameraState extends HomeController3D.CameraControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.EditingCameraState";
 
-        /** The controller whose home, preferences, view and plan controller this state uses: the outer instance of Java's inner class, which JSweet passes first as `__parent`. */
-        protected readonly controller: HomeController3D;
+        /** The enclosing controller: Java's <code>HomeController3D.this</code>. */
+        protected readonly __parent: HomeController3D;
 
         private cameraMoved = false;
 
@@ -501,12 +501,12 @@ namespace HomeController3D {
 
         public constructor(__parent: HomeController3D) {
             super();
-            this.controller = __parent;
+            this.__parent = __parent;
         }
 
         /** Returns the 3D view, when it is a View3D (creating it if need be, as Java's <code>getView() instanceof View3D</code> does), else <code>null</code>. */
         private getView3D(): View3D | null {
-            const view = this.controller.getView();
+            const view = this.__parent.getView();
             return Objects.implementsInterface<View3D>(view, "com.eteks.sweethome3d.viewcontroller.View3D") ? view : null;
         }
 
@@ -548,9 +548,9 @@ namespace HomeController3D {
                           magnetismToggled: boolean, pointerType: View.PointerType | null): void {
             x = Math.fround(x);
             y = Math.fround(y);
-            const home = this.controller.home;
-            const planController = this.controller.planController;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+            const home = this.__parent.home;
+            const planController = this.__parent.planController;
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()) {
                 const view3D = this.getView3D();
                 if (view3D != null && !planController.isModificationState()) {
                     if (clickCount === 1) {
@@ -625,9 +625,9 @@ namespace HomeController3D {
         public releaseMouse(x: number, y: number): void {
             x = Math.fround(x);
             y = Math.fround(y);
-            const home = this.controller.home;
-            const planController = this.controller.planController;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+            const home = this.__parent.home;
+            const planController = this.__parent.planController;
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()) {
                 const view3D = this.getView3D();
                 if (view3D != null) {
                     if (this.movedItems != null && this.movedItemsDeltaY != null) {
@@ -669,10 +669,10 @@ namespace HomeController3D {
         public moveMouse(x: number, y: number): void {
             x = Math.fround(x);
             y = Math.fround(y);
-            const home = this.controller.home;
-            const planController = this.controller.planController;
+            const home = this.__parent.home;
+            const planController = this.__parent.planController;
             const movedItems = this.movedItems;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled() && movedItems != null) {
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled() && movedItems != null) {
                 // The pieces and the points below are set by the press that made movedItems
                 const view3D = this.getView3D() as View3D;
                 let startPoint = this.movedItemsStartPoint;
@@ -734,8 +734,8 @@ namespace HomeController3D {
 
         /** Escapes of current editing action. */
         public escape(): void {
-            const planController = this.controller.planController;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+            const planController = this.__parent.planController;
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()) {
                 this.movedItems = null;
                 planController.escape();
             }
@@ -746,8 +746,8 @@ namespace HomeController3D {
          * @param magnetismToggled if <code>true</code> then magnetism feature is toggled.
          */
         public toggleMagnetism(magnetismToggled: boolean): void {
-            const planController = this.controller.planController;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+            const planController = this.__parent.planController;
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()) {
                 this.magnetismToggled = magnetismToggled;
                 planController.toggleMagnetism(magnetismToggled);
             }
@@ -758,11 +758,11 @@ namespace HomeController3D {
          * @param alignmentActivated if <code>true</code> then alignment is active.
          */
         public setAlignmentActivated(alignmentActivated: boolean): void {
-            const planController = this.controller.planController;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+            const planController = this.__parent.planController;
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()) {
                 if (this.pointerType === View.PointerType.TOUCH
                     && alignmentActivated
-                    && this.controller.home.getSelectedItems().length === 1
+                    && this.__parent.home.getSelectedItems().length === 1
                     && !this.mouseMoved) {
                     this.elevationActivated = true;
                     this.rotationActivated = false;
@@ -777,11 +777,11 @@ namespace HomeController3D {
          * @param duplicationActivated if <code>true</code> then duplication is active.
          */
         public setDuplicationActivated(duplicationActivated: boolean): void {
-            const planController = this.controller.planController;
-            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+            const planController = this.__parent.planController;
+            if (planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()) {
                 if (this.pointerType === View.PointerType.TOUCH
                     && duplicationActivated
-                    && this.controller.home.getSelectedItems().length === 1) {
+                    && this.__parent.home.getSelectedItems().length === 1) {
                     if (this.elevationActivated && !this.mouseMoved) {
                         this.elevationActivated = false;
                         this.rotationActivated = true;
@@ -873,7 +873,7 @@ namespace HomeController3D {
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.furnitureListener = (ev: CollectionEvent<HomePieceOfFurniture>) => {
-                const home = this.controller.home;
+                const home = this.__parent.home;
                 if (ev.getType() === CollectionEvent.Type.ADD) {
                     this.addPropertyChangeListener(ev.getItem(), this.objectChangeListener);
                     this.updateCameraFromHomeBounds(home.getFurniture().length === 1 && home.getWalls().length === 0 && home.getRooms().length === 0, false);
@@ -945,8 +945,8 @@ namespace HomeController3D {
         }
 
         public enter(): void {
-            const home = this.controller.home;
-            const preferences = this.controller.preferences;
+            const home = this.__parent.home;
+            const preferences = this.__parent.preferences;
             this.topCamera = home.getCamera();
             this.previousSelectionEmpty = home.getSelectedItems().length === 0;
             this.aerialViewCenteredOnSelectionEnabled = preferences.isAerialViewCenteredOnSelectionEnabled();
@@ -997,13 +997,13 @@ namespace HomeController3D {
                 }
                 let distanceToCenter: number;
                 if (selectionChange
-                    && this.controller.preferences.isAerialViewCenteredOnSelectionEnabled()
+                    && this.__parent.preferences.isAerialViewCenteredOnSelectionEnabled()
                     && this.distanceToCenterWithSelection !== -1) {
                     distanceToCenter = this.distanceToCenterWithSelection;
                 } else {
                     distanceToCenter = this.getCameraToAerialViewCenterDistance();
                 }
-                if (this.controller.home.getSelectedItems().length !== 0) {
+                if (this.__parent.home.getSelectedItems().length !== 0) {
                     this.distanceToCenterWithSelection = distanceToCenter;
                 }
                 this.updateAerialViewBoundsFromHomeBounds(this.aerialViewCenteredOnSelectionEnabled);
@@ -1041,7 +1041,7 @@ namespace HomeController3D {
 
         /** Sets the bounds that includes walls, furniture and rooms, or only selected items if <code>centerOnSelection</code> is <code>true</code>. */
         private updateAerialViewBoundsFromHomeBounds(centerOnSelection: boolean): void {
-            const home = this.controller.home;
+            const home = this.__parent.home;
             this.aerialViewBoundsLowerPoint = null;
             this.aerialViewBoundsUpperPoint = null;
             let selectedItems: Selectable[] = [];
@@ -1303,7 +1303,7 @@ namespace HomeController3D {
         }
 
         public exit(): void {
-            const home = this.controller.home;
+            const home = this.__parent.home;
             this.topCamera = null;
             for (const wall of home.getWalls()) {
                 wall.removePropertyChangeListener(this.objectChangeListener);
@@ -1334,7 +1334,7 @@ namespace HomeController3D {
             }
             home.removeLevelsListener(this.levelsListener);
             home.removeSelectionListener(this.selectionListener);
-            this.controller.preferences.removePropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
+            this.__parent.preferences.removePropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
         }
     }
 
@@ -1371,7 +1371,7 @@ namespace HomeController3D {
         }
 
         public enter(): void {
-            const home = this.controller.home;
+            const home = this.__parent.home;
             this.observerCamera = home.getCamera() as ObserverCamera;
             for (const level of home.getLevels()) {
                 level.addPropertyChangeListener(this.levelElevationChangeListener);
@@ -1382,8 +1382,8 @@ namespace HomeController3D {
 
         /** Selects the camera in home if required conditions are met. */
         private selectCamera(): void {
-            const home = this.controller.home;
-            const preferences = this.controller.preferences;
+            const home = this.__parent.home;
+            const preferences = this.__parent.preferences;
             if (preferences.isObserverCameraSelectedAtChange()) {
                 const selectedItems = home.getSelectedItems();
                 if (!preferences.isEditingIn3DViewEnabled()
@@ -1419,7 +1419,7 @@ namespace HomeController3D {
             super.elevateCamera(delta);
             const observerCamera = this.getObserverCamera();
             let newElevation = observerCamera.getZ() + delta;
-            newElevation = Math.min(Math.max(newElevation, this.getMinimumElevation()), this.controller.preferences.getLengthUnit().getMaximumElevation());
+            newElevation = Math.min(Math.max(newElevation, this.getMinimumElevation()), this.__parent.preferences.getLengthUnit().getMaximumElevation());
             observerCamera.setZ(newElevation);
             this.selectCamera();
         }
@@ -1430,7 +1430,7 @@ namespace HomeController3D {
         }
 
         public getMinimumElevation(): number {
-            const levels = this.controller.home.getLevels();
+            const levels = this.__parent.home.getLevels();
             if (levels.length > 0) {
                 return Math.fround(10 + levels[0].getElevation()); // a float (defect 416)
             } else {
@@ -1478,7 +1478,7 @@ namespace HomeController3D {
         }
 
         public exit(): void {
-            const home = this.controller.home;
+            const home = this.__parent.home;
             // Remove observer camera from selection
             let selectedItems = home.getSelectedItems();
             if (selectedItems.indexOf(this.getObserverCamera()) >= 0) {
