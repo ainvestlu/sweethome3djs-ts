@@ -1467,7 +1467,7 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
   `Math.signum`: the closure answered 0 for a NaN where Java answers NaN; no gesture of the pools reaches a NaN there) and the two `/* equals */` closures of `getPathPoints` (`Arrays.equals`, Float.equals semantics; the
   1 800 double clicks inside walls of coordinates 0, -0.0 and 100, genpath.mjs, play the same with and without the change: no witness, so no defect number; getPathPoints is reached through the room detection and the walls drawn around a room) became their Java forms so that stage 1 does not leave their dead arms. The typing ratchet went 695, 689, 674. Cost if wrong: a list that does not hold its item
   would lose its last element instead of nothing (the proofs above).
-- **V4-T7-6 (stage 1, as of fix round 1).** `PlanController.ts`: lines 19 377 of 19 377, functions 1 072 of 1 072, branches 3 697 of 3 828 covered, 63 set aside, 68 emitted, 0 open (`refactor:status --file`: stage 1). The first
+- **V4-T7-6 (stage 1, as of fix round 1).** `PlanController.ts`: lines 19 378 of 19 378, functions 1 072 of 1 072, branches 3 699 of 3 830 covered, 63 set aside, 68 emitted, 0 open (`refactor:status --file`: stage 1). The first
   version of this ruling named 8 open branches as unreachable and said Java has the same dead operands: wrong. The five `&& basePlanLocked` sites are JSweet's rewrite of Java's `basePlanLocked &= !isItemPartOfBasePlan(x)`, which has no
   operand to leave unread (rewritten, V4-T7-F1); `:17418` is reached by `call w0.setArcExtent 0` on an existing scenario; `:3292` and `:7003` were operands of two JSweet dispatchers of private overloads that the first arm shadows
   (collapsed). Cost if wrong: none.
