@@ -385,7 +385,7 @@
 #    and NaN, seed 811, 800) and gen12x.mjs (Task 3's gen12.mjs with the base coordinate B in 0, 3, -3, 0.5, +-1E-40, +-1.8E38, 3.3E38, 1E6; seed 901, 400 per family). wsearch.mjs now also strips the steps of PlanController's own
 #    methods (static and instance). Result: 37 of the 178 steps are killed by the sweep, 9 of them not by the suite (the dimension line's angle at 3E38, its offset press x, the pitch press differences, the room's and polyline's
 #    side angle ends at 3E38): 8 scenarios, printed by OpenJDK 21, green with and without the harness's Java unit, pin them. The suite as it stands then kills 84 of the 178; the other 94 steps are labelled "searched ... not a proof"
-#    in float-steps.txt.
+#    in float-steps.txt. Not a proof: sweep7 drew its overflowing coordinates (OVF) only in the drawing modes; the modification kinds (rresize, presize, the dimension states, compass, label) got PRESS, SUB and NAN only, with the elevation dimension lines always `0 100`, so an elevation end at the unit minimum or at a clamp bound was never generated (the reviewer found that witness by hand: it is pinned, :15210).
 #
 # ---- sweep7.mjs
 # // sweep7.mjs: the corrected sweep of fix round 2 (ruling V4-T7-F3). node sweep7.mjs <seed> <count> [kinds] > file

@@ -81307,3 +81307,30 @@ M selection
 V makeSelectionVisible
 A state
 S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ an elevation end equal to the unit minimum 0.1 leaves Java a difference of 0 and the page 1.5E-9: no ELEVATION_START event (the float rounds of :15210, defect 528)
+A prefs magnetism=false
+A elevdim d2 300 40 0 0.1 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 290 55
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 290.0 55.0
+A move 290 -105
+V makePointVisible 290.0 -105.0
+V setToolTipFeedback 'elevationToolTipFeedback=0 cm' 290.0 -105.0
+A release 290 -105
+V setResizeIndicatorVisible false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

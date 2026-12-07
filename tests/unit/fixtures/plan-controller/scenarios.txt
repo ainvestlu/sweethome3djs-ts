@@ -28146,3 +28146,13 @@ escape
 state
 undo
 state
+@ an elevation end equal to the unit minimum 0.1 leaves Java a difference of 0 and the page 1.5E-9: no ELEVATION_START event (the float rounds of :15210, defect 528)
+prefs magnetism=false
+elevdim d2 300 40 0 0.1 15
+new
+listen home
+select d2
+press 290 55
+move 290 -105
+release 290 -105
+state

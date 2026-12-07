@@ -1501,6 +1501,14 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
 **Task 8 and 9.** The stage-2 leftovers of the region: the 14 arrows; `WallDrawingState`'s sort and remove idioms are gone (V4-T7-5); the lazy statics (`Mode`, V4-G); the field-default guards.
 Page code carried unchanged: items 61, 72, 73, 74.
 
+## Rulings of viewcontroller plan 4, Task 8 (stage 2 of `PlanController`)
+
+- **V4-T8-1 (Task 7's last minors).** The reviewer's witness for `PlanController.ts :15210` (an elevation end equal to the unit minimum 0.1: `fround(0.1f - 0.1f)` is 0, `fround(0.1f - 0.1)` is 1.4901161E-9, so Java fires no
+  ELEVATION_START) is a scenario of scenarios.txt, printed by OpenJDK 21 (1 009 scenarios); the inner round's ledger line is pinned. The other `:15210` line (the outer difference) is relabelled: no witness, and the sweeps drew
+  the elevation dimension lines only as `0 100`. `task7 :16201` and `task6 :12962` are relabelled "argued, not searched" (their reasons are arguments about a second rounding, not sweeps). `witness-search-task7.txt` says that
+  sweep7's overflowing coordinates reached only the drawing modes. Measured on `float-steps.txt`: task7 block 215 pinned and 47 unpinned lines, whole ledger 860 pinned and 250 unpinned (the counts of V4-T7-F3, 214/48 and
+  859/251, moved by the one line). Cost if wrong: a ledger line a later review pins with a witness the sweep's generators do not draw.
+
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
