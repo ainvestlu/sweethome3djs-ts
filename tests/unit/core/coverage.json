@@ -203,8 +203,8 @@
       "total": 128
     },
     "branches": {
-      "covered": 23,
-      "total": 23
+      "covered": 24,
+      "total": 24
     },
     "functions": {
       "covered": 8,
@@ -269,8 +269,8 @@
       "total": 337
     },
     "branches": {
-      "covered": 51,
-      "total": 52
+      "covered": 52,
+      "total": 53
     },
     "functions": {
       "covered": 25,
@@ -698,8 +698,8 @@
       "total": 660
     },
     "branches": {
-      "covered": 109,
-      "total": 109
+      "covered": 110,
+      "total": 110
     },
     "functions": {
       "covered": 51,
@@ -995,8 +995,8 @@
       "total": 568
     },
     "branches": {
-      "covered": 94,
-      "total": 95
+      "covered": 95,
+      "total": 96
     },
     "functions": {
       "covered": 47,
@@ -1094,8 +1094,8 @@
       "total": 137
     },
     "branches": {
-      "covered": 32,
-      "total": 32
+      "covered": 33,
+      "total": 33
     },
     "functions": {
       "covered": 9,
@@ -1292,8 +1292,8 @@
       "total": 261
     },
     "branches": {
-      "covered": 57,
-      "total": 57
+      "covered": 58,
+      "total": 58
     },
     "functions": {
       "covered": 18,
@@ -1721,8 +1721,8 @@
       "total": 875
     },
     "branches": {
-      "covered": 188,
-      "total": 189
+      "covered": 190,
+      "total": 191
     },
     "functions": {
       "covered": 52,
@@ -2150,8 +2150,8 @@
       "total": 1114
     },
     "branches": {
-      "covered": 256,
-      "total": 256
+      "covered": 258,
+      "total": 258
     },
     "functions": {
       "covered": 78,
