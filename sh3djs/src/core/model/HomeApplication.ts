@@ -25,7 +25,7 @@ abstract class HomeApplication {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomeApplication";
 
     /** The homes in the order added; Java's list keeps a null home too. */
-    private homes: Array<Home | null> = [];
+    private homes: (Home | null)[] = [];
 
     private readonly homesChangeSupport: CollectionChangeSupport<Home | null> = new CollectionChangeSupport<Home | null>(this);
 
@@ -48,7 +48,7 @@ abstract class HomeApplication {
     }
 
     /** Returns a copy of the homes of this application (Java: an unmodifiable view). */
-    public getHomes(): Array<Home | null> {
+    public getHomes(): (Home | null)[] {
         return this.homes.slice(0);
     }
 

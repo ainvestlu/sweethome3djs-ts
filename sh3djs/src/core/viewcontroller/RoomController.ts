@@ -185,7 +185,7 @@ class RoomController implements Controller {
 
     /** Updates edited properties from selected rooms in the home edited by this controller. */
     protected updateProperties(): void {
-        const selectedRooms: Room[] = Home.getRoomsSubList(this.home.getSelectedItems());
+        const selectedRooms = Home.getRoomsSubList(this.home.getSelectedItems());
         if (selectedRooms.length === 0) {
             this.setAreaVisible(null); // Nothing to edit
             this.setFloorColor(null);
@@ -199,9 +199,9 @@ class RoomController implements Controller {
             this.setCeilingFlat(null);
         } else {
             // Search the common properties among selected rooms
-            const firstRoom: Room = selectedRooms[0];
+            const firstRoom = selectedRooms[0];
 
-            let name: string | null = firstRoom.getName();
+            let name = firstRoom.getName();
             if (name != null) {
                 for (let i = 1; i < selectedRooms.length; i++) {
                     if (name !== selectedRooms[i].getName()) {
@@ -233,7 +233,7 @@ class RoomController implements Controller {
             this.setFloorVisible(floorVisible);
 
             // Search the common floor color among rooms
-            let floorColor: number | null = firstRoom.getFloorColor();
+            let floorColor = firstRoom.getFloorColor();
             if (floorColor != null) {
                 for (let i = 1; i < selectedRooms.length; i++) {
                     if (floorColor !== selectedRooms[i].getFloorColor()) {
@@ -245,7 +245,7 @@ class RoomController implements Controller {
             this.setFloorColor(floorColor);
 
             // Search the common floor texture among rooms
-            let floorTexture: HomeTexture | null = firstRoom.getFloorTexture();
+            let floorTexture = firstRoom.getFloorTexture();
             if (floorTexture != null) {
                 for (let i = 1; i < selectedRooms.length; i++) {
                     if (!floorTexture.equals(selectedRooms[i].getFloorTexture())) {
@@ -258,7 +258,7 @@ class RoomController implements Controller {
 
             let defaultColorsAndTextures = true;
             for (let i = 0; i < selectedRooms.length; i++) {
-                const room: Room = selectedRooms[i];
+                const room = selectedRooms[i];
                 if (room.getFloorColor() != null || room.getFloorTexture() != null) {
                     defaultColorsAndTextures = false;
                     break;
@@ -296,7 +296,7 @@ class RoomController implements Controller {
             this.setCeilingVisible(ceilingVisible);
 
             // Search the common ceiling color among rooms
-            let ceilingColor: number | null = firstRoom.getCeilingColor();
+            let ceilingColor = firstRoom.getCeilingColor();
             if (ceilingColor != null) {
                 for (let i = 1; i < selectedRooms.length; i++) {
                     if (ceilingColor !== selectedRooms[i].getCeilingColor()) {
@@ -308,7 +308,7 @@ class RoomController implements Controller {
             this.setCeilingColor(ceilingColor);
 
             // Search the common ceiling texture among rooms
-            let ceilingTexture: HomeTexture | null = firstRoom.getCeilingTexture();
+            let ceilingTexture = firstRoom.getCeilingTexture();
             if (ceilingTexture != null) {
                 for (let i = 1; i < selectedRooms.length; i++) {
                     if (!ceilingTexture.equals(selectedRooms[i].getCeilingTexture())) {
@@ -321,7 +321,7 @@ class RoomController implements Controller {
 
             defaultColorsAndTextures = true;
             for (let i = 0; i < selectedRooms.length; i++) {
-                const room: Room = selectedRooms[i];
+                const room = selectedRooms[i];
                 if (room.getCeilingColor() != null || room.getCeilingTexture() != null) {
                     defaultColorsAndTextures = false;
                     break;
@@ -359,8 +359,8 @@ class RoomController implements Controller {
             this.setCeilingFlat(ceilingFlat);
         }
 
-        const wallSides: RoomController.WallSide[] = this.getRoomsWallSides(selectedRooms, null);
-        const wallSidesBaseboardController: BaseboardChoiceController = this.getWallSidesBaseboardController();
+        const wallSides = this.getRoomsWallSides(selectedRooms, null);
+        const wallSidesBaseboardController = this.getWallSidesBaseboardController();
         if (wallSides.length === 0) {
             this.wallSidesEditable = this.splitSurroundingWallsNeeded = this.splitSurroundingWalls = false;
             this.setWallSidesColor(null);
@@ -376,10 +376,10 @@ class RoomController implements Controller {
             this.wallSidesEditable = true;
             this.splitSurroundingWallsNeeded = this.splitWalls(wallSides, null);
             this.splitSurroundingWalls = false;
-            const firstWallSide: RoomController.WallSide = wallSides[0];
+            const firstWallSide = wallSides[0];
 
             // Search the common wall color among wall sides
-            let wallSidesColor: number | null = firstWallSide.getColor();
+            let wallSidesColor = firstWallSide.getColor();
             if (wallSidesColor != null) {
                 for (let i = 1; i < wallSides.length; i++) {
                     if (wallSidesColor !== wallSides[i].getColor()) {
@@ -391,7 +391,7 @@ class RoomController implements Controller {
             this.setWallSidesColor(wallSidesColor);
 
             // Search the common wall texture among wall sides
-            let wallSidesTexture: HomeTexture | null = firstWallSide.getTexture();
+            let wallSidesTexture = firstWallSide.getTexture();
             if (wallSidesTexture != null) {
                 for (let i = 1; i < wallSides.length; i++) {
                     if (!wallSidesTexture.equals(wallSides[i].getTexture())) {
@@ -404,7 +404,7 @@ class RoomController implements Controller {
 
             let defaultColorsAndTextures = true;
             for (let i = 0; i < wallSides.length; i++) {
-                const wallSide: RoomController.WallSide = wallSides[i];
+                const wallSide = wallSides[i];
                 if (wallSide.getColor() != null || wallSide.getTexture() != null) {
                     defaultColorsAndTextures = false;
                     break;
@@ -431,7 +431,7 @@ class RoomController implements Controller {
             }
             this.setWallSidesShininess(wallSidesShininess);
 
-            const firstWallSideBaseboard: Baseboard | null = firstWallSide.getBaseboard();
+            const firstWallSideBaseboard = firstWallSide.getBaseboard();
             let wallSidesBaseboardVisible: boolean | null = firstWallSideBaseboard != null;
             for (let i = 1; i < wallSides.length; i++) {
                 if (wallSidesBaseboardVisible !== (wallSides[i].getBaseboard() != null)) {
@@ -445,7 +445,7 @@ class RoomController implements Controller {
             let wallSidesBaseboardThickness: number | null = firstWallSideBaseboard != null
                 ? firstWallSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for (let i = 1; i < wallSides.length; i++) {
-                const baseboard: Baseboard | null = wallSides[i].getBaseboard();
+                const baseboard = wallSides[i].getBaseboard();
                 if (!Float.equals(wallSidesBaseboardThickness, baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness())) { // Float.equals (defect 389)
                     wallSidesBaseboardThickness = null;
                     break;
@@ -457,7 +457,7 @@ class RoomController implements Controller {
             let wallSidesBaseboardHeight: number | null = firstWallSideBaseboard != null
                 ? firstWallSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for (let i = 1; i < wallSides.length; i++) {
-                const baseboard: Baseboard | null = wallSides[i].getBaseboard();
+                const baseboard = wallSides[i].getBaseboard();
                 if (!Float.equals(wallSidesBaseboardHeight, baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight())) { // Float.equals (defect 389)
                     wallSidesBaseboardHeight = null;
                     break;
@@ -466,17 +466,17 @@ class RoomController implements Controller {
             wallSidesBaseboardController.setHeight(wallSidesBaseboardHeight);
 
             // Search the maximum height among walls
-            let maxBaseboardHeight: number = RoomController.maxHeightOf(firstWallSide.getWall());
+            let maxBaseboardHeight = RoomController.maxHeightOf(firstWallSide.getWall());
             for (let i = 1; i < wallSides.length; i++) {
                 maxBaseboardHeight = Math.max(maxBaseboardHeight, RoomController.maxHeightOf(wallSides[i].getWall()));
             }
             wallSidesBaseboardController.setMaxHeight(maxBaseboardHeight);
 
             // Search the common baseboard color among walls
-            let wallSidesBaseboardColor: number | null = firstWallSideBaseboard != null ? firstWallSideBaseboard.getColor() : null;
+            let wallSidesBaseboardColor = firstWallSideBaseboard != null ? firstWallSideBaseboard.getColor() : null;
             if (wallSidesBaseboardColor != null) {
                 for (let i = 1; i < wallSides.length; i++) {
-                    const baseboard: Baseboard | null = wallSides[i].getBaseboard();
+                    const baseboard = wallSides[i].getBaseboard();
                     if (baseboard == null || wallSidesBaseboardColor !== baseboard.getColor()) {
                         wallSidesBaseboardColor = null;
                         break;
@@ -486,10 +486,10 @@ class RoomController implements Controller {
             wallSidesBaseboardController.setColor(wallSidesBaseboardColor);
 
             // Search the common baseboard texture among walls
-            let wallSidesBaseboardTexture: HomeTexture | null = firstWallSideBaseboard != null ? firstWallSideBaseboard.getTexture() : null;
+            let wallSidesBaseboardTexture = firstWallSideBaseboard != null ? firstWallSideBaseboard.getTexture() : null;
             if (wallSidesBaseboardTexture != null) {
                 for (let i = 1; i < wallSides.length; i++) {
-                    const baseboard: Baseboard | null = wallSides[i].getBaseboard();
+                    const baseboard = wallSides[i].getBaseboard();
                     if (baseboard == null || !wallSidesBaseboardTexture.equals(baseboard.getTexture())) {
                         wallSidesBaseboardTexture = null;
                         break;
@@ -500,7 +500,7 @@ class RoomController implements Controller {
 
             defaultColorsAndTextures = true;
             for (let i = 0; i < wallSides.length; i++) {
-                const baseboard: Baseboard | null = wallSides[i].getBaseboard();
+                const baseboard = wallSides[i].getBaseboard();
                 if (baseboard != null && (baseboard.getColor() != null || baseboard.getTexture() != null)) {
                     defaultColorsAndTextures = false;
                     break;
@@ -523,7 +523,7 @@ class RoomController implements Controller {
     private getRoomsWallSides(rooms: Room[], defaultWallSides: RoomController.WallSide[] | null): RoomController.WallSide[] {
         const wallSides: RoomController.WallSide[] = [];
         for (const room of rooms) {
-            const roomArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(room.getPoints(), true));
+            const roomArea = new java.awt.geom.Area(this.getPath(room.getPoints(), true));
             if (defaultWallSides != null) {
                 for (const wallSide of defaultWallSides) {
                     if (this.isRoomItersectingWallSide(wallSide.getWall().getPoints(), wallSide.getSide(), roomArea)) {
@@ -532,9 +532,9 @@ class RoomController implements Controller {
                 }
             } else {
                 for (const wall of this.home.getWalls()) {
-                    const level: Level | null = wall.getLevel();
+                    const level = wall.getLevel();
                     if ((level == null || level.isViewable()) && wall.isAtLevel(this.home.getSelectedLevel())) {
-                        const wallPoints: number[][] = wall.getPoints();
+                        const wallPoints = wall.getPoints();
                         if (this.isRoomItersectingWallSide(wallPoints, RoomController.WallSide.LEFT_SIDE, roomArea)) {
                             wallSides.push(new RoomController.WallSide(wall, RoomController.WallSide.LEFT_SIDE));
                         }
@@ -553,11 +553,11 @@ class RoomController implements Controller {
      * intersects room area.
      */
     private isRoomItersectingWallSide(wallPoints: number[][], wallSide: number, roomArea: java.awt.geom.Area): boolean {
-        const wallSideTestArea: java.awt.geom.Area = this.getWallSideArea(wallPoints, wallSide);
-        const wallSideTestAreaSurface: number = this.getSurface(wallSideTestArea);
+        const wallSideTestArea = this.getWallSideArea(wallPoints, wallSide);
+        const wallSideTestAreaSurface = this.getSurface(wallSideTestArea);
         wallSideTestArea.intersect(roomArea);
         if (!wallSideTestArea.isEmpty()) {
-            const wallSideIntersectionSurface: number = this.getSurface(wallSideTestArea);
+            const wallSideIntersectionSurface = this.getSurface(wallSideTestArea);
             // Take into account only walls that shares a minimum surface with the room
             // (float arithmetic, the 0.02f of Java: defect 392)
             if (wallSideIntersectionSurface > Math.fround(wallSideTestAreaSurface * Math.fround(0.02))) {
@@ -580,12 +580,12 @@ class RoomController implements Controller {
                     wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], thickness, 0).getPoints(), true));
             }
         } else {
-            const halfLength: number = wallPoints.length / 2 | 0;
-            const firstPoint: number = wallSide === RoomController.WallSide.LEFT_SIDE ? 0 : halfLength;
-            let wallSidePoints: number[][] = wallPoints.slice(firstPoint, firstPoint + halfLength);
+            const halfLength = wallPoints.length / 2 | 0;
+            const firstPoint = wallSide === RoomController.WallSide.LEFT_SIDE ? 0 : halfLength;
+            let wallSidePoints = wallPoints.slice(firstPoint, firstPoint + halfLength);
             const wallSideWalls: Wall[] = [];
             for (let i = 0; i < wallSidePoints.length - 1; i++) {
-                const wallSideWall: Wall = new Wall(wallSidePoints[i][0], wallSidePoints[i][1], wallSidePoints[i + 1][0], wallSidePoints[i + 1][1], thickness, 0);
+                const wallSideWall = new Wall(wallSidePoints[i][0], wallSidePoints[i][1], wallSidePoints[i + 1][0], wallSidePoints[i + 1][1], thickness, 0);
                 wallSideWalls.push(wallSideWall);
                 if (i > 0) {
                     wallSideWall.setWallAtStart(wallSideWalls[i - 1]);
@@ -607,7 +607,7 @@ class RoomController implements Controller {
 
     /** Returns the shape matching the coordinates in <code>points</code> array. */
     private getPath(points: number[][], closedPath: boolean): java.awt.geom.GeneralPath {
-        const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+        const path = new java.awt.geom.GeneralPath();
         path.moveTo(points[0][0], points[0][1]);
         for (let i = 1; i < points.length; i++) {
             path.lineTo(points[i][0], points[i][1]);
@@ -661,7 +661,7 @@ class RoomController implements Controller {
     /** Sets the edited name. */
     public setName(name: string | null): void {
         if (name !== this.name) {
-            const oldName: string | null = this.name;
+            const oldName = this.name;
             this.name = name;
             this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
         }
@@ -675,7 +675,7 @@ class RoomController implements Controller {
     /** Sets whether room area is visible or not. */
     public setAreaVisible(areaVisible: boolean | null): void {
         if (areaVisible !== this.areaVisible) {
-            const oldAreaVisible: boolean | null = this.areaVisible;
+            const oldAreaVisible = this.areaVisible;
             this.areaVisible = areaVisible;
             this.propertyChangeSupport.firePropertyChange("AREA_VISIBLE", oldAreaVisible, areaVisible);
         }
@@ -689,7 +689,7 @@ class RoomController implements Controller {
     /** Sets whether room floor is visible or not. */
     public setFloorVisible(floorVisible: boolean | null): void {
         if (floorVisible !== this.floorVisible) {
-            const oldFloorVisible: boolean | null = this.floorVisible;
+            const oldFloorVisible = this.floorVisible;
             this.floorVisible = floorVisible;
             this.propertyChangeSupport.firePropertyChange("FLOOR_VISIBLE", oldFloorVisible, floorVisible);
         }
@@ -703,7 +703,7 @@ class RoomController implements Controller {
     /** Sets the edited color of the floor. */
     public setFloorColor(floorColor: number | null): void {
         if (floorColor !== this.floorColor) {
-            const oldFloorColor: number | null = this.floorColor;
+            const oldFloorColor = this.floorColor;
             this.floorColor = floorColor;
             this.propertyChangeSupport.firePropertyChange("FLOOR_COLOR", oldFloorColor, floorColor);
 
@@ -719,7 +719,7 @@ class RoomController implements Controller {
     /** Sets whether the floor is colored, textured or unknown painted. */
     public setFloorPaint(floorPaint: RoomController.RoomPaint | null): void {
         if (floorPaint !== this.floorPaint) {
-            const oldFloorPaint: RoomController.RoomPaint | null = this.floorPaint;
+            const oldFloorPaint = this.floorPaint;
             this.floorPaint = floorPaint;
             this.propertyChangeSupport.firePropertyChange("FLOOR_PAINT", oldFloorPaint, floorPaint);
         }
@@ -736,7 +736,7 @@ class RoomController implements Controller {
             floorShininess = Math.fround(floorShininess); // a Java Float holds a float (defect 390)
         }
         if (!Float.equals(floorShininess, this.floorShininess)) {
-            const oldFloorShininess: number | null = this.floorShininess;
+            const oldFloorShininess = this.floorShininess;
             this.floorShininess = floorShininess;
             this.propertyChangeSupport.firePropertyChange("FLOOR_SHININESS", oldFloorShininess, floorShininess);
         }
@@ -750,7 +750,7 @@ class RoomController implements Controller {
     /** Sets whether room ceiling is visible or not. */
     public setCeilingVisible(ceilingCeilingVisible: boolean | null): void {
         if (ceilingCeilingVisible !== this.ceilingVisible) {
-            const oldCeilingVisible: boolean | null = this.ceilingVisible;
+            const oldCeilingVisible = this.ceilingVisible;
             this.ceilingVisible = ceilingCeilingVisible;
             this.propertyChangeSupport.firePropertyChange("CEILING_VISIBLE", oldCeilingVisible, ceilingCeilingVisible);
         }
@@ -764,7 +764,7 @@ class RoomController implements Controller {
     /** Sets the edited color of the ceiling. */
     public setCeilingColor(ceilingColor: number | null): void {
         if (ceilingColor !== this.ceilingColor) {
-            const oldCeilingColor: number | null = this.ceilingColor;
+            const oldCeilingColor = this.ceilingColor;
             this.ceilingColor = ceilingColor;
             this.propertyChangeSupport.firePropertyChange("CEILING_COLOR", oldCeilingColor, ceilingColor);
 
@@ -780,7 +780,7 @@ class RoomController implements Controller {
     /** Sets whether the ceiling is colored, textured or unknown painted. */
     public setCeilingPaint(ceilingPaint: RoomController.RoomPaint | null): void {
         if (ceilingPaint !== this.ceilingPaint) {
-            const oldCeilingPaint: RoomController.RoomPaint | null = this.ceilingPaint;
+            const oldCeilingPaint = this.ceilingPaint;
             this.ceilingPaint = ceilingPaint;
             this.propertyChangeSupport.firePropertyChange("CEILING_PAINT", oldCeilingPaint, ceilingPaint);
         }
@@ -797,7 +797,7 @@ class RoomController implements Controller {
             ceilingShininess = Math.fround(ceilingShininess); // a Java Float holds a float (defect 390)
         }
         if (!Float.equals(ceilingShininess, this.ceilingShininess)) {
-            const oldCeilingShininess: number | null = this.ceilingShininess;
+            const oldCeilingShininess = this.ceilingShininess;
             this.ceilingShininess = ceilingShininess;
             this.propertyChangeSupport.firePropertyChange("CEILING_SHININESS", oldCeilingShininess, ceilingShininess);
         }
@@ -814,7 +814,7 @@ class RoomController implements Controller {
      */
     public setCeilingFlat(ceilingCeilingFlat: boolean | null): void {
         if (ceilingCeilingFlat !== this.ceilingFlat) {
-            const oldCeilingFlat: boolean | null = this.ceilingFlat;
+            const oldCeilingFlat = this.ceilingFlat;
             this.ceilingFlat = ceilingCeilingFlat;
             this.propertyChangeSupport.firePropertyChange("CEILING_FLAT", oldCeilingFlat, ceilingCeilingFlat);
         }
@@ -862,7 +862,7 @@ class RoomController implements Controller {
      */
     public setWallSidesColor(wallSidesColor: number | null): void {
         if (wallSidesColor !== this.wallSidesColor) {
-            const oldWallSidesColor: number | null = this.wallSidesColor;
+            const oldWallSidesColor = this.wallSidesColor;
             this.wallSidesColor = wallSidesColor;
             this.propertyChangeSupport.firePropertyChange("WALL_SIDES_COLOR", oldWallSidesColor, wallSidesColor);
 
@@ -884,7 +884,7 @@ class RoomController implements Controller {
      */
     public setWallSidesPaint(wallSidesPaint: RoomController.RoomPaint | null): void {
         if (wallSidesPaint !== this.wallSidesPaint) {
-            const oldWallSidesPaint: RoomController.RoomPaint | null = this.wallSidesPaint;
+            const oldWallSidesPaint = this.wallSidesPaint;
             this.wallSidesPaint = wallSidesPaint;
             this.propertyChangeSupport.firePropertyChange("WALL_SIDES_PAINT", oldWallSidesPaint, wallSidesPaint);
         }
@@ -907,7 +907,7 @@ class RoomController implements Controller {
             wallSidesShininess = Math.fround(wallSidesShininess); // a Java Float holds a float (defect 390)
         }
         if (!Float.equals(wallSidesShininess, this.wallSidesShininess)) {
-            const oldWallSidesShininess: number | null = this.wallSidesShininess;
+            const oldWallSidesShininess = this.wallSidesShininess;
             this.wallSidesShininess = wallSidesShininess;
             this.propertyChangeSupport.firePropertyChange("WALL_SIDES_SHININESS", oldWallSidesShininess, wallSidesShininess);
         }
@@ -923,35 +923,35 @@ class RoomController implements Controller {
 
     /** Controls the modification of selected rooms in edited home. */
     public modifyRooms(): void {
-        const oldSelection: Selectable[] = this.home.getSelectedItems();
-        const selectedRooms: Room[] = Home.getRoomsSubList(oldSelection);
+        const oldSelection = this.home.getSelectedItems();
+        const selectedRooms = Home.getRoomsSubList(oldSelection);
         if (selectedRooms.length !== 0) {
-            const name: string | null = this.getName();
-            const areaVisible: boolean | null = this.getAreaVisible();
-            const floorVisible: boolean | null = this.getFloorVisible();
-            const floorPaint: RoomController.RoomPaint | null = this.getFloorPaint();
-            const floorColor: number | null = floorPaint === RoomController.RoomPaint.COLORED ? this.getFloorColor() : null;
-            const floorTexture: HomeTexture | null = floorPaint === RoomController.RoomPaint.TEXTURED ? this.getFloorTextureController().getTexture() : null;
-            const floorShininess: number | null = this.getFloorShininess();
-            const ceilingVisible: boolean | null = this.getCeilingVisible();
-            const ceilingPaint: RoomController.RoomPaint | null = this.getCeilingPaint();
-            const ceilingColor: number | null = ceilingPaint === RoomController.RoomPaint.COLORED ? this.getCeilingColor() : null;
-            const ceilingTexture: HomeTexture | null = ceilingPaint === RoomController.RoomPaint.TEXTURED ? this.getCeilingTextureController().getTexture() : null;
-            const ceilingShininess: number | null = this.getCeilingShininess();
-            const ceilingFlat: boolean | null = this.getCeilingFlat();
-            const wallSidesPaint: RoomController.RoomPaint | null = this.getWallSidesPaint();
-            const wallSidesColor: number | null = wallSidesPaint === RoomController.RoomPaint.COLORED ? this.getWallSidesColor() : null;
-            const wallSidesTexture: HomeTexture | null = wallSidesPaint === RoomController.RoomPaint.TEXTURED ? this.getWallSidesTextureController().getTexture() : null;
-            const wallSidesShininess: number | null = this.getWallSidesShininess();
-            const wallSidesBaseboardVisible: boolean | null = this.getWallSidesBaseboardController().getVisible();
-            const wallSidesBaseboardThickness: number | null = this.getWallSidesBaseboardController().getThickness();
-            const wallSidesBaseboardHeight: number | null = this.getWallSidesBaseboardController().getHeight();
-            const wallSidesBaseboardPaint: BaseboardChoiceController.BaseboardPaint | null = this.getWallSidesBaseboardController().getPaint();
-            const wallSidesBaseboardColor: number | null = wallSidesBaseboardPaint === BaseboardChoiceController.BaseboardPaint.COLORED
+            const name = this.getName();
+            const areaVisible = this.getAreaVisible();
+            const floorVisible = this.getFloorVisible();
+            const floorPaint = this.getFloorPaint();
+            const floorColor = floorPaint === RoomController.RoomPaint.COLORED ? this.getFloorColor() : null;
+            const floorTexture = floorPaint === RoomController.RoomPaint.TEXTURED ? this.getFloorTextureController().getTexture() : null;
+            const floorShininess = this.getFloorShininess();
+            const ceilingVisible = this.getCeilingVisible();
+            const ceilingPaint = this.getCeilingPaint();
+            const ceilingColor = ceilingPaint === RoomController.RoomPaint.COLORED ? this.getCeilingColor() : null;
+            const ceilingTexture = ceilingPaint === RoomController.RoomPaint.TEXTURED ? this.getCeilingTextureController().getTexture() : null;
+            const ceilingShininess = this.getCeilingShininess();
+            const ceilingFlat = this.getCeilingFlat();
+            const wallSidesPaint = this.getWallSidesPaint();
+            const wallSidesColor = wallSidesPaint === RoomController.RoomPaint.COLORED ? this.getWallSidesColor() : null;
+            const wallSidesTexture = wallSidesPaint === RoomController.RoomPaint.TEXTURED ? this.getWallSidesTextureController().getTexture() : null;
+            const wallSidesShininess = this.getWallSidesShininess();
+            const wallSidesBaseboardVisible = this.getWallSidesBaseboardController().getVisible();
+            const wallSidesBaseboardThickness = this.getWallSidesBaseboardController().getThickness();
+            const wallSidesBaseboardHeight = this.getWallSidesBaseboardController().getHeight();
+            const wallSidesBaseboardPaint = this.getWallSidesBaseboardController().getPaint();
+            const wallSidesBaseboardColor = wallSidesBaseboardPaint === BaseboardChoiceController.BaseboardPaint.COLORED
                 ? this.getWallSidesBaseboardController().getColor() : null;
-            const wallSidesBaseboardTexture: HomeTexture | null = wallSidesBaseboardPaint === BaseboardChoiceController.BaseboardPaint.TEXTURED
+            const wallSidesBaseboardTexture = wallSidesBaseboardPaint === BaseboardChoiceController.BaseboardPaint.TEXTURED
                 ? this.getWallSidesBaseboardController().getTextureController().getTexture() : null;
-            let selectedRoomsWallSides: RoomController.WallSide[] = this.getRoomsWallSides(selectedRooms, null);
+            let selectedRoomsWallSides = this.getRoomsWallSides(selectedRooms, null);
 
             // Create an array of modified rooms with their current properties values
             const modifiedRooms: RoomController.ModifiedRoom[] = [];
@@ -962,7 +962,7 @@ class RoomController implements Controller {
             // Apply modification
             const deletedWalls: RoomController.ModifiedWall[] = [];
             const addedWalls: RoomController.ModifiedWall[] = [];
-            const newSelection: Selectable[] = oldSelection.slice(0);
+            const newSelection = oldSelection.slice(0);
             if (this.splitSurroundingWalls) {
                 if (this.splitWalls(selectedRoomsWallSides, { deletedWalls, addedWalls, selectedItems: newSelection })) {
                     this.home.setSelectedItems(newSelection);
@@ -1013,24 +1013,24 @@ class RoomController implements Controller {
         do {
             split = null;
             for (let i = 0; i < wallSides.length && split == null; i++) {
-                const wallSide: RoomController.WallSide = wallSides[i];
-                const wall: Wall = wallSide.getWall();
-                const arcExtent: number | null = wall.getArcExtent();
+                const wallSide = wallSides[i];
+                const wall = wallSide.getWall();
+                const arcExtent = wall.getArcExtent();
                 if (arcExtent == null || arcExtent === 0) { // Ignore round walls
-                    const wallArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wall.getPoints(), true));
+                    const wallArea = new java.awt.geom.Area(this.getPath(wall.getPoints(), true));
                     for (const intersectedWallSide of wallSides) {
-                        const intersectedWall: Wall = intersectedWallSide.getWall();
+                        const intersectedWall = intersectedWallSide.getWall();
                         if (wall !== intersectedWall) {
-                            const intersectedWallArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(intersectedWall.getPoints(), true));
+                            const intersectedWallArea = new java.awt.geom.Area(this.getPath(intersectedWall.getPoints(), true));
                             intersectedWallArea.intersect(wallArea);
                             if (!intersectedWallArea.isEmpty() && intersectedWallArea.isSingular()) {
-                                const intersection: number[] | null = this.computeIntersection(
+                                const intersection = this.computeIntersection(
                                     wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(),
                                     intersectedWall.getXStart(), intersectedWall.getYStart(), intersectedWall.getXEnd(), intersectedWall.getYEnd());
                                 if (intersection != null) {
                                     // Duplicate new walls to copy their characteristics
-                                    const firstWall: Wall = wall.duplicate() as Wall; // Java's (Wall)wall.duplicate()
-                                    const secondWall: Wall = wall.duplicate() as Wall;
+                                    const firstWall = wall.duplicate() as Wall; // Java's (Wall)wall.duplicate()
+                                    const secondWall = wall.duplicate() as Wall;
                                     // Store wall level to add new walls at the same level as the split wall
                                     firstWall.setLevel(wall.getLevel());
                                     secondWall.setLevel(wall.getLevel());
@@ -1059,8 +1059,8 @@ class RoomController implements Controller {
                                         }
 
                                         // Java's HashMap.get: null (undefined here) for a half made by an earlier split, which is no key
-                                        const deletedWall: RoomController.ModifiedWall | undefined = existingWalls.get(wall);
-                                        const wallAtStart: Wall | null = wall.getWallAtStart();
+                                        const deletedWall = existingWalls.get(wall);
+                                        const wallAtStart = wall.getWallAtStart();
                                         if (wallAtStart != null) {
                                             firstWall.setWallAtStart(wallAtStart);
                                             if (wallAtStart.getWallAtEnd() === wall) {
@@ -1070,7 +1070,7 @@ class RoomController implements Controller {
                                             }
                                         }
 
-                                        const wallAtEnd: Wall | null = wall.getWallAtEnd();
+                                        const wallAtEnd = wall.getWallAtEnd();
                                         if (wallAtEnd != null) {
                                             secondWall.setWallAtEnd(wallAtEnd);
                                             if (wallAtEnd.getWallAtEnd() === wall) {
@@ -1083,11 +1083,11 @@ class RoomController implements Controller {
                                         firstWall.setWallAtEnd(secondWall);
                                         secondWall.setWallAtStart(firstWall);
 
-                                        const heightAtEnd: number | null = wall.getHeightAtEnd();
+                                        const heightAtEnd = wall.getHeightAtEnd();
                                         if (heightAtEnd != null) {
                                             // float arithmetic, the height of the wall unboxed first (defects 391 and 393)
-                                            const height: number = RoomController.heightOf(wall);
-                                            const heightAtIntersecion: number = Math.fround(height + Math.fround(Math.fround(Math.fround(heightAtEnd - height)
+                                            const height = RoomController.heightOf(wall);
+                                            const heightAtIntersecion = Math.fround(height + Math.fround(Math.fround(Math.fround(heightAtEnd - height)
                                                 * Math.fround(java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1])))
                                                 / wall.getLength()));
                                             firstWall.setHeightAtEnd(heightAtIntersecion);
@@ -1108,7 +1108,7 @@ class RoomController implements Controller {
                 const { wallSide: splitWallSide, firstWall, secondWall, deletedWall, changes: splitChanges } = split;
                 newWalls.push(firstWall);
                 newWalls.push(secondWall);
-                const splitWall: Wall = splitWallSide.getWall();
+                const splitWall = splitWallSide.getWall();
                 if (this.home.getWalls().indexOf(splitWall) >= 0) {
                     // the wall is one of the home's, so it was one of the keys from the start (the assertion is that)
                     splitChanges.deletedWalls.push(deletedWall!);
@@ -1122,7 +1122,7 @@ class RoomController implements Controller {
                     }
                 }
                 // Update selected items
-                const splitWallIndex: number = splitChanges.selectedItems.indexOf(splitWall);
+                const splitWallIndex = splitChanges.selectedItems.indexOf(splitWall);
                 if (splitWallIndex >= 0) {
                     splitChanges.selectedItems.splice(splitWallIndex, 1);
                     splitChanges.selectedItems.push(firstWall);
@@ -1135,7 +1135,7 @@ class RoomController implements Controller {
                 // Update any wall side that reference the same wall
                 const sameWallSides: RoomController.WallSide[] = [];
                 for (let i = wallSides.length - 1; i >= 0; i--) {
-                    const wallSide: RoomController.WallSide = wallSides[i];
+                    const wallSide = wallSides[i];
                     if (wallSide.getWall() === splitWall) {
                         wallSides.splice(i, 1);
                         sameWallSides.push(new RoomController.WallSide(firstWall, wallSide.getSide()));
@@ -1151,7 +1151,7 @@ class RoomController implements Controller {
             return false;
         } else {
             for (const newWall of newWalls) {
-                const addedWall: RoomController.ModifiedWall = new RoomController.ModifiedWall(newWall);
+                const addedWall = new RoomController.ModifiedWall(newWall);
                 changes.addedWalls.push(addedWall);
                 this.home.addWall(newWall);
                 newWall.setLevel(addedWall.getLevel());
@@ -1176,15 +1176,15 @@ class RoomController implements Controller {
      * (<code>Wall.isTrapezoidal()</code> is false for a wall that has no height, whose unboxing then throws: defect 393).
      */
     private static maxHeightOf(wall: Wall): number {
-        const height: number = RoomController.heightOf(wall);
-        const heightAtEnd: number | null = wall.getHeightAtEnd();
+        const height = RoomController.heightOf(wall);
+        const heightAtEnd = wall.getHeightAtEnd();
         return heightAtEnd != null && wall.isTrapezoidal() ? Math.max(height, heightAtEnd) : height;
     }
 
     /** Returns the intersection between a line segment and a second line. Java subtracts floats (<code>float</code> operands, RoomController.java:1334-1337): each difference is rounded to a float before the 1E-4 comparison (defect 395). */
     private computeIntersection(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number,
                                 xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] | null {
-        const point: number[] = PlanController.computeIntersection(xPoint1, yPoint1, xPoint2, yPoint2,
+        const point = PlanController.computeIntersection(xPoint1, yPoint1, xPoint2, yPoint2,
             xPoint3, yPoint3, xPoint4, yPoint4);
         if (java.awt.geom.Line2D.ptSegDistSq(xPoint1, yPoint1, xPoint2, yPoint2, point[0], point[1]) < 1E-7
             && (Math.abs(Math.fround(xPoint1 - point[0])) > 1E-4
@@ -1220,7 +1220,7 @@ class RoomController implements Controller {
             home.deleteWall(deletedWall.getWall());
         }
         for (const modifiedRoom of modifiedRooms) {
-            const room: Room = modifiedRoom.getRoom();
+            const room = modifiedRoom.getRoom();
             if (name != null) {
                 room.setName(name);
             }
@@ -1276,8 +1276,8 @@ class RoomController implements Controller {
             }
         }
         for (const modifiedWallSide of modifiedWallSides) {
-            const wallSide: RoomController.WallSide = modifiedWallSide.getWallSide();
-            const wall: Wall = wallSide.getWall();
+            const wallSide = modifiedWallSide.getWallSide();
+            const wall = wallSide.getWall();
             if (wallSide.getSide() === RoomController.WallSide.LEFT_SIDE) {
                 if (wallSidesPaint != null) {
                     switch (wallSidesPaint) {
@@ -1327,12 +1327,12 @@ class RoomController implements Controller {
                     wall.setRightSideBaseboard(null);
                 }
             } else {
-                let baseboard: Baseboard | null = wallSide.getBaseboard();
+                let baseboard = wallSide.getBaseboard();
                 if (wallSidesBaseboardVisible === true || baseboard != null) {
-                    const baseboardThickness: number = baseboard != null ? baseboard.getThickness() : newWallBaseboardThickness;
-                    const baseboardHeight: number = baseboard != null ? baseboard.getHeight() : newWallBaseboardHeight;
-                    let baseboardColor: number | null = baseboard != null ? baseboard.getColor() : null;
-                    let baseboardTexture: HomeTexture | null = baseboard != null ? baseboard.getTexture() : null;
+                    const baseboardThickness = baseboard != null ? baseboard.getThickness() : newWallBaseboardThickness;
+                    const baseboardHeight = baseboard != null ? baseboard.getHeight() : newWallBaseboardHeight;
+                    let baseboardColor = baseboard != null ? baseboard.getColor() : null;
+                    let baseboardTexture = baseboard != null ? baseboard.getTexture() : null;
                     if (wallSidesBaseboardPaint != null) {
                         switch (wallSidesBaseboardPaint) {
                             case BaseboardChoiceController.BaseboardPaint.DEFAULT:
@@ -1761,7 +1761,7 @@ namespace RoomController {
         }
 
         public reset(): void {
-            const wall: Wall = this.wallSide.getWall();
+            const wall = this.wallSide.getWall();
             if (this.wallSide.getSide() === WallSide.LEFT_SIDE) {
                 wall.setLeftSideColor(this.wallColor);
                 wall.setLeftSideTexture(this.wallTexture);
@@ -1773,7 +1773,7 @@ namespace RoomController {
                 wall.setRightSideShininess(this.wallShininess);
                 wall.setRightSideBaseboard(this.wallBaseboard);
             }
-            const wallAtStart: Wall | null = this.wallSide.getWallAtStart();
+            const wallAtStart = this.wallSide.getWallAtStart();
             if (wallAtStart != null) {
                 wall.setWallAtStart(wallAtStart);
                 if (this.wallSide.isJoinedAtEndOfWallAtStart()) {
@@ -1782,7 +1782,7 @@ namespace RoomController {
                     wallAtStart.setWallAtStart(wall);
                 }
             }
-            const wallAtEnd: Wall | null = this.wallSide.getWallAtEnd();
+            const wallAtEnd = this.wallSide.getWallAtEnd();
             if (wallAtEnd != null) {
                 wall.setWallAtEnd(wallAtEnd);
                 if (this.wallSide.isJoinedAtStartOfWallAtEnd()) {

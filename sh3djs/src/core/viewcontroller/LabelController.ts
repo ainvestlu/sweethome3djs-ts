@@ -124,7 +124,7 @@ class LabelController implements Controller {
             this.setText(text);
 
             const firstStyle = firstLabel.getStyle();
-            let alignment: TextStyle.Alignment | null = firstStyle != null ? firstStyle.getAlignment() : TextStyle.Alignment.CENTER;
+            let alignment = firstStyle != null ? firstStyle.getAlignment() : TextStyle.Alignment.CENTER;
             for (let i = 1; i < selectedLabels.length; i++) {
                 const style = selectedLabels[i].getStyle();
                 if (alignment !== (style != null ? style.getAlignment() : TextStyle.Alignment.CENTER)) {

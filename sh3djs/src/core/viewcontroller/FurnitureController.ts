@@ -88,7 +88,7 @@ class FurnitureController implements Controller {
                 // Remove non movable pieces from selection when base plan is locked
                 const piece = ev.getSource() as HomePieceOfFurniture;
                 if (this.home.isBasePlanLocked() && this.isPieceOfFurniturePartOfBasePlan(piece)) {
-                    let selectedItems: Selectable[] = this.home.getSelectedItems();
+                    let selectedItems = this.home.getSelectedItems();
                     if (selectedItems.indexOf(piece) >= 0) {
                         selectedItems = selectedItems.slice(0);
                         selectedItems.splice(selectedItems.indexOf(piece), 1);
@@ -153,7 +153,7 @@ class FurnitureController implements Controller {
     }
 
     /** @java addFurniture(java.util.List,com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.HomeFurnitureGroup,com.eteks.sweethome3d.model.HomePieceOfFurniture) */
-    private addFurnitureWithFurnitureLevels(furniture: HomePieceOfFurniture[], furnitureLevels: Array<Level | null> | null,
+    private addFurnitureWithFurnitureLevels(furniture: HomePieceOfFurniture[], furnitureLevels: (Level | null)[] | null,
                                             group: HomeFurnitureGroup | null, beforePiece: HomePieceOfFurniture | null): void {
         const oldBasePlanLocked = this.home.isBasePlanLocked();
         const allLevelsSelection = this.home.isAllLevelsSelection();
@@ -197,8 +197,8 @@ class FurnitureController implements Controller {
     }
 
     /** Adds the furniture to home; public (Java's private static) because the undoable edits call it. */
-    public static doAddFurniture(home: Home, furniture: HomePieceOfFurniture[], furnitureGroups: Array<HomeFurnitureGroup | null> | null,
-                                 furnitureIndex: number[], furnitureLevel: Level | null, furnitureLevels: Array<Level | null> | null,
+    public static doAddFurniture(home: Home, furniture: HomePieceOfFurniture[], furnitureGroups: (HomeFurnitureGroup | null)[] | null,
+                                 furnitureIndex: number[], furnitureLevel: Level | null, furnitureLevels: (Level | null)[] | null,
                                  basePlanLocked: boolean, allLevelsSelection: boolean): void {
         for (let i = 0; i < furnitureIndex.length; i++) {
             const furnitureGroup = furnitureGroups != null ? furnitureGroups[i] : null;
@@ -304,8 +304,8 @@ class FurnitureController implements Controller {
      * bucket 0) and the groups after it in the order of their identity hashes, which a JS edition cannot reproduce: they come in the order they were
      * met (defect 418).
      */
-    private static sortedByIndexInGroup<T extends HomePieceOfFurniture>(pieces: T[], homeFurniture: HomePieceOfFurniture[]): Array<FurnitureController.PiecesOfGroup<T>> {
-        const groups: Array<FurnitureController.PiecesOfGroup<T>> = [];
+    private static sortedByIndexInGroup<T extends HomePieceOfFurniture>(pieces: T[], homeFurniture: HomePieceOfFurniture[]): FurnitureController.PiecesOfGroup<T>[] {
+        const groups: FurnitureController.PiecesOfGroup<T>[] = [];
         for (const piece of pieces) {
             const group = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
             let piecesOfGroup = groups.filter((candidate) => candidate.group === group)[0];
@@ -541,7 +541,7 @@ class FurnitureController implements Controller {
         } else {
             // Add furniture property after the visible property that has the previous index in
             // the following list
-            const propertiesOrder: Array<string | null> = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH", "HEIGHT", "X", "Y", "ELEVATION",
+            const propertiesOrder: (string | null)[] = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH", "HEIGHT", "X", "Y", "ELEVATION",
                 "ANGLE", "LEVEL", "MODEL_SIZE", "COLOR", "TEXTURE", "MOVABLE", "DOOR_OR_WINDOW", "VISIBLE", "PRICE", "VALUE_ADDED_TAX_PERCENTAGE",
                 "VALUE_ADDED_TAX", "PRICE_VALUE_ADDED_TAX_INCLUDED"];
             for (const property of this.home.getFurnitureAdditionalProperties()) {
@@ -681,7 +681,7 @@ class FurnitureController implements Controller {
 
     /** Groups the pieces; public (Java's private static) because the undoable edits call it. */
     public static doGroupFurniture(home: Home, groupedPieces: HomePieceOfFurniture[], groups: HomeFurnitureGroup[],
-                                   groupsGroups: Array<HomeFurnitureGroup | null> | null, groupsIndex: number[], groupsLevels: Array<Level | null>,
+                                   groupsGroups: (HomeFurnitureGroup | null)[] | null, groupsIndex: number[], groupsLevels: (Level | null)[],
                                    basePlanLocked: boolean, allLevelsSelection: boolean): void {
         FurnitureController.doDeleteFurniture(home, groupedPieces, basePlanLocked, allLevelsSelection);
         FurnitureController.doAddFurniture(home, groups, groupsGroups, groupsIndex, null, groupsLevels, basePlanLocked, allLevelsSelection);
@@ -689,8 +689,8 @@ class FurnitureController implements Controller {
 
     /** Ungroups the pieces; public (Java's private static) because the undoable edits call it. */
     public static doUngroupFurniture(home: Home, groups: HomeFurnitureGroup[], ungroupedPieces: HomePieceOfFurniture[],
-                                     ungroupedPiecesGroups: Array<HomeFurnitureGroup | null>, ungroupedPiecesIndex: number[],
-                                     ungroupedPiecesLevels: Array<Level | null>, basePlanLocked: boolean, allLevelsSelection: boolean): void {
+                                     ungroupedPiecesGroups: (HomeFurnitureGroup | null)[], ungroupedPiecesIndex: number[],
+                                     ungroupedPiecesLevels: (Level | null)[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
         FurnitureController.doDeleteFurniture(home, groups, basePlanLocked, allLevelsSelection);
         FurnitureController.doAddFurniture(home, ungroupedPieces, ungroupedPiecesGroups, ungroupedPiecesIndex, null, ungroupedPiecesLevels, basePlanLocked, allLevelsSelection);
     }
@@ -720,7 +720,7 @@ class FurnitureController implements Controller {
             let i = 0;
             const ungroupedPiecesList: HomePieceOfFurniture[] = [];
             const ungroupedPiecesIndexList: number[] = [];
-            const ungroupedPiecesGroupsList: Array<HomeFurnitureGroup | null> = [];
+            const ungroupedPiecesGroupsList: (HomeFurnitureGroup | null)[] = [];
             for (const { group: groupGroup, entries } of groupsByGroup) {
                 let endIndex = entries[entries.length - 1].index + 1 - entries.length;
                 for (const { index, piece: group } of entries) {
@@ -1225,7 +1225,7 @@ namespace FurnitureController {
     /** The pieces of one group (null for home), each with its index in it, sorted in the ascending order of their index. */
     export interface PiecesOfGroup<T extends HomePieceOfFurniture> {
         group: HomeFurnitureGroup | null;
-        entries: Array<{ index: number, piece: T }>;
+        entries: { index: number, piece: T }[];
     }
 
     /** Undoable edit for furniture added to home. */
@@ -1246,17 +1246,17 @@ namespace FurnitureController {
 
         private readonly newFurnitureIndex: number[];
 
-        private readonly newFurnitureGroups: Array<HomeFurnitureGroup | null> | null;
+        private readonly newFurnitureGroups: (HomeFurnitureGroup | null)[] | null;
 
-        private readonly newFurnitureLevels: Array<Level | null> | null;
+        private readonly newFurnitureLevels: (Level | null)[] | null;
 
         private readonly furnitureLevel: Level | null;
 
         private readonly newBasePlanLocked: boolean;
 
         public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, allLevelsSelection: boolean,
-                           newFurniture: HomePieceOfFurniture[], newFurnitureIndex: number[], newFurnitureGroups: Array<HomeFurnitureGroup | null> | null,
-                           newFurnitureLevels: Array<Level | null> | null, furnitureLevel: Level | null, newBasePlanLocked: boolean) {
+                           newFurniture: HomePieceOfFurniture[], newFurnitureIndex: number[], newFurnitureGroups: (HomeFurnitureGroup | null)[] | null,
+                           newFurnitureLevels: (Level | null)[] | null, furnitureLevel: Level | null, newBasePlanLocked: boolean) {
             super(preferences, FurnitureController, "undoAddFurnitureName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -1301,13 +1301,13 @@ namespace FurnitureController {
 
         private readonly furnitureIndex: number[];
 
-        private readonly furnitureGroups: Array<HomeFurnitureGroup | null>;
+        private readonly furnitureGroups: (HomeFurnitureGroup | null)[];
 
-        private readonly furnitureLevels: Array<Level | null>;
+        private readonly furnitureLevels: (Level | null)[];
 
         public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean,
-                           furniture: HomePieceOfFurniture[], furnitureIndex: number[], furnitureGroups: Array<HomeFurnitureGroup | null>,
-                           furnitureLevels: Array<Level | null>) {
+                           furniture: HomePieceOfFurniture[], furnitureIndex: number[], furnitureGroups: (HomeFurnitureGroup | null)[],
+                           furnitureLevels: (Level | null)[]) {
             super(preferences, FurnitureController, "undoDeleteSelectionName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -1351,9 +1351,9 @@ namespace FurnitureController {
 
         private readonly groupedPiecesIndex: number[];
 
-        private readonly groupedPiecesGroups: Array<HomeFurnitureGroup | null>;
+        private readonly groupedPiecesGroups: (HomeFurnitureGroup | null)[];
 
-        private readonly groupedPiecesLevel: Array<Level | null>;
+        private readonly groupedPiecesLevel: (Level | null)[];
 
         private readonly groupedPiecesElevation: number[];
 
@@ -1370,8 +1370,8 @@ namespace FurnitureController {
         private readonly movable: boolean;
 
         public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean,
-                           groupedPieces: HomePieceOfFurniture[], groupedPiecesIndex: number[], groupedPiecesGroups: Array<HomeFurnitureGroup | null>,
-                           groupedPiecesLevel: Array<Level | null>, groupedPiecesElevation: number[], groupedPiecesVisible: boolean[],
+                           groupedPieces: HomePieceOfFurniture[], groupedPiecesIndex: number[], groupedPiecesGroups: (HomeFurnitureGroup | null)[],
+                           groupedPiecesLevel: (Level | null)[], groupedPiecesElevation: number[], groupedPiecesVisible: boolean[],
                            newGroup: HomeFurnitureGroup, groupIndex: number, groupLevel: Level | null, groupPiecesNewElevation: number[], movable: boolean) {
             super(preferences, FurnitureController, "undoGroupName");
             this.home = home;
@@ -1433,24 +1433,24 @@ namespace FurnitureController {
 
         private readonly groupsIndex: number[];
 
-        private readonly groupsGroups: Array<HomeFurnitureGroup | null>;
+        private readonly groupsGroups: (HomeFurnitureGroup | null)[];
 
-        private readonly groupsLevels: Array<Level | null>;
+        private readonly groupsLevels: (Level | null)[];
 
         private readonly ungroupedPieces: HomePieceOfFurniture[];
 
         private readonly ungroupedPiecesIndex: number[];
 
-        private readonly ungroupedPiecesGroups: Array<HomeFurnitureGroup | null>;
+        private readonly ungroupedPiecesGroups: (HomeFurnitureGroup | null)[];
 
-        private readonly ungroupedPiecesLevels: Array<Level | null>;
+        private readonly ungroupedPiecesLevels: (Level | null)[];
 
         private readonly newBasePlanLocked: boolean;
 
         public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, allLevelsSelection: boolean,
-                           groups: HomeFurnitureGroup[], groupsIndex: number[], groupsGroups: Array<HomeFurnitureGroup | null>,
-                           groupsLevels: Array<Level | null>, ungroupedPieces: HomePieceOfFurniture[], ungroupedPiecesIndex: number[],
-                           ungroupedPiecesGroups: Array<HomeFurnitureGroup | null>, ungroupedPiecesLevels: Array<Level | null>, newBasePlanLocked: boolean) {
+                           groups: HomeFurnitureGroup[], groupsIndex: number[], groupsGroups: (HomeFurnitureGroup | null)[],
+                           groupsLevels: (Level | null)[], ungroupedPieces: HomePieceOfFurniture[], ungroupedPiecesIndex: number[],
+                           ungroupedPiecesGroups: (HomeFurnitureGroup | null)[], ungroupedPiecesLevels: (Level | null)[], newBasePlanLocked: boolean) {
             super(preferences, FurnitureController, "undoUngroupName");
             this.home = home;
             this.oldSelection = oldSelection;

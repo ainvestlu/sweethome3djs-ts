@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, anyProblems, idiomProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, idiomProblems, styleProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -273,5 +273,44 @@ test('idiomProblems refuses the class registrations that are not `public static 
       `${BAD}:4: empty __interfaces`,
       `${BAD}:6: bracket __interfaces assignment`,
     ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+const STYLE_BAD = [
+  'class A {',                                                       // 1
+  '    m() { }',                                                     // 2: no return type
+  '    n(): void { }',                                               // 3: good
+  '    p(a: Array<number>): number[] { return a; }',                 // 4: Array<T>
+  '    q(): void {',                                                 // 5
+  '        const a: number = this.r();',                             // 6: the initializer is a number already
+  '        const b: number | null = this.r();',                      // 7: widens: kept
+  '        const c: string = "x";',                                  // 8: a const keeps the literal "x", the annotation widens: kept
+  '        let d: number = 3;',                                      // 9: a let widens the literal to number: redundant
+  '        const e: Map<string, number> = new Map();',               // 10: new Map() is Map<any, any> alone: kept
+  '        const f: number[] = [];',                                 // 11: never[] alone: kept
+  '        const g: (x: number) => number = (x) => x;',              // 12: x would be an implicit any alone: kept
+  '        const h: A = new A();',                                   // 13: redundant
+  '        for (let i: number = 0; i < 2; i++) { }',                 // 14: redundant
+  '    }',                                                           // 15
+  '    r(): number { return 1; }',                                   // 16
+  '}',
+].join('\n') + '\n';
+const STYLE_GOOD = STYLE_BAD.split('\n').filter((l, i) => ![1, 3, 5, 8, 12, 13].includes(i)).join('\n');
+
+test('styleProblems refuses a method without a return type, Array<T> and a local annotation the initializer already has (AP-T5, batch 2); the good forms and PlanController.ts (until batch 3) are none', () => {
+  const PLAN = 'sh3djs/src/core/viewcontroller/PlanController.ts';
+  const { root } = tree({ [GOOD]: STYLE_GOOD, [BAD]: STYLE_BAD, [PLAN]: STYLE_BAD });
+  try {
+    assert.deepEqual(styleProblems(root, [BAD]), [
+      `${BAD}:2: method without a return type`,
+      `${BAD}:4: Array<T> type`,
+      `${BAD}:6: local annotation the initializer already has`,
+      `${BAD}:9: local annotation the initializer already has`,
+      `${BAD}:13: local annotation the initializer already has`,
+      `${BAD}:14: local annotation the initializer already has`,
+    ]);
+    assert.deepEqual(styleProblems(root, [GOOD]), []);
+    assert.deepEqual(styleProblems(root, [PLAN]), []);
+    assert.deepEqual(styleProblems(root, []), []);
   } finally { rmSync(root, { recursive: true }); }
 });

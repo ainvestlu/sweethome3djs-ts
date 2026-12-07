@@ -468,7 +468,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     private static mergeProperties(properties: { [name: string]: string } | null,
                                    contents: { [name: string]: Content } | null): CatalogPieceOfFurniture.Properties {
         const merged: CatalogPieceOfFurniture.Properties = {};
-        const maps: Array<CatalogPieceOfFurniture.Properties | null> = [properties, contents];
+        const maps: (CatalogPieceOfFurniture.Properties | null)[] = [properties, contents];
         for (const map of maps) {
             if (map != null) {
                 for (const key of Object.keys(map)) {
@@ -853,8 +853,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @see CatalogPieceOfFurniture#matchesFilter(String)
      * @throws TypeError (Java's NullPointerException) if this piece has no tags
      */
-    protected getFilterCriteria(): Array<string | null> {
-        const criteria: Array<string | null> = [this.getName()];
+    protected getFilterCriteria(): (string | null)[] {
+        const criteria: (string | null)[] = [this.getName()];
         const category = this.getCategory();
         if (category != null) {
             criteria.push(category.getName());

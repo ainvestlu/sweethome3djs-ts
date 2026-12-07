@@ -263,8 +263,8 @@ abstract class HomeObject {
     }
 
     /** Returns the names of the properties, the one named <code>null</code> first, as they are in the object (not Java's order). */
-    private getStoredPropertyNames(): Array<string | null> {
-        const names: Array<string | null> = this.properties != null ? Object.keys(this.properties) : [];
+    private getStoredPropertyNames(): (string | null)[] {
+        const names: (string | null)[] = this.properties != null ? Object.keys(this.properties) : [];
         if (this.nullNamedProperty !== undefined) {
             names.unshift(null);
         }

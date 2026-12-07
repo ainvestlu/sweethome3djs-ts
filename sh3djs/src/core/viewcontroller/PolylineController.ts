@@ -143,7 +143,7 @@ class PolylineController implements Controller {
             }
 
             if (this.capStyleEditable) {
-                let capStyle: Polyline.CapStyle | null = firstPolyline.getCapStyle();
+                let capStyle = firstPolyline.getCapStyle();
                 if (capStyle != null) {
                     for (let i = 1; i < selectedPolylines.length; i++) {
                         if (capStyle !== selectedPolylines[i].getCapStyle()) {
@@ -166,7 +166,7 @@ class PolylineController implements Controller {
             }
 
             if (this.joinStyleEditable) {
-                let joinStyle: Polyline.JoinStyle | null = firstPolyline.getJoinStyle();
+                let joinStyle = firstPolyline.getJoinStyle();
                 if (joinStyle != null) {
                     for (let i = 1; i < selectedPolylines.length; i++) {
                         if (joinStyle !== selectedPolylines[i].getJoinStyle()) {
@@ -192,7 +192,7 @@ class PolylineController implements Controller {
             this.setDashPattern(dashPattern);
 
             if (dashPattern != null) {
-                let dashStyle: Polyline.DashStyle | null = firstPolyline.getDashStyle();
+                let dashStyle = firstPolyline.getDashStyle();
                 if (dashStyle != null) {
                     for (let i = 1; i < selectedPolylines.length; i++) {
                         if (dashStyle !== selectedPolylines[i].getDashStyle()) {
@@ -218,7 +218,7 @@ class PolylineController implements Controller {
 
             this.arrowsStyleEditable = this.capStyleEditable;
             if (this.arrowsStyleEditable) {
-                let startArrowStyle: Polyline.ArrowStyle | null = firstPolyline.getStartArrowStyle();
+                let startArrowStyle = firstPolyline.getStartArrowStyle();
                 if (startArrowStyle != null) {
                     for (let i = 1; i < selectedPolylines.length; i++) {
                         if (startArrowStyle !== selectedPolylines[i].getStartArrowStyle()) {
@@ -229,7 +229,7 @@ class PolylineController implements Controller {
                 }
                 this.setStartArrowStyle(startArrowStyle);
 
-                let endArrowStyle: Polyline.ArrowStyle | null = firstPolyline.getEndArrowStyle();
+                let endArrowStyle = firstPolyline.getEndArrowStyle();
                 if (endArrowStyle != null) {
                     for (let i = 1; i < selectedPolylines.length; i++) {
                         if (endArrowStyle !== selectedPolylines[i].getEndArrowStyle()) {

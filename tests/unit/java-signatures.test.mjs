@@ -1711,7 +1711,7 @@ test('auditTypeScript reads a tuple overload by position, and refuses one it can
   assert.deepEqual(familyAudit(REST_PLACE).diagnostics, []);
 });
 
-test('auditTypeScript follows an alias of an alias to a tuple, (item 21)', () => {
+test('auditTypeScript follows an alias of an alias to a tuple (item 21)', () => {
   const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
   const members = (audit) => placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]);
   const variant = (from, to) => { const text = REST_PLACE.replace(from, to); assert.notEqual(text, REST_PLACE); return familyAudit(text); };

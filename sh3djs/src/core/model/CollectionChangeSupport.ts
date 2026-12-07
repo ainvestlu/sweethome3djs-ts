@@ -31,7 +31,7 @@ class CollectionChangeSupport<T> {
      * The listeners in the order added; a null one is kept, as Java's list keeps it, and throws at the next event. A listener object
      * is held as the function of its entry in <code>listenerObjects</code>.
      */
-    private readonly collectionListeners: Array<CollectionListener<T> | null> = [];
+    private readonly collectionListeners: (CollectionListener<T> | null)[] = [];
 
     /**
      * The listener objects added (Java's CollectionListener, which page code may pass as an object), each mapped to the one function

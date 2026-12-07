@@ -173,7 +173,7 @@ class WallController implements Controller {
 
     /** Updates edited properties from selected walls in the home edited by this controller. */
     protected updateProperties(): void {
-        const selectedWalls: Wall[] = Home.getWallsSubList(this.home.getSelectedItems());
+        const selectedWalls = Home.getWallsSubList(this.home.getSelectedItems());
         if (selectedWalls.length === 0) {
             this.setXStart(null);
             this.setYStart(null);
@@ -210,8 +210,8 @@ class WallController implements Controller {
             this.setThickness(null);
             this.setArcExtentInDegrees(null);
         } else {
-            const firstWall: Wall = selectedWalls[0];
-            const multipleSelection: boolean = selectedWalls.length > 1;
+            const firstWall = selectedWalls[0];
+            const multipleSelection = selectedWalls.length > 1;
             this.setEditablePoints(!multipleSelection);
             let xStart: number | null = firstWall.getXStart();
             for (let i = 1; i < selectedWalls.length; i++) {
@@ -245,7 +245,7 @@ class WallController implements Controller {
                 }
             }
             this.setYEnd(yEnd);
-            let leftSideColor: number | null = firstWall.getLeftSideColor();
+            let leftSideColor = firstWall.getLeftSideColor();
             if (leftSideColor != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
                     if (leftSideColor !== selectedWalls[i].getLeftSideColor()) {
@@ -255,7 +255,7 @@ class WallController implements Controller {
                 }
             }
             this.setLeftSideColor(leftSideColor);
-            let leftSideTexture: HomeTexture | null = firstWall.getLeftSideTexture();
+            let leftSideTexture = firstWall.getLeftSideTexture();
             if (leftSideTexture != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
                     if (!leftSideTexture.equals(selectedWalls[i].getLeftSideTexture())) {
@@ -265,9 +265,9 @@ class WallController implements Controller {
                 }
             }
             this.getLeftSideTextureController().setTexture(leftSideTexture);
-            let defaultColorsAndTextures: boolean = true;
+            let defaultColorsAndTextures = true;
             for (let i = 0; i < selectedWalls.length; i++) {
-                const wall: Wall = selectedWalls[i];
+                const wall = selectedWalls[i];
                 if (wall.getLeftSideColor() != null || wall.getLeftSideTexture() != null) {
                     defaultColorsAndTextures = false;
                     break;
@@ -298,10 +298,10 @@ class WallController implements Controller {
                 }
             }
             this.getLeftSideBaseboardController().setVisible(leftSideBaseboardVisible);
-            const firstWallLeftSideBaseboard: Baseboard | null = firstWall.getLeftSideBaseboard();
+            const firstWallLeftSideBaseboard = firstWall.getLeftSideBaseboard();
             let leftSideBaseboardThickness: number | null = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for (let i = 1; i < selectedWalls.length; i++) {
-                const baseboard: Baseboard | null = selectedWalls[i].getLeftSideBaseboard();
+                const baseboard = selectedWalls[i].getLeftSideBaseboard();
                 if (!Float.equals(leftSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))) {
                     leftSideBaseboardThickness = null;
                     break;
@@ -310,17 +310,17 @@ class WallController implements Controller {
             this.getLeftSideBaseboardController().setThickness(leftSideBaseboardThickness);
             let leftSideBaseboardHeight: number | null = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for (let i = 1; i < selectedWalls.length; i++) {
-                const baseboard: Baseboard | null = selectedWalls[i].getLeftSideBaseboard();
+                const baseboard = selectedWalls[i].getLeftSideBaseboard();
                 if (!Float.equals(leftSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))) {
                     leftSideBaseboardHeight = null;
                     break;
                 }
             }
             this.getLeftSideBaseboardController().setHeight(leftSideBaseboardHeight);
-            let leftSideBaseboardColor: number | null = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getColor() : null;
+            let leftSideBaseboardColor = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getColor() : null;
             if (leftSideBaseboardColor != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
-                    const baseboard: Baseboard | null = selectedWalls[i].getLeftSideBaseboard();
+                    const baseboard = selectedWalls[i].getLeftSideBaseboard();
                     if (baseboard == null || leftSideBaseboardColor !== baseboard.getColor()) {
                         leftSideBaseboardColor = null;
                         break;
@@ -328,10 +328,10 @@ class WallController implements Controller {
                 }
             }
             this.getLeftSideBaseboardController().setColor(leftSideBaseboardColor);
-            let leftSideBaseboardTexture: HomeTexture | null = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getTexture() : null;
+            let leftSideBaseboardTexture = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getTexture() : null;
             if (leftSideBaseboardTexture != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
-                    const baseboard: Baseboard | null = selectedWalls[i].getLeftSideBaseboard();
+                    const baseboard = selectedWalls[i].getLeftSideBaseboard();
                     if (baseboard == null || !leftSideBaseboardTexture.equals(baseboard.getTexture())) {
                         leftSideBaseboardTexture = null;
                         break;
@@ -341,7 +341,7 @@ class WallController implements Controller {
             this.getLeftSideBaseboardController().getTextureController().setTexture(leftSideBaseboardTexture);
             defaultColorsAndTextures = true;
             for (let i = 0; i < selectedWalls.length; i++) {
-                const baseboard: Baseboard | null = selectedWalls[i].getLeftSideBaseboard();
+                const baseboard = selectedWalls[i].getLeftSideBaseboard();
                 if (baseboard != null && (baseboard.getColor() != null || baseboard.getTexture() != null)) {
                     defaultColorsAndTextures = false;
                     break;
@@ -356,7 +356,7 @@ class WallController implements Controller {
             } else {
                 this.getLeftSideBaseboardController().setPaint(null);
             }
-            let rightSideColor: number | null = firstWall.getRightSideColor();
+            let rightSideColor = firstWall.getRightSideColor();
             if (rightSideColor != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
                     if (rightSideColor !== selectedWalls[i].getRightSideColor()) {
@@ -366,7 +366,7 @@ class WallController implements Controller {
                 }
             }
             this.setRightSideColor(rightSideColor);
-            let rightSideTexture: HomeTexture | null = firstWall.getRightSideTexture();
+            let rightSideTexture = firstWall.getRightSideTexture();
             if (rightSideTexture != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
                     if (!rightSideTexture.equals(selectedWalls[i].getRightSideTexture())) {
@@ -378,7 +378,7 @@ class WallController implements Controller {
             this.getRightSideTextureController().setTexture(rightSideTexture);
             defaultColorsAndTextures = true;
             for (let i = 0; i < selectedWalls.length; i++) {
-                const wall: Wall = selectedWalls[i];
+                const wall = selectedWalls[i];
                 if (wall.getRightSideColor() != null || wall.getRightSideTexture() != null) {
                     defaultColorsAndTextures = false;
                     break;
@@ -409,10 +409,10 @@ class WallController implements Controller {
                 }
             }
             this.getRightSideBaseboardController().setVisible(rightSideBaseboardVisible);
-            const firstWallRightSideBaseboard: Baseboard | null = firstWall.getRightSideBaseboard();
+            const firstWallRightSideBaseboard = firstWall.getRightSideBaseboard();
             let rightSideBaseboardThickness: number | null = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for (let i = 1; i < selectedWalls.length; i++) {
-                const baseboard: Baseboard | null = selectedWalls[i].getRightSideBaseboard();
+                const baseboard = selectedWalls[i].getRightSideBaseboard();
                 if (!Float.equals(rightSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))) {
                     rightSideBaseboardThickness = null;
                     break;
@@ -421,17 +421,17 @@ class WallController implements Controller {
             this.getRightSideBaseboardController().setThickness(rightSideBaseboardThickness);
             let rightSideBaseboardHeight: number | null = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for (let i = 1; i < selectedWalls.length; i++) {
-                const baseboard: Baseboard | null = selectedWalls[i].getRightSideBaseboard();
+                const baseboard = selectedWalls[i].getRightSideBaseboard();
                 if (!Float.equals(rightSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))) {
                     rightSideBaseboardHeight = null;
                     break;
                 }
             }
             this.getRightSideBaseboardController().setHeight(rightSideBaseboardHeight);
-            let rightSideBaseboardColor: number | null = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getColor() : null;
+            let rightSideBaseboardColor = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getColor() : null;
             if (rightSideBaseboardColor != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
-                    const baseboard: Baseboard | null = selectedWalls[i].getRightSideBaseboard();
+                    const baseboard = selectedWalls[i].getRightSideBaseboard();
                     if (baseboard == null || rightSideBaseboardColor !== baseboard.getColor()) {
                         rightSideBaseboardColor = null;
                         break;
@@ -439,10 +439,10 @@ class WallController implements Controller {
                 }
             }
             this.getRightSideBaseboardController().setColor(rightSideBaseboardColor);
-            let rightSideBaseboardTexture: HomeTexture | null = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getTexture() : null;
+            let rightSideBaseboardTexture = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getTexture() : null;
             if (rightSideBaseboardTexture != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
-                    const baseboard: Baseboard | null = selectedWalls[i].getRightSideBaseboard();
+                    const baseboard = selectedWalls[i].getRightSideBaseboard();
                     if (baseboard == null || !rightSideBaseboardTexture.equals(baseboard.getTexture())) {
                         rightSideBaseboardTexture = null;
                         break;
@@ -452,7 +452,7 @@ class WallController implements Controller {
             this.getRightSideBaseboardController().getTextureController().setTexture(rightSideBaseboardTexture);
             defaultColorsAndTextures = true;
             for (let i = 0; i < selectedWalls.length; i++) {
-                const baseboard: Baseboard | null = selectedWalls[i].getRightSideBaseboard();
+                const baseboard = selectedWalls[i].getRightSideBaseboard();
                 if (baseboard != null && (baseboard.getColor() != null || baseboard.getTexture() != null)) {
                     defaultColorsAndTextures = false;
                     break;
@@ -467,12 +467,12 @@ class WallController implements Controller {
             } else {
                 this.getRightSideBaseboardController().setPaint(null);
             }
-            let pattern: TextureImage | null = firstWall.getPattern();
+            let pattern = firstWall.getPattern();
             if (pattern == null) {
                 pattern = this.preferences.getWallPattern();
             }
             for (let i = 1; i < selectedWalls.length; i++) {
-                let otherPattern: TextureImage | null = selectedWalls[i].getPattern();
+                let otherPattern = selectedWalls[i].getPattern();
                 if (otherPattern == null) {
                     otherPattern = this.preferences.getWallPattern();
                 }
@@ -483,7 +483,7 @@ class WallController implements Controller {
                 }
             }
             this.setPattern(pattern);
-            let topColor: number | null = firstWall.getTopColor();
+            let topColor = firstWall.getTopColor();
             let defaultTopColor: boolean;
             if (topColor != null) {
                 defaultTopColor = false;
@@ -510,13 +510,13 @@ class WallController implements Controller {
             } else {
                 this.setTopPaint(null);
             }
-            let height: number | null = firstWall.getHeight();
+            let height = firstWall.getHeight();
             if (height == null && firstWall.getHeight() == null) {
                 height = this.home.getWallHeight();
             }
             for (let i = 1; i < selectedWalls.length; i++) {
-                const wall: Wall = selectedWalls[i];
-                const wallHeight: number | null = wall.getHeight() == null ? this.home.getWallHeight() : wall.getHeight();
+                const wall = selectedWalls[i];
+                const wallHeight = wall.getHeight() == null ? this.home.getWallHeight() : wall.getHeight();
                 if (height !== wallHeight) {
                     height = null;
                     break;
@@ -524,7 +524,7 @@ class WallController implements Controller {
             }
             this.setRectangularWallHeight(height);
             this.setSlopingWallHeightAtStart(height);
-            let heightAtEnd: number | null = firstWall.getHeightAtEnd();
+            let heightAtEnd = firstWall.getHeightAtEnd();
             if (heightAtEnd != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
                     if (!Float.equals(heightAtEnd, selectedWalls[i].getHeightAtEnd())) {
@@ -534,8 +534,8 @@ class WallController implements Controller {
                 }
             }
             this.setSlopingWallHeightAtEnd(heightAtEnd == null && selectedWalls.length === 1 ? height : heightAtEnd);
-            let allWallsRectangular: boolean = !firstWall.isTrapezoidal();
-            let allWallsTrapezoidal: boolean = firstWall.isTrapezoidal();
+            let allWallsRectangular = !firstWall.isTrapezoidal();
+            let allWallsTrapezoidal = firstWall.isTrapezoidal();
             for (let i = 1; i < selectedWalls.length; i++) {
                 if (!selectedWalls[i].isTrapezoidal()) {
                     allWallsTrapezoidal = false;
@@ -558,7 +558,7 @@ class WallController implements Controller {
                 }
             }
             this.setThickness(thickness);
-            let arcExtent: number | null = firstWall.getArcExtent();
+            let arcExtent = firstWall.getArcExtent();
             if (arcExtent != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
                     if (!Float.equals(arcExtent, selectedWalls[i].getArcExtent())) {
@@ -1074,38 +1074,38 @@ class WallController implements Controller {
 
     /** Controls the modification of selected walls in edited home. */
     public modifyWalls(): void {
-        const oldSelection: Selectable[] = this.home.getSelectedItems();
-        const selectedWalls: Wall[] = Home.getWallsSubList(oldSelection);
+        const oldSelection = this.home.getSelectedItems();
+        const selectedWalls = Home.getWallsSubList(oldSelection);
         if (selectedWalls.length !== 0) {
-            const xStart: number | null = this.getXStart();
-            const yStart: number | null = this.getYStart();
-            const xEnd: number | null = this.getXEnd();
-            const yEnd: number | null = this.getYEnd();
-            const leftSidePaint: WallController.WallPaint | null = this.getLeftSidePaint();
-            const leftSideColor: number | null = leftSidePaint === WallController.WallPaint.COLORED ? this.getLeftSideColor() : null;
-            const leftSideTexture: HomeTexture | null = leftSidePaint === WallController.WallPaint.TEXTURED ? this.getLeftSideTextureController().getTexture() : null;
-            const leftSideShininess: number | null = this.getLeftSideShininess();
-            const leftSideBaseboardVisible: boolean | null = this.getLeftSideBaseboardController().getVisible();
-            const leftSideBaseboardThickness: number | null = this.getLeftSideBaseboardController().getThickness();
-            let leftSideBaseboardHeight: number | null = this.getLeftSideBaseboardController().getHeight();
-            const leftSideBaseboardPaint: BaseboardChoiceController.BaseboardPaint | null = this.getLeftSideBaseboardController().getPaint();
-            const leftSideBaseboardColor: number | null = leftSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.COLORED ? this.getLeftSideBaseboardController().getColor() : null;
-            const leftSideBaseboardTexture: HomeTexture | null = leftSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.TEXTURED ? this.getLeftSideBaseboardController().getTextureController().getTexture() : null;
-            const rightSidePaint: WallController.WallPaint | null = this.getRightSidePaint();
-            const rightSideColor: number | null = rightSidePaint === WallController.WallPaint.COLORED ? this.getRightSideColor() : null;
-            const rightSideTexture: HomeTexture | null = rightSidePaint === WallController.WallPaint.TEXTURED ? this.getRightSideTextureController().getTexture() : null;
-            const rightSideShininess: number | null = this.getRightSideShininess();
-            const rightSideBaseboardVisible: boolean | null = this.getRightSideBaseboardController().getVisible();
-            const rightSideBaseboardThickness: number | null = this.getRightSideBaseboardController().getThickness();
-            let rightSideBaseboardHeight: number | null = this.getRightSideBaseboardController().getHeight();
-            const rightSideBaseboardPaint: BaseboardChoiceController.BaseboardPaint | null = this.getRightSideBaseboardController().getPaint();
-            const rightSideBaseboardColor: number | null = rightSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.COLORED ? this.getRightSideBaseboardController().getColor() : null;
-            const rightSideBaseboardTexture: HomeTexture | null = rightSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.TEXTURED ? this.getRightSideBaseboardController().getTextureController().getTexture() : null;
-            const pattern: TextureImage | null = this.getPattern();
-            const modifiedTopColor: boolean = this.getTopPaint() != null;
-            const topColor: number | null = this.getTopPaint() === WallController.WallPaint.COLORED ? this.getTopColor() : null;
-            const thickness: number | null = this.getThickness();
-            let arcExtent: number | null = this.getArcExtentInDegrees();
+            const xStart = this.getXStart();
+            const yStart = this.getYStart();
+            const xEnd = this.getXEnd();
+            const yEnd = this.getYEnd();
+            const leftSidePaint = this.getLeftSidePaint();
+            const leftSideColor = leftSidePaint === WallController.WallPaint.COLORED ? this.getLeftSideColor() : null;
+            const leftSideTexture = leftSidePaint === WallController.WallPaint.TEXTURED ? this.getLeftSideTextureController().getTexture() : null;
+            const leftSideShininess = this.getLeftSideShininess();
+            const leftSideBaseboardVisible = this.getLeftSideBaseboardController().getVisible();
+            const leftSideBaseboardThickness = this.getLeftSideBaseboardController().getThickness();
+            let leftSideBaseboardHeight = this.getLeftSideBaseboardController().getHeight();
+            const leftSideBaseboardPaint = this.getLeftSideBaseboardController().getPaint();
+            const leftSideBaseboardColor = leftSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.COLORED ? this.getLeftSideBaseboardController().getColor() : null;
+            const leftSideBaseboardTexture = leftSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.TEXTURED ? this.getLeftSideBaseboardController().getTextureController().getTexture() : null;
+            const rightSidePaint = this.getRightSidePaint();
+            const rightSideColor = rightSidePaint === WallController.WallPaint.COLORED ? this.getRightSideColor() : null;
+            const rightSideTexture = rightSidePaint === WallController.WallPaint.TEXTURED ? this.getRightSideTextureController().getTexture() : null;
+            const rightSideShininess = this.getRightSideShininess();
+            const rightSideBaseboardVisible = this.getRightSideBaseboardController().getVisible();
+            const rightSideBaseboardThickness = this.getRightSideBaseboardController().getThickness();
+            let rightSideBaseboardHeight = this.getRightSideBaseboardController().getHeight();
+            const rightSideBaseboardPaint = this.getRightSideBaseboardController().getPaint();
+            const rightSideBaseboardColor = rightSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.COLORED ? this.getRightSideBaseboardController().getColor() : null;
+            const rightSideBaseboardTexture = rightSideBaseboardPaint === BaseboardChoiceController.BaseboardPaint.TEXTURED ? this.getRightSideBaseboardController().getTextureController().getTexture() : null;
+            const pattern = this.getPattern();
+            const modifiedTopColor = this.getTopPaint() != null;
+            const topColor = this.getTopPaint() === WallController.WallPaint.COLORED ? this.getTopColor() : null;
+            const thickness = this.getThickness();
+            let arcExtent = this.getArcExtentInDegrees();
             if (arcExtent != null) {
                 arcExtent = Math.fround(Math.toRadians(arcExtent)); // (float)Math.toRadians (defect 386)
             }
@@ -1126,7 +1126,7 @@ class WallController implements Controller {
                 heightAtEnd = null;
             }
             if (height != null && heightAtEnd != null) {
-                const maxHeight: number = Math.max(height, heightAtEnd);
+                const maxHeight = Math.max(height, heightAtEnd);
                 if (leftSideBaseboardHeight != null) {
                     leftSideBaseboardHeight = Math.min(leftSideBaseboardHeight, maxHeight);
                 }
@@ -1171,7 +1171,7 @@ class WallController implements Controller {
         rightSideBaseboardTexture: HomeTexture | null, pattern: TextureImage | null, modifiedTopColor: boolean, topColor: number | null,
         height: number | null, heightAtEnd: number | null, thickness: number | null, arcExtent: number | null): void {
         for (const modifiedWall of modifiedWalls) {
-            const wall: Wall = modifiedWall.getWall();
+            const wall = modifiedWall.getWall();
             WallController.moveWallPoints(wall, xStart, yStart, xEnd, yEnd);
             if (leftSidePaint != null) {
                 switch (leftSidePaint) {
@@ -1199,12 +1199,12 @@ class WallController implements Controller {
             if (leftSideBaseboardVisible === false) {
                 wall.setLeftSideBaseboard(null);
             } else {
-                const baseboard: Baseboard | null = wall.getLeftSideBaseboard();
+                const baseboard = wall.getLeftSideBaseboard();
                 if (leftSideBaseboardVisible === true || baseboard != null) {
                     const baseboardThickness: number | null = baseboard != null ? baseboard.getThickness() : newWallBaseboardThickness;
                     const baseboardHeight: number | null = baseboard != null ? baseboard.getHeight() : newWallBaseboardHeight;
-                    let baseboardColor: number | null = baseboard != null ? baseboard.getColor() : null;
-                    let baseboardTexture: HomeTexture | null = baseboard != null ? baseboard.getTexture() : null;
+                    let baseboardColor = baseboard != null ? baseboard.getColor() : null;
+                    let baseboardTexture = baseboard != null ? baseboard.getTexture() : null;
                     if (leftSideBaseboardPaint != null) {
                         switch (leftSideBaseboardPaint) {
                         case BaseboardChoiceController.BaseboardPaint.DEFAULT:
@@ -1254,12 +1254,12 @@ class WallController implements Controller {
             if (rightSideBaseboardVisible === false) {
                 wall.setRightSideBaseboard(null);
             } else {
-                const baseboard: Baseboard | null = wall.getRightSideBaseboard();
+                const baseboard = wall.getRightSideBaseboard();
                 if (rightSideBaseboardVisible === true || baseboard != null) {
                     const baseboardThickness: number | null = baseboard != null ? baseboard.getThickness() : newWallBaseboardThickness;
                     const baseboardHeight: number | null = baseboard != null ? baseboard.getHeight() : newWallBaseboardHeight;
-                    let baseboardColor: number | null = baseboard != null ? baseboard.getColor() : null;
-                    let baseboardTexture: HomeTexture | null = baseboard != null ? baseboard.getTexture() : null;
+                    let baseboardColor = baseboard != null ? baseboard.getColor() : null;
+                    let baseboardTexture = baseboard != null ? baseboard.getTexture() : null;
                     if (rightSideBaseboardPaint != null) {
                         switch (rightSideBaseboardPaint) {
                         case BaseboardChoiceController.BaseboardPaint.DEFAULT:
@@ -1337,7 +1337,7 @@ class WallController implements Controller {
 
     /** Moves the points of <code>wall</code> and of the walls joined to it; public (Java's private static) because <code>undoModifyWalls</code> calls it. */
     public static moveWallPoints(wall: Wall, xStart: number | null, yStart: number | null, xEnd: number | null, yEnd: number | null): void {
-        const wallAtStart: Wall | null = wall.getWallAtStart();
+        const wallAtStart = wall.getWallAtStart();
         if (xStart != null) {
             wall.setXStart(xStart);
             if (wallAtStart != null) {
@@ -1358,7 +1358,7 @@ class WallController implements Controller {
                 }
             }
         }
-        const wallAtEnd: Wall | null = wall.getWallAtEnd();
+        const wallAtEnd = wall.getWallAtEnd();
         if (xEnd != null) {
             wall.setXEnd(xEnd);
             if (wallAtEnd != null) {

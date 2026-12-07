@@ -140,12 +140,12 @@ interface PlanView extends TransferableView, ExportableView {
      * Sets the feedback of dragged items drawn during a drag and drop operation,
      * initiated from outside of plan view.
      */
-    setDraggedItemsFeedback(draggedItems: Array<Selectable> | null): void;
+    setDraggedItemsFeedback(draggedItems: Selectable[] | null): void;
 
     /**
      * Sets the given dimension lines to be drawn as feedback.
      */
-    setDimensionLinesFeedback(dimensionLines: Array<DimensionLine> | null): void;
+    setDimensionLinesFeedback(dimensionLines: DimensionLine[] | null): void;
 
     /**
      * Deletes all elements shown as feedback.
@@ -165,7 +165,7 @@ interface PlanView extends TransferableView, ExportableView {
     /**
      * Returns <code>true</code> if this plan accepts to import dragged items at the given coordinates.
      */
-    canImportDraggedItems(items: Array<Selectable>, x: number, y: number): boolean;
+    canImportDraggedItems(items: Selectable[], x: number, y: number): boolean;
 
     /**
      * Returns the size of the given piece of furniture in the horizontal plan.

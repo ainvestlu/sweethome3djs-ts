@@ -26,22 +26,22 @@ class SelectionEvent extends EventObject {
 
     public static readonly __transients: string[] = ['source'];
 
-    private readonly oldSelectedItems: Array<unknown> | null;
+    private readonly oldSelectedItems: unknown[] | null;
 
-    private readonly selectedItems: Array<unknown> | null;
+    private readonly selectedItems: unknown[] | null;
 
     /**
      * Creates an event with an associated list of selected items and no old selection
      * (SelectionEvent.java:36-38, `this(source, null, selectedItems)`).
      * @java SelectionEvent(java.lang.Object,java.util.List)
      */
-    public constructor(source: unknown, selectedItems: Array<unknown> | null);
+    public constructor(source: unknown, selectedItems: unknown[] | null);
     /**
      * Creates an event with the previous and the new list of selected items.
      * @java SelectionEvent(java.lang.Object,java.util.List,java.util.List)
      */
-    public constructor(source: unknown, oldSelectedItems: Array<unknown> | null, selectedItems: Array<unknown> | null);
-    public constructor(source: unknown, oldOrSelectedItems: Array<unknown> | null, selectedItems?: Array<unknown> | null) {
+    public constructor(source: unknown, oldSelectedItems: unknown[] | null, selectedItems: unknown[] | null);
+    public constructor(source: unknown, oldOrSelectedItems: unknown[] | null, selectedItems?: unknown[] | null) {
         if (arguments.length === 2) {
             super(source);
             this.oldSelectedItems = null;
@@ -49,17 +49,17 @@ class SelectionEvent extends EventObject {
         } else {
             super(source);
             this.oldSelectedItems = oldOrSelectedItems;
-            this.selectedItems = selectedItems as Array<unknown> | null; // given: three arguments
+            this.selectedItems = selectedItems as unknown[] | null; // given: three arguments
         }
     }
 
     /** Returns the previously selected items or <code>null</code> if not known. */
-    public getOldSelectedItems(): Array<unknown> | null {
+    public getOldSelectedItems(): unknown[] | null {
         return this.oldSelectedItems;
     }
 
     /** Returns the selected items. */
-    public getSelectedItems(): Array<unknown> | null {
+    public getSelectedItems(): unknown[] | null {
         return this.selectedItems;
     }
 }

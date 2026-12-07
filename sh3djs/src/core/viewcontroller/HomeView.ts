@@ -57,23 +57,23 @@ interface HomeView extends View {
     /**
      * Displays a content chooser open dialog to choose the name of a home.
      */
-    showOpenDialog(): string;
+    showOpenDialog(): string | null;
 
     /**
      * Displays a dialog that lets user choose what he wants
      * to do with a damaged home he tries to open it.
      */
-    confirmOpenDamagedHome(homeName: string, damagedHome: Home, invalidContent: Array<Content>): HomeView.OpenDamagedHomeAnswer;
+    confirmOpenDamagedHome(homeName: string, damagedHome: Home, invalidContent: Content[]): HomeView.OpenDamagedHomeAnswer;
 
     /**
      * Displays a dialog to let the user choose a home example.
      */
-    showNewHomeFromExampleDialog(): string;
+    showNewHomeFromExampleDialog(): string | null;
 
     /**
      * Displays a content chooser open dialog to choose a language library.
      */
-    showImportLanguageLibraryDialog(): string;
+    showImportLanguageLibraryDialog(): string | null;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
@@ -84,7 +84,7 @@ interface HomeView extends View {
     /**
      * Displays a content chooser open dialog to choose a furniture library.
      */
-    showImportFurnitureLibraryDialog(): string;
+    showImportFurnitureLibraryDialog(): string | null;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
@@ -95,7 +95,7 @@ interface HomeView extends View {
     /**
      * Displays a content chooser open dialog to choose a textures library.
      */
-    showImportTexturesLibraryDialog(): string;
+    showImportTexturesLibraryDialog(): string | null;
 
     /**
      * Displays a dialog that lets user choose whether he wants to overwrite
@@ -112,7 +112,7 @@ interface HomeView extends View {
     /**
      * Displays a content chooser save dialog to choose the name of a home.
      */
-    showSaveDialog(homeName: string): string;
+    showSaveDialog(homeName: string): string | null;
 
     /**
      * Displays a dialog that lets user choose whether he wants to save
@@ -178,7 +178,7 @@ interface HomeView extends View {
     /**
      * Shows a content chooser save dialog to print a home in a PDF file.
      */
-    showPrintToPDFDialog(homeName: string): string;
+    showPrintToPDFDialog(homeName: string): string | null;
 
     /**
      * Prints a home to a given PDF file. This method may be overridden
@@ -190,7 +190,7 @@ interface HomeView extends View {
     /**
      * Shows a content chooser save dialog to export furniture list in a CSV file.
      */
-    showExportToCSVDialog(name: string): string;
+    showExportToCSVDialog(name: string): string | null;
 
     /**
      * Exports furniture list to a given SVG file.
@@ -201,7 +201,7 @@ interface HomeView extends View {
     /**
      * Shows a content chooser save dialog to export a home plan in a SVG file.
      */
-    showExportToSVGDialog(name: string): string;
+    showExportToSVGDialog(name: string): string | null;
 
     /**
      * Exports the plan objects to a given SVG file.
@@ -212,7 +212,7 @@ interface HomeView extends View {
     /**
      * Shows a content chooser save dialog to export a 3D home in a OBJ file.
      */
-    showExportToOBJDialog(homeName: string): string;
+    showExportToOBJDialog(homeName: string): string | null;
 
     /**
      * Exports the 3D home objects to a given OBJ file.
@@ -223,13 +223,13 @@ interface HomeView extends View {
     /**
      * Displays a dialog that lets the user choose a name for the current camera.
      */
-    showStoreCameraDialog(cameraName: string): string;
+    showStoreCameraDialog(cameraName: string): string | null;
 
     /**
      * Displays a dialog showing the list of cameras stored in home
      * and returns the ones selected by the user to be deleted.
      */
-    showDeletedCamerasDialog(): Array<Camera>;
+    showDeletedCamerasDialog(): Camera[] | null;
 
     /**
      * Returns <code>true</code> if clipboard contains data that
@@ -241,7 +241,7 @@ interface HomeView extends View {
      * Returns the list of selectable items that are currently in clipboard
      * or <code>null</code> if clipboard doesn't contain any selectable item.
      */
-    getClipboardItems(): Array<Selectable> | null;
+    getClipboardItems(): Selectable[] | null;
 
     /**
      * Displays the given message and returns <code>false</code> if the user

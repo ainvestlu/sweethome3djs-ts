@@ -444,7 +444,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
         this.currency = piece.getCurrency();
         if (piece instanceof HomePieceOfFurniture) {
-            const homePiece: HomePieceOfFurniture = piece;
+            const homePiece = piece;
             this.catalogId = homePiece.getCatalogId();
             this.nameVisible = homePiece.isNameVisible();
             this.nameXOffset = homePiece.getNameXOffset();
@@ -469,7 +469,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             HomePieceOfFurniture.copyProperties(this, homePiece, copiedProperties);
         } else {
             if (piece instanceof CatalogPieceOfFurniture) {
-                const catalogPiece: CatalogPieceOfFurniture = piece;
+                const catalogPiece = piece;
                 this.catalogId = catalogPiece.getId();
                 HomePieceOfFurniture.copyProperties(this, catalogPiece, copiedProperties);
             }
@@ -499,7 +499,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     private static copyProperties(target: HomePieceOfFurniture, piece: HomePieceOfFurniture | CatalogPieceOfFurniture,
                                   copiedProperties: string[] | null): void {
-        const properties: Array<string | null> = copiedProperties != null ? copiedProperties : piece.getPropertyNames().toArray();
+        const properties = copiedProperties != null ? copiedProperties : piece.getPropertyNames().toArray();
         for (let index = 0; index < properties.length; index++) {
             const property = properties[index];
             const value: string | Content | null = piece.isContentProperty(property)
@@ -1404,7 +1404,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         // Java's float [][] parameter holds floats (HPF:1460, docs/FORK.md, defect 399): a double that is not a float is rounded in a copy (V1-T7-1)
         modelRotation = Float.toFloatArray2D(modelRotation);
         if (!Arrays.deepEquals(modelRotation, this.modelRotation)) {
-            const oldModelRotation: number[][] = CatalogPieceOfFurniture.deepClone(this.modelRotation);
+            const oldModelRotation = CatalogPieceOfFurniture.deepClone(this.modelRotation);
             this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
             this.firePropertyChange("MODEL_ROTATION", oldModelRotation, modelRotation);
         }
@@ -1666,8 +1666,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1720, defect 487)
         y = Math.fround(y);
         margin = Math.fround(margin);
-        const points: number[][] = this.getPoints();
-        const distanceSquareToTopLeftPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]);
+        const points = this.getPoints();
+        const distanceSquareToTopLeftPoint = java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]);
         // the float square of the margin, as Java's (defect 159)
         return distanceSquareToTopLeftPoint <= Math.fround(margin * margin)
             && distanceSquareToTopLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1])
@@ -1683,8 +1683,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1733, defect 487)
         y = Math.fround(y);
         margin = Math.fround(margin);
-        const points: number[][] = this.getPoints();
-        const distanceSquareToTopRightPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]);
+        const points = this.getPoints();
+        const distanceSquareToTopRightPoint = java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]);
         // the float square of the margin, as Java's (defect 160)
         return distanceSquareToTopRightPoint <= Math.fround(margin * margin)
             && distanceSquareToTopRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1])
@@ -1700,8 +1700,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1746, defect 487)
         y = Math.fround(y);
         margin = Math.fround(margin);
-        const points: number[][] = this.getPoints();
-        const distanceSquareToBottomLeftPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
+        const points = this.getPoints();
+        const distanceSquareToBottomLeftPoint = java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
         // the float square of the margin, as Java's (defect 162)
         return distanceSquareToBottomLeftPoint <= Math.fround(margin * margin)
             && distanceSquareToBottomLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1])
@@ -1717,8 +1717,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         x = Math.fround(x); // Java's float parameters (HomePieceOfFurniture.java:1759, defect 487)
         y = Math.fround(y);
         margin = Math.fround(margin);
-        const points: number[][] = this.getPoints();
-        const distanceSquareToBottomRightPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
+        const points = this.getPoints();
+        const distanceSquareToBottomRightPoint = java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
         // the float square of the margin, as Java's (defect 161)
         return distanceSquareToBottomRightPoint <= Math.fround(margin * margin)
             && distanceSquareToBottomRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1])
@@ -1746,13 +1746,13 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public isParallelToWall(wall: Wall): boolean {
         if (wall.getArcExtent() == null) {
             // float differences, as Java's (defect 165)
-            const deltaY: number = Math.fround(wall.getYEnd() - wall.getYStart());
-            const deltaX: number = Math.fround(wall.getXEnd() - wall.getXStart());
+            const deltaY = Math.fround(wall.getYEnd() - wall.getYStart());
+            const deltaX = Math.fround(wall.getXEnd() - wall.getXStart());
             if (deltaX === 0 && deltaY === 0) {
                 return false;
             } else {
-                const wallAngle: number = Math.atan2(deltaY, deltaX);
-                const pieceWallAngle: number = Math.abs(wallAngle - this.getAngle()) % Math.PI;
+                const wallAngle = Math.atan2(deltaY, deltaX);
+                const pieceWallAngle = Math.abs(wallAngle - this.getAngle()) % Math.PI;
                 return pieceWallAngle <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN
                     || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN;
             }
@@ -1760,7 +1760,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             // float differences, as Java's (defect 169)
             const tangentAngle = Math.PI / 2 + Math.atan2(Math.fround(wall.getYArcCircleCenter() - this.getY()),
                 Math.fround(wall.getXArcCircleCenter() - this.getX()));
-            const pieceWallAngle: number = Math.abs(tangentAngle - this.getAngle()) % Math.PI;
+            const pieceWallAngle = Math.abs(tangentAngle - this.getAngle()) % Math.PI;
             return pieceWallAngle <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN
                 || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN;
         }

@@ -26,7 +26,7 @@ class DamagedHomeRecorderException extends RecorderException {
 
     private readonly damagedHome: Home | null;
 
-    private readonly invalidContent: Array<Content> | null;
+    private readonly invalidContent: Content[] | null;
 
     /**
      * Creates an exception for the given damaged home with the invalid content it may contain. The two Java constructors
@@ -34,7 +34,7 @@ class DamagedHomeRecorderException extends RecorderException {
      * @java DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)
      * @java DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)
      */
-    public constructor(damagedHome: Home | null, invalidContent: Array<Content> | null, message?: string | null) {
+    public constructor(damagedHome: Home | null, invalidContent: Content[] | null, message?: string | null) {
         super(message);
         this.damagedHome = damagedHome;
         this.invalidContent = invalidContent;
@@ -49,7 +49,7 @@ class DamagedHomeRecorderException extends RecorderException {
     }
 
     /** Returns the invalid content in the damaged home. */
-    public getInvalidContent(): Array<Content> | null {
+    public getInvalidContent(): Content[] | null {
         return this.invalidContent;
     }
 }

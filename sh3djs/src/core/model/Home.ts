@@ -116,7 +116,7 @@ class Home {
 
     private furnitureSortedPropertyName: string | null;
 
-    private furnitureVisiblePropertyNames: Array<string | null>;
+    private furnitureVisiblePropertyNames: (string | null)[];
 
     private furnitureDescendingSorted: boolean;
 
@@ -150,7 +150,7 @@ class Home {
     // The two following fields aren't transient for backward compatibility reasons (Home.java:124-126)
     private furnitureSortedProperty: string | null;
 
-    private furnitureVisibleProperties: Array<string | null>;
+    private furnitureVisibleProperties: (string | null)[];
 
     // The two following fields hold copies of the furniture only while Java's serialization writes a home (Home.java:127-132),
     // which the JS edition never does (ruling PR-9): always null, kept for the recorders' keys (docs/REFACTOR.md, carry item 12)
@@ -1182,7 +1182,7 @@ class Home {
      * Returns a copy of the list of the furniture property names that are visible. Java's branch for a null list
      * (Home.java:1585-1586) is left out: only Java's readObject leaves the field null (ruling PR-9).
      */
-    public getFurnitureVisiblePropertyNames(): Array<string | null> {
+    public getFurnitureVisiblePropertyNames(): (string | null)[] {
         return this.furnitureVisiblePropertyNames.slice(0);
     }
 
@@ -1215,7 +1215,7 @@ class Home {
      * should be replaced by calls to {@link #getFurnitureVisiblePropertyNames()} and {@link #setFurnitureSortedPropertyName(List<String>)}
      * to allow displaying additional properties.
      */
-    public getFurnitureVisibleProperties(): Array<string | null> {
+    public getFurnitureVisibleProperties(): (string | null)[] {
         return this.furnitureVisibleProperties.slice(0);
     }
 

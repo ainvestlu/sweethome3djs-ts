@@ -80,7 +80,7 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
     // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
     private readonly lightSources: LightSource[];
 
-    private readonly lightSourceMaterialNames: Array<string | null>;
+    private readonly lightSourceMaterialNames: (string | null)[];
 
     /**
      * Creates an unmodifiable catalog light of the default catalog, with no property nor material name.
@@ -168,7 +168,7 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
     }
 
     /** Returns a copy of the material names of the light sources in the 3D model managed by this light. */
-    public getLightSourceMaterialNames(): Array<string | null> {
+    public getLightSourceMaterialNames(): (string | null)[] {
         if (this.lightSourceMaterialNames.length === 0) {
             return this.lightSourceMaterialNames;
         } else {
@@ -203,7 +203,7 @@ namespace CatalogLight {
     export type ModelFlagsPropertiesArguments = [id: string | null, name: string | null, description: string | null,
         information: string | null, tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
-        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: Array<string | null> | null,
+        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: (string | null)[] | null,
         staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
         creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
         price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null];
@@ -212,7 +212,7 @@ namespace CatalogLight {
     export type ContentsArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
         license: string | null, tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
-        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: Array<string | null> | null,
+        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: (string | null)[] | null,
         staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
         creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
         price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null,

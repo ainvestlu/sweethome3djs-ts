@@ -49,7 +49,7 @@ class HomeController implements Controller {
 
     private homeView: HomeView | null = null;
 
-    private childControllers: Array<Controller> | null = null;
+    private childControllers: Controller[] | null = null;
 
     private furnitureCatalogController: FurnitureCatalogController | null = null;
 
@@ -100,10 +100,10 @@ class HomeController implements Controller {
         this.undoManager = new javax.swing.undo.UndoManager();
         this.undoSupport.addUndoableEditListener(this.undoManager);
         this.notUndoableModifications = home.isModified();
-        const homeName: string | null = home.getName();
+        const homeName = home.getName();
         if (homeName != null) {
-            const recentHomes: Array<string> = this.preferences.getRecentHomes().slice(0);
-            const index: number = recentHomes.indexOf(homeName);
+            const recentHomes = this.preferences.getRecentHomes().slice(0);
+            const index = recentHomes.indexOf(homeName);
             if (index >= 0) {
                 recentHomes.splice(index, 1);
             }
@@ -115,8 +115,8 @@ class HomeController implements Controller {
     /**
      * Enables actions at controller instantiation.
      */
-    private enableDefaultActions(homeView: HomeView) {
-        const applicationExists: boolean = this.application != null;
+    private enableDefaultActions(homeView: HomeView): void {
+        const applicationExists = this.application != null;
         homeView.setEnabled(HomeView.ActionType.NEW_HOME, applicationExists);
         homeView.setEnabled(HomeView.ActionType.NEW_HOME_FROM_EXAMPLE, applicationExists);
         homeView.setEnabled(HomeView.ActionType.OPEN, applicationExists);
@@ -194,7 +194,7 @@ class HomeController implements Controller {
         homeView.setEnabled(HomeView.ActionType.ENABLE_MAGNETISM, true);
         homeView.setEnabled(HomeView.ActionType.DISABLE_MAGNETISM, true);
         homeView.setEnabled(HomeView.ActionType.MODIFY_COMPASS, true);
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
+        const selectedLevel = this.home.getSelectedLevel();
         this.enableBackgroungImageActions(homeView, selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage());
         this.enableLevelActions(homeView);
         homeView.setEnabled(HomeView.ActionType.ZOOM_IN, true);
@@ -204,7 +204,7 @@ class HomeController implements Controller {
         homeView.setEnabled(HomeView.ActionType.VIEW_FROM_OBSERVER, true);
         homeView.setEnabled(HomeView.ActionType.MODIFY_OBSERVER, this.home.getCamera() === this.home.getObserverCamera());
         homeView.setEnabled(HomeView.ActionType.STORE_POINT_OF_VIEW, true);
-        const emptyStoredCameras: boolean = this.home.getStoredCameras().length === 0;
+        const emptyStoredCameras = this.home.getStoredCameras().length === 0;
         homeView.setEnabled(HomeView.ActionType.DELETE_POINTS_OF_VIEW, !emptyStoredCameras);
         homeView.setEnabled(HomeView.ActionType.CREATE_PHOTOS_AT_POINTS_OF_VIEW, !emptyStoredCameras);
         homeView.setEnabled(HomeView.ActionType.DETACH_3D_VIEW, true);
@@ -223,13 +223,13 @@ class HomeController implements Controller {
     /**
      * Enables actions handling levels.
      */
-    private enableLevelActions(homeView: HomeView) {
-        const modificationState: boolean = this.getPlanController().isModificationState();
+    private enableLevelActions(homeView: HomeView): void {
+        const modificationState = this.getPlanController().isModificationState();
         homeView.setEnabled(HomeView.ActionType.ADD_LEVEL, !modificationState);
         homeView.setEnabled(HomeView.ActionType.ADD_LEVEL_AT_SAME_ELEVATION, !modificationState);
-        const levels: Array<Level> = this.home.getLevels();
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
-        const homeContainsOneSelectedLevel: boolean = levels.length > 1 && selectedLevel != null;
+        const levels = this.home.getLevels();
+        const selectedLevel = this.home.getSelectedLevel();
+        const homeContainsOneSelectedLevel = levels.length > 1 && selectedLevel != null;
         homeView.setEnabled(HomeView.ActionType.SELECT_ALL_AT_ALL_LEVELS, !modificationState && levels.length > 1);
         homeView.setEnabled(HomeView.ActionType.MAKE_LEVEL_VIEWABLE, !modificationState && homeContainsOneSelectedLevel);
         homeView.setEnabled(HomeView.ActionType.MAKE_LEVEL_UNVIEWABLE, !modificationState && homeContainsOneSelectedLevel);
@@ -244,9 +244,9 @@ class HomeController implements Controller {
     /**
      * Enables plan actions depending on the selected level is viewable or not.
      */
-    private enableCreationToolsActions(homeView: HomeView) {
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
-        const viewableLevel: boolean = selectedLevel == null || selectedLevel.isViewable();
+    private enableCreationToolsActions(homeView: HomeView): void {
+        const selectedLevel = this.home.getSelectedLevel();
+        const viewableLevel = selectedLevel == null || selectedLevel.isViewable();
         homeView.setEnabled(HomeView.ActionType.CREATE_WALLS, viewableLevel);
         homeView.setEnabled(HomeView.ActionType.CREATE_ROOMS, viewableLevel);
         homeView.setEnabled(HomeView.ActionType.CREATE_POLYLINES, viewableLevel);
@@ -259,14 +259,14 @@ class HomeController implements Controller {
      */
     public getView(): HomeView {
         if (this.homeView == null) {
-            const homeView: HomeView = this.viewFactory.createHomeView(this.home, this.preferences, this);
+            const homeView = this.viewFactory.createHomeView(this.home, this.preferences, this);
             this.homeView = homeView;
             this.enableDefaultActions(homeView);
             this.addListeners();
-            const homeName: string | null = this.home.getName();
+            const homeName = this.home.getName();
             if (homeName != null && this.home.getVersion() > Home.CURRENT_VERSION) {
                 homeView.invokeLater(() => {
-                    const message: string = this.preferences.getLocalizedString(HomeController, "moreRecentVersionHome", homeName);
+                    const message = this.preferences.getLocalizedString(HomeController, "moreRecentVersionHome", homeName);
                     this.getView().showMessage(message);
                 });
             }
@@ -333,11 +333,11 @@ class HomeController implements Controller {
      * Adds listeners that updates the enabled / disabled state of actions.
      */
     private addListeners(): void {
-        const furnitureCatalogListener: HomeController.FurnitureCatalogChangeListener = new HomeController.FurnitureCatalogChangeListener(this);
+        const furnitureCatalogListener = new HomeController.FurnitureCatalogChangeListener(this);
         this.preferences.getFurnitureCatalog().addFurnitureListener((ev: CollectionEvent<CatalogPieceOfFurniture>): void => furnitureCatalogListener.collectionChanged(ev));
-        const texturesCatalogListener: HomeController.TexturesCatalogChangeListener = new HomeController.TexturesCatalogChangeListener(this);
+        const texturesCatalogListener = new HomeController.TexturesCatalogChangeListener(this);
         this.preferences.getTexturesCatalog().addTexturesListener((ev: CollectionEvent<CatalogTexture>): void => texturesCatalogListener.collectionChanged(ev));
-        const preferencesListener: HomeController.UserPreferencesPropertiesChangeListener = new HomeController.UserPreferencesPropertiesChangeListener(this);
+        const preferencesListener = new HomeController.UserPreferencesPropertiesChangeListener(this);
         this.preferences.addPropertyChangeListener((ev: PropertyChangeEvent): void => preferencesListener.propertyChange(ev));
         this.addCatalogSelectionListener();
         this.addHomeBackgroundImageListener();
@@ -368,7 +368,7 @@ class HomeController implements Controller {
      * undo and redo presentation names when preferred language changes.
      */
     private addLanguageListener(): void {
-        const listener: HomeController.LanguageChangeListener = new HomeController.LanguageChangeListener(this);
+        const listener = new HomeController.LanguageChangeListener(this);
         this.preferences.addPropertyChangeListener("LANGUAGE", (ev: PropertyChangeEvent): void => listener.propertyChange(ev));
     }
 
@@ -404,9 +404,9 @@ class HomeController implements Controller {
     /**
      * Enables background image actions.
      */
-    private enableBackgroungImageActions(homeView: HomeView, backgroundImage: BackgroundImage | null) {
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
-        const homeHasBackgroundImage: boolean = backgroundImage != null && (selectedLevel == null || selectedLevel.isViewable());
+    private enableBackgroungImageActions(homeView: HomeView, backgroundImage: BackgroundImage | null): void {
+        const selectedLevel = this.home.getSelectedLevel();
+        const homeHasBackgroundImage = backgroundImage != null && (selectedLevel == null || selectedLevel.isViewable());
         this.getView().setEnabled(HomeView.ActionType.IMPORT_BACKGROUND_IMAGE, !homeHasBackgroundImage);
         this.getView().setEnabled(HomeView.ActionType.MODIFY_BACKGROUND_IMAGE, homeHasBackgroundImage);
         this.getView().setEnabled(HomeView.ActionType.HIDE_BACKGROUND_IMAGE, backgroundImage != null && homeHasBackgroundImage && backgroundImage.isVisible());
@@ -422,7 +422,7 @@ class HomeController implements Controller {
             this.notUndoableModifications = true;
             this.home.setModified(true);
         };
-        const environment: HomeEnvironment = this.home.getEnvironment();
+        const environment = this.home.getEnvironment();
         this.home.addPropertyChangeListener("STORED_CAMERAS", notUndoableModificationListener);
         environment.addPropertyChangeListener("OBSERVER_CAMERA_ELEVATION_ADJUSTED", notUndoableModificationListener);
         environment.addPropertyChangeListener("VIDEO_WIDTH", notUndoableModificationListener);
@@ -455,33 +455,33 @@ class HomeController implements Controller {
      * focused component or modification state in plan changes.
      */
     private enableActionsBoundToSelection(): void {
-        const modificationState: boolean = this.getPlanController().isModificationState();
-        const catalogSelectedItems: Array<CatalogPieceOfFurniture> = this.getFurnitureCatalogController().getSelectedFurniture();
-        const catalogSelectionContainsFurniture: boolean = catalogSelectedItems.length !== 0;
-        const catalogSelectionContainsOneModifiablePiece: boolean = catalogSelectedItems.length === 1 && catalogSelectedItems[0].isModifiable();
-        const selectedItems: Array<Selectable> = this.home.getSelectedItems();
-        let homeSelectionContainsDeletableItems: boolean = false;
-        let homeSelectionContainsFurniture: boolean = false;
-        let homeSelectionContainsDeletableFurniture: boolean = false;
-        let homeSelectionContainsOneCopiableItemOrMore: boolean = false;
-        let homeSelectionContainsOneMovablePieceOfFurnitureOrMore: boolean = false;
-        let homeSelectionContainsTwoMovablePiecesOfFurnitureOrMore: boolean = false;
-        let homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore: boolean = false;
-        let homeSelectionContainsThreeMovablePiecesOfFurnitureOrMore: boolean = false;
-        const homeSelectionContainsOnlyOneGroup: boolean = selectedItems.length === 1 && (selectedItems[0] instanceof HomeFurnitureGroup);
-        let homeSelectionContainsFurnitureGroup: boolean = false;
-        let homeSelectionContainsWalls: boolean = false;
-        let homeSelectionContainsOneWall: boolean = false;
-        let homeSelectionContainsOneOrTwoWallsWithOneFreeEnd: boolean = false;
-        let homeSelectionContainsRooms: boolean = false;
-        let homeSelectionContainsOnlyOneRoom: boolean = false;
-        let homeSelectionContainsOnlyOneRoomWithFourPointsOrMore: boolean = false;
-        let homeSelectionContainsPolylines: boolean = false;
-        let homeSelectionContainsDimensionLines: boolean = false;
-        let homeSelectionContainsLabels: boolean = false;
-        let homeSelectionContainsItemsWithText: boolean = false;
-        let homeSelectionContainsCompass: boolean = false;
-        const furnitureController: FurnitureController = this.getFurnitureController();
+        const modificationState = this.getPlanController().isModificationState();
+        const catalogSelectedItems = this.getFurnitureCatalogController().getSelectedFurniture();
+        const catalogSelectionContainsFurniture = catalogSelectedItems.length !== 0;
+        const catalogSelectionContainsOneModifiablePiece = catalogSelectedItems.length === 1 && catalogSelectedItems[0].isModifiable();
+        const selectedItems = this.home.getSelectedItems();
+        let homeSelectionContainsDeletableItems = false;
+        let homeSelectionContainsFurniture = false;
+        let homeSelectionContainsDeletableFurniture = false;
+        let homeSelectionContainsOneCopiableItemOrMore = false;
+        let homeSelectionContainsOneMovablePieceOfFurnitureOrMore = false;
+        let homeSelectionContainsTwoMovablePiecesOfFurnitureOrMore = false;
+        let homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore = false;
+        let homeSelectionContainsThreeMovablePiecesOfFurnitureOrMore = false;
+        const homeSelectionContainsOnlyOneGroup = selectedItems.length === 1 && (selectedItems[0] instanceof HomeFurnitureGroup);
+        let homeSelectionContainsFurnitureGroup = false;
+        let homeSelectionContainsWalls = false;
+        let homeSelectionContainsOneWall = false;
+        let homeSelectionContainsOneOrTwoWallsWithOneFreeEnd = false;
+        let homeSelectionContainsRooms = false;
+        let homeSelectionContainsOnlyOneRoom = false;
+        let homeSelectionContainsOnlyOneRoomWithFourPointsOrMore = false;
+        let homeSelectionContainsPolylines = false;
+        let homeSelectionContainsDimensionLines = false;
+        let homeSelectionContainsLabels = false;
+        let homeSelectionContainsItemsWithText = false;
+        let homeSelectionContainsCompass = false;
+        const furnitureController = this.getFurnitureController();
         if (!modificationState) {
             for (const item of selectedItems) {
                 if (this.getPlanController().isItemDeletable(item)) {
@@ -489,7 +489,7 @@ class HomeController implements Controller {
                     break;
                 }
             }
-            const selectedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(selectedItems);
+            const selectedFurniture = Home.getFurnitureSubList(selectedItems);
             homeSelectionContainsFurniture = selectedFurniture.length !== 0;
             for (const piece of selectedFurniture) {
                 if (furnitureController.isPieceOfFurnitureDeletable(piece)) {
@@ -503,7 +503,7 @@ class HomeController implements Controller {
                     break;
                 }
             }
-            let movablePiecesOfFurnitureCount: number = 0;
+            let movablePiecesOfFurnitureCount = 0;
             for (const piece of selectedFurniture) {
                 if (furnitureController.isPieceOfFurnitureMovable(piece)) {
                     homeSelectionContainsOneMovablePieceOfFurnitureOrMore = true;
@@ -519,7 +519,7 @@ class HomeController implements Controller {
             }
             if (homeSelectionContainsTwoMovablePiecesOfFurnitureOrMore) {
                 homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore = true;
-                const furniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
+                const furniture = this.home.getFurniture();
                 for (const piece of selectedFurniture) {
                     if (!furnitureController.isPieceOfFurnitureMovable(piece) || furniture.indexOf(piece) < 0) {
                         homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore = false;
@@ -527,11 +527,11 @@ class HomeController implements Controller {
                     }
                 }
             }
-            const selectedWalls: Array<Wall> = Home.getWallsSubList(selectedItems);
+            const selectedWalls = Home.getWallsSubList(selectedItems);
             homeSelectionContainsWalls = selectedWalls.length !== 0;
             homeSelectionContainsOneWall = selectedWalls.length === 1;
             if (selectedWalls.length >= 2) {
-                const wallsWithFreeEnd: Array<Wall | null> = [null, null, null];
+                const wallsWithFreeEnd: (Wall | null)[] = [null, null, null];
                 for (const wall of selectedWalls) {
                     if ((wall.getArcExtent() == null || wall.getArcExtent() === 0.0) && (wall.getWallAtStart() == null || wall.getWallAtEnd() == null)) {
                         wallsWithFreeEnd[wallsWithFreeEnd.indexOf(null)] = wall;
@@ -540,14 +540,14 @@ class HomeController implements Controller {
                         }
                     }
                 }
-                const firstFreeWall: Wall | null = wallsWithFreeEnd[0];
-                const secondFreeWall: Wall | null = wallsWithFreeEnd[1];
+                const firstFreeWall = wallsWithFreeEnd[0];
+                const secondFreeWall = wallsWithFreeEnd[1];
                 const selectionContains = (wall: Wall | null): boolean => wall != null && selectedWalls.indexOf(wall) >= 0;
                 homeSelectionContainsOneOrTwoWallsWithOneFreeEnd = wallsWithFreeEnd[2] == null && firstFreeWall != null
                     && (secondFreeWall == null && !selectionContains(firstFreeWall.getWallAtStart()) && !selectionContains(firstFreeWall.getWallAtEnd())
                         || firstFreeWall.getWallAtEnd() !== secondFreeWall && firstFreeWall.getWallAtStart() !== secondFreeWall);
             }
-            const selectedRooms: Array<Room> = Home.getRoomsSubList(selectedItems);
+            const selectedRooms = Home.getRoomsSubList(selectedItems);
             homeSelectionContainsRooms = selectedRooms.length !== 0;
             homeSelectionContainsOnlyOneRoom = selectedItems.length === 1 && selectedRooms.length === 1;
             homeSelectionContainsOnlyOneRoomWithFourPointsOrMore = homeSelectionContainsOnlyOneRoom && selectedRooms[0].getPointCount() >= 4;
@@ -558,7 +558,7 @@ class HomeController implements Controller {
             homeSelectionContainsOneCopiableItemOrMore = homeSelectionContainsFurniture || homeSelectionContainsWalls || homeSelectionContainsRooms || homeSelectionContainsDimensionLines || homeSelectionContainsPolylines || homeSelectionContainsLabels || homeSelectionContainsCompass;
             homeSelectionContainsItemsWithText = homeSelectionContainsFurniture || homeSelectionContainsRooms || homeSelectionContainsDimensionLines || homeSelectionContainsLabels;
         }
-        const view: HomeView = this.getView();
+        const view = this.getView();
         if (this.focusedView === this.getFurnitureCatalogController().getView()) {
             view.setEnabled(HomeView.ActionType.COPY, !modificationState && catalogSelectionContainsFurniture);
             view.setEnabled(HomeView.ActionType.CUT, false);
@@ -584,8 +584,8 @@ class HomeController implements Controller {
         }
         this.enablePasteToGroupAction();
         this.enablePasteStyleAction();
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
-        const viewableLevel: boolean = selectedLevel == null || selectedLevel.isViewable();
+        const selectedLevel = this.home.getSelectedLevel();
+        const viewableLevel = selectedLevel == null || selectedLevel.isViewable();
         view.setEnabled(HomeView.ActionType.ADD_HOME_FURNITURE, catalogSelectionContainsFurniture && viewableLevel);
         view.setEnabled(HomeView.ActionType.ADD_FURNITURE_TO_GROUP, catalogSelectionContainsFurniture && viewableLevel && homeSelectionContainsOnlyOneGroup);
         view.setEnabled(HomeView.ActionType.DELETE_HOME_FURNITURE, homeSelectionContainsDeletableFurniture);
@@ -619,7 +619,7 @@ class HomeController implements Controller {
         view.setEnabled(HomeView.ActionType.RESET_FURNITURE_ELEVATION, homeSelectionContainsOneMovablePieceOfFurnitureOrMore);
         view.setEnabled(HomeView.ActionType.GROUP_FURNITURE, homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore && viewableLevel);
         view.setEnabled(HomeView.ActionType.UNGROUP_FURNITURE, homeSelectionContainsFurnitureGroup);
-        const selectionMode: boolean = this.getPlanController() != null && this.getPlanController().getMode() === PlanController.Mode.SELECTION;
+        const selectionMode = this.getPlanController() != null && this.getPlanController().getMode() === PlanController.Mode.SELECTION;
         view.setEnabled(HomeView.ActionType.ADD_ROOM_POINT, homeSelectionContainsOnlyOneRoom && selectionMode);
         view.setEnabled(HomeView.ActionType.DELETE_ROOM_POINT, homeSelectionContainsOnlyOneRoomWithFourPointsOrMore && selectionMode);
         view.setEnabled(HomeView.ActionType.RECOMPUTE_ROOM_POINTS, homeSelectionContainsOnlyOneRoomWithFourPointsOrMore && selectionMode);
@@ -629,10 +629,10 @@ class HomeController implements Controller {
      * Enables clipboard paste action if clipboard isn't empty.
      */
     public enablePasteAction(): void {
-        const view: HomeView = this.getView();
-        let pasteEnabled: boolean = false;
+        const view = this.getView();
+        let pasteEnabled = false;
         if (this.focusedView === this.getFurnitureController().getView() || this.focusedView === this.getPlanController().getView() || this.focusedView === this.getHomeController3D().getView() && this.preferences.isEditingIn3DViewEnabled()) {
-            const selectedLevel: Level | null = this.home.getSelectedLevel();
+            const selectedLevel = this.home.getSelectedLevel();
             pasteEnabled = (selectedLevel == null || selectedLevel.isViewable()) && !this.getPlanController().isModificationState() && !view.isClipboardEmpty();
         }
         view.setEnabled(HomeView.ActionType.PASTE, pasteEnabled);
@@ -645,14 +645,14 @@ class HomeController implements Controller {
      * home selected item is a furniture group.
      */
     private enablePasteToGroupAction(): void {
-        const view: HomeView = this.getView();
-        let pasteToGroupEnabled: boolean = false;
+        const view = this.getView();
+        let pasteToGroupEnabled = false;
         if (this.focusedView === this.getFurnitureController().getView() || this.focusedView === this.getPlanController().getView()) {
-            const selectedLevel: Level | null = this.home.getSelectedLevel();
+            const selectedLevel = this.home.getSelectedLevel();
             if ((selectedLevel == null || selectedLevel.isViewable()) && !this.getPlanController().isModificationState()) {
-                const selectedItems: Array<Selectable> = this.home.getSelectedItems();
+                const selectedItems = this.home.getSelectedItems();
                 if (selectedItems.length === 1 && (selectedItems[0] instanceof HomeFurnitureGroup)) {
-                    const clipboardItems: Array<Selectable> | null = view.getClipboardItems();
+                    const clipboardItems = view.getClipboardItems();
                     if (clipboardItems != null) {
                         pasteToGroupEnabled = true;
                         for (const item of clipboardItems) {
@@ -673,12 +673,12 @@ class HomeController implements Controller {
      * compatible with the clipboard item.
      */
     private enablePasteStyleAction(): void {
-        const view: HomeView = this.getView();
-        let pasteStyleEnabled: boolean = false;
+        const view = this.getView();
+        let pasteStyleEnabled = false;
         if ((this.focusedView === this.getFurnitureController().getView() || this.focusedView === this.getPlanController().getView() || this.focusedView === this.getHomeController3D().getView() && this.preferences.isEditingIn3DViewEnabled()) && !this.getPlanController().isModificationState()) {
-            const clipboardItems: Array<Selectable> | null = view.getClipboardItems();
+            const clipboardItems = view.getClipboardItems();
             if (clipboardItems != null && clipboardItems.length === 1) {
-                const clipboardItem: Selectable = clipboardItems[0];
+                const clipboardItem = clipboardItems[0];
                 for (const item of this.home.getSelectedItems()) {
                     if ((item instanceof HomePieceOfFurniture) && (clipboardItem instanceof HomePieceOfFurniture) || (item instanceof Wall) && (clipboardItem instanceof Wall) || (item instanceof Room) && (clipboardItem instanceof Room) || (item instanceof Polyline) && (clipboardItem instanceof Polyline) || (item instanceof Label) && (clipboardItem instanceof Label)) {
                         pasteStyleEnabled = true;
@@ -694,12 +694,12 @@ class HomeController implements Controller {
      * Enables select all action if home isn't empty.
      */
     private enableSelectAllAction(): void {
-        const view: HomeView = this.getView();
-        const modificationState: boolean = this.getPlanController().isModificationState();
+        const view = this.getView();
+        const modificationState = this.getPlanController().isModificationState();
         if (this.focusedView === this.getFurnitureController().getView()) {
             view.setEnabled(HomeView.ActionType.SELECT_ALL, !modificationState && this.home.getFurniture().length > 0);
         } else if (this.focusedView === this.getPlanController().getView() || this.focusedView === this.getHomeController3D().getView()) {
-            const homeContainsOneSelectableItemOrMore: boolean = !this.home.isEmpty() || this.home.getCompass().isVisible();
+            const homeContainsOneSelectableItemOrMore = !this.home.isEmpty() || this.home.getCompass().isVisible();
             view.setEnabled(HomeView.ActionType.SELECT_ALL, !modificationState && homeContainsOneSelectableItemOrMore);
         } else {
             view.setEnabled(HomeView.ActionType.SELECT_ALL, false);
@@ -710,9 +710,9 @@ class HomeController implements Controller {
      * Enables zoom actions depending on current scale.
      */
     private enableZoomActions(): void {
-        const planController: PlanController = this.getPlanController();
-        const scale: number = planController.getScale();
-        const view: HomeView = this.getView();
+        const planController = this.getPlanController();
+        const scale = planController.getScale();
+        const view = this.getView();
         view.setEnabled(HomeView.ActionType.ZOOM_IN, scale < planController.getMaximumScale());
         view.setEnabled(HomeView.ActionType.ZOOM_OUT, scale > planController.getMinimumScale());
     }
@@ -723,7 +723,7 @@ class HomeController implements Controller {
     private addUndoSupportListener(): void {
         this.getUndoableEditSupport().addUndoableEditListener({
             undoableEditHappened: (ev: javax.swing.event.UndoableEditEvent): void => {
-                const view: HomeView = this.getView();
+                const view = this.getView();
                 view.setEnabled(HomeView.ActionType.UNDO, !this.getPlanController().isModificationState());
                 view.setEnabled(HomeView.ActionType.REDO, false);
                 view.setUndoRedoName(ev.getEdit().getUndoPresentationName(), null);
@@ -769,9 +769,9 @@ class HomeController implements Controller {
      */
     private addLevelListeners(): void {
         const selectedLevelListener = (): void => {
-            const selectedLevel: Level | null = this.home.getSelectedLevel();
+            const selectedLevel = this.home.getSelectedLevel();
             if (!this.home.isAllLevelsSelection()) {
-                const selectedItemsAtLevel: Array<Selectable> = [];
+                const selectedItemsAtLevel: Selectable[] = [];
                 for (const item of this.home.getSelectedItems()) {
                     if (!Objects.implementsInterface<Elevatable>(item, "com.eteks.sweethome3d.model.Elevatable") || item.isAtLevel(selectedLevel)) {
                         selectedItemsAtLevel.push(item);
@@ -779,7 +779,7 @@ class HomeController implements Controller {
                 }
                 this.home.setSelectedItems(selectedItemsAtLevel);
             }
-            const view: HomeView = this.getView();
+            const view = this.getView();
             this.enableCreationToolsActions(view);
             this.enableBackgroungImageActions(view, selectedLevel == null ? this.home.getBackgroundImage() : selectedLevel.getBackgroundImage());
             this.enableLevelActions(view);
@@ -792,7 +792,7 @@ class HomeController implements Controller {
                 this.enableCreationToolsActions(this.getView());
                 this.enableActionsBoundToSelection();
                 if (!(ev.getNewValue() as boolean)) {
-                    const mode: PlanController.Mode = this.getPlanController().getMode();
+                    const mode = this.getPlanController().getMode();
                     if (mode !== PlanController.Mode.SELECTION && mode !== PlanController.Mode.PANNING) {
                         this.getPlanController().setMode(PlanController.Mode.SELECTION);
                     }
@@ -821,7 +821,7 @@ class HomeController implements Controller {
      */
     private addStoredCamerasListener(): void {
         this.home.addPropertyChangeListener("STORED_CAMERAS", (): void => {
-            const emptyStoredCameras: boolean = this.home.getStoredCameras().length === 0;
+            const emptyStoredCameras = this.home.getStoredCameras().length === 0;
             this.getView().setEnabled(HomeView.ActionType.DELETE_POINTS_OF_VIEW, !emptyStoredCameras);
             this.getView().setEnabled(HomeView.ActionType.CREATE_PHOTOS_AT_POINTS_OF_VIEW, !emptyStoredCameras);
         });
@@ -834,9 +834,9 @@ class HomeController implements Controller {
         this.getPlanController().addPropertyChangeListener("MODIFICATION_STATE", { propertyChange: (): void => {
             this.enableActionsBoundToSelection();
             this.enableSelectAllAction();
-            const view: HomeView = this.getView();
+            const view = this.getView();
             this.enableLevelActions(view);
-            const modificationState: boolean = this.getPlanController().isModificationState();
+            const modificationState = this.getPlanController().isModificationState();
             if (modificationState) {
                 view.setEnabled(HomeView.ActionType.PASTE, false);
                 view.setEnabled(HomeView.ActionType.UNDO, false);
@@ -879,11 +879,11 @@ class HomeController implements Controller {
      * Returns the first selected item cast to a furniture group, as Java's <code>(HomeFurnitureGroup)home.getSelectedItems().get(0)</code> does.
      */
     private getFirstSelectedGroup(): HomeFurnitureGroup {
-        const selectedItems: Array<Selectable> = this.home.getSelectedItems();
+        const selectedItems = this.home.getSelectedItems();
         if (selectedItems.length === 0) {
             throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
         }
-        const item: Selectable = selectedItems[0];
+        const item = selectedItems[0];
         if (!(item instanceof HomeFurnitureGroup)) {
             throw ClassCastException.cannotCast(Objects.getClassName(item), "com.eteks.sweethome3d.model.HomeFurnitureGroup");
         }
@@ -892,9 +892,9 @@ class HomeController implements Controller {
 
     private addFurniture(group: HomeFurnitureGroup | null): void {
         this.getPlanController().setMode(PlanController.Mode.SELECTION);
-        const selectedFurniture: Array<CatalogPieceOfFurniture> = this.getFurnitureCatalogController().getSelectedFurniture();
+        const selectedFurniture = this.getFurnitureCatalogController().getSelectedFurniture();
         if (selectedFurniture.length !== 0) {
-            const addedFurniture: Array<HomePieceOfFurniture> = [];
+            const addedFurniture: HomePieceOfFurniture[] = [];
             for (const piece of selectedFurniture) {
                 addedFurniture.push(this.getFurnitureController().createHomePieceOfFurniture(piece));
             }
@@ -927,7 +927,7 @@ class HomeController implements Controller {
     public importLanguageLibrary(languageLibraryName?: string): void {
         if (languageLibraryName === undefined) {
             this.getView().invokeLater((): void => {
-                const name: string | null = this.getView().showImportLanguageLibraryDialog();
+                const name = this.getView().showImportLanguageLibraryDialog();
                 if (name != null) {
                     this.importLanguageLibrary(name);
                 }
@@ -966,7 +966,7 @@ class HomeController implements Controller {
     public importFurnitureLibrary(furnitureLibraryName?: string): void {
         if (furnitureLibraryName === undefined) {
             this.getView().invokeLater((): void => {
-                const name: string | null = this.getView().showImportFurnitureLibraryDialog();
+                const name = this.getView().showImportFurnitureLibraryDialog();
                 if (name != null) {
                     this.importFurnitureLibrary(name);
                 }
@@ -1002,7 +1002,7 @@ class HomeController implements Controller {
     public importTexturesLibrary(texturesLibraryName?: string): void {
         if (texturesLibraryName === undefined) {
             this.getView().invokeLater((): void => {
-                const name: string | null = this.getView().showImportTexturesLibraryDialog();
+                const name = this.getView().showImportTexturesLibraryDialog();
                 if (name != null) {
                     this.importTexturesLibrary(name);
                 }
@@ -1028,8 +1028,8 @@ class HomeController implements Controller {
      */
     public undo(): void {
         this.undoManager.undo();
-        const view: HomeView = this.getView();
-        const moreUndo: boolean = this.undoManager.canUndo();
+        const view = this.getView();
+        const moreUndo = this.undoManager.canUndo();
         view.setEnabled(HomeView.ActionType.UNDO, moreUndo);
         view.setEnabled(HomeView.ActionType.REDO, true);
         if (moreUndo) {
@@ -1046,8 +1046,8 @@ class HomeController implements Controller {
      */
     public redo(): void {
         this.undoManager.redo();
-        const view: HomeView = this.getView();
-        const moreRedo: boolean = this.undoManager.canRedo();
+        const view = this.getView();
+        const moreRedo = this.undoManager.canRedo();
         view.setEnabled(HomeView.ActionType.UNDO, true);
         view.setEnabled(HomeView.ActionType.REDO, moreRedo);
         if (moreRedo) {
@@ -1062,8 +1062,8 @@ class HomeController implements Controller {
     /**
      * Deletes the selection and stores it in the clipboard.
      */
-    public cut(items: Array<Selectable>): void {
-        const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
+    public cut(items: Selectable[]): void {
+        const undoSupport = this.getUndoableEditSupport();
         undoSupport.beginUpdate();
         this.getPlanController().deleteItems(items);
         undoSupport.postEdit(new LocalizedUndoableEdit(this.preferences, HomeController, "undoCutName"));
@@ -1073,14 +1073,14 @@ class HomeController implements Controller {
     /**
      * Adds items to home and selects them. They are shifted by 20 when they overlap the selection.
      */
-    public paste(items: Array<Selectable>): void {
-        const selectedItems: Array<Selectable> = this.home.getSelectedItems();
-        let pastedItemsDelta: number = 0;
+    public paste(items: Selectable[]): void {
+        const selectedItems = this.home.getSelectedItems();
+        let pastedItemsDelta = 0;
         if (items.length === selectedItems.length) {
             pastedItemsDelta = 20;
             for (const pastedItem of items) {
-                const pastedItemPoints: number[][] = pastedItem.getPoints();
-                let pastedItemOverlapSelectedItem: boolean = false;
+                const pastedItemPoints = pastedItem.getPoints();
+                let pastedItemOverlapSelectedItem = false;
                 for (const selectedItem of selectedItems) {
                     if (Arrays.deepEquals(pastedItemPoints, selectedItem.getPoints())) {
                         pastedItemOverlapSelectedItem = true;
@@ -1100,23 +1100,23 @@ class HomeController implements Controller {
      * Adds items to home and moves them of (dx, dy) delta vector.
      * @java drop(java.util.List,float,float)
      */
-    public drop(items: Array<Selectable>, dx: number, dy: number): void;
+    public drop(items: Selectable[], dx: number, dy: number): void;
     /**
      * Adds items to home, to the furniture list or to the plan according to the destination view, and moves them of (dx, dy) delta vector.
      * @java drop(java.util.List,com.eteks.sweethome3d.viewcontroller.View,float,float)
      */
-    public drop(items: Array<Selectable>, destinationView: View | null, dx: number, dy: number): void;
+    public drop(items: Selectable[], destinationView: View | null, dx: number, dy: number): void;
     /**
      * Adds items to home, moves them of (dx, dy, dz) delta vector, and selects <code>level</code> when it differs from the selected one.
      * @java drop(java.util.List,com.eteks.sweethome3d.viewcontroller.View,com.eteks.sweethome3d.model.Level,float,float,java.lang.Float)
      */
-    public drop(items: Array<Selectable>, destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void;
+    public drop(items: Selectable[], destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void;
     /**
      * Adds furniture to the furniture list, before <code>beforeItem</code>.
      * @java drop(java.util.List,com.eteks.sweethome3d.viewcontroller.View,com.eteks.sweethome3d.model.Selectable)
      */
-    public drop(items: Array<Selectable>, destinationView: View | null, beforeItem: Selectable | null): void;
-    public drop(items: Array<Selectable>, second: View | number | null, third?: Level | Selectable | number | null, fourth?: number, fifth?: number, sixth?: number | null): void {
+    public drop(items: Selectable[], destinationView: View | null, beforeItem: Selectable | null): void;
+    public drop(items: Selectable[], second: View | number | null, third?: Level | Selectable | number | null, fourth?: number, fifth?: number, sixth?: number | null): void {
         if (typeof second === "number") {
             this.drop(items, null, second, third as number);
         } else if (arguments.length === 6) {
@@ -1131,12 +1131,12 @@ class HomeController implements Controller {
     /**
      * Adds items to home, moves them of (dx, dy, dz) delta vector, and posts a drop operation to undo support, at the given level.
      */
-    private dropAtLevel(items: Array<Selectable>, destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void {
+    private dropAtLevel(items: Selectable[], destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void {
         // Java's Float parameter holds a float; dx and dy are rounded by addPastedItems (defect 449)
         dz = dz == null ? null : Math.fround(dz);
-        const oldSelectedLevel: Level | null = this.home.getSelectedLevel();
+        const oldSelectedLevel = this.home.getSelectedLevel();
         if (level !== oldSelectedLevel || dz != null && items.length === 1 && items[0] instanceof HomePieceOfFurniture && this.getApplicationPreferences().isMagnetismEnabled()) {
-            const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
+            const undoSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (items.length === 0) {
                 throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
@@ -1145,13 +1145,13 @@ class HomeController implements Controller {
             if (first != null && !(first instanceof HomePieceOfFurniture)) {
                 throw ClassCastException.cannotCast(Objects.getClassName(first), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
             }
-            const piece: HomePieceOfFurniture | null = first as HomePieceOfFurniture | null;
+            const piece = first as HomePieceOfFurniture | null;
             const elevation = Float.unbox(dz, '"dz"');
             Objects.requireTarget(piece, "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)", "piece");
             piece.setElevation(Math.max(0, elevation));
             if (level !== oldSelectedLevel) {
-                const selectedItems: Selectable[] = this.home.getSelectedItems().slice(0);
-                const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
+                const selectedItems = this.home.getSelectedItems().slice(0);
+                const allLevelsSelection = this.home.isAllLevelsSelection();
                 this.home.setSelectedLevel(level);
                 undoSupport.postEdit(new HomeController.LevelModificationUndoableEdit(this.home, this.preferences, oldSelectedLevel, level, selectedItems, allLevelsSelection));
             }
@@ -1176,17 +1176,17 @@ class HomeController implements Controller {
     /**
      * Adds items to home.
      */
-    private addPastedItems(items: Array<Selectable>, destinationView: View | null, dx: number, dy: number, beforeItem: Selectable | null, presentationNameKey: string): void {
+    private addPastedItems(items: Selectable[], destinationView: View | null, dx: number, dy: number, beforeItem: Selectable | null, presentationNameKey: string): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         if (items.length > 1 || (items.length === 1 && !(items[0] instanceof Compass))) {
             // The compass is not pasted nor dropped with other items (Java: items.removeAll(the compass items of the copy of items))
             items = items.filter((item: Selectable): boolean => !(item instanceof Compass));
             this.getPlanController().setMode(PlanController.Mode.SELECTION);
-            const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
+            const undoSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (destinationView != null && destinationView === this.getFurnitureController().getView()) {
-                const droppedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(items);
+                const droppedFurniture = Home.getFurnitureSubList(items);
                 let beforePiece: HomePieceOfFurniture | null = null;
                 if (beforeItem != null) {
                     if (!(beforeItem instanceof HomePieceOfFurniture)) {
@@ -1198,7 +1198,7 @@ class HomeController implements Controller {
             } else {
                 this.getPlanController().addItems(items);
             }
-            const addedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(items);
+            const addedFurniture = Home.getFurnitureSubList(items);
             this.adjustFurnitureSizeAndElevation(addedFurniture, dx === 0 && dy === 0 && destinationView == null);
             this.getPlanController().moveItems(items, dx, dy);
             if (destinationView === this.getPlanController().getView() || destinationView === this.getHomeController3D().getView()) {
@@ -1216,7 +1216,7 @@ class HomeController implements Controller {
      * This method should be called after the given furniture is added to the plan,
      * to ensure its size in plan is adjusted too.
      */
-    private adjustFurnitureSizeAndElevation(furniture: Array<HomePieceOfFurniture>, keepDoorAndWindowDepth: boolean): void {
+    private adjustFurnitureSizeAndElevation(furniture: HomePieceOfFurniture[], keepDoorAndWindowDepth: boolean): void {
         if (this.preferences.isMagnetismEnabled()) {
             for (const piece of furniture) {
                 if (!(piece instanceof HomeFurnitureGroup) && piece.isResizable()) {
@@ -1234,16 +1234,16 @@ class HomeController implements Controller {
     /**
      * Adds imported furniture to home and moves it of (dx, dy) delta vector.
      */
-    public dropFiles(importableModels: Array<string>, dx: number, dy: number): void {
+    public dropFiles(importableModels: string[], dx: number, dy: number): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
         this.getPlanController().setMode(PlanController.Mode.SELECTION);
-        const importedFurniture: Array<HomePieceOfFurniture> = [];
+        const importedFurniture: HomePieceOfFurniture[] = [];
         const addedFurnitureListener: CollectionListener<HomePieceOfFurniture> = (ev: CollectionEvent<HomePieceOfFurniture>): void => {
             importedFurniture.push(ev.getItem());
         };
         this.home.addFurnitureListener(addedFurnitureListener);
-        const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
+        const undoSupport = this.getUndoableEditSupport();
         undoSupport.beginUpdate();
         for (const model of importableModels) {
             this.getFurnitureController().importFurniture(model);
@@ -1261,13 +1261,13 @@ class HomeController implements Controller {
      * Adds the furniture of the clipboard to the group selected in home.
      */
     public pasteToGroup(): void {
-        const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
+        const undoSupport = this.getUndoableEditSupport();
         undoSupport.beginUpdate();
-        const clipboardItems: Array<Selectable> | null = this.getView().getClipboardItems();
+        const clipboardItems = this.getView().getClipboardItems();
         if (clipboardItems == null) {
             throw new TypeError('Cannot invoke "java.util.List.iterator()" because "items" is null');
         }
-        const addedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(clipboardItems);
+        const addedFurniture = Home.getFurnitureSubList(clipboardItems);
         this.getFurnitureController().addFurnitureToGroup(addedFurniture, this.getFirstSelectedGroup());
         this.adjustFurnitureSizeAndElevation(addedFurniture, true);
         undoSupport.postEdit(new LocalizedUndoableEdit(this.preferences, HomeController, "undoPasteToGroupName"));
@@ -1277,22 +1277,22 @@ class HomeController implements Controller {
     /**
      * Paste the style of the item in clipboard on selected items compatible with it.
      */
-    public pasteStyle() {
-        const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
+    public pasteStyle(): void {
+        const undoSupport = this.getUndoableEditSupport();
         undoSupport.beginUpdate();
-        const clipboardItems: Array<Selectable> | null = this.getView().getClipboardItems();
+        const clipboardItems = this.getView().getClipboardItems();
         if (clipboardItems == null) {
             throw new TypeError('Cannot invoke "java.util.List.get(int)" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeView.getClipboardItems()" is null');
         }
         if (clipboardItems.length === 0) {
             throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
         }
-        const clipboardItem: Selectable = clipboardItems[0];
-        const selectedItems: Array<Selectable> = this.home.getSelectedItems();
+        const clipboardItem = clipboardItems[0];
+        const selectedItems = this.home.getSelectedItems();
         if (clipboardItem instanceof HomePieceOfFurniture) {
-            const clipboardPiece: HomePieceOfFurniture = clipboardItem;
-            const furnitureController: HomeFurnitureController = new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
-            const materials: HomeMaterial[] | null = clipboardPiece.getModelMaterials();
+            const clipboardPiece = clipboardItem;
+            const furnitureController = new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
+            const materials = clipboardPiece.getModelMaterials();
             if (materials != null) {
                 furnitureController.getModelMaterialsController().setMaterials(clipboardPiece.getModelMaterials());
                 furnitureController.setPaint(HomeFurnitureController.FurniturePaint.MODEL_MATERIALS);
@@ -1305,12 +1305,12 @@ class HomeController implements Controller {
             } else {
                 furnitureController.setPaint(HomeFurnitureController.FurniturePaint.DEFAULT);
             }
-            const shininess: number | null = clipboardPiece.getShininess();
+            const shininess = clipboardPiece.getShininess();
             furnitureController.setShininess(shininess == null ? HomeFurnitureController.FurnitureShininess.DEFAULT : (shininess === 0 ? HomeFurnitureController.FurnitureShininess.MATT : HomeFurnitureController.FurnitureShininess.SHINY));
             furnitureController.modifyFurniture();
         } else if (clipboardItem instanceof Wall) {
-            const clipboardWall: Wall = clipboardItem;
-            const wallController: WallController = new WallController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
+            const clipboardWall = clipboardItem;
+            const wallController = new WallController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             if (clipboardWall.getLeftSideColor() != null) {
                 wallController.setLeftSideColor(clipboardWall.getLeftSideColor());
                 wallController.setLeftSidePaint(WallController.WallPaint.COLORED);
@@ -1338,8 +1338,8 @@ class HomeController implements Controller {
             wallController.setTopPaint(clipboardWall.getTopColor() != null ? WallController.WallPaint.COLORED : WallController.WallPaint.DEFAULT);
             wallController.modifyWalls();
         } else if (clipboardItem instanceof Room) {
-            const clipboardRoom: Room = clipboardItem;
-            const roomController: RoomController = new RoomController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
+            const clipboardRoom = clipboardItem;
+            const roomController = new RoomController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             if (clipboardRoom.getFloorColor() != null) {
                 roomController.setFloorColor(clipboardRoom.getFloorColor());
                 roomController.setFloorPaint(RoomController.RoomPaint.COLORED);
@@ -1362,8 +1362,8 @@ class HomeController implements Controller {
             roomController.setCeilingShininess(clipboardRoom.getCeilingShininess());
             roomController.modifyRooms();
         } else if (clipboardItem instanceof Polyline) {
-            const clipboardPolyline: Polyline = clipboardItem;
-            const polylineController: PolylineController = new PolylineController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
+            const clipboardPolyline = clipboardItem;
+            const polylineController = new PolylineController(this.home, this.preferences, this.viewFactory, this.contentManager, undoSupport);
             polylineController.setThickness(clipboardPolyline.getThickness());
             polylineController.setJoinStyle(clipboardPolyline.getJoinStyle());
             polylineController.setCapStyle(clipboardPolyline.getCapStyle());
@@ -1375,10 +1375,10 @@ class HomeController implements Controller {
             polylineController.setColor(clipboardPolyline.getColor());
             polylineController.modifyPolylines();
         } else if (clipboardItem instanceof Label) {
-            const clipboardLabel: Label = clipboardItem;
-            const labelController: LabelController = new LabelController(this.home, this.preferences, this.viewFactory, undoSupport);
+            const clipboardLabel = clipboardItem;
+            const labelController = new LabelController(this.home, this.preferences, this.viewFactory, undoSupport);
             labelController.setColor(clipboardLabel.getColor());
-            const labelStyle: TextStyle | null = clipboardLabel.getStyle();
+            const labelStyle = clipboardLabel.getStyle();
             if (labelStyle != null) {
                 labelController.setAlignment(labelStyle.getAlignment());
                 labelController.setFontName(labelStyle.getFontName());
@@ -1398,7 +1398,7 @@ class HomeController implements Controller {
      * Returns the transfer data matching the requested types, of the transferable views of the child controllers.
      */
     public createTransferData(observer: TransferableView.TransferObserver, ...dataTypes: TransferableView.DataType[]): void {
-        const data: Array<unknown> = [];
+        const data: unknown[] = [];
         for (const dataType of dataTypes) {
             if (this.childControllers == null) {
                 this.childControllers = [this.getFurnitureCatalogController(), this.getFurnitureController(), this.getPlanController(), this.getHomeController3D()];
@@ -1416,7 +1416,7 @@ class HomeController implements Controller {
     /**
      * Deletes the selection in the focused component.
      */
-    public delete() {
+    public delete(): void {
         if (this.focusedView === this.getFurnitureCatalogController().getView()) {
             if (this.getView().confirmDeleteCatalogSelection()) {
                 this.getFurnitureCatalogController().deleteSelection();
@@ -1431,7 +1431,7 @@ class HomeController implements Controller {
     /**
      * Updates actions when focused view changed.
      */
-    public focusedViewChanged(focusedView: View) {
+    public focusedViewChanged(focusedView: View): void {
         this.focusedView = focusedView;
         this.enableActionsBoundToSelection();
         this.enablePasteAction();
@@ -1443,7 +1443,7 @@ class HomeController implements Controller {
     /**
      * Selects everything in the focused component.
      */
-    public selectAll() {
+    public selectAll(): void {
         if (this.focusedView === this.getFurnitureController().getView()) {
             this.getFurnitureController().selectAll();
         } else if (this.focusedView === this.getPlanController().getView() || this.focusedView === this.getHomeController3D().getView()) {
@@ -1523,7 +1523,7 @@ class HomeController implements Controller {
      * Updates user preferences <code>recentHomes</code> and writes preferences. The recorder's exists() is erased in the JS edition
      * (SweetHome3DJSweetAdapter.java:157): no home exists, so every recent home is dropped.
      */
-    private updateUserPreferencesRecentHomes(recentHomes: Array<string>): void {
+    private updateUserPreferencesRecentHomes(recentHomes: string[]): void {
         if (this.application != null) {
             recentHomes.splice(0, recentHomes.length);
             this.preferences.setRecentHomes(recentHomes);
@@ -1533,7 +1533,7 @@ class HomeController implements Controller {
     /**
      * Returns a list of displayable recent homes: none, as the recorder's exists() is erased in the JS edition.
      */
-    public getRecentHomes(): Array<string> {
+    public getRecentHomes(): string[] {
         if (this.application != null) {
             this.getView().setEnabled(HomeView.ActionType.DELETE_RECENT_HOMES, false);
         }
@@ -1566,7 +1566,7 @@ class HomeController implements Controller {
         if (this.application == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomeApplication.getHomes()" because "this.application" is null');
         }
-        const application: HomeApplication = this.application;
+        const application = this.application;
         for (const home of application.getHomes()) {
             Objects.requireTarget(home, "com.eteks.sweethome3d.model.Home.isModified()", "home");
             if (home.isModified() || home.isRecovered() || home.isRepaired()) {
@@ -1625,7 +1625,7 @@ class HomeController implements Controller {
                 actionKey = null;
             }
             if (actionKey != null && !this.preferences.isActionTipIgnored(actionKey)) {
-                const tipKey: string = actionKey;
+                const tipKey = actionKey;
                 this.getView().invokeLater((): void => {
                     if (this.getView().showActionTipMessage(tipKey)) {
                         this.preferences.setActionTipIgnored(tipKey);
@@ -1665,19 +1665,19 @@ class HomeController implements Controller {
     }
 
     private toggleBackgroundImageVisibility(presentationName: string): void {
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
+        const selectedLevel = this.home.getSelectedLevel();
         HomeController.doToggleBackgroundImageVisibility(this.home);
         this.getUndoableEditSupport().postEdit(new HomeController.BackgroundImageVisibilityTogglingUndoableEdit(this.home, this.preferences, presentationName, selectedLevel));
     }
 
     /** Package-private in Java: the undoable edits of the background image call it. */
     static doToggleBackgroundImageVisibility(home: Home): void {
-        const selectedLevel: Level | null = home.getSelectedLevel();
-        const oldImage: BackgroundImage | null = selectedLevel != null ? selectedLevel.getBackgroundImage() : home.getBackgroundImage();
+        const selectedLevel = home.getSelectedLevel();
+        const oldImage = selectedLevel != null ? selectedLevel.getBackgroundImage() : home.getBackgroundImage();
         if (oldImage == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.BackgroundImage.getImage()" because "backgroundImage" is null');
         }
-        const backgroundImage: BackgroundImage = new BackgroundImage(oldImage.getImage(), oldImage.getScaleDistance(),
+        const backgroundImage = new BackgroundImage(oldImage.getImage(), oldImage.getScaleDistance(),
             oldImage.getScaleDistanceXStart(), oldImage.getScaleDistanceYStart(), oldImage.getScaleDistanceXEnd(), oldImage.getScaleDistanceYEnd(),
             oldImage.getXOrigin(), oldImage.getYOrigin(), !oldImage.isVisible());
         if (selectedLevel != null) {
@@ -1691,7 +1691,7 @@ class HomeController implements Controller {
      * Deletes the background image of the selected level or of the home.
      */
     public deleteBackgroundImage(): void {
-        const selectedLevel: Level | null = this.home.getSelectedLevel();
+        const selectedLevel = this.home.getSelectedLevel();
         let oldImage: BackgroundImage | null;
         if (selectedLevel != null) {
             oldImage = selectedLevel.getBackgroundImage();
@@ -1707,8 +1707,8 @@ class HomeController implements Controller {
      * Zooms out in plan.
      */
     public zoomOut(): void {
-        const planController: PlanController = this.getPlanController();
-        const newScale: number = Math.fround(planController.getScale() / 1.5);
+        const planController = this.getPlanController();
+        const newScale = Math.fround(planController.getScale() / 1.5);
         planController.setScale(newScale);
         planController.getView().makeSelectionVisible();
     }
@@ -1717,8 +1717,8 @@ class HomeController implements Controller {
      * Zooms in in plan.
      */
     public zoomIn(): void {
-        const planController: PlanController = this.getPlanController();
-        const newScale: number = Math.fround(planController.getScale() * 1.5);
+        const planController = this.getPlanController();
+        const newScale = Math.fround(planController.getScale() * 1.5);
         planController.setScale(newScale);
         planController.getView().makeSelectionVisible();
     }
@@ -1728,8 +1728,8 @@ class HomeController implements Controller {
      * (SweetHome3DJSweetAdapter.java:546).
      */
     public storeCamera(): void {
-        const now: string = new Date().toLocaleDateString(this.preferences.getLanguage().replace("_", "-"));
-        const name: string | null = this.getView().showStoreCameraDialog(now);
+        const now = new Date().toLocaleDateString(this.preferences.getLanguage().replace("_", "-"));
+        const name = this.getView().showStoreCameraDialog(now);
         if (name != null) {
             this.getHomeController3D().storeCamera(name);
         }
@@ -1739,7 +1739,7 @@ class HomeController implements Controller {
      * Prompts stored cameras in home to be deleted and deletes the ones selected by the user.
      */
     public deleteCameras(): void {
-        const deletedCameras: Array<Camera> | null = this.getView().showDeletedCamerasDialog();
+        const deletedCameras = this.getView().showDeletedCamerasDialog();
         if (deletedCameras != null) {
             this.getHomeController3D().deleteCameras(deletedCameras);
         }
@@ -1811,10 +1811,10 @@ namespace HomeController {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.UserPreferencesChangeListener";
 
         // The preferences being written, as Java's static set
-        private static readonly writingPreferences: Array<UserPreferences> = [];
+        private static readonly writingPreferences: UserPreferences[] = [];
 
         public writePreferences(controller: HomeController): void {
-            const writing: Array<UserPreferences> = UserPreferencesChangeListener.writingPreferences;
+            const writing = UserPreferencesChangeListener.writingPreferences;
             if (writing.indexOf(controller.preferences) < 0) {
                 writing.push(controller.preferences);
                 // Write preferences later once all catalog modifications are notified
@@ -1904,7 +1904,7 @@ namespace HomeController {
         }
 
         public propertyChange(ev: PropertyChangeEvent): void {
-            const undoManager: javax.swing.undo.UndoManager = this.homeController.undoManager;
+            const undoManager = this.homeController.undoManager;
             this.homeController.getView().setUndoRedoName(undoManager.canUndo() ? undoManager.getUndoPresentationName() : null,
                 undoManager.canRedo() ? undoManager.getRedoPresentationName() : null);
         }

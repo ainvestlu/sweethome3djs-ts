@@ -172,7 +172,7 @@ class FurnitureCatalogController implements Controller {
     }
 
     /** Adds dropped files to catalog. */
-    public dropFiles(importableModels: Array<string | null>): void {
+    public dropFiles(importableModels: (string | null)[]): void {
         if (this.preferences == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getFurnitureCatalog()" because "this.preferences" is null');
         }

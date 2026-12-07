@@ -46,12 +46,7 @@ export function listProblems(list, core) {
  */
 export function strictProblems(root, files) {
   if (files.length === 0) return [];
-  const configPath = join(root, CONFIG);
-  const read = ts.readConfigFile(configPath, ts.sys.readFile);
-  if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
-  const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
-  const options = { ...parsed.options, strict: true, noEmit: true, types: [] };
-  const program = ts.createProgram({ rootNames: parsed.fileNames, options });
+  const program = strictProgram(root);
   const listed = new Set(files.map((f) => resolve(root, f)));
   const out = [];
   for (const sf of program.getSourceFiles()) {
@@ -61,6 +56,60 @@ export function strictProblems(root, files) {
       const rel = relative(root, sf.fileName).split(sep).join('/');
       out.push(`${rel}:${line + 1}:${character + 1} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
     }
+  }
+  return out;
+}
+
+/** The program of <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`. */
+function strictProgram(root) {
+  const configPath = join(root, CONFIG);
+  const read = ts.readConfigFile(configPath, ts.sys.readFile);
+  if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
+  const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
+  const options = { ...parsed.options, strict: true, noEmit: true, types: [] };
+  return ts.createProgram({ rootNames: parsed.fileNames, options });
+}
+
+/**
+ * The style of the listed files that only the compiler can judge (AP-T5, batch 2), as `path:line: <label>`, over the same program
+ * as strictProblems: a method or function with a body and no return type (`: void` included: the signature says what a call gives);
+ * `Array<T>` where `T[]` is the form (a union is `(A | B)[]`); a local declared `const x: T = <expression>` whose initializer already
+ * has the type `T` the checker would infer for `const x = <expression>` (a `let` widens a literal, a `const` keeps it); an annotation
+ * that widens or narrows is kept. PlanController.ts is exempt until batch 3.
+ */
+export function styleProblems(root, files) {
+  if (files.length === 0) return [];
+  const program = strictProgram(root);
+  const checker = program.getTypeChecker();
+  const listed = new Set(files.map((f) => resolve(root, f)));
+  const out = [];
+  for (const sf of program.getSourceFiles()) {
+    if (!listed.has(resolve(sf.fileName))) continue;
+    const rel = relative(root, sf.fileName).split(sep).join('/');
+    if (rel === PLAN_CONTROLLER) continue;
+    const add = (node, label) => out.push(`${rel}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}: ${label}`);
+    const visit = (n) => {
+      if ((ts.isMethodDeclaration(n) || ts.isFunctionDeclaration(n)) && n.body && !n.type) add(n, 'method without a return type');
+      if (ts.isTypeReferenceNode(n) && n.typeName.getText(sf) === 'Array' && n.typeArguments && n.typeArguments.length === 1) add(n, 'Array<T> type');
+      if (ts.isVariableDeclaration(n) && n.type && n.initializer && ts.isIdentifier(n.name) && ts.isVariableDeclarationList(n.parent)
+          && !ts.isForOfStatement(n.parent.parent) && !ts.isForInStatement(n.parent.parent)) {
+        const init = checker.getTypeAtLocation(n.initializer);
+        const inferred = n.parent.flags & ts.NodeFlags.Const ? init : checker.getWidenedType(checker.getBaseTypeOfLiteralType(init));
+        // an initializer that takes its type from the annotation (`new Map()` is a Map<any, any> alone, `(x) => ...` has an implicit any,
+        // `[]` is never[], a generic call infers from the expected type) is not the same type once the annotation is gone
+        let init0 = n.initializer;
+        while (ts.isParenthesizedExpression(init0) || ts.isAsExpression(init0)) init0 = init0.expression;
+        const madeType = checker.getTypeAtLocation(init0);
+        const generic = (ts.isCallExpression(init0) || ts.isNewExpression(init0)) && !init0.typeArguments
+          && ((checker.getResolvedSignature(init0)?.declaration?.typeParameters?.length ?? 0) > 0
+            || (madeType.target?.typeParameters?.length ?? 0) > 0);
+        const takesContext = generic || ts.isArrowFunction(init0) || ts.isFunctionExpression(init0) || ts.isObjectLiteralExpression(init0)
+          || ts.isArrayLiteralExpression(init0);
+        if (!takesContext && checker.getTypeFromTypeNode(n.type) === inferred) add(n, 'local annotation the initializer already has');
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
   }
   return out;
 }
@@ -175,7 +224,7 @@ function main(argv) {
   let problems;
   if (mode === '--check') {
     problems = listProblems(list, core);
-    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list)];
+    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
     problems = historyProblems(root, list, core);

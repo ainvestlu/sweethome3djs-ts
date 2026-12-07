@@ -27,7 +27,7 @@ class HomeFurnitureController implements Controller {
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
     /** Java's <code>Collections.emptyList()</code> of the presets of an empty selection, which tells another message from an ArrayList's when it is indexed. */
-    private static readonly EMPTY_PRESETS: Array<Transformation[]> = [];
+    private static readonly EMPTY_PRESETS: Transformation[][] = [];
 
     /** The characters of Java's <code>\s</code>, which are not JavaScript's. */
     private static readonly JAVA_WHITESPACE: RegExp = /[ \t\n\x0B\f\r]+/;
@@ -104,7 +104,7 @@ class HomeFurnitureController implements Controller {
 
     private modelPresetTransformationsNames: string[] = [];
 
-    private modelPresetTransformations: Array<Transformation[]> = HomeFurnitureController.EMPTY_PRESETS;
+    private modelPresetTransformations: Transformation[][] = HomeFurnitureController.EMPTY_PRESETS;
 
     private color: number | null = null;
 
@@ -269,7 +269,7 @@ class HomeFurnitureController implements Controller {
 
     /** Updates edited properties from selected furniture in the home edited by this controller. */
     protected updateProperties(): void {
-        const selectedFurniture: HomePieceOfFurniture[] = Home.getFurnitureSubList(this.home.getSelectedItems());
+        const selectedFurniture = Home.getFurnitureSubList(this.home.getSelectedItems());
         const textureController = this.getTextureController();
         const modelMaterialsController = this.getModelMaterialsController();
         if (selectedFurniture.length === 0) {
@@ -324,7 +324,7 @@ class HomeFurnitureController implements Controller {
         } else {
             // Search the common properties among selected furniture
             const firstPiece = selectedFurniture[0];
-            let icon: Content | null = firstPiece.getIcon();
+            let icon = firstPiece.getIcon();
             if (icon != null) {
                 for (let i = 1; i < selectedFurniture.length; i++) {
                     if (!Objects.equals(icon, selectedFurniture[i].getIcon())) {
@@ -335,7 +335,7 @@ class HomeFurnitureController implements Controller {
             }
             this.setIcon(icon);
 
-            let name: string | null = firstPiece.getName();
+            let name = firstPiece.getName();
             if (name != null) {
                 for (let i = 1; i < selectedFurniture.length; i++) {
                     if (name !== selectedFurniture[i].getName()) {
@@ -348,7 +348,7 @@ class HomeFurnitureController implements Controller {
 
             this.setNameVisible(HomeFurnitureController.commonValue(selectedFurniture, (piece) => piece.isNameVisible()));
 
-            let description: string | null = firstPiece.getDescription();
+            let description = firstPiece.getDescription();
             if (description != null) {
                 for (let i = 1; i < selectedFurniture.length; i++) {
                     if (description !== selectedFurniture[i].getDescription()) {
@@ -373,7 +373,7 @@ class HomeFurnitureController implements Controller {
                 this.setAdditionalProperties(null);
             }
 
-            let priceEditable: boolean = this.preferences.getCurrency() != null;
+            let priceEditable = this.preferences.getCurrency() != null;
             if (priceEditable) {
                 for (const piece of selectedFurniture) {
                     if (piece instanceof HomeFurnitureGroup) {
@@ -385,7 +385,7 @@ class HomeFurnitureController implements Controller {
             this.priceEditable = priceEditable;
 
             if (priceEditable) {
-                let price: Big | null = firstPiece.getPrice();
+                let price = firstPiece.getPrice();
                 if (price != null) {
                     for (let i = 1; i < selectedFurniture.length; i++) {
                         if (!HomeFurnitureController.bigEquals(price, selectedFurniture[i].getPrice())) {
@@ -397,7 +397,7 @@ class HomeFurnitureController implements Controller {
                 this.setPrice(price, false);
 
                 this.valueAddedTaxPercentageEditable = this.preferences.isValueAddedTaxEnabled();
-                let valueAddedTaxPercentage: Big | null = firstPiece.getValueAddedTaxPercentage();
+                let valueAddedTaxPercentage = firstPiece.getValueAddedTaxPercentage();
                 if (valueAddedTaxPercentage != null) {
                     for (let i = 1; i < selectedFurniture.length; i++) {
                         if (!HomeFurnitureController.bigEquals(valueAddedTaxPercentage, selectedFurniture[i].getValueAddedTaxPercentage())) {
@@ -417,7 +417,7 @@ class HomeFurnitureController implements Controller {
             this.setY(HomeFurnitureController.commonValue(selectedFurniture, (piece) => piece.getY()));
             this.setElevation(HomeFurnitureController.commonValue(selectedFurniture, (piece) => piece.getElevation()));
 
-            let basePlanItemEnabled: boolean = !firstPiece.isDoorOrWindow();
+            let basePlanItemEnabled = !firstPiece.isDoorOrWindow();
             for (let i = 1; !basePlanItemEnabled && i < selectedFurniture.length; i++) {
                 if (!selectedFurniture[i].isDoorOrWindow()) {
                     basePlanItemEnabled = true;
@@ -464,7 +464,7 @@ class HomeFurnitureController implements Controller {
 
             const selectedFurnitureWithoutGroups = HomeFurnitureController.getFurnitureWithoutGroups(selectedFurniture);
             const firstPieceExceptGroup = selectedFurnitureWithoutGroups[0];
-            let color: number | null = firstPieceExceptGroup.getColor();
+            let color = firstPieceExceptGroup.getColor();
             if (color != null) {
                 for (let i = 1; i < selectedFurnitureWithoutGroups.length; i++) {
                     if (color !== selectedFurnitureWithoutGroups[i].getColor()) {
@@ -475,7 +475,7 @@ class HomeFurnitureController implements Controller {
             }
             this.setColor(color);
 
-            let texture: HomeTexture | null = firstPieceExceptGroup.getTexture();
+            let texture = firstPieceExceptGroup.getTexture();
             if (texture != null) {
                 for (let i = 1; i < selectedFurnitureWithoutGroups.length; i++) {
                     if (!texture.equals(selectedFurnitureWithoutGroups[i].getTexture())) {
@@ -487,9 +487,9 @@ class HomeFurnitureController implements Controller {
             // Texture management available since version 2.3 only
             textureController.setTexture(texture);
 
-            let modelMaterials: HomeMaterial[] | null = firstPieceExceptGroup.getModelMaterials();
-            let model: Content | null = firstPieceExceptGroup.getModel();
-            let creator: string | null = firstPieceExceptGroup.getCreator();
+            let modelMaterials = firstPieceExceptGroup.getModelMaterials();
+            let model = firstPieceExceptGroup.getModel();
+            let creator = firstPieceExceptGroup.getCreator();
             if (model != null) {
                 for (let i = 1; i < selectedFurnitureWithoutGroups.length; i++) {
                     const piece = selectedFurnitureWithoutGroups[i];
@@ -535,7 +535,7 @@ class HomeFurnitureController implements Controller {
             }
 
             // Allow transformation change only on one piece at a time
-            let modelTransformations: Transformation[] | null = firstPiece.getModelTransformations();
+            let modelTransformations = firstPiece.getModelTransformations();
             if (selectedFurniture.length !== 1
                 || firstPiece instanceof HomeFurnitureGroup) {
                 modelTransformations = null;
@@ -574,7 +574,7 @@ class HomeFurnitureController implements Controller {
                             // String.trim and the regex \s of Java (defect 430)
                             const strings = JavaString.trim(presetTransformations).split(HomeFurnitureController.JAVA_WHITESPACE);
                             if (strings.length % 13 === 0) {
-                                const transformations: Transformation[] = new Array<Transformation>(strings.length / 13);
+                                const transformations = new Array<Transformation>(strings.length / 13);
                                 try {
                                     for (let j = 0; j < strings.length; j += 12) {
                                         const transformationName = strings[j++];
@@ -633,7 +633,7 @@ class HomeFurnitureController implements Controller {
 
             this.setModelMirrored(HomeFurnitureController.commonValue(selectedFurniture, (piece) => piece.isModelMirrored()));
 
-            let lightPowerEditable: boolean = firstPiece instanceof HomeLight;
+            let lightPowerEditable = firstPiece instanceof HomeLight;
             for (let i = 1; lightPowerEditable && i < selectedFurniture.length; i++) {
                 lightPowerEditable = selectedFurniture[i] instanceof HomeLight;
             }
@@ -1165,7 +1165,7 @@ class HomeFurnitureController implements Controller {
         if (width != null) {
             width = Math.fround(width);
         }
-        const adjustedWidth: number | null = width != null
+        const adjustedWidth = width != null
             ? Math.max(width, Math.fround(0.001))
             : null;
         if (adjustedWidth === width
@@ -1213,7 +1213,7 @@ class HomeFurnitureController implements Controller {
         if (depth != null) {
             depth = Math.fround(depth);
         }
-        const adjustedDepth: number | null = depth != null
+        const adjustedDepth = depth != null
             ? Math.max(depth, Math.fround(0.001))
             : null;
         if (adjustedDepth === depth
@@ -1261,7 +1261,7 @@ class HomeFurnitureController implements Controller {
         if (height != null) {
             height = Math.fround(height);
         }
-        const adjustedHeight: number | null = height != null
+        const adjustedHeight = height != null
             ? Math.max(height, Math.fround(0.001))
             : null;
         if (adjustedHeight === height
@@ -1576,13 +1576,13 @@ class HomeFurnitureController implements Controller {
         const selectedFurniture = Home.getFurnitureSubList(oldSelection);
         if (selectedFurniture.length > 0) {
             const editedProperties = this.getAdditionalProperties();
-            let additionalProperties: Array<[string | null, string | Content | null]> | null;
+            let additionalProperties: [string | null, string | Content | null][] | null;
             if (editedProperties == null) {
                 additionalProperties = null;
             } else {
                 // a HashMap<String, Object>, whose iteration order the pieces' changes follow (defect 436)
                 const properties = new Map<string | null, string | Content | null>();
-                const names: Array<string | null> = [];
+                const names: (string | null)[] = [];
                 editedProperties.forEach((value, property) => {
                     if (!properties.has(property.getName())) {
                         names.push(property.getName());
@@ -1654,7 +1654,7 @@ class HomeFurnitureController implements Controller {
             };
 
             // Create an array of modified furniture with their current properties values
-            const modifiedFurniture: HomeFurnitureController.ModifiedPieceOfFurniture[] = selectedFurniture.map((piece) => {
+            const modifiedFurniture = selectedFurniture.map((piece) => {
                 if (piece instanceof HomeLight) {
                     return new HomeFurnitureController.ModifiedLight(piece);
                 } else if (piece instanceof HomeDoorOrWindow) {
@@ -1900,7 +1900,7 @@ namespace HomeFurnitureController {
         readonly nameVisible: boolean | null;
         readonly description: string | null;
         /** The edited properties by name, in the order of Java's HashMap<String, Object> that holds them. */
-        readonly additionalProperties: Array<[string | null, string | Content | null]> | null;
+        readonly additionalProperties: [string | null, string | Content | null][] | null;
         readonly price: Big | null;
         readonly removePrice: boolean;
         readonly valueAddedTaxPercentage: Big | null;
@@ -2232,13 +2232,13 @@ namespace HomeFurnitureController {
 
         private readonly groupFurnitureDepth: number[];
 
-        private readonly groupFurnitureColor: Array<number | null>;
+        private readonly groupFurnitureColor: (number | null)[];
 
-        private readonly groupFurnitureTexture: Array<HomeTexture | null>;
+        private readonly groupFurnitureTexture: (HomeTexture | null)[];
 
-        private readonly groupFurnitureModelMaterials: Array<HomeMaterial[] | null>;
+        private readonly groupFurnitureModelMaterials: (HomeMaterial[] | null)[];
 
-        private readonly groupFurnitureShininess: Array<number | null>;
+        private readonly groupFurnitureShininess: (number | null)[];
 
         public constructor(group: HomeFurnitureGroup) {
             super(group);

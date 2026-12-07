@@ -321,7 +321,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
      * (<code>HomeObject.getPropertyNames</code>, <code>Home.getPropertyNames</code>), and Java's sort first compares the second name
      * with the first (ComparableTimSort.countRunAndMakeAscending), <code>String.compareTo(null)</code>. One name is never compared.
      */
-    private static sortPropertyNames(names: Array<string | null>): void {
+    private static sortPropertyNames(names: (string | null)[]): void {
         if (names.length > 1 && names.indexOf(null) >= 0) {
             throw new TypeError('Cannot read field "value" because "anotherString" is null');
         }

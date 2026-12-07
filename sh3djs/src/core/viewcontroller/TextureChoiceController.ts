@@ -173,7 +173,7 @@ class TextureChoiceController implements Controller {
      * @since 4.4
      */
     public addRecentTexture(texture: TextureImage | null): void {
-        const recentTextures: TextureImage[] = this.preferences.getRecentTextures().slice(0);
+        const recentTextures = this.preferences.getRecentTextures().slice(0);
         for (let i = 0; i < recentTextures.length; i++) {
             // Java evaluates recentTexture.getImage(), then the argument texture.getImage(), and only then calls equals on the first
             // (defect 317: the null checks follow that order)
