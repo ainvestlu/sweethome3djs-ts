@@ -1484,7 +1484,7 @@ class PlanController extends FurnitureController implements Controller {
             }
         }
         if (walls[1] == null){
-            /* sort */((l,c) => { if((<any>c).compare) l.sort((e1,e2)=>(<any>c).compare(e1,e2)); else l.sort(<any>c); })(selectedWalls,new PlanController.PlanController$0(this, walls));
+            { const comparator = new PlanController.PlanController$0(this, walls); selectedWalls.sort((e1, e2) => comparator.compare(e1, e2)); }
             if (selectedWalls.length < 2){
                 throw new IndexOutOfBoundsException("Index 1 out of bounds for length " + selectedWalls.length);
             }
@@ -2572,8 +2572,8 @@ class PlanController extends FurnitureController implements Controller {
                 const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd());
                 const pieceBoundingBox: java.awt.Shape = this.getRotatedRectangle(0, 0, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle - wallAngle);
                 const rotatedBoundingBoxDepth: number = pieceBoundingBox.getBounds2D().getHeight();
-                const relativeCCWToPieceCenterSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(centerLine.relativeCCW(piece.getX(), piece.getY()));
-                const relativeCCWToPointSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(centerLine.relativeCCW(x, y));
+                const relativeCCWToPieceCenterSignum: number = Math.signum(centerLine.relativeCCW(piece.getX(), piece.getY()));
+                const relativeCCWToPointSignum: number = Math.signum(centerLine.relativeCCW(x, y));
                 let distance: number = relativeCCWToPieceCenterSignum * (-referenceWall.getThickness() / 2 + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
                 if (includeBaseboards){
                     if (relativeCCWToPieceCenterSignum > 0 && referenceWall.getLeftSideBaseboard() != null){
@@ -2623,7 +2623,7 @@ class PlanController extends FurnitureController implements Controller {
                                 const adjustingAreaBounds: java.awt.geom.Rectangle2D = adjustingArea.createTransformedArea(rotation).getBounds2D();
                                 const adjustedPiecePathInAreaBounds: java.awt.geom.Rectangle2D = Path2DFloat.createTransformedShape(adjustedPiecePathInArea, rotation).getBounds2D();
                                 if (!adjustingAreaBounds.contains(adjustedPiecePathInAreaBounds)){
-                                    const adjustLeftBorder: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
+                                    const adjustLeftBorder: number = Math.signum(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
                                     xPiece += adjustingAreaBounds.getWidth() * cosWallAngle * adjustLeftBorder;
                                     yPiece += adjustingAreaBounds.getWidth() * sinWallAngle * adjustLeftBorder;
                                 }
@@ -2820,7 +2820,7 @@ class PlanController extends FurnitureController implements Controller {
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
-                const sameSignum: boolean = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha1) === /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha2);
+                const sameSignum: boolean = Math.signum(alpha1) === Math.signum(alpha2);
                 if (Math.abs(Math.fround(alpha1 - alpha2)) > 1.0E-5 && (!sameSignum || Math.fround(Math.abs(alpha1) > Math.abs(alpha2) ? alpha1 / alpha2 : alpha2 / alpha1) > 1.004)){
                     const beta1: number = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
                     const beta2: number = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
@@ -3982,7 +3982,7 @@ class PlanController extends FurnitureController implements Controller {
                                                             let intersectionArea: java.awt.geom.Area = new java.awt.geom.Area(wallPath);
                                                             intersectionArea.intersect(doorArea);
                                                             if (!intersectionArea.isEmpty()){
-                                                                const deeperDoor: HomePieceOfFurniture = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(door);
+                                                                const deeperDoor: HomePieceOfFurniture = door.clone();
                                                                 deeperDoor.setDepthInPlan(deeperDoor.getDepth() + (4 * wall.getThickness()));
                                                                 intersectionArea = new java.awt.geom.Area(wallPath);
                                                                 intersectionArea.intersect(new java.awt.geom.Area(this.getPath$float_A_A(deeperDoor.getPoints())));
@@ -4734,7 +4734,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             return /* asList */[foundPiece].slice(0);
         } else {
-            /* sort */((l,c) => { if((<any>c).compare) l.sort((e1,e2)=>(<any>c).compare(e1,e2)); else l.sort(<any>c); })(foundFurniture,new PlanController.PlanController$7(this));
+            { const comparator = new PlanController.PlanController$7(this); foundFurniture.sort((e1, e2) => comparator.compare(e1, e2)); }
             /* addAll */((l1, l2) => l1.push.apply(l1, l2))(items, foundFurniture);
             {
                 let array = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getWalls();
@@ -5706,7 +5706,7 @@ class PlanController extends FurnitureController implements Controller {
     public toggleItemSelection(item: Selectable) {
         const selectedItems: Array<Selectable> = <any>(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems().slice(0));
         if (/* contains */(selectedItems.indexOf(<any>(item)) >= 0)){
-            /* remove */(a => { let index = a.indexOf(item); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems);
+            selectedItems.splice(selectedItems.indexOf(item), 1); // the item is in the list: the test above
         } else {
             /* add */(selectedItems.push(item)>0);
         }
@@ -6858,7 +6858,7 @@ class PlanController extends FurnitureController implements Controller {
         let previousPathPoint: number[] = null;
         for(const it: java.awt.geom.PathIterator = path.getPathIterator(null); !it.isDone(); it.next()) {{
             const pathPoint: number[] = [0, 0];
-            if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE && (previousPathPoint == null || !/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(pathPoint, previousPathPoint))){
+            if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE && (previousPathPoint == null || !Arrays.equals(pathPoint, previousPathPoint))){
                 let replacePoint: boolean = false;
                 if (removeAlignedPoints && /* size */(<number>pathPoints.length) > 1){
                     const lastLineStartPoint: number[] = /* get */pathPoints[/* size */(<number>pathPoints.length) - 2];
@@ -6873,7 +6873,7 @@ class PlanController extends FurnitureController implements Controller {
                 previousPathPoint = pathPoint;
             }
         };}
-        if (/* size */(<number>pathPoints.length) > 1 && /* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(/* get */pathPoints[0], /* get */pathPoints[/* size */(<number>pathPoints.length) - 1])){
+        if (/* size */(<number>pathPoints.length) > 1 && Arrays.equals(/* get */pathPoints[0], /* get */pathPoints[/* size */(<number>pathPoints.length) - 1])){
             /* remove */pathPoints.splice(/* size */(<number>pathPoints.length) - 1, 1)[0];
         }
         return /* toArray */pathPoints.slice(0);
@@ -10743,10 +10743,10 @@ namespace PlanController {
             this.y = y;
             if (xStart === x){
                 const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(Math.fround(yStart - y)), maxLengthDelta);
-                this.y = Math.fround(yStart + Math.fround(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(y - yStart)));
+                this.y = Math.fround(yStart + Math.fround(magnetizedLength * Math.signum(y - yStart)));
             } else if (yStart === y){
                 const magnetizedLength: number = unit.getMagnetizedLength(Math.abs(Math.fround(xStart - x)), maxLengthDelta);
-                this.x = Math.fround(xStart + Math.fround(magnetizedLength * /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(x - xStart)));
+                this.x = Math.fround(xStart + Math.fround(magnetizedLength * Math.signum(x - xStart)));
             } else {
                 const angleStep: number = 2 * Math.PI / circleSteps;
                 const angle: number = Math.atan2(Math.fround(yStart - y), Math.fround(x - xStart));
@@ -13303,7 +13303,7 @@ namespace PlanController {
                 newDepth = Math.min(Math.max(newDepth, Math.fround(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMinimumLength())), this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit().getMaximumLength());
                 doorOrWindowBoundToWall = newDepth === this.resizedPiece.getDepth();
                 if (this.widthOrDepthResizingActivated){
-                    if (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(java.awt.geom.Line2D.relativeCCW(this.topLeftPoint[0], this.topLeftPoint[1], this.resizePoint[0], this.resizePoint[1], Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) >= 0){
+                    if (Math.signum(java.awt.geom.Line2D.relativeCCW(this.topLeftPoint[0], this.topLeftPoint[1], this.resizePoint[0], this.resizePoint[1], Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) >= 0){
                         newDepth = this.resizedPiece.getDepth();
                     } else {
                         newWidth = this.resizedPiece.getWidth();
@@ -13835,7 +13835,7 @@ namespace PlanController {
                 // Java's float differences, products, sums and casts (PlanController.java:12480-12495, defect 513); the sign of the products' difference needs no round of the difference
                 const angleMouseMove: number = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - y), Math.fround(x - this.selectedCamera.getX())));
                 let deltaYaw: number = Math.fround(this.angleLastMouseMove - angleMouseMove);
-                const orientation: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
+                const orientation: number = Math.signum(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
                     - Math.fround(Math.fround(this.yLastMouseMove - this.selectedCamera.getY()) * Math.fround(x - this.selectedCamera.getX())));
                 if (orientation < 0 && deltaYaw > 0){
                     deltaYaw = Math.fround(deltaYaw - Math.fround(Math.PI * 2.0));
@@ -14219,7 +14219,7 @@ namespace PlanController {
                 const distanceToDimensionLine: number = <number>java.awt.geom.Line2D.ptLineDist(this.newDimensionLine.getXStart(), this.newDimensionLine.getYStart(), this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd(), x, y);
                 if (this.newDimensionLine.getLength() > 0){
                     const relativeCCW: number = java.awt.geom.Line2D.relativeCCW(this.newDimensionLine.getXStart(), this.newDimensionLine.getYStart(), this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd(), x, y);
-                    this.newDimensionLine.setOffset(-/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(relativeCCW) * distanceToDimensionLine);
+                    this.newDimensionLine.setOffset(-Math.signum(relativeCCW) * distanceToDimensionLine);
                 }
             } else {
                 let newX: number;
@@ -14852,7 +14852,7 @@ namespace PlanController {
                 relativeCCW = java.awt.geom.Line2D.relativeCCW(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXStart() + Math.cos(this.selectedDimensionLine.getPitch()), this.selectedDimensionLine.getYStart() + Math.sin(this.selectedDimensionLine.getPitch()), newX, newY);
             }
             let newOffset: number;
-            newOffset = -/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(relativeCCW) * distanceToDimensionLine;
+            newOffset = -Math.signum(relativeCCW) * distanceToDimensionLine;
             this.selectedDimensionLine.setOffset(newOffset);
             this.__parent.getView().makePointVisible(x, y);
         }
@@ -17427,7 +17427,7 @@ namespace PlanController {
                         }
                     }
                     if (/* size */(<number>roomSideWalls.length) > 0){
-                        /* sort */((l,c) => { if((<any>c).compare) l.sort((e1,e2)=>(<any>c).compare(e1,e2)); else l.sort(<any>c); })(roomSideWalls,new WallDrawingState.WallDrawingState$0(this, sidePoint));
+                        { const comparator = new WallDrawingState.WallDrawingState$0(this, sidePoint); roomSideWalls.sort((e1, e2) => comparator.compare(e1, e2)); }
                         /* addAll */((l1, l2) => l1.push.apply(l1, l2))(this.newWalls, roomSideWalls);
                         lastWall = /* get */roomSideWalls[/* size */(<number>roomSideWalls.length) - 1];
                     } else {
@@ -17501,7 +17501,7 @@ namespace PlanController {
                     this.setEditionActivated(true);
                 } else if (/* currentTimeMillis */Date.now() - this.lastWallCreationTime < 300){
                     if (/* size */(<number>this.newWalls.length) > 1){
-                        /* remove */(a => { let index = a.indexOf(this.newWall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.newWalls);
+                        this.newWalls.splice(this.newWalls.indexOf(this.newWall), 1); // every new wall was added to the list when it was made
                         this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.deleteWall(this.newWall);
                     }
                     this.validateDrawnWalls();
@@ -17653,7 +17653,7 @@ namespace PlanController {
         public escape() {
             if (this.newWall != null){
                 this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.deleteWall(this.newWall);
-                /* remove */(a => { let index = a.indexOf(this.newWall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.newWalls);
+                this.newWalls.splice(this.newWalls.indexOf(this.newWall), 1); // every new wall was added to the list when it was made
             }
             this.validateDrawnWalls();
         }
@@ -18411,7 +18411,7 @@ namespace PlanController {
                     const previousSideLength: number = this.getRoomSideLength(this.newRoom, roomPoints.length - 2);
                     if (diagonalLength >= sideLength && diagonalLength <= sideLength + previousSideLength){
                         const cosAngle: number = Math.fround(Math.fround(Math.fround(Math.fround(sideLength * sideLength) + Math.fround(previousSideLength * previousSideLength)) - Math.fround(diagonalLength * diagonalLength)) / Math.fround(2 * sideLength * previousSideLength));
-                        sideAngle = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
+                        sideAngle = Math.signum(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
                         sideAngle -= Math.atan2(Math.fround(roomPoints[roomPoints.length - 3][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
                         newX = previousPoint[0] + sideLength * Math.cos(sideAngle);
                         newY = previousPoint[1] - sideLength * Math.sin(sideAngle);
@@ -19146,7 +19146,7 @@ namespace PlanController {
             super.enter();
             this.selectedPolyline = <Polyline><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             this.polylines = <any>(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getPolylines().slice(0));
-            /* remove */(a => { let index = a.indexOf(this.selectedPolyline); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.polylines);
+            this.polylines.splice(this.polylines.indexOf(this.selectedPolyline), 1); // the selected polyline is one of the home's
             const margin: number = this.__parent.getIndicatorMargin();
             this.polylinePointIndex = this.selectedPolyline.getPointIndexAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), margin);
             const polylinePoints: number[][] = this.selectedPolyline.getPoints();

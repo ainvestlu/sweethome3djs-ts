@@ -27420,3 +27420,387 @@ new
 select d1
 press 100 100
 call state.getDimensionLineAngle
+@ a dimension line drawn without magnetism or alignment goes where the mouse goes, and turns when it passes over its start (coverage)
+prefs magnetism=false
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 100 100
+press 100 100
+move 100 100
+move 150 100
+move 50 100
+move 40 90
+click 40 90
+state
+escape
+@ a double press before any move in the dimension line drawing state, outside any wall, goes back to the creation state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+call c.pressMouse 10 10 2 false false false false
+state
+@ a press with the duplication key in the dimension line creation mode creates a line at the point (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 30 30
+press 30 30 dup
+state
+undo
+@ a room whose side has no length shows an angle of 0 and a polyline segment too (coverage)
+prefs magnetism=false
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 10 10
+escape
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 10 10
+escape
+state
+@ the alignment activated while a room is drawn moves its last point as the mouse did (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 40
+call c.setAlignmentActivated true
+click 100 40
+call c.setAlignmentActivated false
+escape
+state
+@ the name of a room moved by the mouse with the alignment activated, released then undone (coverage)
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+new
+listen home
+select r1
+press 200 110 align
+move 230 120
+call c.setAlignmentActivated false
+move 260 150
+call c.setAlignmentActivated true
+release 260 150
+state
+undo
+state
+@ the area of a room moved by the mouse with the alignment activated (coverage)
+room r1 0,0;400,0;400,300;0,300
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 150 align
+move 230 160
+call c.setAlignmentActivated false
+move 260 190
+call c.setAlignmentActivated true
+release 260 190
+state
+@ the name of a room rotated by the mouse with the alignment toggled (coverage)
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+new
+listen home
+select r1
+press 200 98
+move 230 90
+call c.setAlignmentActivated true
+move 260 70
+call c.setAlignmentActivated false
+release 260 70
+state
+@ a label rotated by the mouse with the alignment toggled (coverage)
+label lb1 Note 100 100
+new
+listen home
+select lb1
+press 100 88
+move 130 80
+call c.setAlignmentActivated true
+move 150 60
+call c.setAlignmentActivated false
+release 150 60
+state
+@ a room point resized by the mouse with the alignment activated (coverage)
+room r1 0,0;400,0;400,300;0,300
+new
+listen home
+select r1
+press 400 300 align
+move 430 330
+move 460 340
+release 460 340
+state
+@ the magnetism toggled while a dimension line height is resized (coverage)
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 306 54
+move 306 30
+call c.toggleMagnetism true
+move 306 10
+release 306 10
+state
+@ typed values that are null count as 0 in the dimension line drawing state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 20 20
+press 20 20
+call c.setEditionActivated true
+call c.updateEditableProperty e:X null
+call c.updateEditableProperty e:Y null
+move 120 20
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH null
+call c.updateEditableProperty e:ANGLE null
+call c.pressMouse 120 20 1 false false false false
+call c.setEditionActivated true
+call c.updateEditableProperty e:OFFSET null
+state
+escape
+@ typed values that are null count as 0 in the room drawing state, and a diagonal of a collinear room has the angle 0 (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 0 0
+press 0 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:X null
+call c.updateEditableProperty e:Y null
+move 100 0
+click 100 0
+move 200 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH null
+call c.updateEditableProperty e:DIAGONAL null
+call c.updateEditableProperty e:ANGLE null
+call c.updateEditableProperty e:LENGTH 100
+call c.updateEditableProperty e:DIAGONAL 150
+state
+escape
+@ the toggled magnetism moves the room being drawn again, and none moves before its first point (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 0 0
+call c.toggleMagnetism true
+press 0 0
+move 100 0
+call c.toggleMagnetism false
+call c.toggleMagnetism true
+escape
+state
+@ typed values that are null count as 0 in the polyline drawing state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 0 0
+press 0 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:X null
+call c.updateEditableProperty e:Y null
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH null
+call c.updateEditableProperty e:ANGLE null
+state
+escape
+@ the offset of a dimension line drawn takes the sign of 0 for a point on the line, and so does the offset state (coverage)
+dim d9 0 0 100 0 5
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 0 40
+press 0 40
+move 100 40
+click 100 40
+move 50 40
+click 50 40
+state
+mode SELECTION
+select d9
+press 50 5
+move 60 0
+move 70 0
+release 70 0
+state
+@ a mouse on the abscissa of the start of an elevation dimension line still turns its pitch (coverage)
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 300 60
+move 300 90
+release 300 90
+state
+@ a mouse on the abscissa of the middle of a room name still turns it (coverage)
+room r1 0,0;400,0;400,300;0,300
+call r1.setName s:Kitchen
+new
+listen home
+select r1
+press 200 98
+move 200 50
+release 200 50
+state
+@ a mouse on the abscissa of the middle of a room area still turns it (coverage)
+room r1 0,0;400,0;400,300;0,300
+call r1.setAreaVisible true
+new
+listen home
+select r1
+press 200 138
+move 200 100
+release 200 100
+state
+@ a mouse on the abscissa of a label still turns it (coverage)
+label lb1 Note 100 100
+new
+listen home
+select lb1
+press 100 88
+move 100 50
+release 100 50
+state
+@ a mouse on the abscissa of the compass still turns it (coverage)
+call compass.setX 700
+call compass.setY 100
+call compass.setDiameter 80
+new
+listen home
+select compass
+press 700 142
+move 700 200
+release 700 200
+state
+@ the overloads of the private helpers answer null arguments as Java does: the float arrays of computeIntersection and getDimensionLineBetweenPoints, the pieces of isIntersectionEmpty (coverage)
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 140 100 0 0
+wall w1 0 0 100 0 7.5 250
+new
+call c.computeIntersection null fa:0,0 fa:0,0 fa:0,0
+call c.computeIntersection fa:0,0 null fa:0,0 fa:0,0
+call c.computeIntersection fa:0,0 fa:0,0 null fa:0,0
+call c.computeIntersection fa:0,0 fa:0,0 fa:0,0 null
+call c.getDimensionLineBetweenPoints null fa:0,0 5 1 true
+call c.getDimensionLineBetweenPoints fa:0,0 null 5 1 true
+call c.getDimensionLineBetweenPoints null fa:0,0 5 true
+call c.getDimensionLineBetweenPoints fa:0,0 null 5 true
+call c.isIntersectionEmpty null i:p2 0 0
+call c.isIntersectionEmpty null i:w1 0 0
+call c.isIntersectionEmpty i:p1 i:p2 0 0
+call c.isIntersectionEmpty i:p1 i:w1 0 0
+@ the overloads of the selection helpers answer null lists as Java does (coverage)
+new
+call c.selectItems null
+call c.selectItems null true
+call c.selectAndShowItems null
+call c.selectAndShowItems null true
+@ the start and the end of a wall joined to a wall that is joined back at both ends move the joined wall's matching point (coverage)
+wall w1 0 0 100 0 7.5 250
+wall w2 100 0 0 0 7.5 250
+call w1.setWallAtStart i:w2
+call w1.setWallAtEnd i:w2
+call w2.setWallAtStart i:w1
+call w2.setWallAtEnd i:w1
+new
+listen home
+call c.moveWallStartPoint i:w1 5 5 true
+call c.moveWallEndPoint i:w1 95 5 true
+state
+@ the start and the end of a wall joined start to start and end to end with a wall of the same points move that wall's points (coverage)
+wall w1 0 0 100 0 7.5 250
+wall w2 0 0 100 0 7.5 250
+call w1.setWallAtStart i:w2
+call w1.setWallAtEnd i:w2
+call w2.setWallAtStart i:w1
+call w2.setWallAtEnd i:w1
+new
+listen home
+call c.moveWallStartPoint i:w1 5 5 true
+call c.moveWallEndPoint i:w1 95 5 true
+state
+@ the selection of a point where two rooms overlap prefers the room whose ceiling is visible (coverage)
+room r1 0,0;200,0;200,200;0,200
+room r2 50,50;250,50;250,250;50,250
+call r2.setCeilingVisible false
+new
+listen home
+click 100 100
+state
+@ a click on a piece of a selected furniture group with the base plan locked selects the piece (coverage)
+piece p1 60 40 80 100 100 0 0
+piece p2 60 40 80 180 100 0 0
+group g1 Group p1 p2
+lock true
+new
+listen home
+select g1
+click 100 100
+state
+call c.getSelectableItemsAt 100 100 false false
+call c.getSelectableItemsAt 100 100 true false
+@ the arc extent of a wall without arc or with one is posted as Java posts a Float (coverage)
+wall w1 0 0 100 0 7.5 250
+wall w2 0 0 100 100 7.5 250 arc=0.5
+new
+listen home
+call c.postWallArcExtent i:w1 0.5
+call c.postWallArcExtent i:w1 null
+call c.postWallArcExtent i:w2 null
+call c.postWallArcExtent i:w2 0.5
+undo
+state
+@ the angle of a wall asked of the wall drawing state with no wall answers Java's exception (coverage)
+new
+mode WALL_CREATION
+move 10 10
+press 10 10
+move 100 10
+call state.getWallAngleInDegrees null 5
+call state.getWallAngleInDegrees null
+@ a wall drawn around a room along an existing wall of arc 0 keeps it (coverage)
+room r1 0,0;200,0;200,200;0,200
+wall w0 0 0 200 0 7.5 250 arc=0
+new
+listen home
+mode WALL_CREATION
+dblclick 100 100
+state
+@ the first point of a closed polyline resized with the magnetism uses the last point as its predecessor (coverage)
+poly pl1 0,0;100,0;100,100;0,100 thickness=2 closed=true
+new
+listen home
+select pl1
+press 0 0 align
+move 20 20
+move 40 30
+release 40 30
+state
+@ the overloads of addFurniture, postCreateRooms and postCreatePolylines answer null arguments as Java does (coverage)
+piece p1 60 40 80 100 100 0 0
+room r1 0,0;200,0;200,200;0,200
+poly pl1 0,0;100,0;100,100 thickness=2 closed=false
+new
+call c.addFurniture null
+call c.addFurniture null null
+call c.addFurniture list:p1 null
+call c.postCreateRooms null null null false false
+call c.postCreateRooms list:r1 null null false false
+call c.postCreateRooms null ia:0 null false false
+call c.postCreateRooms null null false false
+call c.postCreatePolylines null null null false false
+call c.postCreatePolylines list:pl1 null null false false
+call c.postCreatePolylines null ia:0 null false false
+call c.postCreatePolylines null null false false

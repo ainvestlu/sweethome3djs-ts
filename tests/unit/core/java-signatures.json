@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2500,
+    "callsMatched": 2501,
     "callsDefect": 1,
     "callsUnverified": 67,
     "callsByName": 148,
@@ -1566,7 +1566,7 @@
       {"id":"isNameCenterPointAt(float,float,float)","kind":"method","access":"public","line":1772,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isParallelToWall(com.eteks.sweethome3d.model.Wall)","kind":"method","access":"public","line":1782,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"move(float,float)","kind":"method","access":"public","line":1828,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":1837,"adapter":"kept","scope":"later","ts":"method","calls":8},
+      {"id":"clone()","kind":"method","access":"public","line":1837,"adapter":"kept","scope":"later","ts":"method","calls":9},
       {"id":"getFurnitureComparator(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)","kind":"method","access":"public","static":true,"line":1846,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
