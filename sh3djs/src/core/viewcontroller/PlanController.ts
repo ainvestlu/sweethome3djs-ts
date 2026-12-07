@@ -2756,28 +2756,6 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     /**
-     * Returns the intersection point between the line joining the first two points and
-     * the line joining the two last points.
-     * @param {number} xPoint1
-     * @param {number} yPoint1
-     * @param {number} xPoint2
-     * @param {number} yPoint2
-     * @param {number} xPoint3
-     * @param {number} yPoint3
-     * @param {number} xPoint4
-     * @param {number} yPoint4
-     * @return {float[]}
-     * @private
-     */
-    public static computeIntersection(xPoint1?: any, yPoint1?: any, xPoint2?: any, yPoint2?: any, xPoint3?: any, yPoint3?: any, xPoint4?: any, yPoint4?: any): number[] {
-        if (((typeof xPoint1 === 'number') || xPoint1 === null) && ((typeof yPoint1 === 'number') || yPoint1 === null) && ((typeof xPoint2 === 'number') || xPoint2 === null) && ((typeof yPoint2 === 'number') || yPoint2 === null) && ((typeof xPoint3 === 'number') || xPoint3 === null) && ((typeof yPoint3 === 'number') || yPoint3 === null) && ((typeof xPoint4 === 'number') || xPoint4 === null) && ((typeof yPoint4 === 'number') || yPoint4 === null)) {
-            return <any>PlanController.computeIntersection$float$float$float$float$float$float$float$float(xPoint1, yPoint1, xPoint2, yPoint2, xPoint3, yPoint3, xPoint4, yPoint4);
-        } else if (((xPoint1 != null && xPoint1 instanceof <any>Array && (xPoint1.length == 0 || xPoint1[0] == null ||(typeof xPoint1[0] === 'number'))) || xPoint1 === null) && ((yPoint1 != null && yPoint1 instanceof <any>Array && (yPoint1.length == 0 || yPoint1[0] == null ||(typeof yPoint1[0] === 'number'))) || yPoint1 === null) && ((xPoint2 != null && xPoint2 instanceof <any>Array && (xPoint2.length == 0 || xPoint2[0] == null ||(typeof xPoint2[0] === 'number'))) || xPoint2 === null) && ((yPoint2 != null && yPoint2 instanceof <any>Array && (yPoint2.length == 0 || yPoint2[0] == null ||(typeof yPoint2[0] === 'number'))) || yPoint2 === null) && xPoint3 === undefined && yPoint3 === undefined && xPoint4 === undefined && yPoint4 === undefined) {
-            return <any>PlanController.computeIntersection$float_A$float_A$float_A$float_A(xPoint1, yPoint1, xPoint2, yPoint2);
-        } else throw new Error('invalid overload');
-    }
-
-    /**
      * Attempts to elevate <code>piece</code> depending on the shelf units which surrounds it or the highest piece that includes
      * its bounding box and returns that piece.
      * @see #adjustMagnetizedPieceOfFurniture(HomePieceOfFurniture, float, float)
@@ -3357,25 +3335,7 @@ class PlanController extends FurnitureController implements Controller {
         return new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
     }
 
-    /**
-     * Returns the dimension line between the given points.
-     * @param {float[]} point1
-     * @param {float[]} point2
-     * @param {number} offset
-     * @param {number} distanceBetweenPointsSq
-     * @param {boolean} magnetismEnabled
-     * @return {DimensionLine}
-     * @private
-     */
-    public getDimensionLineBetweenPoints(point1?: any, point2?: any, offset?: any, distanceBetweenPointsSq?: any, magnetismEnabled?: any): DimensionLine {
-        if (((point1 != null && point1 instanceof <any>Array && (point1.length == 0 || point1[0] == null ||(typeof point1[0] === 'number'))) || point1 === null) && ((point2 != null && point2 instanceof <any>Array && (point2.length == 0 || point2[0] == null ||(typeof point2[0] === 'number'))) || point2 === null) && ((typeof offset === 'number') || offset === null) && ((typeof distanceBetweenPointsSq === 'number') || distanceBetweenPointsSq === null) && ((typeof magnetismEnabled === 'boolean') || magnetismEnabled === null)) {
-            return <any>this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(point1, point2, offset, distanceBetweenPointsSq, magnetismEnabled);
-        } else if (((point1 != null && point1 instanceof <any>Array && (point1.length == 0 || point1[0] == null ||(typeof point1[0] === 'number'))) || point1 === null) && ((point2 != null && point2 instanceof <any>Array && (point2.length == 0 || point2[0] == null ||(typeof point2[0] === 'number'))) || point2 === null) && ((typeof offset === 'number') || offset === null) && ((typeof distanceBetweenPointsSq === 'boolean') || distanceBetweenPointsSq === null) && magnetismEnabled === undefined) {
-            return <any>this.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(point1, point2, offset, distanceBetweenPointsSq);
-        } else throw new Error('invalid overload');
-    }
-
-    public addLevel$() {
+    public addLevel() {
         this.addLevel$boolean(false);
     }
 
@@ -3417,19 +3377,6 @@ class PlanController extends FurnitureController implements Controller {
         }
         this.setSelectedLevel(newLevel);
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.LevelAdditionUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_home, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldSelection, allLevelsSelection, oldSelectedLevel, level0, homeBackgroundImage, newLevel));
-    }
-
-    /**
-     * Controls the creation of a level.
-     * @param {boolean} sameElevation
-     * @private
-     */
-    public addLevel(sameElevation?: any) {
-        if (((typeof sameElevation === 'boolean') || sameElevation === null)) {
-            return <any>this.addLevel$boolean(sameElevation);
-        } else if (sameElevation === undefined) {
-            return <any>this.addLevel$();
-        } else throw new Error('invalid overload');
     }
 
     /**
@@ -7446,14 +7393,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, home: Home, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, oldSelectedLevel: Level, level0: Level, homeBackgroundImage: BackgroundImage, newLevel: Level) {
             super(preferences, PlanController, "undoAddLevel");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.oldSelectedLevel === undefined) { this.oldSelectedLevel = null; }
-            if (this.level0 === undefined) { this.level0 = null; }
-            if (this.homeBackgroundImage === undefined) { this.homeBackgroundImage = null; }
-            if (this.newLevel === undefined) { this.newLevel = null; }
             this.controller = controller;
             this.home = home;
             this.oldSelection = oldSelection;
@@ -7514,8 +7453,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, selectedLevel: Level) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; }
             this.controller = controller;
             this.selectedLevel = selectedLevel;
         }
@@ -7564,10 +7501,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, selectedLevel: Level, selectedLevelViewable: boolean, viewableLevels: Level[]) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; }
-            if (this.selectedLevelViewable === undefined) { this.selectedLevelViewable = false; }
-            if (this.viewableLevels === undefined) { this.viewableLevels = null; }
             this.controller = controller;
             this.selectedLevel = selectedLevel;
             this.selectedLevelViewable = selectedLevelViewable;
@@ -7617,9 +7550,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, selectedLevel: Level, unviewableLevels: Level[]) {
             super(preferences, PlanController, "undoModifyLevelViewabilityName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; }
-            if (this.unviewableLevels === undefined) { this.unviewableLevels = null; }
             this.controller = controller;
             this.selectedLevel = selectedLevel;
             this.unviewableLevels = unviewableLevels;
@@ -7675,12 +7605,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, home: Home, preferences: any, oldSelectedLevel: Level, remainingLevel: Level, remainingLevelElevation: number, remainingLevelViewable: boolean) {
             super(preferences, PlanController, "undoDeleteSelectedLevel");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelectedLevel === undefined) { this.oldSelectedLevel = null; }
-            if (this.remainingLevel === undefined) { this.remainingLevel = null; }
-            if (this.remainingLevelElevation === undefined) { this.remainingLevelElevation = null; }
-            if (this.remainingLevelViewable === undefined) { this.remainingLevelViewable = false; }
             this.controller = controller;
             this.home = home;
             this.oldSelectedLevel = oldSelectedLevel;
@@ -12289,7 +12213,7 @@ namespace PlanController {
             y = Math.fround(y);
             const bissectorLine1: number[][] = this.getBissectorLine(x1, y1, x2, y2);
             const bissectorLine2: number[][] = this.getBissectorLine(x1, y1, x, y);
-            const arcCenter: number[] = PlanController.computeIntersection(bissectorLine1[0], bissectorLine1[1], bissectorLine2[0], bissectorLine2[1]);
+            const arcCenter: number[] = PlanController.computeIntersection$float_A$float_A$float_A$float_A(bissectorLine1[0], bissectorLine1[1], bissectorLine2[0], bissectorLine2[1]);
             return arcCenter;
         }
 
@@ -15197,18 +15121,18 @@ namespace PlanController {
             const dimensionLines: Array<DimensionLine> = <any>([]);
             const offset: number = 20 / this.__parent.getView().getScale();
             if (!Arrays.equals(points[pointIndex], previousPoint)){
-                /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, points[pointIndex], this.isDimensionInsideRoom(room, previousPoint, points[pointIndex]) ? -offset : offset, false))>0);
+                /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(previousPoint, points[pointIndex], this.isDimensionInsideRoom(room, previousPoint, points[pointIndex]) ? -offset : offset, false))>0);
             }
             if (points.length > 2){
                 const nextPoint: number[] = points[pointIndex + 1 < points.length ? pointIndex + 1 : 0];
                 if (!Arrays.equals(points[pointIndex], nextPoint)){
-                    /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], nextPoint, this.isDimensionInsideRoom(room, points[pointIndex], nextPoint) ? -offset : offset, false))>0);
+                    /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(points[pointIndex], nextPoint, this.isDimensionInsideRoom(room, points[pointIndex], nextPoint) ? -offset : offset, false))>0);
                 }
                 const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
                 if (points.length === 3){
-                    /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, previousPreviousPoint, this.isDimensionInsideRoom(room, previousPoint, previousPreviousPoint) ? -offset : offset, false))>0);
+                    /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(previousPoint, previousPreviousPoint, this.isDimensionInsideRoom(room, previousPoint, previousPreviousPoint) ? -offset : offset, false))>0);
                 } else if (!Arrays.equals(points[pointIndex], previousPreviousPoint)){
-                    /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], previousPreviousPoint, 0, false))>0);
+                    /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(points[pointIndex], previousPreviousPoint, 0, false))>0);
                 }
             }
             return dimensionLines;
@@ -17229,7 +17153,7 @@ namespace PlanController {
                     deltaY = Math.fround(Math.sin(nextAngle) * halfWallThickness);
                     const point3: number[] = [Math.fround(point[0] - deltaX), Math.fround(point[1] - deltaY)];
                     const point4: number[] = [Math.fround(nextPoint[0] - deltaX), Math.fround(nextPoint[1] - deltaY)];
-                    largerRoomPoints[i] = PlanController.computeIntersection(point1, point2, point3, point4);
+                    largerRoomPoints[i] = PlanController.computeIntersection$float_A$float_A$float_A$float_A(point1, point2, point3, point4);
                 };}
                 let lastWall: Wall = null;
                 const wallsArea: java.awt.geom.Area = this.__parent.getWallsArea(false);
@@ -17711,7 +17635,7 @@ namespace PlanController {
                             segmentAccepted = java.awt.geom.Line2D.ptLineDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], startPoint[0], startPoint[1]) < 1.0E-4 && java.awt.geom.Line2D.ptLineDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], endPoint[0], endPoint[1]) < 1.0E-4 && (java.awt.geom.Line2D.ptSegDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], startPoint[0], startPoint[1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], endPoint[0], endPoint[1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], wallPoints[2][0], wallPoints[2][1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], wallPoints[3][0], wallPoints[3][1]) < 1.0E-4);
                         }
                         if (segmentAccepted){
-                            /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(startPoint, endPoint, this.isDimensionInsideWall(wall, startPoint, endPoint) ? -offset : offset, false))>0);
+                            /* add */(dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(startPoint, endPoint, this.isDimensionInsideWall(wall, startPoint, endPoint) ? -offset : offset, false))>0);
                         }
                     };}
                 };}
@@ -19128,8 +19052,8 @@ namespace PlanController {
     export class PlanController$0 {
         public __parent: any;
         public compare(wall1: Wall, wall2: Wall): number {
-            const intersection1: number[] = PlanController.computeIntersection(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
-            const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
+            const intersection1: number[] = PlanController.computeIntersection$float$float$float$float$float$float$float$float(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
+            const intersection2: number[] = PlanController.computeIntersection$float$float$float$float$float$float$float$float(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
             const closestPoint1: number = Math.min(java.awt.geom.Point2D.distanceSq(this.walls[0].getXStart(), this.walls[0].getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(this.walls[0].getXEnd(), this.walls[0].getYEnd(), intersection1[0], intersection1[1]));
             const closestPoint2: number = Math.min(java.awt.geom.Point2D.distanceSq(this.walls[0].getXStart(), this.walls[0].getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(this.walls[0].getXEnd(), this.walls[0].getYEnd(), intersection2[0], intersection2[1]));
             return Double.compare(closestPoint1, closestPoint2);

@@ -1101,7 +1101,7 @@ test('PlanController.pressMouse(float, float, int, boolean, boolean, boolean, bo
 });
 
 test('PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines (a vertical one crossing at its abscissa), or the end of the first when they are parallel or nearly (PC:3120-3153)', () => {
-  const intersection = (...args) => plain(PlanController.computeIntersection(...args));
+  const intersection = (...args) => plain(PlanController.computeIntersection$float$float$float$float$float$float$float$float(...args));
   assert.deepEqual(intersection(0, 0, 100, 100, 0, 100, 100, 0), [50, 50]); // PC:3143-3149: slopes 1 and -1
   assert.deepEqual(intersection(0, 0, 100, 0, 0, 50, 100, 50), [100, 0]); // PC:3122-3123, 3127: parallel: (xPoint2, yPoint2)
   assert.deepEqual(intersection(10, 0, 10, 100, 0, 5, 100, 5), [10, 5]); // PC:3129-3134: the first line is vertical

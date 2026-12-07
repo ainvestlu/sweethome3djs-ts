@@ -82,19 +82,20 @@ import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureName
 export { readScenarios };
 
 /**
- * The overload of a Java method the core mangles (<code>name$type$type</code>, one function per Java overload, no dispatcher for the private ones) that the arguments of a "call" fit: a number for
+ * The overload of a Java method the core mangles (<code>name$type$type</code>, an instance or a static function, one per Java overload, no dispatcher for the private ones) that the arguments of a "call" fit: a number for
  * a float, double or int, a boolean, an array of arrays for a float[][], an Area, a null for any object, an item of the named model class. Exactly one must fit.
  */
 function overloadOf(page, target, method, args) {
   const fits = (type, arg) => (/^(float|double|int)$/.test(type) ? typeof arg === 'number' : type === 'boolean' ? typeof arg === 'boolean' : arg === null
-    ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area
+    ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : type === 'float_A' ? Array.isArray(arg) && (arg.length === 0 || typeof arg[0] === 'number') : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area
       : typeof page[type.split('_').pop()] === 'function' && arg instanceof page[type.split('_').pop()]);
-  const found = Object.getOwnPropertyNames(Object.getPrototypeOf(target)).filter((name) => name.startsWith(`${method}$`)
-    && name.split('$').length - 1 === args.length && name.split('$').slice(1).every((type, i) => fits(type, args[i])));
+  const owners = [Object.getPrototypeOf(target), target.constructor];
+  const found = owners.flatMap((owner) => Object.getOwnPropertyNames(owner).filter((name) => name.startsWith(`${method}$`)
+    && name.split('$').length - 1 === args.length && name.split('$').slice(1).every((type, i) => fits(type, args[i]))).map((name) => owner[name].bind(owner === target.constructor ? owner : target)));
   if (found.length !== 1) {
     throw new Error(`${found.length === 0 ? 'no' : 'ambiguous'} overload ${method}/${args.length}`);
   }
-  return target[found[0]].bind(target);
+  return found[0];
 }
 
 /** The ids a scenario may not use: the harness's own names. */
