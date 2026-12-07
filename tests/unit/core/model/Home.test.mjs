@@ -475,6 +475,30 @@ test('stored cameras, the camera and the selection mode fire Java\'s property ev
   assert.deepEqual(plain(home.getStoredCameras()), [c1]);
 });
 
+test('addLevel gives a level without an index 1 + the index of the last level at its elevation, as an int that wraps at Integer.MAX_VALUE (HJ:642, defect 557)', () => {
+  // printed by OpenJDK 21 (a level of index Integer.MAX_VALUE at elevation 0, then a level without index added: -2147483648; a level of
+  // index 2147483646, then two levels without index: 2147483647, then -2147483648)
+  const wrapped = new Home();
+  const last = new Level('a', 0, 12, 250);
+  last.setElevationIndex(2147483647);
+  wrapped.addLevel(last);
+  const next = new Level('b', 0, 12, 250);
+  wrapped.addLevel(next);
+  assert.equal(next.getElevationIndex(), -2147483648);
+  const near = new Home();
+  const first = new Level('a', 0, 12, 250);
+  first.setElevationIndex(2147483646);
+  near.addLevel(first);
+  const [second, third] = [new Level('b', 0, 12, 250), new Level('c', 0, 12, 250)];
+  near.addLevel(second);
+  near.addLevel(third);
+  assert.deepEqual([second.getElevationIndex(), third.getElevationIndex()], [2147483647, -2147483648]);
+  // LEVEL_ELEVATION_COMPARATOR (HJ:58-67) returns the int difference of the indexes, which wraps: the level at Integer.MIN_VALUE sorts after
+  // the one at Integer.MAX_VALUE (Java: the levels of the first home list as [a, b], of the second as [a, b, c])
+  assert.deepEqual([...wrapped.getLevels()].map((l) => l.getName()), ['a', 'b']);
+  assert.deepEqual([...near.getLevels()].map((l) => l.getName()), ['a', 'b', 'c']);
+});
+
 test('addLevel inserts each level at its place by elevation, then elevation index, and fires its index (Review Focus 4)', () => {
   // HJ:636-661: a level without an elevation index takes 1 + the index of the last level at its elevation (0 if none), then goes
   // where Collections.binarySearch with LEVEL_ELEVATION_COMPARATOR (HJ:58-67) puts it; HJ:450-476: a change of the elevation or of the

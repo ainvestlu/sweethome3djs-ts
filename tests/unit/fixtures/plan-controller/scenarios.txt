@@ -28320,3 +28320,15 @@ call c.startDraggedItems list:p1 30 40
 call c.stopDraggedItems
 move 50 50
 state
+@ a level added at the elevation of one whose elevation index is Integer.MAX_VALUE gets Java's wrapped index (defect 557)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l1 Ground 0 12 250
+new
+listen home
+call l1.setElevationIndex i32:2147483647
+call c.setSelectedLevel i:l1
+call c.addLevelAtSameElevation
+state
+undo
+redo
+state

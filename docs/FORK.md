@@ -794,6 +794,7 @@ the 15 counted are, in order:
 | 554 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): room side angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 554)"` (the test and the record) and 12a9974 (the fix); the five defects share the one fix commit `12a9974` and the one test commit `68a34ce` (ruling V4-T8-F1) |
 | 555 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): polyline segment angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 555)"` (the test and the record) and 12a9974 (the fix); the five defects share the one fix commit `12a9974` and the one test commit `68a34ce` (ruling V4-T8-F1) |
 | 556 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): typed arc extent went through JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 556)"` (the test and the record) and 12a9974 (the fix); the five defects share the one fix commit `12a9974` and the one test commit `68a34ce` (ruling V4-T8-F1) |
+| 557 | viewcontroller wave, plan 4, final review (V4-FR-1): Home.addLevel added the elevation index in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 557)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7821,6 +7822,15 @@ the hit-test queries, item 24, are out of scope).
 - After: 12a9974 moved the call to the `Math.toRadians` bridge (commit 12a9974 is the fix; this defect's commit adds its test and its record).
 - Reach: the typed arc extent of a wall in the wall drawing state. The V4-F sweep S6 (random values and a grid of multiples of 0.001 degree) found nothing and was wrong to say so: its witnesses are doubles within 3 ulps of a float midpoint, 28 838 205 of them from 7.6E-6 to 3 pi / 2 radians (`s6.mjs`, kept in witness-search-task8.txt, found by the review of Task 8).
 - Proof: the scenario "a wall typed with an arc extent of 45.000020035259304 degrees: the arc extent in radians is 0.78539854 (defect 556)", printed by OpenJDK 21, red at 12a9974's parent and green at it.
+
+### Home.addLevel added the elevation index in doubles (2026-12-07, viewcontroller wave, plan 4, final review fix wave; defect 557)
+
+- Java: `Home.addLevel` (`Home.java:636-661`) gives a level with no elevation index `homeLevel.getElevationIndex() + 1` for the last level at its elevation (`:642`), an `int` sum: after a level of index `Integer.MAX_VALUE` it is `Integer.MIN_VALUE`.
+- Before: the core added in doubles, so the level took `2147483648`, an index the saved home and the sort by elevation index read back differently.
+- Also Java's `LEVEL_ELEVATION_COMPARATOR` (`Home.java:58-67`) returns the `int` difference of the two indexes, which wraps: the level at `Integer.MIN_VALUE` sorts after the one at `Integer.MAX_VALUE` (`-2147483648 - 2147483647` is `1`). The core's difference was `-4294967295` and sorted it first, so the scenario's `levels ADD` index and its level order differ too.
+- After: `(homeLevel.getElevationIndex() + 1) | 0` and `(level1.getElevationIndex() - level2.getElevationIndex()) | 0`.
+- Reach: `PlanController.addLevelAtSameElevation` (and `addLevel`) through `createLevel` and `Home.addLevel`, and `LevelController.updateLevels`; a home file can carry an index that large (the XML handler reads it). It closes items 44 and 52 of `docs/REFACTOR.md`.
+- Proof: the scenario "a level added at the elevation of one whose elevation index is Integer.MAX_VALUE gets Java's wrapped index (defect 557)" (`-2147483648` where the core printed `2147483648`, and `levels ADD n1 1`, the level after `l1`, where the core's comparator put it first; the first scenario to give an int above 2^24 to a `call`, as `i32:2147483647`) and the model test "addLevel gives a level without an index 1 + the index of the last level at its elevation, as an int that wraps at Integer.MAX_VALUE", both printed by OpenJDK 21 and red at the parent.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -50,7 +50,7 @@ class Home {
         if (elevationComparison !== 0) {
             return elevationComparison;
         } else {
-            return level1.getElevationIndex() - level2.getElevationIndex();
+            return (level1.getElevationIndex() - level2.getElevationIndex()) | 0; // Java's int difference wraps (defect 557)
         }
     };
 
@@ -362,7 +362,7 @@ class Home {
             let elevationIndex = 0;
             for (const homeLevel of this.levels) {
                 if (homeLevel.getElevation() === level.getElevation()) {
-                    elevationIndex = homeLevel.getElevationIndex() + 1;
+                    elevationIndex = (homeLevel.getElevationIndex() + 1) | 0; // Java's int increment wraps (defect 557)
                 } else if (homeLevel.getElevation() > level.getElevation()) {
                     break;
                 }

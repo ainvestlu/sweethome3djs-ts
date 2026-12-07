@@ -2025,7 +2025,7 @@ dialogs are stubs: item 15)
     `INCH.unitToCentimeter` of 10.5, 4, 96, 120 and 6, the values the inch tests of `LevelController` and `UserPreferencesController` read). The controllers round what they are given (defects 355, 359), so the dialogs'
     lengths typed in inches differ from Java's by one float ulp for such inputs; the preferences dialog's clamp of the new wall height to the inch maximum is `99974.4`, Java's
     `99974.41`. Fix when the page code is next edited: `Math.fround` at each float step (item 39's idiom).
-44. `Home.addLevel` adds `homeLevel.getElevationIndex() + 1` (`Home.ts:355`; `Home.java:642`) in doubles, where Java's `int` wraps at `Integer.MAX_VALUE`:
+44. *Closed in plan 4, final review fix wave (defect 557): `Home.addLevel` wraps as Java's int; the scenario of 52 exists.* `Home.addLevel` adds `homeLevel.getElevationIndex() + 1` (`Home.ts:355`; `Home.java:642`) in doubles, where Java's `int` wraps at `Integer.MAX_VALUE`:
     a level added after one at index `Integer.MAX_VALUE` holds `2147483648` where Java holds `Integer.MIN_VALUE` (the wrap is at the maximum, not at a negative index). Reached by `LevelController.updateLevels`
     (its temporary home), after defect 356 fixed the controller's own sums; nothing in the editor reaches indexes that large. A model file at stage 3 outside item 42's list: carried.
 45. `UserPreferences.js:303` (`setSupportedLanguages`) compares `this.supportedLanguages != supportedLanguages` by identity, so a list equal to the held one still
@@ -2079,7 +2079,7 @@ dialogs are stubs: item 15)
 51. *Done in viewcontroller plan 3, Task 2 (V3-T2-5): three tests of its own in `wizard-trace.test.mjs`; the helper now examines line 0 and refuses a bare `Error` that does not follow an `A undo` or `A redo` line.* `withUndoExceptions` (`tests/unit/support/wizard-trace.mjs:237-250`, which eight controller tests use) has no test of its own; it rewrites every `X Error: ` line, whatever raised it, as `CannotUndoException`
     or `CannotRedoException` by the last `A ` line before it, and that search stops at `k > 0`, so an exception on the first line is never examined. Test-support hardening: a test file for it, and a check that the
     line it rewrites follows an `A undo` or `A redo`.
-52. Item 44 has no test: the probe of defect 356's commit (`5c3de73`) dropped the levels that show the divergence (an elevation index of `Integer.MAX_VALUE`), so no committed scenario records it. Add one
+52. *Closed with item 44 (defect 557: the scenario "a level added at the elevation of one whose elevation index is Integer.MAX_VALUE gets Java's wrapped index").* Item 44 has no test: the probe of defect 356's commit (`5c3de73`) dropped the levels that show the divergence (an elevation index of `Integer.MAX_VALUE`), so no committed scenario records it. Add one
     when `Home.addLevel` is fixed.
 53. Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
     order), but `environment-controllers` and `level-preferences-controllers` have none (0): `Home3DAttributesController`, `CompassController`, `ObserverCameraController` and `LevelController` undo and redo tests compare
