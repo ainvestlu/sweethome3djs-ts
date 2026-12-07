@@ -787,6 +787,7 @@ the 15 counted are, in order:
 | 547 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room drawing state read a point before the first of a room of two points where Java throws ArrayIndexOutOfBoundsException | `git log --grep "(V4-T7, defect 547)"` |
 | 548 | viewcontroller wave, plan 4, Task 8 (V4-T8): the wall drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 548)"` |
 | 549 | viewcontroller wave, plan 4, Task 8 (V4-T8): the dimension line drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 549)"` |
+| 550 | viewcontroller wave, plan 4, Task 8 (V4-T8): the room drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 550)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7758,6 +7759,14 @@ the hit-test queries, item 24, are out of scope).
 - After: the call is `Math.toRadians`, the bridge of V2-T3-1.
 - Reach: a typed angle in the dimension line drawing state. Found by the sweep of V4-F (`sites8.mjs`, seeds 8101 and 8102, 4E8 random segments each, kept in `tests/unit/fixtures/plan-controller/witness-search-task8.txt`): -217 degrees on a line from (1135.5991, 2013.5104) to (-2892.8777, 2961.561): Java's start point y is -477.11874, the core's -477.1187.
 - Proof: the scenario "a dimension line typed by its angle: -217 degrees on a line of 4138.5293 (defect 549)", printed by OpenJDK 21, red before the fix.
+
+### PlanController's room drawing state turned the typed degrees into radians with JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8; defect 550)
+
+- Java: `RoomDrawingState.updateEditableProperty(ANGLE, value)` (`PlanController.java:14338`) turns the typed angle into radians with `Math.toRadians`, which OpenJDK 21 computes as `angdeg * 0.017453292519943295`; the new end is then `xStart + length * cos(angle)`, `yStart - length * sin(angle)` rounded to floats by the model.
+- Before: JSweet's arrow `x * Math.PI / 180` (a product, then a quotient) differs from Java's single product by an ulp for some angles, which moved the float end by one ulp.
+- After: the call is `Math.toRadians`, the bridge of V2-T3-1.
+- Reach: a typed angle in the room drawing state. Found by the sweep of V4-F (`sites8.mjs`, seeds 8101 and 8102, 4E8 random segments each, kept in `tests/unit/fixtures/plan-controller/witness-search-task8.txt`): -217 degrees on a room side from (1135.5991, 2013.5104) to (-2892.8777, 2961.561): Java's point is (-2169.5774, -477.11874), the core's (-2169.5774, -477.1187).
+- Proof: the scenario "a room side typed by its angle: -217 degrees on a side of 4138.5293 (defect 550)", printed by OpenJDK 21, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

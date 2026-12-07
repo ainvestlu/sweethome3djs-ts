@@ -28181,3 +28181,16 @@ call c.setEditionActivated true
 call c.updateEditableProperty e:ANGLE d:-217
 escape
 state
+@ a room side typed by its angle: -217 degrees on a side of 4138.5293 (defect 550)
+prefs unit=CENTIMETER magnetism=false
+new
+listen home
+mode ROOM_CREATION
+move 1135.59912109375 2013.5103759765625
+press 1135.59912109375 2013.5103759765625
+release 1135.59912109375 2013.5103759765625
+move -2892.877685546875 2961.56103515625
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE n:-217
+escape
+state

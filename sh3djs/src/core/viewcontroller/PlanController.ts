@@ -17608,7 +17608,7 @@ namespace PlanController {
                     }
                     break;
                 case "ANGLE":
-                    sideAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? Math.fround(<number>value) : 0);
+                    sideAngle = Math.toRadians(value != null ? Math.fround(<number>value) : 0);
                     if (roomPoints.length > 2){
                         sideAngle -= Math.atan2(Math.fround(roomPoints[roomPoints.length - 3][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
                     }
