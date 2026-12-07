@@ -1112,7 +1112,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public setShininess(shininess: number | null): void {
         shininess = shininess != null ? Math.fround(shininess) : null; // Java's float parameter (defect 290)
         if (this.isTexturable()) {
-            if (shininess !== this.shininess && (shininess == null || !(shininess === this.shininess))) {
+            if (!Float.equals(shininess, this.shininess)) { // HPF:1166, Float.equals (defect 562)
                 const oldShininess = this.shininess;
                 this.shininess = shininess;
                 this.firePropertyChange("SHININESS", oldShininess, shininess);

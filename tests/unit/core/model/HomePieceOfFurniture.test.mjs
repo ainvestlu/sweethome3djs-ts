@@ -484,6 +484,25 @@ test('HomePieceOfFurniture\'s color, texture and shininess setters fire once per
     ['SHININESS', null, 0.25], ['SHININESS', 0.25, null]]);
 });
 
+test('HomePieceOfFurniture.setShininess tells -0 from 0 and takes two NaNs for one value, as Float.equals does (HPF:1163-1166, defect 562, printed by OpenJDK 21)', () => {
+  // Printed by OpenJDK 21 (HomePieceOfFurniture of bb90e71, a texturable catalog piece, a listener adding "<name> <old> <new>"): setShininess(0f), (-0f), (-0f),
+  // (0f), (NaN), (NaN) gives [SHININESS null 0.0, SHININESS 0.0 -0.0, SHININESS -0.0 0.0, SHININESS 0.0 NaN]
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  for (const shininess of [0, -0, -0, 0, NaN, NaN]) {
+    piece.setShininess(shininess);
+  }
+  assert.deepEqual(events, [['SHININESS', null, 0], ['SHININESS', 0, -0], ['SHININESS', -0, 0], ['SHININESS', 0, NaN]]);
+  assert.ok(Number.isNaN(piece.getShininess()));
+  // HomeFurnitureGroup.setShininess (HFG:912-918) hands the value to each piece: the second call leaves -0 in both (1 / shininess is -Infinity in Java)
+  const first = new HomePieceOfFurniture(catalogPiece());
+  const second = new HomePieceOfFurniture(catalogPiece());
+  const group = new HomeFurnitureGroup(pageArray(page, [first, second]), 'group');
+  group.setShininess(0);
+  group.setShininess(-0);
+  assert.deepEqual([Object.is(first.getShininess(), -0), Object.is(second.getShininess(), -0)], [true, true]);
+});
+
 test('HomePieceOfFurniture\'s price setters compare the values and fire once per other value, null included (HPF:1227-1300)', () => {
   const piece = new HomePieceOfFurniture(catalogPiece());
   const events = allEventsOf(piece);
