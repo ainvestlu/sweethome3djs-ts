@@ -105,11 +105,16 @@ const compass = () => new Compass(50, 50, 100);
 const camera = () => new Camera(10, 20, 30, 1, 0.5, 1.2);
 const observer = () => new ObserverCamera(10, 20, 30, 1, 0.5, 1.2);
 
-/** The hit tests and the moves of a selectable: every observable result of the call. */
-const hitTests = (cls, make, lines, extra = []) => [
-  twin(cls, [lines.intersects], make, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c + 100, d + 100), () => null),
+/** Rectangles of doubles that are not floats: the corner (a, b) and the opposite one 100 to the right and below. */
+const RECTANGLES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((from) => [V[from], V[from + 1], V[from + 2] + 100, V[from + 3] + 100]);
+
+/** The hit tests and the move of a selectable: every observable result of the call; <code>moved</code> reads what move changes. */
+// Where a double and its float differ after the sum (found by search): the ends of this shape and these moves, x + dx rounded once against x + (float)dx
+const WITNESS_MOVES = [[-2.0385895538127032, -3.5255813513199694], [4.731109735260988, 4.304168731758388]];
+const hitTests = (cls, make, lines, extra = [], moved = (o) => [o.getX(), o.getY()], makeMoved = make, moves = undefined) => [
+  twin(cls, [lines.intersects], make, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c, d), () => null, RECTANGLES),
   twin(cls, [lines.contains], make, (o, [a, b, c]) => o.containsPoint(a * 8, b, c), () => null),
-  twin(cls, [lines.move], make, (o, [a, b]) => o.move(a, b), (o) => [o.getX !== undefined ? o.getX() : null, o.getY !== undefined ? o.getY() : null]),
+  twin(cls, [lines.move], makeMoved, (o, [a, b]) => o.move(a, b), moved, moves),
   ...extra
 ];
 
@@ -147,7 +152,8 @@ add(ctor('DimensionLine', [65], (v) => new DimensionLine(v[0], v[1], v[2], v[3],
   setters('DimensionLine', dimension, [[126, 'setXStart', 'getXStart'], [146, 'setYStart', 'getYStart'], [168, 'setElevationStart', 'getElevationStart'],
     [188, 'setXEnd', 'getXEnd'], [208, 'setYEnd', 'getYEnd'], [230, 'setElevationEnd', 'getElevationEnd'], [260, 'setOffset', 'getOffset'],
     [282, 'setPitch', 'getPitch', 0.7], [354, 'setEndMarkSize', 'getEndMarkSize']]),
-  hitTests('DimensionLine', dimension, { intersects: 449, contains: 460, move: 642 }),
+  hitTests('DimensionLine', dimension, { intersects: 449, contains: 460, move: 642 }, [],
+    (o) => [o.getXStart(), o.getYStart(), o.getXEnd(), o.getYEnd()], () => new DimensionLine(466.865234375, 191.37339782714844, 678.58251953125, 980.1629028320312, 20), WITNESS_MOVES),
   ...[[469, 'isMiddlePointAt'], [487, 'containsStartExtensionLinetAt'], [504, 'containsEndExtensionLineAt'], [521, 'isTopPointAt'],
     [540, 'isRightPointAt'], [561, 'isBottomPointAt'], [580, 'isLeftPointAt']].map(([line, name]) =>
     twin('DimensionLine', [line], dimension, (o, [a, b, c]) => o[name](a * 8, b, c), () => null)));
@@ -205,7 +211,7 @@ add({ cls: 'Polyline', lines: [95, 103], run() {
   twin('Polyline', [274], polyline, (o, [a, b]) => o.setPoint(a, b, 1), polylinePoints),
   hitTests('Polyline', polyline, { intersects: 654, contains: 664, move: 746 }, [
     twin('Polyline', [673], polyline, (o, [a, b, c]) => o.getPointIndexAt(a * 8, b, c), () => null)
-  ]));
+  ], polylinePoints, () => new Polyline([[466.865234375, 191.37339782714844], [678.58251953125, 980.1629028320312]]), WITNESS_MOVES));
 
 // ---- Room ----
 const roomPoints = (o) => o.getPoints();
@@ -225,7 +231,7 @@ add({ cls: 'Room', lines: [80, 87], run() {
   twin('Room', [261], room, (o, [a, b]) => o.addPoint(a, b), roomPoints),
   twin('Room', [270], room, (o, [a, b]) => o.addPoint(a, b, 1), roomPoints),
   twin('Room', [293], room, (o, [a, b]) => o.setPoint(a, b, 1), roomPoints),
-  twin('Room', [763], room, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c + 100, d + 100), () => null),
+  twin('Room', [763], room, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c, d), () => null, RECTANGLES),
   twin('Room', [773], room, (o, [a, b, c]) => o.containsPoint(a * 8, b, c), () => null),
   twin('Room', [782], room, (o, [a, b, c]) => o.getPointIndexAt(a * 8, b, c), () => null),
   twin('Room', [796], room, (o, [a, b, c]) => o.isNameCenterPointAt(a * 8, b, c), () => null),
@@ -246,7 +252,7 @@ add(ctor('Wall', [82], (v) => new Wall(v[0], v[1], v[2], v[3], v[4]), ['getXStar
     twin('Wall', [1114], wall, (o, [a, b, c]) => o.isMiddlePointAt(a * 8, b, c), () => null),
     twin('Wall', [1133], wall, (o, [a, b, c]) => o.containsWallStartAt(a * 8, b, c), () => null),
     twin('Wall', [1145], wall, (o, [a, b, c]) => o.containsWallEndAt(a * 8, b, c), () => null)
-  ]));
+  ], (o) => [o.getXStart(), o.getYStart(), o.getXEnd(), o.getYEnd()], () => new Wall(466.865234375, 191.37339782714844, 678.58251953125, 980.1629028320312, 7.5), WITNESS_MOVES));
 
 // ---- Home, Baseboard, TextStyle, BoxBounds, Sash, LightSource, BackgroundImage ----
 add({ cls: 'Home', lines: [147], run() {
@@ -343,7 +349,7 @@ add(setters('HomePieceOfFurniture', piece, [[599, 'setNameXOffset', 'getNameXOff
   { cls: 'HomeFurnitureGroup', lines: [89, 101], run() {
     // Two chairs (45 x 50 x 90) at (100.3, 200.7) turned 0.3 and at (130.126, 260.9) turned 1.1, grouped at the angle 0.10274000200000001
     // (not a float). Printed by OpenJDK 21 (HomeFurnitureGroup(List, float, boolean, String) of bb90e71, the angle cast to float):
-    // x 118.13754, y 232.88094, width 96.01437, depth 118.21329, height 90.0. updateLocationAndSize gets Java's float (HG:104-105, :134-135).
+    // x 118.13754, y 232.88094, width 96.01437, depth 118.21329, height 90.0. updateLocationAndSize gets Java's float (HG:101-105, :132, :136).
     const chairs = () => pageArray(page, [[100.3, 200.7, 0.3], [130.126, 260.9, 1.1]].map(([x, y, angle]) => {
       const chair = new HomePieceOfFurniture(catalogPiece());
       chair.setX(x);
@@ -372,7 +378,7 @@ add(setters('HomePieceOfFurniture', piece, [[599, 'setNameXOffset', 'getNameXOff
       (error) => error.message === "Can't set model rotation of a group");
   } },
   twin('HomeFurnitureGroup', [1062], group, (o, [a]) => o.scale(a), pieceFields, [[1.3], [1.7], [0.9]]),
-  twin('HomeFurnitureGroup', [1160], group, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c + 100, d + 100), () => null),
+  twin('HomeFurnitureGroup', [1160], group, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c, d), () => null, RECTANGLES),
   twin('HomeFurnitureGroup', [1177], group, (o, [a, b, c]) => o.containsPoint(a * 8, b, c), () => null));
 
 // ---- the Catalog* families: the floats go through the one constructor of CatalogPieceOfFurniture (defects 333-336, 407) ----
