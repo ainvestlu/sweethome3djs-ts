@@ -8,7 +8,7 @@
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
-//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags; V3-T7-F3, V4-T9-F3, AP-T4)
+//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags, a class registration that is not `public static readonly` written in the class body; V3-T7-F3, V4-T9-F3, AP-T4, AP-T5)
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -89,6 +89,10 @@ const JSWEET_MARKER_WORDS = ['get', 'size', 'private', 'asList', 'add', 'name', 
   'set', 'reverse', 'iterator', 'getDefaultFractionDigits', 'emptyMap', 'clear'];
 
 /** The JSweet idioms a finished file no longer holds (V3-T7-F3), each a [pattern, label]. `<any>` and `getSubList<any>` are `any`s: anyProblems counts them. */
+// An idiom marked PENDING is not yet applied to PlanController.ts, whose style pass is batch 3 of the audit pass's Task 5 fix wave (AP-T5):
+// idiomProblems skips that one file for it. Batch 3 removes the mark, and the file with it.
+const PENDING = 'pending';
+const PLAN_CONTROLLER = 'sh3djs/src/core/viewcontroller/PlanController.ts';
 const IDIOMS = [
   // `/* contains */`, `/*private*/`, `/* Enum.name */`, `/* erased method exists(java.lang.String) */`: JSweet's own words, spaces optional
   [new RegExp(`/\\* ?(?:${JSWEET_MARKER_WORDS.map((w) => w.replace('.', '\\.')).join('|')}|erased method [^*]*?) ?\\*/`, 'g'), 'JSweet method marker', (m) => m],
@@ -109,6 +113,11 @@ const IDIOMS = [
   [/(?:^\s*\*|\/\*\*)\s*@param\s+\{(?!@)/g, 'typed @param tag', () => ''],                          // ` * @param {string} name`: ` * @param name the prose`, or no line
   [/(?:^\s*\*|\/\*\*)\s*@returns?\s+\{(?!@)/g, 'typed @return tag', () => ''],                      // ` * @return {Home} the home`: ` * @return the home`, or no line
   [/(?:^\s*\*|\/\*\*)\s*@private\b/g, 'JSweet @private tag', () => ''],                  // the keyword `private` says it; a member private in Java but public here keeps a "private in Java" note
+  // The class registrations (AP-T5, batch 2): `public static readonly __class` and `__interfaces`, the list written in the class body
+  // (bin/lib/java-signatures.mjs reads only that form), none for a class that implements nothing.
+  [/^\w+\["__interfaces"\]\s*=/g, 'bracket __interfaces assignment', () => ''],                  // `Wall["__interfaces"] = [...]` after the class: the audit does not read it
+  [/^\s*(?:(?:public|private|protected) )?static (?!readonly\b)\w+\s*[:=]/g, 'static field without readonly', () => '', PENDING],       // `public static readonly __class: string = "..."`; a Java constant is `static readonly` (a method has `(` after its name)
+  [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],                           // a class that implements no interface has no list
 ];
 
 /** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. */
@@ -116,7 +125,8 @@ export function idiomProblems(root, files) {
   const out = [];
   for (const f of files) {
     readFileSync(join(root, f), 'utf8').split('\n').forEach((line, i) => {
-      for (const [re, label, show] of IDIOMS) {
+      for (const [re, label, show, pending] of IDIOMS) {
+        if (pending && f === PLAN_CONTROLLER) continue;
         for (const m of line.matchAll(re)) out.push(`${f}:${i + 1}: ${label}${show(m[0]) ? ' ' + show(m[0]) : ''}`);
       }
     });

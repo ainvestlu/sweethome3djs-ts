@@ -22,10 +22,10 @@
  * @author Emmanuel Puybaret
  */
 abstract class HomeObject {
-    public static __class: string = "com.eteks.sweethome3d.model.HomeObject";
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeObject";
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
-    public static __transients: string[] = ['propertyChangeSupport'];
+    public static readonly __transients: string[] = ['propertyChangeSupport'];
 
     private static readonly ID_DEFAULT_PREFIX: string = "object";
 

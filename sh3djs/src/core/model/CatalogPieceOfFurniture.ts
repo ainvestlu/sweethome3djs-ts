@@ -62,8 +62,11 @@
 class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogPieceOfFurniture";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = [
+        "com.eteks.sweethome3d.model.CatalogItem",
+        "com.eteks.sweethome3d.model.PieceOfFurniture"
+    ];
 
     /** No criterion (CPF:37). */
     private static readonly EMPTY_CRITERIA: number[][] = [];
@@ -906,7 +909,6 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         return clone;
     }
 }
-CatalogPieceOfFurniture["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.PieceOfFurniture"];
 
 namespace CatalogPieceOfFurniture {
     /** The additional properties and contents of a piece, a string or a content each (the map of CPF:803-830). */

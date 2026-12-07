@@ -24,8 +24,13 @@
 class HomeLight extends HomePieceOfFurniture implements Light {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomeLight";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = [
+        "com.eteks.sweethome3d.model.Selectable",
+        "com.eteks.sweethome3d.model.PieceOfFurniture",
+        "com.eteks.sweethome3d.model.Elevatable",
+        "com.eteks.sweethome3d.model.Light"
+    ];
 
     /** The fields the page's recorder does not send (Java's transient ones and the cache). */
     public static readonly __transients: string[] = ['shapeCache', 'propertyChangeSupport'];
@@ -182,8 +187,6 @@ class HomeLight extends HomePieceOfFurniture implements Light {
         return super.clone() as HomeLight;
     }
 }
-HomeLight["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.PieceOfFurniture",
-    "com.eteks.sweethome3d.model.Elevatable", "com.eteks.sweethome3d.model.Light"];
 
 namespace HomeLight {
     // The arguments of each Java constructor, in the order of the overload signatures (each tuple is the parameter list of its

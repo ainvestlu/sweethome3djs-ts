@@ -64,8 +64,12 @@
 class CatalogLight extends CatalogPieceOfFurniture implements Light {
     public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogLight";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = [
+        "com.eteks.sweethome3d.model.CatalogItem",
+        "com.eteks.sweethome3d.model.PieceOfFurniture",
+        "com.eteks.sweethome3d.model.Light"
+    ];
 
     /** No light source (CL:31). */
     private static readonly EMPTY_LIGHT_SOURCES: LightSource[] = [];
@@ -172,7 +176,6 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
         }
     }
 }
-CatalogLight["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.Light"];
 
 namespace CatalogLight {
     // The arguments of each Java constructor, in the order of the overload signatures (each tuple is the parameter list of its

@@ -22,9 +22,9 @@
  * @author Emmanuel Puybaret
  */
 abstract class AbstractPhotoController implements Controller {
-    public static __class: string = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController";
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController";
 
-    public static __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
     private readonly home: Home;
 

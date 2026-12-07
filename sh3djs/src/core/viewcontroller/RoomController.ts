@@ -1545,7 +1545,6 @@ namespace RoomController {
     export class ModifiedRoom {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.RoomController.ModifiedRoom";
 
-        public static readonly __interfaces: string[] = [];
 
         private readonly room: Room;
 
@@ -1609,7 +1608,6 @@ namespace RoomController {
     export class WallSide {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.RoomController.WallSide";
 
-        public static readonly __interfaces: string[] = [];
 
         public static readonly LEFT_SIDE: number = 0;
 
@@ -1685,7 +1683,6 @@ namespace RoomController {
     export class ModifiedWall {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.RoomController.ModifiedWall";
 
-        public static readonly __interfaces: string[] = [];
 
         private readonly wall: Wall;
 
@@ -1740,7 +1737,6 @@ namespace RoomController {
     export class ModifiedWallSide {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.RoomController.ModifiedWallSide";
 
-        public static readonly __interfaces: string[] = [];
 
         private readonly wallSide: WallSide;
 

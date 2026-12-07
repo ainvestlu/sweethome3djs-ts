@@ -2006,7 +2006,6 @@ namespace HomeFurnitureController {
     export class ModifiedPieceOfFurniture {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.ModifiedPieceOfFurniture";
 
-        public static readonly __interfaces: string[] = [];
 
         private readonly piece: HomePieceOfFurniture;
 

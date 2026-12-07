@@ -24,7 +24,7 @@
 class Compass extends HomeObject implements Selectable {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Compass";
 
-    public static __interfaces: string[];
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
     public static readonly __transients: string[] = ['pointsCache', 'propertyChangeSupport'];
@@ -324,7 +324,6 @@ class Compass extends HomeObject implements Selectable {
         return super.clone() as Compass;
     }
 }
-Compass["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable"];
 
 namespace Compass {
     /** A geographic point used to store known points (a private class of <code>Compass</code> in Java). */

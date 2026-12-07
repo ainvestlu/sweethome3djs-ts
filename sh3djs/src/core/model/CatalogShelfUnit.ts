@@ -64,8 +64,12 @@
 class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
     public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogShelfUnit";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = [
+        "com.eteks.sweethome3d.model.CatalogItem",
+        "com.eteks.sweethome3d.model.PieceOfFurniture",
+        "com.eteks.sweethome3d.model.ShelfUnit"
+    ];
 
     /** No shelf elevation (CS:31). */
     private static readonly EMPTY_SHELF_ELEVATIONS: number[] = [];
@@ -107,4 +111,3 @@ class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
         return this.shelfBoxes.slice(0);
     }
 }
-CatalogShelfUnit["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.ShelfUnit"];

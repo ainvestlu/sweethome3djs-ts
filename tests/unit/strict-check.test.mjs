@@ -246,3 +246,32 @@ test('--check fails on a listed file with a JSweet idiom that compiles under --s
     assert.match(r.stderr, /Bad\.ts:1: JSweet method marker/);
   } finally { rmSync(root, { recursive: true }); }
 });
+
+test('idiomProblems refuses the class registrations that are not `public static readonly` and written in the class body (AP-T5, batch 2); the good forms are none', () => {
+  const good = [
+    'class A {',
+    '    public static readonly __class: string = "x.A";',
+    '    public static readonly __interfaces: string[] = ["x.I", "x.J"];',
+    '}',
+    'class B { public static readonly __class: string = "x.B"; }',     // no interface, no list
+    'var c = a.constructor["__interfaces"];',                          // a read is code, not a registration
+  ].join('\n') + '\n';
+  const bad = [
+    'class A {',                                                       // 1
+    '    public static __class: string = "x.A";',                      // 2: writable
+    '    public static __interfaces: string[];',                       // 3: writable, set below the class
+    '    public static readonly __interfaces: string[] = [];',         // 4: empty
+    '}',                                                                // 5
+    'A["__interfaces"] = ["x.I"];',                                    // 6: bracket assignment
+  ].join('\n') + '\n';
+  const { root } = tree({ [GOOD]: good, [BAD]: bad });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    assert.deepEqual(idiomProblems(root, [BAD]), [
+      `${BAD}:2: static field without readonly`,
+      `${BAD}:3: static field without readonly`,
+      `${BAD}:4: empty __interfaces`,
+      `${BAD}:6: bracket __interfaces assignment`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});

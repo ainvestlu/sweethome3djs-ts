@@ -23,9 +23,9 @@
  */
 class FurnitureController implements Controller {
     /** Not readonly: PlanController, a subclass, assigns its own (JSweet's way). */
-    public static __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController";
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController";
 
-    public static __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
     private readonly home: Home;
 

@@ -24,8 +24,8 @@
 class CatalogTexture implements TextureImage, CatalogItem {
     public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogTexture";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.CatalogItem", "com.eteks.sweethome3d.model.TextureImage"];
 
     private static readonly EMPTY_CRITERIA: number[][] = [];
 
@@ -270,4 +270,3 @@ class CatalogTexture implements TextureImage, CatalogItem {
         return false;
     }
 }
-CatalogTexture["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem", "com.eteks.sweethome3d.model.TextureImage"];

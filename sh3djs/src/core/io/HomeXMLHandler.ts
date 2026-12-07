@@ -414,7 +414,12 @@
 class HomeXMLHandler extends DefaultHandler {
     public static readonly __class: string = "com.eteks.sweethome3d.io.HomeXMLHandler";
 
-    public static __interfaces: string[];
+    public static readonly __interfaces: string[] = [
+        "org.xml.sax.ErrorHandler",
+        "org.xml.sax.DTDHandler",
+        "org.xml.sax.ContentHandler",
+        "org.xml.sax.EntityResolver"
+    ];
 
     private static readonly UNIQUE_ATTRIBUTE: string = "@&unique&@";
 
@@ -1826,7 +1831,6 @@ class HomeXMLHandler extends DefaultHandler {
         return this.home;
     }
 }
-HomeXMLHandler["__interfaces"] = ["org.xml.sax.ErrorHandler","org.xml.sax.DTDHandler","org.xml.sax.ContentHandler","org.xml.sax.EntityResolver"];
 
 
 namespace HomeXMLHandler {

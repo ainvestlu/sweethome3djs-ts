@@ -24,8 +24,12 @@
 class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selectable, Elevatable {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomePieceOfFurniture";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = [
+        "com.eteks.sweethome3d.model.Selectable",
+        "com.eteks.sweethome3d.model.PieceOfFurniture",
+        "com.eteks.sweethome3d.model.Elevatable"
+    ];
 
     /** The fields the page's recorder does not send (Java's transient ones and the cache). */
     public static readonly __transients: string[] = ['shapeCache', 'propertyChangeSupport'];
@@ -1815,8 +1819,6 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         return HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS.has(name);
     }
 }
-HomePieceOfFurniture["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.PieceOfFurniture",
-    "com.eteks.sweethome3d.model.Elevatable"];
 
 namespace HomePieceOfFurniture {
     /** A comparator of home pieces, as a function (the page calls it, FurnitureTablePanel.js:281-289). */

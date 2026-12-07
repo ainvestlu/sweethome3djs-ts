@@ -24,7 +24,7 @@
 class Label extends HomeObject implements Selectable, Elevatable {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Label";
 
-    public static __interfaces: string[];
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
     public static readonly __transients: string[] = ['propertyChangeSupport'];
@@ -305,4 +305,3 @@ class Label extends HomeObject implements Selectable, Elevatable {
         return clone;
     }
 }
-Label["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];

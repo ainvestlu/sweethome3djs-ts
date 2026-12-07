@@ -1469,22 +1469,19 @@ function indexTypeScript(program, coreFiles) {
             static: !!(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) };
           if (!entry.methods.has(key)) entry.methods.set(key, record);
         }
+        // `public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable", ...]` in the class body
+        for (const member of n.members) {
+          if (ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name) && member.name.text === '__interfaces'
+              && (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) && member.initializer
+              && ts.isArrayLiteralExpression(member.initializer)) {
+            interfacesOf.set(qname, member.initializer.elements.filter(ts.isStringLiteral).map((e) => e.text));
+          }
+        }
         classes.set(qname, entry);
       }
       if (ts.isEnumDeclaration(n)) {
         const tsName = tsQualifiedName(n);
         classes.set(`${pkg}.${tsName}`, { qname: `${pkg}.${tsName}`, tsName, path, kind: 'enum', node: n, ctor: null, methods: new Map() });
-      }
-      // Wall["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", ...]
-      if (ts.isExpressionStatement(n) && ts.isBinaryExpression(n.expression) && n.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-        const left = n.expression.left;
-        if (ts.isElementAccessExpression(left) && ts.isStringLiteral(left.argumentExpression) && left.argumentExpression.text === '__interfaces'
-          && ts.isArrayLiteralExpression(n.expression.right)) {
-          const owner = left.expression.getText();
-          const prefix = (() => { const names = []; for (let p = n.parent; p; p = p.parent) if (ts.isModuleDeclaration(p)) names.unshift(p.name.text); return names; })();
-          const qname = `${pkg}.${[...prefix, owner].join('.')}`;
-          interfacesOf.set(qname, n.expression.right.elements.filter(ts.isStringLiteral).map((s) => s.text));
-        }
       }
       ts.forEachChild(n, visit);
     };

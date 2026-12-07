@@ -24,7 +24,7 @@
 class Polyline extends HomeObject implements Selectable, Elevatable {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Polyline";
 
-    public static __interfaces: string[];
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
 
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>): the styles are saved by their names. */
     public static readonly __transients: string[] = ['capStyle', 'joinStyle', 'dashStyle', 'startArrowStyle', 'endArrowStyle',
@@ -768,7 +768,6 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         return clone;
     }
 }
-Polyline["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
 
 namespace Polyline {
     /** The styles of the ends of a polyline (Java enum). */

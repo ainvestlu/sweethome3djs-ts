@@ -389,9 +389,9 @@ value depends on no constructor parameter gets a field initializer (`private rea
 (a constant in one branch, a parameter in another) counts as set from a parameter.
 In a derived class whose constructor is a form-2 chain (`super(...)` in each branch, `docs/AUDIT.md`, "Refactored overload families"),
 TypeScript refuses instance field initializers (TS2401: `super(...)` is not a root-level statement there): the fields set from no
-parameter are assigned in the constructor after the chain instead (`Level`, `Label`; plan 2, Task 5, ruling PF-10). `__interfaces` keeps `CatalogTexture`'s form:
-declared in the class (`public static __interfaces: string[];`, so that strict mode accepts the assignment) and assigned below it
-(`CatalogTexture["__interfaces"] = [...]`), the only form the signature audit and the core's interface checks read. A
+parameter are assigned in the constructor after the chain instead (`Level`, `Label`; plan 2, Task 5, ruling PF-10). `__interfaces` is written in the class body
+(`public static readonly __interfaces: string[] = ["...", "..."];`, none for a class that implements nothing; AP-T5-7), the only form the
+signature audit and the core's interface checks read. A
 `CollectionListener`-style listener (one that Java declares as an interface and page code may pass as an object) goes to a support
 class that holds one function per object, as `CollectionChangeSupport` does for `CollectionListenerObject` (removing it removes what
 adding it added; an object never added is ignored), never through a JSweet `funcInst` wrapper made at each call. The property

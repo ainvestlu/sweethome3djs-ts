@@ -1556,7 +1556,6 @@ namespace WallController {
     export class ModifiedWall {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.WallController.ModifiedWall";
 
-        public static readonly __interfaces: string[] = [];
 
         private readonly wall: Wall;
 

@@ -403,6 +403,8 @@ test('buildInventory follows this(...) and flags a kept constructor whose delega
 // ---- TypeScript side: the dispatchers JSweet wrote, matched against the Java shapes and against the calls ----
 
 const TS_BASE = `class Base {
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.Selectable"];
+
     public constructor(name?: any, size?: any) {
         if (((typeof name === 'string') || name === null) && ((typeof size === 'number') || size === null)) {
             let __args = arguments;
@@ -437,7 +439,6 @@ const TS_BASE = `class Base {
     public single(names: Array<string>, value: any, ...sizes: number[]) {
     }
 }
-Base["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable"];
 
 namespace Base {
     export class Inner {
@@ -1035,6 +1036,25 @@ function odd() {
   // a number's constructor has no __interfaces: undefined, so the strict test fails and the loose one holds
   assert.deepEqual(audit.defects.filter((d) => d.at && d.at.includes('Odd.ts')).map((d) => d.at), ['sh3djs/src/core/model/Odd.ts:14']);
   assert.deepEqual(audit.unverified.filter((u) => u.at.includes('Odd.ts')), []);
+});
+
+test('auditTypeScript reads the inline `public static readonly __interfaces` list of a class (Base implements Selectable, Sub inherits the list)', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const text = `class Loose {
+    public constructor(x?: any) {
+        if ((x != null && x.constructor["__interfaces"] == null)) {
+        } else throw new Error('invalid overload');
+    }
+}
+function odd(base: Base, sub: Sub) {
+    new Loose(base);
+    new Loose(sub);
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Odd.ts', text }], js: [] });
+  // Base lists Selectable and Sub inherits the list: neither has an undefined `__interfaces`, so `== null` fails for both
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.includes('Odd.ts')).map((d) => d.at),
+    ['sh3djs/src/core/model/Odd.ts:8', 'sh3djs/src/core/model/Odd.ts:9']);
 });
 
 test('auditTypeScript checks a call written with a string subscript, receiver[\'method\'](...)', () => {

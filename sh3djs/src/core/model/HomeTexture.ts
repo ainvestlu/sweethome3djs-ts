@@ -24,8 +24,8 @@
 class HomeTexture implements TextureImage {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomeTexture";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.model.TextureImage"];
 
     private readonly catalogId: string | null;
 
@@ -249,4 +249,3 @@ class HomeTexture implements TextureImage {
         return javaObject.hashCode ? javaObject.hashCode() : System.identityHashCode(content);
     }
 }
-HomeTexture["__interfaces"] = ["com.eteks.sweethome3d.model.TextureImage"];

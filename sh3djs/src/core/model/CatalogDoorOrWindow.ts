@@ -66,8 +66,12 @@
 class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindow {
     public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogDoorOrWindow";
 
-    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
-    public static __interfaces: string[];
+    /** The Java interfaces, read by JSweet-style interface tests and by the signature audit. */
+    public static readonly __interfaces: string[] = [
+        "com.eteks.sweethome3d.model.CatalogItem",
+        "com.eteks.sweethome3d.model.DoorOrWindow",
+        "com.eteks.sweethome3d.model.PieceOfFurniture"
+    ];
 
     // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
     private readonly wallThickness: number;
@@ -298,7 +302,6 @@ class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindo
         return false;
     }
 }
-CatalogDoorOrWindow["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.DoorOrWindow","com.eteks.sweethome3d.model.PieceOfFurniture"];
 
 namespace CatalogDoorOrWindow {
     // The arguments of each Java constructor, in the order of the overload signatures (each tuple is the parameter list of its

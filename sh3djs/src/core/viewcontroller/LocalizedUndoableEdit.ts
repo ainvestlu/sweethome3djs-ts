@@ -24,9 +24,9 @@
  * @extends javax.swing.undo.AbstractUndoableEdit
  */
 class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
-    public static __class: string = "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit";
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit";
 
-    public static __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
+    public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
     private readonly preferences: UserPreferences;
 
