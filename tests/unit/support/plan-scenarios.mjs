@@ -82,25 +82,29 @@ import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureName
 export { readScenarios };
 
 /**
- * The overloads of a Java method the core mangles (<code>name$type$type</code>, an instance or a static function, one per Java overload, no dispatcher for the private ones) that the
- * arguments of a "call" fit: a number for a float, double or int, a boolean, an array for a List or a float[], an array of arrays for a float[][], an Area, a null for any object, an item
- * of the named model class.
+ * The name the core gives the private shape of a Java overload that a "call" on the controller or one of its states reaches (docs/AUDIT.md, form 3: <name>With<Param>), by the method's
+ * name, the number of arguments and, for the two pairs that share their arity, what the arguments are; the plain name for every other call.
  */
-// A mangled overload that fits wins over the plain method: today no private twin has a public shape's arity, so a scenario never calls a twin by mistake (a new twin of that arity would need a name check here).
-function overloadsOf(page, target, method, args) {
-  const fits = (type, arg) => (/^(float|double|int)$/.test(type) ? typeof arg === 'number' : type === 'boolean' ? typeof arg === 'boolean' : arg === null
-    ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : /^(java_util_List|float_A|int_A|.*_[A-Z][a-z]\w*_A)$/.test(type) ? Array.isArray(arg) : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area
-      : typeof page[type.split('_').pop()] === 'function' && arg instanceof page[type.split('_').pop()]);
-  const owners = [];
-  for (let owner = Object.getPrototypeOf(target); owner !== null && owner !== Object.prototype; owner = Object.getPrototypeOf(owner)) {
-    owners.push(owner);
+const PRIVATE_SHAPES = {
+  'selectAndShowItems/2': 'selectAndShowItemsWithAllLevelsSelection',
+  'selectItems/2': 'selectItemsWithAllLevelsSelection',
+  'computeIntersection/4': 'computeIntersectionWithPoint1',
+  'getDimensionLineBetweenPoints/5': 'getDimensionLineBetweenPointsWithDistanceBetweenPointsSq',
+  'getSelectableItemAt/3': 'getSelectableItemAtWithIgnoreGroupsFurniture',
+  'getSelectableItemsAt/4': 'getSelectableItemsAtWithStopAtFirstItem',
+  'getWallAngleInDegrees/2': 'getWallAngleInDegreesWithStartPointToEndPointDistance',
+  'addLevel/1': 'addLevelWithSameElevation',
+  'postCreateRooms/4': 'postCreateRoomsWithRooms',
+  'postCreatePolylines/4': 'postCreatePolylinesWithPolylines',
+};
+function shapeName(page, method, args) {
+  if (method === 'getPath' && !Array.isArray(args[0])) {
+    return 'getPathWithArea';
   }
-  if (typeof target.constructor === 'function') {
-    owners.push(target.constructor);
+  if (method === 'isIntersectionEmpty' && args[1] instanceof page.Wall) {
+    return 'isIntersectionEmptyWithPiece';
   }
-  const found = owners.flatMap((owner) => Object.getOwnPropertyNames(owner).filter((name) => name.startsWith(`${method}$`)
-    && name.split('$').length - 1 === args.length && name.split('$').slice(1).every((type, i) => fits(type, args[i]))).map((name) => owner[name].bind(owner === target.constructor ? owner : target)));
-  return found;
+  return PRIVATE_SHAPES[`${method}/${args.length}`] ?? method;
 }
 
 /** The ids a scenario may not use: the harness's own names. */
@@ -632,13 +636,13 @@ export function playScenario(page, commands) {
         const method = tk[1].slice(dot + 1);
         const target = name === 'c' ? c : name === 'view' ? c.getView() : name === 'state' ? c.state : items.get(name);
         const args = tk.slice(2).map((s) => parse(s, method));
-        // a Java overload the core mangles is the one the arguments fit; else the plain method, or a static of the controller's class
-        const mangled = overloadsOf(page, target, method, args);
-        const plain = typeof target[method] === 'function' ? target[method].bind(target) : typeof target.constructor[method] === 'function' ? target.constructor[method].bind(target.constructor) : null;
-        if (mangled.length > 1 || (mangled.length === 0 && plain === null)) {
-          throw new Error(`${mangled.length === 0 ? 'no' : 'ambiguous'} overload ${method}/${args.length}`);
+        // the private shapes of Java's overloads have a name of their own; else the method itself, or a static of the controller's class
+        const jsMethod = name === 'c' || name === 'state' ? shapeName(page, method, args) : method;
+        const callable = typeof target[jsMethod] === 'function' ? target[jsMethod].bind(target) : typeof target.constructor[jsMethod] === 'function' ? target.constructor[jsMethod].bind(target.constructor) : null;
+        if (callable === null) {
+          throw new Error(`no method ${jsMethod}/${args.length}`);
         }
-        const result = (mangled.length === 1 ? mangled[0] : plain)(...args);
+        const result = callable(...args);
         if (result !== undefined) {
           loose = true;
           const shown = method === 'getPointerTypeLastMousePress' && result !== null ? page.View.PointerType[result] : v(result, method.replace(/^get/, '').replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase());

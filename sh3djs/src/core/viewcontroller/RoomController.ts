@@ -1190,7 +1190,7 @@ class RoomController implements Controller {
     /** Returns the intersection between a line segment and a second line. Java subtracts floats (<code>float</code> operands, RoomController.java:1334-1337): each difference is rounded to a float before the 1E-4 comparison (defect 395). */
     private computeIntersection(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number,
                                 xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] | null {
-        const point: number[] = PlanController.computeIntersection$float$float$float$float$float$float$float$float(xPoint1, yPoint1, xPoint2, yPoint2,
+        const point: number[] = PlanController.computeIntersection(xPoint1, yPoint1, xPoint2, yPoint2,
             xPoint3, yPoint3, xPoint4, yPoint4);
         if (java.awt.geom.Line2D.ptSegDistSq(xPoint1, yPoint1, xPoint2, yPoint2, point[0], point[1]) < 1E-7
             && (Math.abs(Math.fround(xPoint1 - point[0])) > 1E-4

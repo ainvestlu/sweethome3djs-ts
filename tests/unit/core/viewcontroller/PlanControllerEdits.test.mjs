@@ -1058,8 +1058,8 @@ test('PlanController.AbstractWallState.getWallAngleInDegrees(Wall) is the angle 
   assert.equal(state.getWallAngleInDegrees(new Wall(0, 0, 100, 0, 7.5, 250)), 0);
   assert.equal(state.getWallAngleInDegrees(new Wall(5, 5, 5, 5, 7.5, 250)), 0); // PC:10469-10470: a null wall
   // PC:10445, :10469-10474: the overload with the distance of the start point to the end point: 0 gives 0 whatever the wall, any other the direction of the wall
-  assert.equal(state.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(new Wall(0, 0, 100, 100, 7.5, 250), 0), 0);
-  assert.equal(state.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(new Wall(0, 0, 100, 100, 7.5, 250), 141.42136), -45);
+  assert.equal(state.getWallAngleInDegreesWithStartPointToEndPointDistance(new Wall(0, 0, 100, 100, 7.5, 250), 0), 0);
+  assert.equal(state.getWallAngleInDegreesWithStartPointToEndPointDistance(new Wall(0, 0, 100, 100, 7.5, 250), 141.42136), -45);
   // PC:10446-10467: with a wall at start the angle between the two: 180 - atan2(cross, dot) of the unit vectors
   const a = new Wall(0, 0, 100, 0, 7.5, 250);
   const b = new Wall(100, 0, 100, 100, 7.5, 250);
@@ -1101,7 +1101,7 @@ test('PlanController.pressMouse(float, float, int, boolean, boolean, boolean, bo
 });
 
 test('PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines (a vertical one crossing at its abscissa), or the end of the first when they are parallel or nearly (PC:3120-3153)', () => {
-  const intersection = (...args) => plain(PlanController.computeIntersection$float$float$float$float$float$float$float$float(...args));
+  const intersection = (...args) => plain(PlanController.computeIntersection(...args));
   assert.deepEqual(intersection(0, 0, 100, 100, 0, 100, 100, 0), [50, 50]); // PC:3143-3149: slopes 1 and -1
   assert.deepEqual(intersection(0, 0, 100, 0, 0, 50, 100, 50), [100, 0]); // PC:3122-3123, 3127: parallel: (xPoint2, yPoint2)
   assert.deepEqual(intersection(10, 0, 10, 100, 0, 5, 100, 5), [10, 5]); // PC:3129-3134: the first line is vertical

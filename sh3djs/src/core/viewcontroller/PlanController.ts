@@ -953,7 +953,7 @@ class PlanController extends FurnitureController implements Controller {
             const newSelection: Array<Selectable> = this.getItemsNotPartOfBasePlan(selection);
             const newSelectedItems: Selectable[] = newSelection.slice(0);
             this.planHome.setBasePlanLocked(true);
-            this.selectItems$java_util_List$boolean(newSelection, allLevelsSelection);
+            this.selectItemsWithAllLevelsSelection(newSelection, allLevelsSelection);
             this.planUndoSupport.postEdit(new PlanController.LockingUndoableEdit(this, this.planHome, this.planPreferences, oldSelection, allLevelsSelection, newSelectedItems));
         }
     }
@@ -1088,7 +1088,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             };}
             this.doFlipItems(flippedItems, itemTextBaseOffsets, horizontally);
-            this.selectAndShowItems$java_util_List$boolean(selectedItems, this.planHome.isAllLevelsSelection());
+            this.selectAndShowItemsWithAllLevelsSelection(selectedItems, this.planHome.isAllLevelsSelection());
             this.planUndoSupport.postEdit(new PlanController.FlippingUndoableEdit(this, this.planPreferences, this.planHome.isAllLevelsSelection(), selectedItems.slice(0), itemTextBaseOffsets, horizontally));
         }
     }
@@ -1421,7 +1421,7 @@ class PlanController extends FurnitureController implements Controller {
             const parallel: boolean = wallsAngle <= Math.PI / 360 || (Math.PI - wallsAngle) <= Math.PI / 360;
             let joinPoint: number[] = null;
             if (!parallel){
-                joinPoint = PlanController.computeIntersection$float$float$float$float$float$float$float$float(walls[0].getXStart(), walls[0].getYStart(), walls[0].getXEnd(), walls[0].getYEnd(), walls[1].getXStart(), walls[1].getYStart(), walls[1].getXEnd(), walls[1].getYEnd());
+                joinPoint = PlanController.computeIntersection(walls[0].getXStart(), walls[0].getYStart(), walls[0].getXEnd(), walls[0].getYEnd(), walls[1].getXStart(), walls[1].getYStart(), walls[1].getXEnd(), walls[1].getYEnd());
             } else if (java.awt.geom.Line2D.ptLineDistSq(walls[1].getXStart(), walls[1].getYStart(), walls[1].getXEnd(), walls[1].getYEnd(), walls[0].getXStart(), walls[0].getYStart()) < 0.01 && java.awt.geom.Line2D.ptLineDistSq(walls[1].getXStart(), walls[1].getYStart(), walls[1].getXEnd(), walls[1].getYEnd(), walls[0].getXEnd(), walls[0].getYEnd()) < 0.01){
                 if ((walls[1].getWallAtStart() == null) !== (walls[1].getWallAtEnd() == null)){
                     if (walls[1].getWallAtStart() == null){
@@ -1509,7 +1509,7 @@ class PlanController extends FurnitureController implements Controller {
         if (!(selectedWalls.length == 0)){
             const reversedWalls: Wall[] = selectedWalls.slice(0);
             this.doReverseWallsDirection(reversedWalls);
-            this.selectAndShowItems$java_util_List$boolean(reversedWalls.slice(0), false);
+            this.selectAndShowItemsWithAllLevelsSelection(reversedWalls.slice(0), false);
             this.planUndoSupport.postEdit(new PlanController.WallsDirectionReversingUndoableEdit(this, this.planPreferences, selectedItems.slice(0), this.planHome.isAllLevelsSelection(), reversedWalls));
         }
     }
@@ -1643,7 +1643,7 @@ class PlanController extends FurnitureController implements Controller {
                 wallAtEnd.setWallAtEnd(secondWall);
             }
             this.planHome.deleteWall(splitWall);
-            this.selectAndShowItems$java_util_List$boolean([firstWall].slice(0), false);
+            this.selectAndShowItemsWithAllLevelsSelection([firstWall].slice(0), false);
             this.planUndoSupport.postEdit(new PlanController.WallSplittingUndoableEdit(this, this.planPreferences, selectedItems.slice(0), basePlanLocked, allLevelsSelection, splitJoinedWall, new PlanController.JoinedWall(firstWall), new PlanController.JoinedWall(secondWall), this.planHome.isBasePlanLocked()));
         }
     }
@@ -2391,7 +2391,7 @@ class PlanController extends FurnitureController implements Controller {
                 {
                     if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.getStartPointToEndPointDistance() > 0){
                         const wallPoints: number[][] = wall.getPoints(includeBaseboards);
-                        const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(wallPoints));
+                        const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wallPoints));
                         wallAreaIntersection.intersect(pieceAreaWithMargin);
                         if (!wallAreaIntersection.isEmpty()){
                             const surface: number = this.getArea(wallAreaIntersection);
@@ -2514,7 +2514,7 @@ class PlanController extends FurnitureController implements Controller {
             if (!piece.isDoorOrWindow() && (referenceWall.getArcExtent() == null || !adjustOrientation || java.awt.geom.Line2D.relativeCCW(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd(), x, y) > 0)){
                 const wallsAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(wallsArea);
                 const adjustedPieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(xPiece - halfWidth, yPiece - halfDepth, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle));
-                wallsAreaIntersection.subtract(new java.awt.geom.Area(this.getPath$float_A_A(wallPoints)));
+                wallsAreaIntersection.subtract(new java.awt.geom.Area(this.getPath(wallPoints)));
                 wallsAreaIntersection.intersect(adjustedPieceArea);
                 if (!wallsAreaIntersection.isEmpty()){
                     const closestWallIntersectionPath: java.awt.geom.GeneralPath = this.getClosestPath(this.getAreaPaths(wallsAreaIntersection), x, y);
@@ -2641,11 +2641,11 @@ class PlanController extends FurnitureController implements Controller {
         let pieceRightPoint: number[];
         const piecePoint: number[] = piece.isDoorOrWindow() ? piecePoints[3] : piecePoints[0];
         if (java.awt.geom.Line2D.ptLineDistSq(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], piecePoint[0], piecePoint[1]) <= java.awt.geom.Line2D.ptLineDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], piecePoint[0], piecePoint[1])){
-            pieceLeftPoint = PlanController.computeIntersection$float_A$float_A$float_A$float_A(wallPoints[0], wallPoints[1], piecePoints[0], piecePoints[3]);
-            pieceRightPoint = PlanController.computeIntersection$float_A$float_A$float_A$float_A(wallPoints[0], wallPoints[1], piecePoints[1], piecePoints[2]);
+            pieceLeftPoint = PlanController.computeIntersectionWithPoint1(wallPoints[0], wallPoints[1], piecePoints[0], piecePoints[3]);
+            pieceRightPoint = PlanController.computeIntersectionWithPoint1(wallPoints[0], wallPoints[1], piecePoints[1], piecePoints[2]);
         } else {
-            pieceLeftPoint = PlanController.computeIntersection$float_A$float_A$float_A$float_A(wallPoints[2], wallPoints[3], piecePoints[0], piecePoints[3]);
-            pieceRightPoint = PlanController.computeIntersection$float_A$float_A$float_A$float_A(wallPoints[2], wallPoints[3], piecePoints[1], piecePoints[2]);
+            pieceLeftPoint = PlanController.computeIntersectionWithPoint1(wallPoints[2], wallPoints[3], piecePoints[0], piecePoints[3]);
+            pieceRightPoint = PlanController.computeIntersectionWithPoint1(wallPoints[2], wallPoints[3], piecePoints[1], piecePoints[2]);
         }
         const dimensionLines: Array<DimensionLine> = ([]);
         let wallEndPointJoinedToPieceLeftPoint: number[] = null;
@@ -2695,7 +2695,7 @@ class PlanController extends FurnitureController implements Controller {
             } else {
                 offset = Math.fround(java.awt.geom.Point2D.distance(pieceLeftPoint[0], pieceLeftPoint[1], piecePoints[3][0], piecePoints[3][1])) + Math.fround(10 / this.getView().getScale());
             }
-            dimensionLines.push(this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(wallEndPointJoinedToPieceLeftPoint, pieceLeftPoint, offset, 0, false));
+            dimensionLines.push(this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(wallEndPointJoinedToPieceLeftPoint, pieceLeftPoint, offset, 0, false));
         }
         if (wallEndPointJoinedToPieceRightPoint != null){
             let offset: number;
@@ -2704,7 +2704,7 @@ class PlanController extends FurnitureController implements Controller {
             } else {
                 offset = Math.fround(java.awt.geom.Point2D.distance(pieceRightPoint[0], pieceRightPoint[1], piecePoints[2][0], piecePoints[2][1])) + Math.fround(10 / this.getView().getScale());
             }
-            dimensionLines.push(this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(pieceRightPoint, wallEndPointJoinedToPieceRightPoint, offset, 0, false));
+            dimensionLines.push(this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(pieceRightPoint, wallEndPointJoinedToPieceRightPoint, offset, 0, false));
         }
         for(let i: number = dimensionLines.length - 1; i >= 0; i--) {{
             if (dimensionLines[i].getLength() < Math.fround(0.01)){
@@ -2714,11 +2714,11 @@ class PlanController extends FurnitureController implements Controller {
         return dimensionLines;
     }
 
-    static computeIntersection$float_A$float_A$float_A$float_A(point1: number[], point2: number[], point3: number[], point4: number[]): number[] {
-        return PlanController.computeIntersection$float$float$float$float$float$float$float$float(point1[0], point1[1], point2[0], point2[1], point3[0], point3[1], point4[0], point4[1]);
+    static computeIntersectionWithPoint1(point1: number[], point2: number[], point3: number[], point4: number[]): number[] {
+        return PlanController.computeIntersection(point1[0], point1[1], point2[0], point2[1], point3[0], point3[1], point4[0], point4[1]);
     }
 
-    public static computeIntersection$float$float$float$float$float$float$float$float(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number, xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] {
+    public static computeIntersection(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number, xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] {
         let x: number = xPoint2;
         let y: number = yPoint2;
         const alpha1: number = Math.fround(Math.fround(yPoint2 - yPoint1) / Math.fround(xPoint2 - xPoint1));
@@ -2849,7 +2849,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     adjustPieceOfFurnitureSideBySideAt(piece: HomePieceOfFurniture, forceOrientation: boolean, magnetWall: Wall): HomePieceOfFurniture {
         let piecePoints: number[][] = piece.getPoints();
-        const pieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(piecePoints));
+        const pieceArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(piecePoints));
         const doorOrWindowBoundToWall: boolean = (piece != null && piece instanceof HomeDoorOrWindow) && (<HomeDoorOrWindow>piece).isBoundToWall();
         const pieceElevation: number = piece.getGroundElevation();
         const margin: number = 2 * PlanController.PIXEL_MARGIN / this.getScale();
@@ -2867,8 +2867,8 @@ class PlanController extends FurnitureController implements Controller {
                         const points: number[][] = homePiece.getPoints();
                         let marginArea: java.awt.geom.Area;
                         if (doorOrWindowBoundToWall && homePiece.isDoorOrWindow()){
-                            marginArea = new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[1][0], points[1][1], points[2][0], points[2][1], margin, 0).getPoints()));
-                            marginArea.add(new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[3][0], points[3][1], points[0][0], points[0][1], margin, 0).getPoints())));
+                            marginArea = new java.awt.geom.Area(this.getPath(new Wall(points[1][0], points[1][1], points[2][0], points[2][1], margin, 0).getPoints()));
+                            marginArea.add(new java.awt.geom.Area(this.getPath(new Wall(points[3][0], points[3][1], points[0][0], points[0][1], margin, 0).getPoints())));
                         } else {
                             marginArea = this.furnitureSidesCache.get(homePiece);
                             if (marginArea == null){
@@ -2889,7 +2889,7 @@ class PlanController extends FurnitureController implements Controller {
                                 };}
                                 pieceSidePoints[(pieceSidePoints.length / 2|0) - 1] = pieceSideWallPoints[1];
                                 pieceSidePoints[(pieceSidePoints.length / 2|0)] = pieceSideWallPoints[2];
-                                marginArea = new java.awt.geom.Area(this.getPath$float_A_A(pieceSidePoints));
+                                marginArea = new java.awt.geom.Area(this.getPath(pieceSidePoints));
                                 this.furnitureSidesCache.set(homePiece, marginArea);
                             }
                         }
@@ -2899,7 +2899,7 @@ class PlanController extends FurnitureController implements Controller {
                             const exclusiveOr: java.awt.geom.Area = new java.awt.geom.Area(pieceArea);
                             exclusiveOr.exclusiveOr(intersection);
                             if (exclusiveOr.isSingular()){
-                                const insideArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(points));
+                                const insideArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(points));
                                 insideArea.subtract(marginArea);
                                 insideArea.intersect(pieceArea);
                                 if (insideArea.isEmpty()){
@@ -2944,11 +2944,11 @@ class PlanController extends FurnitureController implements Controller {
                 const distance: number = centerLine.relativeCCW(piece.getX(), piece.getY()) * ((-referencePiece.getDepthInPlan() / 2) + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
                 deltaX = -distance * Math.sin(referencePiece.getAngle());
                 deltaY = distance * Math.cos(referencePiece.getAngle());
-                if (!this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece, magnetWall, deltaX, deltaY)){
+                if (!this.isIntersectionEmptyWithPiece(piece, magnetWall, deltaX, deltaY)){
                     deltaX = deltaY = 0;
                 }
             }
-            if (!this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$float$float(piece, referencePiece, deltaX, deltaY)){
+            if (!this.isIntersectionEmpty(piece, referencePiece, deltaX, deltaY)){
                 piece.move(deltaX, deltaY);
                 return referencePiece;
             } else {
@@ -2969,11 +2969,11 @@ class PlanController extends FurnitureController implements Controller {
                     const distance: number = centerLine.relativeCCW(referencePiece.getX(), referencePiece.getY()) * ((-piece.getDepthInPlan() / 2) + centerLine.ptLineDist(referencePiece.getX(), referencePiece.getY()) - rotatedBoundingBoxDepth / 2);
                     deltaX = -(-distance * Math.sin(piece.getAngle()));
                     deltaY = -(distance * Math.cos(piece.getAngle()));
-                    if (!this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece, magnetWall, deltaX, deltaY)){
+                    if (!this.isIntersectionEmptyWithPiece(piece, magnetWall, deltaX, deltaY)){
                         deltaX = deltaY = 0;
                     }
                 }
-                if (!this.isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$float$float(piece, referencePiece, deltaX, deltaY)){
+                if (!this.isIntersectionEmpty(piece, referencePiece, deltaX, deltaY)){
                     piece.move(deltaX, deltaY);
                     return referencePiece;
                 }
@@ -3029,7 +3029,7 @@ class PlanController extends FurnitureController implements Controller {
                                     shelfPath.closePath();
                                     const intersectionWithShelf: java.awt.geom.Area = new java.awt.geom.Area(shelfPath);
                                     if (pieceArea == null){
-                                        pieceArea = new java.awt.geom.Area(this.getPath$float_A_A(piecePoints));
+                                        pieceArea = new java.awt.geom.Area(this.getPath(piecePoints));
                                     }
                                     intersectionWithShelf.intersect(pieceArea);
                                     if (!intersectionWithShelf.isEmpty()){
@@ -3152,7 +3152,7 @@ class PlanController extends FurnitureController implements Controller {
      * @private
      */
     getArea(area: java.awt.geom.Area): number {
-        const pathPoints: number[][] = this.getPathPoints(this.getPath$java_awt_geom_Area(area), false);
+        const pathPoints: number[][] = this.getPathPoints(this.getPathWithArea(area), false);
         if (pathPoints.length > 1){
             return new Room(pathPoints).getArea();
         } else {
@@ -3160,7 +3160,7 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    public isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$float$float(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture, deltaX: number, deltaY: number): boolean {
+    public isIntersectionEmpty(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture, deltaX: number, deltaY: number): boolean {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
         const intersection: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + deltaX, Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + deltaY, piece1.getWidthInPlan(), piece1.getDepth(), piece1.getAngle()));
@@ -3169,11 +3169,11 @@ class PlanController extends FurnitureController implements Controller {
         return intersection.isEmpty();
     }
 
-    isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece: HomePieceOfFurniture, wall: Wall, deltaX: number, deltaY: number): boolean {
+    isIntersectionEmptyWithPiece(piece: HomePieceOfFurniture, wall: Wall, deltaX: number, deltaY: number): boolean {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
         if (wall != null){
-            const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints()));
+            const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wall.getPoints()));
             wallAreaIntersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece.getX() - (piece.getWidthInPlan() / 2)) + deltaX, Math.fround(piece.getY() - (piece.getDepthInPlan() / 2)) + deltaY, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getAngle())));
             return this.getArea(wallAreaIntersection) < Math.fround(1.0E-4);
         }
@@ -3279,20 +3279,20 @@ class PlanController extends FurnitureController implements Controller {
             const nextPointIndex: number = (i + 1) % points.length;
             const distanceBetweenPointsSq: number = java.awt.geom.Point2D.distanceSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1]);
             if (distanceBetweenPointsSq > 0.01 && java.awt.geom.Line2D.ptSegDistSq(points[i][0], points[i][1], points[nextPointIndex][0], points[nextPointIndex][1], x, y) <= Math.fround(margin * margin)){
-                return this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(points[i], points[nextPointIndex], 0, distanceBetweenPointsSq, magnetismEnabled);
+                return this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(points[i], points[nextPointIndex], 0, distanceBetweenPointsSq, magnetismEnabled);
             }
         };}
         return null;
     }
 
-    getDimensionLineBetweenPoints$float_A$float_A$float$boolean(point1: number[], point2: number[], offset: number, magnetismEnabled: boolean): DimensionLine {
+    getDimensionLineBetweenPoints(point1: number[], point2: number[], offset: number, magnetismEnabled: boolean): DimensionLine {
         point1 = Float.toFloatArray(point1);
         point2 = Float.toFloatArray(point2);
         offset = Math.fround(offset);
-        return this.getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(point1, point2, offset, java.awt.geom.Point2D.distanceSq(point1[0], point1[1], point2[0], point2[1]), magnetismEnabled);
+        return this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1, point2, offset, java.awt.geom.Point2D.distanceSq(point1[0], point1[1], point2[0], point2[1]), magnetismEnabled);
     }
 
-    public getDimensionLineBetweenPoints$float_A$float_A$float$double$boolean(point1: number[], point2: number[], offset: number, distanceBetweenPointsSq: number, magnetismEnabled: boolean): DimensionLine {
+    public getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1: number[], point2: number[], offset: number, distanceBetweenPointsSq: number, magnetismEnabled: boolean): DimensionLine {
         point1 = Float.toFloatArray(point1);
         point2 = Float.toFloatArray(point2);
         offset = Math.fround(offset);
@@ -3328,17 +3328,17 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public addLevel() {
-        this.addLevel$boolean(false);
+        this.addLevelWithSameElevation(false);
     }
 
     /**
      * Controls the creation of a new level at same elevation.
      */
     public addLevelAtSameElevation() {
-        this.addLevel$boolean(true);
+        this.addLevelWithSameElevation(true);
     }
 
-    public addLevel$boolean(sameElevation: boolean) {
+    public addLevelWithSameElevation(sameElevation: boolean) {
         const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
         const oldSelectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         const oldSelection: Selectable[] = oldSelectedItems.slice(0);
@@ -3813,21 +3813,21 @@ class PlanController extends FurnitureController implements Controller {
                                         if ((piece != null && piece instanceof HomeDoorOrWindow) && (<HomeDoorOrWindow>piece).isWallCutOutOnBothSides()){
                                             const door: HomeDoorOrWindow = <HomeDoorOrWindow>piece;
                                             const selectedLevel: Level = this.planHome.getSelectedLevel();
-                                            const doorArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(doorPoints));
+                                            const doorArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(doorPoints));
                                             const wallsDoorIntersection: java.awt.geom.Area = new java.awt.geom.Area();
                                             {
                                                 let array2 = this.planHome.getWalls();
                                                 for (const wall of array2) {
                                                     {
                                                         if (wall.isAtLevel(selectedLevel) && door.isParallelToWall(wall)){
-                                                            const wallPath: java.awt.geom.GeneralPath = this.getPath$float_A_A(wall.getPoints());
+                                                            const wallPath: java.awt.geom.GeneralPath = this.getPath(wall.getPoints());
                                                             let intersectionArea: java.awt.geom.Area = new java.awt.geom.Area(wallPath);
                                                             intersectionArea.intersect(doorArea);
                                                             if (!intersectionArea.isEmpty()){
                                                                 const deeperDoor: HomePieceOfFurniture = door.clone();
                                                                 deeperDoor.setDepthInPlan(deeperDoor.getDepth() + (4 * wall.getThickness()));
                                                                 intersectionArea = new java.awt.geom.Area(wallPath);
-                                                                intersectionArea.intersect(new java.awt.geom.Area(this.getPath$float_A_A(deeperDoor.getPoints())));
+                                                                intersectionArea.intersect(new java.awt.geom.Area(this.getPath(deeperDoor.getPoints())));
                                                                 wallsDoorIntersection.add(intersectionArea);
                                                             }
                                                         }
@@ -3835,7 +3835,7 @@ class PlanController extends FurnitureController implements Controller {
                                                 }
                                             }
                                             if (!wallsDoorIntersection.isEmpty() && wallsDoorIntersection.isSingular()){
-                                                const intersectionPoints: number[][] = this.getPathPoints(this.getPath$java_awt_geom_Area(wallsDoorIntersection), true);
+                                                const intersectionPoints: number[][] = this.getPathPoints(this.getPathWithArea(wallsDoorIntersection), true);
                                                 if (intersectionPoints.length === 4){
                                                     const doorMiddleY: number = Math.fround(door.getY() + Math.fround(door.getDepth() * Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDistance()) + (door.getWallThickness() / 2))));
                                                     const halfWidth: number = (door.getWidth() / 2);
@@ -3876,8 +3876,8 @@ class PlanController extends FurnitureController implements Controller {
                                         }
                                         if (doorStepPoints == null && intersectionCount === 2){
                                             const wallsDoorIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getWallsArea(false));
-                                            wallsDoorIntersection.intersect(new java.awt.geom.Area(this.getPath$float_A_A(doorPoints)));
-                                            const intersectionPoints: number[][] = this.getPathPoints(this.getPath$java_awt_geom_Area(wallsDoorIntersection), false);
+                                            wallsDoorIntersection.intersect(new java.awt.geom.Area(this.getPath(doorPoints)));
+                                            const intersectionPoints: number[][] = this.getPathPoints(this.getPathWithArea(wallsDoorIntersection), false);
                                             if (intersectionPoints.length === 4){
                                                 for(let i: number = 0; i < intersectionPoints.length; i++) {{
                                                     if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)){
@@ -3905,7 +3905,7 @@ class PlanController extends FurnitureController implements Controller {
                                             }
                                         }
                                         if (doorStepPoints != null){
-                                            const path: java.awt.geom.GeneralPath = this.getPath$float_A_A(doorStepPoints);
+                                            const path: java.awt.geom.GeneralPath = this.getPath(doorStepPoints);
                                             const bounds2D: java.awt.geom.Rectangle2D = path.getBounds2D();
                                             const transform: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getTranslateInstance(bounds2D.getCenterX(), bounds2D.getCenterY());
                                             const min: number = Math.min(bounds2D.getWidth(), bounds2D.getHeight());
@@ -3915,7 +3915,7 @@ class PlanController extends FurnitureController implements Controller {
                                             const doorStepPath: java.awt.Shape = Path2DFloat.createTransformedShape(path, transform);
                                             const halfDoorRoomUnion: java.awt.geom.Area = new java.awt.geom.Area(doorStepPath);
                                             halfDoorRoomUnion.add(new java.awt.geom.Area(roomPath));
-                                            roomPath = this.getPath$java_awt_geom_Area(halfDoorRoomUnion);
+                                            roomPath = this.getPathWithArea(halfDoorRoomUnion);
                                         }
                                     }
                                 }
@@ -4405,13 +4405,13 @@ class PlanController extends FurnitureController implements Controller {
     public getSelectableItemAt(x: number, y: number): Selectable {
         x = Math.fround(x);
         y = Math.fround(y);
-        return this.getSelectableItemAt$float$float$boolean(x, y, true);
+        return this.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, true);
     }
 
-    public getSelectableItemAt$float$float$boolean(x: number, y: number, ignoreGroupsFurniture: boolean): Selectable {
+    public getSelectableItemAtWithIgnoreGroupsFurniture(x: number, y: number, ignoreGroupsFurniture: boolean): Selectable {
         x = Math.fround(x);
         y = Math.fround(y);
-        const selectableItems: Array<Selectable> = this.getSelectableItemsAt$float$float$boolean$boolean(x, y, true, ignoreGroupsFurniture);
+        const selectableItems: Array<Selectable> = this.getSelectableItemsAtWithStopAtFirstItem(x, y, true, ignoreGroupsFurniture);
         if (selectableItems.length !== 0){
             return selectableItems[0];
         } else {
@@ -4422,10 +4422,10 @@ class PlanController extends FurnitureController implements Controller {
     public getSelectableItemsAt(x: number, y: number): Array<Selectable> {
         x = Math.fround(x);
         y = Math.fround(y);
-        return this.getSelectableItemsAt$float$float$boolean$boolean(x, y, false, true);
+        return this.getSelectableItemsAtWithStopAtFirstItem(x, y, false, true);
     }
 
-    public getSelectableItemsAt$float$float$boolean$boolean(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Array<Selectable> {
+    public getSelectableItemsAtWithStopAtFirstItem(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Array<Selectable> {
         x = Math.fround(x);
         y = Math.fround(y);
         const items: Array<Selectable> = ([]);
@@ -4636,7 +4636,7 @@ class PlanController extends FurnitureController implements Controller {
             textStyle = this.planPreferences.getDefaultTextStyle((item.constructor));
         }
         const textBounds: number[][] = this.getView().getTextBounds(text, textStyle, xText, yText, textAngle);
-        return this.getPath$float_A_A(textBounds).intersects(Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin);
+        return this.getPath(textBounds).intersects(Math.fround(x - textMargin), Math.fround(y - textMargin), 2 * textMargin, 2 * textMargin);
     }
 
     /**
@@ -5280,7 +5280,7 @@ class PlanController extends FurnitureController implements Controller {
         }
         if (!(movedItems.length == 0)){
             this.moveItems(movedItems, dx, dy);
-            this.selectAndShowItems$java_util_List$boolean(movedItems, this.planHome.isAllLevelsSelection());
+            this.selectAndShowItemsWithAllLevelsSelection(movedItems, this.planHome.isAllLevelsSelection());
             if (movedItems.length !== 1 || !(movedItems[0] != null && movedItems[0] instanceof Camera)){
                 this.postItemsMove(movedItems, selectedItems, dx, dy);
             }
@@ -5313,7 +5313,7 @@ class PlanController extends FurnitureController implements Controller {
                     }
                     item.move(dx, dy);
                     if (boundToWall){
-                        const itemArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(item.getPoints()));
+                        const itemArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(item.getPoints()));
                         itemArea.intersect(this.getWallsArea(true));
                         (<HomeDoorOrWindow><any>item).setBoundToWall(!itemArea.isEmpty());
                     }
@@ -5450,20 +5450,20 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     selectAndShowItems(items: Array<any>) {
-        this.selectAndShowItems$java_util_List$boolean(items, false);
+        this.selectAndShowItemsWithAllLevelsSelection(items, false);
     }
 
-    public selectAndShowItems$java_util_List$boolean(items: Array<any>, allLevelsSelection: boolean) {
-        this.selectItems$java_util_List$boolean(items, allLevelsSelection);
+    public selectAndShowItemsWithAllLevelsSelection(items: Array<any>, allLevelsSelection: boolean) {
+        this.selectItemsWithAllLevelsSelection(items, allLevelsSelection);
         this.selectLevelFromSelectedItems();
         this.getView().makeSelectionVisible();
     }
 
     selectItems(items: Array<any>) {
-        this.selectItems$java_util_List$boolean(items, false);
+        this.selectItemsWithAllLevelsSelection(items, false);
     }
 
-    public selectItems$java_util_List$boolean(items: Array<any>, allLevelsSelection: boolean) {
+    public selectItemsWithAllLevelsSelection(items: Array<any>, allLevelsSelection: boolean) {
         this.planHome.removeSelectionListener(this.selectionListener);
         this.planHome.setSelectedItems(items);
         this.planHome.addSelectionListener(this.selectionListener);
@@ -5489,7 +5489,7 @@ class PlanController extends FurnitureController implements Controller {
         } else {
             selectedItems.push(item);
         }
-        this.selectItems$java_util_List$boolean(selectedItems, this.planHome.isAllLevelsSelection());
+        this.selectItemsWithAllLevelsSelection(selectedItems, this.planHome.isAllLevelsSelection());
     }
 
     /**
@@ -5531,7 +5531,7 @@ class PlanController extends FurnitureController implements Controller {
                 {
                     if (piece != null && piece instanceof HomeDoorOrWindow){
                         const piecePoints: number[][] = piece.getPoints();
-                        const pieceAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(piecePoints));
+                        const pieceAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(piecePoints));
                         pieceAreaIntersection.intersect(wallsArea);
                         if (!pieceAreaIntersection.isEmpty() && Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIntersection)) > 0.999){
                             (<HomeDoorOrWindow>piece).setBoundToWall(true);
@@ -5656,10 +5656,10 @@ class PlanController extends FurnitureController implements Controller {
             roomsIndex[i] = endIndex++;
             this.planHome.addRoom(newRooms[i], roomsIndex[i]);
         };}
-        this.postCreateRooms$com_eteks_sweethome3d_model_Room_A$int_A$java_util_List$boolean$boolean(newRooms, roomsIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
+        this.postCreateRooms(newRooms, roomsIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
     }
 
-    public postCreateRooms$com_eteks_sweethome3d_model_Room_A$int_A$java_util_List$boolean$boolean(newRooms: Room[], roomsIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    public postCreateRooms(newRooms: Room[], roomsIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newRooms.length > 0){
             let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
             if (basePlanLocked){
@@ -5680,14 +5680,14 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    postCreateRooms$java_util_List$java_util_List$boolean$boolean(rooms: Array<Room>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
+    postCreateRoomsWithRooms(rooms: Array<Room>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
         const newRooms: Room[] = rooms.slice(0);
         const roomsIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(rooms.length);
         const homeRooms: Array<Room> = this.planHome.getRooms();
         for(let i: number = 0; i < roomsIndex.length; i++) {{
             roomsIndex[i] = homeRooms.lastIndexOf(newRooms[i]);
         };}
-        this.postCreateRooms$com_eteks_sweethome3d_model_Room_A$int_A$java_util_List$boolean$boolean(newRooms, roomsIndex, oldSelection, basePlanLocked, allLevelsSelection);
+        this.postCreateRooms(newRooms, roomsIndex, oldSelection, basePlanLocked, allLevelsSelection);
     }
 
     /**
@@ -5812,10 +5812,10 @@ class PlanController extends FurnitureController implements Controller {
             polylinesIndex[i] = endIndex++;
             this.planHome.addPolyline(newPolylines[i], polylinesIndex[i]);
         };}
-        this.postCreatePolylines$com_eteks_sweethome3d_model_Polyline_A$int_A$java_util_List$boolean$boolean(newPolylines, polylinesIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
+        this.postCreatePolylines(newPolylines, polylinesIndex, this.planHome.getSelectedItems(), this.planHome.isBasePlanLocked(), this.planHome.isAllLevelsSelection());
     }
 
-    public postCreatePolylines$com_eteks_sweethome3d_model_Polyline_A$int_A$java_util_List$boolean$boolean(newPolylines: Polyline[], polylinesIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
+    public postCreatePolylines(newPolylines: Polyline[], polylinesIndex: number[], oldSelectedItems: Array<Selectable>, oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean) {
         if (newPolylines.length > 0){
             let basePlanLocked: boolean = this.planHome.isBasePlanLocked();
             if (basePlanLocked){
@@ -5836,14 +5836,14 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    postCreatePolylines$java_util_List$java_util_List$boolean$boolean(polylines: Array<Polyline>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
+    postCreatePolylinesWithPolylines(polylines: Array<Polyline>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
         const newPolylines: Polyline[] = polylines.slice(0);
         const polylinesIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(polylines.length);
         const homePolylines: Array<Polyline> = this.planHome.getPolylines();
         for(let i: number = 0; i < polylinesIndex.length; i++) {{
             polylinesIndex[i] = homePolylines.lastIndexOf(newPolylines[i]);
         };}
-        this.postCreatePolylines$com_eteks_sweethome3d_model_Polyline_A$int_A$java_util_List$boolean$boolean(newPolylines, polylinesIndex, oldSelection, basePlanLocked, allLevelsSelection);
+        this.postCreatePolylines(newPolylines, polylinesIndex, oldSelection, basePlanLocked, allLevelsSelection);
     }
 
     /**
@@ -6019,7 +6019,7 @@ class PlanController extends FurnitureController implements Controller {
         dy = Math.fround(dy);
         this.planHome.setAllLevelsSelection(allLevelsSelection);
         this.moveItems(movedItems.slice(0), dx, dy);
-        this.selectAndShowItems$java_util_List$boolean(selectedItems.slice(0), allLevelsSelection);
+        this.selectAndShowItemsWithAllLevelsSelection(selectedItems.slice(0), allLevelsSelection);
     }
 
     /**
@@ -6069,8 +6069,8 @@ class PlanController extends FurnitureController implements Controller {
         this.addFurniture(furniture);
         const emptyList: Array<Selectable> = [];
         this.postCreateWalls(Home.getWallsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
-        this.postCreateRooms$java_util_List$java_util_List$boolean$boolean(Home.getRoomsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
-        this.postCreatePolylines$java_util_List$java_util_List$boolean$boolean(Home.getPolylinesSubList(items), emptyList, basePlanLocked, allLevelsSelection);
+        this.postCreateRoomsWithRooms(Home.getRoomsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
+        this.postCreatePolylinesWithPolylines(Home.getPolylinesSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.postCreateDimensionLines(Home.getDimensionLinesSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.postCreateLabels(Home.getLabelsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.planUndoSupport.postEdit(new PlanController.DuplicationEndUndoableEdit(this, this.planPreferences, items.slice(0)));
@@ -6717,7 +6717,7 @@ class PlanController extends FurnitureController implements Controller {
                     let wall = array[index];
                     {
                         if (wall.isAtLevel(selectedLevel)){
-                            wallsArea.add(new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints(includeBaseboards))));
+                            wallsArea.add(new java.awt.geom.Area(this.getPath(wall.getPoints(includeBaseboards))));
                         }
                     }
                 }
@@ -6731,7 +6731,7 @@ class PlanController extends FurnitureController implements Controller {
         return includeBaseboards ? this.wallsIncludingBaseboardsAreaCache : this.wallsAreaCache;
     }
 
-    public getPath$float_A_A(points: number[][]): java.awt.geom.GeneralPath {
+    public getPath(points: number[][]): java.awt.geom.GeneralPath {
         const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
         // Java's points [0][0] of an empty array throws an ArrayIndexOutOfBoundsException (defect 520)
         path.moveTo(points[Objects.checkArrayIndex(0, points.length)][0], points[0][1]);
@@ -6742,7 +6742,7 @@ class PlanController extends FurnitureController implements Controller {
         return path;
     }
 
-    getPath$java_awt_geom_Area(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
+    getPathWithArea(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
         const path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
         const point: number[] = [0, 0];
         for(const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {{
@@ -6872,7 +6872,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.home.setBasePlanLocked(false);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -6881,7 +6881,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.home.setBasePlanLocked(true);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.newSelectedItems.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.newSelectedItems.slice(0), this.allLevelsSelection);
         }
     }
     LockingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LockingUndoableEdit";
@@ -6922,7 +6922,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.home.setBasePlanLocked(true);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.selectedItems.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -6931,7 +6931,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.home.setBasePlanLocked(false);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.selectedItems.slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), false);
         }
     }
     UnlockingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.UnlockingUndoableEdit";
@@ -6976,7 +6976,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doFlipItems(this.items, this.itemTextBaseOffsets, this.horizontalFlip);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.items.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.items.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -6985,7 +6985,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doFlipItems(this.items, this.itemTextBaseOffsets, this.horizontalFlip);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.items.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.items.slice(0), this.allLevelsSelection);
         }
     }
     FlippingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.FlippingUndoableEdit";
@@ -7055,7 +7055,7 @@ namespace PlanController {
                     wall.setYEnd(joinedWall.getYEnd());
                 }
             }
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -7104,7 +7104,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doReverseWallsDirection(this.walls);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -7113,7 +7113,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doReverseWallsDirection(this.walls);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.walls.slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.walls.slice(0), false);
         }
     }
     WallsDirectionReversingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsDirectionReversingUndoableEdit";
@@ -7171,7 +7171,7 @@ namespace PlanController {
             super.undo();
             this.controller.doDeleteWalls([this.firstJoinedWall, this.secondJoinedWall], this.oldBasePlanLocked);
             this.controller.doAddWalls([this.splitJoinedWall], this.oldBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.oldAllLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
         /**
@@ -7181,7 +7181,7 @@ namespace PlanController {
             super.redo();
             this.controller.doDeleteWalls([this.splitJoinedWall], this.newBasePlanLocked);
             this.controller.doAddWalls([this.firstJoinedWall, this.secondJoinedWall], this.newBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean([this.firstJoinedWall.getWall()].slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection([this.firstJoinedWall.getWall()].slice(0), false);
         }
     }
     WallSplittingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallSplittingUndoableEdit";
@@ -7230,7 +7230,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             PlanController.doModifyTextStyle(this.items, this.oldStyles);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -7239,7 +7239,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             PlanController.doModifyTextStyle(this.items, this.styles);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
     }
     TextStyleModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.TextStyleModificationUndoableEdit";
@@ -7302,7 +7302,7 @@ namespace PlanController {
                 this.controller.moveHomeItemsToLevel(this.oldSelectedLevel);
                 this.home.deleteLevel(this.level0);
             }
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -7731,7 +7731,7 @@ namespace PlanController {
          */
         public undo() {
             super.undo();
-            this.controller.selectAndShowItems$java_util_List$boolean(this.selectedItems.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.selectedItems.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -7859,7 +7859,7 @@ namespace PlanController {
             this.controller.doAddDimensionLines(this.dimensionLines, this.dimensionLinesLevels, null, this.basePlanLocked);
             this.controller.doAddPolylines(this.polylines, this.polylinesIndices, this.polylinesLevels, null, this.basePlanLocked);
             this.controller.doAddLabels(this.labels, this.labelsLevels, null, this.basePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.deletedItems.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.deletedItems.slice(0), this.allLevelsSelection);
         }
 
         /**
@@ -7950,7 +7950,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doDeleteWalls(this.joinedNewWalls, this.oldBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.oldAllLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
         /**
@@ -7959,7 +7959,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doAddWalls(this.joinedNewWalls, this.newBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(PlanController.JoinedWall.getWalls(this.joinedNewWalls), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(PlanController.JoinedWall.getWalls(this.joinedNewWalls), false);
         }
     }
     WallsCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallsCreationUndoableEdit";
@@ -8016,7 +8016,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doDeleteRooms(this.newRooms, this.oldBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.oldAllLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
         /**
@@ -8025,7 +8025,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doAddRooms(this.newRooms, this.roomsIndex, null, this.roomsLevel, this.newBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.newRooms.slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.newRooms.slice(0), false);
         }
     }
     RoomsCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomsCreationUndoableEdit";
@@ -8078,7 +8078,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doDeleteDimensionLines(this.dimensionLines, this.oldBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.oldAllLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
         /**
@@ -8087,7 +8087,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doAddDimensionLines(this.dimensionLines, null, this.dimensionLinesLevel, this.newBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.dimensionLines.slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.dimensionLines.slice(0), false);
         }
     }
     DimensionLinesCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinesCreationUndoableEdit";
@@ -8144,7 +8144,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doDeletePolylines(this.newPolylines, this.oldBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.oldAllLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
         /**
@@ -8206,7 +8206,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.doDeleteLabels(this.labels, this.oldBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.oldAllLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.oldAllLevelsSelection);
         }
 
         /**
@@ -8215,7 +8215,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doAddLabels(this.labels, null, this.labelsLevel, this.newBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List$boolean(this.labels.slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.labels.slice(0), false);
         }
     }
     LabelsCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelsCreationUndoableEdit";
@@ -8497,7 +8497,7 @@ namespace PlanController {
          */
         public undo() {
             super.undo();
-            this.controller.selectAndShowItems$java_util_List$boolean(this.oldSelection.slice(0), this.allLevelsSelection);
+            this.controller.selectAndShowItemsWithAllLevelsSelection(this.oldSelection.slice(0), this.allLevelsSelection);
         }
     }
     DuplicationStartUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationStartUndoableEdit";
@@ -10953,7 +10953,7 @@ namespace PlanController {
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
             this.selectionUpdateNeeded = ((c1, c2) => { for(let i=0;i<c1.length;i++) { if(c2.indexOf(c1[i])>=0) return false; } return true; } )(selectableItemsAndGroupsFurnitureUnderCursor, this.oldSelection);
             if (this.selectionUpdateNeeded && this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH){
-                this.__parent.selectItem(this.__parent.getSelectableItemAt$float$float$boolean(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), false));
+                this.__parent.selectItem(this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), false));
             }
             const selectedItems: Array<Selectable> = this.__parent.planHome.getSelectedItems();
             this.movedItems = ([]);
@@ -11032,7 +11032,7 @@ namespace PlanController {
                     this.__parent.moveItems(this.movedItems, x - this.xLastMouseMove, y - this.yLastMouseMove);
                 }
                 if (!this.mouseMoved){
-                    this.__parent.selectItems$java_util_List$boolean(this.movedItems, this.__parent.planHome.isAllLevelsSelection());
+                    this.__parent.selectItemsWithAllLevelsSelection(this.movedItems, this.__parent.planHome.isAllLevelsSelection());
                 }
                 this.__parent.getView().makePointVisible(x, y);
                 this.xLastMouseMove = x;
@@ -11059,7 +11059,7 @@ namespace PlanController {
                 }
             } else {
                 if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH || !((c1, c2) => { for(let i=0;i<c1.length;i++) { if(c2.indexOf(c1[i])>=0) return false; } return true; } )(this.__parent.planHome.getSelectedItems(), this.oldSelection)){
-                    const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt$float$float$boolean(x, y, false);
+                    const itemUnderCursor: Selectable = this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, false);
                     if (itemUnderCursor != null){
                         this.__parent.selectItem(itemUnderCursor);
                     } else {
@@ -11195,7 +11195,7 @@ namespace PlanController {
                     }
                     this.__parent.getView().setCursor(PlanView.CursorType.MOVE);
                 }
-                this.__parent.selectItems$java_util_List$boolean(this.movedItems, this.__parent.planHome.isAllLevelsSelection());
+                this.__parent.selectItemsWithAllLevelsSelection(this.movedItems, this.__parent.planHome.isAllLevelsSelection());
             }
         }
 
@@ -11334,7 +11334,7 @@ namespace PlanController {
          */
         public releaseMouse(x: number, y: number) {
             if (!this.mouseMoved){
-                const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt$float$float$boolean(x, y, false);
+                const itemUnderCursor: Selectable = this.__parent.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, false);
                 if (itemUnderCursor != null){
                     if ((this.selectedItemsMousePressed.indexOf((itemUnderCursor)) >= 0)){
                         this.selectedItemsMousePressed.splice(this.selectedItemsMousePressed.indexOf(itemUnderCursor), 1); // List.remove of an item it contains (V4-T5-10)
@@ -11349,7 +11349,7 @@ namespace PlanController {
                             this.selectedItemsMousePressed.push(itemUnderCursor);
                         }
                     }
-                    this.__parent.selectItems$java_util_List$boolean(this.selectedItemsMousePressed, this.__parent.planHome.isAllLevelsSelection() && this.__parent.wasShiftDownLastMousePress());
+                    this.__parent.selectItemsWithAllLevelsSelection(this.selectedItemsMousePressed, this.__parent.planHome.isAllLevelsSelection() && this.__parent.wasShiftDownLastMousePress());
                 }
             }
             this.__parent.setState(this.__parent.getSelectionState());
@@ -11408,7 +11408,7 @@ namespace PlanController {
                     }
                 }
             }
-            this.__parent.selectItems$java_util_List$boolean(selectedItems, this.__parent.planHome.isAllLevelsSelection() && shiftDown);
+            this.__parent.selectItemsWithAllLevelsSelection(selectedItems, this.__parent.planHome.isAllLevelsSelection() && shiftDown);
         }
 
         constructor(__parent: any) {
@@ -11704,7 +11704,7 @@ namespace PlanController {
                 const startPointToEndPointDistance: number = wall.getStartPointToEndPointDistance();
                 let toolTipFeedbackText: string = "<html>" + CoreTools.format(this.wallLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(startPointToEndPointDistance));
                 if (this.wallAngleToolTipFeedback != null && this.wallAngleToolTipFeedback.length > 0){
-                    toolTipFeedbackText += "<br>" + CoreTools.format(this.wallAngleToolTipFeedback, this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(wall, startPointToEndPointDistance));
+                    toolTipFeedbackText += "<br>" + CoreTools.format(this.wallAngleToolTipFeedback, this.getWallAngleInDegreesWithStartPointToEndPointDistance(wall, startPointToEndPointDistance));
                 }
                 if (this.wallThicknessToolTipFeedback != null && this.wallThicknessToolTipFeedback.length > 0){
                     toolTipFeedbackText += "<br>" + CoreTools.format(this.wallThicknessToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(wall.getThickness()));
@@ -11714,10 +11714,10 @@ namespace PlanController {
         }
 
         getWallAngleInDegrees(wall: Wall): number {
-            return this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(wall, wall.getStartPointToEndPointDistance());
+            return this.getWallAngleInDegreesWithStartPointToEndPointDistance(wall, wall.getStartPointToEndPointDistance());
         }
 
-        public getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(wall: Wall, startPointToEndPointDistance: number): number {
+        public getWallAngleInDegreesWithStartPointToEndPointDistance(wall: Wall, startPointToEndPointDistance: number): number {
             // Java's float parameter, differences, quotients, products and sums (PlanController.java:10445-10475, defect 494)
             startPointToEndPointDistance = Math.fround(startPointToEndPointDistance);
             const wallAtStart: Wall = wall.getWallAtStart();
@@ -11803,7 +11803,7 @@ namespace PlanController {
             y = Math.fround(y);
             const bissectorLine1: number[][] = this.getBissectorLine(x1, y1, x2, y2);
             const bissectorLine2: number[][] = this.getBissectorLine(x1, y1, x, y);
-            const arcCenter: number[] = PlanController.computeIntersection$float_A$float_A$float_A$float_A(bissectorLine1[0], bissectorLine1[1], bissectorLine2[0], bissectorLine2[1]);
+            const arcCenter: number[] = PlanController.computeIntersectionWithPoint1(bissectorLine1[0], bissectorLine1[1], bissectorLine2[0], bissectorLine2[1]);
             return arcCenter;
         }
 
@@ -14601,18 +14601,18 @@ namespace PlanController {
             const dimensionLines: Array<DimensionLine> = ([]);
             const offset: number = 20 / this.__parent.getView().getScale();
             if (!Arrays.equals(points[pointIndex], previousPoint)){
-                dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(previousPoint, points[pointIndex], this.isDimensionInsideRoom(room, previousPoint, points[pointIndex]) ? -offset : offset, false));
+                dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, points[pointIndex], this.isDimensionInsideRoom(room, previousPoint, points[pointIndex]) ? -offset : offset, false));
             }
             if (points.length > 2){
                 const nextPoint: number[] = points[pointIndex + 1 < points.length ? pointIndex + 1 : 0];
                 if (!Arrays.equals(points[pointIndex], nextPoint)){
-                    dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(points[pointIndex], nextPoint, this.isDimensionInsideRoom(room, points[pointIndex], nextPoint) ? -offset : offset, false));
+                    dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], nextPoint, this.isDimensionInsideRoom(room, points[pointIndex], nextPoint) ? -offset : offset, false));
                 }
                 const previousPreviousPoint: number[] = points[(pointIndex + points.length - 2) % points.length];
                 if (points.length === 3){
-                    dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(previousPoint, previousPreviousPoint, this.isDimensionInsideRoom(room, previousPoint, previousPreviousPoint) ? -offset : offset, false));
+                    dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(previousPoint, previousPreviousPoint, this.isDimensionInsideRoom(room, previousPoint, previousPreviousPoint) ? -offset : offset, false));
                 } else if (!Arrays.equals(points[pointIndex], previousPreviousPoint)){
-                    dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(points[pointIndex], previousPreviousPoint, 0, false));
+                    dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(points[pointIndex], previousPreviousPoint, 0, false));
                 }
             }
             return dimensionLines;
@@ -16584,7 +16584,7 @@ namespace PlanController {
                     deltaY = Math.fround(Math.sin(nextAngle) * halfWallThickness);
                     const point3: number[] = [Math.fround(point[0] - deltaX), Math.fround(point[1] - deltaY)];
                     const point4: number[] = [Math.fround(nextPoint[0] - deltaX), Math.fround(nextPoint[1] - deltaY)];
-                    largerRoomPoints[i] = PlanController.computeIntersection$float_A$float_A$float_A$float_A(point1, point2, point3, point4);
+                    largerRoomPoints[i] = PlanController.computeIntersectionWithPoint1(point1, point2, point3, point4);
                 };}
                 let lastWall: Wall = null;
                 const wallsArea: java.awt.geom.Area = this.__parent.getWallsArea(false);
@@ -16592,7 +16592,7 @@ namespace PlanController {
                 for(let i: number = 0; i < largerRoomPoints.length; i++) {{
                     const sidePoint: number[] = largerRoomPoints[i];
                     const nextSidePoint: number[] = largerRoomPoints[(i + 1) % roomPoints.length];
-                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath$float_A_A(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
+                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
                     lineArea.subtract(wallsArea);
                     const newWallPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getAreaPaths(lineArea);
                     const roomSideWalls: Array<Wall> = ([]);
@@ -17047,7 +17047,7 @@ namespace PlanController {
                             segmentAccepted = java.awt.geom.Line2D.ptLineDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], startPoint[0], startPoint[1]) < 1.0E-4 && java.awt.geom.Line2D.ptLineDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], endPoint[0], endPoint[1]) < 1.0E-4 && (java.awt.geom.Line2D.ptSegDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], startPoint[0], startPoint[1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], endPoint[0], endPoint[1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], wallPoints[2][0], wallPoints[2][1]) < 1.0E-4 || java.awt.geom.Line2D.ptSegDistSq(startPoint[0], startPoint[1], endPoint[0], endPoint[1], wallPoints[3][0], wallPoints[3][1]) < 1.0E-4);
                         }
                         if (segmentAccepted){
-                            dimensionLines.push(this.__parent.getDimensionLineBetweenPoints$float_A$float_A$float$boolean(startPoint, endPoint, this.isDimensionInsideWall(wall, startPoint, endPoint) ? -offset : offset, false));
+                            dimensionLines.push(this.__parent.getDimensionLineBetweenPoints(startPoint, endPoint, this.isDimensionInsideWall(wall, startPoint, endPoint) ? -offset : offset, false));
                         }
                     };}
                 };}
@@ -17473,7 +17473,7 @@ namespace PlanController {
                 if (points.length < 3){
                     this.__parent.planHome.deleteRoom(this.newRoom);
                 } else {
-                    this.__parent.postCreateRooms$java_util_List$java_util_List$boolean$boolean([this.newRoom].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
+                    this.__parent.postCreateRoomsWithRooms([this.newRoom].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 }
             }
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH){
@@ -18046,7 +18046,7 @@ namespace PlanController {
                 if (points.length < 2){
                     this.__parent.planHome.deletePolyline(this.newPolyline);
                 } else {
-                    this.__parent.postCreatePolylines$java_util_List$java_util_List$boolean$boolean([this.newPolyline].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
+                    this.__parent.postCreatePolylinesWithPolylines([this.newPolyline].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 }
             }
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH){
@@ -18412,8 +18412,8 @@ namespace PlanController {
     export class PlanController$0 {
         public __parent: any;
         public compare(wall1: Wall, wall2: Wall): number {
-            const intersection1: number[] = PlanController.computeIntersection$float$float$float$float$float$float$float$float(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
-            const intersection2: number[] = PlanController.computeIntersection$float$float$float$float$float$float$float$float(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
+            const intersection1: number[] = PlanController.computeIntersection(wall1.getXStart(), wall1.getYStart(), wall1.getXEnd(), wall1.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
+            const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), this.walls[0].getXStart(), this.walls[0].getYStart(), this.walls[0].getXEnd(), this.walls[0].getYEnd());
             const closestPoint1: number = Math.min(java.awt.geom.Point2D.distanceSq(this.walls[0].getXStart(), this.walls[0].getYStart(), intersection1[0], intersection1[1]), java.awt.geom.Point2D.distanceSq(this.walls[0].getXEnd(), this.walls[0].getYEnd(), intersection1[0], intersection1[1]));
             const closestPoint2: number = Math.min(java.awt.geom.Point2D.distanceSq(this.walls[0].getXStart(), this.walls[0].getYStart(), intersection2[0], intersection2[1]), java.awt.geom.Point2D.distanceSq(this.walls[0].getXEnd(), this.walls[0].getYEnd(), intersection2[0], intersection2[1]));
             return Double.compare(closestPoint1, closestPoint2);
@@ -18468,7 +18468,7 @@ namespace PlanController {
                 if (!wall.isAtLevel(this.__parent.planHome.getSelectedLevel())){
                     const selectedItems: Array<Selectable> = (this.__parent.planHome.getSelectedItems().slice(0));
                     if ((a => { let index = a.indexOf(wall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems)){
-                        this.__parent.selectItems$java_util_List$boolean(selectedItems, this.__parent.planHome.isAllLevelsSelection());
+                        this.__parent.selectItemsWithAllLevelsSelection(selectedItems, this.__parent.planHome.isAllLevelsSelection());
                     }
                 }
             }
