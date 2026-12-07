@@ -832,12 +832,12 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             const wallPoints: number[][] = [];
             // Wall.java:971-978, the symmetric arc of every wall built. Java's other branch (Wall.java:979-989), for a wall of version
             // 3.0 read by Java's serialization, which the JS edition never does, is left out with its field (ruling PR-9)
-            if (Math.abs(Math.fround(arcExtent - Math.fround(angleStepCount * angleDelta))) > 1E-6) {
+            if (Math.abs(Math.fround(arcExtent - Math.fround(Math.fround(angleStepCount) * angleDelta))) > 1E-6) {
                 angleStepCount = (angleStepCount + 1) | 0; // Java's int increment wraps (defect 520)
-                angleDelta = Math.fround(arcExtent / angleStepCount);
+                angleDelta = Math.fround(arcExtent / Math.fround(angleStepCount));
             }
             for (let i = 0; i <= angleStepCount; i++) {
-                Wall.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + arcExtent) - Math.fround(i * angleDelta)), i,
+                Wall.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + arcExtent) - Math.fround(Math.fround(i) * angleDelta)), i,
                     angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
             }
             return wallPoints;

@@ -389,8 +389,8 @@ The final whole-branch review (`.superpowers/sdd/2026-12-04-viewcontroller-batch
   revert separately; none changes a stage-1 expected line.
 - **V4-FR-2 (item 76: `Objects.checkArrayIndex` now, as a ruling).** No witness exists (11 000 scenes did not reach it), so no defect number; V4-T2-F1 keeps Java's semantics at every step whether or not a witness is known,
   and defect 520 did the same for the shape's first point. The check adds no branch to the file. Cost: none; a later witness only adds a scenario to the `exactMessages` list.
-- **V4-FR-3 (the `Wall` int-to-float widening above 2^24 steps: recorded, not fixed).** The review's alternative (fix, or carry). A fix needs an OpenJDK witness through the real class, and Java's own
-  `getPoints` cannot produce one in any time worth waiting (item 77: the middle insertions are quadratic). Carried as item 77 with the measurement. Cost: a wall of 1e14 cm keeps its core steps; nothing the
+- **V4-FR-3 (the `Wall` int-to-float widening above 2^24 steps: first recorded, then overruled by V4-FR-8).** The review's alternative (fix, or carry). A fix needs an OpenJDK witness through the real class, and Java's own
+  `getPoints` cannot produce one in any time worth waiting (the middle insertions are quadratic; item 77, since deleted). Carried as item 77 with the measurement. Cost: a wall of 1e14 cm keeps its core steps; nothing the
   editor draws reaches it.
 - **V4-FR-4 (one bridge for Java's `(int)Math.round(double)`).** `Math.roundToLongAsInt` in `core.js` (Number arithmetic, no BigInt: the low 32 bits of the long, `Math.round(value) | 0` between the saturations),
   used by the 8 PlanController sites, the 3 ObserverCameraController callers and `HomeFurnitureController.degreesOf` (`(bridge + 360 | 0) % 360`). A BigInt form was tried first and broke the HomeFurnitureController
@@ -401,6 +401,9 @@ The final whole-branch review (`.superpowers/sdd/2026-12-04-viewcontroller-batch
 - **V4-FR-6 (defect 558 with 557).** 557's fix showed `Home`'s comparator wraps in Java (`Integer.MIN_VALUE` sorts after `Integer.MAX_VALUE`), and `HomePieceOfFurniture`'s private level comparator has the
   same idiom; one defect per class: 557 `Home` (the sum and the comparator), 558 `HomePieceOfFurniture` (not on PlanController's paths: the furniture table's level sort). Cost: none.
 - **V4-FR-7 (M5 in the comment, not item 74).** `PlanComponent.convertXModelToScreen`'s comment now says "within the int range" and that Java saturates and wraps beyond it; page code, no behaviour change.
+- **V4-FR-8 (the `Wall` widening applied without a scenario).** The controller ruled that Java's float semantics hold at every step, witness or not (V4-T2-F1), and that no red scenario is needed for a step no input can
+  show (V4-T3-C1): `Wall.getUnjoinedShapePoints` now writes `Math.fround(angleStepCount)` and `Math.fround(i)` where Java widens the int to float (`Wall.java:971-989`). Item 77 is deleted; nothing else refers to it. Cost:
+  none for any wall a plan can hold (the change shows only above 2^24 steps, a wall of about 1e14 cm).
 
 ## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
@@ -2179,12 +2182,6 @@ dialogs are stubs: item 15)
     four-point `intersectionPoints` array with `i` up to 3 in its second loop (`PlanController.ts` `:3453`, read at `:3459`; the first loop, `:3416`, runs to `length - 1` and cannot overrun): Java's `ArrayIndexOutOfBoundsException` for `i + 1` equal to 4 is a `TypeError` (undefined) in the core when the fourth point alone meets the room path. 11 000
     random scenes did not reach it, so it is neither proved unreachable nor reproduced; the fix, when a witness exists, is `Objects.checkArrayIndex` as defect 520 did for the shape's first point, with the
     scenario on the test's `exactMessages` list.
-
-77. *(Plan 4's final review, M2; ruling V4-FR-3.)* `Wall.getUnjoinedShapePoints` (`Wall.ts`, the arc's `angleStepCount * angleDelta`, `arcExtent / angleStepCount` and `i * angleDelta`) multiplies and divides the
-    `int` step count and index without Java's widening to `float` (`Wall.java:971-989`): above 2^24 steps the product or quotient of a float and an int differs (the review's sample: 9 298 of 20 000 quotients). Reaching
-    it takes a round wall of about 1e14 cm and a shape of 33 million points. No OpenJDK witness through `Wall` is possible: Java's `getPoints` inserts into an `ArrayList` in the middle, quadratic in the points, and did not answer
-    for a chord of 3e12 cm (2.2 million steps) within 100 s, nor for 3e14 cm within 14 minutes (`-Xmx8g`, one core). Not fixed (a defect needs a red test printed by OpenJDK 21); a later wave with a faster probe can number it
-    and put `Math.fround(angleStepCount)` and `Math.fround(i)` at the three sites.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
