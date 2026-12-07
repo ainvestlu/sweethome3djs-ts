@@ -816,7 +816,8 @@ Task 4 (wizards, stages 1 and 2) 303-311, Task 5 (wizards, stage 3) 312-314, Tas
 `(defect <n>)` its message ends with (Task 7's and the fix round's read `(V1-T7, defect <n>)` and `(V1-FR, defect <n>)`, which their rows
 grep for, since a bare `(defect <n>)` is not in them and a later message may cite `defect <n>`). Defects 16-339 are fixed. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
 Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
-its own section and row besides.
+its own section and row besides. The audit pass after the viewcontroller wave (2026-12-07, `docs/REFACTOR.md`) numbers from 559: Task 2 (the model sweep, item 42) 559-561, each
+naming its commit by the `(AP-T2, defect <n>)` its message ends with.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,

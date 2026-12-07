@@ -379,7 +379,29 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`### Rulings of the audit pass, Task 2 (the model sweep, item 42; AP-T2)
+
+Made running the sweep. Each line: what was decided; why; the cost if it was wrong.
+
+- **AP-T2-1 (the table is keyed by Java line and checked against the inventory).** `model-float-parameters.test.mjs` names each member as `Class:<line of its Java declaration>`, and its first test compares that set with
+  the members of `tests/unit/core/java-signatures.json` whose id holds `float` or `java.lang.Float` (265, of which 48 are the `Catalog*` and `Selectable` members of AP-T2-2), so a member the inventory gains, or a line that moves, fails the test. Constructors and
+  setters are checked by their getters; the hit tests, `move`, `addPoint`, `setPoint` and `scale` by running the call with the doubles and with their floats and comparing the result and the state, ten argument lists each: Java converts
+  the argument at the call, so the call with the float is Java's call. Cost if wrong: a twin whose ten lists never cross a rounding edge passes a method that does not round (the hit tests keep the witnesses of item 24, defects 484-491).
+- **AP-T2-2 (the `Catalog*` family is cited, not re-driven).** The 24 constructor shapes of `CatalogDoorOrWindow` (9), `CatalogLight` (7) and `CatalogPieceOfFurniture` (8) that upstream's adapter erased have no TypeScript shape; the 21 kept ones end in the
+  one constructor of `CatalogPieceOfFurniture`, which rounds every float (defects 333-336, whose tests the table's first test checks by name); `Selectable`'s three abstract methods are implemented by the classes the table drives. Cost if wrong: a kept shape
+  that stopped delegating is seen only through the shapes those tests call.
+- **AP-T2-3 (defect 559 is fixed although no result shows).** `Compass.GeographicPoint` is private in Java and the core reads one point of it, whose radians cast to the same float either way (measured). Fixed because the field is a float in Java and the
+  user's standing preference is one idiom; the cost is one `Math.fround` per coordinate of a table built once.
+- **AP-T2-4 (what the inventory does not list is out of the sweep).** Private members are not in the inventory (a private overload counts for its dispatcher only), and the one package-private member with a float array, `CatalogPieceOfFurniture.deepClone(float[][])`
+  (`CatalogPieceOfFurniture.java:1019-1025`), is what the constructor's clone of the rotation calls (V1-T7-1, defect 333's test). A private method that takes a float from a public one gets a float from it. Cost if wrong: a private helper called from a
+  second path with a double.
+- **AP-T2-5 (the first commit's pending set).** The table was committed with its three red entries held in a `PENDING` set and each fix commit took its entry out, so every commit passed every gate while each defect kept a test that was red before its fix; the
+  last fix removed the set. Cost: none left in the tree.
+- **AP-T2-6 (`BackgroundImage.getScale` undoes P3-C for that method, and `Baseboard` keeps upstream's swap).** P3-C kept the double quotient because no controller called it; the sweep's rule (V4-T2-F1: Java's float semantics at entry, witness or not) overrides it
+  for a method with a float parameter and a float result, and its callers are page code (defect 560). The public `Baseboard(float thickness, float height, ...)` still passes `(height, thickness)` to the private constructor, as upstream's Java does (`Baseboard.java:47-49`):
+  the table reads the first double with `getHeight`. Cost if wrong: a page that relied on the double scale now gets the float.
+
+## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -1010,7 +1032,7 @@ Made by the implementers while it runs, with the prefix `V3-T<n>-` (the tasks' o
   piece's float angle, `HomeFurnitureGroup.java:77-80`; only a double caller would see the mismatch), `HomeFurnitureGroup.containsPoint` and `intersectsRectangle`,
   `Wall.intersectsRectangle` and the `containsShapeAtWithMargin` of `Room` and `Polyline` (item 24, plan 4: hit tests `PlanController` calls), `AspectRatio` (item 28, the photo
   controllers' uses) and the static `BackgroundImage.getScale(float x5)` (its result is the double quotient where Java casts to a float, P3-C; only `Ground3D.js:120` and
-  `PlanComponent.js:2035` call it). Item 44 (`Home.addLevel`'s int wrap) stays: `HomeController.java` does not call `addLevel`. Cost if wrong: a class rounded a plan late.
+  `PlanComponent.js:2035` call it; closed by defect 560). Item 44 (`Home.addLevel`'s int wrap) stays: `HomeController.java` does not call `addLevel`. Cost if wrong: a class rounded a plan late.
 
 - **V3-T4-1 (order of the commits, witnesses by mutation):** the defect commits (408-414) come before the stage-1 commit that completes the coverage, each adding its sections (red before, green after) to a fixture
   that started with the 24 scenarios that matched (plan 2's Tasks 6 and 7 put the stage-1 commit first, with a fixture that already matched; here most scenarios differ until their defect is fixed, so a
@@ -2062,13 +2084,15 @@ dialogs are stubs: item 15)
     `ObserverCamera`, `Home3DAttributes` and `UserPreferences` controllers reach. Plan 3: `Transformation` (`HomeFurnitureController.ts:790`
     parses with `parseFloat`), `HomeShelfUnit.setShelfElevations`, `HomePieceOfFurniture.setModelRotation`, `HomeTexture`, `HomeMaterial`,
     `HomePrint` (`HomeController`), `BackgroundImage` (`HomeController.ts:2038`), `LightSource` and `BoxBounds` (the furniture controllers).
-    Plan 3 is done (Task 3, defects 397-407; V3-T3-1 to V3-T3-N): `CatalogTexture` is closed by defect 407 (`HomeController.java:2380`, V3-T3-2). What stays here: the two `HomeFurnitureGroup` constructors that take a `float angle` (`HomeFurnitureGroup.java:89-92`, `:101-105`; `FurnitureController` reaches the group through
-    the leading-piece shape, which gives the piece's float angle, `HomeFurnitureGroup.java:77-80`; the angle is rounded by `super.setAngle` but
-    `updateLocationAndSize` receives the given double, `HomeFurnitureGroup.ts:153-156`; no plan-3 caller passes a double), and the static `BackgroundImage.getScale(float x5)` (a float cast of the result, P3-C; page callers only), each with the
-    reason in V3-T3-N.
-    Plan 4: `PlanController` reached the model's hit-test queries, which now round at entry (item 24, defects 484-491), and `Wall`'s int conversions (defect 520); no other class with an unrounded float
-    parameter was found by a scenario or a review in its paths, but no sweep of the model for the pattern was run. The two `HomeFurnitureGroup` constructors and `BackgroundImage.getScale` above stay, and a class no
-    controller reaches stays here.
+    Plan 3 is done (Task 3, defects 397-407; V3-T3-1 to V3-T3-N): `CatalogTexture` is closed by defect 407 (`HomeController.java:2380`, V3-T3-2). Plan 4: `PlanController` reached the model's hit-test queries, which now
+    round at entry (item 24, defects 484-491), and `Wall`'s int conversions (defect 520).
+    *Closed in the audit pass, Task 2 (the sweep, AP-B; defects 559-561; rulings AP-T2-1 to AP-T2-6).* Every public and protected member of the model with a Java `float`, `Float`, `float[]` or `float[][]` parameter (265 in
+    `tests/unit/core/java-signatures.json`: 217 in classes the TypeScript implements and 48 `Catalog*` and `Selectable` members, below) is a line of the table of `tests/unit/core/model/model-float-parameters.test.mjs` (`Class:<Java line>`), checked against the
+    inventory by the file's first test and driven with doubles that are not floats. The sweep found three classes unrounded, one defect each: `Compass.GeographicPoint`'s constructor (defect 559; no result shows today),
+    `BackgroundImage.getScale` (defect 560: the five parameters and the `(float)` of the quotient, which undoes P3-C for that method) and the two `HomeFurnitureGroup` constructors with a float angle (defect 561, with
+    an OpenJDK 21 witness). Every other member rounded already, by the defects of item 23's 13 classes (325-337), 340-345, 397-407 and 484-491: the 24 `Catalog*` constructor shapes upstream's adapter erased have no TypeScript
+    shape (AP-T2-2), the kept `Catalog*` shapes and `CatalogShelfUnit` are pinned by defects 333-336's tests, and `Selectable`'s three abstract methods are the hit tests and `move` of the classes above.
+    A class no controller reaches no longer stays here: nothing of item 42 is open.
 
 **Found by plan 2, Task 4** (viewcontroller wave)
 43. `LengthUnit.js` (page code) computes in doubles where Java's `LengthUnit` works in floats: `inchToCentimeter(length)` is `length * 2.54`
@@ -2178,7 +2202,7 @@ dialogs are stubs: item 15)
 67. *(Order of a Java identity hash.)* `FurnitureController`'s group edits iterate two groups in the order they were met, where Java's `HashMap` orders them by identity hash, which a JS edition cannot reproduce (V3-T5-3: 13 of 1100
     random mixes differ in exactly that order). Kept by a ruling; listed so a plan that writes a recorder or a diff against Java's order knows where it differs.
 68. *(Test debts of plan 3's reviews, no behaviour.)* (a) Task 3: the expected values of the model-float tests are `Math.fround` of their inputs (no arithmetic), the hash tests assert float-twin equality, not Java-printed hashes, and the
-    `BackgroundImage.getScale` twin test is weak (both sides return the double quotient, P3-C, item 42); (b) Task 2: the `DimensionLineController` witnesses reach the private `setX(Float, boolean)` of Java by reflection (they exist at
+    `BackgroundImage.getScale` twin test is weak (both sides return the double quotient, P3-C, item 42; defect 560 makes both Java's float, and the sweep's entry compares OpenJDK 21's values); (b) Task 2: the `DimensionLineController` witnesses reach the private `setX(Float, boolean)` of Java by reflection (they exist at
     `DimensionLineController.java:329`, `:357`, `:385`, `:413`, `:441`, `:469`; a public set-up would be stronger), and item 50's probe copies `Math.round(width / value)` instead of calling `getVideoHeight`; (c) Task 6: `JavaHashMapKeys`'s
     `putAll` pre-size doubling decides the order in one fixture pair only, and `core.js` is outside the coverage record, so the tree arms of `JavaHashMapKeys` that follow from HashMap's invariants and that no sequence of the 2300
     reaches are unmeasured (listed in V3-T6-F8); (d) Task 5: `exactMessages` in `FurnitureController.test.mjs` is an allow-list, so a new scenario in which the core throws a message of its own must be
