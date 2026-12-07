@@ -186,7 +186,7 @@ class LevelController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Object.is(elevation, this.elevation)) {
+        if (!Float.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
@@ -291,7 +291,7 @@ class LevelController implements Controller {
         if (floorThickness != null) {
             floorThickness = Math.fround(floorThickness);
         }
-        if (!Object.is(floorThickness, this.floorThickness)) {
+        if (!Float.equals(floorThickness, this.floorThickness)) {
             const oldFloorThickness = this.floorThickness;
             this.floorThickness = floorThickness;
             this.propertyChangeSupport.firePropertyChange("FLOOR_THICKNESS", oldFloorThickness, floorThickness);
@@ -312,7 +312,7 @@ class LevelController implements Controller {
         if (height != null) {
             height = Math.fround(height);
         }
-        if (!Object.is(height, this.height)) {
+        if (!Float.equals(height, this.height)) {
             const oldHeight = this.height;
             this.height = height;
             this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, height);

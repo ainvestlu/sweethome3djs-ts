@@ -1904,6 +1904,17 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   `PlanController` and `core.js`, C `PlanController`, the declaration file and the closing docs (`.superpowers/sdd/2026-12-07-audit-pass/task-5-review-{A,B,C}.md`), because one careful reader cannot hold that much at once. Cost if
   wrong: a style split across the parts is seen three times (each reviewer reports its own count), which the fix wave unifies by picking one form for the whole core; a finding that sits between two parts could have been
   missed by all three, and the re-review reads the tree whole.
+- **AP-T5-2 (one `Objects.equals`, one `Float.equals`, in `core.js`; review A I3, B I2, A minor 9).** Java's `Object.equals` dispatch was written seven times: `contentEquals` in `HomeTexture`, `HomePieceOfFurniture` and
+  `HomeFurnitureController`, `sameContent` in `TextureChoiceController`, `patternEquals` in `WallController`, `PropertyChangeSupport.javaEquals` and the inline test of `Arrays.equalArrays`; all are `Objects.equals(value1, value2)` now (null-safe on
+  both sides: two nulls are equal; an object with an `equals` is asked; any other object is equal to itself only; a string or a boolean by value; a number as `Float.equals` and `Double.equals` do, which agree on every value a number holds). Float
+  equality was written four ways (`Wall.floatEquals`, `Float.floatToIntBits(a) === Float.floatToIntBits(b)` in `HomeMaterial`, `Object.is` on 87 lines of 12 files, a plain `!==` in `Label.setPitch`); all are `Float.equals(value1, value2)` now (null-safe,
+  `Object.is` underneath). The one `PlanController` line that changed is the call site of that bridge (its batch is 3). Decisions: (1) `Objects.equals` does **not** answer true for the same object first, unlike `java.util.Objects.equals`:
+  `PropertyChangeSupport.firePropertyChange` and `content.equals(other)` call `equals` directly, and OpenJDK 21 fires for `firePropertyChange("p", x, x)` when `x.equals(x)` is false (the N line of
+  `tests/unit/fixtures/float/equals.txt`), while `Arrays.equals` and `deepEquals` do say equal first (same line), so `Arrays.equalArrays` keeps that shortcut inline (`typeof e1 === "object" && e1 === e2`). A class whose `equals` compares a float field with `==` and has no identity test (`TextStyle.java:209-220`, `HomeTexture`, `BoxBounds`) denies itself when that field is NaN, so the choice is visible there only, with a NaN. (2) `Double.equals` has no function of its own: a JavaScript number does not tell a `Float` from a
+  `Double`, `Object.is` is `doubleToLongBits` equality, and nothing in the core would call a second name for it. (3) `Label.setPitch` now asks `Float.equals` as Java's `pitch.equals(this.pitch)` does; no witness separates the two (the positive pitch is
+  never -0, and `firePropertyChange` already treats two NaNs as equal), so it is not a defect. (4) Expected values: `tests/unit/fixtures/float/equals.txt` (OpenJDK 21, 100 float pairs, 121 double pairs, 49 pairs of nulls, strings, booleans and
+  integers, the N line), read by `Float.test.mjs` and `Objects.test.mjs`. The d.ts declares both (`Object.is` is declared there too and nothing in the core reads it any more: batch 4). Cost if wrong: a Java `Double.equals` a reader looks for by name finds `Float.equals`;
+  a NaN-sized object the same in both arguments follows Java's direct call, not `java.util.Objects.equals`.
 
 ## Next: carried from the viewcontroller wave
 

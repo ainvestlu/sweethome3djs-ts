@@ -8,6 +8,8 @@
 // harness"): float-to-string.txt holds 3000 floats as bits with Java's Float.toString of each (JDK 19 and later print the shortest
 // decimal that reads back to the float, Raffaello Giulietti's algorithm), float-parse.txt 784 texts with what Java's Float.parseFloat
 // gives, the float's bits or the exception's class and message (FloatingDecimal.readJavaFormatString and parseHexString).
+// Float.equals (audit pass, Task 5 fix wave): equals.txt, one line per pair of boxed values with what OpenJDK 21's Float.equals, Double.equals and
+// Objects.equals give.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -225,4 +227,37 @@ test('Boolean.unbox returns a value and throws Java\'s unboxing NullPointerExcep
     && e.message === 'Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "A.m()" is null');
   assert.throws(() => PageBoolean.unbox(undefined, '"this.b"'), (e) => e.message
     === 'Cannot invoke "java.lang.Boolean.booleanValue()" because "this.b" is null');
+});
+
+/** The lines of equals.txt that start with <code>kind</code>, split: F (two floats' bits), D (two doubles' bits), O (two objects by name). */
+const EQUALS = (kind) => fixture('equals.txt').filter((line) => line.startsWith(`${kind} `)).map((line) => line.split(' ').slice(1));
+const doubleOfBits = (hex) => {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setBigUint64(0, BigInt(`0x${hex}`));
+  return view.getFloat64(0);
+};
+
+test('Float.equals compares two boxed floats as Java\'s Float.equals does, for the 100 pairs OpenJDK 21 printed: NaN equals NaN, 0 and -0 differ', () => {
+  const pairs = EQUALS('F');
+  assert.equal(pairs.length, 100);
+  const differing = pairs.filter(([a, b, java]) => Float.equals(floatOfBits(a), floatOfBits(b)) !== (java === '1')).map(([a, b, java]) => `${a} ${b}: ${java}`);
+  assert.deepEqual(differing, []);
+  // the two cases that tell it from === and Object.is(x, y) || x == y
+  assert.equal(Float.equals(NaN, NaN), true);
+  assert.equal(Float.equals(0, -0), false);
+});
+
+test('Float.equals compares two boxed doubles as Java\'s Double.equals does, for the 121 pairs OpenJDK 21 printed (a double is not rounded)', () => {
+  const pairs = EQUALS('D');
+  assert.equal(pairs.length, 121);
+  const differing = pairs.filter(([a, b, java]) => Float.equals(doubleOfBits(a), doubleOfBits(b)) !== (java === '1')).map(([a, b, java]) => `${a} ${b}: ${java}`);
+  assert.deepEqual(differing, []);
+  assert.equal(Float.equals(0.1, 0.1000000001), false);
+});
+
+test('Float.equals is true for two nulls, false for a null and a number either way (java.util.Objects.equals of two Floats, printed by OpenJDK 21: the O lines null/null 1)', () => {
+  assert.equal(EQUALS('O').find(([a, b]) => a === 'null' && b === 'null')[2], '1');
+  assert.equal(Float.equals(null, null), true);
+  assert.equal(Float.equals(null, 0), false);
+  assert.equal(Float.equals(0, null), false);
 });

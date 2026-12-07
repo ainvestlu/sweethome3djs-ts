@@ -953,7 +953,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setIcon(icon: Content | null): void {
-        if (icon !== this.icon && (icon == null || !HomePieceOfFurniture.contentEquals(icon, this.icon))) {
+        if (!Objects.equals(icon, this.icon)) {
             const oldIcon = this.icon;
             this.icon = icon;
             this.firePropertyChange("ICON", oldIcon, icon);
@@ -972,7 +972,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setPlanIcon(planIcon: Content | null): void {
-        if (planIcon !== this.planIcon && (planIcon == null || !HomePieceOfFurniture.contentEquals(planIcon, this.planIcon))) {
+        if (!Objects.equals(planIcon, this.planIcon)) {
             const oldPlanIcon = this.planIcon;
             this.planIcon = planIcon;
             this.firePropertyChange("PLAN_ICON", oldPlanIcon, planIcon);
@@ -991,7 +991,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setModel(model: Content | null): void {
-        if (model !== this.model && (model == null || !HomePieceOfFurniture.contentEquals(model, this.model))) {
+        if (!Objects.equals(model, this.model)) {
             const oldModel = this.model;
             this.model = model;
             this.firePropertyChange("MODEL", oldModel, model);
@@ -1823,15 +1823,6 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     private static toPositiveAngle(angle: number): number {
         return Math.fround((angle % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
-    }
-
-    /**
-     * Returns <code>content.equals(other)</code>: the content's own <code>equals</code> (every content of the page is a
-     * <code>URLContent</code>), else <code>Object.equals</code>, the identity (the adapter's <code>equals</code> macro).
-     */
-    private static contentEquals(content: Content, other: Content | null): boolean {
-        const javaObject: { equals?(object: Content | null): boolean } = content;
-        return javaObject.equals ? javaObject.equals(other) : content === other;
     }
 }
 HomePieceOfFurniture["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.PieceOfFurniture",

@@ -214,7 +214,7 @@ class HomeTexture implements TextureImage {
             return true;
         } else if (obj instanceof HomeTexture) {
             return obj.name === this.name
-                && (obj.image === this.image || obj.image != null && HomeTexture.contentEquals(obj.image, this.image))
+                && Objects.equals(obj.image, this.image)
                 && obj.width === this.width
                 && obj.height === this.height
                 && obj.xOffset === this.xOffset
@@ -238,15 +238,6 @@ class HomeTexture implements TextureImage {
             + Float.floatToIntBits(this.yOffset)
             + Float.floatToIntBits(this.angle)
             + Float.floatToIntBits(this.scale)) | 0;
-    }
-
-    /**
-     * Returns <code>content.equals(other)</code>: the content's own <code>equals</code> (every content of the page is a
-     * <code>URLContent</code>), else <code>Object.equals</code>, the identity.
-     */
-    private static contentEquals(content: Content, other: Content | null): boolean {
-        const javaObject = content as { equals?(object: Content | null): boolean };
-        return javaObject.equals ? javaObject.equals(other) : content === other;
     }
 
     /**

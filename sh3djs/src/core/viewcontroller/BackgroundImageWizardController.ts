@@ -178,8 +178,8 @@ class BackgroundImageWizardController extends WizardController<BackgroundImageWi
         if (scaleDistance != null) {
             scaleDistance = Math.fround(scaleDistance);
         }
-        // Java compares two Float objects by reference: Object.is tells 0 from -0 as Float.equals does (defect 304)
-        if (!Object.is(scaleDistance, this.scaleDistance)) {
+        // Java compares two Float objects by reference: Float.equals tells 0 from -0 (defect 304)
+        if (!Float.equals(scaleDistance, this.scaleDistance)) {
             const oldScaleDistance = this.scaleDistance;
             this.scaleDistance = scaleDistance;
             this.propertyChangeSupport.firePropertyChange("SCALE_DISTANCE", oldScaleDistance, scaleDistance);

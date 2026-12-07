@@ -202,6 +202,11 @@ declare namespace Objects {
      * java.util.Objects). A type guard: name the type with <code>implementsInterface&lt;T&gt;(value, name)</code>.
      */
     function implementsInterface<T>(value: unknown, interfaceName: string): value is T;
+    /**
+     * Returns <code>true</code> when both values are null, or the first is not and <code>value1.equals(value2)</code>: Java's
+     * <code>Object.equals</code> dispatch. A number compares as <code>Float.equals</code> does (the bits).
+     */
+    function equals(value1: unknown, value2: unknown): boolean;
 }
 
 /**
@@ -428,6 +433,11 @@ declare namespace Float {
     function floatToIntBits(value: number): number;
     /** Returns -1, 0 or 1 as the floats compare in Java's <code>Float.compare</code>: -0 before 0, NaN after every other value. */
     function compare(value1: number, value2: number): number;
+    /**
+     * Returns <code>true</code> when both boxed values are null, or neither is and their bits are the same, as <code>Float.equals</code> and
+     * <code>Double.equals</code> say: NaN equals NaN, 0 and -0 differ.
+     */
+    function equals(value1: number | null, value2: number | null): boolean;
     /**
      * Returns what Java's <code>Float.toString</code> prints for the float nearest <code>value</code> (OpenJDK 19 and later): the
      * shortest decimal that reads back to the float, plain from 10^-3 up to 10^7 (<code>0.001</code>, <code>9999999.0</code>), else in

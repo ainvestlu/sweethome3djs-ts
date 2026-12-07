@@ -1682,7 +1682,7 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   silent where Java fires; two equal objects that are not the same (two `URLContent`s of one URL, two equal `TextStyle`s) fired where
   Java is silent; `NaN` and `NaN` fired, `0` and `-0` were silent, `1` and `"1"` were silent.
 - After: fires unless both values are non-null (neither `null` nor `undefined`, JavaScript's two forms of Java's null) and
-  `PropertyChangeSupport.javaEquals(oldValue, newValue)`: an object with an `equals` method is asked; any other object, a function
+  `PropertyChangeSupport.javaEquals(oldValue, newValue)` (since the audit pass `Objects.equals`, ruling AP-T5-2): an object with an `equals` method is asked; any other object, a function
   included, is compared by identity (`Object.equals`); a string or a boolean by value; a number with `Object.is`.
 - Numbers: the bridge cannot know which boxed class a number stands for, so it compares as `Double.equals` and `Float.equals` do,
   which agree on every value a JavaScript number holds (`doubleToLongBits` / `floatToIntBits`: `NaN` equals `NaN`, `0` and `-0`

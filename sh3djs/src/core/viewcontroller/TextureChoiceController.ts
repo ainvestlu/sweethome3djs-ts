@@ -189,7 +189,7 @@ class TextureChoiceController implements Controller {
             if (recentImage == null) {
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of "com.eteks.sweethome3d.model.TextureImage.getImage()" is null');
             }
-            if (TextureChoiceController.sameContent(recentImage, image)) {
+            if (Objects.equals(recentImage, image)) {
                 if (i === 0) {
                     return;
                 } else {
@@ -204,12 +204,6 @@ class TextureChoiceController implements Controller {
             recentTextures.splice(recentTextures.length - 1, 1);
         }
         this.preferences.setRecentTextures(recentTextures);
-    }
-
-    /** Java's <code>content.equals(other)</code>: the content's own <code>equals</code>, else Object's (the same reference). */
-    private static sameContent(content: Content, other: Content | null): boolean {
-        const equatable = content as { equals?: (other: unknown) => boolean };
-        return typeof equatable.equals === "function" ? equatable.equals(other) : content === other;
     }
 }
 

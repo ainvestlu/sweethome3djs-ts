@@ -151,7 +151,7 @@ class LabelController implements Controller {
             let fontSize: number | null = firstStyle != null ? firstStyle.getFontSize() : labelDefaultFontSize;
             for (let i = 1; i < selectedLabels.length; i++) {
                 const style = selectedLabels[i].getStyle();
-                if (!Object.is(fontSize, style != null ? style.getFontSize() : labelDefaultFontSize)) { // Float.equals (defect 368)
+                if (!Float.equals(fontSize, style != null ? style.getFontSize() : labelDefaultFontSize)) { // Float.equals (defect 368)
                     fontSize = null;
                     break;
                 }
@@ -172,7 +172,7 @@ class LabelController implements Controller {
             let pitch = firstLabel.getPitch();
             for (let i = 1; i < selectedLabels.length; i++) {
                 const labelPitch = selectedLabels[i].getPitch();
-                if (!(pitch == null && labelPitch == null || pitch != null && Object.is(pitch, labelPitch))) { // Float.equals (defect 368)
+                if (!(pitch == null && labelPitch == null || pitch != null && Float.equals(pitch, labelPitch))) { // Float.equals (defect 368)
                     pitch = null;
                     break;
                 }
@@ -277,7 +277,7 @@ class LabelController implements Controller {
         if (fontSize != null) {
             fontSize = Math.fround(fontSize);
         }
-        if (!Object.is(fontSize, this.fontSize)) {
+        if (!Float.equals(fontSize, this.fontSize)) {
             const oldFontSize = this.fontSize;
             this.fontSize = fontSize;
             this.propertyChangeSupport.firePropertyChange("FONT_SIZE", oldFontSize, fontSize);
@@ -313,7 +313,7 @@ class LabelController implements Controller {
         if (pitch != null) {
             pitch = Math.fround(pitch);
         }
-        if (!Object.is(pitch, this.pitch)) {
+        if (!Float.equals(pitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
@@ -339,7 +339,7 @@ class LabelController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Object.is(elevation, this.elevation)) {
+        if (!Float.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);

@@ -105,9 +105,7 @@ class HomeMaterial {
                 && object.color === this.color
                 && (object.texture === this.texture || object.texture != null && object.texture.equals(this.texture))
                 // HM:121-122, Float.equals: the float bits (NaN equals NaN, 0 and -0 differ; docs/FORK.md, defect 42)
-                && (object.shininess == null
-                    ? this.shininess == null
-                    : this.shininess != null && Float.floatToIntBits(object.shininess) === Float.floatToIntBits(this.shininess));
+                && Float.equals(object.shininess, this.shininess);
         }
         return false;
     }

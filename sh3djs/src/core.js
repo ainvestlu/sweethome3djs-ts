@@ -261,6 +261,29 @@ Objects.implementsInterface = function(value, interfaceName) {
   return type != null && type.__interfaces != null && type.__interfaces.indexOf(interfaceName) >= 0;
 }
 
+/**
+ * Returns <code>true</code> when both values are null, or the first is not and <code>value1.equals(value2)</code>: Java's <code>Object.equals</code>
+ * dispatch, as <code>java.beans.PropertyChangeSupport</code> and <code>content.equals(other)</code> call it. An object with an <code>equals</code> method
+ * is asked (the content's own, a texture's, a material's), any other object is equal to itself only, a string or a boolean by value, and a number
+ * compares as <code>Float.equals</code> and <code>Double.equals</code> do (the bits: NaN equals NaN, 0 and -0 differ; a JavaScript number does not
+ * tell a <code>Float</code> from a <code>Double</code> or an <code>Integer</code>, so the one comparison serves all three). Unlike
+ * <code>java.util.Objects.equals</code> it does not answer true for the same object first, so an <code>equals</code> that denies itself is heard
+ * (<code>Arrays.equals</code> keeps that shortcut).
+ * Adapted from Object.equals, as java.beans.PropertyChangeSupport.firePropertyChange(String, Object, Object) calls it
+ * @param {*} value1
+ * @param {*} value2
+ * @return {boolean}
+ */
+Objects.equals = function(value1, value2) {
+  if (value1 == null) {
+    return value2 == null;
+  } else if (typeof value1 === "object" || typeof value1 === "function") {
+    return typeof value1.equals === "function" ? value1.equals(value2) : value1 === value2;
+  } else {
+    return Object.is(value1, value2);
+  }
+}
+
 
 /**
  * Arrays class.
@@ -309,20 +332,13 @@ Arrays.equalArrays = function(a1, a2, deep) {
   for (var i = 0; i < a1.length; i++) {
     var e1 = a1[i];
     var e2 = a2[i];
-    if (typeof e1 === "number") {
-      if (!Object.is(e1, e2)) {
+    if (deep && Array.isArray(e1) && Array.isArray(e2)) {
+      if (!Arrays.equalArrays(e1, e2, true)) {
         return false;
       }
-    } else if (e1 !== e2) {
-      if (e1 == null || e2 == null) {
-        return false;
-      } else if (deep && Array.isArray(e1) && Array.isArray(e2)) {
-        if (!Arrays.equalArrays(e1, e2, true)) {
-          return false;
-        }
-      } else if (typeof e1 !== "object" || typeof e1.equals !== "function" || !e1.equals(e2)) {
-        return false;
-      }
+    } else if (!(typeof e1 === "object" && e1 === e2) && !Objects.equals(e1, e2)) {
+      // the same object, or two nulls, is equal first, whatever its equals says (java.util.Objects.equals, which Arrays.equals calls)
+      return false;
     }
   }
   return true;
@@ -818,6 +834,20 @@ Float.compare = function(value1, value2) {
     var bits2 = Float.floatToIntBits(float2);
     return bits1 === bits2 ? 0 : (bits1 < bits2 ? -1 : 1);
   }
+}
+
+/**
+ * Returns <code>true</code> when both boxed values are null, or neither is and <code>value1.equals(value2)</code>: the bits of the two
+ * numbers are the same, so NaN equals NaN and 0 and -0 differ. It is the test of Java's <code>value != this.value && (value == null ||
+ * !value.equals(this.value))</code> on a <code>Float</code> (<code>Float.equals</code>), and the same on a <code>Double</code>
+ * (<code>Double.equals</code>: a float is a double here, so one function serves both). A number is compared as it is, not rounded.
+ * Adapted from java.lang.Float.equals and java.lang.Double.equals
+ * @param {?number} value1
+ * @param {?number} value2
+ * @return {boolean}
+ */
+Float.equals = function(value1, value2) {
+  return value1 == null ? value2 == null : value2 != null && Object.is(value1, value2);
 }
 
 var Double = {}
@@ -3008,7 +3038,7 @@ PropertyChangeSupport.prototype.getPropertyChangeListeners = function(propertyNa
  */
 PropertyChangeSupport.prototype.firePropertyChange = function(propertyName, oldValue, newValue) {
   // As in Java, fires unless both values are non-null and oldValue.equals(newValue)
-  if (oldValue == null || newValue == null || !PropertyChangeSupport.javaEquals(oldValue, newValue)) {
+  if (oldValue == null || newValue == null || !Objects.equals(oldValue, newValue)) {
     var ev = new PropertyChangeEvent(this.source, propertyName, oldValue, newValue);
     // As in Java, the listeners added with no property name, then those added for this name,
     // both lists read before any listener is told
@@ -3115,24 +3145,6 @@ PropertyChangeSupport.extract = function(listener) {
   }
   return listener;
 }
-
-/**
- * Returns <code>true</code> if <code>value1.equals(value2)</code> would in Java, both values being non-null:
- * an object with an <code>equals</code> method is asked, a number compares as <code>Double.equals</code>
- * (and <code>Float.equals</code>): NaN equals NaN, 0 and -0 differ, a string or a boolean by value,
- * any other object by identity.
- * @private
- */
-PropertyChangeSupport.javaEquals = function(value1, value2) {
-  if (typeof value1 === "object" || typeof value1 === "function") {
-    return typeof value1.equals === "function"
-        ? value1.equals(value2)
-        : value1 === value2;
-  } else {
-    return Object.is(value1, value2);
-  }
-}
-
 
 /**
  * Creates an instance of a string buffer in which characters can be added.

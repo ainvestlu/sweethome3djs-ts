@@ -1,0 +1,321 @@
+# // Prints the data of tests/unit/fixtures/float/equals.txt, whose "#" lines are this program (audit pass, Task 5 fix wave): one line per pair, the pair of boxed values
+# // and what Float.equals / Double.equals and java.util.Objects.equals give. F lines: two floats as Float.floatToRawIntBits (8 hex digits), then Float.equals and
+# // Objects.equals; D lines: two doubles as Double.doubleToRawLongBits (16 hex digits), then Double.equals and Objects.equals; O lines: two objects (null, the
+# // strings a and b, the Booleans true and false, the Integers 5 and 0) and Objects.equals; the N line: an object whose equals denies itself, then what Arrays.equals,
+# // Arrays.deepEquals and x.equals(x) give (1 or 0) and how many events firePropertyChange("p", x, x) fires. Run with OpenJDK 21's source launcher (docs/TESTING.md,
+# // "The OpenJDK 21 harness").
+# import java.beans.PropertyChangeEvent;
+# import java.beans.PropertyChangeListener;
+# import java.beans.PropertyChangeSupport;
+# import java.util.Arrays;
+# import java.util.Objects;
+# public class Equals {
+#   static class Never { public boolean equals(Object o) { return false; } public int hashCode() { return 1; } }
+#   static String f(float v) { return String.format("%08x", Float.floatToRawIntBits(v)); }
+#   static String d(double v) { return String.format("%016x", Double.doubleToRawLongBits(v)); }
+#   static String r(boolean b) { return b ? "1" : "0"; }
+#   public static void main(String[] args) {
+#     float[] fs = {0f, -0f, 1f, 1.5f, Float.NaN, Float.intBitsToFloat(0x7fc00001), Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.MAX_VALUE, Float.MIN_VALUE};
+#     for (float a : fs) {
+#       for (float b : fs) {
+#         Float x = a;
+#         Float y = b;
+#         System.out.println("F " + f(a) + " " + f(b) + " " + r(x.equals(y)) + " " + r(Objects.equals(x, y)));
+#       }
+#     }
+#     double[] ds = {0.0, -0.0, 1, 0.1, 0.1000000001, Double.NaN, Double.longBitsToDouble(0x7ff8000000000001L), Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.MAX_VALUE, Double.MIN_VALUE};
+#     for (double a : ds) {
+#       for (double b : ds) {
+#         Double x = a;
+#         Double y = b;
+#         System.out.println("D " + d(a) + " " + d(b) + " " + r(x.equals(y)) + " " + r(Objects.equals(x, y)));
+#       }
+#     }
+#     Object[] os = {null, "a", "b", Boolean.TRUE, Boolean.FALSE, Integer.valueOf(5), Integer.valueOf(0)};
+#     String[] names = {"null", "a", "b", "true", "false", "5", "0"};
+#     for (int i = 0; i < os.length; i++) {
+#       for (int j = 0; j < os.length; j++) {
+#         System.out.println("O " + names[i] + " " + names[j] + " " + r(Objects.equals(os[i], os[j])));
+#       }
+#     }
+#     // an object whose equals denies itself: Arrays.equals and deepEquals say equal (Objects.equals), x.equals(x) says no, and firePropertyChange(x, x) fires
+#     Never never = new Never();
+#     final int[] fired = {0};
+#     PropertyChangeSupport support = new PropertyChangeSupport(new Object());
+#     support.addPropertyChangeListener(new PropertyChangeListener() { public void propertyChange(PropertyChangeEvent e) { fired[0]++; } });
+#     support.firePropertyChange("p", never, never);
+#     System.out.println("N " + r(Arrays.equals(new Object[] {never}, new Object[] {never})) + " " + r(Arrays.deepEquals(new Object[] {never}, new Object[] {never}))
+#         + " " + r(never.equals(never)) + " " + fired[0]);
+#   }
+# }
+F 00000000 00000000 1 1
+F 00000000 80000000 0 0
+F 00000000 3f800000 0 0
+F 00000000 3fc00000 0 0
+F 00000000 7fc00000 0 0
+F 00000000 7fc00001 0 0
+F 00000000 7f800000 0 0
+F 00000000 ff800000 0 0
+F 00000000 7f7fffff 0 0
+F 00000000 00000001 0 0
+F 80000000 00000000 0 0
+F 80000000 80000000 1 1
+F 80000000 3f800000 0 0
+F 80000000 3fc00000 0 0
+F 80000000 7fc00000 0 0
+F 80000000 7fc00001 0 0
+F 80000000 7f800000 0 0
+F 80000000 ff800000 0 0
+F 80000000 7f7fffff 0 0
+F 80000000 00000001 0 0
+F 3f800000 00000000 0 0
+F 3f800000 80000000 0 0
+F 3f800000 3f800000 1 1
+F 3f800000 3fc00000 0 0
+F 3f800000 7fc00000 0 0
+F 3f800000 7fc00001 0 0
+F 3f800000 7f800000 0 0
+F 3f800000 ff800000 0 0
+F 3f800000 7f7fffff 0 0
+F 3f800000 00000001 0 0
+F 3fc00000 00000000 0 0
+F 3fc00000 80000000 0 0
+F 3fc00000 3f800000 0 0
+F 3fc00000 3fc00000 1 1
+F 3fc00000 7fc00000 0 0
+F 3fc00000 7fc00001 0 0
+F 3fc00000 7f800000 0 0
+F 3fc00000 ff800000 0 0
+F 3fc00000 7f7fffff 0 0
+F 3fc00000 00000001 0 0
+F 7fc00000 00000000 0 0
+F 7fc00000 80000000 0 0
+F 7fc00000 3f800000 0 0
+F 7fc00000 3fc00000 0 0
+F 7fc00000 7fc00000 1 1
+F 7fc00000 7fc00001 1 1
+F 7fc00000 7f800000 0 0
+F 7fc00000 ff800000 0 0
+F 7fc00000 7f7fffff 0 0
+F 7fc00000 00000001 0 0
+F 7fc00001 00000000 0 0
+F 7fc00001 80000000 0 0
+F 7fc00001 3f800000 0 0
+F 7fc00001 3fc00000 0 0
+F 7fc00001 7fc00000 1 1
+F 7fc00001 7fc00001 1 1
+F 7fc00001 7f800000 0 0
+F 7fc00001 ff800000 0 0
+F 7fc00001 7f7fffff 0 0
+F 7fc00001 00000001 0 0
+F 7f800000 00000000 0 0
+F 7f800000 80000000 0 0
+F 7f800000 3f800000 0 0
+F 7f800000 3fc00000 0 0
+F 7f800000 7fc00000 0 0
+F 7f800000 7fc00001 0 0
+F 7f800000 7f800000 1 1
+F 7f800000 ff800000 0 0
+F 7f800000 7f7fffff 0 0
+F 7f800000 00000001 0 0
+F ff800000 00000000 0 0
+F ff800000 80000000 0 0
+F ff800000 3f800000 0 0
+F ff800000 3fc00000 0 0
+F ff800000 7fc00000 0 0
+F ff800000 7fc00001 0 0
+F ff800000 7f800000 0 0
+F ff800000 ff800000 1 1
+F ff800000 7f7fffff 0 0
+F ff800000 00000001 0 0
+F 7f7fffff 00000000 0 0
+F 7f7fffff 80000000 0 0
+F 7f7fffff 3f800000 0 0
+F 7f7fffff 3fc00000 0 0
+F 7f7fffff 7fc00000 0 0
+F 7f7fffff 7fc00001 0 0
+F 7f7fffff 7f800000 0 0
+F 7f7fffff ff800000 0 0
+F 7f7fffff 7f7fffff 1 1
+F 7f7fffff 00000001 0 0
+F 00000001 00000000 0 0
+F 00000001 80000000 0 0
+F 00000001 3f800000 0 0
+F 00000001 3fc00000 0 0
+F 00000001 7fc00000 0 0
+F 00000001 7fc00001 0 0
+F 00000001 7f800000 0 0
+F 00000001 ff800000 0 0
+F 00000001 7f7fffff 0 0
+F 00000001 00000001 1 1
+D 0000000000000000 0000000000000000 1 1
+D 0000000000000000 8000000000000000 0 0
+D 0000000000000000 3ff0000000000000 0 0
+D 0000000000000000 3fb999999999999a 0 0
+D 0000000000000000 3fb999999a078d19 0 0
+D 0000000000000000 7ff8000000000000 0 0
+D 0000000000000000 7ff8000000000001 0 0
+D 0000000000000000 7ff0000000000000 0 0
+D 0000000000000000 fff0000000000000 0 0
+D 0000000000000000 7fefffffffffffff 0 0
+D 0000000000000000 0000000000000001 0 0
+D 8000000000000000 0000000000000000 0 0
+D 8000000000000000 8000000000000000 1 1
+D 8000000000000000 3ff0000000000000 0 0
+D 8000000000000000 3fb999999999999a 0 0
+D 8000000000000000 3fb999999a078d19 0 0
+D 8000000000000000 7ff8000000000000 0 0
+D 8000000000000000 7ff8000000000001 0 0
+D 8000000000000000 7ff0000000000000 0 0
+D 8000000000000000 fff0000000000000 0 0
+D 8000000000000000 7fefffffffffffff 0 0
+D 8000000000000000 0000000000000001 0 0
+D 3ff0000000000000 0000000000000000 0 0
+D 3ff0000000000000 8000000000000000 0 0
+D 3ff0000000000000 3ff0000000000000 1 1
+D 3ff0000000000000 3fb999999999999a 0 0
+D 3ff0000000000000 3fb999999a078d19 0 0
+D 3ff0000000000000 7ff8000000000000 0 0
+D 3ff0000000000000 7ff8000000000001 0 0
+D 3ff0000000000000 7ff0000000000000 0 0
+D 3ff0000000000000 fff0000000000000 0 0
+D 3ff0000000000000 7fefffffffffffff 0 0
+D 3ff0000000000000 0000000000000001 0 0
+D 3fb999999999999a 0000000000000000 0 0
+D 3fb999999999999a 8000000000000000 0 0
+D 3fb999999999999a 3ff0000000000000 0 0
+D 3fb999999999999a 3fb999999999999a 1 1
+D 3fb999999999999a 3fb999999a078d19 0 0
+D 3fb999999999999a 7ff8000000000000 0 0
+D 3fb999999999999a 7ff8000000000001 0 0
+D 3fb999999999999a 7ff0000000000000 0 0
+D 3fb999999999999a fff0000000000000 0 0
+D 3fb999999999999a 7fefffffffffffff 0 0
+D 3fb999999999999a 0000000000000001 0 0
+D 3fb999999a078d19 0000000000000000 0 0
+D 3fb999999a078d19 8000000000000000 0 0
+D 3fb999999a078d19 3ff0000000000000 0 0
+D 3fb999999a078d19 3fb999999999999a 0 0
+D 3fb999999a078d19 3fb999999a078d19 1 1
+D 3fb999999a078d19 7ff8000000000000 0 0
+D 3fb999999a078d19 7ff8000000000001 0 0
+D 3fb999999a078d19 7ff0000000000000 0 0
+D 3fb999999a078d19 fff0000000000000 0 0
+D 3fb999999a078d19 7fefffffffffffff 0 0
+D 3fb999999a078d19 0000000000000001 0 0
+D 7ff8000000000000 0000000000000000 0 0
+D 7ff8000000000000 8000000000000000 0 0
+D 7ff8000000000000 3ff0000000000000 0 0
+D 7ff8000000000000 3fb999999999999a 0 0
+D 7ff8000000000000 3fb999999a078d19 0 0
+D 7ff8000000000000 7ff8000000000000 1 1
+D 7ff8000000000000 7ff8000000000001 1 1
+D 7ff8000000000000 7ff0000000000000 0 0
+D 7ff8000000000000 fff0000000000000 0 0
+D 7ff8000000000000 7fefffffffffffff 0 0
+D 7ff8000000000000 0000000000000001 0 0
+D 7ff8000000000001 0000000000000000 0 0
+D 7ff8000000000001 8000000000000000 0 0
+D 7ff8000000000001 3ff0000000000000 0 0
+D 7ff8000000000001 3fb999999999999a 0 0
+D 7ff8000000000001 3fb999999a078d19 0 0
+D 7ff8000000000001 7ff8000000000000 1 1
+D 7ff8000000000001 7ff8000000000001 1 1
+D 7ff8000000000001 7ff0000000000000 0 0
+D 7ff8000000000001 fff0000000000000 0 0
+D 7ff8000000000001 7fefffffffffffff 0 0
+D 7ff8000000000001 0000000000000001 0 0
+D 7ff0000000000000 0000000000000000 0 0
+D 7ff0000000000000 8000000000000000 0 0
+D 7ff0000000000000 3ff0000000000000 0 0
+D 7ff0000000000000 3fb999999999999a 0 0
+D 7ff0000000000000 3fb999999a078d19 0 0
+D 7ff0000000000000 7ff8000000000000 0 0
+D 7ff0000000000000 7ff8000000000001 0 0
+D 7ff0000000000000 7ff0000000000000 1 1
+D 7ff0000000000000 fff0000000000000 0 0
+D 7ff0000000000000 7fefffffffffffff 0 0
+D 7ff0000000000000 0000000000000001 0 0
+D fff0000000000000 0000000000000000 0 0
+D fff0000000000000 8000000000000000 0 0
+D fff0000000000000 3ff0000000000000 0 0
+D fff0000000000000 3fb999999999999a 0 0
+D fff0000000000000 3fb999999a078d19 0 0
+D fff0000000000000 7ff8000000000000 0 0
+D fff0000000000000 7ff8000000000001 0 0
+D fff0000000000000 7ff0000000000000 0 0
+D fff0000000000000 fff0000000000000 1 1
+D fff0000000000000 7fefffffffffffff 0 0
+D fff0000000000000 0000000000000001 0 0
+D 7fefffffffffffff 0000000000000000 0 0
+D 7fefffffffffffff 8000000000000000 0 0
+D 7fefffffffffffff 3ff0000000000000 0 0
+D 7fefffffffffffff 3fb999999999999a 0 0
+D 7fefffffffffffff 3fb999999a078d19 0 0
+D 7fefffffffffffff 7ff8000000000000 0 0
+D 7fefffffffffffff 7ff8000000000001 0 0
+D 7fefffffffffffff 7ff0000000000000 0 0
+D 7fefffffffffffff fff0000000000000 0 0
+D 7fefffffffffffff 7fefffffffffffff 1 1
+D 7fefffffffffffff 0000000000000001 0 0
+D 0000000000000001 0000000000000000 0 0
+D 0000000000000001 8000000000000000 0 0
+D 0000000000000001 3ff0000000000000 0 0
+D 0000000000000001 3fb999999999999a 0 0
+D 0000000000000001 3fb999999a078d19 0 0
+D 0000000000000001 7ff8000000000000 0 0
+D 0000000000000001 7ff8000000000001 0 0
+D 0000000000000001 7ff0000000000000 0 0
+D 0000000000000001 fff0000000000000 0 0
+D 0000000000000001 7fefffffffffffff 0 0
+D 0000000000000001 0000000000000001 1 1
+O null null 1
+O null a 0
+O null b 0
+O null true 0
+O null false 0
+O null 5 0
+O null 0 0
+O a null 0
+O a a 1
+O a b 0
+O a true 0
+O a false 0
+O a 5 0
+O a 0 0
+O b null 0
+O b a 0
+O b b 1
+O b true 0
+O b false 0
+O b 5 0
+O b 0 0
+O true null 0
+O true a 0
+O true b 0
+O true true 1
+O true false 0
+O true 5 0
+O true 0 0
+O false null 0
+O false a 0
+O false b 0
+O false true 0
+O false false 1
+O false 5 0
+O false 0 0
+O 5 null 0
+O 5 a 0
+O 5 b 0
+O 5 true 0
+O 5 false 0
+O 5 5 1
+O 5 0 0
+O 0 null 0
+O 0 a 0
+O 0 b 0
+O 0 true 0
+O 0 false 0
+O 0 5 0
+O 0 0 1
+N 1 1 0 1

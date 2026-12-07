@@ -1090,12 +1090,12 @@
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
     "lines": {
-      "covered": 137,
-      "total": 137
+      "covered": 135,
+      "total": 135
     },
     "branches": {
-      "covered": 33,
-      "total": 33
+      "covered": 30,
+      "total": 30
     },
     "functions": {
       "covered": 9,
@@ -1156,16 +1156,16 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 1861,
-      "total": 1861
+      "covered": 1852,
+      "total": 1852
     },
     "branches": {
-      "covered": 389,
-      "total": 389
+      "covered": 380,
+      "total": 380
     },
     "functions": {
-      "covered": 126,
-      "total": 126
+      "covered": 125,
+      "total": 125
     },
     "setAside": {
       "branches": {
@@ -1288,16 +1288,16 @@
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
     "lines": {
-      "covered": 261,
-      "total": 261
+      "covered": 252,
+      "total": 252
     },
     "branches": {
-      "covered": 58,
-      "total": 58
+      "covered": 54,
+      "total": 54
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
@@ -2146,16 +2146,16 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1114,
-      "total": 1114
+      "covered": 1106,
+      "total": 1106
     },
     "branches": {
-      "covered": 258,
-      "total": 258
+      "covered": 254,
+      "total": 254
     },
     "functions": {
-      "covered": 78,
-      "total": 78
+      "covered": 77,
+      "total": 77
     },
     "setAside": {
       "branches": {
@@ -2707,16 +2707,16 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2315,
-      "total": 2315
+      "covered": 2309,
+      "total": 2309
     },
     "branches": {
-      "covered": 580,
-      "total": 582
+      "covered": 573,
+      "total": 575
     },
     "functions": {
-      "covered": 107,
-      "total": 107
+      "covered": 106,
+      "total": 106
     },
     "setAside": {
       "branches": {
@@ -3301,16 +3301,16 @@
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
     "lines": {
-      "covered": 233,
-      "total": 233
+      "covered": 227,
+      "total": 227
     },
     "branches": {
-      "covered": 45,
-      "total": 45
+      "covered": 42,
+      "total": 42
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
@@ -3598,16 +3598,16 @@
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
     "lines": {
-      "covered": 1713,
-      "total": 1713
+      "covered": 1703,
+      "total": 1703
     },
     "branches": {
-      "covered": 469,
-      "total": 471
+      "covered": 466,
+      "total": 468
     },
     "functions": {
-      "covered": 85,
-      "total": 85
+      "covered": 84,
+      "total": 84
     },
     "setAside": {
       "branches": {

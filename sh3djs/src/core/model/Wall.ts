@@ -186,14 +186,6 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         this.pointsIncludingBaseboardsCache = null;
     }
 
-    /**
-     * Returns <code>true</code> if both values are null, or neither is and they are equal as <code>Float.equals</code> says: NaN equals
-     * NaN, 0 and -0 differ (defects 87-90).
-     */
-    private static floatEquals(value1: number | null, value2: number | null): boolean {
-        return value1 == null ? value2 == null : value2 != null && Object.is(value1, value2);
-    }
-
     /** Returns the start point abscissa of this wall. */
     public getXStart(): number {
         return this.xStart;
@@ -282,7 +274,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /** Sets the arc extent of a round wall, and fires an <code>ARC_EXTENT</code> change when it differs as a Float (defect 87). */
     public setArcExtent(arcExtent: number | null): void {
         arcExtent = arcExtent != null ? Math.fround(arcExtent) : null; // Java's Float parameter (defect 325)
-        if (!Wall.floatEquals(arcExtent, this.arcExtent)) {
+        if (!Float.equals(arcExtent, this.arcExtent)) {
             const oldArcExtent = this.arcExtent;
             this.arcExtent = arcExtent;
             this.clearPointsCache();
@@ -420,7 +412,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /** Sets the height of this wall, and fires a <code>HEIGHT</code> change when it differs as a Float (defect 88). */
     public setHeight(height: number | null): void {
         height = height != null ? Math.fround(height) : null; // Java's Float parameter (defect 325)
-        if (!Wall.floatEquals(height, this.height)) {
+        if (!Float.equals(height, this.height)) {
             const oldHeight = this.height;
             this.height = height;
             this.firePropertyChange("HEIGHT", oldHeight, height);
@@ -435,7 +427,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /** Sets the height of this wall at its end point, and fires a <code>HEIGHT_AT_END</code> change when it differs as a Float (defect 89). */
     public setHeightAtEnd(heightAtEnd: number | null): void {
         heightAtEnd = heightAtEnd != null ? Math.fround(heightAtEnd) : null; // Java's Float parameter (defect 325)
-        if (!Wall.floatEquals(heightAtEnd, this.heightAtEnd)) {
+        if (!Float.equals(heightAtEnd, this.heightAtEnd)) {
             const oldHeightAtEnd = this.heightAtEnd;
             this.heightAtEnd = heightAtEnd;
             this.firePropertyChange("HEIGHT_AT_END", oldHeightAtEnd, heightAtEnd);
@@ -444,7 +436,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Returns <code>true</code> if the height of this wall differs at its start and end points, as Floats (defect 90). */
     public isTrapezoidal(): boolean {
-        return this.height != null && this.heightAtEnd != null && !Object.is(this.height, this.heightAtEnd);
+        return this.height != null && this.heightAtEnd != null && !Float.equals(this.height, this.heightAtEnd);
     }
 
     /** Returns the left side color of this wall: its color on the left going from its start point to its end point. */
@@ -630,7 +622,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         const heightAtEnd = this.heightAtEnd;
         if (height == null) {
             return 0;
-        } else if (heightAtEnd != null && !Object.is(height, heightAtEnd)) {
+        } else if (heightAtEnd != null && !Float.equals(height, heightAtEnd)) {
             // isTrapezoidal()
             return Math.max(height, heightAtEnd);
         } else {

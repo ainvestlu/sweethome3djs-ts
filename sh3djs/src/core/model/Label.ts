@@ -227,7 +227,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      */
     public setPitch(pitch: number | null): void {
         const positivePitch = pitch != null ? Label.toPositiveAngle(pitch) : pitch;
-        if (positivePitch !== this.pitch) {
+        if (!Float.equals(positivePitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = positivePitch;
             this.firePropertyChange("PITCH", oldPitch, positivePitch);

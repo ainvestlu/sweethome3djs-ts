@@ -331,7 +331,7 @@ class HomeFurnitureController implements Controller {
             let icon: Content | null = firstPiece.getIcon();
             if (icon != null) {
                 for (let i = 1; i < selectedFurniture.length; i++) {
-                    if (!HomeFurnitureController.contentEquals(icon, selectedFurniture[i].getIcon())) {
+                    if (!Objects.equals(icon, selectedFurniture[i].getIcon())) {
                         icon = null;
                         break;
                     }
@@ -612,7 +612,7 @@ class HomeFurnitureController implements Controller {
             for (let i = 1; i < selectedFurnitureWithoutGroups.length; i++) {
                 // Java compares the two Float boxes with != first, and then with equals: two boxes of the same value are different objects, which
                 // a JavaScript number cannot be; the values decide (V3-T6-2)
-                if (!Object.is(firstPieceShininess, selectedFurnitureWithoutGroups[i].getShininess())) {
+                if (!Float.equals(firstPieceShininess, selectedFurnitureWithoutGroups[i].getShininess())) {
                     shininess = null;
                     break;
                 }
@@ -685,12 +685,6 @@ class HomeFurnitureController implements Controller {
             const texturable = HomeFurnitureController.commonValue(selectedFurniture, (piece) => piece.isTexturable());
             this.setTexturable(texturable == null || texturable);
         }
-    }
-
-    /** Returns <code>content.equals(other)</code> for a content that is not null: its own <code>equals</code> (a URLContent's compares the URLs). */
-    private static contentEquals(content: Content, other: Content | null): boolean {
-        const javaObject = content as { equals?(other: Content | null): boolean };
-        return javaObject.equals ? javaObject.equals(other) : content === other;
     }
 
     /**
@@ -866,7 +860,7 @@ class HomeFurnitureController implements Controller {
             map2.forEach((otherValue, otherKey) => {
                 if (!found && key.equals(otherKey)) {
                     found = true;
-                    if (value == null ? otherValue != null : !(value === otherValue || (typeof value === "object" && HomeFurnitureController.contentEquals(value, otherValue as Content | null)))) {
+                    if (!Objects.equals(value, otherValue)) {
                         equal = false;
                     }
                 }
@@ -950,7 +944,7 @@ class HomeFurnitureController implements Controller {
         if (x != null) {
             x = Math.fround(x);
         }
-        if (!Object.is(x, this.x)) {
+        if (!Float.equals(x, this.x)) {
             const oldX = this.x;
             this.x = x;
             this.propertyChangeSupport.firePropertyChange("X", oldX, x);
@@ -967,7 +961,7 @@ class HomeFurnitureController implements Controller {
         if (y != null) {
             y = Math.fround(y);
         }
-        if (!Object.is(y, this.y)) {
+        if (!Float.equals(y, this.y)) {
             const oldY = this.y;
             this.y = y;
             this.propertyChangeSupport.firePropertyChange("Y", oldY, y);
@@ -984,7 +978,7 @@ class HomeFurnitureController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Object.is(elevation, this.elevation)) {
+        if (!Float.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
@@ -1031,7 +1025,7 @@ class HomeFurnitureController implements Controller {
         if (angle != null) {
             angle = Math.fround(angle);
         }
-        if (!Object.is(angle, this.angle)) {
+        if (!Float.equals(angle, this.angle)) {
             const oldAngle = this.angle;
             this.angle = angle;
             this.propertyChangeSupport.firePropertyChange("ANGLE", oldAngle, angle);
@@ -1077,7 +1071,7 @@ class HomeFurnitureController implements Controller {
         if (roll != null) {
             roll = Math.fround(roll);
         }
-        if (!Object.is(roll, this.roll)) {
+        if (!Float.equals(roll, this.roll)) {
             const oldRoll = this.roll;
             this.roll = roll;
             this.propertyChangeSupport.firePropertyChange("ROLL", oldRoll, roll);
@@ -1100,7 +1094,7 @@ class HomeFurnitureController implements Controller {
         if (pitch != null) {
             pitch = Math.fround(pitch);
         }
-        if (!Object.is(pitch, this.pitch)) {
+        if (!Float.equals(pitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
@@ -1179,12 +1173,12 @@ class HomeFurnitureController implements Controller {
             ? Math.max(width, Math.fround(0.001))
             : null;
         if (adjustedWidth === width
-            || adjustedWidth != null && Object.is(adjustedWidth, width)
+            || adjustedWidth != null && Float.equals(adjustedWidth, width)
             || !keepProportionalWidthUnchanged) {
             this.proportionalWidth = width;
         }
         if (adjustedWidth == null && this.width != null
-            || adjustedWidth != null && !Object.is(adjustedWidth, this.width)) {
+            || adjustedWidth != null && !Float.equals(adjustedWidth, this.width)) {
             const oldWidth = this.width;
             this.width = adjustedWidth;
             this.propertyChangeSupport.firePropertyChange("WIDTH", oldWidth, adjustedWidth);
@@ -1227,12 +1221,12 @@ class HomeFurnitureController implements Controller {
             ? Math.max(depth, Math.fround(0.001))
             : null;
         if (adjustedDepth === depth
-            || adjustedDepth != null && Object.is(adjustedDepth, depth)
+            || adjustedDepth != null && Float.equals(adjustedDepth, depth)
             || !keepProportionalDepthUnchanged) {
             this.proportionalDepth = depth;
         }
         if (adjustedDepth == null && this.depth != null
-            || adjustedDepth != null && !Object.is(adjustedDepth, this.depth)) {
+            || adjustedDepth != null && !Float.equals(adjustedDepth, this.depth)) {
             const oldDepth = this.depth;
             this.depth = adjustedDepth;
             this.propertyChangeSupport.firePropertyChange("DEPTH", oldDepth, adjustedDepth);
@@ -1275,12 +1269,12 @@ class HomeFurnitureController implements Controller {
             ? Math.max(height, Math.fround(0.001))
             : null;
         if (adjustedHeight === height
-            || adjustedHeight != null && Object.is(adjustedHeight, height)
+            || adjustedHeight != null && Float.equals(adjustedHeight, height)
             || !keepProportionalHeightUnchanged) {
             this.proportionalHeight = height;
         }
         if (adjustedHeight == null && this.height != null
-            || adjustedHeight != null && !Object.is(adjustedHeight, this.height)) {
+            || adjustedHeight != null && !Float.equals(adjustedHeight, this.height)) {
             const oldHeight = this.height;
             this.height = adjustedHeight;
             this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, adjustedHeight);
@@ -1531,7 +1525,7 @@ class HomeFurnitureController implements Controller {
         if (lightPower != null) {
             lightPower = Math.fround(lightPower);
         }
-        if (!Object.is(lightPower, this.lightPower)) {
+        if (!Float.equals(lightPower, this.lightPower)) {
             const oldLightPower = this.lightPower;
             this.lightPower = lightPower;
             this.propertyChangeSupport.firePropertyChange("LIGHT_POWER", oldLightPower, lightPower);

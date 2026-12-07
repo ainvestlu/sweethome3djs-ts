@@ -159,7 +159,7 @@ class DimensionLineController implements Controller {
             const firstDimensionLine = selectedDimensionLines[0];
             let xStart: number | null = firstDimensionLine.getXStart();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(xStart, selectedDimensionLines[i].getXStart())) { // Float.equals (defect 375)
+                if (!Float.equals(xStart, selectedDimensionLines[i].getXStart())) { // Float.equals (defect 375)
                     xStart = null;
                     break;
                 }
@@ -169,7 +169,7 @@ class DimensionLineController implements Controller {
             // Search the common yStart value among dimension lines
             let yStart: number | null = firstDimensionLine.getYStart();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(yStart, selectedDimensionLines[i].getYStart())) {
+                if (!Float.equals(yStart, selectedDimensionLines[i].getYStart())) {
                     yStart = null;
                     break;
                 }
@@ -179,7 +179,7 @@ class DimensionLineController implements Controller {
             // Search the common elevationStart value among dimension lines
             let elevationStart: number | null = firstDimensionLine.getElevationStart();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(elevationStart, selectedDimensionLines[i].getElevationStart())) {
+                if (!Float.equals(elevationStart, selectedDimensionLines[i].getElevationStart())) {
                     elevationStart = null;
                     break;
                 }
@@ -189,7 +189,7 @@ class DimensionLineController implements Controller {
             // Search the common xEnd value among dimension lines
             let xEnd: number | null = firstDimensionLine.getXEnd();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(xEnd, selectedDimensionLines[i].getXEnd())) {
+                if (!Float.equals(xEnd, selectedDimensionLines[i].getXEnd())) {
                     xEnd = null;
                     break;
                 }
@@ -199,7 +199,7 @@ class DimensionLineController implements Controller {
             // Search the common yEnd value among dimension lines
             let yEnd: number | null = firstDimensionLine.getYEnd();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(yEnd, selectedDimensionLines[i].getYEnd())) {
+                if (!Float.equals(yEnd, selectedDimensionLines[i].getYEnd())) {
                     yEnd = null;
                     break;
                 }
@@ -210,7 +210,7 @@ class DimensionLineController implements Controller {
             let elevationEnd: number | null = firstDimensionLine.getElevationEnd();
             const elevationDimensionLine = firstDimensionLine.isElevationDimensionLine();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(elevationEnd, selectedDimensionLines[i].getElevationEnd())
+                if (!Float.equals(elevationEnd, selectedDimensionLines[i].getElevationEnd())
                     || elevationDimensionLine !== selectedDimensionLines[i].isElevationDimensionLine()) {
                     elevationEnd = null;
                     break;
@@ -246,7 +246,7 @@ class DimensionLineController implements Controller {
             // Search the common offset value among dimension lines
             let offset: number | null = firstDimensionLine.getOffset();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(offset, selectedDimensionLines[i].getOffset())) {
+                if (!Float.equals(offset, selectedDimensionLines[i].getOffset())) {
                     offset = null;
                     break;
                 }
@@ -259,7 +259,7 @@ class DimensionLineController implements Controller {
             let fontSize: number | null = firstLengthStyle != null ? firstLengthStyle.getFontSize() : defaultFontSize;
             for (let i = 1; i < selectedDimensionLines.length; i++) {
                 const lengthStyle = selectedDimensionLines[i].getLengthStyle();
-                if (!Object.is(fontSize, lengthStyle != null ? lengthStyle.getFontSize() : defaultFontSize)) {
+                if (!Float.equals(fontSize, lengthStyle != null ? lengthStyle.getFontSize() : defaultFontSize)) {
                     fontSize = null;
                     break;
                 }
@@ -290,7 +290,7 @@ class DimensionLineController implements Controller {
             // Search the common pitch value among dimension lines
             let pitch: number | null = firstDimensionLine.getPitch();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Object.is(pitch, selectedDimensionLines[i].getPitch())) {
+                if (!Float.equals(pitch, selectedDimensionLines[i].getPitch())) {
                     pitch = null;
                     break;
                 }
@@ -304,7 +304,7 @@ class DimensionLineController implements Controller {
         if (xStart != null) {
             xStart = Math.fround(xStart);
         }
-        if ((fresh && xStart != null) || !Object.is(xStart, this.xStart)) {
+        if ((fresh && xStart != null) || !Float.equals(xStart, this.xStart)) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange("X_START", oldXStart, xStart);
@@ -327,7 +327,7 @@ class DimensionLineController implements Controller {
         if (yStart != null) {
             yStart = Math.fround(yStart);
         }
-        if ((fresh && yStart != null) || !Object.is(yStart, this.yStart)) {
+        if ((fresh && yStart != null) || !Float.equals(yStart, this.yStart)) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange("Y_START", oldYStart, yStart);
@@ -350,7 +350,7 @@ class DimensionLineController implements Controller {
         if (elevationStart != null) {
             elevationStart = Math.fround(elevationStart);
         }
-        if ((fresh && elevationStart != null) || !Object.is(elevationStart, this.elevationStart)) {
+        if ((fresh && elevationStart != null) || !Float.equals(elevationStart, this.elevationStart)) {
             const oldElevationStart = this.elevationStart;
             this.elevationStart = elevationStart;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_START", oldElevationStart, elevationStart);
@@ -373,7 +373,7 @@ class DimensionLineController implements Controller {
         if (xEnd != null) {
             xEnd = Math.fround(xEnd);
         }
-        if ((fresh && xEnd != null) || !Object.is(xEnd, this.xEnd)) {
+        if ((fresh && xEnd != null) || !Float.equals(xEnd, this.xEnd)) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange("X_END", oldXEnd, xEnd);
@@ -396,7 +396,7 @@ class DimensionLineController implements Controller {
         if (yEnd != null) {
             yEnd = Math.fround(yEnd);
         }
-        if ((fresh && yEnd != null) || !Object.is(yEnd, this.yEnd)) {
+        if ((fresh && yEnd != null) || !Float.equals(yEnd, this.yEnd)) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange("Y_END", oldYEnd, yEnd);
@@ -419,7 +419,7 @@ class DimensionLineController implements Controller {
         if (elevationEnd != null) {
             elevationEnd = Math.fround(elevationEnd);
         }
-        if ((fresh && elevationEnd != null) || !Object.is(elevationEnd, this.elevationEnd)) {
+        if ((fresh && elevationEnd != null) || !Float.equals(elevationEnd, this.elevationEnd)) {
             const oldElevationEnd = this.elevationEnd;
             this.elevationEnd = elevationEnd;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_END", oldElevationEnd, elevationEnd);
@@ -462,7 +462,7 @@ class DimensionLineController implements Controller {
         if (distanceToEndPoint != null) {
             distanceToEndPoint = Math.fround(distanceToEndPoint);
         }
-        if (!Object.is(distanceToEndPoint, this.distanceToEndPoint)) {
+        if (!Float.equals(distanceToEndPoint, this.distanceToEndPoint)) {
             const oldDistance = this.distanceToEndPoint;
             this.distanceToEndPoint = distanceToEndPoint;
             this.propertyChangeSupport.firePropertyChange("DISTANCE_TO_END_POINT", oldDistance, distanceToEndPoint);
@@ -553,7 +553,7 @@ class DimensionLineController implements Controller {
         if (offset != null) {
             offset = Math.fround(offset);
         }
-        if (!Object.is(offset, this.offset)) {
+        if (!Float.equals(offset, this.offset)) {
             const oldOffset = this.offset;
             this.offset = offset;
             this.propertyChangeSupport.firePropertyChange("OFFSET", oldOffset, offset);
@@ -570,7 +570,7 @@ class DimensionLineController implements Controller {
         if (lengthFontSize != null) {
             lengthFontSize = Math.fround(lengthFontSize);
         }
-        if (!Object.is(lengthFontSize, this.lengthFontSize)) {
+        if (!Float.equals(lengthFontSize, this.lengthFontSize)) {
             const oldLengthFontSize = this.lengthFontSize;
             this.lengthFontSize = lengthFontSize;
             this.propertyChangeSupport.firePropertyChange("LENGTH_FONT_SIZE", oldLengthFontSize, lengthFontSize);
@@ -618,7 +618,7 @@ class DimensionLineController implements Controller {
         if (pitch != null) {
             pitch = Math.fround(pitch);
         }
-        if (!Object.is(pitch, this.pitch)) {
+        if (!Float.equals(pitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);

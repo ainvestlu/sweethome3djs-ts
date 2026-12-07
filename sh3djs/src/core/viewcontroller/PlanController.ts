@@ -5310,7 +5310,7 @@ class PlanController extends FurnitureController implements Controller {
         if (oldArcExtent != null) {
             oldArcExtent = Math.fround(oldArcExtent);
         }
-        if (newArcExtent == null ? oldArcExtent != null : !Object.is(newArcExtent, oldArcExtent)) {
+        if (newArcExtent == null ? oldArcExtent != null : !Float.equals(newArcExtent, oldArcExtent)) {
             this.planUndoSupport.postEdit(new PlanController.WallArcExtentModificationUndoableEdit(this, this.planPreferences, oldArcExtent, wall, newArcExtent));
         }
     }

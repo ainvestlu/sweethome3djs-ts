@@ -136,8 +136,8 @@ class PhotosController extends AbstractPhotoController {
         if (fileCompressionQuality != null) {
             fileCompressionQuality = Math.fround(fileCompressionQuality);
         }
-        // Java compares two Float objects by reference: Object.is tells 0 from -0 as Float.equals does (defect 311)
-        if (!Object.is(fileCompressionQuality, this.fileCompressionQuality)) {
+        // Java compares two Float objects by reference: Float.equals tells 0 from -0 (defect 311)
+        if (!Float.equals(fileCompressionQuality, this.fileCompressionQuality)) {
             const oldFileCompressionQuality = this.fileCompressionQuality;
             this.fileCompressionQuality = fileCompressionQuality;
             this.propertyChangeSupport.firePropertyChange("FILE_COMPRESSION_QUALITY", oldFileCompressionQuality, fileCompressionQuality);
