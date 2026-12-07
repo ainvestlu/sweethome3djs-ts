@@ -28156,3 +28156,15 @@ press 290 55
 move 290 -105
 release 290 -105
 state
+@ a wall typed by its angle: -217 degrees on a wall of 4138.5293 (defect 548)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setFeedbackDisplayed false
+listen home
+mode WALL_CREATION
+click 1135.59912109375 2013.5103759765625
+move -2892.877685546875 2961.56103515625
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:-217
+escape
+state

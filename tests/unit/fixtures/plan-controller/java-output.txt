@@ -81334,3 +81334,34 @@ V setResizeIndicatorVisible true
 A state
 D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
 S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a wall typed by its angle: -217 degrees on a wall of 4138.5293 (defect 548)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A click 1135.59912109375 2013.5103759765625
+V deleteFeedback
+M selection
+A move -2892.877685546875 2961.56103515625
+M walls ADD n1 -1
+M selection
+V makePointVisible -2892.8777 2961.561
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [4138.5293,-167.0,7.5] -2892.8777 2961.561
+A call c.updateEditableProperty e:ANGLE d:-217
+M n1 X_END -2892.8777 -2169.5774
+M n1 Y_END 2961.561 -477.11874
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0

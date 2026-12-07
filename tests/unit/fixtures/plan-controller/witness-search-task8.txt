@@ -1,0 +1,113 @@
+# The witness search of ruling V4-F (viewcontroller wave, plan 4, Task 8): item 6's 22 JSweet arrows of PlanController.ts, `x * Math.PI / 180` (toRadians) and `x * 180 / Math.PI` (toDegrees),
+# against OpenJDK 21's Math.toRadians (angdeg * 0.017453292519943295) and Math.toDegrees (angrad * 57.29577951308232), the bridges of core.js. A site gets a defect only with a witness: an input for which
+# what the controller keeps differs. Both programs below use mulberry32 with the stated seed; the printed lines are the results of the run on this tree (node 24).
+# Sites by kind (lines of PlanController.ts before Task 8's commits):
+#   Math.round(toDegrees(float)): the tool tips of the arc extent, rotation, pitch and roll states (11709, 12009, 12128, 12247, 13210, 13309, 15612, 16708) and the inner ones of 16487 and 17218;
+#   Math.round(toDegrees(atan2(...))): the angles of a wall, a room side and a polyline segment (11742, 11753, 14655, 14664, 15216, 15225) and the dimension line's (13661);
+#   fround(toRadians(whole number)): 16487 and 17218; the typed arc extent 16790;
+#   the typed angle: a wall 16808, a dimension line 13717, a room side 17618, a polyline segment 18165.
+# Result: arrows8.mjs (seed 8001): no witness for the first three kinds (S1 to S3) nor for the typed arc extent (S6); witnesses for the typed angle formula (S4, S5). sites8.mjs (seeds 8101, 8102) found them on a segment of
+# float coordinates and a whole or float typed angle; each of the four typed-angle sites turned one into a scenario of scenarios.txt, printed by OpenJDK 21 and red before the fix: defects 548 (wall), 549 (dimension line),
+# 550 (room side), 551 (polyline segment). The other 18 arrows moved to the bridges as dead idioms (V4-T8-2). Not a proof that the other kinds have none.
+# The witnesses used: xs 1135.59912109375, ys 2013.5103759765625, xe -2892.877685546875, ye 2961.56103515625, typed -217 (sites8.mjs, seed 8101, the first line of its output).
+#
+# ---- arrows8.mjs, seed 8001
+# // arrows8.mjs: the witness search of V4-F (item 6's 22 arrows of PlanController.ts). node arrows8.mjs [seed]
+# // ARROW = the JSweet arrow: toRadians (x * Math.PI / 180), toDegrees (x * 180 / Math.PI). BRIDGE = OpenJDK 21's constants, as Math.toRadians / Math.toDegrees do:
+# // toRadians = x * 0.017453292519943295, toDegrees = x * 57.29577951308232. A witness is an input whose Java-visible result (what the controller keeps) differs.
+# const seed = Number(process.argv[2] ?? 8001);
+# function mulberry32(a) { return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+# const rnd = mulberry32(seed);
+# const f = Math.fround;
+# const radA = (x) => x * Math.PI / 180, radB = (x) => x * 0.017453292519943295;
+# const degA = (x) => x * 180 / Math.PI, degB = (x) => x * 57.29577951308232;
+# const jround = (x) => (Number.isNaN(x) ? 0 : Math.floor(x + 0.5)); // Java's Math.round(double) away from the overflow range
+# const out = [];
+# // S1: Math.round(toDegrees(f)) of a float f (arcExtent, angle, pitch, roll: the sites 11709, 12009, 12128, 12247, 13210, 13309, 15612, the inner ones of 16487 and 17218, 16708),
+# // EXHAUSTIVE over the positive floats of magnitude 0.008 to 40 (the arrows are odd functions)
+# { let n = 0, d = 0; const buf = new Float32Array(1); const u = new Uint32Array(buf.buffer);
+#   for (let bits = 0x3C000000; bits <= 0x42200000; bits++) { u[0] = bits; const x = buf[0]; n++;
+#     if (jround(degA(x)) !== jround(degB(x))) { d++; if (d <= 3) out.push(`S1 witness float ${x}`); } }
+#   out.push(`S1 floats ${n} differ ${d}`); }
+# // S2: Math.round(toDegrees(atan2(dy, dx))) and Math.round(180 - toDegrees(atan2(...))) of float differences (sites 11742, 11753, 14655, 14664, 15216, 15225, 13661):
+# // 4E7 random directions within 1E-6 rad of a half degree, magnitudes e^-10 to e^10
+# { let n = 0, d = 0; const N = 40000000;
+#   for (let i = 0; i < N; i++) { const k = Math.floor(rnd() * 721) - 360; const th = (k + 0.5) * Math.PI / 180 + (rnd() - 0.5) * 2e-6; const m = Math.exp((rnd() - 0.5) * 20);
+#     const dx = f(m * Math.cos(th)), dy = f(m * Math.sin(th)); const a = Math.atan2(dy, dx); n++;
+#     if (jround(degA(a)) !== jround(degB(a)) || jround(180 - degA(a)) !== jround(180 - degB(a))) { d++; if (d <= 3) out.push(`S2 witness dy ${dy} dx ${dx}`); } }
+#   out.push(`S2 directions ${n} differ ${d}`); }
+# // S3: Math.fround(toRadians(whole number)) of the whole degrees Math.round(toDegrees(float)) gives (sites 16487, 17218): every integer from -4E6 to 4E6, then 2E7 random integers up to 1E15
+# { let n = 0, d = 0;
+#   for (let x = -4000000; x <= 4000000; x++) { n++; if (f(radA(x)) !== f(radB(x))) { d++; if (d <= 3) out.push(`S3 witness ${x}`); } }
+#   for (let i = 0; i < 20000000; i++) { const x = Math.floor((rnd() * 2 - 1) * 1e15); n++; if (f(radA(x)) !== f(radB(x))) { d++; if (d <= 3) out.push(`S3 witness ${x}`); } }
+#   out.push(`S3 integers ${n} differ ${d}`); }
+# // S4: the typed angle of a wall (16808): fround(xStart + distance * cos(angle)) and fround(yStart - distance * sin(angle)), angle = toRadians(typed degrees); 2E8 random whole degrees and floats
+# { let n = 0, d = 0; const N = 200000000;
+#   for (let i = 0; i < N; i++) { const deg = rnd() < 0.5 ? Math.floor(rnd() * 721) - 360 : f((rnd() - 0.5) * 720); const L = f(Math.exp(rnd() * 12 - 2)); const xs = f((rnd() - 0.5) * 2000); const ys = f((rnd() - 0.5) * 2000);
+#     const a = radA(deg), b = radB(deg); n++;
+#     if (f(xs + L * Math.cos(a)) !== f(xs + L * Math.cos(b)) || f(ys - L * Math.sin(a)) !== f(ys - L * Math.sin(b))) { d++; if (d <= 3) out.push(`S4 witness deg ${deg} L ${L} xs ${xs} ys ${ys}`); } }
+#   out.push(`S4 wall angles ${n} differ ${d}`); }
+# // S5: the typed angle of a room side, a polyline segment and a dimension line (17618, 18165, 13717): half of the draws subtract the atan2 of a previous side's float differences; 2E8 random
+# { let n = 0, d = 0; const N = 200000000;
+#   for (let i = 0; i < N; i++) { const deg = f((rnd() - 0.5) * 720); const L = f(Math.exp(rnd() * 12 - 2)); const px = f((rnd() - 0.5) * 2000), py = f((rnd() - 0.5) * 2000);
+#     let a = radA(deg), b = radB(deg);
+#     if (rnd() < 0.5) { const q = f(px + (rnd() - 0.5) * 500), r = f(py + (rnd() - 0.5) * 500); const t = Math.atan2(f(r - py), f(q - px)); a -= t; b -= t; }
+#     n++;
+#     if (f(px + L * Math.cos(a)) !== f(px + L * Math.cos(b)) || f(py - L * Math.sin(a)) !== f(py - L * Math.sin(b))) { d++; if (d <= 3) out.push(`S5 witness deg ${deg} L ${L} p ${px},${py}`); } }
+#   out.push(`S5 side angles ${n} differ ${d}`); }
+# // S6: the typed arc extent (16790): Math.fround(Math.signum(a) * Math.min(Math.abs(a), 3 * Math.PI / 2)), a = toRadians(typed double): every multiple of 0.001 from -400 to 400, then 1E8 random doubles
+# { let n = 0, d = 0; const g = (a) => f(Math.sign(a) * Math.min(Math.abs(a), 3 * Math.PI / 2));
+#   for (let i = -400000; i <= 400000; i++) { const x = i / 1000; n++; if (g(radA(x)) !== g(radB(x))) { d++; if (d <= 3) out.push(`S6 witness ${x}`); } }
+#   for (let i = 0; i < 100000000; i++) { const x = (rnd() - 0.5) * 800; n++; if (g(radA(x)) !== g(radB(x))) { d++; if (d <= 3) out.push(`S6 witness ${x}`); } }
+#   out.push(`S6 arc extents ${n} differ ${d}`); }
+# console.log(`seed ${seed}`); console.log(out.join('\n'));
+#
+# ---- arrows8.mjs output (seed 8001)
+# seed 8001
+# S1 floats 102760449 differ 0
+# S2 directions 40000000 differ 0
+# S3 integers 28000001 differ 0
+# S4 witness deg -262 L 5597.6162109375 xs 777.9037475585938 ys -197.43917846679688
+# S4 witness deg -16.665788650512695 L 2382.794189453125 xs -897.7667846679688 ys -683.3580932617188
+# S4 witness deg 227 L 504.09625244140625 xs 908.4240112304688 ys -368.6727600097656
+# S4 wall angles 200000000 differ 4
+# S5 witness deg -181.100341796875 L 3968.2998046875 p -955.994873046875,76.20487976074219
+# S5 side angles 200000000 differ 1
+# S6 arc extents 100800001 differ 0
+#
+# ---- sites8.mjs
+# // sites8.mjs: V4-F, the typed-angle sites. A segment from (xs, ys) to (xe, ye) of float coordinates, a typed angle deg: the new end is
+# // fround(xs + dist * cos(angle)), fround(ys - dist * sin(angle)), dist = the float length of the segment, angle = toRadians(deg).
+# // node sites8.mjs <seed> <count> <whole|float>   prints the first witnesses (the arrow and OpenJDK 21's bridge give different float ends)
+# const seed = Number(process.argv[2] ?? 1), N = Number(process.argv[3] ?? 1e8), kind = process.argv[4] ?? 'whole';
+# function mulberry32(a) { return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+# const rnd = mulberry32(seed), f = Math.fround;
+# const radA = (x) => x * Math.PI / 180, radB = (x) => x * 0.017453292519943295;
+# let d = 0;
+# for (let i = 0; i < N; i++) {
+#   const xs = f((rnd() - 0.5) * 6000), ys = f((rnd() - 0.5) * 6000), xe = f((rnd() - 0.5) * 6000), ye = f((rnd() - 0.5) * 6000);
+#   const deg = kind === 'whole' ? Math.floor(rnd() * 721) - 360 : f((rnd() - 0.5) * 720);
+#   const dx = xe - xs, dy = ye - ys, dist = f(Math.sqrt(dx * dx + dy * dy));
+#   const a = radA(deg), b = radB(deg);
+#   if (f(xs + dist * Math.cos(a)) !== f(xs + dist * Math.cos(b)) || f(ys - dist * Math.sin(a)) !== f(ys - dist * Math.sin(b))) {
+#     d++; if (d <= 8) console.log(`witness xs ${xs} ys ${ys} xe ${xe} ye ${ye} deg ${deg} dist ${dist}`);
+#   }
+# }
+# console.log(`seed ${seed} kind ${kind} samples ${N} witnesses ${d}`);
+#
+# ---- sites8.mjs output: node sites8.mjs 8101 400000000 whole, then node sites8.mjs 8102 400000000 float
+# witness xs 1135.59912109375 ys 2013.5103759765625 xe -2892.877685546875 ye 2961.56103515625 deg -217 dist 4138.529296875
+# witness xs 45.68547821044922 ys 386.6068420410156 xe -2161.47021484375 ye 223.73599243164062 deg -350 dist 2213.15673828125
+# witness xs 2941.6591796875 ys -390.5016174316406 xe -2445.360595703125 ye -1917.106201171875 deg 184 dist 5599.15185546875
+# witness xs 543.7584838867188 ys -1458.466552734375 xe 2510.407470703125 ye -1788.810302734375 deg 313 dist 1994.200439453125
+# witness xs 561.4873657226562 ys 65.59583282470703 xe 2974.09716796875 ye -1623.3416748046875 deg -259 dist 2945.029052734375
+# witness xs -2081.8408203125 ys -1499.50341796875 xe 2885.8310546875 ye -2726.1884765625 deg -294 dist 5116.8857421875
+# witness xs 388.9417419433594 ys 979.4979858398438 xe -2178.611572265625 ye -113.13590240478516 deg 262 dist 2790.37255859375
+# witness xs 1270.9647216796875 ys 1223.6455078125 xe 338.1212463378906 ye 2895.06396484375 deg -231 dist 1914.1151123046875
+# seed 8101 kind whole samples 400000000 witnesses 11
+# witness xs 444.75909423828125 ys -2386.637939453125 xe 1547.441650390625 ye 1157.9434814453125 deg -96.88008117675781 dist 3712.1376953125
+# witness xs -855.6475219726562 ys -1994.8388671875 xe -1310.1142578125 ye -2789.231689453125 deg 20.421354293823242 dist 915.2048950195312
+# witness xs -2068.960693359375 ys -2320.275390625 xe -1418.11767578125 ye 17.413347244262695 deg 328.3697204589844 dist 2426.599609375
+# witness xs 424.48138427734375 ys 433.7615051269531 xe 1391.288818359375 ye 2248.15966796875 deg -348.3695983886719 dist 2055.907958984375
+# witness xs -332.968505859375 ys -2451.229248046875 xe -1436.0472412109375 ye 620.4094848632812 deg 228.68211364746094 dist 3263.701416015625
+# seed 8102 kind float samples 400000000 witnesses 5

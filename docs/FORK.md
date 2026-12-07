@@ -785,6 +785,7 @@ the 15 counted are, in order:
 | 545 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass rotation state rounded its north direction and its tool tip with JavaScript's `Math.round` where Java's gives an int and a long | `git log --grep "(V4-T7, defect 545)"` |
 | 546 | viewcontroller wave, plan 4, Task 7 (V4-T7): the compass resize state computed its middle point, its offsets and its diameter in doubles | `git log --grep "(V4-T7, defect 546)"` |
 | 547 | viewcontroller wave, plan 4, Task 7 (V4-T7): the room drawing state read a point before the first of a room of two points where Java throws ArrayIndexOutOfBoundsException | `git log --grep "(V4-T7, defect 547)"` |
+| 548 | viewcontroller wave, plan 4, Task 8 (V4-T8): the wall drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 548)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7740,6 +7741,14 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the edition of the diagonal in the room drawing state of a room that has only two points (the page asks for DIAGONAL only with three points, so it is the controller's API and the harness that reach it). Found by the generated overflow pool of fix round 1
   (`fuzz7.mjs` with OVF=1, seed 611: 6 of 800 scenarios, the others being page-code NaN texts).
 - Proof: the scenario "the diagonal of a room of two points typed in the room drawing state throws Java's ArrayIndexOutOfBoundsException (defect 547)", printed by OpenJDK 21, red before the fix.
+
+### PlanController's wall drawing state turned the typed degrees into radians with JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8; defect 548)
+
+- Java: `WallDrawingState.updateEditableProperty(ANGLE, value)` (`PlanController.java:11073`) turns the typed angle into radians with `Math.toRadians`, which OpenJDK 21 computes as `angdeg * 0.017453292519943295`; the new end is then `xStart + length * cos(angle)`, `yStart - length * sin(angle)` rounded to floats by the model.
+- Before: JSweet's arrow `x * Math.PI / 180` (a product, then a quotient) differs from Java's single product by an ulp for some angles, which moved the float end by one ulp.
+- After: the call is `Math.toRadians`, the bridge of V2-T3-1.
+- Reach: a typed angle in the wall drawing state. Found by the sweep of V4-F (`sites8.mjs`, seeds 8101 and 8102, 4E8 random segments each, kept in `tests/unit/fixtures/plan-controller/witness-search-task8.txt`): -217 degrees on a wall from (1135.5991, 2013.5104) to (-2892.8777, 2961.561): Java's end is (-2169.5774, -477.11874), the core's (-2169.5774, -477.1187).
+- Proof: the scenario "a wall typed by its angle: -217 degrees on a wall of 4138.5293 (defect 548)", printed by OpenJDK 21, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

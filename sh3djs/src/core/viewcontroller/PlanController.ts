@@ -16798,7 +16798,7 @@ namespace PlanController {
                         this.yLastEnd = Math.fround(this.yStart - length * Math.sin(wallAngle));
                         break;
                     case "ANGLE":
-                        wallAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? (<number>value) : 0);
+                        wallAngle = Math.toRadians(value != null ? (<number>value) : 0);
                         const previousWall: Wall = this.newWall.getWallAtStart();
                         if (previousWall != null && previousWall.getStartPointToEndPointDistance() > 0){
                             wallAngle -= Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
