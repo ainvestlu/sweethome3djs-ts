@@ -147,6 +147,10 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
     'if (a.get() != null && a.get() instanceof Wall) {}',      // 22: the same on a call
     // legitimate code: another operand, a real array variable, a block of its own, a spread-free push
     'if (item != null && other instanceof Wall) {} var array = 1; xs.push(item); for (const x of xs) { { y(x); } }',  // 23
+    'var s = [x].slice(0); f([this.a.get()].slice(0));',                // 24: an asList copy, twice
+    'var t = (xs.slice(0)); var u = (this.a.get().slice(0));',          // 25: the parenthesised copy, twice
+    // legitimate copies: of a name, a call or an element; an array literal of its own
+    'var v = xs.slice(0); var w = a[i].slice(0); var z = f(x)[0].slice(0); var y = [x, 1]; var k = g(xs.slice(0));',  // 26
   ].join('\n') + '\n';
   const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: text });
   try {
@@ -171,6 +175,10 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
       `${BAD}:20: JSweet dead null guard before instanceof`,
       `${BAD}:21: JSweet dead null guard before instanceof`,
       `${BAD}:22: JSweet dead null guard before instanceof`,
+      `${BAD}:24: JSweet asList copy`,
+      `${BAD}:24: JSweet asList copy`,
+      `${BAD}:25: JSweet parenthesised copy`,
+      `${BAD}:25: JSweet parenthesised copy`,
     ]);
   } finally { rmSync(root, { recursive: true }); }
 });

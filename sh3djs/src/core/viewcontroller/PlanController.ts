@@ -1549,7 +1549,7 @@ class PlanController extends FurnitureController implements Controller {
                 wallAtEnd.setWallAtEnd(secondWall);
             }
             this.planHome.deleteWall(splitWall);
-            this.selectAndShowItemsWithAllLevelsSelection([firstWall].slice(0), false);
+            this.selectAndShowItemsWithAllLevelsSelection([firstWall], false);
             this.planUndoSupport.postEdit(new PlanController.WallSplittingUndoableEdit(this, this.planPreferences, selectedItems.slice(0), basePlanLocked, allLevelsSelection, splitJoinedWall, new PlanController.JoinedWall(firstWall), new PlanController.JoinedWall(secondWall), this.planHome.isBasePlanLocked()));
         }
     }
@@ -1940,7 +1940,7 @@ class PlanController extends FurnitureController implements Controller {
      * Selects all visible items in all levels of home.
      */
     public selectAllAtAllLevels() {
-        let allItems: Array<Selectable> = (this.planHome.getSelectableViewableItems().slice(0));
+        let allItems: Array<Selectable> = this.planHome.getSelectableViewableItems().slice(0);
         if (this.planHome.isBasePlanLocked()) {
             allItems = this.getItemsNotPartOfBasePlan(allItems);
         }
@@ -3638,7 +3638,7 @@ class PlanController extends FurnitureController implements Controller {
                 const xPoint: number = point[0];
                 const yPoint: number = point[1];
                 room.removePoint(index);
-                this.planHome.setSelectedItems([room].slice(0));
+                this.planHome.setSelectedItems([room]);
                 this.planUndoSupport.postEdit(new PlanController.RoomPointDeletionUndoableEdit(this, this.planPreferences, selectedItems.slice(0), room, index, xPoint, yPoint));
             }
         }
@@ -3670,7 +3670,7 @@ class PlanController extends FurnitureController implements Controller {
             const newPoints: number[][] | null = this.computeRoomPointsAt(x, y);
             if (newPoints != null) {
                 room.setPoints(newPoints);
-                this.planHome.setSelectedItems([room].slice(0));
+                this.planHome.setSelectedItems([room]);
                 this.planUndoSupport.postEdit(new PlanController.RoomPointsModificationUndoableEdit(this, this.planPreferences, selectedItems.slice(0), room, oldPoints, newPoints));
             }
         }
@@ -3699,7 +3699,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             const index: number = closestSegmentIndex + 1;
             room.addPoint(x, y, index);
-            this.planHome.setSelectedItems([room].slice(0));
+            this.planHome.setSelectedItems([room]);
             this.planUndoSupport.postEdit(new PlanController.RoomPointAdditionUndoableEdit(this, this.planPreferences, selectedItems.slice(0), room, index, x, y));
         }
     }
@@ -4012,7 +4012,7 @@ class PlanController extends FurnitureController implements Controller {
                                 for(let i: number = groupFurniture.length - 1; i >= 0; i--) {
                                     const piece: HomePieceOfFurniture = groupFurniture[i];
                                     if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && !(selectedItems.indexOf(piece) >= 0) && piece.containsPoint(x, y, margin)) {
-                                        return [piece].slice(0);
+                                        return [piece];
                                     }
                                 }
                             }
@@ -4023,7 +4023,7 @@ class PlanController extends FurnitureController implements Controller {
                                 for(let i: number = groupFurniture.length - 1; i >= 0; i--) {
                                     const piece: HomePieceOfFurniture = groupFurniture[i];
                                     if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && piece.containsPoint(x, y, margin)) {
-                                        return [piece].slice(0);
+                                        return [piece];
                                     }
                                 }
                             }
@@ -4031,7 +4031,7 @@ class PlanController extends FurnitureController implements Controller {
                     }
                 }
             }
-            return [foundPiece].slice(0);
+            return [foundPiece];
         } else {
             const comparator = new PlanController.PlanController$7(this);
             foundFurniture.sort((e1, e2) => comparator.compare(e1, e2));
@@ -4073,7 +4073,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             }
             if (foundRoom != null && stopAtFirstItem) {
-                return [foundRoom].slice(0);
+                return [foundRoom];
             } else {
                 const compass: Compass = this.planHome.getCompass();
                 if ((!basePlanLocked || !this.isItemPartOfBasePlan(compass)) && compass.containsPoint(x, y, textMargin)) {
@@ -4538,10 +4538,10 @@ class PlanController extends FurnitureController implements Controller {
             this.planUndoSupport.beginUpdate();
             this.planHome.removeSelectionListener(this.selectionListener);
             const allLevelsSelection: boolean = this.planHome.isAllLevelsSelection();
-            const selectedItems: Array<Selectable> = (items.slice(0));
+            const selectedItems: Array<Selectable> = items.slice(0);
             this.planUndoSupport.postEdit(new PlanController.ItemsDeletionStartUndoableEdit(this, this.planHome, allLevelsSelection, selectedItems.slice(0)));
             this.deleteFurniture(Home.getFurnitureSubList(deletedItems));
-            const deletedOtherItems: Array<Selectable> = (Home.getWallsSubList(deletedItems).slice(0));
+            const deletedOtherItems: Array<Selectable> = Home.getWallsSubList(deletedItems).slice(0);
             for (const added of Home.getRoomsSubList(deletedItems)) {
                 deletedOtherItems.push(added);
             }
@@ -4811,14 +4811,14 @@ class PlanController extends FurnitureController implements Controller {
      * Selects the given <code>item</code>.
      */
     public selectItem(item: Selectable) {
-        this.selectItems([item].slice(0));
+        this.selectItems([item]);
     }
 
     /**
      * Toggles the selection of the given <code>item</code>.
      */
     public toggleItemSelection(item: Selectable) {
-        const selectedItems: Array<Selectable> = (this.planHome.getSelectedItems().slice(0));
+        const selectedItems: Array<Selectable> = this.planHome.getSelectedItems().slice(0);
         if ((selectedItems.indexOf(item) >= 0)) {
             selectedItems.splice(selectedItems.indexOf(item), 1); // the item is in the list: the test above
         } else {
@@ -6146,7 +6146,7 @@ namespace PlanController {
             super.redo();
             this.controller.doDeleteWalls([this.splitJoinedWall], this.newBasePlanLocked);
             this.controller.doAddWalls([this.firstJoinedWall, this.secondJoinedWall], this.newBasePlanLocked);
-            this.controller.selectAndShowItemsWithAllLevelsSelection([this.firstJoinedWall.getWall()].slice(0), false);
+            this.controller.selectAndShowItemsWithAllLevelsSelection([this.firstJoinedWall.getWall()], false);
         }
     }
 
@@ -6461,7 +6461,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.addPoint(this.x, this.y, this.index);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -6506,7 +6506,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.removePoint(this.index);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -6548,7 +6548,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.setPoints(this.newPoints);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -6993,13 +6993,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.label.setAngle(this.oldAngle);
-            this.controller.selectAndShowItems([this.label].slice(0));
+            this.controller.selectAndShowItems([this.label]);
         }
 
         public redo() {
             super.redo();
             this.label.setAngle(this.newAngle);
-            this.controller.selectAndShowItems([this.label].slice(0));
+            this.controller.selectAndShowItems([this.label]);
         }
     }
 
@@ -7032,13 +7032,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.label.setElevation(this.oldElevation);
-            this.controller.selectAndShowItems([this.label].slice(0));
+            this.controller.selectAndShowItems([this.label]);
         }
 
         public redo() {
             super.redo();
             this.label.setElevation(this.newElevation);
-            this.controller.selectAndShowItems([this.label].slice(0));
+            this.controller.selectAndShowItems([this.label]);
         }
     }
 
@@ -7143,7 +7143,7 @@ namespace PlanController {
             if (this.piece instanceof HomeDoorOrWindow) {
                 this.piece.setBoundToWall(this.oldDoorOrWindowBoundToWall);
             }
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
@@ -7154,7 +7154,7 @@ namespace PlanController {
                 this.piece.setDepth(this.newDepth);
             }
             this.piece.setElevation(this.newElevation);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7251,13 +7251,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             PlanController.moveWallPoint(this.wall, this.oldX, this.oldY, this.startPoint);
-            this.controller.selectAndShowItems([this.wall].slice(0));
+            this.controller.selectAndShowItems([this.wall]);
         }
 
         public redo() {
             super.redo();
             PlanController.moveWallPoint(this.wall, this.newX, this.newY, this.startPoint);
-            this.controller.selectAndShowItems([this.wall].slice(0));
+            this.controller.selectAndShowItems([this.wall]);
         }
     }
 
@@ -7290,13 +7290,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.wall.setArcExtent(this.oldArcExtent);
-            this.controller.selectAndShowItems([this.wall].slice(0));
+            this.controller.selectAndShowItems([this.wall]);
         }
 
         public redo() {
             super.redo();
             this.wall.setArcExtent(this.newArcExtent);
-            this.controller.selectAndShowItems([this.wall].slice(0));
+            this.controller.selectAndShowItems([this.wall]);
         }
     }
 
@@ -7338,13 +7338,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             PlanController.moveRoomPoint(this.room, this.oldX, this.oldY, this.pointIndex);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
 
         public redo() {
             super.redo();
             PlanController.moveRoomPoint(this.room, this.newX, this.newY, this.pointIndex);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -7384,14 +7384,14 @@ namespace PlanController {
             super.undo();
             this.room.setNameXOffset(this.oldNameXOffset);
             this.room.setNameYOffset(this.oldNameYOffset);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
 
         public redo() {
             super.redo();
             this.room.setNameXOffset(this.newNameXOffset);
             this.room.setNameYOffset(this.newNameYOffset);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -7424,13 +7424,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.setNameAngle(this.oldNameAngle);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
 
         public redo() {
             super.redo();
             this.room.setNameAngle(this.newNameAngle);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -7470,14 +7470,14 @@ namespace PlanController {
             super.undo();
             this.room.setAreaXOffset(this.oldAreaXOffset);
             this.room.setAreaYOffset(this.oldAreaYOffset);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
 
         public redo() {
             super.redo();
             this.room.setAreaXOffset(this.newAreaXOffset);
             this.room.setAreaYOffset(this.newAreaYOffset);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -7510,13 +7510,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.setAreaAngle(this.oldAreaAngle);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
 
         public redo() {
             super.redo();
             this.room.setAreaAngle(this.newAreaAngle);
-            this.controller.selectAndShowItems([this.room].slice(0));
+            this.controller.selectAndShowItems([this.room]);
         }
     }
 
@@ -7555,13 +7555,13 @@ namespace PlanController {
             if (this.piece instanceof HomeDoorOrWindow) {
                 this.piece.setBoundToWall(this.oldDoorOrWindowBoundToWall);
             }
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
             super.redo();
             this.piece.setAngle(this.newAngle);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7612,13 +7612,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.setPieceOfFurniturePitch(this.piece, this.oldPitch, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
             super.redo();
             this.controller.setPieceOfFurniturePitch(this.piece, this.newPitch, this.newWidthInPlan, this.newDepthInPlan, this.newHeightInPlan);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7669,13 +7669,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.setPieceOfFurnitureRoll(this.piece, this.oldRoll, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
             super.redo();
             this.controller.setPieceOfFurnitureRoll(this.piece, this.newRoll, this.newWidthInPlan, this.newDepthInPlan, this.newHeightInPlan);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7708,13 +7708,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.piece.setElevation(this.oldElevation);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
             super.redo();
             this.piece.setElevation(this.newElevation);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7759,7 +7759,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.resetPieceOfFurnitureSize(this.resizedPiece);
-            this.controller.selectAndShowItems([this.resizedPiece.getPieceOfFurniture()].slice(0));
+            this.controller.selectAndShowItems([this.resizedPiece.getPieceOfFurniture()]);
         }
 
         public redo() {
@@ -7771,7 +7771,7 @@ namespace PlanController {
             if (piece instanceof HomeDoorOrWindow) {
                 piece.setBoundToWall(this.doorOrWindowBoundToWall);
             }
-            this.controller.selectAndShowItems([piece].slice(0));
+            this.controller.selectAndShowItems([piece]);
         }
     }
 
@@ -7804,13 +7804,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.light.setPower(this.oldPower);
-            this.controller.selectAndShowItems([this.light].slice(0));
+            this.controller.selectAndShowItems([this.light]);
         }
 
         public redo() {
             super.redo();
             this.light.setPower(this.newPower);
-            this.controller.selectAndShowItems([this.light].slice(0));
+            this.controller.selectAndShowItems([this.light]);
         }
     }
 
@@ -7850,14 +7850,14 @@ namespace PlanController {
             super.undo();
             this.piece.setNameXOffset(this.oldNameXOffset);
             this.piece.setNameYOffset(this.oldNameYOffset);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
             super.redo();
             this.piece.setNameXOffset(this.newNameXOffset);
             this.piece.setNameYOffset(this.newNameYOffset);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7890,13 +7890,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.piece.setNameAngle(this.oldNameAngle);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
 
         public redo() {
             super.redo();
             this.piece.setNameAngle(this.newNameAngle);
-            this.controller.selectAndShowItems([this.piece].slice(0));
+            this.controller.selectAndShowItems([this.piece]);
         }
     }
 
@@ -7946,7 +7946,7 @@ namespace PlanController {
             } else {
                 PlanController.moveDimensionLinePoint(this.dimensionLine, this.oldX, this.oldY, this.startPoint);
             }
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
         public redo() {
@@ -7957,7 +7957,7 @@ namespace PlanController {
             } else {
                 PlanController.moveDimensionLinePoint(this.dimensionLine, this.newX, this.newY, this.startPoint);
             }
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
     }
 
@@ -7990,13 +7990,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setOffset(this.oldOffset);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
         public redo() {
             super.redo();
             this.dimensionLine.setOffset(this.newOffset);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
     }
 
@@ -8029,13 +8029,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setPitch(this.oldPitch);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
         public redo() {
             super.redo();
             this.dimensionLine.setPitch(this.newPitch);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
     }
 
@@ -8068,13 +8068,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setElevationEnd(this.dimensionLine.getElevationStart() + this.oldHeight);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
         public redo() {
             super.redo();
             this.dimensionLine.setElevationEnd(this.dimensionLine.getElevationStart() + this.newHeight);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
     }
 
@@ -8107,13 +8107,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setElevationStart(this.oldElevation);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
 
         public redo() {
             super.redo();
             this.dimensionLine.setElevationStart(this.newElevation);
-            this.controller.selectAndShowItems([this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems([this.dimensionLine]);
         }
     }
 
@@ -8155,13 +8155,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.polyline.setPoint(this.oldX, this.oldY, this.pointIndex);
-            this.controller.selectAndShowItems([this.polyline].slice(0));
+            this.controller.selectAndShowItems([this.polyline]);
         }
 
         public redo() {
             super.redo();
             this.polyline.setPoint(this.newX, this.newY, this.pointIndex);
-            this.controller.selectAndShowItems([this.polyline].slice(0));
+            this.controller.selectAndShowItems([this.polyline]);
         }
     }
 
@@ -8194,13 +8194,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.compass.setNorthDirection(this.oldNorthDirection);
-            this.controller.selectAndShowItems([this.compass].slice(0));
+            this.controller.selectAndShowItems([this.compass]);
         }
 
         public redo() {
             super.redo();
             this.compass.setNorthDirection(this.newNorthDirection);
-            this.controller.selectAndShowItems([this.compass].slice(0));
+            this.controller.selectAndShowItems([this.compass]);
         }
     }
 
@@ -8233,13 +8233,13 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.compass.setDiameter(this.oldDiameter);
-            this.controller.selectAndShowItems([this.compass].slice(0));
+            this.controller.selectAndShowItems([this.compass]);
         }
 
         public redo() {
             super.redo();
             this.compass.setDiameter(this.newDiameter);
-            this.controller.selectAndShowItems([this.compass].slice(0));
+            this.controller.selectAndShowItems([this.compass]);
         }
     }
 
@@ -9129,7 +9129,7 @@ namespace PlanController {
             this.yLastMouseMove = this.__parent.getYLastMousePress();
             this.mouseMoved = false;
             const selectableItemsUnderCursor: Array<Selectable> = this.__parent.getSelectableItemsAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress());
-            const selectableItemsAndGroupsFurnitureUnderCursor: Array<Selectable> = (selectableItemsUnderCursor.slice(0));
+            const selectableItemsAndGroupsFurnitureUnderCursor: Array<Selectable> = selectableItemsUnderCursor.slice(0);
             const selectionMargin: number = this.__parent.getSelectionMargin();
             for (const item of selectableItemsUnderCursor) {
                 if (item instanceof HomeFurnitureGroup) {
@@ -9426,7 +9426,7 @@ namespace PlanController {
             if (itemUnderCursor == null && !this.__parent.wasShiftDownLastMousePress()) {
                 this.__parent.deselectAll();
             }
-            this.selectedItemsMousePressed = (this.__parent.planHome.getSelectedItems().slice(0));
+            this.selectedItemsMousePressed = this.__parent.planHome.getSelectedItems().slice(0);
             const furniture: Array<HomePieceOfFurniture> = this.__parent.planHome.getFurniture();
             this.ignoreRectangleSelection = false;
             for (const item of this.selectedItemsMousePressed) {
@@ -9490,7 +9490,7 @@ namespace PlanController {
             let selectedItems: Array<Selectable>;
             const shiftDown: boolean = this.__parent.wasShiftDownLastMousePress();
             if (shiftDown) {
-                selectedItems = (selectedItemsMousePressed.slice(0));
+                selectedItems = selectedItemsMousePressed.slice(0);
             } else {
                 selectedItems = [];
             }
@@ -9662,7 +9662,7 @@ namespace PlanController {
             if (draggedItems == null) {
                 throw new TypeError('Cannot invoke "java.util.Collection.toArray()" because "c" is null');
             }
-            const draggedItemsFeedback: Array<Selectable> = (draggedItems.slice(0));
+            const draggedItemsFeedback: Array<Selectable> = draggedItems.slice(0);
             this.__parent.moveItems(draggedItems, x - this.xLastMouseMove, y - this.yLastMouseMove);
             if (this.draggedPieceOfFurniture != null && this.__parent.planPreferences.isMagnetismEnabled()) {
                 this.draggedPieceOfFurniture.setX(this.xDraggedPieceOfFurniture);
@@ -11110,7 +11110,7 @@ namespace PlanController {
             const dimensionLine: DimensionLine | null = this.__parent.getMeasuringDimensionLineAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), this.magnetismEnabled);
             if (this.__parent.feedbackDisplayed) {
                 if (dimensionLine != null) {
-                    this.__parent.getView().setDimensionLinesFeedback([dimensionLine].slice(0));
+                    this.__parent.getView().setDimensionLinesFeedback([dimensionLine]);
                 }
                 this.__parent.getView().setAlignmentFeedback(DimensionLine, null, this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), false);
             }
@@ -11214,7 +11214,7 @@ namespace PlanController {
 
         validateDrawnDimensionLine() {
             this.__parent.selectItem(this.newDimensionLine!); // V4-T9-P13
-            this.__parent.postCreateDimensionLines([this.newDimensionLine!].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection); // V4-T9-P13
+            this.__parent.postCreateDimensionLines([this.newDimensionLine!], this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection); // V4-T9-P13
             this.newDimensionLine = null;
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
                 this.__parent.setState(this.__parent.getSelectionState());
@@ -13080,7 +13080,7 @@ namespace PlanController {
                 this.__parent.getView().setAlignmentFeedback(DimensionLine, null, x, y, false);
                 const dimensionLine: DimensionLine | null = this.__parent.getMeasuringDimensionLineAt(x, y, this.magnetismEnabled);
                 if (dimensionLine != null) {
-                    this.__parent.getView().setDimensionLinesFeedback([dimensionLine].slice(0));
+                    this.__parent.getView().setDimensionLinesFeedback([dimensionLine]);
                 } else {
                     this.__parent.getView().setDimensionLinesFeedback(null);
                 }
@@ -13457,7 +13457,7 @@ namespace PlanController {
         createWallsAroundRoom(room: Room) {
             if (room.isSingular()) {
                 let roomPoints: number[][] = room.getPoints();
-                const pointsList: Array<number[]> = (roomPoints.slice(0).slice(0));
+                const pointsList: Array<number[]> = roomPoints.slice(0);
                 if (!room.isClockwise()) {
                     pointsList.reverse();
                 }
@@ -14227,7 +14227,7 @@ namespace PlanController {
                 if (points.length < 3) {
                     this.__parent.planHome.deleteRoom(this.newRoom);
                 } else {
-                    this.__parent.postCreateRoomsWithRooms([this.newRoom].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
+                    this.__parent.postCreateRoomsWithRooms([this.newRoom], this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 }
             }
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
@@ -14667,7 +14667,7 @@ namespace PlanController {
             if (this.curvedPolyline) {
                 newPolyline.setJoinStyle(Polyline.JoinStyle.CURVED);
             }
-            this.__parent.selectItems([newPolyline].slice(0));
+            this.__parent.selectItems([newPolyline]);
             return newPolyline;
         }
 
@@ -14698,7 +14698,7 @@ namespace PlanController {
                 if (points.length < 2) {
                     this.__parent.planHome.deletePolyline(this.newPolyline);
                 } else {
-                    this.__parent.postCreatePolylinesWithPolylines([this.newPolyline].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
+                    this.__parent.postCreatePolylinesWithPolylines([this.newPolyline], this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 }
             }
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH) {
@@ -14913,7 +14913,7 @@ namespace PlanController {
         public enter() {
             super.enter();
             this.selectedPolyline = this.__parent.planHome.getSelectedItems()[0] as Polyline;
-            this.polylines = (this.__parent.planHome.getPolylines().slice(0));
+            this.polylines = this.__parent.planHome.getPolylines().slice(0);
             this.polylines.splice(this.polylines.indexOf(this.selectedPolyline), 1); // Java's list of the other polylines, which nothing reads (a selected polyline the home does not hold would drop the last one: harmless)
             const margin: number = this.__parent.getIndicatorMargin();
             this.polylinePointIndex = this.selectedPolyline.getPointIndexAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), margin);
@@ -15053,7 +15053,7 @@ namespace PlanController {
                 this.__parent.resetAreaCache();
                 const wall: Wall = ev.getSource();
                 if (!wall.isAtLevel(this.__parent.planHome.getSelectedLevel())) {
-                    const selectedItems: Array<Selectable> = (this.__parent.planHome.getSelectedItems().slice(0));
+                    const selectedItems: Array<Selectable> = this.__parent.planHome.getSelectedItems().slice(0);
                     if ((a => { let index = a.indexOf(wall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems)) {
                         this.__parent.selectItemsWithAllLevelsSelection(selectedItems, this.__parent.planHome.isAllLevelsSelection());
                     }

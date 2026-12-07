@@ -99,6 +99,10 @@ const IDIOMS = [
   [/\{\{\s*$|^\s*\};\}/g, 'JSweet doubled loop braces', () => ''],                  // `for (...) {{` ... `};}`
   [/\blet array\d* = /g, 'JSweet for-each wrapper', () => ''],                         // `{ let array = xs; for (const x of array) { { ... } } }`: write `for (const x of xs) { ... }`
   [/push\.apply/g, 'JSweet addAll lambda', () => ''],                                  // `((l1, l2) => l1.push.apply(l1, l2))(a, b)`: a for-of that pushes
+  // Arrays.asList(x) is a fresh list: JSweet writes it `[x].slice(0)` and Java's ArrayList copy `(xs.slice(0))`; write `[x]` and `xs.slice(0)` (V4-FR-1, I2).
+  // An element's copy (`a[i].slice(0)`, `f(x)[0].slice(0)`) is code, not an array literal: the bracket must not follow a name, a call or an index.
+  [/(?<![\w$)\]])\[[^\[\]\n]*\]\.slice\(0\)/g, 'JSweet asList copy', () => ''],
+  [/= \([^()\n]*(?:\([^()\n]*\)[^()\n]*)*\.slice\(0\)\);/g, 'JSweet parenthesised copy', () => ''],
   [/\bnew Number\(/g, 'JSweet boxed number', () => ''],                                // `new Number(x).valueOf()`: x
   [/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$.]+\]|\(\))*) != null && \1 instanceof /g, 'JSweet dead null guard before instanceof', () => ''],  // Java's instanceof is false for null
 ];
