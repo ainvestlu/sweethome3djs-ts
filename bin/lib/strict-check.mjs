@@ -8,7 +8,7 @@
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
-//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`; V3-T7-F3, V4-T9-F3)
+//                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags; V3-T7-F3, V4-T9-F3, AP-T4)
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -105,6 +105,10 @@ const IDIOMS = [
   [/= \([^()\n]*(?:\([^()\n]*\)[^()\n]*)*\.slice\(0\)\);/g, 'JSweet parenthesised copy', () => ''],
   [/\bnew Number\(/g, 'JSweet boxed number', () => ''],                                // `new Number(x).valueOf()`: x
   [/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$.]+\]|\(\))*) != null && \1 instanceof /g, 'JSweet dead null guard before instanceof', () => ''],  // Java's instanceof is false for null
+  // JSweet's JSDoc (AP-T4, item 70): the controllers' style has the types in the signature only. `{@link X}` is prose, not a type.
+  [/(?:^\s*\*|\/\*\*)\s*@param\s+\{(?!@)/g, 'typed @param tag', () => ''],                          // ` * @param {string} name`: ` * @param name the prose`, or no line
+  [/(?:^\s*\*|\/\*\*)\s*@returns?\s+\{(?!@)/g, 'typed @return tag', () => ''],                      // ` * @return {Home} the home`: ` * @return the home`, or no line
+  [/(?:^\s*\*|\/\*\*)\s*@private\b/g, 'JSweet @private tag', () => ''],                  // the keyword `private` says it; a member private in Java but public here keeps a "private in Java" note
 ];
 
 /** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. */

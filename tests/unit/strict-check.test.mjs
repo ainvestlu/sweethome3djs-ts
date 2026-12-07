@@ -183,6 +183,60 @@ test('idiomProblems names each JSweet idiom of a listed file by line (V3-T7-F3, 
   } finally { rmSync(root, { recursive: true }); }
 });
 
+test('idiomProblems refuses typed @param and @return tags and @private tags (AP-T4, item 70); untyped tags, {@link} prose and @param names are none', () => {
+  const text = [
+    '/**',                                    // 1
+    ' * Returns the home.',                   // 2
+    ' * @param {string} name the name',       // 3: typed
+    ' * @param {Map<string, number>} map',    // 4: typed, a type with its own braces and brackets
+    ' * @param {{a: number}} box',            // 5: typed, nested braces
+    ' * @return {Home} the home',              // 6: typed
+    ' * @returns {number}',                    // 7: the plural, typed
+    ' * @private',                             // 8
+    ' */',                                     // 9
+    '/** @private */',                         // 10: on one line
+    '/**',                                     // 11
+    ' * Untyped tags are the style.',           // 12
+    ' * @param name the name',                 // 13
+    ' * @param other',                          // 14
+    ' * @return the home',                      // 15
+    ' * @return {@link Home} or null',           // 16: {@link} is prose, not a type
+    ' * @param {@link X} y',                      // 17: the same in a param tag
+    ' * Say {@param x} or @private here: prose in a sentence is not a tag',  // 18
+    ' * @class',                                  // 19: other tags are left alone
+    ' * @extends Base',                            // 20
+    ' */',                                         // 21
+    '/** @param {string} one-liner doc block */',  // 22: a tag right after the opening of a one-line block is a tag too
+    'var x = 1; // @param {string} n, @private',   // 23: a line comment, not a doc tag
+  ].join('\n') + '\n';
+  const { root } = tree({ [GOOD]: '/**\n * @param name the name\n * @return the home\n */\nvar a: number = 1;\n', [BAD]: text });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    assert.deepEqual(idiomProblems(root, [BAD]), [
+      `${BAD}:3: typed @param tag`,
+      `${BAD}:4: typed @param tag`,
+      `${BAD}:5: typed @param tag`,
+      `${BAD}:6: typed @return tag`,
+      `${BAD}:7: typed @return tag`,
+      `${BAD}:8: JSweet @private tag`,
+      `${BAD}:10: JSweet @private tag`,
+      `${BAD}:22: typed @param tag`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--check fails on a listed file with a typed @param tag or an @private tag that compiles under --strict', () => {
+  for (const [text, message] of [['/**\n * @param {number} n\n */\nvar a = 1;\n', /Bad\.ts:2: typed @param tag/], ['/**\n * @return {number}\n */\nvar a = 1;\n', /Bad\.ts:2: typed @return tag/], ['/**\n * @private\n */\nvar a = 1;\n', /Bad\.ts:2: JSweet @private tag/]]) {
+    const { root, put } = tree({ [BAD]: text });
+    try {
+      put(LIST_PATH, JSON.stringify([BAD]));
+      const r = spawnSync('node', [join(dirname(fileURLToPath(import.meta.url)), '../../bin/lib/strict-check.mjs'), '--check', root], { encoding: 'utf8' });
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, message);
+    } finally { rmSync(root, { recursive: true }); }
+  }
+});
+
 test('--check fails on a listed file with a JSweet idiom that compiles under --strict', () => {
   const { root, put } = tree({ [BAD]: 'var a = 1; /* contains */\n' });
   try {
