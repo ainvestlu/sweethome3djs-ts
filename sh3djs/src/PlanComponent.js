@@ -6051,9 +6051,10 @@ PlanComponent.prototype.convertLengthToPixel = function(length) {
  * @return {number}
  */
 PlanComponent.prototype.convertXModelToScreen = function(x) {
-  // An int, as Java's PlanComponent.convertXModelToScreen (PlanComponent.java:5843-5847): the length in pixels, an int (convertLengthToPixel,
+  // An int within the int range, as Java's PlanComponent.convertXModelToScreen (PlanComponent.java:5843-5847): the length in pixels, an int (convertLengthToPixel,
   // :5836-5838), moved by the component's location on screen, an int in Swing (SwingUtilities.convertPointToScreen): here the canvas offset,
-  // its insets and its scroll, rounded to a whole pixel (ruling V4-T5-F5), so that two screen abscissas differ by Java's pixels
+  // its insets and its scroll, rounded to a whole pixel (ruling V4-T5-F5), so that two screen abscissas differ by Java's pixels.
+  // Beyond the int range Java's (int)Math.round saturates and its int sum wraps; here neither does
   var planBounds = this.getPlanBounds();
   return Math.round(this.canvas.getBoundingClientRect().left + this.getInsets().left - (this.isScrolled() ? this.scrollPane.scrollLeft : 0))
       + this.convertLengthToPixel(x - planBounds.getMinX() + PlanComponent.MARGIN);

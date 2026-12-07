@@ -147,8 +147,7 @@ class PlanController extends FurnitureController implements Controller {
 
     private compassResizeState: PlanController.ControllerState;
 
-    /** Private in Java, public here: the scenario harness reads it (`c.state`) and the state classes' decorators have a `state` of their own. */
-    state!: PlanController.ControllerState;
+    private state!: PlanController.ControllerState;
 
     private previousState: PlanController.ControllerState | null = null;
 
@@ -3456,7 +3455,7 @@ class PlanController extends FurnitureController implements Controller {
                                         let inPoint2: number;
                                         let outPoint1: number;
                                         let outPoint2: number;
-                                        if (roomPath.intersects(Math.fround(intersectionPoints[i + 1][0] - (epsilon / 2)), Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), epsilon, epsilon)) {
+                                        if (roomPath.intersects(Math.fround(intersectionPoints[Objects.checkArrayIndex(i + 1, intersectionPoints.length)][0] - (epsilon / 2)), Math.fround(intersectionPoints[i + 1][1] - (epsilon / 2)), epsilon, epsilon)) {
                                             inPoint2 = i + 1;
                                             outPoint2 = (i + 2) % 4;
                                             outPoint1 = (i + 3) % 4;

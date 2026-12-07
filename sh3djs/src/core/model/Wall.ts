@@ -1000,7 +1000,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         y = Math.fround(y);
         margin = Math.fround(margin);
         const wallPoints = this.getPoints();
-        const startLine = new java.awt.geom.Line2D.Float(wallPoints[Objects.checkArrayIndex(0, wallPoints.length)][0], wallPoints[0][1],
+        const startLine = new java.awt.geom.Line2D.Float(Wall.at(wallPoints, 0)[0], wallPoints[0][1],
             wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
         return Wall.containsShapeAtWithMargin(startLine, x, y, margin);
     }
@@ -1015,7 +1015,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         margin = Math.fround(margin);
         const wallPoints = this.getPoints();
         const endPointIndex = Math.floor(wallPoints.length / 2);
-        const endLine = new java.awt.geom.Line2D.Float(wallPoints[Objects.checkArrayIndex(endPointIndex - 1, wallPoints.length)][0], wallPoints[endPointIndex - 1][1],
+        const endLine = new java.awt.geom.Line2D.Float(Wall.at(wallPoints, endPointIndex - 1)[0], wallPoints[endPointIndex - 1][1],
             wallPoints[endPointIndex][0], wallPoints[endPointIndex][1]);
         return Wall.containsShapeAtWithMargin(endLine, x, y, margin);
     }
@@ -1041,7 +1041,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         if (this.shapeCache == null) {
             const wallPoints = this.getPoints(includeBaseboards);
             const wallPath = new java.awt.geom.GeneralPath();
-            wallPath.moveTo(wallPoints[Objects.checkArrayIndex(0, wallPoints.length)][0], wallPoints[0][1]);
+            wallPath.moveTo(Wall.at(wallPoints, 0)[0], wallPoints[0][1]);
             for (let i = 1; i < wallPoints.length; i++) {
                 wallPath.lineTo(wallPoints[i][0], wallPoints[i][1]);
             }
