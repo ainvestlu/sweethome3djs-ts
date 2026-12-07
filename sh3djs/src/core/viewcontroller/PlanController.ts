@@ -9773,8 +9773,8 @@ namespace PlanController {
                         xWallAtStartVector = -xWallAtStartVector;
                         yWallAtStartVector = -yWallAtStartVector;
                     }
-                    let wallAngle: number = ((Math.round(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
-                        Math.fround(Math.fround(xWallVector * xWallAtStartVector) + Math.fround(yWallVector * yWallAtStartVector))))))|0);
+                    let wallAngle: number = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
+                        Math.fround(Math.fround(xWallVector * xWallAtStartVector) + Math.fround(yWallVector * yWallAtStartVector)))));
                     if (wallAngle > 180) {
                         wallAngle -= 360;
                     }
@@ -9784,7 +9784,7 @@ namespace PlanController {
             if (startPointToEndPointDistance === 0) {
                 return 0;
             } else {
-                return ((Math.round(Math.toDegrees(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart())))))|0);
+                return Math.roundToLongAsInt(Math.toDegrees(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))));
             }
         }
 
@@ -11232,7 +11232,7 @@ namespace PlanController {
                 } else if (this.offsetChoice) {
                     planView.setToolTipEditedProperties(["OFFSET"], [this.newDimensionLine.getOffset()], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
                 } else {
-                    planView.setToolTipEditedProperties(["LENGTH", "ANGLE"], [this.newDimensionLine.getLength(), ((Math.round(Math.toDegrees(this.getDimensionLineAngle())))|0)], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
+                    planView.setToolTipEditedProperties(["LENGTH", "ANGLE"], [this.newDimensionLine.getLength(), Math.roundToLongAsInt(Math.toDegrees(this.getDimensionLineAngle()))], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
                 }
                 this.showDimensionLineFeedback();
             } else {
@@ -12015,7 +12015,7 @@ namespace PlanController {
                 const ySideVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / sideLength);
                 const xPreviousSideVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSideLength);
                 const yPreviousSideVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSideLength);
-                let sideAngle: number = ((Math.round(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector))))))|0);
+                let sideAngle: number = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))));
                 if (sideAngle > 180) {
                     sideAngle -= 360;
                 }
@@ -12024,7 +12024,7 @@ namespace PlanController {
             if (sideLength === 0) {
                 return 0;
             } else {
-                return ((Math.round(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0])))))|0);
+                return Math.roundToLongAsInt(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))));
             }
         }
 
@@ -12434,7 +12434,7 @@ namespace PlanController {
                 const ySegmentVector: number = Math.fround(Math.fround(point[1] - previousPoint[1]) / segmentLength);
                 const xPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength);
                 const yPreviousSegmentVector: number = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength);
-                let segmentAngle: number = ((Math.round(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector))))))|0);
+                let segmentAngle: number = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))));
                 if (segmentAngle > 180) {
                     segmentAngle -= 360;
                 }
@@ -12443,7 +12443,7 @@ namespace PlanController {
             if (segmentLength === 0) {
                 return 0;
             } else {
-                return ((Math.round(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0])))))|0);
+                return Math.roundToLongAsInt(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))));
             }
         }
 
@@ -13595,7 +13595,7 @@ namespace PlanController {
                     if (this.wallArcExtent == null) {
                         planView.setToolTipEditedProperties(["LENGTH", "ANGLE", "THICKNESS"], [this.newWall!.getLength(), this.getWallAngleInDegrees(this.newWall!), this.newWall!.getThickness()], this.newWall!.getXEnd(), this.newWall!.getYEnd()); // V4-T9-P13
                     } else {
-                        planView.setToolTipEditedProperties(["ARC_EXTENT"], [((Math.round(Math.toDegrees(this.wallArcExtent)))|0)], this.newWall!.getXEnd(), this.newWall!.getYEnd()); // V4-T9-P13
+                        planView.setToolTipEditedProperties(["ARC_EXTENT"], [Math.roundToLongAsInt(Math.toDegrees(this.wallArcExtent))], this.newWall!.getXEnd(), this.newWall!.getYEnd()); // V4-T9-P13
                     }
                 }
                 if (this.__parent.feedbackDisplayed) {

@@ -2707,12 +2707,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2326,
-      "total": 2326
+      "covered": 2315,
+      "total": 2315
     },
     "branches": {
-      "covered": 586,
-      "total": 588
+      "covered": 580,
+      "total": 582
     },
     "functions": {
       "covered": 107,
@@ -3037,16 +3037,16 @@
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
     "lines": {
-      "covered": 356,
-      "total": 356
+      "covered": 338,
+      "total": 338
     },
     "branches": {
-      "covered": 73,
-      "total": 73
+      "covered": 66,
+      "total": 66
     },
     "functions": {
-      "covered": 31,
-      "total": 31
+      "covered": 30,
+      "total": 30
     },
     "setAside": {
       "branches": {

@@ -1046,22 +1046,11 @@ class HomeFurnitureController implements Controller {
     }
 
     /**
-     * Returns Java's <code>(int)(Math.round(Math.toDegrees(angle)) + 360) % 360</code> (HFC:1128): <code>Math.round(double)</code> is a long, NaN
-     * rounds to 0 and a value out of the long range saturates, and the int cast keeps the low 32 bits of the sum (defect 427).
+     * Returns Java's <code>(int)(Math.round(Math.toDegrees(angle)) + 360) % 360</code> (HFC:1128): the int cast keeps the low 32 bits of
+     * the long sum, which wrap, as the int sum does (defect 427).
      */
     private static degreesOf(angle: number): number {
-        const rounded = Math.round(Math.toDegrees(angle));
-        let low: number;
-        if (rounded !== rounded) {
-            low = 360;
-        } else if (rounded >= 9223372036854775808) {
-            low = 359; // Long.MAX_VALUE + 360 wraps to Long.MIN_VALUE + 359
-        } else if (rounded <= -9223372036854775808) {
-            low = 360; // Long.MIN_VALUE + 360
-        } else {
-            low = ((rounded % 4294967296) + 360) | 0;
-        }
-        return low % 360;
+        return (Math.roundToLongAsInt(Math.toDegrees(angle)) + 360 | 0) % 360;
     }
 
     /**

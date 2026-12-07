@@ -88,3 +88,14 @@ test('Math.roundToLong rounds ties up, saturates at the long range and gives 0 f
   assert.equal(String(BigInt.asIntN(64, roundToLong(-1e300) + BigInt(360)) % BigInt(360)), '-8');
   assert.equal(String(roundToLong(-1e300) % BigInt(360)), '-8');
 });
+
+test('Math.roundToLongAsInt keeps the low 32 bits of the long Math.round(double), as (int)Math.round(d) does (defect 500)', () => {
+  const { roundToLongAsInt } = PageMath;
+  // printed by OpenJDK 21 (System.out.println((int)Math.round(d)) of each double): 1 0 3 -2 2147483647 -2147483648 0 1 -1 -1024 -1 0 0 -1 0 0 -1 0 180 -179
+  const cases = [[0.5, 1], [-0.5, 0], [2.5, 3], [-2.5, -2], [2147483647, 2147483647], [2147483648, -2147483648], [4294967296, 0], [4294967297, 1],
+    [-4294967297, -1], [9.223372036854775e18, -1024], [9.223372036854776e18, -1], [-9.223372036854776e18, 0], [-9.223372036854778e18, 0],
+    [1e300, -1], [-1e300, 0], [NaN, 0], [Infinity, -1], [-Infinity, 0], [180, 180], [-179.5, -179]];
+  for (const [value, expected] of cases) {
+    assert.ok(Object.is(roundToLongAsInt(value), expected), `${value}: ${roundToLongAsInt(value)}, Java ${expected}`);
+  }
+});

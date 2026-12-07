@@ -3860,6 +3860,28 @@ Math.roundToLong = function (value) {
 }
 
 /**
+ * Returns Java's <code>(int)Math.round(value)</code> for a double: the low 32 bits of <code>Math.roundToLong(value)</code>, which wrap
+ * (a value of 2^63 or more gives -1, one of -2^63 or less gives 0, NaN gives 0).
+ * Adapted from java.lang.Math.round(double) (OpenJDK 21) and the narrowing of JLS 5.1.3
+ * @param {number} value
+ * @return {number}
+ * @ignore
+ */
+Math.roundToLongAsInt = function (value) {
+  if (value !== value) {
+    return 0;
+  }
+  if (value >= 9223372036854775807) {
+    return -1;
+  }
+  if (value <= -9223372036854775808) {
+    return 0;
+  }
+  // an integral double below 2^63 in magnitude: ToInt32 keeps its low 32 bits
+  return Math.round(value) | 0;
+}
+
+/**
  * Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN.
  * Adapted from java.lang.Math.signum(float) and signum(double)
  * @param {number} value

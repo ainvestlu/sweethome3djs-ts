@@ -222,7 +222,7 @@ class ObserverCameraController implements Controller {
             this.yaw = yaw;
             this.propertyChangeSupport.firePropertyChange("YAW", oldYaw, yaw);
             if (updateYawInDegrees) {
-                this.setYawInDegrees(ObserverCameraController.degreesOfRadians(yaw), false);
+                this.setYawInDegrees(Math.roundToLongAsInt(Math.toDegrees(yaw)), false);
             }
         }
     }
@@ -257,7 +257,7 @@ class ObserverCameraController implements Controller {
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
             if (updatePitchInDegrees) {
-                this.setPitchInDegrees(ObserverCameraController.degreesOfRadians(pitch), false);
+                this.setPitchInDegrees(Math.roundToLongAsInt(Math.toDegrees(pitch)), false);
             }
         }
     }
@@ -292,7 +292,7 @@ class ObserverCameraController implements Controller {
             this.fieldOfView = fieldOfView;
             this.propertyChangeSupport.firePropertyChange("FIELD_OF_VIEW", oldFieldOfView, fieldOfView);
             if (updateFieldOfViewInDegrees) {
-                this.setFieldOfViewInDegrees(ObserverCameraController.degreesOfRadians(fieldOfView), false);
+                this.setFieldOfViewInDegrees(Math.roundToLongAsInt(Math.toDegrees(fieldOfView)), false);
             }
         }
     }
@@ -300,24 +300,6 @@ class ObserverCameraController implements Controller {
     /** Returns the edited observer field of view in radians. */
     public getFieldOfView(): number {
         return this.fieldOfView;
-    }
-
-    /**
-     * Java's <code>(int)Math.round(Math.toDegrees(radians))</code>: <code>Math.round(double)</code> gives a long, saturated at
-     * <code>Long.MAX_VALUE</code> and <code>Long.MIN_VALUE</code> (0 for NaN), and the cast keeps its low 32 bits (defect 351).
-     */
-    private static degreesOfRadians(radians: number): number {
-        const rounded = Math.round(Math.toDegrees(radians));
-        if (rounded !== rounded) {
-            return 0;
-        }
-        if (rounded >= 9223372036854775807) {
-            return -1;
-        }
-        if (rounded <= -9223372036854775808) {
-            return 0;
-        }
-        return rounded | 0;
     }
 
     /** Controls the modification of the observer camera of the edited home. */

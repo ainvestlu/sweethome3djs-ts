@@ -573,6 +573,11 @@ interface Math {
      * NaN and saturates at <code>Long.MAX_VALUE</code> and <code>Long.MIN_VALUE</code>; a BigInt, exact, for Java's long arithmetic.
      */
     roundToLong(value: number): bigint;
+    /**
+     * Returns Java's <code>(int)Math.round(value)</code> for a double: the low 32 bits of <code>roundToLong(value)</code>, so a value of
+     * 2^63 or more gives -1 and one of -2^63 or less gives 0.
+     */
+    roundToLongAsInt(value: number): number;
     /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: Java's <code>Math.signum</code>. */
     signum(value: number): number;
     /** Returns <code>angdeg</code> in degrees in radians: Java's <code>Math.toRadians</code> (one multiplication by PI / 180). */
