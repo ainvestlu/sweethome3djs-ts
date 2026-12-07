@@ -86,6 +86,7 @@ export { readScenarios };
  * arguments of a "call" fit: a number for a float, double or int, a boolean, an array for a List or a float[], an array of arrays for a float[][], an Area, a null for any object, an item
  * of the named model class.
  */
+// A mangled overload that fits wins over the plain method: today no private twin has a public shape's arity, so a scenario never calls a twin by mistake (a new twin of that arity would need a name check here).
 function overloadsOf(page, target, method, args) {
   const fits = (type, arg) => (/^(float|double|int)$/.test(type) ? typeof arg === 'number' : type === 'boolean' ? typeof arg === 'boolean' : arg === null
     ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : /^(java_util_List|float_A|int_A|.*_[A-Z][a-z]\w*_A)$/.test(type) ? Array.isArray(arg) : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area

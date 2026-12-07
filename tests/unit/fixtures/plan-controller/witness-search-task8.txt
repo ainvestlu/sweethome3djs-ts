@@ -6,9 +6,9 @@
 #   Math.round(toDegrees(atan2(...))): the angles of a wall, a room side and a polyline segment (11742, 11753, 14655, 14664, 15216, 15225) and the dimension line's (13661);
 #   fround(toRadians(whole number)): 16487 and 17218; the typed arc extent 16790;
 #   the typed angle: a wall 16808, a dimension line 13717, a room side 17618, a polyline segment 18165.
-# Result: arrows8.mjs (seed 8001): no witness for the first three kinds (S1 to S3) nor for the typed arc extent (S6); witnesses for the typed angle formula (S4, S5). sites8.mjs (seeds 8101, 8102) found them on a segment of
+# Result of the first version: arrows8.mjs (seed 8001): no witness for S1 and S3 (exhaustive: they stand), a witness for the typed angle formula (S4, S5); S2 and S6 reported none and were WRONG: random sampling cannot find them (Task 8's review, fix round 1; the exhaustive programs s2full.mjs, s6.mjs, neg.mjs and s180.mjs below replace them). sites8.mjs (seeds 8101, 8102) found them on a segment of
 # float coordinates and a whole or float typed angle; each of the four typed-angle sites turned one into a scenario of scenarios.txt, printed by OpenJDK 21 and red before the fix: defects 548 (wall), 549 (dimension line),
-# 550 (room side), 551 (polyline segment). The other 18 arrows moved to the bridges as dead idioms (V4-T8-2). Not a proof that the other kinds have none.
+# 550 (room side), 551 (polyline segment). The atan2 tool tips (wall, dimension line, room side, polyline segment: defects 552-555) and the typed arc extent (defect 556) have witnesses (below) and were fixed by 12a9974 without a number; their scenarios are red at 12a9974^. 8 of the 18 arrows bridged by 12a9974 were therefore not dead idioms. The 10 left are exhaustive or argued: the float tool tips (S1, positive floats, and the negative side by neg.mjs: 0 differ) and fround(toRadians(whole)) (S3). S1's earlier reason, 'the arrows are odd functions', was wrong for Math.round's ties; neg.mjs is the proof for the negative side.
 # The witnesses used: xs 1135.59912109375, ys 2013.5103759765625, xe -2892.877685546875, ye 2961.56103515625, typed -217 (sites8.mjs, seed 8101, the first line of its output).
 #
 # ---- arrows8.mjs, seed 8001
@@ -111,3 +111,118 @@
 # witness xs 424.48138427734375 ys 433.7615051269531 xe 1391.288818359375 ye 2248.15966796875 deg -348.3695983886719 dist 2055.907958984375
 # witness xs -332.968505859375 ys -2451.229248046875 xe -1436.0472412109375 ye 620.4094848632812 deg 228.68211364746094 dist 3263.701416015625
 # seed 8102 kind float samples 400000000 witnesses 5
+#
+# ---- s2full.mjs (the atan2 tool tips: every double within 4096 ulps of a half degree where the arrow and OpenJDK differ, then every reaching float pair); the reviewer's program of Task 8's review, run on this tree
+# // For each double angle a in atan2's range where the arrow and OpenJDK's toDegrees round (or 180 - round) differently, search every float pair (dy, dx)
+# // up to scale: the major component is an integer q in [2^23, 2^24), the minor the float nearest q*tan (or cot) and its two neighbours; atan2 must equal a exactly.
+# const degA = (x) => x * 180 / Math.PI, degB = (x) => x * 57.29577951308232;
+# const jround = (x) => Math.floor(x + 0.5);
+# const f64 = new Float64Array(1), i64 = new BigInt64Array(f64.buffer);
+# const W = new Map();
+# for (let k = -181; k <= 180; k++) for (const c of [(k + 0.5) * Math.PI / 180, (k + 0.5) * 0.017453292519943295]) {
+#   f64[0] = c; const base = i64[0];
+#   for (let j = -4096n; j <= 4096n; j++) { i64[0] = base + j; const a = f64[0]; if (Math.abs(a) > Math.PI) continue;
+#     const p = degA(a), q = degB(a);
+#     const v1 = jround(p) !== jround(q), v2 = jround(180 - p) !== jround(180 - q);
+#     if (v1 || v2) W.set(a, (v1 ? 'round' : '') + (v2 ? ' 180-round' : '')); } }
+# const f = Math.fround; let found = 0, cand = 0;
+# const up = (x) => { const b = new Float32Array([x]); const u = new Int32Array(b.buffer); u[0] += 1; return b[0]; };
+# const dn = (x) => { const b = new Float32Array([x]); const u = new Int32Array(b.buffer); u[0] -= 1; return b[0]; };
+# for (const [a, kind] of W) {
+#   const c = Math.cos(a), s = Math.sin(a), xMajor = Math.abs(c) >= Math.abs(s);
+#   const t = xMajor ? s / c : c / s;
+#   const sg = xMajor ? Math.sign(c) : Math.sign(s);
+#   for (let q = 8388608; q < 16777216; q++) {
+#     const M = sg * q; const m0 = f(M * t);
+#     const tol = 2e-15 * Math.abs(M) * (1 + t * t);
+#     if (Math.abs(m0 - M * t) > tol) continue; // atan2 of this ratio is more than ~10 ulps from a
+#     for (const m of [m0]) { cand++;
+#       const dx = xMajor ? M : m, dy = xMajor ? m : M;
+#       if (Math.atan2(dy, dx) === a) { found++; if (found <= 20) console.log('REACHABLE', kind, 'a', a, 'dy', dy, 'dx', dx, 'arrow', degA(a), 'jdk', degB(a)); }
+#     }
+#   }
+# }
+# console.log('witness doubles', W.size, 'candidates', cand, 'reachable', found);
+#
+# ---- s2full.mjs output
+# REACHABLE  180-round a -3.1154127148098776 dy -244815.296875 dx -9349119 arrow -178.49999999999994 jdk -178.49999999999997
+# REACHABLE  180-round a -3.1154127148098776 dy -350103.78125 dx -13369924 arrow -178.49999999999994 jdk -178.49999999999997
+# REACHABLE  180-round a -3.1154127148098776 dy -419867.1875 dx -16034081 arrow -178.49999999999994 jdk -178.49999999999997
+# REACHABLE  180-round a -2.626720524251465 dy -7615825.5 dx -13460926 arrow -150.49999999999997 jdk -150.49999999999994
+# REACHABLE  180-round a -1.5795229730548677 dy -12369279 dx -107945.0625 arrow -90.49999999999996 jdk -90.49999999999997
+# REACHABLE  180-round a -1.5795229730548677 dy -13537658 dx -118141.3515625 arrow -90.49999999999996 jdk -90.49999999999997
+# REACHABLE  180-round a -1.5795229730548677 dy -16492372 dx -143926.75 arrow -90.49999999999996 jdk -90.49999999999997
+# REACHABLE round a -1.5271630954950384 dy -13080654 dx 571113.6875 arrow -87.50000000000001 jdk -87.5
+# REACHABLE  180-round a 0.7417649320975903 dy 9361987 dx 10216816 arrow 42.50000000000002 jdk 42.500000000000014
+# REACHABLE round a 1.4398966328953218 dy 14842884 dx 1954102.75 arrow 82.49999999999999 jdk 82.5
+# REACHABLE round a 1.5097098029750948 dy 10917663 dx 667752.875 arrow 86.5 jdk 86.49999999999999
+# REACHABLE  180-round a 1.5271630954950384 dy 13080654 dx 571113.6875 arrow 87.50000000000001 jdk 87.5
+# REACHABLE round a 1.631882850614698 dy 12730910 dx -778655.8125 arrow 93.49999999999999 jdk 93.5
+# REACHABLE round a 2.993239667170275 dy 1836666.125 dx -12289420 arrow 171.49999999999997 jdk 171.5
+# REACHABLE round a 3.0979594222899345 dy 574796.75 dx -13165010 arrow 177.5 jdk 177.49999999999997
+# REACHABLE round a 3.132866007329821 dy 97159.421875 dx -11133367 arrow 179.5 jdk 179.49999999999997
+# REACHABLE round a 3.132866007329821 dy 107355.7109375 dx -12301746 arrow 179.5 jdk 179.49999999999997
+# REACHABLE round a 3.132866007329821 dy 117552 dx -13470125 arrow 179.5 jdk 179.49999999999997
+# REACHABLE round a 3.132866007329821 dy 127748.2890625 dx -14638504 arrow 179.5 jdk 179.49999999999997
+# REACHABLE round a 3.132866007329821 dy 137944.578125 dx -15806883 arrow 179.5 jdk 179.49999999999997
+# witness doubles 174 candidates 536 reachable 20
+#
+# ---- s6.mjs (the typed arc extent: every double within 3 ulps of a float midpoint from 7.6E-6 to 3 pi / 2 radians); the reviewer's program of Task 8's review, run on this tree
+# // S6 exhaustively near float midpoints: typed degrees x (any double) with fround(sign*min(|toRadians x|, 3pi/2)) different under the arrow and OpenJDK's constant
+# const radA = (x) => x * Math.PI / 180, radB = (x) => x * 0.017453292519943295, f = Math.fround;
+# const g = (a) => f(Math.sign(a) * Math.min(Math.abs(a), 3 * Math.PI / 2));
+# const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer), f64 = new Float64Array(1), i64 = new BigInt64Array(f64.buffer);
+# let n = 0, d = 0;
+# const lo = 0x37000000 /* ~7.6e-6 rad */, hi = 0x4096cbe4 /* ~4.712 */;
+# for (let bits = lo; bits < hi; bits++) {
+#   u32[0] = bits; const F = f32[0]; u32[0] = bits + 1; const G = f32[0]; const m = (F + G) / 2;
+#   f64[0] = m / 0.017453292519943295; const base = i64[0];
+#   for (let j = -3n; j <= 3n; j++) { i64[0] = base + j; const x = f64[0]; n++;
+#     if (g(radA(x)) !== g(radB(x))) { d++; if (d <= 5) console.log('witness typed', x, 'arrow', g(radA(x)), 'jdk', g(radB(x))); } }
+# }
+# console.log('doubles', n, 'witnesses', d);
+#
+# ---- s6.mjs output
+# witness typed 0.0004371322892665437 arrow 0.000007629397259734105 jdk 0.000007629398169228807
+# witness typed 0.0004371324977073753 arrow 0.000007629400897712912 jdk 0.000007629401807207614
+# witness typed 0.00043713270614820687 arrow 0.00000762940453569172 jdk 0.000007629405445186421
+# witness typed 0.00043713286247883067 arrow 0.000007629408173670527 jdk 0.000007629407264175825
+# witness typed 0.0004371330188094543 arrow 0.00000762940999265993 jdk 0.000007629410902154632
+# doubles 1126142780 witnesses 28838205
+#
+# ---- neg.mjs (the negative floats of S1); the reviewer's program of Task 8's review, run on this tree
+# const degA = (x) => x * 180 / Math.PI, degB = (x) => x * 57.29577951308232;
+# const jround = (x) => Math.floor(x + 0.5);
+# let n = 0, d = 0, exactA = 0; const buf = new Float32Array(1); const u = new Uint32Array(buf.buffer);
+# for (let bits = 0x3C000000; bits <= 0x42200000; bits++) { u[0] = bits; const x = -buf[0]; n++;
+#   const a = degA(x), b = degB(x);
+#   if (a !== b && (Math.abs(a % 1) === 0.5 || Math.abs(b % 1) === 0.5)) exactA++;
+#   if (jround(a) !== jround(b)) { d++; if (d <= 3) console.log('neg witness', x, a, b); } }
+# console.log('neg floats', n, 'differ', d, 'one-side-exact-half', exactA);
+#
+# ---- neg.mjs output
+# neg floats 102760449 differ 0 one-side-exact-half 0
+#
+# ---- s180.mjs (the 180 - toDegrees sites with an axis-aligned previous vector)
+# // V4-T8 fix round 1: the 180 - toDegrees(atan2(cross, dot)) sites (a wall, a room side, a polyline segment that follow another one), cross and dot of two unit vectors of floats.
+# // With the previous vector (1, 0) (or (-1, 0)) cross = y and dot = x of the new vector (fround(dx / dist), fround(dy / dist)). Exhaustive: every double within 4096 ulps of a half degree where
+# // the arrow and OpenJDK's constant round 180 - x differently; for each, the unit vectors of floats (3 ulps around cos, sin) that reach it, then every dx = integer or half up to 8192 with dy = fround(dx * tan) +- 2 floats.
+# const degA = (x) => x * 180 / Math.PI, degB = (x) => x * 57.29577951308232, jround = (x) => Math.floor(x + 0.5), f = Math.fround;
+# const f64 = new Float64Array(1), i64 = new BigInt64Array(f64.buffer), b32 = new Float32Array(1), u32 = new Int32Array(b32.buffer);
+# const nb = (x, j) => { b32[0] = x; u32[0] += j; return b32[0]; };
+# const W = new Set();
+# for (let k = -181; k <= 180; k++) for (const c of [(k + 0.5) * Math.PI / 180, (k + 0.5) * 0.017453292519943295]) { f64[0] = c; const base = i64[0];
+#   for (let j = -4096n; j <= 4096n; j++) { i64[0] = base + j; const a = f64[0]; if (Math.abs(a) > Math.PI) continue; if (jround(180 - degA(a)) !== jround(180 - degB(a))) W.add(a); } }
+# console.log('witness doubles', W.size);
+# let pairs = 0, found = 0;
+# for (const a of W) { const c = Math.cos(a), s = Math.sin(a);
+#   for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const xv = nb(f(c), i), yv = nb(f(s), j); if (Math.atan2(yv, xv) !== a) continue; pairs++;
+#     const t = yv / xv;
+#     for (let dx = 1; dx <= 8192; dx += 0.5) for (const sx of [1]) for (let d = -2; d <= 2; d++) { const DX = dx * (xv < 0 ? -1 : 1), DY = nb(f(DX * t), d);
+#       const dist = f(Math.sqrt(DX * DX + DY * DY)); if (dist === 0) continue;
+#       if (f(DX / dist) === xv && f(DY / dist) === yv) { found++; if (found <= 10) console.log('REACHABLE a', a, 'unit', xv, yv, 'dx', DX, 'dy', DY); } } } }
+# console.log('unit pairs reaching a witness double', pairs, 'wall ends found', found);
+#
+# ---- s180.mjs output
+# witness doubles 87
+# unit pairs reaching a witness double 0 wall ends found 0

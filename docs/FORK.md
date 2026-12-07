@@ -789,6 +789,11 @@ the 15 counted are, in order:
 | 549 | viewcontroller wave, plan 4, Task 8 (V4-T8): the dimension line drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 549)"` |
 | 550 | viewcontroller wave, plan 4, Task 8 (V4-T8): the room drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 550)"` |
 | 551 | viewcontroller wave, plan 4, Task 8 (V4-T8): the polyline drawing state turned a typed angle into radians with JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 551)"` |
+| 552 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): wall angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 552)"` |
+| 553 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): dimension line angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 553)"` |
+| 554 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): room side angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 554)"` |
+| 555 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): polyline segment angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 555)"` |
+| 556 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): typed arc extent went through JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 556)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7776,6 +7781,46 @@ the hit-test queries, item 24, are out of scope).
 - After: the call is `Math.toRadians`, the bridge of V2-T3-1.
 - Reach: a typed angle in the polyline drawing state. Found by the sweep of V4-F (`sites8.mjs`, seeds 8101 and 8102, 4E8 random segments each, kept in `tests/unit/fixtures/plan-controller/witness-search-task8.txt`): -217 degrees on a segment from (1135.5991, 2013.5104) to (-2892.8777, 2961.561): Java's point is (-2169.5774, -477.11874), the core's (-2169.5774, -477.1187).
 - Proof: the scenario "a polyline segment typed by its angle: -217 degrees on a segment of 4138.5293 (defect 551)", printed by OpenJDK 21, red before the fix.
+
+### PlanController's wall angle tip used JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8, fix round 1; defect 552)
+
+- Java: `AbstractWallState.getWallAngleInDegrees(Wall, float)` (`PlanController.java:10460, 10472`) rounds `Math.toDegrees(atan2(dy, dx))`, `toDegrees` being `angrad * 57.29577951308232`, to the angle of the tool tip.
+- Before: the core used JSweet's arrow `x * 180 / Math.PI`, an ulp away; for the doubles within an ulp of a half degree the two round differently. `atan2(117552 / 65536, -13470125 / 65536)` is 3.132866007329821, which Java rounds to 179 and the arrow to 180.
+- After: 12a9974 moved the call (at 11735 and 11746 of the file as it stood after it) to the `Math.toDegrees` bridge (commit 12a9974 is the fix; this defect's commit adds its test and its record). The other call of the class (the angle of a wall that follows another: `180 - toDegrees(...)` of a cross and a dot of unit vectors) is the same idiom; no pair of unit vectors with an axis-aligned previous one reaches its witnesses (`s180.mjs`), so only the plain call has a scenario.
+- Reach: the wall drawing state's tool tip, for a segment from (0, 0) to (-205.5377960205078, -1.793701171875) (dy = 117552 / 65536, dx = -13470125 / 65536). Found by the review of Task 8 (`s2full.mjs`: the 174 doubles within 4096 ulps of a half degree where the arrow and Java differ, then every float pair that reaches one: 20 of them; kept in witness-search-task8.txt). The V4-F sweep S2 drew 4E7 random directions and could not find them.
+- Proof: the scenario "a wall drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees, the half degree of atan2 rounds down (defect 552)", printed by OpenJDK 21, red at 12a9974's parent and green at it.
+
+### PlanController's dimension line angle tip used JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8, fix round 1; defect 553)
+
+- Java: `DimensionLineDrawingState.updateEditableProperty and the tool tip (DimensionLineDrawingState.getDimensionLineAngle)` (`PlanController.java:12994`) rounds `Math.toDegrees(atan2(dy, dx))`, `toDegrees` being `angrad * 57.29577951308232`, to the angle of the tool tip.
+- Before: the core used JSweet's arrow `x * 180 / Math.PI`, an ulp away; for the doubles within an ulp of a half degree the two round differently. `atan2(117552 / 65536, -13470125 / 65536)` is 3.132866007329821, which Java rounds to 179 and the arrow to 180.
+- After: 12a9974 moved the call (at 13654 of the file as it stood after it) to the `Math.toDegrees` bridge (commit 12a9974 is the fix; this defect's commit adds its test and its record). The other call of the class (the angle of a wall that follows another: `180 - toDegrees(...)` of a cross and a dot of unit vectors) is the same idiom; no pair of unit vectors with an axis-aligned previous one reaches its witnesses (`s180.mjs`), so only the plain call has a scenario.
+- Reach: the dimension line drawing state's tool tip, for a segment from (0, 0) to (-205.5377960205078, -1.793701171875) (dy = 117552 / 65536, dx = -13470125 / 65536). Found by the review of Task 8 (`s2full.mjs`: the 174 doubles within 4096 ulps of a half degree where the arrow and Java differ, then every float pair that reaches one: 20 of them; kept in witness-search-task8.txt). The V4-F sweep S2 drew 4E7 random directions and could not find them.
+- Proof: the scenario "a dimension line drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 553)", printed by OpenJDK 21, red at 12a9974's parent and green at it.
+
+### PlanController's room side angle tip used JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8, fix round 1; defect 554)
+
+- Java: `RoomDrawingState.getRoomSideAngle` (`PlanController.java:13948, 13959`) rounds `Math.toDegrees(atan2(dy, dx))`, `toDegrees` being `angrad * 57.29577951308232`, to the angle of the tool tip.
+- Before: the core used JSweet's arrow `x * 180 / Math.PI`, an ulp away; for the doubles within an ulp of a half degree the two round differently. `atan2(117552 / 65536, -13470125 / 65536)` is 3.132866007329821, which Java rounds to 179 and the arrow to 180.
+- After: 12a9974 moved the call (at 14648 and 14657 of the file as it stood after it) to the `Math.toDegrees` bridge (commit 12a9974 is the fix; this defect's commit adds its test and its record). The other call of the class (the angle of a wall that follows another: `180 - toDegrees(...)` of a cross and a dot of unit vectors) is the same idiom; no pair of unit vectors with an axis-aligned previous one reaches its witnesses (`s180.mjs`), so only the plain call has a scenario.
+- Reach: the room drawing state's tool tip, for a segment from (0, 0) to (-205.5377960205078, -1.793701171875) (dy = 117552 / 65536, dx = -13470125 / 65536). Found by the review of Task 8 (`s2full.mjs`: the 174 doubles within 4096 ulps of a half degree where the arrow and Java differ, then every float pair that reaches one: 20 of them; kept in witness-search-task8.txt). The V4-F sweep S2 drew 4E7 random directions and could not find them.
+- Proof: the scenario "a room side drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 554)", printed by OpenJDK 21, red at 12a9974's parent and green at it.
+
+### PlanController's polyline segment angle tip used JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8, fix round 1; defect 555)
+
+- Java: `PolylineDrawingState.getSegmentAngle` (`PlanController.java:14983, 14994`) rounds `Math.toDegrees(atan2(dy, dx))`, `toDegrees` being `angrad * 57.29577951308232`, to the angle of the tool tip.
+- Before: the core used JSweet's arrow `x * 180 / Math.PI`, an ulp away; for the doubles within an ulp of a half degree the two round differently. `atan2(117552 / 65536, -13470125 / 65536)` is 3.132866007329821, which Java rounds to 179 and the arrow to 180.
+- After: 12a9974 moved the call (at 15209 and 15218 of the file as it stood after it) to the `Math.toDegrees` bridge (commit 12a9974 is the fix; this defect's commit adds its test and its record). The other call of the class (the angle of a wall that follows another: `180 - toDegrees(...)` of a cross and a dot of unit vectors) is the same idiom; no pair of unit vectors with an axis-aligned previous one reaches its witnesses (`s180.mjs`), so only the plain call has a scenario.
+- Reach: the polyline drawing state's tool tip, for a segment from (0, 0) to (-205.5377960205078, -1.793701171875) (dy = 117552 / 65536, dx = -13470125 / 65536). Found by the review of Task 8 (`s2full.mjs`: the 174 doubles within 4096 ulps of a half degree where the arrow and Java differ, then every float pair that reaches one: 20 of them; kept in witness-search-task8.txt). The V4-F sweep S2 drew 4E7 random directions and could not find them.
+- Proof: the scenario "a polyline segment drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 555)", printed by OpenJDK 21, red at 12a9974's parent and green at it.
+
+### PlanController's typed arc extent used JSweet's arrow (2026-12-07, viewcontroller wave, plan 4, Task 8, fix round 1; defect 556)
+
+- Java: `WallDrawingState.updateEditableProperty(ARC_EXTENT, value)` (`PlanController.java:11055`) turns the typed degrees into radians with `Math.toRadians` (toRadians (angdeg * 0.017453292519943295)) before the float cast of the arc extent.
+- Before: the core used JSweet's arrow `x * Math.PI / 180`, an ulp away, so the float cast landed on the other side of a float midpoint: a typed 45.000020035259304 gave 0.7853985 where OpenJDK 21 gives 0.78539854.
+- After: 12a9974 moved the call to the `Math.toRadians` bridge (commit 12a9974 is the fix; this defect's commit adds its test and its record).
+- Reach: the typed arc extent of a wall in the wall drawing state. The V4-F sweep S6 (random values and a grid of multiples of 0.001 degree) found nothing and was wrong to say so: its witnesses are doubles within 3 ulps of a float midpoint, 28 838 205 of them from 7.6E-6 to 3 pi / 2 radians (`s6.mjs`, kept in witness-search-task8.txt, found by the review of Task 8).
+- Proof: the scenario "a wall typed with an arc extent of 45.000020035259304 degrees: the arc extent in radians is 0.78539854 (defect 556)", printed by OpenJDK 21, red at 12a9974's parent and green at it.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -81504,3 +81504,183 @@ V deleteFeedback
 V setCursor DRAW
 A state
 S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a wall drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees, the half degree of atan2 rounds down (defect 552)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A click 0 0
+V deleteFeedback
+M selection
+A move -205.5377960205078 -1.793701171875
+M walls ADD n1 -1
+M selection
+V makePointVisible -205.5378 -1.7937012
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [205.54562,179.0,7.5] -205.5378 -1.7937012
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a dimension line drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 553)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 0 0
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A press 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+A release 0 0
+A move -205.5377960205078 -1.793701171875
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+M n1 X_START 0.0 -205.5378
+M n1 Y_START 0.0 -1.7937012
+M n1 X_END -205.5378 0.0
+M n1 Y_END -1.7937012 0.0
+V setAlignmentFeedback DimensionLine DL(-205.5378 -1.7937012 0.0 0.0 0.0) -205.5378 -1.7937012 false
+V makePointVisible -205.5378 -1.7937012
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [205.54562,179.0] 0.0 0.0
+V setAlignmentFeedback DimensionLine DL(-205.5378 -1.7937012 0.0 0.0 0.0) -205.5378 -1.7937012 false
+V makePointVisible 0.0 0.0
+V makePointVisible -205.5378 -1.7937012
+A escape
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null -205.5378 -1.7937012 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a room side drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 554)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 0 0
+V setAlignmentFeedback Room null 0.0 0.0 false
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+A release 0 0
+A move -205.5377960205078 -1.793701171875
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=205.5 cm<br>roomSideAngleToolTipFeedback=179' -205.5378 -1.7937012
+V setAlignmentFeedback Room n1 -205.5378 -1.7937012 false
+V setDimensionLinesFeedback [DL(-205.5378 -1.7937012 0.0 0.0 -20.0)]
+V makePointVisible -205.5378 -1.7937012
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [205.54562,179.0] -205.5378 -1.7937012
+V setAlignmentFeedback Room n1 -205.5378 -1.7937012 false
+V setDimensionLinesFeedback [DL(-205.5378 -1.7937012 0.0 0.0 -20.0)]
+V makePointVisible 0.0 0.0
+V makePointVisible -205.5378 -1.7937012
+A escape
+M n1 POINTS [[0.0, 0.0], [-205.5378, -1.7937012]] [[0.0, 0.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -205.5378 -1.7937012 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a polyline segment drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 555)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 0 0
+A press 0 0
+M selection
+A release 0 0
+A move -205.5377960205078 -1.793701171875
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null -205.5378 -1.7937012 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=205.5 cm<br>polylineSegmentAngleToolTipFeedback=179' -205.5378 -1.7937012
+V makePointVisible -205.5378 -1.7937012
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [205.54562,179.0] -205.5378 -1.7937012
+V setAlignmentFeedback Polyline null -205.5378 -1.7937012 false
+V makePointVisible 0.0 0.0
+V makePointVisible -205.5378 -1.7937012
+A escape
+M n1 POINTS [[0.0, 0.0], [-205.5378, -1.7937012]] [[0.0, 0.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a wall typed with an arc extent of 45.000020035259304 degrees: the arc extent in radians is 0.78539854 (defect 556)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setFeedbackDisplayed false
+V deleteFeedback
+A listen home
+A mode WALL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A click 0 0
+V deleteFeedback
+M selection
+A move 100 0
+M walls ADD n1 -1
+M selection
+V makePointVisible 100.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE,THICKNESS] [100.0,0.0,7.5] 100.0 0.0
+A call c.updateEditableProperty e:ARC_EXTENT d:45.000020035259304
+M n1 ARC_EXTENT null 0.78539854
+A escape
+M walls DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0

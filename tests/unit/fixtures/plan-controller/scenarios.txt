@@ -28207,3 +28207,62 @@ call c.setEditionActivated true
 call c.updateEditableProperty e:ANGLE n:-217
 escape
 state
+@ a wall drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees, the half degree of atan2 rounds down (defect 552)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setFeedbackDisplayed false
+listen home
+mode WALL_CREATION
+click 0 0
+move -205.5377960205078 -1.793701171875
+call c.setEditionActivated true
+escape
+state
+@ a dimension line drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 553)
+prefs unit=CENTIMETER magnetism=false
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 0 0
+press 0 0
+release 0 0
+move -205.5377960205078 -1.793701171875
+call c.setEditionActivated true
+escape
+state
+@ a room side drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 554)
+prefs unit=CENTIMETER magnetism=false
+new
+listen home
+mode ROOM_CREATION
+move 0 0
+press 0 0
+release 0 0
+move -205.5377960205078 -1.793701171875
+call c.setEditionActivated true
+escape
+state
+@ a polyline segment drawn to (-205.5378, -1.7937012): the angle tool tip is 179 degrees (defect 555)
+prefs unit=CENTIMETER magnetism=false
+new
+listen home
+mode POLYLINE_CREATION
+move 0 0
+press 0 0
+release 0 0
+move -205.5377960205078 -1.793701171875
+call c.setEditionActivated true
+escape
+state
+@ a wall typed with an arc extent of 45.000020035259304 degrees: the arc extent in radians is 0.78539854 (defect 556)
+prefs unit=CENTIMETER magnetism=false
+new
+call c.setFeedbackDisplayed false
+listen home
+mode WALL_CREATION
+click 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:ARC_EXTENT d:45.000020035259304
+escape
+state
