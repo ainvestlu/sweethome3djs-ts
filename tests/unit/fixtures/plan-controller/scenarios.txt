@@ -27996,3 +27996,153 @@ move 2.0E38 100
 click 2.0E38 100
 escape
 state
+@ a room typed at coordinates of 3E38: the differences of the side angle's two ends overflow (defect 529)
+prefs magnetism=false
+new
+listen home
+mode ROOM_CREATION
+move 3.1573629058245516e+38 2.6480912746141737e+38
+press 3.1573629058245516e+38 2.6480912746141737e+38
+release 3.1573629058245516e+38 2.6480912746141737e+38
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH -7.3
+call c.updateEditableProperty e:ANGLE 90
+call c.setEditionActivated false
+wait 350
+call c.setEditionActivated false
+move -2.1068543630443447e+38 -2.2858788768278405e+38
+click -2.1068543630443447e+38 -2.2858788768278405e+38
+move -2.1068543630443447e+38 -0.0
+click -2.1068543630443447e+38 -0.0
+move -2.1068543630443447e+38 -0.0
+click -2.1068543630443447e+38 -0.0
+escape
+state
+undo
+state
+@ a dimension line typed at coordinates of 3E38: the float differences of its angle overflow (defect 522)
+prefs magnetism=false
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move -3.9 -2.1084864885451505e+38
+press -3.9 -2.1084864885451505e+38
+release -3.9 -2.1084864885451505e+38
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 1.768099586085115e+38
+call c.updateEditableProperty e:ANGLE 0
+call c.setEditionActivated false
+wait 350
+call c.setEditionActivated false
+move -3.9 -2.1084864885451505e+38
+click -3.9 -2.1084864885451505e+38
+move -3.9 2.830940036728438e+38
+click -3.9 2.830940036728438e+38
+move -3.1504322036388878e+38 -2.9317249526417514e+38
+click -3.1504322036388878e+38 -2.9317249526417514e+38
+escape
+state
+undo
+state
+@ a dimension line typed at coordinates of 3E38: the float differences of its angle overflow (defect 522) (2)
+prefs magnetism=false
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move -4.9 2.670759706883599e+38
+press -4.9 2.670759706883599e+38
+release -4.9 2.670759706883599e+38
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 2.2024490103400837e+38
+call c.updateEditableProperty e:ANGLE 360
+call c.setEditionActivated false
+wait 350
+call c.setEditionActivated false
+move 3.066857317922465e+38 2.670759706883599e+38
+click 3.066857317922465e+38 2.670759706883599e+38
+move 3.066857317922465e+38 -2.2480781444013228e+38
+click 3.066857317922465e+38 -2.2480781444013228e+38
+move -2.4451097870791326e+38 2.1058694492339914e+38
+click -2.4451097870791326e+38 2.1058694492339914e+38
+escape
+state
+undo
+state
+@ a dimension line offset dragged from a press near the axes: the x difference of the offset point (defect 524)
+prefs magnetism=false
+elevdim d2 3.4 1.6 0 100 15
+new
+listen home
+select d2
+press -0.6000000238418579 12.600000381469727
+move -0.6000000238418579 -0.0
+move -0.6000000238418579 -126.98291778564453
+move -4.2 -7.6
+release -0.0 -3.9
+state
+undo
+state
+@ the pitch of a dimension line rotated from a press near the axes: the differences of the press angle (defect 525)
+prefs magnetism=false
+elevdim d2 3.3 5.8 0 100 15
+new
+listen home
+select d2
+press 0.30000001192092896 27.799999237060547
+move -34.57080078125 27.799999237060547
+move 0.30000001192092896 27.799999237060547
+move 102.2409896850586 59.70619201660156
+release 4.1 -3.1
+state
+undo
+state
+@ the pitch of a dimension line rotated from a press near the axes: the differences of the press angle (defect 525) (2)
+prefs magnetism=false
+elevdim d2 3.4 -3 0 100 15
+new
+listen home
+select d2
+press 0.4000000059604645 19
+move 0.4000000059604645 -59.87168884277344
+move 0.4000000059604645 19
+move 5.8 4.1
+release -2.4 5.7
+state
+undo
+state
+@ a polyline drawn at coordinates of 3E38: the differences of the segment angle's two ends overflow (defect 538)
+prefs magnetism=false
+new
+listen home
+mode POLYLINE_CREATION
+move 3.3920918406399005e+38 2.4531450692918113e+38
+press 3.3920918406399005e+38 2.4531450692918113e+38
+release 3.3920918406399005e+38 2.4531450692918113e+38
+move 7.9 -2.0738291239590068e+38
+click 7.9 -2.0738291239590068e+38
+move -2.2654567214220197e+38 -2.0738291239590068e+38
+click -2.2654567214220197e+38 -2.0738291239590068e+38
+move 2.324873634707725e+38 -2.0738291239590068e+38
+click 2.324873634707725e+38 -2.0738291239590068e+38
+escape
+state
+undo
+state
+@ a polyline drawn at coordinates of 3E38: the differences of the segment angle's two ends overflow (defect 538) (2)
+prefs magnetism=false
+new
+listen home
+mode POLYLINE_CREATION
+move -1.920782117571772e+38 2.795547637618258e+38
+press -1.920782117571772e+38 2.795547637618258e+38
+release -1.920782117571772e+38 2.795547637618258e+38
+move 2.972503142798085e+38 -2.7697285358410014e+38
+click 2.972503142798085e+38 -2.7697285358410014e+38
+move 2.972503142798085e+38 -2.7181749099345356e+38
+click 2.972503142798085e+38 -2.7181749099345356e+38
+move 2.972503142798085e+38 -2.7181749099345356e+38
+click 2.972503142798085e+38 -2.7181749099345356e+38
+escape
+state
+undo
+state

@@ -378,3 +378,363 @@
 # gain=[k for k in un if new.get(k,('none',))[0]=='FOUND']
 # print(len(gain),'of them found by the new pools')
 # for k in sorted(gain): print(k,new[k][1],new[k][2][:50],'|',new[k][3][:90])
+#
+# 7. Fix round 2 (re-review 1, ruling V4-T7-F3): the corrected sweep over every "no witness found" line of the whole ledger (Tasks 3, 6 and 7: 78 distinct step texts, 178 current steps; mapledger.py builds the list).
+#    sweep7.mjs (seed 701, 3 000 scenarios: PRESS = the indicator the press hits placed within 8 of an axis, then the nearest hit; OVF = coordinates of 1.7E38 to 3.4E38 so that differences and sums overflow; SUB =
+#    subnormal magnitudes and -0.0; NAN = a NaN press, move or typed point), fuzz6x.mjs (Task 6's fuzz6.mjs with AX=1, every coordinate within about 12 of an axis, seed 801, 1 500 scenarios, and EDGE=1 with 1.8E38, 3.3E38, 1E-45
+#    and NaN, seed 811, 800) and gen12x.mjs (Task 3's gen12.mjs with the base coordinate B in 0, 3, -3, 0.5, +-1E-40, +-1.8E38, 3.3E38, 1E6; seed 901, 400 per family). wsearch.mjs now also strips the steps of PlanController's own
+#    methods (static and instance). Result: 37 of the 178 steps are killed by the sweep, 9 of them not by the suite (the dimension line's angle at 3E38, its offset press x, the pitch press differences, the room's and polyline's
+#    side angle ends at 3E38): 8 scenarios, printed by OpenJDK 21, green with and without the harness's Java unit, pin them. The suite as it stands then kills 84 of the 178; the other 94 steps are labelled "searched ... not a proof"
+#    in float-steps.txt.
+#
+# ---- sweep7.mjs
+# // sweep7.mjs: the corrected sweep of fix round 2 (ruling V4-T7-F3). node sweep7.mjs <seed> <count> [kinds] > file
+# // A 2^32 LCG. Every scenario is one of four classes of input the earlier pools missed: PRESS (the press point itself near an axis: the item is placed so that the indicator
+# // the press hits lies within 8 of x = 0 or y = 0, then the press is the grid point of the controller's own hit test nearest to the axis), OVF (coordinates of 1.7E38 to 3.4E38,
+# // so that differences and sums of two coordinates overflow a float), SUB (subnormal magnitudes 1E-45 to 1E-38 and -0.0) and NAN (NaN press, move or typed point).
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const { hits } = await import('./hit.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const KINDS = (process.argv[4] || 'lrot,lelev,rnrot,rarot,rnoff,raoff,crot,cres,dpitch,dresize,doff,dheight,delev,rresize,presize,rdraw,pdraw,ddraw,rtyped,ptyped,dtyped').split(',');
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround; const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const near = () => (rnd() < 0.12 ? pick(['0', '-0.0']) : String(Math.round((rnd() - 0.5) * 160) / 10));
+# const big = () => String(fr((rnd() < 0.5 ? -1 : 1) * (1.7e38 + rnd() * 1.7e38)));
+# const sub = () => pick(['1.0E-45', '-1.0E-45', '1.0E-40', '-1.0E-40', '3.0E-39', '-0.0', '1.0E-38']);
+# const out = [];
+# const gestureEnd = (L, px, py) => {
+#   for (let i = 0; i < 3; i++) L.push(`move ${pick([near(), String(fr(rnd() * 300 - 150)), px])} ${pick([near(), String(fr(rnd() * 300 - 150)), py])}`);
+#   L.push(rnd() < 0.8 ? `release ${near()} ${near()}` : 'escape', 'state', 'undo', 'state');
+# };
+# const placed = (setup, id, method, anchors) => {
+#   const hs = hits(page, playScenario, [...setup, 'new', `select ${id}`], method, anchors, 10, 1);
+#   if (!hs.length) return null;
+#   hs.sort((a, b) => Math.min(Math.abs(a[0]), Math.abs(a[1])) - Math.min(Math.abs(b[0]), Math.abs(b[1])));
+#   return hs[Math.floor(rnd() * Math.min(3, hs.length))];
+# };
+# for (let n = 0; n < N; n++) {
+#   const kind = pick(KINDS);
+#   const cls = ['rdraw', 'pdraw', 'ddraw', 'rtyped', 'ptyped', 'dtyped'].includes(kind) ? pick(['OVF', 'OVF', 'SUB', 'NAN']) : pick(['PRESS', 'PRESS', 'PRESS', 'SUB', 'NAN']);
+#   const L = [`@ sweep7 ${process.argv[2]}-${n} ${kind} ${cls}`, 'prefs magnetism=false'];
+#   const v = () => (cls === 'OVF' ? (rnd() < 0.8 ? big() : near()) : cls === 'SUB' ? sub() : rnd() < 0.25 ? 'NaN' : near());
+#   const draw = (mode, typed) => {
+#     L.push('new', 'listen home', `mode ${mode}`);
+#     let x = v(), y = v();
+#     L.push(`move ${x} ${y}`, `press ${x} ${y}`, `release ${x} ${y}`);
+#     if (typed) { L.push('call c.setEditionActivated true', `call c.updateEditableProperty e:LENGTH ${v()}`, `call c.updateEditableProperty e:ANGLE ${pick(['0', '90', '180', '360', 'NaN', near()])}`, 'call c.setEditionActivated false', 'wait 350', 'call c.setEditionActivated false'); }
+#     for (let k = 0; k < 3; k++) { x = pick([v(), x]); y = pick([v(), y]); L.push(`move ${x} ${y}`, `click ${x} ${y}`); }
+#     L.push('escape', 'state', 'undo', 'state');
+#   };
+#   if (kind === 'rdraw') draw('ROOM_CREATION', false); else if (kind === 'pdraw') draw('POLYLINE_CREATION', false); else if (kind === 'ddraw') draw('DIMENSION_LINE_CREATION', false);
+#   else if (kind === 'rtyped') draw('ROOM_CREATION', true); else if (kind === 'ptyped') draw('POLYLINE_CREATION', true); else if (kind === 'dtyped') draw('DIMENSION_LINE_CREATION', true);
+#   else {
+#     const vv = () => (cls === 'SUB' ? sub() : near());
+#     let setup = [], id, method, anchors, pre = [];
+#     const ax = Number(near()), ay = Number(near());
+#     if (kind === 'lrot') { setup = [`label t1 ab ${fr(ax + rnd() * 6 - 3)} ${fr(ay + 10 + rnd() * 6 - 3)}`]; id = 't1'; method = 'getRotatedLabelAt'; anchors = [[ax, ay]]; }
+#     else if (kind === 'lelev') { setup = [`label t1 ab ${ax} ${ay}`, `call t1.setPitch 0.4`]; id = 't1'; method = 'getElevatedLabelAt'; anchors = [[ax, ay], [ax, ay + 10]]; }
+#     else if (kind === 'rnrot' || kind === 'rnoff') { const cx = fr(ax), cy = fr(ay + (kind === 'rnrot' ? 50 : 40)); setup = [`room r1 ${cx - 50},${cy - 50};${cx + 50},${cy - 50};${cx + 50},${cy + 50};${cx - 50},${cy + 50}`, 'call r1.setName s:Kitchen']; id = 'r1'; method = kind === 'rnrot' ? 'getRoomRotatedNameAt' : 'getRoomNameAt'; anchors = [[ax, ay]]; }
+#     else if (kind === 'rarot' || kind === 'raoff') { const cx = fr(ax), cy = fr(ay + (kind === 'rarot' ? 10 : 0)); setup = [`room r1 ${cx - 50},${cy - 50};${cx + 50},${cy - 50};${cx + 50},${cy + 50};${cx - 50},${cy + 50}`, 'call r1.setAreaVisible true']; id = 'r1'; method = kind === 'rarot' ? 'getRoomRotatedAreaAt' : 'getRoomAreaAt'; anchors = [[ax, ay]]; }
+#     else if (kind === 'crot' || kind === 'cres') { setup = [`call compass.setX ${kind === 'cres' ? fr(ax - 42) : ax}`, `call compass.setY ${kind === 'crot' ? fr(ay - 42) : ay}`, 'call compass.setDiameter 80']; id = 'compass'; method = kind === 'crot' ? 'getRotatedCompassAt' : 'getResizedCompassAt'; anchors = [[ax, ay]]; }
+#     else if (kind === 'rresize') { setup = [`room r1 ${ax},${ay};${fr(ax + 100)},${ay};${fr(ax + 100)},${fr(ay + 100)};${ax},${fr(ay + 100)}`]; id = 'r1'; method = 'getResizedRoomAt'; anchors = [[ax, ay]]; }
+#     else if (kind === 'presize') { setup = [`poly pl1 ${ax},${ay};${fr(ax + 100)},${ay};${fr(ax + 100)},${fr(ay + 100)} thickness=2 closed=false`]; id = 'pl1'; method = 'getResizedPolylineAt'; anchors = [[ax, ay]]; }
+#     else if (kind === 'dresize' || kind === 'doff') { setup = [`dim d1 ${ax} ${ay} ${fr(ax + 100)} ${ay} 10`]; id = 'd1'; method = kind === 'dresize' ? 'getResizedDimensionLineStartAt' : 'getOffsetDimensionLineAt'; anchors = [[ax, fr(ay + 5)], [fr(ax + 50), fr(ay + 10)]]; }
+#     else { setup = [`elevdim d2 ${ax} ${ay} 0 100 15`]; id = 'd2'; method = { dpitch: 'getPitchRotatedDimensionLineAt', dheight: 'getHeightResizedDimensionLineAt', delev: 'getElevatedDimensionLineAt' }[kind]; anchors = [[ax, ay], [fr(ax + 15), ay], [ax, fr(ay + 15)]]; }
+#     const p = placed(setup, id, method, anchors);
+#     if (!p) { n--; continue; }
+#     let px = String(p[0]), py = String(p[1]);
+#     if (cls === 'NAN') { if (rnd() < 0.5) px = 'NaN'; else py = 'NaN'; }
+#     L.push(...setup, 'new', 'listen home', `select ${id}`, `press ${px} ${py}`);
+#     gestureEnd(L, px, py);
+#     void vv; void pre;
+#   }
+#   out.push(...L);
+# }
+# console.log(out.join('\n'));
+#
+# ---- fuzz6x.mjs
+# // Task 6 (viewcontroller plan 4, PlanController :10333-12692): random gestures of the region's states (wall drawing with clicks, typed values, round walls; wall resize;
+# // wall arc extent; the piece's rotation, pitch, roll, elevation, height, width and depth resize, light power, name offset and name rotation; the camera's yaw, pitch and
+# // elevation), played on OpenJDK 21 and on the core by playcmp.mjs. usage: node fuzz6.mjs <seed> <count> [kinds,comma,separated] > file
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
+# const KINDS = (process.argv[4] || 'draw,typed,wresize,warc,rot,pitch,roll,elev,height,size,light,noff,nrot,yaw,cpitch,celev').split(',');
+# const EDGE = process.env.EDGE === '1';
+# const SC = process.env.AX === '1' ? 0.03 : 1; // AX=1: every coordinate of the generator scaled to within about 12 of an axis
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+# const fr = Math.fround;
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const fine = (s) => fr((rnd() - 0.5) * s * SC + (rnd() - 0.5) * 2 ** -10);
+# const far = () => (EDGE && rnd() < 0.15 ? pick(['NaN', '1.8E38', '-1.8E38', '3.3E38', '-3.3E38', '1.0E-45', '-1.0E-45', '1.0E-40', '-0.0', '1.6777217E7']) : null);
+# const R6 = (x) => fr(x);
+# const MAG = process.env.MAG === '1';
+# const base = (span) => (MAG ? fr((rnd() < 0.5 ? -1 : 1) * 10 ** (rnd() * 11 - 4)) : fr(rnd() * span));
+# const pointsOf = (setup, id) => {
+#   const line = playScenario(page, [...setup, `call ${id}.getPoints`]).find((l) => l.startsWith('R '));
+#   const n = line.slice(2).replace(/[[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
+#   const pts = []; for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]); return pts;
+# };
+# const out = [];
+# const flags = () => [rnd() < 0.25 ? 'align' : '', rnd() < 0.2 ? 'dup' : '', rnd() < 0.2 ? 'magnet' : ''].filter(Boolean).join(' ');
+# const gestureEnd = (L, px, py, k = 3) => {
+#   for (let i = 0; i < k; i++) {
+#     const f = far();
+#     L.push(f ? `move ${f} ${R6(py + fine(60))}` : `move ${R6(px + fine(80))} ${R6(py + fine(80))}`);
+#     if (rnd() < 0.12) L.push(`call c.toggleMagnetism ${rnd() < 0.5}`);
+#     if (rnd() < 0.12) L.push(`call c.setAlignmentActivated ${rnd() < 0.5}`);
+#     if (rnd() < 0.08) L.push(`call c.setDuplicationActivated ${rnd() < 0.5}`);
+#   }
+#   const ex = R6(px + fine(80)), ey = R6(py + fine(80));
+#   if (rnd() < 0.8) L.push(`release ${ex} ${ey}`, 'state', 'undo', 'state', 'redo', 'state'); else L.push('escape', 'state', 'undo');
+# };
+# const piece = (extra = '') => {
+#   const w = fr(20 + rnd() * 100 * SC), d = fr(20 + rnd() * 100 * SC), h = fr(20 + rnd() * 200 * SC), x = MAG ? base(0) : fr(rnd() * 500 * SC + fine(1)), y = MAG ? base(0) : fr(rnd() * 500 * SC + fine(1)), a = fr(rnd() * 6.28);
+#   return `piece p1 ${w} ${d} ${h} ${x} ${y} ${rnd() < 0.5 ? 0 : fr(rnd() * 100 * SC)} ${a}${extra}`;
+# };
+# const outward = (pts, i, by) => {
+#   const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+#   const [px, py] = pts[i]; const dx = px - cx, dy = py - cy, l = Math.hypot(dx, dy) || 1;
+#   return [fr(px + dx / l * by), fr(py + dy / l * by)];
+# };
+# for (let n = 0; n < N; n++) {
+#   const kind = pick(KINDS);
+#   const scale = MAG ? pick([1, 2, 3, 0.5, 0.01, 0.1, 10]) : pick([1, 1, 2, 3, 0.5]);
+#   const L = [`@ fuzz6 ${process.argv[2]}-${n} ${kind}`, `prefs unit=CENTIMETER magnetism=${rnd() < 0.6}`];
+#   const setup = [];
+#   if (kind === 'draw' || kind === 'typed') {
+#     if (rnd() < 0.5) setup.push(`wall w0 ${fr(rnd() * 300 * SC)} ${fr(rnd() * 300 * SC)} ${fr(rnd() * 300 * SC)} ${fr(rnd() * 300 * SC)} ${fr(5 + rnd() * 20)} 250`);
+#     if (rnd() < 0.3) setup.push(`room r0 0,0;${fr(200 + rnd() * 200 * SC)},0;${fr(200 + rnd() * 200 * SC)},${fr(150 + rnd() * 200 * SC)};0,${fr(150 + rnd() * 200 * SC)}`);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'mode WALL_CREATION');
+#     let x = MAG ? base(0) : fr(rnd() * 400 * SC + fine(2)), y = MAG ? base(0) : fr(rnd() * 400 * SC + fine(2));
+#     if (rnd() < 0.15 && setup.length) { L.push(`dblclick ${fr(100 + fine(4))} ${fr(100 + fine(4))}`); }
+#     L.push(`move ${x} ${y}`, `press ${x} ${y} ${flags()}`, `release ${x} ${y}`);
+#     if (kind === 'typed') {
+#       L.push('call c.setEditionActivated true');
+#       const tv = () => pick([`d:${rnd() * 400 * SC - 50}`, `d:${rnd() * 0.002}`, `${fr(rnd() * 400 * SC - 50)}`, `n:${Math.floor(rnd() * 400 * SC - 100)}`, `${fine(4)}`, '0', `${fr(rnd() * 0.002)}`, `n:${Math.floor(rnd() * 400 * SC)}`]);
+#       if (rnd() < 0.5) L.push(`call c.updateEditableProperty e:X ${tv()}`, `call c.updateEditableProperty e:Y ${tv()}`);
+#       for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) {
+#         L.push('call c.setEditionActivated true');
+#         const prop = pick(['LENGTH', 'LENGTH', 'ANGLE', 'ANGLE', 'THICKNESS', 'ARC_EXTENT']);
+#         L.push(`call c.updateEditableProperty e:${prop} ${prop === 'ANGLE' || prop === 'ARC_EXTENT' ? pick([`n:${Math.floor(rnd() * 360 * SC - 180)}`, `${fr(rnd() * 360 * SC - 180)}`, '-0.0', `d:${rnd() * 360 * SC - 180}`]) : tv()}`);
+#         if (rnd() < 0.6) L.push('call c.setEditionActivated false');
+#         if (rnd() < 0.15) L.push('call c.setDuplicationActivated true');
+#       }
+#       L.push(pick(['escape', `dblclick ${x} ${y}`, 'call c.setEditionActivated false']), 'state', 'undo', 'state', 'redo', 'state');
+#     } else {
+#       for (let k = 0; k < 2 + Math.floor(rnd() * 4); k++) {
+#         const f = far();
+#         x = fr(x + fine(300)); y = fr(y + fine(300));
+#         L.push(f ? `move ${f} ${y}` : `move ${x} ${y}`);
+#         if (rnd() < 0.15) L.push(`call c.toggleMagnetism ${rnd() < 0.5}`);
+#         if (rnd() < 0.15) L.push(`call c.setAlignmentActivated ${rnd() < 0.5}`);
+#         if (rnd() < 0.15) L.push(`call c.setDuplicationActivated ${rnd() < 0.5}`);
+#         L.push(rnd() < 0.7 ? `click ${x} ${y} ${flags()}` : `move ${fr(x + fine(40))} ${fr(y + fine(40))}`);
+#       }
+#       L.push(pick(['escape', `dblclick ${x} ${y}`]), 'state', 'undo', 'state', 'redo', 'state');
+#     }
+#   } else if (kind === 'wresize' || kind === 'warc') {
+#     const xs = MAG ? base(0) : fr(rnd() * 300 * SC + fine(1)), ys = MAG ? base(0) : fr(rnd() * 300 * SC + fine(1)), xe = fr(xs + 50 + rnd() * 300 * SC), ye = fr(ys + fine(300));
+#     setup.push(`wall w1 ${xs} ${ys} ${xe} ${ye} ${fr(5 + rnd() * 20)} 250${kind === 'warc' && rnd() < 0.3 ? ` arc=${fr(rnd() * 3 - 1.5)}` : ''}`);
+#     if (rnd() < 0.5) setup.push(`wall w2 ${xe} ${ye} ${fr(xe + fine(200))} ${fr(ye + 100 + rnd() * 200 * SC)} ${fr(5 + rnd() * 20)} 250 start=w1`);
+#     if (rnd() < 0.4) setup.push(`room r1 ${xs},${ys};${xe},${ye};${fr(xe + fine(50))},${fr(ye + 200)};${fr(xs + fine(50))},${fr(ys + 200)}`);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'select w1');
+#     let px, py;
+#     if (kind === 'wresize') { [px, py] = rnd() < 0.5 ? [xs, ys] : [xe, ye]; } else { [px, py] = [fr((xs + xe) / 2), fr((ys + ye) / 2)]; }
+#     L.push(`press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   } else if (kind === 'nrot' || kind === 'noff') {
+#     const p = piece();
+#     setup.push(p, 'call p1.setName s:Chair', 'call p1.setNameVisible true', `call p1.setNameXOffset ${fine(40)}`, `call p1.setNameYOffset ${fr(-30 + fine(20))}`);
+#     if (rnd() < 0.4) setup.push(`call p1.setNameAngle ${fr(rnd() * 6.28)}`);
+#     const parts = p.split(' '); const x = Number(parts[5]), y = Number(parts[6]);
+#     const ox = Number(setup[3].split(' ')[2]), oy = Number(setup[4].split(' ')[2]);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'select p1');
+#     let px = fr(x + ox), py = fr(y + oy);
+#     if (kind === 'nrot') {
+#       const ang = setup.length > 5 ? Number(setup[5].split(' ')[2]) : 0;
+#       px = fr(px + 10 * Math.sin(ang)); py = fr(py - 10 * Math.cos(ang));
+#     }
+#     L.push(`press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   } else if (kind === 'yaw' || kind === 'cpitch' || kind === 'celev') {
+#     const cx = MAG ? base(0) : fr(rnd() * 400 * SC + fine(1)), cy = MAG ? base(0) : fr(rnd() * 400 * SC + fine(1)), yaw = fr(rnd() * 6.28);
+#     setup.push(`call obs.setX ${cx}`, `call obs.setY ${cy}`, `call obs.setYaw ${yaw}`);
+#     if (rnd() < 0.4) setup.push(`call obs.setPitch ${fr(rnd() - 0.5)}`);
+#     if (rnd() < 0.3) setup.push('level l0 L0 0 12 250', `level l1 L1 ${fr(250 + rnd() * 50 * SC)} 12 250`);
+#     const pts = pointsOf(setup, 'obs');
+#     const [i0, i1] = kind === 'yaw' ? [0, 3] : kind === 'cpitch' ? [1, 2] : [0, 1];
+#     const mx = (pts[i0][0] + pts[i1][0]) / 2, my = (pts[i0][1] + pts[i1][1]) / 2;
+#     const ccx = pts.reduce((s, p) => s + p[0], 0) / 4, ccy = pts.reduce((s, p) => s + p[1], 0) / 4;
+#     const l = Math.hypot(mx - ccx, my - ccy) || 1;
+#     const px = fr(mx + (mx - ccx) / l * 1.5), py = fr(my + (my - ccy) / l * 1.5);
+#     L.push(...setup, 'new', 'call home.setCamera i:obs', 'listen home', 'select obs', `press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   } else {
+#     const extra = kind === 'light' ? ` kind=light power=${fr(rnd())}` : kind === 'size' && rnd() < 0.3 ? ` kind=door${rnd() < 0.5 ? ' deformable=false' : ''}` : '';
+#     setup.push(piece(extra));
+#     if (kind === 'pitch') setup.push(`call p1.setPitch ${fr(0.1 + rnd() * 2)}`);
+#     if (kind === 'roll') setup.push(`call p1.setRoll ${fr(0.1 + rnd() * 2)}`);
+#     if ((kind === 'size' || kind === 'height') && rnd() < 0.3) setup.push(`call p1.setWidthInPlan ${fr(30 + rnd() * 100 * SC)}`);
+#     if ((kind === 'size' || kind === 'height') && rnd() < 0.25) setup[0] += ' deformable=false';
+#     const pts = pointsOf(setup, 'p1');
+#     const idx = { rot: 0, elev: 1, size: 2, height: 3, pitch: 3, roll: 3, light: 3 }[kind];
+#     const [px, py] = outward(pts, idx, 1.5 / scale);
+#     L.push(...setup, 'new', `call c.setScale ${scale}`, 'listen home', 'select p1', `press ${px} ${py} ${flags()}`);
+#     gestureEnd(L, px, py);
+#   }
+#   // a round wall through a far point has about 2^31 arc steps on both sides (Wall's int count saturates): no round wall with the edge values
+#   out.push(...(EDGE && (kind === 'draw' || kind === 'typed') ? L.filter((l) => !/setDuplicationActivated true/.test(l)).map((l) => l.replace(/ dup\b/, '')) : L));
+# }
+# console.log(out.join('\n'));
+#
+# ---- gen12x.mjs
+# // usage: node gen12.mjs <family> <seed> <count>: large coordinates (the float grid is 0.0625 at 1e6) and scales whose n / scale is not a float
+# const [family, seed0, count0] = process.argv.slice(2);
+# let seed = Number(seed0 || 1);
+# const count = Number(count0 || 100);
+# const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+# const pick = (a) => a[Math.floor(rnd() * a.length)];
+# const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+# const fl = (n) => { f32[0] = n; return f32[0]; };
+# const step = (f, n) => { f32[0] = f; u32[0] += n; return f32[0]; };
+# const num = (lo, hi, dec = 4) => (lo + rnd() * (hi - lo)).toFixed(dec);
+# const out = [];
+# for (let n = 0; n < count; n++) {
+#   const B = pick([0, 3, -3, 0.5, 1.0E-40, -1.0E-40, 1.8E38, -1.8E38, 3.3E38, 1000000]); // fix round 2: near an axis, subnormal, overflowing
+#   const s = fl(0.05 + rnd() * 3);
+#   const L = [`@ fuzz12 ${family} ${seed0}-${n}`, 'prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12'];
+#   if (family === 'wallend') {
+#     L.push(`wall w1 0 ${B} 400 ${B} 7.5 250`, 'new', `call c.setScale ${s}`);
+#     const m = fl(2 / s);
+#     for (let k = -3; k <= 3; k++) L.push(`call c.getWallEndAt ${step(fl(400 + m), k)} ${B} null`, `call c.getWallEndAt 400 ${step(fl(B + m), k)} null`, `call c.getWallStartAt ${step(fl(-m), k)} ${B} null`, `call c.getWallStartAt 0 ${step(fl(B + m), k)} null`);
+#   } else if (family === 'sbs') {
+#     // a piece beside another one, the edge at the margin ring: the margin is a wall thickness centred on the side, so it reaches m / 2 beyond the piece
+#     const m = fl(8 / s);
+#     const w = Number(num(40, 90, 2)), d = Number(num(30, 60, 2));
+#     L.push(`piece p1 ${w} ${d} 80 ${B} ${B} 0 0`);
+#     const reach = pick([m / 2, m]);
+#     L.push(`piece p0 ${w} ${d} 80 ${step(fl(B + w + reach), pick([-3, -2, -1, 0, 1, 2, 3]))} ${B} 0 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p0 true null', 'state');
+#     L.push(`piece p2 ${w} ${d} 80 ${B} ${step(fl(B + d + reach), pick([-3, -2, -1, 0, 1, 2, 3]))} 0 0`, `call c.adjustPieceOfFurnitureSideBySideAt i:p2 false null`, 'state');
+#   } else if (family === 'stack') {
+#     // a piece beside another one at an elevation near the other's top, at a power of two where the float grid is wide (the sum rounds half to even)
+#     const e = 2 ** pick([17, 18, 19, 20, 21]), h = pick([100, 50, 80]);
+#     const top = fl(fl(e) + fl(h));
+#     const el = (k) => Number(step(top, k).toFixed(5));
+#     L.push(`piece p1 60 40 ${h} ${B} ${B} ${e} 0`, `piece p3 60 40 50 ${B + pick([61, 60.5, 60])} ${B} ${pick([el(-3), el(-2), el(-1), el(1), el(2), el(3), Number((e + h - 50 + pick([0.03125, 0.0625, -0.03125])).toFixed(5)), Number((e + h - pick([49.96875, 50, 49.9375, 50.03125])).toFixed(5))])} 0`, 'new', `call c.setScale ${s}`, 'call c.adjustPieceOfFurnitureSideBySideAt i:p3 true null', 'state');
+#   } else if (family === 'room') {
+#     const W = Number(num(250, 400, 2)), H = Number(num(200, 300, 2)), th = Number(num(8, 20, 2));
+#     const o = B;
+#     const c = [[o, o], [o + W, o], [o + W, o + H], [o, o + H]];
+#     for (let i = 0; i < 4; i++) L.push(`wall w${i} ${c[i][0]} ${c[i][1]} ${c[(i + 1) % 4][0]} ${c[(i + 1) % 4][1]} ${th} 250${i ? ` start=w${i - 1}` : ''}`);
+#     L.push('call w0.setWallAtStart i:w3', 'call w3.setWallAtEnd i:w0');
+#     const px = o + Number(num(60, W - 60, 2));
+#     L.push(`piece d1 ${num(60, 100, 2)} ${num(10, 30, 2)} 200 ${px} ${o + pick([0, 0.01, -0.01, 0.03])} 0 0 kind=door wallthickness=${num(0.3, 1, 3)} walldistance=${num(0, 0.3, 3)}`, `piece d2 ${num(60, 100, 2)} ${num(10, 30, 2)} 200 ${o + W + pick([0, 0.02])} ${o + Number(num(60, H - 60, 2))} 0 1.5708 kind=door wallthickness=0.5 walldistance=0.1`, 'new');
+#     for (let k = 0; k < 3; k++) L.push(`call c.computeRoomPointsAt ${o + Number(num(20, W - 20, 2))} ${o + Number(num(20, H - 20, 2))}`);
+#   }
+#   out.push(L.join('\n'));
+# }
+# console.log(out.join('\n'));
+#
+# ---- mapledger.py
+# # mapledger.py: the current steps (line:occurrence) whose text matches a "no witness" line of float-steps.txt (whole ledger); prints ONLY= list and a count
+# import re
+# F='<repo>/tests/unit/fixtures/plan-controller/float-steps.txt'
+# src=open('<repo>/sh3djs/src/core/viewcontroller/PlanController.ts').read().split('\n')
+# ctxs=set()
+# for l in open(F):
+#     if not l.startswith('# unpinned') or 'no witness' not in l.lower(): continue
+#     body=l.split(' | ')[0]
+#     m=re.match(r'^# unpinned (?:task\d+ :\d+|defect \d+ \S+?:\d+|\S+:\d+) (.*)$',body)
+#     if not m: continue
+#     ctxs.add(m.group(1).strip()[:45])
+# steps=[]
+# for i,t in enumerate(src,1):
+#     if t.strip().startswith('//'): continue
+#     at=-1;k=0
+#     while True:
+#         at=t.find('Math.fround(',at+1)
+#         if at<0: break
+#         c=t[at:at+70].strip()[:45]
+#         if c in ctxs: steps.append((i,k))
+#         k+=1
+# print(len(ctxs),len(steps))
+# open('w/only-ledger.txt','w').write(','.join(f'{a}:{b}' for a,b in steps))
+#
+# ---- wsearch.mjs
+# // Differential witness search (Task 6): each float step (a `Math.fround(` added to PlanController.ts since <base ref>, or one given by ONLY=<line>[:<occurrence>]) is
+# // stripped in the vm context of a second core (the method of its nested class re-evaluated without it); the scenario files are played on the core and on that mutant
+# // and the scenarios where they differ are written to w/cand-<line>-<occ>.txt (at most K), to be checked against OpenJDK 21 with playcmp.mjs.
+# // usage: node wsearch.mjs <base ref> <scenario file>... ; env K (default 3), ONLY, W/I (workers), JAVA_LU=1 (Java's float magnetised lengths on both cores)
+# import fs from 'node:fs';
+# import vm from 'node:vm';
+# import { spawnSync } from 'node:child_process';
+# const S = '<scratch>/v4t7';
+# const R = process.env.REPO || '<repo>';
+# const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
+# const { playScenario, readScenarios } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
+# const [base, ...files] = process.argv.slice(2);
+# const K = Number(process.env.K || 3), W = Number(process.env.W || 1), I = Number(process.env.I || 0);
+# const rel = 'sh3djs/src/core/viewcontroller/PlanController.ts';
+# const src = fs.readFileSync(`${R}/${rel}`, 'utf8').split('\n');
+# // the steps
+# let steps = [];
+# if (process.env.ONLY) {
+#   steps = process.env.ONLY.split(',').map((s) => { const [ln, occ] = s.split(':').map(Number); return { ln, occ: occ || 0 }; });
+# } else {
+#   const diff = process.env.DIFF ? fs.readFileSync(process.env.DIFF, 'utf8') : spawnSync('git', ['-C', R, 'diff', '-U0', base, '--', rel], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout;
+#   let cur = 0;
+#   for (const l of diff.split('\n')) {
+#     const m = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(l); if (m) { cur = Number(m[1]); continue; }
+#     if (l.startsWith('+') && !l.startsWith('+++')) { const t = src[cur - 1]; if (!t.trim().startsWith('//')) { let k = 0; for (const _ of t.matchAll(/Math\.fround\(/g)) steps.push({ ln: cur, occ: k++ }); } cur++; }
+#   }
+# }
+# // the class and method of each step, and the index of its Math.fround in the method's text
+# for (const s of steps) {
+#   const HDR = /^( {4}| {8})(?!(?:for|while|switch|catch|if|function|return)\()(public |private |protected )?(static )?([A-Za-z_$][\w$]*)\(.*\)(: [^{]+)? *\{\s*$/;
+#   let mi = s.ln - 1; while (mi >= 0 && !HDR.test(src[mi])) mi--;
+#   const h = HDR.exec(src[mi]); s.top = h[1].length === 4; s.static = !!h[3]; s.method = h[4];
+#   if (s.top) { s.cls = ''; } else { let ci = mi; while (ci >= 0 && !/^ {4}export (abstract )?class /.test(src[ci])) ci--; s.cls = /class (\w+)/.exec(src[ci])[1]; }
+#   let n = 0; for (let i = mi; i < s.ln - 1; i++) n += (src[i].match(/Math\.fround\(/g) || []).length;
+#   const pre = src[s.ln - 1]; let at = -1; for (let k = 0; k <= s.occ; k++) at = pre.indexOf('Math.fround(', at + 1);
+#   n += (pre.slice(0, at).match(/Math\.fround\(/g) || []).length;
+#   s.index = n; s.ctx = pre.slice(at, at + 70).trim();
+# }
+# steps = steps.filter((s, i) => i % W === I);
+# const javaLu = (page) => {
+#   if (!process.env.JAVA_LU) return;
+#   const f = Math.fround;
+#   page.LengthUnit.getMagnetizedMeterLength = (length, maxDelta) => {
+#     maxDelta = f(maxDelta * 2); let precision = f(1 / 10);
+#     if (maxDelta > 100) precision = 100; else if (maxDelta > 10) precision = 10; else if (maxDelta > 5) precision = 5; else if (maxDelta > 1) precision = 1; else if (maxDelta > f(0.5)) precision = f(0.5);
+#     const q = f(length / precision); const r = q !== q ? 0 : Math.max(-2147483648, Math.min(2147483647, Math.round(q))); const m = f(r * precision);
+#     return m === 0 && length > 0 ? length : m;
+#   };
+# };
+# const load = () => { const p = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] }); javaLu(p); return p; };
+# const scenarios = files.flatMap((f) => readScenarios(fs.readFileSync(f, 'utf8')).map((s) => ({ ...s, file: f })));
+# const basePage = load();
+# const play = (page, commands) => { try { return playScenario(page, commands).join('\n'); } catch (e) { return 'ERR ' + e.message; } };
+# const baseOut = scenarios.map((s) => play(basePage, s.commands));
+# for (const s of steps) {
+#   const page = load();
+#   const holder = s.top ? (s.static ? 'PlanController' : 'PlanController.prototype') : `PlanController.${s.cls}.prototype`;
+#   const fpath = `${holder}.${s.method}`;
+#   const fn = vm.runInContext(fpath + '.toString()', page);
+#   let at = -1; for (let k = 0; k <= s.index; k++) at = fn.indexOf('Math.fround(', at + 1);
+#   if (at < 0) { console.log(`NOTFOUND :${s.ln}:${s.occ} ${s.cls}.${s.method} #${s.index}`); continue; }
+#   const patched = fn.slice(0, at) + fn.slice(at + 'Math.fround'.length);
+#   vm.runInContext(`${fpath} = (function (_super) { return (${patched}); })(Object.getPrototypeOf(${s.top ? 'PlanController.prototype' : `PlanController.${s.cls}.prototype`}).constructor);`, page);
+#   const found = [];
+#   for (let i = 0; i < scenarios.length && found.length < K; i++) {
+#     if (play(page, scenarios[i].commands) !== baseOut[i]) found.push(scenarios[i]);
+#   }
+#   const file = `${S}/w/cand-${s.ln}-${s.occ}.txt`;
+#   if (found.length) fs.writeFileSync(file, found.map((f) => [`@ ${f.name}`, ...f.commands].join('\n')).join('\n') + '\n');
+#   console.log(`${found.length ? 'FOUND   ' : 'none    '} :${s.ln}:${s.occ} ${s.cls}.${s.method} #${s.index} ${s.ctx} | ${found.length} ${found.map((f) => f.name).join(' ; ')}`);
+# }

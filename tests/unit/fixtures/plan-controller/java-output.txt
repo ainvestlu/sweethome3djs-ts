@@ -80814,3 +80814,496 @@ V setCursor DRAW
 A state
 PL n1 [[-2.0E38, 0.0], [2.0E38, 0.0], [2.0E38, 100.0]] closed=false th=2.0 lvl=null
 S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a room typed at coordinates of 3E38: the differences of the side angle's two ends overflow (defect 529)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 3.1573629058245516e+38 2.6480912746141737e+38
+V setAlignmentFeedback Room null 3.157363E38 2.6480913E38 false
+A press 3.1573629058245516e+38 2.6480912746141737e+38
+V deleteFeedback
+V setAlignmentFeedback Room null 3.157363E38 2.6480913E38 false
+M selection
+A release 3.1573629058245516e+38 2.6480912746141737e+38
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [3.157363E38,2.6480913E38] 3.157363E38 2.6480913E38
+V setAlignmentFeedback Room null 3.157363E38 2.6480913E38 true
+V makePointVisible 3.157363E38 2.6480913E38
+A call c.updateEditableProperty e:LENGTH -7.3
+V setAlignmentFeedback Room null 3.157363E38 2.6480913E38 true
+V makePointVisible 3.157363E38 2.6480913E38
+A call c.updateEditableProperty e:ANGLE 90
+V setAlignmentFeedback Room null 3.157363E38 2.6480913E38 true
+V makePointVisible 3.157363E38 2.6480913E38
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [0.0,0.0] 3.157363E38 2.6480913E38
+V setAlignmentFeedback Room n1 3.157363E38 2.6480913E38 false
+V setDimensionLinesFeedback []
+V makePointVisible 3.157363E38 2.6480913E38
+V makePointVisible 3.157363E38 2.6480913E38
+A wait 350
+A call c.setEditionActivated false
+M n1 POINTS [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38]] [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [0.0,0.0,0.0] 3.157363E38 2.6480913E38
+V setAlignmentFeedback Room n1 3.157363E38 2.6480913E38 false
+V setAngleFeedback 3.157363E38 2.6480913E38 3.157363E38 2.6480913E38 3.157363E38 2.6480913E38
+V setDimensionLinesFeedback [DL(3.157363E38 2.6480913E38 3.157363E38 2.6480913E38 20.0)]
+V makePointVisible 3.157363E38 2.6480913E38
+V makePointVisible 3.157363E38 2.6480913E38
+A move -2.1068543630443447e+38 -2.2858788768278405e+38
+M n1 POINTS [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38]] [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=∞ cm<br>roomDiagonalLengthToolTipFeedback=∞ cm<br>roomSideAngleToolTipFeedback=135' -2.1068544E38 -2.2858789E38
+V setAlignmentFeedback Room n1 -2.1068544E38 -2.2858789E38 false
+V setAngleFeedback 3.157363E38 2.6480913E38 3.157363E38 2.6480913E38 -2.1068544E38 -2.2858789E38
+V setDimensionLinesFeedback [DL(-2.1068544E38 -2.2858789E38 3.157363E38 2.6480913E38 -20.0),DL(-2.1068544E38 -2.2858789E38 3.157363E38 2.6480913E38 20.0),DL(3.157363E38 2.6480913E38 3.157363E38 2.6480913E38 20.0)]
+V makePointVisible -2.1068544E38 -2.2858789E38
+A click -2.1068543630443447e+38 -2.2858788768278405e+38
+A move -2.1068543630443447e+38 -0.0
+M n1 POINTS [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38]] [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38], [-2.1068544E38, -0.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=228,587,887,682,784,050,000,000,000,000,000,000,000 cm<br>roomDiagonalLengthToolTipFeedback=∞ cm<br>roomSideAngleToolTipFeedback=0' -2.1068544E38 -0.0
+V setAlignmentFeedback Room n1 -2.1068544E38 -0.0 false
+V setAngleFeedback -2.1068544E38 -2.2858789E38 -2.1068544E38 -0.0 3.157363E38 2.6480913E38
+V setDimensionLinesFeedback [DL(-2.1068544E38 -0.0 -2.1068544E38 -2.2858789E38 20.0),DL(-2.1068544E38 -0.0 3.157363E38 2.6480913E38 20.0),DL(-2.1068544E38 -0.0 3.157363E38 2.6480913E38 0.0)]
+V makePointVisible -2.1068544E38 -0.0
+A click -2.1068543630443447e+38 -0.0
+A move -2.1068543630443447e+38 -0.0
+M n1 POINTS [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38], [-2.1068544E38, -0.0]] [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38], [-2.1068544E38, -0.0], [-2.1068544E38, -0.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=0 cm<br>roomDiagonalLengthToolTipFeedback=228,587,887,682,784,050,000,000,000,000,000,000,000 cm<br>roomSideAngleToolTipFeedback=0' -2.1068544E38 -0.0
+V setAlignmentFeedback Room n1 -2.1068544E38 -0.0 false
+V setAngleFeedback -2.1068544E38 -0.0 -2.1068544E38 -0.0 -2.1068544E38 -2.2858789E38
+V setDimensionLinesFeedback [DL(-2.1068544E38 -0.0 3.157363E38 2.6480913E38 20.0),DL(-2.1068544E38 -0.0 -2.1068544E38 -2.2858789E38 0.0)]
+V makePointVisible -2.1068544E38 -0.0
+A click -2.1068543630443447e+38 -0.0
+A escape
+M n1 POINTS [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38], [-2.1068544E38, -0.0], [-2.1068544E38, -0.0]] [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38], [-2.1068544E38, -0.0]]
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null -2.1068544E38 -0.0 false
+A state
+RM n1 [[3.157363E38, 2.6480913E38], [3.157363E38, 2.6480913E38], [-2.1068544E38, -2.2858789E38], [-2.1068544E38, -0.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+U undo Undo undoCreateRoomsName
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a dimension line typed at coordinates of 3E38: the float differences of its angle overflow (defect 522)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move -3.9 -2.1084864885451505e+38
+V setAlignmentFeedback DimensionLine null -3.9 -2.1084865E38 false
+V setDimensionLinesFeedback null
+A press -3.9 -2.1084864885451505e+38
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null -3.9 -2.1084865E38 false
+A release -3.9 -2.1084864885451505e+38
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [-3.9,-2.1084865E38] -3.9 -2.1084865E38
+V setAlignmentFeedback DimensionLine null -3.9 -2.1084865E38 true
+V makePointVisible -3.9 -2.1084865E38
+A call c.updateEditableProperty e:LENGTH 1.768099586085115e+38
+V setAlignmentFeedback DimensionLine null -3.9 -2.1084865E38 true
+V makePointVisible -3.9 -2.1084865E38
+A call c.updateEditableProperty e:ANGLE 0
+V setAlignmentFeedback DimensionLine null -3.9 -2.1084865E38 true
+V makePointVisible -3.9 -2.1084865E38
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 96.1 -2.1084865E38
+V setAlignmentFeedback DimensionLine DL(-3.9 -2.1084865E38 96.1 -2.1084865E38 0.0) 96.1 -2.1084865E38 false
+V makePointVisible -3.9 -2.1084865E38
+V makePointVisible 96.1 -2.1084865E38
+A wait 350
+A call c.setEditionActivated false
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 96.1 -2.1084865E38
+A move -3.9 -2.1084864885451505e+38
+V deleteFeedback
+V makePointVisible -3.9 -2.1084865E38
+A click -3.9 -2.1084864885451505e+38
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null -3.9 -2.1084865E38 false
+V setDimensionLinesFeedback null
+A move -3.9 2.830940036728438e+38
+V setAlignmentFeedback DimensionLine null -3.9 2.83094E38 false
+V setDimensionLinesFeedback null
+A click -3.9 2.830940036728438e+38
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null -3.9 2.83094E38 false
+A move -3.1504322036388878e+38 -2.9317249526417514e+38
+V deleteFeedback
+M dimensionLines ADD n2 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(-3.9 2.83094E38 -3.1504322E38 -2.931725E38 0.0) -3.1504322E38 -2.931725E38 false
+V makePointVisible -3.1504322E38 -2.931725E38
+A click -3.1504322036388878e+38 -2.9317249526417514e+38
+V setCursor HEIGHT
+V deleteFeedback
+A escape
+M dimensionLines DELETE n2 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null -3.1504322E38 -2.931725E38 false
+V setDimensionLinesFeedback null
+A state
+D n1 -3.9 -2.1084865E38 96.1 -2.1084865E38 offset=0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a dimension line typed at coordinates of 3E38: the float differences of its angle overflow (defect 522) (2)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move -4.9 2.670759706883599e+38
+V setAlignmentFeedback DimensionLine null -4.9 2.6707597E38 false
+V setDimensionLinesFeedback null
+A press -4.9 2.670759706883599e+38
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null -4.9 2.6707597E38 false
+A release -4.9 2.670759706883599e+38
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [-4.9,2.6707597E38] -4.9 2.6707597E38
+V setAlignmentFeedback DimensionLine null -4.9 2.6707597E38 true
+V makePointVisible -4.9 2.6707597E38
+A call c.updateEditableProperty e:LENGTH 2.2024490103400837e+38
+V setAlignmentFeedback DimensionLine null -4.9 2.6707597E38 true
+V makePointVisible -4.9 2.6707597E38
+A call c.updateEditableProperty e:ANGLE 360
+V setAlignmentFeedback DimensionLine null -4.9 2.6707597E38 true
+V makePointVisible -4.9 2.6707597E38
+A call c.setEditionActivated false
+M dimensionLines ADD n1 -1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 95.1 2.6707597E38
+V setAlignmentFeedback DimensionLine DL(-4.9 2.6707597E38 95.1 2.6707597E38 0.0) 95.1 2.6707597E38 false
+V makePointVisible -4.9 2.6707597E38
+V makePointVisible 95.1 2.6707597E38
+A wait 350
+A call c.setEditionActivated false
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 95.1 2.6707597E38
+A move 3.066857317922465e+38 2.670759706883599e+38
+V deleteFeedback
+V makePointVisible 3.0668573E38 2.6707597E38
+A click 3.066857317922465e+38 2.670759706883599e+38
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 3.0668573E38 2.6707597E38 false
+V setDimensionLinesFeedback null
+A move 3.066857317922465e+38 -2.2480781444013228e+38
+V setAlignmentFeedback DimensionLine null 3.0668573E38 -2.2480781E38 false
+V setDimensionLinesFeedback null
+A click 3.066857317922465e+38 -2.2480781444013228e+38
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 3.0668573E38 -2.2480781E38 false
+A move -2.4451097870791326e+38 2.1058694492339914e+38
+V deleteFeedback
+M dimensionLines ADD n2 -1
+V setDimensionLinesFeedback null
+M n2 X_START 3.0668573E38 -2.4451098E38
+M n2 Y_START -2.2480781E38 2.1058694E38
+M n2 X_END -2.4451098E38 3.0668573E38
+M n2 Y_END 2.1058694E38 -2.2480781E38
+V setAlignmentFeedback DimensionLine DL(-2.4451098E38 2.1058694E38 3.0668573E38 -2.2480781E38 0.0) -2.4451098E38 2.1058694E38 false
+V makePointVisible -2.4451098E38 2.1058694E38
+A click -2.4451097870791326e+38 2.1058694492339914e+38
+V setCursor HEIGHT
+V deleteFeedback
+A escape
+M dimensionLines DELETE n2 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null -2.4451098E38 2.1058694E38 false
+V setDimensionLinesFeedback null
+A state
+D n1 -4.9 2.6707597E38 95.1 2.6707597E38 offset=0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ a dimension line offset dragged from a press near the axes: the x difference of the offset point (defect 524)
+A prefs magnetism=false
+A elevdim d2 3.4 1.6 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press -0.6000000238418579 12.600000381469727
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move -0.6000000238418579 -0.0
+M d2 OFFSET 15.0 2.4
+V makePointVisible -0.6 -0.0
+A move -0.6000000238418579 -126.98291778564453
+M d2 OFFSET 2.4 -124.58292
+V makePointVisible -0.6 -126.98292
+A move -4.2 -7.6
+M d2 OFFSET -124.58292 -6.3245554
+V makePointVisible -4.2 -7.6
+A release -0.0 -3.9
+U posted undoDimensionLineOffsetName undo=Undo undoDimensionLineOffsetName redo=Redo undoDimensionLineOffsetName significant=true
+V setResizeIndicatorVisible false
+V setCursor ELEVATION
+V setResizeIndicatorVisible true
+A state
+D d2 3.4 1.6 3.4 1.6 offset=-6.3245554 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineOffsetName
+M d2 OFFSET -6.3245554 15.0
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 3.4 1.6 3.4 1.6 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the pitch of a dimension line rotated from a press near the axes: the differences of the press angle (defect 525)
+A prefs magnetism=false
+A elevdim d2 3.3 5.8 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 0.30000001192092896 27.799999237060547
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move -34.57080078125 27.799999237060547
+M d2 PITCH 0.0 0.9089948
+V makePointVisible -34.5708 27.8
+A move 0.30000001192092896 27.799999237060547
+M d2 PITCH 0.9089948 0.0
+V makePointVisible 0.3 27.8
+A move 102.2409896850586 59.70619201660156
+M d2 PITCH 0.0 5.075728
+V makePointVisible 102.24099 59.706192
+A release 4.1 -3.1
+U posted undoDimensionLineRotationName undo=Undo undoDimensionLineRotationName redo=Redo undoDimensionLineRotationName significant=true
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d2 3.3 5.8 3.3 5.8 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineRotationName
+M d2 PITCH 5.075728 0.0
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 3.3 5.8 3.3 5.8 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the pitch of a dimension line rotated from a press near the axes: the differences of the press angle (defect 525) (2)
+A prefs magnetism=false
+A elevdim d2 3.4 -3 0 100 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 0.4000000059604645 19
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+A move 0.4000000059604645 -59.87168884277344
+M d2 PITCH 0.0 2.9533634
+V makePointVisible 0.4 -59.87169
+A move 0.4000000059604645 19
+M d2 PITCH 2.9533634 0.0
+V makePointVisible 0.4 19.0
+A move 5.8 4.1
+M d2 PITCH 0.0 5.8216877
+V makePointVisible 5.8 4.1
+A release -2.4 5.7
+U posted undoDimensionLineRotationName undo=Undo undoDimensionLineRotationName redo=Redo undoDimensionLineRotationName significant=true
+V setResizeIndicatorVisible false
+V setCursor HEIGHT
+V setResizeIndicatorVisible true
+A state
+D d2 3.4 -3.0 3.4 -3.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoDimensionLineRotationName
+M d2 PITCH 5.8216877 0.0
+M selection d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A state
+D d2 3.4 -3.0 3.4 -3.0 offset=15.0 lvl=null
+S SEL d2 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a polyline drawn at coordinates of 3E38: the differences of the segment angle's two ends overflow (defect 538)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 3.3920918406399005e+38 2.4531450692918113e+38
+A press 3.3920918406399005e+38 2.4531450692918113e+38
+M selection
+A release 3.3920918406399005e+38 2.4531450692918113e+38
+A move 7.9 -2.0738291239590068e+38
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 7.9 -2.0738291E38 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=∞ cm<br>polylineSegmentAngleToolTipFeedback=90' 7.9 -2.0738291E38
+V makePointVisible 7.9 -2.0738291E38
+A click 7.9 -2.0738291239590068e+38
+A move -2.2654567214220197e+38 -2.0738291239590068e+38
+M n1 POINTS [[3.3920918E38, 2.453145E38], [7.9, -2.0738291E38]] [[3.3920918E38, 2.453145E38], [7.9, -2.0738291E38], [-2.2654567E38, -2.0738291E38]]
+V setAlignmentFeedback Polyline null -2.2654567E38 -2.0738291E38 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=226,545,672,142,201,970,000,000,000,000,000,000,000 cm<br>polylineSegmentAngleToolTipFeedback=0' -2.2654567E38 -2.0738291E38
+V setAngleFeedback 7.9 -2.0738291E38 3.3920918E38 2.453145E38 -2.2654567E38 -2.0738291E38
+V makePointVisible -2.2654567E38 -2.0738291E38
+A click -2.2654567214220197e+38 -2.0738291239590068e+38
+A move 2.324873634707725e+38 -2.0738291239590068e+38
+M n1 POINTS [[3.3920918E38, 2.453145E38], [7.9, -2.0738291E38], [-2.2654567E38, -2.0738291E38]] [[3.3920918E38, 2.453145E38], [7.9, -2.0738291E38], [-2.2654567E38, -2.0738291E38], [2.3248736E38, -2.0738291E38]]
+V setAlignmentFeedback Polyline null 2.3248736E38 -2.0738291E38 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=∞ cm<br>polylineSegmentAngleToolTipFeedback=0' 2.3248736E38 -2.0738291E38
+V setAngleFeedback -2.2654567E38 -2.0738291E38 7.9 -2.0738291E38 2.3248736E38 -2.0738291E38
+V makePointVisible 2.3248736E38 -2.0738291E38
+A click 2.324873634707725e+38 -2.0738291239590068e+38
+A escape
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+PL n1 [[3.3920918E38, 2.453145E38], [7.9, -2.0738291E38], [-2.2654567E38, -2.0738291E38], [2.3248736E38, -2.0738291E38]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a polyline drawn at coordinates of 3E38: the differences of the segment angle's two ends overflow (defect 538) (2)
+A prefs magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move -1.920782117571772e+38 2.795547637618258e+38
+A press -1.920782117571772e+38 2.795547637618258e+38
+M selection
+A release -1.920782117571772e+38 2.795547637618258e+38
+A move 2.972503142798085e+38 -2.7697285358410014e+38
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 2.9725031E38 -2.7697285E38 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=∞ cm<br>polylineSegmentAngleToolTipFeedback=45' 2.9725031E38 -2.7697285E38
+V makePointVisible 2.9725031E38 -2.7697285E38
+A click 2.972503142798085e+38 -2.7697285358410014e+38
+A move 2.972503142798085e+38 -2.7181749099345356e+38
+M n1 POINTS [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38]] [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38], [2.9725031E38, -2.718175E38]]
+V setAlignmentFeedback Polyline null 2.9725031E38 -2.718175E38 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=5,155,362,590,646,578,000,000,000,000,000,000,000 cm<br>polylineSegmentAngleToolTipFeedback=0' 2.9725031E38 -2.718175E38
+V setAngleFeedback 2.9725031E38 -2.7697285E38 -1.9207821E38 2.7955476E38 2.9725031E38 -2.718175E38
+V makePointVisible 2.9725031E38 -2.718175E38
+A click 2.972503142798085e+38 -2.7181749099345356e+38
+A move 2.972503142798085e+38 -2.7181749099345356e+38
+M n1 POINTS [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38], [2.9725031E38, -2.718175E38]] [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38], [2.9725031E38, -2.718175E38], [2.9725031E38, -2.718175E38]]
+V setAlignmentFeedback Polyline null 2.9725031E38 -2.718175E38 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=0 cm<br>polylineSegmentAngleToolTipFeedback=0' 2.9725031E38 -2.718175E38
+V setAngleFeedback 2.9725031E38 -2.718175E38 2.9725031E38 -2.7697285E38 2.9725031E38 -2.718175E38
+V makePointVisible 2.9725031E38 -2.718175E38
+A click 2.972503142798085e+38 -2.7181749099345356e+38
+A escape
+M n1 POINTS [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38], [2.9725031E38, -2.718175E38], [2.9725031E38, -2.718175E38]] [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38], [2.9725031E38, -2.718175E38]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+PL n1 [[-1.9207821E38, 2.7955476E38], [2.9725031E38, -2.7697285E38], [2.9725031E38, -2.718175E38]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
