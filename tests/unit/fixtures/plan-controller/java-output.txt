@@ -81365,3 +81365,53 @@ V deleteFeedback
 V setCursor DRAW
 A state
 S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ a dimension line typed by its angle: -217 degrees on a line of 4138.5293 (defect 549)
+A prefs unit=CENTIMETER magnetism=false
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 1135.59912109375 2013.5103759765625
+V setAlignmentFeedback DimensionLine null 1135.5991 2013.5104 false
+V setDimensionLinesFeedback null
+A press 1135.59912109375 2013.5103759765625
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 1135.5991 2013.5104 false
+A release 1135.59912109375 2013.5103759765625
+A move -2892.877685546875 2961.56103515625
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+M n1 X_START 1135.5991 -2892.8777
+M n1 Y_START 2013.5104 2961.561
+M n1 X_END -2892.8777 1135.5991
+M n1 Y_END 2961.561 2013.5104
+V setAlignmentFeedback DimensionLine DL(-2892.8777 2961.561 1135.5991 2013.5104 0.0) -2892.8777 2961.561 false
+V makePointVisible -2892.8777 2961.561
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [4138.5293,-167.0] 1135.5991 2013.5104
+V setAlignmentFeedback DimensionLine DL(-2892.8777 2961.561 1135.5991 2013.5104 0.0) -2892.8777 2961.561 false
+V makePointVisible 1135.5991 2013.5104
+V makePointVisible -2892.8777 2961.561
+A call c.updateEditableProperty e:ANGLE d:-217
+M n1 X_START -2892.8777 -2169.5774
+M n1 Y_START 2961.561 -477.11874
+V setAlignmentFeedback DimensionLine DL(-2169.5774 -477.11874 1135.5991 2013.5104 0.0) -2169.5774 -477.11874 false
+V makePointVisible 1135.5991 2013.5104
+V makePointVisible -2169.5774 -477.11874
+A escape
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null -2892.8777 2961.561 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0

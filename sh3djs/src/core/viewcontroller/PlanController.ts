@@ -13707,7 +13707,7 @@ namespace PlanController {
                     newY = this.yStart - length * Math.sin(dimensionLineAngle);
                     break;
                 case "ANGLE":
-                    dimensionLineAngle = /* toRadians */(x => x * Math.PI / 180)(value != null ? Math.fround(<number>value) : 0);
+                    dimensionLineAngle = Math.toRadians(value != null ? Math.fround(<number>value) : 0);
                     const dimensionLineLength: number = this.newDimensionLine.getLength();
                     newX = this.xStart + dimensionLineLength * Math.cos(dimensionLineAngle);
                     newY = this.yStart - dimensionLineLength * Math.sin(dimensionLineAngle);

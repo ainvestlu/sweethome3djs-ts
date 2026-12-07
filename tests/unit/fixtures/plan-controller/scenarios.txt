@@ -28168,3 +28168,16 @@ call c.setEditionActivated true
 call c.updateEditableProperty e:ANGLE d:-217
 escape
 state
+@ a dimension line typed by its angle: -217 degrees on a line of 4138.5293 (defect 549)
+prefs unit=CENTIMETER magnetism=false
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 1135.59912109375 2013.5103759765625
+press 1135.59912109375 2013.5103759765625
+release 1135.59912109375 2013.5103759765625
+move -2892.877685546875 2961.56103515625
+call c.setEditionActivated true
+call c.updateEditableProperty e:ANGLE d:-217
+escape
+state
