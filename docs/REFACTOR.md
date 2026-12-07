@@ -1509,12 +1509,14 @@ Page code carried unchanged: items 61, 72, 73, 74.
   sweep7's overflowing coordinates reached only the drawing modes. Measured on `float-steps.txt`: task7 block 215 pinned and 47 unpinned lines, whole ledger 860 pinned and 250 unpinned (the counts of V4-T7-F3, 214/48 and
   859/251, moved by the one line). Cost if wrong: a ledger line a later review pins with a witness the sweep's generators do not draw.
 
-- **V4-T8-2 (item 6, V4-F: the 22 arrows).** The sweep `arrows8.mjs` (mulberry32, seed 8001) found no witness for the tool tips `Math.round(toDegrees(float))` (all 102 760 449 positive floats from 0.008 to 40), for the angles
-  `Math.round(toDegrees(atan2))` (4E7 directions within 1E-6 rad of a half degree), for `Math.fround(toRadians(whole))` of 16487 and 17218 (28 000 001 integers) and for the typed arc extent of 16790 (100 800 001 values); those 18
-  arrows are on the bridge as dead idioms. The typed angle of a wall, a dimension line, a room side and a polyline segment has a witness (`arrows8.mjs` S4 and S5, then `sites8.mjs` seeds 8101 and 8102, 4E8 random segments each:
-  11 whole-degree and 5 float witnesses): -217 degrees on a segment from (1135.5991, 2013.5104) to (-2892.8777, 2961.561) ends at y -477.11874 in OpenJDK 21 and -477.1187 under JSweet's arrow. One scenario per site, printed by
-  OpenJDK 21, red before the fix: defects 548 (wall, `PlanController.java:11073`), 549 (dimension line, `:13053`), 550 (room side, `:14338`), 551 (polyline segment, `:15304`). Cost if wrong: an arrow of the 18 whose witness the
-  sweeps' generators do not draw (the sweeps are not a proof).
+- **V4-T8-2 (item 6, V4-F: the 22 arrows; corrected in fix round 1).** The first sweep (`arrows8.mjs`, mulberry32, seed 8001) stood for S1 (every positive float from 0.008 to 40, 102 760 449; the negative ones by `neg.mjs`,
+  0 differ) and S3 (28 000 001 integers), and found the typed angle of a wall, a dimension line, a room side and a polyline segment (defects 548 to 551, `sites8.mjs` seeds 8101 and 8102, -217 degrees on a segment from
+  (1135.5991, 2013.5104) to (-2892.8777, 2961.561) ends at y -477.11874 in OpenJDK 21 and -477.1187 under the arrow). Its S2 (random directions) and S6 (random values and a grid) said "no witness" and were wrong: the
+  review's exhaustive searches (`s2full.mjs`, `s6.mjs`) found witnesses for the atan2 tool tips of the wall, the dimension line, the room side and the polyline segment and for the typed arc extent, which 12a9974 had moved
+  to the bridge without numbers. Defects 552 (wall tip), 553 (dimension line tip), 554 (room side tip), 555 (polyline segment tip) and 556 (typed arc extent) pin them with OpenJDK 21 scenarios, red at 12a9974's parent
+  (`68a34ce`; 12a9974 is the fix). The `180 - toDegrees` calls of each class are the same idiom; no unit-vector pair with an axis-aligned previous vector reaches their 87 witness doubles (`s180.mjs`), so they have no scenario.
+  Of the 22 arrows: 4 + 8 have witnesses; the 10 left on the bridge (the float tool tips of the arc, rotation, pitch and roll states, and `fround(toRadians(whole))` of 16487 and 17218) are exhaustive. S1's reason "the arrows
+  are odd functions" was wrong for Math.round's ties; `neg.mjs` replaces it. Cost if wrong: a witness for the 180 sites reached through a previous vector that is not axis-aligned.
 - **V4-T8-3 (the mangled fields).** `__com_eteks_sweethome3d_viewcontroller_PlanController_home`, `_preferences`, `_viewFactory`, `_contentManager`, `_undoSupport` and `_addModelListeners` are `planHome`, `planPreferences`,
   `planViewFactory`, `planContentManager`, `planUndoSupport` and `addPlanModelListeners`. The plain names are FurnitureController's private fields and method: Java keeps two fields of one name apart, JavaScript does not (and
   FurnitureController's constructor calls `this.addModelListeners()`, which a plain name would turn into an override). Cost if wrong: stage 3 may fold the five fields into the superclass's (protected there), which removes the
@@ -1532,7 +1534,10 @@ Page code carried unchanged: items 61, 72, 73, 74.
 - **V4-T8-6 (the other idioms).** Method markers 734 to 0, numbered loops 7 to 0 (for-of), mangled fields 674 to 0, `<any>` 344 to 138 (the 138 left are `Array<any>`, `any` parameters and the casts tsc refuses: typing ratchet 659
   to 341), `Mode`'s lazy statics and `zz-static-init.ts` gone (V4-G; no page code changed: the page reads `PlanController.Mode.SELECTION`). 66 `$java_` names remain: the private overloads' mangled names, which stage 3 renames
   with their harness lookups. Cost if wrong: none.
-- **V4-T8-N (no other mismatch).** Besides defects 548 to 551, the stage-1 tests, unchanged, and the 1 013 scenarios found none.
+- **V4-T8-7 (fix round 1, the minors).** Regions 1 to 4 left dispatch branches set aside until region 5 (the 13 chains could have gone first): a deviation from the brief, kept. `PointMagnetizedToClosestWallOrRoomPoint.__parent` is kept:
+  Java's class is an inner class (`PlanController.java:9175`), so it has the outer reference. Dropping the `/*private*/` markers left every field public with no record of which were private in Java: Task 9 restores `private` from the Java
+  when it types the file. `overloadsOf` (the harness) prefers a fitting mangled overload; a comment says no private twin has a public shape's arity today.
+- **V4-T8-N (no other mismatch).** Besides defects 548 to 556, the stage-1 tests, unchanged, and the 1 018 scenarios found none.
 - **Corrections to Task 8's commit messages (never amended).** `1955408` is region 3, not "regions 2-3"; `17f0959` counts 4 `computeIntersection` and 5 `getDimensionLineBetweenPoints` calls renamed (no `addLevel` call);
   `e05f5d5` says method markers 734 to 14 and 144 + 130 `<any>` casts: measured, markers 734 to 24 (the arrows' own 7 + 17) and `<any>` 344 to 138; `8df8428` says "no --allow-drop needed" and used it (lines 18 846 to 18 792).
 
@@ -1584,8 +1589,8 @@ follows ruling V1-FR-2.
    it (PR-6): the model files stay at stage 3, 100 / 100 / 100.
 6. *Closed for plan 2's files: `CompassController` (6 arrows), `ObserverCameraController` (6, defect 350) and `WallController` (4) are on the bridge
    (ruling V2-T3-1 for the compass, defect 350, V2-T6-1); `RoomController` has no degree or radian (V2-T7-2).* JSweet's inline `toRadians` / `toDegrees`
-   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; *`HomeFurnitureController.ts` closed in plan 3, Task 6 (V3-T6-1, no defect)*; *`PlanController.ts` closed in plan 4, Task 8 (V4-F, V4-T8-2): 4 of its 22 arrows had a witness (the typed angle of a wall, a dimension line, a room side and a polyline segment: defects 548 to 551), the other 18 went to the
-   bridge with the sweep recorded (`witness-search-task8.txt`); the text pattern finds 0 arrows in `sh3djs/src/core`.*
+   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; *`HomeFurnitureController.ts` closed in plan 3, Task 6 (V3-T6-1, no defect)*; *`PlanController.ts` closed in plan 4, Task 8 (V4-F, V4-T8-2): 12 of its 22 arrows had a witness (the typed angle of a wall, a dimension line, a room side and a polyline segment: defects 548 to 551; their atan2 tool tips and the typed arc extent: 552 to 556), the other 10 went to the
+   bridge with exhaustive searches recorded (`witness-search-task8.txt`); the text pattern finds 0 arrows in `sh3djs/src/core`.*
 7. *Closed in plan 3, Task 6 (defect 432).* `HomeFurnitureController.ModifiedPieceOfFurniture` captured the properties into a plain `{}` read with prototype lookup, the `m[k]`
    idiom defects 144-146 and 197-204 removed from the model (batch-4 item 19, its controller part).
 8. *Closed in plan 3, Task 7 (V3-T7-2; no defect: the arm that held the remover is gone).* `HomeController.ts:2489` removed a texture listener through a fresh `funcInst` wrapper, so the listener added at `:562` is never
