@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2564,
+    "callsMatched": 2567,
     "callsDefect": 1,
     "callsUnverified": 62,
     "callsByName": 148,
@@ -4832,7 +4832,7 @@
     "members": [
       {"id":"enter()","kind":"method","access":"public","line":10400,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getToolTipFeedbackText(com.eteks.sweethome3d.model.Wall,boolean)","kind":"method","access":"protected","line":10419,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"getWallAngleInDegrees(com.eteks.sweethome3d.model.Wall)","kind":"method","access":"protected","line":10441,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.AbstractWallState.getWallAngleInDegrees(Wall) is the angle of the wall, or its angle with the wall at its start (PC:10441-10475)"}]},
+      {"id":"getWallAngleInDegrees(com.eteks.sweethome3d.model.Wall)","kind":"method","access":"protected","line":10441,"adapter":"kept","scope":"wave1","ts":"method","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.AbstractWallState.getWallAngleInDegrees(Wall) is the angle of the wall, or its angle with the wall at its start (PC:10441-10475)"}]},
       {"id":"getArcExtent(float,float,float,float,float,float)","kind":"method","access":"protected","line":10481,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"showWallAngleFeedback(com.eteks.sweethome3d.model.Wall,boolean)","kind":"method","access":"protected","line":10523,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]

@@ -11679,13 +11679,13 @@ namespace PlanController {
      */
     export abstract class AbstractWallState extends PlanController.ControllerState {
         public __parent: any;
-        wallLengthToolTipFeedback: string;
+        wallLengthToolTipFeedback: string = null;
 
-        wallAngleToolTipFeedback: string;
+        wallAngleToolTipFeedback: string = null;
 
-        wallArcExtentToolTipFeedback: string;
+        wallArcExtentToolTipFeedback: string = null;
 
-        wallThicknessToolTipFeedback: string;
+        wallThicknessToolTipFeedback: string = null;
 
         /**
          * 
@@ -11720,7 +11720,7 @@ namespace PlanController {
             }
         }
 
-        getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall(wall: Wall): number {
+        getWallAngleInDegrees(wall: Wall): number {
             return this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(wall, wall.getStartPointToEndPointDistance());
         }
 
@@ -11752,14 +11752,6 @@ namespace PlanController {
             } else {
                 return (<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))))|0);
             }
-        }
-
-        public getWallAngleInDegrees(wall?: any, startPointToEndPointDistance?: any): number {
-            if (((wall != null && wall instanceof <any>Wall) || wall === null) && ((typeof startPointToEndPointDistance === 'number') || startPointToEndPointDistance === null)) {
-                return <any>this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall$float(wall, startPointToEndPointDistance);
-            } else if (((wall != null && wall instanceof <any>Wall) || wall === null) && startPointToEndPointDistance === undefined) {
-                return <any>this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall(wall);
-            } else throw new Error('invalid overload');
         }
 
         /**
@@ -11850,13 +11842,13 @@ namespace PlanController {
                 const wallAtStart: Wall = wall.getWallAtStart();
                 if (wallAtStart != null){
                     if (wallAtStart.getWallAtStart() === wall){
-                        if (this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall(wall) > 0){
+                        if (this.getWallAngleInDegrees(wall) > 0){
                             this.__parent.getView().setAngleFeedback(wall.getXStart(), wall.getYStart(), wallAtStart.getXEnd(), wallAtStart.getYEnd(), wall.getXEnd(), wall.getYEnd());
                         } else {
                             this.__parent.getView().setAngleFeedback(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), wallAtStart.getXEnd(), wallAtStart.getYEnd());
                         }
                     } else {
-                        if (this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall(wall) > 0){
+                        if (this.getWallAngleInDegrees(wall) > 0){
                             this.__parent.getView().setAngleFeedback(wall.getXStart(), wall.getYStart(), wallAtStart.getXStart(), wallAtStart.getYStart(), wall.getXEnd(), wall.getYEnd());
                         } else {
                             this.__parent.getView().setAngleFeedback(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), wallAtStart.getXStart(), wallAtStart.getYStart());
@@ -11869,10 +11861,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.wallLengthToolTipFeedback === undefined) { this.wallLengthToolTipFeedback = null; }
-            if (this.wallAngleToolTipFeedback === undefined) { this.wallAngleToolTipFeedback = null; }
-            if (this.wallArcExtentToolTipFeedback === undefined) { this.wallArcExtentToolTipFeedback = null; }
-            if (this.wallThicknessToolTipFeedback === undefined) { this.wallThicknessToolTipFeedback = null; }
         }
     }
     AbstractWallState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.AbstractWallState";
@@ -11887,19 +11875,19 @@ namespace PlanController {
         public __parent: any;
         static STEP_COUNT: number = 24;
 
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
-        selectedPiece: HomePieceOfFurniture;
+        selectedPiece: HomePieceOfFurniture = null;
 
-        angleMousePress: number;
+        angleMousePress: number = 0;
 
-        oldAngle: number;
+        oldAngle: number = 0;
 
-        doorOrWindowBoundToWall: boolean;
+        doorOrWindowBoundToWall: boolean = false;
 
-        rotationToolTipFeedback: string;
+        rotationToolTipFeedback: string = null;
 
         /**
          * 
@@ -12024,13 +12012,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
-            if (this.selectedPiece === undefined) { this.selectedPiece = null; }
-            if (this.angleMousePress === undefined) { this.angleMousePress = 0; }
-            if (this.oldAngle === undefined) { this.oldAngle = 0; }
-            if (this.doorOrWindowBoundToWall === undefined) { this.doorOrWindowBoundToWall = false; }
-            if (this.rotationToolTipFeedback === undefined) { this.rotationToolTipFeedback = null; }
         }
     }
     PieceOfFurnitureRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationState";
@@ -12044,17 +12025,17 @@ namespace PlanController {
      */
     export class PieceOfFurniturePitchRotationState extends PlanController.ControllerState {
         public __parent: any;
-        selectedPiece: HomePieceOfFurniture;
+        selectedPiece: HomePieceOfFurniture = null;
 
-        oldPitch: number;
+        oldPitch: number = 0;
 
-        oldWidthInPlan: number;
+        oldWidthInPlan: number = 0;
 
-        oldDepthInPlan: number;
+        oldDepthInPlan: number = 0;
 
-        oldHeightInPlan: number;
+        oldHeightInPlan: number = 0;
 
-        pitchRotationToolTipFeedback: string;
+        pitchRotationToolTipFeedback: string = null;
 
         /**
          * 
@@ -12150,12 +12131,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedPiece === undefined) { this.selectedPiece = null; }
-            if (this.oldPitch === undefined) { this.oldPitch = 0; }
-            if (this.oldWidthInPlan === undefined) { this.oldWidthInPlan = 0; }
-            if (this.oldDepthInPlan === undefined) { this.oldDepthInPlan = 0; }
-            if (this.oldHeightInPlan === undefined) { this.oldHeightInPlan = 0; }
-            if (this.pitchRotationToolTipFeedback === undefined) { this.pitchRotationToolTipFeedback = null; }
         }
     }
     PieceOfFurniturePitchRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationState";
@@ -12169,17 +12144,17 @@ namespace PlanController {
      */
     export class PieceOfFurnitureRollRotationState extends PlanController.ControllerState {
         public __parent: any;
-        selectedPiece: HomePieceOfFurniture;
+        selectedPiece: HomePieceOfFurniture = null;
 
-        oldRoll: number;
+        oldRoll: number = 0;
 
-        oldWidthInPlan: number;
+        oldWidthInPlan: number = 0;
 
-        oldDepthInPlan: number;
+        oldDepthInPlan: number = 0;
 
-        oldHeightInPlan: number;
+        oldHeightInPlan: number = 0;
 
-        rollRotationToolTipFeedback: string;
+        rollRotationToolTipFeedback: string = null;
 
         /**
          * 
@@ -12275,12 +12250,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedPiece === undefined) { this.selectedPiece = null; }
-            if (this.oldRoll === undefined) { this.oldRoll = 0; }
-            if (this.oldWidthInPlan === undefined) { this.oldWidthInPlan = 0; }
-            if (this.oldDepthInPlan === undefined) { this.oldDepthInPlan = 0; }
-            if (this.oldHeightInPlan === undefined) { this.oldHeightInPlan = 0; }
-            if (this.rollRotationToolTipFeedback === undefined) { this.rollRotationToolTipFeedback = null; }
         }
     }
     PieceOfFurnitureRollRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationState";
@@ -12293,15 +12262,15 @@ namespace PlanController {
      */
     export class PieceOfFurnitureElevationState extends PlanController.ControllerState {
         public __parent: any;
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        deltaYToElevationPoint: number;
+        deltaYToElevationPoint: number = 0;
 
-        selectedPiece: HomePieceOfFurniture;
+        selectedPiece: HomePieceOfFurniture = null;
 
-        oldElevation: number;
+        oldElevation: number = 0;
 
-        elevationToolTipFeedback: string;
+        elevationToolTipFeedback: string = null;
 
         /**
          * 
@@ -12413,11 +12382,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.deltaYToElevationPoint === undefined) { this.deltaYToElevationPoint = 0; }
-            if (this.selectedPiece === undefined) { this.selectedPiece = null; }
-            if (this.oldElevation === undefined) { this.oldElevation = 0; }
-            if (this.elevationToolTipFeedback === undefined) { this.elevationToolTipFeedback = null; }
         }
     }
     PieceOfFurnitureElevationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationState";
@@ -12431,17 +12395,17 @@ namespace PlanController {
      */
     export class PieceOfFurnitureHeightState extends PlanController.ControllerState {
         public __parent: any;
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        deltaYToResizePoint: number;
+        deltaYToResizePoint: number = 0;
 
-        resizedPiece: PlanController.ResizedPieceOfFurniture;
+        resizedPiece: PlanController.ResizedPieceOfFurniture = null;
 
-        topLeftPoint: number[];
+        topLeftPoint: number[] = null;
 
-        resizePoint: number[];
+        resizePoint: number[] = null;
 
-        resizeToolTipFeedback: string;
+        resizeToolTipFeedback: string = null;
 
         /**
          * 
@@ -12567,12 +12531,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.deltaYToResizePoint === undefined) { this.deltaYToResizePoint = 0; }
-            if (this.resizedPiece === undefined) { this.resizedPiece = null; }
-            if (this.topLeftPoint === undefined) { this.topLeftPoint = null; }
-            if (this.resizePoint === undefined) { this.resizePoint = null; }
-            if (this.resizeToolTipFeedback === undefined) { this.resizeToolTipFeedback = null; }
         }
     }
     PieceOfFurnitureHeightState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureHeightState";
@@ -12585,29 +12543,29 @@ namespace PlanController {
      */
     export class PieceOfFurnitureResizeState extends PlanController.ControllerState {
         public __parent: any;
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
-        widthOrDepthResizingActivated: boolean;
+        widthOrDepthResizingActivated: boolean = false;
 
-        deltaXToResizePoint: number;
+        deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number;
+        deltaYToResizePoint: number = 0;
 
-        resizedPiece: PlanController.ResizedPieceOfFurniture;
+        resizedPiece: PlanController.ResizedPieceOfFurniture = null;
 
-        resizedPieceWidthInPlan: number;
+        resizedPieceWidthInPlan: number = 0;
 
-        resizePoint: number[];
+        resizePoint: number[] = null;
 
-        topLeftPoint: number[];
+        topLeftPoint: number[] = null;
 
-        widthResizeToolTipFeedback: string;
+        widthResizeToolTipFeedback: string = null;
 
-        depthResizeToolTipFeedback: string;
+        depthResizeToolTipFeedback: string = null;
 
-        heightResizeToolTipFeedback: string;
+        heightResizeToolTipFeedback: string = null;
 
         /**
          * 
@@ -12797,18 +12755,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
-            if (this.widthOrDepthResizingActivated === undefined) { this.widthOrDepthResizingActivated = false; }
-            if (this.deltaXToResizePoint === undefined) { this.deltaXToResizePoint = 0; }
-            if (this.deltaYToResizePoint === undefined) { this.deltaYToResizePoint = 0; }
-            if (this.resizedPiece === undefined) { this.resizedPiece = null; }
-            if (this.resizedPieceWidthInPlan === undefined) { this.resizedPieceWidthInPlan = 0; }
-            if (this.resizePoint === undefined) { this.resizePoint = null; }
-            if (this.topLeftPoint === undefined) { this.topLeftPoint = null; }
-            if (this.widthResizeToolTipFeedback === undefined) { this.widthResizeToolTipFeedback = null; }
-            if (this.depthResizeToolTipFeedback === undefined) { this.depthResizeToolTipFeedback = null; }
-            if (this.heightResizeToolTipFeedback === undefined) { this.heightResizeToolTipFeedback = null; }
         }
     }
     PieceOfFurnitureResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizeState";
@@ -12821,13 +12767,13 @@ namespace PlanController {
      */
     export class LightPowerModificationState extends PlanController.ControllerState {
         public __parent: any;
-        deltaXToModificationPoint: number;
+        deltaXToModificationPoint: number = 0;
 
-        selectedLight: HomeLight;
+        selectedLight: HomeLight = null;
 
-        oldPower: number;
+        oldPower: number = 0;
 
-        lightPowerToolTipFeedback: string;
+        lightPowerToolTipFeedback: string = null;
 
         /**
          * 
@@ -12915,10 +12861,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.deltaXToModificationPoint === undefined) { this.deltaXToModificationPoint = 0; }
-            if (this.selectedLight === undefined) { this.selectedLight = null; }
-            if (this.oldPower === undefined) { this.oldPower = 0; }
-            if (this.lightPowerToolTipFeedback === undefined) { this.lightPowerToolTipFeedback = null; }
         }
     }
     LightPowerModificationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationState";
@@ -12931,17 +12873,17 @@ namespace PlanController {
      */
     export class PieceOfFurnitureNameOffsetState extends PlanController.ControllerState {
         public __parent: any;
-        selectedPiece: HomePieceOfFurniture;
+        selectedPiece: HomePieceOfFurniture = null;
 
-        oldNameXOffset: number;
+        oldNameXOffset: number = 0;
 
-        oldNameYOffset: number;
+        oldNameYOffset: number = 0;
 
-        xLastMouseMove: number;
+        xLastMouseMove: number = 0;
 
-        yLastMouseMove: number;
+        yLastMouseMove: number = 0;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
         /**
          * 
@@ -13031,12 +12973,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedPiece === undefined) { this.selectedPiece = null; }
-            if (this.oldNameXOffset === undefined) { this.oldNameXOffset = 0; }
-            if (this.oldNameYOffset === undefined) { this.oldNameYOffset = 0; }
-            if (this.xLastMouseMove === undefined) { this.xLastMouseMove = 0; }
-            if (this.yLastMouseMove === undefined) { this.yLastMouseMove = 0; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
         }
     }
     PieceOfFurnitureNameOffsetState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetState";
@@ -13051,15 +12987,15 @@ namespace PlanController {
         public __parent: any;
         static STEP_COUNT: number = 24;
 
-        selectedPiece: HomePieceOfFurniture;
+        selectedPiece: HomePieceOfFurniture = null;
 
-        oldNameAngle: number;
+        oldNameAngle: number = 0;
 
-        angleMousePress: number;
+        angleMousePress: number = 0;
 
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
         /**
          * 
@@ -13157,11 +13093,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedPiece === undefined) { this.selectedPiece = null; }
-            if (this.oldNameAngle === undefined) { this.oldNameAngle = 0; }
-            if (this.angleMousePress === undefined) { this.angleMousePress = 0; }
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
         }
     }
     PieceOfFurnitureNameRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationState";
@@ -13174,17 +13105,17 @@ namespace PlanController {
      */
     export class CameraYawRotationState extends PlanController.ControllerState {
         public __parent: any;
-        selectedCamera: ObserverCamera;
+        selectedCamera: ObserverCamera = null;
 
-        oldYaw: number;
+        oldYaw: number = 0;
 
-        xLastMouseMove: number;
+        xLastMouseMove: number = 0;
 
-        yLastMouseMove: number;
+        yLastMouseMove: number = 0;
 
-        angleLastMouseMove: number;
+        angleLastMouseMove: number = 0;
 
-        rotationToolTipFeedback: string;
+        rotationToolTipFeedback: string = null;
 
         /**
          * 
@@ -13282,12 +13213,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedCamera === undefined) { this.selectedCamera = null; }
-            if (this.oldYaw === undefined) { this.oldYaw = 0; }
-            if (this.xLastMouseMove === undefined) { this.xLastMouseMove = 0; }
-            if (this.yLastMouseMove === undefined) { this.yLastMouseMove = 0; }
-            if (this.angleLastMouseMove === undefined) { this.angleLastMouseMove = 0; }
-            if (this.rotationToolTipFeedback === undefined) { this.rotationToolTipFeedback = null; }
         }
     }
     CameraYawRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraYawRotationState";
@@ -13300,11 +13225,11 @@ namespace PlanController {
      */
     export class CameraPitchRotationState extends PlanController.ControllerState {
         public __parent: any;
-        selectedCamera: ObserverCamera;
+        selectedCamera: ObserverCamera = null;
 
-        oldPitch: number;
+        oldPitch: number = 0;
 
-        rotationToolTipFeedback: string;
+        rotationToolTipFeedback: string = null;
 
         /**
          * 
@@ -13387,9 +13312,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedCamera === undefined) { this.selectedCamera = null; }
-            if (this.oldPitch === undefined) { this.oldPitch = 0; }
-            if (this.rotationToolTipFeedback === undefined) { this.rotationToolTipFeedback = null; }
         }
     }
     CameraPitchRotationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraPitchRotationState";
@@ -13402,13 +13324,13 @@ namespace PlanController {
      */
     export class CameraElevationState extends PlanController.ControllerState {
         public __parent: any;
-        selectedCamera: ObserverCamera;
+        selectedCamera: ObserverCamera = null;
 
-        oldElevation: number;
+        oldElevation: number = 0;
 
-        cameraElevationToolTipFeedback: string;
+        cameraElevationToolTipFeedback: string = null;
 
-        observerHeightToolTipFeedback: string;
+        observerHeightToolTipFeedback: string = null;
 
         /**
          * 
@@ -13496,10 +13418,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super();
             this.__parent = __parent;
-            if (this.selectedCamera === undefined) { this.selectedCamera = null; }
-            if (this.oldElevation === undefined) { this.oldElevation = 0; }
-            if (this.cameraElevationToolTipFeedback === undefined) { this.cameraElevationToolTipFeedback = null; }
-            if (this.observerHeightToolTipFeedback === undefined) { this.observerHeightToolTipFeedback = null; }
         }
     }
     CameraElevationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CameraElevationState";
@@ -16109,7 +16027,7 @@ namespace PlanController {
      */
     export class WallCreationState extends PlanController.AbstractModeChangeState {
         public __parent: any;
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
         /**
          * 
@@ -16188,7 +16106,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
         }
     }
     WallCreationState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallCreationState";
@@ -16499,43 +16416,43 @@ namespace PlanController {
      */
     export class WallDrawingState extends PlanController.AbstractWallState {
         public __parent: any;
-        xStart: number;
+        xStart: number = 0;
 
-        yStart: number;
+        yStart: number = 0;
 
-        xLastEnd: number;
+        xLastEnd: number = 0;
 
-        yLastEnd: number;
+        yLastEnd: number = 0;
 
-        wallStartAtStart: Wall;
+        wallStartAtStart: Wall = null;
 
-        wallEndAtStart: Wall;
+        wallEndAtStart: Wall = null;
 
-        newWall: Wall;
+        newWall: Wall = null;
 
-        wallStartAtEnd: Wall;
+        wallStartAtEnd: Wall = null;
 
-        wallEndAtEnd: Wall;
+        wallEndAtEnd: Wall = null;
 
-        lastWall: Wall;
+        lastWall: Wall = null;
 
-        oldSelection: Array<Selectable>;
+        oldSelection: Array<Selectable> = null;
 
-        oldBasePlanLocked: boolean;
+        oldBasePlanLocked: boolean = false;
 
-        oldAllLevelsSelection: boolean;
+        oldAllLevelsSelection: boolean = false;
 
-        newWalls: Array<Wall>;
+        newWalls: Array<Wall> = null;
 
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
-        roundWall: boolean;
+        roundWall: boolean = false;
 
-        lastWallCreationTime: number;
+        lastWallCreationTime: number = 0;
 
-        wallArcExtent: number;
+        wallArcExtent: number = null;
 
         /**
          * 
@@ -16870,7 +16787,7 @@ namespace PlanController {
                         this.createNextWall();
                     }
                     if (this.wallArcExtent == null){
-                        planView.setToolTipEditedProperties(["LENGTH", "ANGLE", "THICKNESS"], [this.newWall.getLength(), this.getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall(this.newWall), this.newWall.getThickness()], this.newWall.getXEnd(), this.newWall.getYEnd());
+                        planView.setToolTipEditedProperties(["LENGTH", "ANGLE", "THICKNESS"], [this.newWall.getLength(), this.getWallAngleInDegrees(this.newWall), this.newWall.getThickness()], this.newWall.getXEnd(), this.newWall.getYEnd());
                     } else {
                         planView.setToolTipEditedProperties(["ARC_EXTENT"], [new Number((<number>Math.round(/* toDegrees */(x => x * 180 / Math.PI)(this.wallArcExtent))|0)).valueOf()], this.newWall.getXEnd(), this.newWall.getYEnd());
                     }
@@ -17072,25 +16989,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            if (this.xStart === undefined) { this.xStart = 0; }
-            if (this.yStart === undefined) { this.yStart = 0; }
-            if (this.xLastEnd === undefined) { this.xLastEnd = 0; }
-            if (this.yLastEnd === undefined) { this.yLastEnd = 0; }
-            if (this.wallStartAtStart === undefined) { this.wallStartAtStart = null; }
-            if (this.wallEndAtStart === undefined) { this.wallEndAtStart = null; }
-            if (this.newWall === undefined) { this.newWall = null; }
-            if (this.wallStartAtEnd === undefined) { this.wallStartAtEnd = null; }
-            if (this.wallEndAtEnd === undefined) { this.wallEndAtEnd = null; }
-            if (this.lastWall === undefined) { this.lastWall = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.newWalls === undefined) { this.newWalls = null; }
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
-            if (this.roundWall === undefined) { this.roundWall = false; }
-            if (this.lastWallCreationTime === undefined) { this.lastWallCreationTime = 0; }
-            if (this.wallArcExtent === undefined) { this.wallArcExtent = null; }
         }
     }
     WallDrawingState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallDrawingState";
@@ -17119,21 +17017,21 @@ namespace PlanController {
      */
     export class WallResizeState extends PlanController.AbstractWallState {
         public __parent: any;
-        selectedWall: Wall;
+        selectedWall: Wall = null;
 
-        startPoint: boolean;
+        startPoint: boolean = false;
 
-        oldX: number;
+        oldX: number = 0;
 
-        oldY: number;
+        oldY: number = 0;
 
-        deltaXToResizePoint: number;
+        deltaXToResizePoint: number = 0;
 
-        deltaYToResizePoint: number;
+        deltaYToResizePoint: number = 0;
 
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
         /**
          * 
@@ -17313,14 +17211,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            if (this.selectedWall === undefined) { this.selectedWall = null; }
-            if (this.startPoint === undefined) { this.startPoint = false; }
-            if (this.oldX === undefined) { this.oldX = 0; }
-            if (this.oldY === undefined) { this.oldY = 0; }
-            if (this.deltaXToResizePoint === undefined) { this.deltaXToResizePoint = 0; }
-            if (this.deltaYToResizePoint === undefined) { this.deltaYToResizePoint = 0; }
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
         }
     }
     WallResizeState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizeState";
@@ -17333,17 +17223,17 @@ namespace PlanController {
      */
     export class WallArcExtentState extends PlanController.AbstractWallState {
         public __parent: any;
-        selectedWall: Wall;
+        selectedWall: Wall = null;
 
-        oldArcExtent: number;
+        oldArcExtent: number = null;
 
-        deltaXToMiddlePoint: number;
+        deltaXToMiddlePoint: number = 0;
 
-        deltaYToMiddlePoint: number;
+        deltaYToMiddlePoint: number = 0;
 
-        magnetismEnabled: boolean;
+        magnetismEnabled: boolean = false;
 
-        alignmentActivated: boolean;
+        alignmentActivated: boolean = false;
 
         /**
          * 
@@ -17468,12 +17358,6 @@ namespace PlanController {
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            if (this.selectedWall === undefined) { this.selectedWall = null; }
-            if (this.oldArcExtent === undefined) { this.oldArcExtent = null; }
-            if (this.deltaXToMiddlePoint === undefined) { this.deltaXToMiddlePoint = 0; }
-            if (this.deltaYToMiddlePoint === undefined) { this.deltaYToMiddlePoint = 0; }
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; }
-            if (this.alignmentActivated === undefined) { this.alignmentActivated = false; }
         }
     }
     WallArcExtentState["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentState";

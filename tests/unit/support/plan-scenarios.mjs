@@ -90,7 +90,13 @@ function overloadsOf(page, target, method, args) {
   const fits = (type, arg) => (/^(float|double|int)$/.test(type) ? typeof arg === 'number' : type === 'boolean' ? typeof arg === 'boolean' : arg === null
     ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : /^(java_util_List|float_A|int_A|.*_[A-Z][a-z]\w*_A)$/.test(type) ? Array.isArray(arg) : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area
       : typeof page[type.split('_').pop()] === 'function' && arg instanceof page[type.split('_').pop()]);
-  const owners = [Object.getPrototypeOf(target), target.constructor].filter((owner) => owner !== null && owner !== undefined);
+  const owners = [];
+  for (let owner = Object.getPrototypeOf(target); owner !== null && owner !== Object.prototype; owner = Object.getPrototypeOf(owner)) {
+    owners.push(owner);
+  }
+  if (typeof target.constructor === 'function') {
+    owners.push(target.constructor);
+  }
   const found = owners.flatMap((owner) => Object.getOwnPropertyNames(owner).filter((name) => name.startsWith(`${method}$`)
     && name.split('$').length - 1 === args.length && name.split('$').slice(1).every((type, i) => fits(type, args[i]))).map((name) => owner[name].bind(owner === target.constructor ? owner : target)));
   return found;
