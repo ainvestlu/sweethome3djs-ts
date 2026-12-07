@@ -307,22 +307,30 @@ test('createHomePieceOfFurniture throws a NullPointerException for a piece with 
 
 // The scenarios of tests/unit/fixtures/furniture-controller/scenarios.txt, played on the core and compared line by line with what the bb90e71
 // FurnitureController prints under OpenJDK 21 (java-output.txt; tests/unit/support/furniture-scenarios.mjs describes the commands).
-const exactMessages = new Set([
-  'resetFurnitureElevation of a piece without level under a piece of the selected level fails reading the piece\'s level',
-  'createHomeFurnitureGroup of a null leading piece fails reading its angle',
-  'every alignment of a controller that did not see the selection fails reading the lead piece',
-  'an alignment, a grouping and a ungrouping with a controller that did not see the selection',
-  'moveSelectedFurnitureBefore without selection does nothing and without undo support fails',
+// Every scenario is compared exactly, the messages of its NullPointerExceptions included, except these nine (audit pass, item 68 (d); the list was an allow-list of
+// the five that were exact, so that a new scenario had to be added to it by title): in each, a null reaches a parameter or a field the core types non-null, where the
+// runtime answers with V8's own TypeError (docs/TESTING.md, "Java exceptions in the core"), so only the class of the exception is compared and every other line is
+// exact. Measured: with every scenario compared whole, exactly these nine fail, each on a line "X java.lang.NullPointerException: <V8's wording>" against OpenJDK's
+// helpful message.
+const runtimeMessages = new Set([
+  'a controller of a null home fails to listen',
+  'a controller of null preferences, factory or undo support is built and fails where it uses them',
+  'an addFurniture of an empty list and of a null list',
+  'createHomeFurnitureGroup of a list with and without a leading piece',
+  'groupSelectedFurniture names the group after the count of groups and leads with the lead piece',
+  'groupSelectedFurniture with the lead piece not first and a group inside a group',
+  'modifySelectedFurniture opens the dialog for a selection only',
+  'setFurnitureVisiblePropertyNames and setFurnitureVisibleProperties set the visible properties',
+  'setSelectedFurniture of a null list and createHomePieceOfFurniture of a null piece',
 ]);
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
     const core = withUndoExceptions(playScenario(page, commands, () => preferences));
-    // the scenarios of the null paths the core throws on itself (V3-T5-F3) are compared with OpenJDK's message too, not only its class
-    if (exactMessages.has(name)) {
-      assert.deepEqual(core, javaSection(name, 'furniture-controller'));
-    } else {
+    if (runtimeMessages.has(name)) {
       assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'furniture-controller')));
+    } else {
+      assert.deepEqual(core, javaSection(name, 'furniture-controller'));
     }
   });
 }

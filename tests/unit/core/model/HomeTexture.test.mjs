@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
+import { javaValues } from '../../support/wizard-trace.mjs';
 
 const page = loadCore();
 const { HomeTexture, CatalogTexture, URLContent } = page;
@@ -275,4 +276,9 @@ test('every constructor takes the floats of the doubles given as offsets, angle 
   const floats = new HomeTexture(catalogTexture, f(0.3), f(94.4), f(1 / 3), f(1e-7), true);
   assert.equal(doubles.equals(floats), true);
   assert.equal(doubles.hashCode(), floats.hashCode());
+  // the hash Java prints for the float literals, with an image whose hash is 5 (OpenJDK 21, tests/unit/fixtures/model-float/java-output.txt)
+  const [javaHash, javaHashFitting] = javaValues('HomeTexture hash of the floats of defect 400 (image hash 5)', 'model-float');
+  const numbered = (...args) => new HomeTexture(catalog('Wood', new NumberedContent(5), 30, 40), ...args);
+  assert.equal(numbered(0.3, 94.4, 1 / 3, 1e-7, true).hashCode(), javaHash);
+  assert.equal(numbered(0.3, 94.4, 1 / 3, 1e-7, true, false).hashCode(), javaHashFitting);
 });

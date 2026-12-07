@@ -1,0 +1,71 @@
+# // Prints the data of tests/unit/fixtures/model-float/java-output.txt, whose "#" lines are this program (the audit pass, Task 3, item 68 (a)): what the
+# // bb90e71 model classes of plan 3's float defects 397-407 give for the arguments of their tests, written as Java float literals (the float of
+# // each double the JS test passes): the hash codes of the classes whose hashCode reads the floats, and the scale of a BackgroundImage, a float
+# // quotient. "@ <name>" starts a section, which the unit test of the class reads with javaSection. A float prints as its raw bits (8 hex digits).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, with F the fixture directory):
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/model/{BoxBounds,Transformation,HomeTexture,HomeMaterial,BackgroundImage,CatalogTexture}.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe) > java-output.new && mv java-output.new $F/java-output.txt
+# import java.io.IOException;
+# import java.io.InputStream;
+# import com.eteks.sweethome3d.model.*;
+#
+# public class Probe {
+#   static void line(String text) { System.out.println(text); }
+#   static String bits(float f) { return String.format("%08x", Float.floatToRawIntBits(f)); }
+#
+#   /** A Content equal to any content of the same number, whose hashCode is that number (the NumberedContent of HomeTexture.test.mjs). */
+#   static class NumberedContent implements Content {
+#     final int number;
+#     NumberedContent(int number) { this.number = number; }
+#     public InputStream openStream() throws IOException { throw new IOException(); }
+#     public boolean equals(Object o) { return o instanceof NumberedContent && ((NumberedContent) o).number == number; }
+#     public int hashCode() { return number; }
+#   }
+#
+#   public static void main(String[] args) {
+#     line("@ BoxBounds hash of the floats of 0.3 94.4 1/3 1e-7 -0.7 123.4");
+#     line("H " + new BoxBounds(0.3f, 94.4f, 1f / 3, 1e-7f, -0.7f, 123.4f).hashCode());
+#
+#     line("@ Transformation hash of the floats of the matrix of defect 397");
+#     line("H " + new Transformation("Move", new float[][] {{0.3f, 1f / 3, 1e-7f, 94.4f}, {-0.3f, 0, -0f, 1}, {2.54f, 5, 6, 7.7f}}).hashCode());
+#     line("H " + new Transformation("H", new float[][] {{0.3f, 1, 2, 3}, null}).hashCode());
+#
+#     line("@ HomeTexture hash of the floats of defect 400 (image hash 5)");
+#     CatalogTexture wood = new CatalogTexture("wood-id", "Wood", new NumberedContent(5), 30, 40, "Someone");
+#     line("H " + new HomeTexture(wood, 0.3f, 94.4f, 1f / 3, 1e-7f, true).hashCode());
+#     line("H " + new HomeTexture(wood, 0.3f, 94.4f, 1f / 3, 1e-7f, true, false).hashCode());
+#
+#     line("@ HomeMaterial hash of the floats of defect 401 (no texture)");
+#     for (float value : new float[] {0.3f, 94.4f, 1f / 3, 1e-7f}) line("H " + new HomeMaterial("Frame", 1, null, value).hashCode());
+#
+#     line("@ BackgroundImage scale of the floats of defect 403");
+#     Content image = new NumberedContent(1);
+#     line("G " + bits(new BackgroundImage(image, 0.3f, 94.4f, 1f / 3, 1e-7f, 123.4f, 0.7f, -5.1f).getScale()));
+#     line("G " + bits(new BackgroundImage(image, 0.3f, 94.4f, 1f / 3, 1e-7f, 123.4f, 0.7f, -5.1f, false).getScale()));
+#     line("G " + bits(BackgroundImage.getScale(10f, 0f, 0f, 3f, 4f)));
+#     line("G " + bits(BackgroundImage.getScale(0.1f, 0.3f, 94.4f, 1f / 3, 123.4f)));
+#     line("G " + bits(BackgroundImage.getScale(94.4f, 1e-7f, 0.7f, -5.1f, 1f / 3)));
+#   }
+# }
+@ BoxBounds hash of the floats of 0.3 94.4 1/3 1e-7 -0.7 123.4
+H 1243104285
+@ Transformation hash of the floats of the matrix of defect 397
+H 851571582
+H 1486100802
+@ HomeTexture hash of the floats of defect 400 (image hash 5)
+H 2014382969
+H 2014382969
+@ HomeMaterial hash of the floats of defect 401 (no texture)
+H 1118393064
+H 1187808795
+H 1119511545
+H 937851107
+@ BackgroundImage scale of the floats of defect 403
+G 3afd852c
+G 3afd852c
+G 40000000
+G 3b61fc6e
+G 4193b27c

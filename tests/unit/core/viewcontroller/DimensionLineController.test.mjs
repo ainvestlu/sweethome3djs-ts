@@ -589,25 +589,37 @@ test('DimensionLineController runs the body of the end point setters Java hands 
   compare(t, 'DLC fresh end points');
 });
 
-// One test per flag of the `fresh` parameter of the six start and end point setters (item 55): each is reached by the private setX(Float, boolean) of a pair
-// (the optional second parameter of the core's setter; the value always differs from the held one, so a Java Float that is not the held box and the core's
-// comparison by value agree) and then by the public setter of the other end, which hands the first the box it has just set. Java runs the first setter's body
-// (DimensionLineController.java, setXStart's `xStart != this.xStart` on boxes), which derives the distance again; a comparison by value skips it. Printed by
-// OpenJDK 21 (the program of shape-controllers/java-output.txt, the six sections "DLC fresh <setter>"); each test is red when only its own flag is removed.
-for (const [orientation, first, second, name] of [['ELEVATION', 'setXStart', 'setXEnd', 'xStart'], ['ELEVATION', 'setYStart', 'setYEnd', 'yStart'],
-  ['PLAN', 'setElevationStart', 'setElevationEnd', 'elevationStart'], ['ELEVATION', 'setXEnd', 'setXStart', 'xEnd'],
-  ['ELEVATION', 'setYEnd', 'setYStart', 'yEnd'], ['PLAN', 'setElevationEnd', 'setElevationStart', 'elevationEnd']]) {
+// One test per flag of the `fresh` parameter of the six start and end point setters (item 55), set up with public setters only (the program of
+// shape-controllers/java-output.txt, the six sections "DLC fresh <setter>"): the first setter of a pair is called where it does not carry the other end
+// along (PLAN for the x and y pairs, ELEVATION for the elevations) and while the distance is null, so that the change of orientation moves no end point; the
+// coordinate is then given back, which derives the distance from the pair left apart. The public setter of the other end then hands the first the box it has
+// just set: Java runs the first setter's body (DimensionLineController.java, setXStart's `xStart != this.xStart` on boxes), which derives the distance again;
+// a comparison by value skips it. Printed by OpenJDK 21; each test is red when only its own flag is removed. Each step is "<setter>=<value>".
+const steps = (c, list) => {
+  for (const step of list.split(',')) {
+    const [setter, value] = step.split('=');
+    c[setter](value === 'null' ? null : Number(value));
+  }
+};
+for (const [name, first, second, firstOrientation, secondOrientation, nulling, restoring] of [
+  ['xStart', 'setXStart', 'setXEnd', 'PLAN', 'ELEVATION', 'setYEnd=null', 'setYEnd=200'],
+  ['yStart', 'setYStart', 'setYEnd', 'PLAN', 'ELEVATION', 'setXEnd=null', 'setXEnd=100'],
+  ['elevationStart', 'setElevationStart', 'setElevationEnd', 'ELEVATION', 'PLAN', 'setYStart=null', 'setYStart=200,setYEnd=200'],
+  ['xEnd', 'setXEnd', 'setXStart', 'PLAN', 'ELEVATION', 'setYEnd=null', 'setYEnd=200'],
+  ['yEnd', 'setYEnd', 'setYStart', 'PLAN', 'ELEVATION', 'setXEnd=null', 'setXEnd=100'],
+  ['elevationEnd', 'setElevationEnd', 'setElevationStart', 'ELEVATION', 'PLAN', 'setYStart=null', 'setYStart=200,setYEnd=200']]) {
   test(`DimensionLineController.set${name[0].toUpperCase()}${name.slice(1)} runs its body for the equal box its counterpart hands it (DLC fresh ${name}; printed by OpenJDK 21)`, () => {
     const t = tracer(page);
     const P = printers(t);
     const c = new DimensionLineController(new Home(), 100, 200, tracePreferences(page, t), t.viewFactory(), null);
     P.S.listen(c, KINDS);
-    t.act(`setOrientation ${orientation}`, () => c.setOrientation(DimensionLineOrientation[orientation]));
+    t.act(`setOrientation ${firstOrientation}`, () => c.setOrientation(DimensionLineOrientation[firstOrientation]));
+    t.act(nulling, () => steps(c, nulling));
+    t.act(`${first}=5`, () => steps(c, `${first}=5`));
+    t.act(`setOrientation ${secondOrientation}`, () => c.setOrientation(DimensionLineOrientation[secondOrientation]));
+    t.act(restoring, () => steps(c, restoring));
     t.line(`S ${P.state(c)}`);
-    t.act(`${first}(5, false) then ${second}(5)`, () => {
-      c[first](5, false);
-      c[second](5);
-    });
+    t.act(`${second}=5`, () => steps(c, `${second}=5`));
     t.line(`S ${P.state(c)}`);
     compare(t, `DLC fresh ${name}`);
   });

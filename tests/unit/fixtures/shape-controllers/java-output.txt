@@ -58,6 +58,22 @@
 #       };
 #   }
 #
+#   /** Calls the public setters named by "<setter>=<value>,...": a Float value, or null. */
+#   static void steps(DimensionLineController c, String steps) {
+#     for (String step : steps.split(",")) {
+#       String[] kv = step.split("=");
+#       Float value = kv[1].equals("null") ? null : Float.valueOf(Float.parseFloat(kv[1]));
+#       switch (kv[0]) {
+#         case "setXStart": c.setXStart(value); break;
+#         case "setYStart": c.setYStart(value); break;
+#         case "setElevationStart": c.setElevationStart(value); break;
+#         case "setXEnd": c.setXEnd(value); break;
+#         case "setYEnd": c.setYEnd(value); break;
+#         default: c.setElevationEnd(value);
+#       }
+#     }
+#   }
+#
 #   interface Action { void run() throws Exception; }
 #   static void act(String name, Action action) {
 #     line("A " + name);
@@ -1077,25 +1093,29 @@
 #     });
 #     line("S " + dcState(cn));
 #
-#     // One section per flag of the core's `fresh` parameter (item 55), each reached by a private setter of a pair and then the pair's other, public setter:
-#     // the private setX(Float, boolean) of a start or end point is called with a Float that is not the held one (a JS caller's setX(v, false) compares by value; v
-#     // always differs from the held value here, so the two agree), leaving the pair's coordinates apart; the public setter of the other end then hands the
-#     // first one the box it just set (DimensionLineController.java:336, :364, :392, :420, :448, :476, compared with `!=` at :330, :358, :386, :414, :442, :470), equal to the held value: Java runs the
-#     // body, which derives the distance again, where a comparison by value would skip it.
-#     for (final String[] k : new String[][] {{"ELEVATION", "setXStart", "setXEnd", "xStart"}, {"ELEVATION", "setYStart", "setYEnd", "yStart"},
-#         {"PLAN", "setElevationStart", "setElevationEnd", "elevationStart"}, {"ELEVATION", "setXEnd", "setXStart", "xEnd"},
-#         {"ELEVATION", "setYEnd", "setYStart", "yEnd"}, {"PLAN", "setElevationEnd", "setElevationStart", "elevationEnd"}}) {
-#       section("DLC fresh " + k[3]);
+#     // One section per flag of the core's `fresh` parameter (item 55), set up with the public setters only (audit pass, item 68 (b)): the first setter of a
+#     // pair is called where it does not carry the other end along (PLAN for the x and y pairs, ELEVATION for the elevations: setXStart updates xEnd only in
+#     // ELEVATION, setElevationStart updates elevationEnd only in PLAN) and while the distance is null (a coordinate is null), so that changing the orientation
+#     // moves no end point; the coordinate is then given back, which derives the distance from the pair left apart. The public setter of the other end hands
+#     // the first one the box it just set (DimensionLineController.java:336, :364, :392, :420, :448, :476, compared with `!=` at :330, :358, :386, :414, :442,
+#     // :470), a box equal in value to the held one but not the held box: Java runs the body, which derives the distance again, where a comparison by value
+#     // would skip it. Each step is "<setter>=<value>": a Float, or null.
+#     for (final String[] k : new String[][] {{"xStart", "setXStart", "setXEnd", "PLAN", "ELEVATION", "setYEnd=null", "setYEnd=200"},
+#         {"yStart", "setYStart", "setYEnd", "PLAN", "ELEVATION", "setXEnd=null", "setXEnd=100"},
+#         {"elevationStart", "setElevationStart", "setElevationEnd", "ELEVATION", "PLAN", "setYStart=null", "setYStart=200,setYEnd=200"},
+#         {"xEnd", "setXEnd", "setXStart", "PLAN", "ELEVATION", "setYEnd=null", "setYEnd=200"},
+#         {"yEnd", "setYEnd", "setYStart", "PLAN", "ELEVATION", "setXEnd=null", "setXEnd=100"},
+#         {"elevationEnd", "setElevationEnd", "setElevationStart", "ELEVATION", "PLAN", "setYStart=null", "setYStart=200,setYEnd=200"}}) {
+#       section("DLC fresh " + k[0]);
 #       final DimensionLineController cs = new DimensionLineController(new Home(), 100f, 200f, new Prefs(), factory(), null);
 #       listenAll(cs, DimensionLineController.Property.class, "E");
-#       act("setOrientation " + k[0], () -> cs.setOrientation(DimensionLineController.DimensionLineOrientation.valueOf(k[0])));
+#       act("setOrientation " + k[3], () -> cs.setOrientation(DimensionLineController.DimensionLineOrientation.valueOf(k[3])));
+#       act(k[5], () -> steps(cs, k[5]));
+#       act(k[1] + "=5", () -> steps(cs, k[1] + "=5"));
+#       act("setOrientation " + k[4], () -> cs.setOrientation(DimensionLineController.DimensionLineOrientation.valueOf(k[4])));
+#       act(k[6], () -> steps(cs, k[6]));
 #       line("S " + dcState(cs));
-#       act(k[1] + "(5, false) then " + k[2] + "(5)", () -> {
-#         Method m = DimensionLineController.class.getDeclaredMethod(k[1], Float.class, boolean.class);
-#         m.setAccessible(true);
-#         m.invoke(cs, Float.valueOf(5f), false);
-#         DimensionLineController.class.getMethod(k[2], Float.class).invoke(cs, Float.valueOf(5f));
-#       });
+#       act(k[2] + "=5", () -> steps(cs, k[2] + "=5"));
 #       line("S " + dcState(cs));
 #     }
 #
@@ -2450,57 +2470,72 @@ E ORIENTATION DIAGONAL ELEVATION
 E Y_START 200.0 null
 S xs=100.0 ys=null es=0.0 xe=100.0 ye=null ee=250.0 dist=null editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
 @ DLC fresh xStart
-A setOrientation ELEVATION
-S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
-A setXStart(5, false) then setXEnd(5)
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E PITCH -1.5707964 0.0
+E ELEVATION_END 250.0 0.0
+E DISTANCE_TO_END_POINT 250.0 0.0
+E X_END 100.0 350.0
+E DISTANCE_TO_END_POINT 0.0 250.0
+A setYEnd=null
+E Y_END 200.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+A setXStart=5
 E X_START 100.0 5.0
-E DISTANCE_TO_END_POINT 250.0 267.4416
-E X_END 100.0 5.0
-E DISTANCE_TO_END_POINT 267.4416 250.0
-S xs=5.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A setOrientation ELEVATION
+E ORIENTATION PLAN ELEVATION
+A setYEnd=200
+E Y_END null 200.0
+E DISTANCE_TO_END_POINT null 345.0
+S xs=5.0 ys=200.0 es=0.0 xe=350.0 ye=200.0 ee=0.0 dist=345.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setXEnd=5
+E X_END 350.0 5.0
+E DISTANCE_TO_END_POINT 345.0 0.0
+S xs=5.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=0.0 dist=0.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
 @ DLC fresh yStart
-A setOrientation ELEVATION
-S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
-A setYStart(5, false) then setYEnd(5)
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E PITCH -1.5707964 0.0
+E ELEVATION_END 250.0 0.0
+E DISTANCE_TO_END_POINT 250.0 0.0
+E X_END 100.0 350.0
+E DISTANCE_TO_END_POINT 0.0 250.0
+A setXEnd=null
+E X_END 350.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+A setYStart=5
 E Y_START 200.0 5.0
-E DISTANCE_TO_END_POINT 250.0 317.05676
+A setOrientation ELEVATION
+E ORIENTATION PLAN ELEVATION
+A setXEnd=100
+E X_END null 100.0
+E DISTANCE_TO_END_POINT null 195.0
+S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=200.0 ee=0.0 dist=195.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setYEnd=5
 E Y_END 200.0 5.0
-E DISTANCE_TO_END_POINT 317.05676 250.0
-S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=5.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+E DISTANCE_TO_END_POINT 195.0 0.0
+S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=5.0 ee=0.0 dist=0.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
 @ DLC fresh elevationStart
+A setOrientation ELEVATION
+A setYStart=null
+E Y_START 200.0 null
+E Y_END 200.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+A setElevationStart=5
+E ELEVATION_START 0.0 5.0
 A setOrientation PLAN
 E ORIENTATION ELEVATION PLAN
 E PITCH -1.5707964 0.0
-E ELEVATION_END 250.0 0.0
-E DISTANCE_TO_END_POINT 250.0 0.0
-E X_END 100.0 350.0
-E DISTANCE_TO_END_POINT 0.0 250.0
-S xs=100.0 ys=200.0 es=0.0 xe=350.0 ye=200.0 ee=0.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
-A setElevationStart(5, false) then setElevationEnd(5)
-E ELEVATION_START 0.0 5.0
-E DISTANCE_TO_END_POINT 250.0 250.04999
-E ELEVATION_END 0.0 5.0
-E DISTANCE_TO_END_POINT 250.04999 250.0
-S xs=100.0 ys=200.0 es=5.0 xe=350.0 ye=200.0 ee=5.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setYStart=200,setYEnd=200
+E Y_START null 200.0
+E Y_END null 200.0
+E DISTANCE_TO_END_POINT null 245.0
+S xs=100.0 ys=200.0 es=5.0 xe=100.0 ye=200.0 ee=250.0 dist=245.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setElevationEnd=5
+E ELEVATION_END 250.0 5.0
+E DISTANCE_TO_END_POINT 245.0 0.0
+S xs=100.0 ys=200.0 es=5.0 xe=100.0 ye=200.0 ee=5.0 dist=0.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
 @ DLC fresh xEnd
-A setOrientation ELEVATION
-S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
-A setXEnd(5, false) then setXStart(5)
-E X_END 100.0 5.0
-E DISTANCE_TO_END_POINT 250.0 267.4416
-E X_START 100.0 5.0
-E DISTANCE_TO_END_POINT 267.4416 250.0
-S xs=5.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
-@ DLC fresh yEnd
-A setOrientation ELEVATION
-S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
-A setYEnd(5, false) then setYStart(5)
-E Y_END 200.0 5.0
-E DISTANCE_TO_END_POINT 250.0 317.05676
-E Y_START 200.0 5.0
-E DISTANCE_TO_END_POINT 317.05676 250.0
-S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=5.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
-@ DLC fresh elevationEnd
 A setOrientation PLAN
 E ORIENTATION ELEVATION PLAN
 E PITCH -1.5707964 0.0
@@ -2508,13 +2543,64 @@ E ELEVATION_END 250.0 0.0
 E DISTANCE_TO_END_POINT 250.0 0.0
 E X_END 100.0 350.0
 E DISTANCE_TO_END_POINT 0.0 250.0
-S xs=100.0 ys=200.0 es=0.0 xe=350.0 ye=200.0 ee=0.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
-A setElevationEnd(5, false) then setElevationStart(5)
-E ELEVATION_END 0.0 5.0
-E DISTANCE_TO_END_POINT 250.0 250.04999
+A setYEnd=null
+E Y_END 200.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+A setXEnd=5
+E X_END 350.0 5.0
+A setOrientation ELEVATION
+E ORIENTATION PLAN ELEVATION
+A setYEnd=200
+E Y_END null 200.0
+E DISTANCE_TO_END_POINT null 95.0
+S xs=100.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=0.0 dist=95.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setXStart=5
+E X_START 100.0 5.0
+E DISTANCE_TO_END_POINT 95.0 0.0
+S xs=5.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=0.0 dist=0.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
+@ DLC fresh yEnd
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E PITCH -1.5707964 0.0
+E ELEVATION_END 250.0 0.0
+E DISTANCE_TO_END_POINT 250.0 0.0
+E X_END 100.0 350.0
+E DISTANCE_TO_END_POINT 0.0 250.0
+A setXEnd=null
+E X_END 350.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+A setYEnd=5
+E Y_END 200.0 5.0
+A setOrientation ELEVATION
+E ORIENTATION PLAN ELEVATION
+A setXEnd=100
+E X_END null 100.0
+E DISTANCE_TO_END_POINT null 195.0
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=5.0 ee=0.0 dist=195.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setYStart=5
+E Y_START 200.0 5.0
+E DISTANCE_TO_END_POINT 195.0 0.0
+S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=5.0 ee=0.0 dist=0.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=0.0
+@ DLC fresh elevationEnd
+A setOrientation ELEVATION
+A setYStart=null
+E Y_START 200.0 null
+E Y_END 200.0 null
+E DISTANCE_TO_END_POINT 250.0 null
+A setElevationEnd=5
+E ELEVATION_END 250.0 5.0
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E PITCH -1.5707964 0.0
+A setYStart=200,setYEnd=200
+E Y_START null 200.0
+E Y_END null 200.0
+E DISTANCE_TO_END_POINT null 5.0
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=5.0 dist=5.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setElevationStart=5
 E ELEVATION_START 0.0 5.0
-E DISTANCE_TO_END_POINT 250.04999 250.0
-S xs=100.0 ys=200.0 es=5.0 xe=350.0 ye=200.0 ee=5.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+E DISTANCE_TO_END_POINT 5.0 0.0
+S xs=100.0 ys=200.0 es=5.0 xe=100.0 ye=200.0 ee=5.0 dist=0.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
 @ DLC created line
 A a controller of no line
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null

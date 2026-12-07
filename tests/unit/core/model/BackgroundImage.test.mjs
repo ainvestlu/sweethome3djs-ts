@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
+import { javaValues } from '../../support/wizard-trace.mjs';
 
 const page = loadCore();
 const { BackgroundImage, URLContent } = page;
@@ -73,4 +74,11 @@ test('both constructors take the floats of the doubles given as distances, point
   const doubles = new BackgroundImage(image, 0.3, 94.4, 1 / 3, 1e-7, 123.4, 0.7, -5.1);
   const floats = new BackgroundImage(image, ...expected);
   assert.equal(doubles.getScale(), floats.getScale());
+  // ... which is Java's float quotient (BI:123-141, printed by OpenJDK 21, tests/unit/fixtures/model-float/java-output.txt), also the static one
+  const [javaScale, javaScaleHidden, javaTen, javaOne, javaTwo] = javaValues('BackgroundImage scale of the floats of defect 403', 'model-float');
+  assert.equal(doubles.getScale(), javaScale);
+  assert.equal(new BackgroundImage(image, 0.3, 94.4, 1 / 3, 1e-7, 123.4, 0.7, -5.1, false).getScale(), javaScaleHidden);
+  assert.equal(BackgroundImage.getScale(10, 0, 0, 3, 4), javaTen);
+  assert.equal(BackgroundImage.getScale(0.1, 0.3, 94.4, 1 / 3, 123.4), javaOne);
+  assert.equal(BackgroundImage.getScale(94.4, 1e-7, 0.7, -5.1, 1 / 3), javaTwo);
 });

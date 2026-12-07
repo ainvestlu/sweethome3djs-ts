@@ -1841,6 +1841,33 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   the camera's yaw and pitch: each red. The one that stayed green, the camera's field of view against the environment's flag in `modifyObserverCamera`, was never
   both in one modify: the scenario "modify the camera and the flag together" (14 fixture lines) now makes both fire, and the swap turns it red. Cost if wrong: an
   event order of the Level or Home classes themselves that Java fires differently is now pinned by these lines against OpenJDK's output, not assumed.
+- **AP-T3-5 (item 68 (a): what is Java's arithmetic in plan 3's float classes, and what is only a rounding).** Of defects 397-407's classes the hash of `BoxBounds`, `Transformation`,
+  `HomeTexture` and `HomeMaterial` and the quotient of `BackgroundImage.getScale` read the floats in Java's own arithmetic; their expected values are now OpenJDK 21's, for the
+  Java float literals of each test's doubles (9 hashes, 5 scales; the hash of a `HomeMaterial` with no texture, whose `URLContent` image cannot be hashed by Java for a
+  `test://` URL). The other classes (`HomePrint`, `LightSource`, `CatalogTexture`, `HomeShelfUnit`, `Home(float)`, `HomePieceOfFurniture.setModelRotation`) only store or compare
+  the float: their expected value is `Math.fround` of the input, which is what Java's float literal is, and the `model-float-parameters` table of AP-T2-1 checks each against the call made
+  with the floats. Cost if wrong: a class of that second list with arithmetic in a path no test calls.
+- **AP-T3-6 (item 68 (b): the public set-up of the `DLC fresh` scenarios, and `getVideoHeight` called).** The coordinates of a pair are left apart with public setters only: the first
+  is set where it does not carry the other end along (PLAN for x and y, ELEVATION for the elevations) while a coordinate of the other axis is null (so the distance is null and
+  `setOrientation` moves no end), then the coordinate is given back, which derives the distance from the pair; the other end's public setter then hands it the box it just set
+  (`DimensionLineController.java:330-336`...). The scenario is observable through the distance only (345 against 0 in "DLC fresh xStart"). Each of the six flags of
+  `DimensionLineController.ts:313, :336, :359, :382, :405, :428` removed alone turns its own scenario red; `:382` and `:405` also turn the yEnd/yStart/xStart scenarios red, whose give-back steps
+  use the same sync. `video-height.txt`'s probe sets the video width and ratio on a `HomeEnvironment` and prints `getVideoHeight()`: the 65 values did not change. Cost if wrong:
+  the private path (a `Float` that is not the held one, set by a private method) is no longer called by reflection, only its public effect is pinned.
+- **AP-T3-7 (item 68 (c): `putAll`'s doubling, and the tree arms left unmeasured).** The program of `property-names.txt` now finds, by seeded draws of 2 to 6 properties and 4 to 17
+  contents from the keys of one bucket of 16, one of 32 and others, 80 pairs for which `new HashMap(properties).putAll(contents)` lists the keys in another order than the
+  same keys put one at a time (two real HashMaps compared in Java), and the test checks that the bridge without the doubling gives the other order for each: measured, the
+  600 earlier pairs held one such pair (1 of 600 differ without the doubling), the 680 now hold 81; with the doubling of `putAll` removed the two pair tests turn red. `core.js` is outside the coverage record,
+  so the tree arms were measured once, outside the repository: `core.js` copied and run in a vm over the 2300 sequences and the 680 pairs, `c8 report` on lines 2090-2833 (`JavaHashMapKeys`):
+  744 statements and 226 branches, 24 statements and 16 branches not run by the fixtures. Ten of the statements are not tree arms (`size`, `orderOf`, `keySet`: other tests of the class run them); the rest
+  are the arms of HashMap's invariants that no sequence reaches, as V3-T6-F8 lists: `balanceInsertion`'s `xpp` when the parent is null (`:2234`, `:2254`), `balanceDeletion`'s parentless and
+  sibling-less arms (`:2275-2278`, `:2291`, `:2294`, `:2309`, `:2312`, `:2331`, `:2334`, `:2349`, `:2352`), the climb to the root in `put`'s tree branch (`:2578-2580`) and in `removeTreeNode`
+  (`:2705-2710`), its empty-bin return and its parentless replacement (`:2735-2737`, `:2767-2768`). Cost if wrong: the arms are Java's, copied; a sequence that reaches one would run
+  code no test has run.
+- **AP-T3-8 (item 68 (d): the exceptions named, not the exact ones).** `FurnitureController.test.mjs` compared whole only the five scenarios of an allow-list. It compares every scenario whole
+  now except nine, which keep `withoutRuntimeNpeMessages`: measured, with every scenario compared whole exactly those nine fail, each on the message of a NullPointerException that the
+  runtime words (a null reaching a parameter or field the core types non-null, docs/TESTING.md), so a new scenario is exact unless its title is added to the nine with that reason.
+  Cost if wrong: a new scenario whose runtime message is not Java's must be listed, and says so when it fails.
 
 ## Next: carried from the viewcontroller wave
 
@@ -2233,7 +2260,7 @@ dialogs are stubs: item 15)
     exceptions are built by the bridge or left (the file is vendored, P4-E).
 67. *(Order of a Java identity hash.)* `FurnitureController`'s group edits iterate two groups in the order they were met, where Java's `HashMap` orders them by identity hash, which a JS edition cannot reproduce (V3-T5-3: 13 of 1100
     random mixes differ in exactly that order). Kept by a ruling; listed so a plan that writes a recorder or a diff against Java's order knows where it differs.
-68. *(Test debts of plan 3's reviews, no behaviour.)* (a) Task 3: the expected values of the model-float tests are `Math.fround` of their inputs (no arithmetic), the hash tests assert float-twin equality, not Java-printed hashes, and the
+68. *Closed in the audit pass, Task 3 (AP-T3-5 to AP-T3-8): (a) the hash tests of `BoxBounds`, `Transformation`, `HomeTexture` and `HomeMaterial`, and the `BackgroundImage` scale tests, compare the values OpenJDK 21 printed (`tests/unit/fixtures/model-float/java-output.txt`); (b) the six `DLC fresh` scenarios are set up with public setters, and item 50's probe calls `HomeEnvironment.getVideoHeight`; (c) 80 more pairs (680 in `property-names.txt`) are decided by `putAll`'s doubling, and the unmeasured tree arms are listed; (d) `FurnitureController.test.mjs` compares every scenario exactly except nine, which are named with the reason.* (Test debts of plan 3's reviews, no behaviour.) (a) Task 3: the expected values of the model-float tests are `Math.fround` of their inputs (no arithmetic), the hash tests assert float-twin equality, not Java-printed hashes, and the
     `BackgroundImage.getScale` twin test is weak (both sides return the double quotient, P3-C, item 42; defect 560 makes both Java's float, and the sweep's entry compares OpenJDK 21's values); (b) Task 2: the `DimensionLineController` witnesses reach the private `setX(Float, boolean)` of Java by reflection (they exist at
     `DimensionLineController.java:329`, `:357`, `:385`, `:413`, `:441`, `:469`; a public set-up would be stronger), and item 50's probe copies `Math.round(width / value)` instead of calling `getVideoHeight`; (c) Task 6: `JavaHashMapKeys`'s
     `putAll` pre-size doubling decides the order in one fixture pair only, and `core.js` is outside the coverage record, so the tree arms of `JavaHashMapKeys` that follow from HashMap's invariants and that no sequence of the 2300

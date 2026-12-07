@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { javaValues } from '../../support/wizard-trace.mjs';
 
 const page = loadCore();
 const { Transformation } = page;
@@ -123,6 +124,10 @@ test('the matrix is the floats of the doubles given, and a matrix of floats is k
   assert.equal(rounded.equals(twin), true);
   assert.equal(twin.equals(rounded), true);
   assert.equal(rounded.hashCode(), twin.hashCode());
+  // the hash Java prints for the float literals (OpenJDK 21, tests/unit/fixtures/model-float/java-output.txt), and for the matrix with a null row
+  const [javaHash, javaHoledHash] = javaValues('Transformation hash of the floats of the matrix of defect 397', 'model-float');
+  assert.equal(rounded.hashCode(), javaHash);
+  assert.equal(twin.hashCode(), javaHash);
   // a matrix that holds only floats is kept (Java stores the caller's array): a later change of it shows in getMatrix
   assert.equal(twin.getMatrix()[2][3], f(7.7));
   floats[2][3] = 1;
@@ -130,6 +135,7 @@ test('the matrix is the floats of the doubles given, and a matrix of floats is k
   // a null row stays null, the other rows are rounded; a matrix of floats with a null row is kept
   const holed = pageArray(page, [[0.3, 1, 2, 3], null]);
   assert.equal(new Transformation('H', holed).hashCode(), new Transformation('H', pageArray(page, [[f(0.3), 1, 2, 3], null])).hashCode());
+  assert.equal(new Transformation('H', holed).hashCode(), javaHoledHash);
   const keptHoles = pageArray(page, [[1, 2, 3, 4], null, [9, 10, 11, 12]]);
   const kept = new Transformation('K', keptHoles);
   keptHoles[1] = pageArray(page, [5, 6, 7, 8]);

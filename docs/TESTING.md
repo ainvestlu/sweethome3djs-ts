@@ -121,6 +121,11 @@ throws is compared whole (final review of viewcontroller plan 1, I4; `tests/unit
 each unit, the inches and decimal feet `LengthUnit` converts in floats ("unit conversions", read by the inch tests of both controllers as `INCH_CENTIMETERS`), `modifyUserPreferences`, nulls. Its `P` lines are the calls the controllers make on a preferences double, which the tests make with
 `tests/unit/support/preferences-double.mjs` (`tracePreferences(page, t, values)`, tested by `preferences-double.test.mjs`); its `H` lines are a home's levels and selection. A `Float` setter
 the probe calls twice with one value passes the same object both times (ruling V2-T4-1).
+Its `M` lines (the audit pass, item 53) are the model's own events: each level's property changes, `M home <property>` and `M selection <items>`, in the order Java fires them in the five `LC modify ...` scenarios.
+
+`tests/unit/fixtures/model-float/java-output.txt` (the audit pass, item 68 (a)) is printed by a probe of `BoxBounds`, `Transformation`, `HomeTexture`, `HomeMaterial` and `BackgroundImage` (compiled
+from bb90e71 with `-g`): the hash codes of the float constructors' arguments and the float quotient of `BackgroundImage.getScale`, read by those classes' tests through `javaValues`
+(`tests/unit/support/wizard-trace.mjs`: `H <int>` is a hash, `G <8 hex digits>` a float's bits). Its `#` lines are the program and the commands that regenerate it.
 
 `tests/unit/fixtures/shape-controllers/java-output.txt` (the viewcontroller wave, plan 2, Task 5: defects 364-379) is printed the same way by a probe of `PolylineController`, `LabelController` and
 `DimensionLineController` (compiled with `-g` and the stub): selections whose values differ, the setters with the `Float` objects Java passes, numbers that differ from themselves, creation,

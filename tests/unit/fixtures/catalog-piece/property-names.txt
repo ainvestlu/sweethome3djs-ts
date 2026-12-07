@@ -1,7 +1,9 @@
 # // Prints the data of tests/unit/fixtures/catalog-piece/property-names.txt (viewcontroller wave, plan 3, Task 6 fix round 3, the defect after 438): 600 seeded pairs of additional properties and contents
 # // (LinkedHashMaps: the order of the puts, which a JavaScript object keeps; sizes 0 to 20, null maps too) given to the 31-argument bb90e71 CatalogPieceOfFurniture, each followed by the names its
 # // getPropertyNames() lists: the key set of an empty map, a singleton map, or new HashMap(properties) then putAll(contents) (CatalogPieceOfFurniture.java:817-832), in HashMap order. The keys are 12 that
-# // share one bucket of a table of 16, 20 others and the empty string ("<empty>"). Read by tests/unit/core/model/CatalogPieceOfFurniturePropertyNames.test.mjs.
+# // share one bucket of a table of 16, 20 others and the empty string ("<empty>"), then 80 pairs found by the program itself (audit pass, item 68 (c)) for which HashMap.putAll's doubling
+# // before the puts decides the order: the keys of new HashMap(properties).putAll(contents) listed in another order than a put of each key one by one gives (seeded draws of 2 to 6
+# // properties and 4 to 17 contents from the keys of one bucket of 16, of one bucket of 32 and others, kept when the two real HashMaps differ). Read by tests/unit/core/model/CatalogPieceOfFurniturePropertyNames.test.mjs.
 # // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g, and the stub of stubs/), with F the fixture directory:
 # //   sed -n 's/^# \{0,1\}//p' $F/property-names.txt | sed -n '/^import/,$p' > CatProps.java
 # //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out -sourcepath src/sh3d/src:stubs CatProps.java
@@ -42,6 +44,47 @@
 #       for (String key : piece.getPropertyNames()) line.append(' ').append(key.isEmpty() ? "<empty>" : key);
 #       System.out.println(line);
 #     }
+#
+#     // 80 pairs for which HashMap.putAll's doubling before the puts decides the order (item 68 (c)): kept when new HashMap(properties).putAll(contents) lists its keys in
+#     // another order than new HashMap(properties) given the contents one put at a time. No map is null.
+#     List<String> bucket16 = new ArrayList<String>();
+#     for (int i = 0; bucket16.size() < 24; i++) { int h = ("c" + i).hashCode(); if (((h ^ (h >>> 16)) & 15) == 5) bucket16.add("c" + i); }
+#     List<String> bucket32 = new ArrayList<String>();
+#     for (int i = 0; bucket32.size() < 24; i++) { int h = ("e" + i).hashCode(); if (((h ^ (h >>> 16)) & 31) == 9) bucket32.add("e" + i); }
+#     List<String> others = new ArrayList<String>();
+#     for (int i = 0; i < 24; i++) others.add("k" + i);
+#     Random presize = new Random(23);
+#     int kept = 0;
+#     for (int trial = 0; kept < 80 && trial < 2000000; trial++) {
+#       Map<String, String> properties = new LinkedHashMap<String, String>();
+#       Map<String, Content> contents = new LinkedHashMap<String, Content>();
+#       int propertyCount = 2 + presize.nextInt(5);
+#       int contentCount = 4 + presize.nextInt(14);
+#       while (properties.size() < propertyCount) properties.put(draw(presize, bucket16, bucket32, others), "v");
+#       while (contents.size() < contentCount) contents.put(draw(presize, bucket16, bucket32, others), content);
+#       Map<String, Object> together = new HashMap<String, Object>(properties);
+#       together.putAll(contents);
+#       Map<String, Object> oneByOne = new HashMap<String, Object>(properties);
+#       for (Map.Entry<String, Content> entry : contents.entrySet()) oneByOne.put(entry.getKey(), entry.getValue());
+#       if (new ArrayList<String>(together.keySet()).equals(new ArrayList<String>(oneByOne.keySet()))) continue;
+#       kept++;
+#       CatalogPieceOfFurniture piece = new CatalogPieceOfFurniture("id", "name", null, null, null, null, null, null, content, null, content,
+#           1f, 1f, 1f, 0f, 1f, true, null, null, 0, null, null, true, true, true, true, null, null, null, properties, contents);
+#       StringBuilder line = new StringBuilder("p");
+#       for (String key : properties.keySet()) line.append(' ').append(key);
+#       line.append(" | c");
+#       for (String key : contents.keySet()) line.append(' ').append(key);
+#       line.append(" =>");
+#       for (String key : piece.getPropertyNames()) line.append(' ').append(key);
+#       System.out.println(line);
+#     }
+#   }
+#
+#   /** A key of the colliding keys of one bucket of 16 (half of the draws), of one bucket of 32 (three tenths) or another. */
+#   static String draw(Random random, List<String> bucket16, List<String> bucket32, List<String> others) {
+#     int roll = random.nextInt(10);
+#     List<String> pool = roll < 5 ? bucket16 : roll < 8 ? bucket32 : others;
+#     return pool.get(random.nextInt(pool.size()));
 #   }
 # }
 p k4 k7 | c c89 c23 c8 => k4 k7 c89 c23 c8
@@ -644,3 +687,83 @@ p c89 k0 k4 | c k10 => k4 k10 c89 k0
 p c78 c45 | c => c78 c45
 p | c c89 c34 k4 c171 k3 k11 c78 k1 c67 k9 c12 c182 k0 k6 k8 c45 c56 c160 k2 k7 => c34 c78 c12 c182 c56 c160 k11 c89 c171 c67 k0 c45 k1 k2 k3 k4 k6 k7 k8 k9
 p | c k9 k6 c45 c8 k10 c182 k4 c23 => c45 c8 c182 c23 k4 k6 k10 k9
+p c380 e1209 | c e14 e370 e282 e480 e271 e172 e150 c391 e47 c56 c8 c23 k21 => c380 c56 e14 e282 e480 c391 c23 e1209 e370 e271 e172 e150 e47 k21 c8
+p k14 e25 c89 | c c23 c56 c78 c160 e370 c270 c380 c45 e161 c67 c429 k15 e1308 e480 k10 => c56 c78 c160 c380 e161 e480 k10 k15 k14 c429 c89 c23 c270 c45 c67 e25 e370 e1308
+p c270 e392 | c e25 e590 e161 e1308 k14 e260 e293 e183 e491 c418 k3 c429 k23 => e161 e260 e183 k14 c429 c270 k3 e392 e25 e590 e1308 e293 e491 k23 c418
+p e293 e36 | c e47 k15 e370 e590 e381 e282 c8 c78 e194 e172 k20 c193 k8 k9 c418 => c78 e36 e381 e282 k15 c193 k20 e293 e47 e370 e590 e194 e172 k8 k9 c8 c418
+p k0 c391 c193 c182 | c k0 e590 c78 c12 c45 k19 c56 c67 c308 k7 e480 c182 e381 k6 c319 c8 e1308 => c182 c78 c12 c56 e480 e381 k19 c308 k0 c391 c193 c45 c67 e590 e1308 k6 k7 c319 c8
+p e25 e260 | c e370 k4 e161 e14 c292 e293 e480 e25 e1209 c281 c89 k11 c56 c270 c308 e260 => c281 c56 e260 e161 e14 e480 k11 c308 c292 c89 c270 e25 e370 k4 e293 e1209
+p c182 k0 c89 | c c171 e25 c12 k0 e370 c193 e1308 c292 c45 c89 c391 k8 e282 => c182 c12 e282 k0 c89 c171 c193 c292 c45 c391 e25 e370 e1308 k8
+p e590 e381 | c c429 e69 e150 c281 e25 e47 e58 k0 e370 k2 e1209 c160 c171 => c281 c160 e381 e58 c429 k0 c171 k2 e590 e69 e150 e25 e47 e370 e1209
+p e293 c319 e491 k7 c34 c209 | c e1209 k7 e161 c209 c319 e271 e194 e69 e58 e480 c292 c23 c56 => c34 c56 e161 e58 e480 c209 c292 c23 e293 e491 e1209 e271 e194 e69 k7 c319
+p e172 e150 | c c56 c45 c281 c23 k11 c391 c67 c160 k0 c380 k21 e194 e590 k16 => c56 c281 c160 c380 k11 k16 c45 c23 c391 c67 k0 e172 e150 e194 e590 k21
+p c380 c160 c281 | c e172 c171 k1 c193 c78 c89 c45 c182 e370 k21 c319 k12 k23 => c380 c160 c281 c78 c182 k12 c171 c193 c89 c45 k1 e172 e370 k21 k23 c319
+p k9 e260 c292 k11 | c e260 e381 e1308 e25 e36 e150 e392 e293 e370 c418 c67 c8 k18 c160 c391 => c160 e260 e381 e36 k11 k18 c292 c67 c391 e1308 e25 e150 e392 e293 e370 k9 c418 c8
+p k7 e260 | c c380 c45 c292 e260 k14 c281 c78 c67 k12 c182 c34 c160 c8 e1308 => c380 c281 c78 c182 c34 c160 e260 k12 k14 c45 c292 c67 e1308 k7 c8
+p e381 c319 e161 e172 | c e1209 c160 e194 e381 c8 e14 e271 c23 e58 e25 c391 c12 k9 => c160 c12 e381 e161 e14 e58 c23 c391 e172 e1209 e194 e271 e25 k9 c319 c8
+p k16 c34 | c e161 c23 c391 e172 c171 c182 k18 c67 c160 c45 c89 e381 e480 e150 e370 e47 c209 => c34 c182 c160 e161 e381 e480 k16 k18 c209 c23 c391 c171 c67 c45 c89 e172 e150 e370 e47
+p c407 e1209 e491 | c c89 k22 e1308 e183 e480 e260 e1319 e150 c8 k4 c319 c45 e491 c182 c380 => c182 c380 e183 e480 e260 e1319 c407 c89 c45 e1209 e491 e1308 e150 k4 k22 c8 c319
+p e172 e491 e36 | c e370 c182 e381 k2 e58 e260 e282 k0 e183 e172 c407 k1 k13 c23 k21 => c182 e36 e381 e58 e260 e282 e183 k13 c407 k0 c23 k1 k2 e172 e491 e370 k21
+p c380 c270 c391 e480 c23 | c c34 c292 c380 e260 c270 e150 c160 e293 c89 c78 k17 e25 e491 k7 => c380 c34 c160 c78 e480 e260 k17 c270 c391 c23 c292 c89 e150 e293 e25 e491 k7
+p c89 c391 | c c23 c45 e271 c160 c391 c78 k18 c380 e150 k23 c67 c12 c407 c429 c89 k13 k17 => c160 c78 c380 c12 k13 k17 k18 c407 c429 c89 c391 c23 c45 c67 e271 e150 k23
+p e491 k3 | c e590 e282 c56 e150 e370 e1319 e58 c67 e172 k15 e271 c391 e491 c380 c171 => c56 c380 e282 e1319 e58 k15 c67 c391 c171 k3 e491 e590 e150 e370 e172 e271
+p e14 c319 k4 e491 e47 e1319 | c k8 e183 e25 e370 c160 e172 e14 c380 k0 c319 c89 c407 c270 c34 k13 => c160 c380 c34 e14 e1319 e183 k13 c407 k0 c89 c270 k4 e491 e47 e25 e370 e172 k8 c319
+p e282 k8 | c c319 e47 e491 e590 e392 c56 k4 e172 k21 e194 e69 c23 c209 c308 => c56 e282 c209 c308 c23 e47 e491 e590 e392 k4 e172 e194 e69 k21 k8 c319
+p e14 c209 e183 e58 e480 | c e161 c45 c407 e172 e194 e1209 c78 e590 c8 k11 c319 k9 c56 e14 k14 => c78 c56 e14 e183 e58 e480 e161 k11 k14 c209 c407 c45 e172 e194 e1209 e590 k9 c8 c319
+p e69 e161 | c e1319 c45 e381 e491 e392 e25 e194 c8 c23 e1209 k10 c391 c380 e161 k8 c418 => c380 e161 e1319 e381 k10 c45 c23 c391 e69 e491 e392 e25 e194 e1209 k8 c8 c418
+p c380 c182 | c e47 e58 c391 e282 c308 e1319 e150 e14 e161 e1209 e491 k6 k3 c193 k21 c182 k8 => c380 c182 e58 e282 e1319 e14 e161 c308 c391 c193 k3 e47 e150 e1209 e491 k6 k21 k8
+p e69 e590 | c e1319 e47 e150 e25 c171 c89 e172 c209 e293 c45 e282 c160 c12 c292 c429 => c160 c12 e1319 e282 c209 c429 c171 c89 c45 c292 e69 e590 e47 e150 e25 e172 e293
+p k9 c292 e150 | c e590 e183 e58 e282 e14 c89 e491 k13 e194 e370 e150 k20 k18 c418 k19 c12 => c12 e183 e58 e282 e14 k13 k19 k18 c292 c89 k20 e150 e590 e491 e194 e370 k9 c418
+p c380 c89 k17 c160 c45 e14 | c k2 c281 c67 c160 c182 c380 c45 c193 e25 c78 e183 c429 k6 k7 c209 e1209 e36 => c380 c160 c281 c182 c78 e14 e183 e36 k17 c429 c209 c89 c45 c67 c193 k2 e25 e1209 k6 k7
+p e172 e150 | c e480 e183 e260 e1319 k20 e491 c418 c12 e271 e172 k11 e1209 k9 c270 c319 k0 => c12 e480 e183 e260 e1319 k11 c270 k0 k20 e172 e150 e491 e271 e1209 k9 c418 c319
+p e58 e381 e47 c8 c380 e590 | c e58 e1308 e590 c160 e183 e480 k13 e36 e271 c418 k18 c45 k22 c407 c380 k19 => c380 c160 e58 e381 e183 e480 e36 k13 k19 k18 c407 c45 e47 e590 e1308 e271 k22 c8 c418
+p c182 c292 c89 c78 c270 | c e392 c182 c292 e271 c45 c391 c281 c23 e172 c8 e370 k8 e150 e14 c319 k12 c78 => c182 c78 c281 e14 k12 c292 c89 c270 c45 c391 c23 e392 e271 e172 e370 e150 k8 c8 c319
+p e1209 k9 e381 e370 e271 | c e14 e1308 k16 e480 c8 c209 e1209 e1319 e282 c182 c380 c319 k7 => c182 c380 e381 e14 e480 e1319 e282 k16 c209 e1209 e370 e271 e1308 k7 k9 c8 c319
+p e194 k4 e392 e491 c429 | c c209 e260 e1209 e183 c429 c319 c380 e370 e282 k6 c12 c67 e392 k2 c292 c270 => c380 c12 e260 e183 e282 c429 c209 c67 c292 c270 k2 e194 k4 e392 e491 e1209 e370 k6 c319
+p c270 c292 | c e260 c281 c78 c45 c23 e491 c160 c193 c67 c319 k19 c407 k14 k4 e36 => c281 c78 c160 e260 e36 k14 k19 c407 c270 c292 c45 c23 c193 c67 e491 k4 c319
+p e58 c281 c182 | c c67 c23 c193 c89 c380 e161 k0 e293 c56 k23 e172 c418 c8 => c281 c182 c380 c56 e58 e161 c67 c23 c193 c89 k0 e293 e172 k23 c418 c8
+p c67 k23 c89 | c c182 c270 c89 c391 c45 c292 e491 e1308 k6 c23 c160 k20 e480 => c182 c160 e480 c67 c89 c270 c391 c45 c292 c23 k20 e491 e1308 k6 k23
+p k6 c56 c89 e69 c23 c78 | c c380 c171 e14 c292 c160 e293 c67 c308 e370 c23 e69 c209 e392 => c56 c78 c380 c160 e14 c308 c209 c89 c23 c171 c292 c67 e69 e293 e370 e392 k6
+p c23 c270 | c e260 c380 c56 c391 c67 k18 c89 e58 k21 c78 c34 e282 k7 c270 => c380 c56 c78 c34 e260 e58 e282 k18 c23 c270 c391 c67 c89 k21 k7
+p c171 c270 c380 | c c12 e491 c182 c23 e69 k8 e161 c34 c292 c45 e47 e58 e1319 e271 c209 e25 c429 => c380 c12 c182 c34 e161 e58 e1319 c209 c429 c171 c270 c23 c292 c45 e491 e69 e47 e271 e25 k8
+p k3 e161 e14 | c c281 e293 e150 c319 e271 e194 e260 c380 e69 e1319 c391 c78 c429 k0 k20 => c281 c380 c78 e161 e14 e260 e1319 c429 c391 k0 k3 k20 e293 e150 e271 e194 e69 c319
+p c209 c407 k12 e392 | c e1308 e47 e293 e282 e590 e194 e161 k10 e172 k11 c23 c56 c281 => c56 c281 e282 e161 k11 k10 k12 c209 c407 c23 e392 e1308 e47 e293 e590 e194 e172
+p e172 e14 e271 e150 | c e47 e370 e381 e150 e260 c171 c292 k1 c12 e293 k8 k21 c160 k12 => c12 c160 e14 e381 e260 k12 c171 c292 k1 e172 e271 e150 e47 e370 e293 k21 k8
+p k2 e172 | c c45 e590 e282 e392 e183 e1308 e150 e370 k7 c56 e194 k12 c67 k14 c308 => c56 e282 e183 k12 k14 c308 c45 c67 k2 e172 e590 e392 e1308 e150 e370 e194 k7
+p c56 e183 e194 | c c89 k0 e282 e58 e271 e183 e1209 e36 k11 e14 e161 k18 c78 c270 c56 e194 => c56 c78 e183 e282 e58 e36 e14 e161 k11 k18 c89 k0 c270 e194 e271 e1209
+p c380 e194 c34 e392 e69 e58 | c k4 e590 e282 c182 e14 e260 c193 k5 k10 c209 c270 k15 k22 c171 => c380 c34 c182 e58 e282 e14 e260 k10 k15 c209 c193 c270 c171 e194 e392 e69 k4 e590 k5 k22
+p e172 k17 e161 e282 | c c89 c45 e172 e293 e58 e25 e47 e194 k23 e1209 c319 c56 k18 k19 c182 c391 => c56 c182 e161 e282 e58 k17 k19 k18 c89 c45 c391 e172 e293 e25 e47 e194 e1209 k23 c319
+p e58 c380 e69 | c k3 e370 e183 e14 e194 e293 e36 c380 e590 k7 c8 c56 k13 e69 c89 k9 e58 => c380 c56 e58 e183 e14 e36 k13 c89 k3 e69 e370 e194 e293 e590 k7 k9 c8
+p c23 e150 c34 | c c45 c12 c56 c78 c380 e1209 c182 c281 c34 c319 e282 e36 k9 e194 e260 => c34 c12 c56 c78 c380 c182 c281 e282 e36 e260 c23 c45 e150 e1209 e194 k9 c319
+p e392 e1319 e150 c89 | c e183 c182 e590 e172 e1308 e392 c380 e381 c308 e36 k14 c391 c209 c193 c8 k22 c160 => c182 c380 c160 e1319 e183 e381 e36 k14 c308 c209 c89 c391 c193 e392 e150 e590 e172 e1308 k22 c8
+p c270 e293 c12 | c e392 c67 e1209 e260 e183 e271 e161 e14 c281 e58 c171 k17 k15 c429 k8 => c12 c281 e260 e183 e161 e14 e58 k15 k17 c429 c270 c67 c171 e293 e392 e1209 e271 k8
+p e480 e282 e293 | c k13 k4 c12 e36 c78 e260 e58 c34 e1308 e370 c281 k17 c270 => c12 c78 c34 c281 e480 e282 e36 e260 e58 k13 k17 c270 e293 k4 e1308 e370
+p k13 c160 c67 c89 k23 c12 | c c56 c380 c78 e172 e194 c270 c292 e480 c308 k1 k21 c209 c67 => c160 c12 c56 c380 c78 e480 k13 c308 c209 c67 c89 c270 c292 k1 e172 e194 k21 k23
+p c182 e392 c23 e282 | c c45 e194 c67 c270 c281 c292 c380 k13 c171 c429 c182 k7 e491 k6 e271 => c182 c281 c380 e282 k13 c429 c23 c45 c67 c270 c292 c171 e392 e194 e491 e271 k6 k7
+p e172 c45 | c c380 c23 e58 c171 c89 c78 e480 c67 k9 c193 c292 e370 c418 e260 c308 c429 => c380 c78 e58 e480 e260 c308 c429 c45 c23 c171 c89 c67 c193 c292 e172 e370 k9 c418
+p e58 k4 | c e370 e491 e47 c182 c281 e150 e1209 c8 e271 e260 k22 k5 c418 => c182 c281 e58 e260 k4 e370 e491 e47 e150 e1209 e271 k22 k5 c8 c418
+p e58 e1209 e183 | c e392 e1209 e282 c78 e293 k3 e194 c23 k8 e381 e161 c89 c8 c292 c34 c160 => c78 c34 c160 e58 e183 e282 e381 e161 c23 c89 c292 k3 e1209 e392 e293 e194 k8 c8
+p c67 e36 c308 e14 | c c292 e69 c56 e150 e590 e161 e491 e392 e1319 c380 k10 c193 c308 c418 k2 c270 => c56 c380 e36 e14 e161 e1319 k10 c308 c67 c292 c193 c270 k2 e69 e150 e590 e491 e392 c418
+p c292 c209 c270 e1209 | c e194 e271 c418 e36 e183 e14 e381 e25 e47 k8 e1209 c407 c380 k23 c209 k20 c67 => c380 e36 e183 e14 e381 c209 c407 c292 c270 c67 k20 e1209 e194 e271 e25 e47 k8 k23 c418
+p k6 c23 k4 e36 e150 c160 | c e1209 e25 e36 c34 e183 e1308 e47 e58 c281 e150 c391 k22 c56 c171 c319 => c160 c34 c281 c56 e36 e183 e58 c23 c391 c171 k4 e150 e1209 e25 e1308 e47 k22 k6 c319
+p e150 c182 | c c391 e1319 e47 c78 e25 c34 c380 c270 c23 k0 c45 c418 e69 k18 => c182 c78 c34 c380 e1319 k18 c391 c270 c23 k0 c45 e150 e47 e25 e69 c418
+p k0 e161 c67 | c c23 c12 c78 c182 e293 k19 c193 c34 c270 k3 e1209 e172 c319 k23 => c12 c78 c182 c34 e161 k19 k0 c67 c23 c193 c270 k3 e293 e1209 e172 k23 c319
+p e491 e25 | c e260 c281 c23 k2 e282 e1319 k23 e1308 e69 e491 e392 e293 c308 => c281 e260 e282 e1319 c308 c23 k2 e491 e25 e1308 e69 e392 e293 k23
+p c23 c270 c391 c45 c56 e381 | c c391 c56 c78 c380 c182 k14 k12 c160 c308 k21 k18 e293 c429 k1 => c56 c78 c380 c182 c160 e381 k12 k14 k18 c308 c429 c23 c270 c391 c45 k1 e293 k21
+p c45 c319 e161 e14 | c e47 e271 e260 k8 c45 e36 c429 e1319 e172 e25 k11 k23 c308 k19 c391 => e161 e14 e260 e36 e1319 k11 k19 c429 c308 c45 c391 e47 e271 e172 e25 k8 k23 c319
+p e194 c429 e25 | c c209 e282 e58 e25 e491 c429 e183 e69 e480 c380 k7 e1308 c319 c182 => c380 c182 e282 e58 e183 e480 c429 c209 e194 e25 e491 e69 e1308 k7 c319
+p e150 k15 | c e1209 e172 e590 e392 e183 c8 c193 e293 k4 e25 e491 e282 c429 c89 e381 => e183 e282 e381 k15 c429 c193 c89 e172 e150 e1209 e590 e392 e293 k4 e25 e491 c8
+p e172 e370 c429 e14 e1308 | c e392 e150 c429 c281 e47 e194 c23 e282 c56 k8 k3 k18 c193 c45 c418 => c281 c56 e14 e282 k18 c429 c23 c193 c45 k3 e172 e370 e1308 e392 e150 e47 e194 k8 c418
+p e36 e58 e590 k20 e260 e392 | c c418 e183 e58 c319 e1308 c391 e69 e392 e47 c171 c292 k17 c270 k9 c380 k1 => c380 e36 e58 e260 e183 k17 c391 c171 c292 c270 k1 k20 e590 e392 e1308 e69 e47 k9 c418 c319
+p e381 e25 | c e1209 k3 e14 e480 k20 e150 e47 c407 e161 e260 c160 k14 k17 c418 => c160 e381 e14 e480 e161 e260 k14 k17 c407 k3 k20 e25 e1209 e150 e47 c418
+p e1209 e25 | c k17 e260 e282 e293 e183 e69 c89 e1319 c8 e58 k0 c193 c270 c182 c308 => c182 e260 e282 e183 e1319 e58 k17 c308 c89 k0 c193 c270 e1209 e25 e293 e69 c8
+p e25 e69 e293 e172 e392 | c c380 e590 e183 e1308 e172 e58 c308 e293 k17 k5 k8 k19 c89 => c380 e183 e58 k17 k19 c308 c89 e25 e69 e293 e172 e392 e590 e1308 k5 k8
+p c270 c56 c380 | c k11 c45 k23 k18 c56 k0 c171 c193 c23 c380 e69 c34 e271 c407 => c56 c380 c34 k11 k18 c407 c270 c45 k0 c171 c193 c23 e69 e271 k23
+p c281 e260 | c c56 e36 c67 k6 c270 c89 c23 c182 c78 e293 c292 k4 e1308 => c281 c56 c182 c78 e260 e36 c67 c270 c89 c23 c292 e293 k4 e1308 k6
+p c160 k19 e381 e260 | c e282 c292 e150 e183 e271 e381 e58 c429 k4 e172 k23 c160 k7 c8 c193 c209 c45 => c160 e381 e260 e282 e183 e58 k19 c429 c209 c292 c193 c45 e150 e271 k4 e172 k7 k23 c8
+p c89 k8 c45 c171 | c c270 c160 c281 k12 c380 c182 c78 k2 e1209 c8 e47 k6 c429 e36 k13 c407 c89 => c160 c281 c380 c182 c78 e36 k13 k12 c429 c407 c89 c45 c171 c270 k2 e1209 e47 k6 k8 c8
+p e282 c45 e194 c8 e381 | c e172 e480 e161 c319 e58 c8 c407 e47 e25 c34 c56 c281 c391 => c34 c56 c281 e282 e381 e480 e161 e58 c407 c45 c391 e194 e172 e47 e25 c8 c319
+p c56 c380 c270 c12 c45 | c c171 k12 e161 c89 c12 c281 c292 c308 c45 e47 k6 e392 k15 e590 k16 e282 => c56 c380 c12 c281 e161 e282 k12 k15 k16 c308 c270 c45 c171 c89 c292 e47 e392 e590 k6
+p k20 e47 c89 k12 e194 e1319 | c c270 e392 e58 e282 e381 e370 e491 k7 c78 c160 k16 c67 k23 c319 => c78 c160 e1319 e58 e282 e381 k12 k16 c89 c270 c67 k20 e47 e194 e392 e370 e491 k7 k23 c319
+p c56 e58 c12 c193 e172 e1209 | c c160 c182 k16 c89 c270 c67 c45 e47 e36 c8 k13 e293 k11 e480 k10 e491 => c56 c12 c160 c182 e58 e36 e480 k11 k10 k13 k16 c193 c89 c270 c67 c45 e172 e1209 e47 e293 e491 c8
+p e381 e58 | c k9 e282 c429 e293 e69 c34 c292 e491 e194 e260 e161 c23 c308 c319 k3 c89 => c34 e381 e58 e282 e260 e161 c429 c308 c292 c23 c89 k3 e293 e69 e491 e194 k9 c319

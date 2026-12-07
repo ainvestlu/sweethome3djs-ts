@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
+import { javaValues } from '../../support/wizard-trace.mjs';
 
 const { HomeMaterial, HomeTexture, CatalogTexture, URLContent } = loadCore();
 const texture = new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null));
@@ -154,4 +155,7 @@ test('both constructors take the float of a double shininess (HM:42-56, defect 4
   const floats = new HomeMaterial('Frame', 1, texture, f(0.3));
   assert.equal(doubles.equals(floats), true);
   assert.equal(doubles.hashCode(), floats.hashCode());
+  // the hash Java prints for each float literal, without a texture (OpenJDK 21, tests/unit/fixtures/model-float/java-output.txt)
+  const hashes = javaValues('HomeMaterial hash of the floats of defect 401 (no texture)', 'model-float');
+  assert.deepEqual([0.3, 94.4, 1 / 3, 1e-7].map((value) => new HomeMaterial('Frame', 1, null, value).hashCode()), hashes);
 });

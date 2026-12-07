@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
+import { javaValues } from '../../support/wizard-trace.mjs';
 
 const { BoxBounds } = loadCore();
 
@@ -61,4 +62,8 @@ test('the constructor takes the floats of the doubles given (BX:42-49, defect 40
   const floats = new BoxBounds(f(0.3), f(94.4), f(1 / 3), f(1e-7), f(-0.7), f(123.4));
   assert.equal(doubles.equals(floats), true);
   assert.equal(doubles.hashCode(), floats.hashCode());
+  // ... and as the bb90e71 class prints it for the float literals (printed by OpenJDK 21, tests/unit/fixtures/model-float/java-output.txt)
+  const [javaHash] = javaValues('BoxBounds hash of the floats of 0.3 94.4 1/3 1e-7 -0.7 123.4', 'model-float');
+  assert.equal(doubles.hashCode(), javaHash);
+  assert.equal(floats.hashCode(), javaHash);
 });

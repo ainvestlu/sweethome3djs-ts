@@ -1,13 +1,15 @@
 # // Prints the data of tests/unit/fixtures/home-environment/video-height.txt, whose "#" lines are this program (viewcontroller wave, plan 3,
-# // Task 2, item 50). HomeEnvironment.getVideoHeight is Math.round(getVideoWidth() / getVideoAspectRatio().getValue()) (HomeEnvironment.java:537-539):
+# // Task 2, item 50; the audit pass, Task 3, item 68 (b): it calls HomeEnvironment.getVideoHeight, not a copy of its expression).
+# // getVideoHeight is Math.round(getVideoWidth() / getVideoAspectRatio().getValue()) (HomeEnvironment.java:537-539):
 # // an int divided by a Float, a float division. Each line is "<ratio> <width> <height>" for widths above 2^24 (the first int a float cannot
 # // hold is 16777217), where float(width) differs from the width and the quotient of the ratio's own float shows it.
-# // Regenerate (it needs AspectRatio.java of bb90e71, which reads nothing else, not only the JDK): in a directory holding src/ and tool/
+# // Regenerate (it needs HomeEnvironment.java of bb90e71 and what it reads, with the sources of the model package, not only the JDK): in a directory holding src/ and tool/
 # // of docs/TESTING.md, "The OpenJDK 21 harness", step 1, with F the fixture:
 # //   sed -n 's/^# \{0,1\}//p' $F > VideoHeightProbe.java
-# //   java -cp tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d out src/sh3d/src/com/eteks/sweethome3d/model/AspectRatio.java VideoHeightProbe.java
+# //   java -cp tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src src/sh3d/src/com/eteks/sweethome3d/model/HomeEnvironment.java VideoHeightProbe.java
 # //   (sed -n '/^#/p' $F; java -cp out VideoHeightProbe) > video-height.new && mv video-height.new $F
 # import com.eteks.sweethome3d.model.AspectRatio;
+# import com.eteks.sweethome3d.model.HomeEnvironment;
 #
 # public class VideoHeightProbe {
 #   public static void main(String[] args) {
@@ -17,8 +19,11 @@
 #       if (value == null || ratio == AspectRatio.SQUARE_RATIO) {
 #         continue;
 #       }
+#       HomeEnvironment environment = new HomeEnvironment();
+#       environment.setVideoAspectRatio(ratio);
 #       for (int width : widths) {
-#         System.out.println(ratio.name() + " " + width + " " + Math.round(width / value));
+#         environment.setVideoWidth(width);
+#         System.out.println(ratio.name() + " " + width + " " + environment.getVideoHeight());
 #       }
 #     }
 #   }

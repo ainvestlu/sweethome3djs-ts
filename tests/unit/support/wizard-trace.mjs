@@ -55,6 +55,15 @@ export function javaActLines(name, fixture, matches) {
   return out;
 }
 
+/** The second word of each line of the section <code>name</code> of the fixture <code>fixture</code>: the values a probe printed one per
+ *  line ("H <int>" a hash code, "G <8 hex digits>" a float's raw bits, read as the float), as numbers. */
+export function javaValues(name, fixture) {
+  return javaSection(name, fixture).map((line) => {
+    const [kind, value] = line.split(' ');
+    return kind === 'G' ? new DataView(new Uint8Array(Buffer.from(value, 'hex')).buffer).getFloat32(0) : Number(value);
+  });
+}
+
 /** A trace recorder for the page <code>page</code>: <code>lines</code>, and the helpers that add to them. */
 export function tracer(page) {
   const labels = new Map();
