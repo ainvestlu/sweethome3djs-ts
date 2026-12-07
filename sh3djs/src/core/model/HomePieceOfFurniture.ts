@@ -172,7 +172,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 if (elevationComparison !== 0) {
                     return elevationComparison;
                 } else {
-                    return level1.getElevationIndex() - level2.getElevationIndex();
+                    return (level1.getElevationIndex() - level2.getElevationIndex()) | 0; // Java's int difference wraps (defect 558)
                 }
             }
         } else {

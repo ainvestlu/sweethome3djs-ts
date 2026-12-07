@@ -827,6 +827,27 @@ test('HomePieceOfFurniture.getFurnitureComparator compares levels by elevation t
   assert.deepEqual(both('LEVEL', a, b), [0, 0]);
 });
 
+test('HomePieceOfFurniture.getFurnitureComparator returns the int difference of the elevation indexes, which wraps (HPF:294, defect 558)', () => {
+  // printed by OpenJDK 21 (the private compare(Level, Level) by reflection, levels at elevation 0 of index Integer.MIN_VALUE, Integer.MAX_VALUE and
+  // -1, the default): compare(lo, hi) 1, compare(hi, lo) -1, compare(hi, none) -2147483648, compare(none, hi) -2147483648
+  const [a, b] = [namedPiece('a'), namedPiece('b')];
+  const level = (index) => {
+    const l = new Level('l', 0, 12, 250);
+    if (index !== null) {
+      l.setElevationIndex(index);
+    }
+    return l;
+  };
+  const [lo, hi, none] = [level(-2147483648), level(2147483647), level(null)];
+  const compared = (first, second) => {
+    a.setLevel(first);
+    b.setLevel(second);
+    return both('LEVEL', a, b);
+  };
+  assert.deepEqual(compared(lo, hi), [1, -1]);
+  assert.deepEqual(compared(hi, none), [-2147483648, -2147483648]);
+});
+
 test('HomePieceOfFurniture.getFurnitureComparator compares prices and taxes with compareTo, a null first (HPF:238-257, 270-280)', () => {
   const a = namedPiece('a');
   const b = namedPiece('b');

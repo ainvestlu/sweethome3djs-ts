@@ -795,6 +795,7 @@ the 15 counted are, in order:
 | 555 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): polyline segment angle tip went through JSweet's arrow, one ulp from Java's Math.toDegrees | `git log --grep "(V4-T8, defect 555)"` (the test and the record) and 12a9974 (the fix); the five defects share the one fix commit `12a9974` and the one test commit `68a34ce` (ruling V4-T8-F1) |
 | 556 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): typed arc extent went through JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 556)"` (the test and the record) and 12a9974 (the fix); the five defects share the one fix commit `12a9974` and the one test commit `68a34ce` (ruling V4-T8-F1) |
 | 557 | viewcontroller wave, plan 4, final review (V4-FR-1): Home.addLevel added the elevation index in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 557)"` |
+| 558 | viewcontroller wave, plan 4, final review fix wave (V4-FR-1): the furniture level comparator took the difference of the elevation indexes in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 558)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7831,6 +7832,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `(homeLevel.getElevationIndex() + 1) | 0` and `(level1.getElevationIndex() - level2.getElevationIndex()) | 0`.
 - Reach: `PlanController.addLevelAtSameElevation` (and `addLevel`) through `createLevel` and `Home.addLevel`, and `LevelController.updateLevels`; a home file can carry an index that large (the XML handler reads it). It closes items 44 and 52 of `docs/REFACTOR.md`.
 - Proof: the scenario "a level added at the elevation of one whose elevation index is Integer.MAX_VALUE gets Java's wrapped index (defect 557)" (`-2147483648` where the core printed `2147483648`, and `levels ADD n1 1`, the level after `l1`, where the core's comparator put it first; the first scenario to give an int above 2^24 to a `call`, as `i32:2147483647`) and the model test "addLevel gives a level without an index 1 + the index of the last level at its elevation, as an int that wraps at Integer.MAX_VALUE", both printed by OpenJDK 21 and red at the parent.
+
+### HomePieceOfFurniture's level comparator took the index difference in doubles (2026-12-07, viewcontroller wave, plan 4, final review fix wave; defect 558)
+
+- Java: the private `compare(Level, Level)` of `HomePieceOfFurniture` (`HomePieceOfFurniture.java:282-297`, behind `getFurnitureComparator(LEVEL)`) returns `level1.getElevationIndex() - level2.getElevationIndex()`, an `int` that wraps: `Integer.MIN_VALUE` against `Integer.MAX_VALUE` is `1`, `Integer.MAX_VALUE` against the default index `-1` is `Integer.MIN_VALUE`.
+- Before: the core's difference was a double (`-4294967295`, `4294967295`), the same idiom as `Home`'s comparator (defect 557, found with it).
+- After: `(level1.getElevationIndex() - level2.getElevationIndex()) | 0`.
+- Reach: the furniture table's sort by level (the sign of the answer decides the order; page code and the model's own sorting read nothing else). Not reached by `PlanController`; fixed with 557's class.
+- Proof: the test "HomePieceOfFurniture.getFurnitureComparator returns the int difference of the elevation indexes, which wraps", values printed by OpenJDK 21 (reflection on the private method), red at the parent.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
