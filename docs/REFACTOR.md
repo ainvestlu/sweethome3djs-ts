@@ -1869,6 +1869,35 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   runtime words (a null reaching a parameter or field the core types non-null, docs/TESTING.md), so a new scenario is exact unless its title is added to the nine with that reason.
   Cost if wrong: a new scenario whose runtime message is not Java's must be listed, and says so when it fails.
 
+**Task 4 (the style pass of `model/` and `io/`, item 70; AP-T4).** Made running the task.
+
+- **AP-T4-1 (the pass: what was removed, and that nothing emitted changed).** `model/` and `io/` (66 files) and the residue found in `viewcontroller/`, with the tag edits done by a script
+  (balanced braces; a `{@link X}` is prose, not a type) and the casts by the TypeScript compiler's own syntax tree: 224 typed `@param` tags (132 in the four `Catalog*` classes, which keep their prose, and 92 in
+  `HomeXMLHandler`, each with nothing left, so the tag went), 20 typed `@return` tags (all in `HomeXMLHandler`; 19 with nothing left, one keeps its prose), 24 `@private` tags (all `HomeXMLHandler`, all on a member the code
+  already declares `private`, so no "private in Java" note was needed), 8 empty doc blocks (5 in `HomeXMLHandler`, 3 in `viewcontroller/`: `ExportableView`, `LocalizedUndoableEdit`, `TransferableView`), 50 `<T>expr` casts
+  as `expr as T` (30 in `model/`, 19 in `HomeXMLHandler`, 1 in `WallController`; parentheses only where the parent needs them, none doubled), and 2 casts that tsc showed redundant (`keys.singleton`, `keys.hash` in `HomeObject`).
+  `) {` spacing and braces needed no change: `grep` finds no `){`, `if(`, `}else` in the 111 files. Verified: `sh3djs/dist` is byte-identical (`diff -r` against a copy taken before the pass) and the unminified output of
+  `tsc -p sh3djs/tsconfig.core.json`, comments left out, is identical line for line: no emitted statement changed. The coverage record's line counts count comment lines: `HomeXMLHandler` 2021 to 1871 and the three files with
+  an empty block 3 lines each (`--allow-drop`, nothing else moved); `npm run audit:signatures` is unchanged (0 defects, 62 unverified calls). Cost if wrong: none at run time; a doc reader loses the parameter types
+  the tags repeated, which the signatures keep.
+- **AP-T4-2 (a cast that tsc calls redundant is not always one: nine are kept).** "Assignable both ways" is the test of V4-T9-F5, and it is not enough. The tool flagged 8 casts in `model/` and `io/` and 7 in `viewcontroller/`;
+  only the 2 above were applied. Six give the expression a member or a narrower type that the compiler cannot see: `content as { equals?(object: Content | null): boolean }` and `{ hashCode?(): number }` (`HomeTexture`: the cast adds
+  the optional member, and without it `javaObject.equals` is a type error), `home as HomeXMLHandler.HomeWithStructure` (`HomeXMLHandler`), and three narrowings of `string | Content | null` to `Content`
+  (`HomeXMLExporter.writeProperty`, `CatalogTexture`, and `HomeFurnitureController`'s `otherValue as Content | null`): `Content` is an empty interface, so a `string` is assignable to it both ways and the cast is the only thing that
+  keeps a string out of a Content slot. One, `CollectionChangeSupport`'s `indexOrEventType as CollectionEvent.Type | null`, is narrowed by the compiler already but the signature audit reads the declared type of a call's
+  argument: without the cast `audit:signatures` reports a live defect ("argument 3 is a number, not a Type"; measured). The six others in `viewcontroller/` cast an `any` (`ev.getSource()`, `ev.getNewValue()`, `ev.getOldValue()`
+  of `sweethome3djs.d.ts`): `any` is assignable both ways to everything, the cast is what types it. Cost if wrong: a few casts that a future tool could drop; the compiler and the audit accept them either way.
+- **AP-T4-3 (the idiom gate).** `bin/lib/strict-check.mjs` `IDIOMS` gains three patterns: `typed @param tag` and `typed @return tag` (`@param {` or `@returns? {` at the start of a doc line or right after `/**`, the opening brace not followed by `@`, so
+  `{@link X}` prose passes) and `JSweet @private tag`. `tests/unit/strict-check.test.mjs` tests it both ways (a listed file with typed tags, nested braces, the plural, a one-line block and `@private` alone, one problem per
+  line; untyped tags, `{@link}`, `@class`, `@extends`, prose that says `@private` and a line comment, none) and through `--check`'s exit code. The existing idiom test is unchanged. `--check` and `--history` pass over the 111 files.
+  `docs/TYPING.md` names the three. Cost if wrong: a doc line that has a type for a reason (a `{@link}` apart, none exists) would need rewording.
+- **AP-T4-4 (Task 3's minors).** AP-T3-1's counts (six copies of the bridge, 12 bridges at 7405179, 10 now: `git show 7405179:sh3djs/src/core.js`), `javaException`'s `superclasses` ("in JSweet's order, `java.lang.Object` first": every call and
+  `NoSuchElementException`'s own list pass `Object` first, as JSweet wrote them), AP-T3-6's neighbours of `:382`/`:405` named (`:382` reds xStart, yEnd, yStart; `:405` reds yStart, xEnd, xStart), AP-T3-7's lines paired with what they are
+  (`:2705-2707` removeTreeNode's empty-bin return, `:2708-2710` its climb, `:2735-2737` the `sp.right = p` arm), item 53's closing note (only `ObserverCameraController` gains a scenario) corrected. The circular-alias test cannot
+  take the suggested `{ timeout }`: node:test's timeout does not interrupt a loop that never yields (measured: a test `for (;;);` with `{ timeout: 500 }` runs until the outer `timeout` kills it, exit 124).
+  The case now runs in a child process of the same file (variable `JAVA_SIGNATURES_CIRCULAR_CHILD`; the child is its own test run, `NODE_TEST_CONTEXT` removed) and the parent fails when the child has not ended in 60 s; measured: with `!seen.has(node)`
+  removed from `bin/lib/java-signatures.mjs` the parent fails after 60 s ("the circular chain did not end in 60 s"), restored it passes in about 1 s. Cost if wrong: one extra node process, about 1 s.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -2271,7 +2300,7 @@ dialogs are stubs: item 15)
     Plan 4's rewrite of `Mode` must rename those callers in the same commit (the "collapsed overload renames its callers" rule), or the build goes red (the `_$LI$` arm of `modeNamed` in `tests/unit/support/plan-scenarios.mjs` becomes dead with that rename: the task that renames `Mode` removes it). With it: `PlanController.ts`'s four inline copies of the interface
     test (`:2137`, `:3685`, `:6814`, `:6822`) become `Objects.implementsInterface<Elevatable>` (V3-FR-2), its 23 `/* floatValue */` sites `Float.unbox`, and its `Boolean` ones `Boolean.unbox` (V3-FR-3); and the four scenario interpreters
     (`furniture-`, `hc-`, `hfc-`, `home3d-scenarios.mjs`) are extended or their common value printer lifted into `scenario-common.mjs`, not copied into a fifth.
-70. *(Style of the model and io files.)* The strict-listed `model/` and `io/` files still hold typed `@param {...}` lines (`HomeXMLHandler` 112, the four `Catalog*` classes about 130) and `<T>expr` casts (about 200 in
+70. *Closed in the audit pass, Task 4 (AP-T4-1 to AP-T4-4): `model/` and `io/` are in the controllers' style (224 typed `@param` and 20 typed `@return` tags, 24 `@private` tags, 8 empty doc blocks and 50 `<T>` casts gone, 2 redundant casts removed), and the idiom gate refuses a typed `@param {`/`@return {` tag and `@private` in a strict-listed file (`bin/lib/strict-check.mjs`, tested both ways); the emitted JavaScript and `sh3djs/dist` did not change.* (Style of the model and io files.) The strict-listed `model/` and `io/` files still hold typed `@param {...}` lines (`HomeXMLHandler` 112, the four `Catalog*` classes about 130) and `<T>expr` casts (about 200 in
     `model/`, 20 in `HomeXMLHandler`), where the controllers use none (V3-FR-4), and `io/`'s 24 `@private` tags (all in `HomeXMLHandler.ts`: `grep -c '@private' sh3djs/src/core/io/*.ts`; plan 3's final re-review). `PlanController.ts` was brought to the controllers' style in plan 4 (V4-T9-F5: 1125 typed `@param`, 265 typed `@return`, 150 `@private` and 82 `<T>` casts removed), so only `model/` and `io/` keep them. A mechanical pass,
     with no behaviour change. Its closing condition: once the audit pass has removed the typed tags, the idiom gate (`bin/lib/strict-check.mjs`) also refuses typed `@param {` and `@return {` tags and `@private` in strict-listed files,
     so that they cannot come back.
