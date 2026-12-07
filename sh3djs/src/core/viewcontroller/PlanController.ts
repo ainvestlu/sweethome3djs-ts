@@ -1658,10 +1658,6 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    createDimensionLine$float$float(x: number, y: number) {
-        new DimensionLineController(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home, x, y, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, this.__com_eteks_sweethome3d_viewcontroller_PlanController_viewFactory, this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport).displayView(this.getView());
-    }
-
     /**
      * Creates a new label using its controller.
      * @param {number} x
@@ -4180,34 +4176,30 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    public createDimensionLine$float$float$float$float$float(xStart: number, yStart: number, xEnd: number, yEnd: number, offset: number): DimensionLine {
-        xStart = Math.fround(xStart);
-        yStart = Math.fround(yStart);
-        xEnd = Math.fround(xEnd);
-        yEnd = Math.fround(yEnd);
-        offset = Math.fround(offset);
-        const newDimensionLine: DimensionLine = new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
-        this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addDimensionLine(newDimensionLine);
-        return newDimensionLine;
-    }
-
     /**
-     * Returns a new dimension instance joining (<code>xStart</code>,
-     * <code>yStart</code>) and (<code>xEnd</code>, <code>yEnd</code>) points.
-     * The new dimension line is added to home.
-     * @param {number} xStart
-     * @param {number} yStart
-     * @param {number} xEnd
-     * @param {number} yEnd
-     * @param {number} offset
-     * @return {DimensionLine}
+     * Displays the dimension line editor for a new dimension line at the point.
+     * @java createDimensionLine(float,float)
      */
-    public createDimensionLine(xStart?: any, yStart?: any, xEnd?: any, yEnd?: any, offset?: any): any {
-        if (((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof offset === 'number') || offset === null)) {
-            return <any>this.createDimensionLine$float$float$float$float$float(xStart, yStart, xEnd, yEnd, offset);
-        } else if (((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && xEnd === undefined && yEnd === undefined && offset === undefined) {
-            return <any>this.createDimensionLine$float$float(xStart, yStart);
-        } else throw new Error('invalid overload');
+    createDimensionLine(x: number, y: number): void;
+    /**
+     * Returns a new dimension instance joining (<code>xStart</code>, <code>yStart</code>) and (<code>xEnd</code>, <code>yEnd</code>) points.
+     * The new dimension line is added to home.
+     * @java createDimensionLine(float,float,float,float,float)
+     */
+    public createDimensionLine(xStart: number, yStart: number, xEnd: number, yEnd: number, offset: number): DimensionLine;
+    public createDimensionLine(xStart: number, yStart: number, xEnd?: number, yEnd?: number, offset?: number): DimensionLine | void {
+        if (arguments.length === 2) {
+            new DimensionLineController(this.__com_eteks_sweethome3d_viewcontroller_PlanController_home, xStart, yStart, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, this.__com_eteks_sweethome3d_viewcontroller_PlanController_viewFactory, this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport).displayView(this.getView());
+        } else {
+            xStart = Math.fround(xStart);
+            yStart = Math.fround(yStart);
+            xEnd = Math.fround(xEnd);
+            yEnd = Math.fround(yEnd);
+            offset = Math.fround(offset);
+            const newDimensionLine: DimensionLine = new DimensionLine(xStart, yStart, xEnd, yEnd, offset);
+            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addDimensionLine(newDimensionLine);
+            return newDimensionLine;
+        }
     }
 
     /**
@@ -4416,7 +4408,7 @@ class PlanController extends FurnitureController implements Controller {
         return false;
     }
 
-    public getSelectableItemAt$float$float(x: number, y: number): Selectable {
+    public getSelectableItemAt(x: number, y: number): Selectable {
         x = Math.fround(x);
         y = Math.fround(y);
         return this.getSelectableItemAt$float$float$boolean(x, y, true);
@@ -4433,23 +4425,7 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    /**
-     * Returns the selectable item at (<code>x</code>, <code>y</code>) point.
-     * @param {number} x
-     * @param {number} y
-     * @param {boolean} ignoreGroupsFurniture
-     * @return {Object}
-     * @private
-     */
-    public getSelectableItemAt(x?: any, y?: any, ignoreGroupsFurniture?: any): Selectable {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof ignoreGroupsFurniture === 'boolean') || ignoreGroupsFurniture === null)) {
-            return <any>this.getSelectableItemAt$float$float$boolean(x, y, ignoreGroupsFurniture);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ignoreGroupsFurniture === undefined) {
-            return <any>this.getSelectableItemAt$float$float(x, y);
-        } else throw new Error('invalid overload');
-    }
-
-    public getSelectableItemsAt$float$float(x: number, y: number): Array<Selectable> {
+    public getSelectableItemsAt(x: number, y: number): Array<Selectable> {
         x = Math.fround(x);
         y = Math.fround(y);
         return this.getSelectableItemsAt$float$float$boolean$boolean(x, y, false, true);
@@ -4638,23 +4614,6 @@ class PlanController extends FurnitureController implements Controller {
                 return items;
             }
         }
-    }
-
-    /**
-     * Returns the selectable items at (<code>x</code>, <code>y</code>) point.
-     * @param {number} x
-     * @param {number} y
-     * @param {boolean} stopAtFirstItem
-     * @param {boolean} ignoreGroupsFurniture
-     * @return {*[]}
-     * @private
-     */
-    public getSelectableItemsAt(x?: any, y?: any, stopAtFirstItem?: any, ignoreGroupsFurniture?: any): Array<Selectable> {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof stopAtFirstItem === 'boolean') || stopAtFirstItem === null) && ((typeof ignoreGroupsFurniture === 'boolean') || ignoreGroupsFurniture === null)) {
-            return <any>this.getSelectableItemsAt$float$float$boolean$boolean(x, y, stopAtFirstItem, ignoreGroupsFurniture);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && stopAtFirstItem === undefined && ignoreGroupsFurniture === undefined) {
-            return <any>this.getSelectableItemsAt$float$float(x, y);
-        } else throw new Error('invalid overload');
     }
 
     /**
@@ -5496,7 +5455,7 @@ class PlanController extends FurnitureController implements Controller {
         dimensionLine.setOffset(-dimensionLine.getOffset());
     }
 
-    selectAndShowItems$java_util_List(items: Array<any>) {
+    selectAndShowItems(items: Array<any>) {
         this.selectAndShowItems$java_util_List$boolean(items, false);
     }
 
@@ -5506,21 +5465,7 @@ class PlanController extends FurnitureController implements Controller {
         this.getView().makeSelectionVisible();
     }
 
-    /**
-     * Selects <code>items</code> and make them visible at screen.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items
-     * @param {boolean} allLevelsSelection
-     * @private
-     */
-    public selectAndShowItems(items?: any, allLevelsSelection?: any) {
-        if (((items != null && (items instanceof Array)) || items === null) && ((typeof allLevelsSelection === 'boolean') || allLevelsSelection === null)) {
-            return <any>this.selectAndShowItems$java_util_List$boolean(items, allLevelsSelection);
-        } else if (((items != null && (items instanceof Array)) || items === null) && allLevelsSelection === undefined) {
-            return <any>this.selectAndShowItems$java_util_List(items);
-        } else throw new Error('invalid overload');
-    }
-
-    selectItems$java_util_List(items: Array<any>) {
+    selectItems(items: Array<any>) {
         this.selectItems$java_util_List$boolean(items, false);
     }
 
@@ -5532,25 +5477,11 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     /**
-     * Selects <code>items</code>.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items
-     * @param {boolean} allLevelsSelection
-     * @private
-     */
-    public selectItems(items?: any, allLevelsSelection?: any) {
-        if (((items != null && (items instanceof Array)) || items === null) && ((typeof allLevelsSelection === 'boolean') || allLevelsSelection === null)) {
-            return <any>this.selectItems$java_util_List$boolean(items, allLevelsSelection);
-        } else if (((items != null && (items instanceof Array)) || items === null) && allLevelsSelection === undefined) {
-            return <any>this.selectItems$java_util_List(items);
-        } else throw new Error('invalid overload');
-    }
-
-    /**
      * Selects the given <code>item</code>.
      * @param {Object} item
      */
     public selectItem(item: Selectable) {
-        this.selectItems$java_util_List(/* asList */[item].slice(0));
+        this.selectItems(/* asList */[item].slice(0));
     }
 
     /**
@@ -5573,7 +5504,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     deselectAll() {
         const emptyList: Array<Selectable> = /* emptyList */[];
-        this.selectItems$java_util_List(emptyList);
+        this.selectItems(emptyList);
     }
 
     /**
@@ -5582,7 +5513,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     public addItems(items: Array<any>) {
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.beginUpdate();
-        this.addFurniture$java_util_List(Home.getFurnitureSubList(items));
+        this.addFurniture(Home.getFurnitureSubList(items));
         this.addWalls(Home.getWallsSubList(items));
         this.addRooms(Home.getRoomsSubList(items));
         this.addPolylines(Home.getPolylinesSubList(items));
@@ -5593,17 +5524,13 @@ class PlanController extends FurnitureController implements Controller {
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.endUpdate();
     }
 
-    public addFurniture(furniture?: any, furnitureLevels?: any, group?: any, beforePiece?: any) {
-        if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((furnitureLevels != null && furnitureLevels instanceof <any>HomePieceOfFurniture) || furnitureLevels === null) && group === undefined && beforePiece === undefined) {
-            return <any>super.addFurniture(furniture, furnitureLevels);
-        } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && furnitureLevels === undefined && group === undefined && beforePiece === undefined) {
-            return <any>this.addFurniture$java_util_List(furniture);
-        } else throw new Error('invalid overload');
-    }
-
-    public addFurniture$java_util_List(furniture: Array<HomePieceOfFurniture>) {
-        super.addFurniture(furniture);
-        if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()){
+    /**
+     * Adds the furniture and binds the doors and windows among them to the walls that hold them.
+     * @java addFurniture(java.util.List)
+     */
+    public addFurniture(furniture: HomePieceOfFurniture[], beforePiece: HomePieceOfFurniture | null = null): void {
+        super.addFurniture(furniture, beforePiece);
+        if (arguments.length === 1 && this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()) {
             const wallsArea: java.awt.geom.Area = this.getWallsArea(false);
             for(let index = 0; index < furniture.length; index++) {
                 let piece = furniture[index];
@@ -5757,23 +5684,6 @@ class PlanController extends FurnitureController implements Controller {
             const roomsLevel: Level = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel();
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.RoomsCreationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, newRooms, roomsIndex, roomsLevel, newBasePlanLocked));
         }
-    }
-
-    /**
-     * Posts an undoable new room operation, about <code>newRooms</code>.
-     * @param {com.eteks.sweethome3d.model.Room[]} newRooms
-     * @param {int[]} roomsIndex
-     * @param {*[]} oldSelectedItems
-     * @param {boolean} oldBasePlanLocked
-     * @param {boolean} oldAllLevelsSelection
-     * @private
-     */
-    public postCreateRooms(newRooms?: any, roomsIndex?: any, oldSelectedItems?: any, oldBasePlanLocked?: any, oldAllLevelsSelection?: any) {
-        if (((newRooms != null && newRooms instanceof <any>Array && (newRooms.length == 0 || newRooms[0] == null ||(newRooms[0] != null && newRooms[0] instanceof <any>Room))) || newRooms === null) && ((roomsIndex != null && roomsIndex instanceof <any>Array && (roomsIndex.length == 0 || roomsIndex[0] == null ||(typeof roomsIndex[0] === 'number'))) || roomsIndex === null) && ((oldSelectedItems != null && (oldSelectedItems instanceof Array)) || oldSelectedItems === null) && ((typeof oldBasePlanLocked === 'boolean') || oldBasePlanLocked === null) && ((typeof oldAllLevelsSelection === 'boolean') || oldAllLevelsSelection === null)) {
-            return <any>this.postCreateRooms$com_eteks_sweethome3d_model_Room_A$int_A$java_util_List$boolean$boolean(newRooms, roomsIndex, oldSelectedItems, oldBasePlanLocked, oldAllLevelsSelection);
-        } else if (((newRooms != null && (newRooms instanceof Array)) || newRooms === null) && ((roomsIndex != null && (roomsIndex instanceof Array)) || roomsIndex === null) && ((typeof oldSelectedItems === 'boolean') || oldSelectedItems === null) && ((typeof oldBasePlanLocked === 'boolean') || oldBasePlanLocked === null) && oldAllLevelsSelection === undefined) {
-            return <any>this.postCreateRooms$java_util_List$java_util_List$boolean$boolean(newRooms, roomsIndex, oldSelectedItems, oldBasePlanLocked);
-        } else throw new Error('invalid overload');
     }
 
     postCreateRooms$java_util_List$java_util_List$boolean$boolean(rooms: Array<Room>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
@@ -5930,23 +5840,6 @@ class PlanController extends FurnitureController implements Controller {
             const polylinesLevel: Level = this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel();
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.PolylinesCreationUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, oldSelection, oldBasePlanLocked, oldAllLevelsSelection, newPolylines, polylinesIndex, polylinesLevel, newBasePlanLocked));
         }
-    }
-
-    /**
-     * Posts an undoable new polyline operation about <code>newPolylines</code>.
-     * @param {com.eteks.sweethome3d.model.Polyline[]} newPolylines
-     * @param {int[]} polylinesIndex
-     * @param {*[]} oldSelectedItems
-     * @param {boolean} oldBasePlanLocked
-     * @param {boolean} oldAllLevelsSelection
-     * @private
-     */
-    public postCreatePolylines(newPolylines?: any, polylinesIndex?: any, oldSelectedItems?: any, oldBasePlanLocked?: any, oldAllLevelsSelection?: any) {
-        if (((newPolylines != null && newPolylines instanceof <any>Array && (newPolylines.length == 0 || newPolylines[0] == null ||(newPolylines[0] != null && newPolylines[0] instanceof <any>Polyline))) || newPolylines === null) && ((polylinesIndex != null && polylinesIndex instanceof <any>Array && (polylinesIndex.length == 0 || polylinesIndex[0] == null ||(typeof polylinesIndex[0] === 'number'))) || polylinesIndex === null) && ((oldSelectedItems != null && (oldSelectedItems instanceof Array)) || oldSelectedItems === null) && ((typeof oldBasePlanLocked === 'boolean') || oldBasePlanLocked === null) && ((typeof oldAllLevelsSelection === 'boolean') || oldAllLevelsSelection === null)) {
-            return <any>this.postCreatePolylines$com_eteks_sweethome3d_model_Polyline_A$int_A$java_util_List$boolean$boolean(newPolylines, polylinesIndex, oldSelectedItems, oldBasePlanLocked, oldAllLevelsSelection);
-        } else if (((newPolylines != null && (newPolylines instanceof Array)) || newPolylines === null) && ((polylinesIndex != null && (polylinesIndex instanceof Array)) || polylinesIndex === null) && ((typeof oldSelectedItems === 'boolean') || oldSelectedItems === null) && ((typeof oldBasePlanLocked === 'boolean') || oldBasePlanLocked === null) && oldAllLevelsSelection === undefined) {
-            return <any>this.postCreatePolylines$java_util_List$java_util_List$boolean$boolean(newPolylines, polylinesIndex, oldSelectedItems, oldBasePlanLocked);
-        } else throw new Error('invalid overload');
     }
 
     postCreatePolylines$java_util_List$java_util_List$boolean$boolean(polylines: Array<Polyline>, oldSelection: Array<Selectable>, basePlanLocked: boolean, allLevelsSelection: boolean) {
@@ -6179,7 +6072,7 @@ class PlanController extends FurnitureController implements Controller {
         }
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.beginUpdate();
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DuplicationStartUndoableEdit(this, /* toArray */oldSelection.slice(0), allLevelsSelection));
-        this.addFurniture$java_util_List(furniture);
+        this.addFurniture(furniture);
         const emptyList: Array<Selectable> = /* emptyList */[];
         this.postCreateWalls(Home.getWallsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.postCreateRooms$java_util_List$java_util_List$boolean$boolean(Home.getRoomsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
@@ -6188,7 +6081,7 @@ class PlanController extends FurnitureController implements Controller {
         this.postCreateLabels(Home.getLabelsSubList(items), emptyList, basePlanLocked, allLevelsSelection);
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.DuplicationEndUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, /* toArray */items.slice(0)));
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.endUpdate();
-        this.selectItems$java_util_List(items);
+        this.selectItems(items);
     }
 
     /**
@@ -7670,12 +7563,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], room: Room, index: number, x: number, y: number) {
             super(preferences, PlanController, "undoAddRoomPointName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.index === undefined) { this.index = 0; }
-            if (this.x === undefined) { this.x = 0; }
-            if (this.y === undefined) { this.y = 0; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.room = room;
@@ -7690,7 +7577,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.removePoint(this.index);
-            this.controller.selectAndShowItems$java_util_List(/* asList */this.oldSelection.slice(0));
+            this.controller.selectAndShowItems(/* asList */this.oldSelection.slice(0));
         }
 
         /**
@@ -7699,7 +7586,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.addPoint(this.x, this.y, this.index);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomPointAdditionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointAdditionUndoableEdit";
@@ -7734,12 +7621,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], room: Room, index: number, xPoint: number, yPoint: number) {
             super(preferences, PlanController, "undoDeleteRoomPointName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.index === undefined) { this.index = 0; }
-            if (this.xPoint === undefined) { this.xPoint = 0; }
-            if (this.yPoint === undefined) { this.yPoint = 0; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.room = room;
@@ -7754,7 +7635,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.addPoint(this.xPoint, this.yPoint, this.index);
-            this.controller.selectAndShowItems$java_util_List(/* asList */this.oldSelection.slice(0));
+            this.controller.selectAndShowItems(/* asList */this.oldSelection.slice(0));
         }
 
         /**
@@ -7763,7 +7644,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.removePoint(this.index);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomPointDeletionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointDeletionUndoableEdit";
@@ -7795,11 +7676,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], room: Room, oldPoints: number[][], newPoints: number[][]) {
             super(preferences, PlanController, "undoRecomputeRoomPointsName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.oldPoints === undefined) { this.oldPoints = null; }
-            if (this.newPoints === undefined) { this.newPoints = null; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.room = room;
@@ -7813,7 +7689,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.setPoints(this.oldPoints);
-            this.controller.selectAndShowItems$java_util_List(/* asList */this.oldSelection.slice(0));
+            this.controller.selectAndShowItems(/* asList */this.oldSelection.slice(0));
         }
 
         /**
@@ -7822,7 +7698,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.setPoints(this.newPoints);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomPointsModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomPointsModificationUndoableEdit";
@@ -7850,10 +7726,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, home: Home, allLevelsSelection: boolean, selectedItems: Selectable[]) {
             super();
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.home === undefined) { this.home = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.selectedItems === undefined) { this.selectedItems = null; }
             this.controller = controller;
             this.home = home;
             this.allLevelsSelection = allLevelsSelection;
@@ -7895,8 +7767,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, home: Home) {
             super();
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.home === undefined) { this.home = null; }
             this.controller = controller;
             this.home = home;
         }
@@ -7968,21 +7838,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, basePlanLocked: boolean, allLevelsSelection: boolean, deletedItems: Selectable[], joinedDeletedWalls: PlanController.JoinedWall[], rooms: Room[], roomsIndices: number[], roomsLevels: Level[], dimensionLines: DimensionLine[], dimensionLinesLevels: Level[], polylines: Polyline[], polylinesIndices: number[], polylinesLevels: Level[], labels: Label[], labelsLevels: Level[]) {
             super(preferences, PlanController, "undoDeleteSelectionName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.deletedItems === undefined) { this.deletedItems = null; }
-            if (this.joinedDeletedWalls === undefined) { this.joinedDeletedWalls = null; }
-            if (this.rooms === undefined) { this.rooms = null; }
-            if (this.roomsIndices === undefined) { this.roomsIndices = null; }
-            if (this.roomsLevels === undefined) { this.roomsLevels = null; }
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; }
-            if (this.dimensionLinesLevels === undefined) { this.dimensionLinesLevels = null; }
-            if (this.polylines === undefined) { this.polylines = null; }
-            if (this.polylinesIndices === undefined) { this.polylinesIndices = null; }
-            if (this.polylinesLevels === undefined) { this.polylinesLevels = null; }
-            if (this.labels === undefined) { this.labels = null; }
-            if (this.labelsLevels === undefined) { this.labelsLevels = null; }
             this.controller = controller;
             this.basePlanLocked = basePlanLocked;
             this.allLevelsSelection = allLevelsSelection;
@@ -8018,7 +7873,7 @@ namespace PlanController {
          */
         public redo() {
             super.redo();
-            this.controller.selectItems$java_util_List(/* asList */this.deletedItems.slice(0));
+            this.controller.selectItems(/* asList */this.deletedItems.slice(0));
             this.controller.doDeleteWalls(this.joinedDeletedWalls, this.basePlanLocked);
             this.controller.doDeleteRooms(this.rooms, this.basePlanLocked);
             this.controller.doDeleteDimensionLines(this.dimensionLines, this.basePlanLocked);
@@ -8043,8 +7898,6 @@ namespace PlanController {
 
         constructor(home: Home, preferences: any, items: Selectable[]) {
             super(preferences, PlanController, "undoAddItemsName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.items === undefined) { this.items = null; }
             this.home = home;
             this.items = items;
         }
@@ -8089,12 +7942,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, joinedNewWalls: PlanController.JoinedWall[], newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateWallsName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.joinedNewWalls === undefined) { this.joinedNewWalls = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -8159,14 +8006,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newRooms: Room[], roomsIndex: number[], roomsLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateRoomsName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.newRooms === undefined) { this.newRooms = null; }
-            if (this.roomsIndex === undefined) { this.roomsIndex = null; }
-            if (this.roomsLevel === undefined) { this.roomsLevel = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -8230,13 +8069,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, dimensionLines: DimensionLine[], dimensionLinesLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateDimensionLinesName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; }
-            if (this.dimensionLinesLevel === undefined) { this.dimensionLinesLevel = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -8302,14 +8134,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, newPolylines: Polyline[], polylinesIndex: number[], polylinesLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreatePolylinesName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.newPolylines === undefined) { this.newPolylines = null; }
-            if (this.polylinesIndex === undefined) { this.polylinesIndex = null; }
-            if (this.polylinesLevel === undefined) { this.polylinesLevel = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -8335,7 +8159,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.doAddPolylines(this.newPolylines, this.polylinesIndex, null, this.polylinesLevel, this.newBasePlanLocked);
-            this.controller.selectAndShowItems$java_util_List(/* asList */this.newPolylines.slice(0));
+            this.controller.selectAndShowItems(/* asList */this.newPolylines.slice(0));
         }
     }
     PolylinesCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylinesCreationUndoableEdit";
@@ -8373,13 +8197,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, labels: Label[], labelsLevel: Level, newBasePlanLocked: boolean) {
             super(preferences, PlanController, "undoCreateLabelsName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.labels === undefined) { this.labels = null; }
-            if (this.labelsLevel === undefined) { this.labelsLevel = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -8433,10 +8250,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldAngle: number, label: Label, newAngle: number) {
             super(preferences, PlanController, "undoLabelRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldAngle === undefined) { this.oldAngle = 0; }
-            if (this.label === undefined) { this.label = null; }
-            if (this.newAngle === undefined) { this.newAngle = 0; }
             this.controller = controller;
             this.oldAngle = oldAngle;
             this.label = label;
@@ -8449,7 +8262,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.label.setAngle(this.oldAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.label].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.label].slice(0));
         }
 
         /**
@@ -8458,7 +8271,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.label.setAngle(this.newAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.label].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.label].slice(0));
         }
     }
     LabelRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelRotationUndoableEdit";
@@ -8487,10 +8300,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldElevation: number, label: Label, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoLabelRaiseName" : "undoLabelLowerName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldElevation === undefined) { this.oldElevation = 0; }
-            if (this.label === undefined) { this.label = null; }
-            if (this.newElevation === undefined) { this.newElevation = 0; }
             this.controller = controller;
             this.oldElevation = oldElevation;
             this.label = label;
@@ -8503,7 +8312,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.label.setElevation(this.oldElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.label].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.label].slice(0));
         }
 
         /**
@@ -8512,7 +8321,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.label.setElevation(this.newElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.label].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.label].slice(0));
         }
     }
     LabelElevationModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LabelElevationModificationUndoableEdit";
@@ -8547,12 +8356,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldSelection: Selectable[], allLevelsSelection: boolean, items: Selectable[], dx: number, dy: number) {
             super(preferences, PlanController, "undoMoveSelectionName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.itemsArray === undefined) { this.itemsArray = null; }
-            if (this.dx === undefined) { this.dx = 0; }
-            if (this.dy === undefined) { this.dy = 0; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.allLevelsSelection = allLevelsSelection;
@@ -8624,17 +8427,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldAngle: number, oldDepth: number, oldElevation: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, dx: number, dy: number, newAngle: number, newDepth: number, newElevation: number) {
             super(preferences, PlanController, "undoMoveSelectionName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldAngle === undefined) { this.oldAngle = 0; }
-            if (this.oldDepth === undefined) { this.oldDepth = 0; }
-            if (this.oldElevation === undefined) { this.oldElevation = 0; }
-            if (this.oldDoorOrWindowBoundToWall === undefined) { this.oldDoorOrWindowBoundToWall = false; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.dx === undefined) { this.dx = 0; }
-            if (this.dy === undefined) { this.dy = 0; }
-            if (this.newAngle === undefined) { this.newAngle = 0; }
-            if (this.newDepth === undefined) { this.newDepth = 0; }
-            if (this.newElevation === undefined) { this.newElevation = 0; }
             this.controller = controller;
             this.oldAngle = oldAngle;
             this.oldDepth = oldDepth;
@@ -8662,7 +8454,7 @@ namespace PlanController {
             if (this.piece != null && this.piece instanceof <any>HomeDoorOrWindow){
                 (<HomeDoorOrWindow>this.piece).setBoundToWall(this.oldDoorOrWindowBoundToWall);
             }
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -8676,7 +8468,7 @@ namespace PlanController {
                 this.piece.setDepth(this.newDepth);
             }
             this.piece.setElevation(this.newElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurnitureMovingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureMovingUndoableEdit";
@@ -8701,9 +8493,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, oldSelection: Selectable[], allLevelsSelection: boolean) {
             super();
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
             this.controller = controller;
             this.oldSelection = oldSelection;
             this.allLevelsSelection = allLevelsSelection;
@@ -8737,8 +8526,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, items: Selectable[]) {
             super(preferences, PlanController, "undoDuplicateSelectionName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.items === undefined) { this.items = null; }
             this.controller = controller;
             this.items = items;
         }
@@ -8748,7 +8535,7 @@ namespace PlanController {
          */
         public redo() {
             super.redo();
-            this.controller.selectAndShowItems$java_util_List(/* asList */this.items.slice(0));
+            this.controller.selectAndShowItems(/* asList */this.items.slice(0));
         }
     }
     DuplicationEndUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationEndUndoableEdit";
@@ -8786,13 +8573,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, wall: Wall, startPoint: boolean, newX: number, newY: number) {
             super(preferences, PlanController, "undoWallResizeName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldX === undefined) { this.oldX = 0; }
-            if (this.oldY === undefined) { this.oldY = 0; }
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.startPoint === undefined) { this.startPoint = false; }
-            if (this.newX === undefined) { this.newX = 0; }
-            if (this.newY === undefined) { this.newY = 0; }
             this.controller = controller;
             this.oldX = oldX;
             this.oldY = oldY;
@@ -8808,7 +8588,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             PlanController.moveWallPoint(this.wall, this.oldX, this.oldY, this.startPoint);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.wall].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.wall].slice(0));
         }
 
         /**
@@ -8817,7 +8597,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             PlanController.moveWallPoint(this.wall, this.newX, this.newY, this.startPoint);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.wall].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.wall].slice(0));
         }
     }
     WallResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallResizingUndoableEdit";
@@ -8846,10 +8626,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldArcExtent: number, wall: Wall, newArcExtent: number) {
             super(preferences, PlanController, "undoWallArcExtentName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldArcExtent === undefined) { this.oldArcExtent = null; }
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.newArcExtent === undefined) { this.newArcExtent = null; }
             this.controller = controller;
             this.oldArcExtent = oldArcExtent;
             this.wall = wall;
@@ -8862,7 +8638,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.wall.setArcExtent(this.oldArcExtent);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.wall].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.wall].slice(0));
         }
 
         /**
@@ -8871,7 +8647,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.wall.setArcExtent(this.newArcExtent);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.wall].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.wall].slice(0));
         }
     }
     WallArcExtentModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.WallArcExtentModificationUndoableEdit";
@@ -8909,13 +8685,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, room: Room, pointIndex: number, newX: number, newY: number) {
             super(preferences, PlanController, "undoRoomResizeName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldX === undefined) { this.oldX = 0; }
-            if (this.oldY === undefined) { this.oldY = 0; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.pointIndex === undefined) { this.pointIndex = 0; }
-            if (this.newX === undefined) { this.newX = 0; }
-            if (this.newY === undefined) { this.newY = 0; }
             this.controller = controller;
             this.oldX = oldX;
             this.oldY = oldY;
@@ -8931,7 +8700,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             PlanController.moveRoomPoint(this.room, this.oldX, this.oldY, this.pointIndex);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
 
         /**
@@ -8940,7 +8709,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             PlanController.moveRoomPoint(this.room, this.newX, this.newY, this.pointIndex);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomResizingUndoableEdit";
@@ -8975,12 +8744,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldNameXOffset: number, oldNameYOffset: number, room: Room, newNameXOffset: number, newNameYOffset: number) {
             super(preferences, PlanController, "undoRoomNameOffsetName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldNameXOffset === undefined) { this.oldNameXOffset = 0; }
-            if (this.oldNameYOffset === undefined) { this.oldNameYOffset = 0; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.newNameXOffset === undefined) { this.newNameXOffset = 0; }
-            if (this.newNameYOffset === undefined) { this.newNameYOffset = 0; }
             this.controller = controller;
             this.oldNameXOffset = oldNameXOffset;
             this.oldNameYOffset = oldNameYOffset;
@@ -8996,7 +8759,7 @@ namespace PlanController {
             super.undo();
             this.room.setNameXOffset(this.oldNameXOffset);
             this.room.setNameYOffset(this.oldNameYOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
 
         /**
@@ -9006,7 +8769,7 @@ namespace PlanController {
             super.redo();
             this.room.setNameXOffset(this.newNameXOffset);
             this.room.setNameYOffset(this.newNameYOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomNameOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameOffsetModificationUndoableEdit";
@@ -9035,10 +8798,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldNameAngle: number, room: Room, newNameAngle: number) {
             super(preferences, PlanController, "undoRoomNameRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldNameAngle === undefined) { this.oldNameAngle = 0; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.newNameAngle === undefined) { this.newNameAngle = 0; }
             this.controller = controller;
             this.oldNameAngle = oldNameAngle;
             this.room = room;
@@ -9051,7 +8810,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.setNameAngle(this.oldNameAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
 
         /**
@@ -9060,7 +8819,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.setNameAngle(this.newNameAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomNameRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomNameRotationUndoableEdit";
@@ -9095,12 +8854,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldAreaXOffset: number, oldAreaYOffset: number, room: Room, newAreaXOffset: number, newAreaYOffset: number) {
             super(preferences, PlanController, "undoRoomAreaOffsetName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldAreaXOffset === undefined) { this.oldAreaXOffset = 0; }
-            if (this.oldAreaYOffset === undefined) { this.oldAreaYOffset = 0; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.newAreaXOffset === undefined) { this.newAreaXOffset = 0; }
-            if (this.newAreaYOffset === undefined) { this.newAreaYOffset = 0; }
             this.controller = controller;
             this.oldAreaXOffset = oldAreaXOffset;
             this.oldAreaYOffset = oldAreaYOffset;
@@ -9116,7 +8869,7 @@ namespace PlanController {
             super.undo();
             this.room.setAreaXOffset(this.oldAreaXOffset);
             this.room.setAreaYOffset(this.oldAreaYOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
 
         /**
@@ -9126,7 +8879,7 @@ namespace PlanController {
             super.redo();
             this.room.setAreaXOffset(this.newAreaXOffset);
             this.room.setAreaYOffset(this.newAreaYOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomAreaOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaOffsetModificationUndoableEdit";
@@ -9155,10 +8908,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldAreaAngle: number, room: Room, newAreaAngle: number) {
             super(preferences, PlanController, "undoRoomAreaRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldAreaAngle === undefined) { this.oldAreaAngle = 0; }
-            if (this.room === undefined) { this.room = null; }
-            if (this.newAreaAngle === undefined) { this.newAreaAngle = 0; }
             this.controller = controller;
             this.oldAreaAngle = oldAreaAngle;
             this.room = room;
@@ -9171,7 +8920,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.room.setAreaAngle(this.oldAreaAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
 
         /**
@@ -9180,7 +8929,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.room.setAreaAngle(this.newAreaAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.room].slice(0));
         }
     }
     RoomAreaRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.RoomAreaRotationUndoableEdit";
@@ -9212,11 +8961,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldAngle: number, oldDoorOrWindowBoundToWall: boolean, piece: HomePieceOfFurniture, newAngle: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldAngle === undefined) { this.oldAngle = 0; }
-            if (this.oldDoorOrWindowBoundToWall === undefined) { this.oldDoorOrWindowBoundToWall = false; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.newAngle === undefined) { this.newAngle = 0; }
             this.controller = controller;
             this.oldAngle = oldAngle;
             this.oldDoorOrWindowBoundToWall = oldDoorOrWindowBoundToWall;
@@ -9233,7 +8977,7 @@ namespace PlanController {
             if (this.piece != null && this.piece instanceof <any>HomeDoorOrWindow){
                 (<HomeDoorOrWindow>this.piece).setBoundToWall(this.oldDoorOrWindowBoundToWall);
             }
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -9242,7 +8986,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.piece.setAngle(this.newAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurnitureRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRotationUndoableEdit";
@@ -9289,16 +9033,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldPitch: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newPitch: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldPitch === undefined) { this.oldPitch = 0; }
-            if (this.oldWidthInPlan === undefined) { this.oldWidthInPlan = 0; }
-            if (this.oldDepthInPlan === undefined) { this.oldDepthInPlan = 0; }
-            if (this.oldHeightInPlan === undefined) { this.oldHeightInPlan = 0; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.newPitch === undefined) { this.newPitch = 0; }
-            if (this.newWidthInPlan === undefined) { this.newWidthInPlan = 0; }
-            if (this.newDepthInPlan === undefined) { this.newDepthInPlan = 0; }
-            if (this.newHeightInPlan === undefined) { this.newHeightInPlan = 0; }
             this.controller = controller;
             this.oldPitch = oldPitch;
             this.oldWidthInPlan = oldWidthInPlan;
@@ -9317,7 +9051,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.setPieceOfFurniturePitch(this.piece, this.oldPitch, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -9326,7 +9060,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.setPieceOfFurniturePitch(this.piece, this.newPitch, this.newWidthInPlan, this.newDepthInPlan, this.newHeightInPlan);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurniturePitchRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurniturePitchRotationUndoableEdit";
@@ -9373,16 +9107,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldRoll: number, oldWidthInPlan: number, oldDepthInPlan: number, oldHeightInPlan: number, piece: HomePieceOfFurniture, newRoll: number, newWidthInPlan: number, newDepthInPlan: number, newHeightInPlan: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldRoll === undefined) { this.oldRoll = 0; }
-            if (this.oldWidthInPlan === undefined) { this.oldWidthInPlan = 0; }
-            if (this.oldDepthInPlan === undefined) { this.oldDepthInPlan = 0; }
-            if (this.oldHeightInPlan === undefined) { this.oldHeightInPlan = 0; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.newRoll === undefined) { this.newRoll = 0; }
-            if (this.newWidthInPlan === undefined) { this.newWidthInPlan = 0; }
-            if (this.newDepthInPlan === undefined) { this.newDepthInPlan = 0; }
-            if (this.newHeightInPlan === undefined) { this.newHeightInPlan = 0; }
             this.controller = controller;
             this.oldRoll = oldRoll;
             this.oldWidthInPlan = oldWidthInPlan;
@@ -9401,7 +9125,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.setPieceOfFurnitureRoll(this.piece, this.oldRoll, this.oldWidthInPlan, this.oldDepthInPlan, this.oldHeightInPlan);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -9410,7 +9134,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.controller.setPieceOfFurnitureRoll(this.piece, this.newRoll, this.newWidthInPlan, this.newDepthInPlan, this.newHeightInPlan);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurnitureRollRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureRollRotationUndoableEdit";
@@ -9439,10 +9163,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldElevation: number, piece: HomePieceOfFurniture, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoPieceOfFurnitureRaiseName" : "undoPieceOfFurnitureLowerName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldElevation === undefined) { this.oldElevation = 0; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.newElevation === undefined) { this.newElevation = 0; }
             this.controller = controller;
             this.oldElevation = oldElevation;
             this.piece = piece;
@@ -9455,7 +9175,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.piece.setElevation(this.oldElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -9464,7 +9184,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.piece.setElevation(this.newElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurnitureElevationModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureElevationModificationUndoableEdit";
@@ -9506,14 +9226,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, presentationNameKey: string, doorOrWindowBoundToWall: boolean, resizedPiece: PlanController.ResizedPieceOfFurniture, newX: number, newY: number, newWidth: number, newDepth: number, newHeight: number) {
             super(preferences, PlanController, presentationNameKey);
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.doorOrWindowBoundToWall === undefined) { this.doorOrWindowBoundToWall = false; }
-            if (this.resizedPiece === undefined) { this.resizedPiece = null; }
-            if (this.newX === undefined) { this.newX = 0; }
-            if (this.newY === undefined) { this.newY = 0; }
-            if (this.newWidth === undefined) { this.newWidth = 0; }
-            if (this.newDepth === undefined) { this.newDepth = 0; }
-            if (this.newHeight === undefined) { this.newHeight = 0; }
             this.controller = controller;
             this.doorOrWindowBoundToWall = doorOrWindowBoundToWall;
             this.resizedPiece = resizedPiece;
@@ -9530,7 +9242,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.controller.resetPieceOfFurnitureSize(this.resizedPiece);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.resizedPiece.getPieceOfFurniture()].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.resizedPiece.getPieceOfFurniture()].slice(0));
         }
 
         /**
@@ -9545,7 +9257,7 @@ namespace PlanController {
             if (piece != null && piece instanceof <any>HomeDoorOrWindow){
                 (<HomeDoorOrWindow>piece).setBoundToWall(this.doorOrWindowBoundToWall);
             }
-            this.controller.selectAndShowItems$java_util_List(/* asList */[piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[piece].slice(0));
         }
     }
     PieceOfFurnitureResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureResizingUndoableEdit";
@@ -9574,10 +9286,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldPower: number, light: HomeLight, newPower: number) {
             super(preferences, PlanController, "undoLightPowerModificationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldPower === undefined) { this.oldPower = 0; }
-            if (this.light === undefined) { this.light = null; }
-            if (this.newPower === undefined) { this.newPower = 0; }
             this.controller = controller;
             this.oldPower = oldPower;
             this.light = light;
@@ -9590,7 +9298,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.light.setPower(this.oldPower);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.light].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.light].slice(0));
         }
 
         /**
@@ -9599,7 +9307,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.light.setPower(this.newPower);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.light].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.light].slice(0));
         }
     }
     LightPowerModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.LightPowerModificationUndoableEdit";
@@ -9634,12 +9342,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldNameXOffset: number, oldNameYOffset: number, piece: HomePieceOfFurniture, newNameXOffset: number, newNameYOffset: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureNameOffsetName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldNameXOffset === undefined) { this.oldNameXOffset = 0; }
-            if (this.oldNameYOffset === undefined) { this.oldNameYOffset = 0; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.newNameXOffset === undefined) { this.newNameXOffset = 0; }
-            if (this.newNameYOffset === undefined) { this.newNameYOffset = 0; }
             this.controller = controller;
             this.oldNameXOffset = oldNameXOffset;
             this.oldNameYOffset = oldNameYOffset;
@@ -9655,7 +9357,7 @@ namespace PlanController {
             super.undo();
             this.piece.setNameXOffset(this.oldNameXOffset);
             this.piece.setNameYOffset(this.oldNameYOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -9665,7 +9367,7 @@ namespace PlanController {
             super.redo();
             this.piece.setNameXOffset(this.newNameXOffset);
             this.piece.setNameYOffset(this.newNameYOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurnitureNameOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameOffsetModificationUndoableEdit";
@@ -9694,10 +9396,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldNameAngle: number, piece: HomePieceOfFurniture, newNameAngle: number) {
             super(preferences, PlanController, "undoPieceOfFurnitureNameRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldNameAngle === undefined) { this.oldNameAngle = 0; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.newNameAngle === undefined) { this.newNameAngle = 0; }
             this.controller = controller;
             this.oldNameAngle = oldNameAngle;
             this.piece = piece;
@@ -9710,7 +9408,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.piece.setNameAngle(this.oldNameAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
 
         /**
@@ -9719,7 +9417,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.piece.setNameAngle(this.newNameAngle);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.piece].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.piece].slice(0));
         }
     }
     PieceOfFurnitureNameRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PieceOfFurnitureNameRotationUndoableEdit";
@@ -9760,14 +9458,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, dimensionLine: DimensionLine, newX: number, newY: number, startPoint: boolean, reversed: boolean) {
             super(preferences, PlanController, "undoDimensionLineResizeName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldX === undefined) { this.oldX = 0; }
-            if (this.oldY === undefined) { this.oldY = 0; }
-            if (this.dimensionLine === undefined) { this.dimensionLine = null; }
-            if (this.newX === undefined) { this.newX = 0; }
-            if (this.newY === undefined) { this.newY = 0; }
-            if (this.startPoint === undefined) { this.startPoint = false; }
-            if (this.reversed === undefined) { this.reversed = false; }
             this.controller = controller;
             this.oldX = oldX;
             this.oldY = oldY;
@@ -9789,7 +9479,7 @@ namespace PlanController {
             } else {
                 PlanController.moveDimensionLinePoint(this.dimensionLine, this.oldX, this.oldY, this.startPoint);
             }
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
 
         /**
@@ -9803,7 +9493,7 @@ namespace PlanController {
             } else {
                 PlanController.moveDimensionLinePoint(this.dimensionLine, this.newX, this.newY, this.startPoint);
             }
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
     }
     DimensionLineResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineResizingUndoableEdit";
@@ -9832,10 +9522,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldOffset: number, dimensionLine: DimensionLine, newOffset: number) {
             super(preferences, PlanController, "undoDimensionLineOffsetName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldOffset === undefined) { this.oldOffset = 0; }
-            if (this.dimensionLine === undefined) { this.dimensionLine = null; }
-            if (this.newOffset === undefined) { this.newOffset = 0; }
             this.controller = controller;
             this.oldOffset = oldOffset;
             this.dimensionLine = dimensionLine;
@@ -9848,7 +9534,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setOffset(this.oldOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
 
         /**
@@ -9857,7 +9543,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.dimensionLine.setOffset(this.newOffset);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
     }
     DimensionLineOffsetModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineOffsetModificationUndoableEdit";
@@ -9886,10 +9572,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldPitch: number, dimensionLine: DimensionLine, newPitch: number) {
             super(preferences, PlanController, "undoDimensionLineRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldPitch === undefined) { this.oldPitch = 0; }
-            if (this.dimensionLine === undefined) { this.dimensionLine = null; }
-            if (this.newPitch === undefined) { this.newPitch = 0; }
             this.controller = controller;
             this.oldPitch = oldPitch;
             this.dimensionLine = dimensionLine;
@@ -9902,7 +9584,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setPitch(this.oldPitch);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
 
         /**
@@ -9911,7 +9593,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.dimensionLine.setPitch(this.newPitch);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
     }
     DimensionLinePitchRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLinePitchRotationUndoableEdit";
@@ -9940,10 +9622,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldHeight: number, dimensionLine: DimensionLine, newHeight: number) {
             super(preferences, PlanController, "undoDimensionLineHeightResizeName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldHeight === undefined) { this.oldHeight = 0; }
-            if (this.dimensionLine === undefined) { this.dimensionLine = null; }
-            if (this.newHeight === undefined) { this.newHeight = 0; }
             this.controller = controller;
             this.oldHeight = oldHeight;
             this.dimensionLine = dimensionLine;
@@ -9956,7 +9634,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setElevationEnd(this.dimensionLine.getElevationStart() + this.oldHeight);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
 
         /**
@@ -9965,7 +9643,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.dimensionLine.setElevationEnd(this.dimensionLine.getElevationStart() + this.newHeight);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
     }
     DimensionLineHeightResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineHeightResizingUndoableEdit";
@@ -9994,10 +9672,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldElevation: number, dimensionLine: DimensionLine, newElevation: number) {
             super(preferences, PlanController, oldElevation < newElevation ? "undoDimensionLineRaiseName" : "undoDimensionLineLowerName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldElevation === undefined) { this.oldElevation = 0; }
-            if (this.dimensionLine === undefined) { this.dimensionLine = null; }
-            if (this.newElevation === undefined) { this.newElevation = 0; }
             this.controller = controller;
             this.oldElevation = oldElevation;
             this.dimensionLine = dimensionLine;
@@ -10010,7 +9684,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.dimensionLine.setElevationStart(this.oldElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
 
         /**
@@ -10019,7 +9693,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.dimensionLine.setElevationStart(this.newElevation);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.dimensionLine].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.dimensionLine].slice(0));
         }
     }
     DimensionLineElevationModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.DimensionLineElevationModificationUndoableEdit";
@@ -10057,13 +9731,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldX: number, oldY: number, polyline: Polyline, pointIndex: number, newX: number, newY: number) {
             super(preferences, PlanController, "undoPolylineResizeName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldX === undefined) { this.oldX = 0; }
-            if (this.oldY === undefined) { this.oldY = 0; }
-            if (this.polyline === undefined) { this.polyline = null; }
-            if (this.pointIndex === undefined) { this.pointIndex = 0; }
-            if (this.newX === undefined) { this.newX = 0; }
-            if (this.newY === undefined) { this.newY = 0; }
             this.controller = controller;
             this.oldX = oldX;
             this.oldY = oldY;
@@ -10079,7 +9746,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.polyline.setPoint(this.oldX, this.oldY, this.pointIndex);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.polyline].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.polyline].slice(0));
         }
 
         /**
@@ -10088,7 +9755,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.polyline.setPoint(this.newX, this.newY, this.pointIndex);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.polyline].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.polyline].slice(0));
         }
     }
     PolylineResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.PolylineResizingUndoableEdit";
@@ -10117,10 +9784,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldNorthDirection: number, compass: Compass, newNorthDirection: number) {
             super(preferences, PlanController, "undoCompassRotationName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldNorthDirection === undefined) { this.oldNorthDirection = 0; }
-            if (this.compass === undefined) { this.compass = null; }
-            if (this.newNorthDirection === undefined) { this.newNorthDirection = 0; }
             this.controller = controller;
             this.compass = compass;
             this.newNorthDirection = newNorthDirection;
@@ -10133,7 +9796,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.compass.setNorthDirection(this.oldNorthDirection);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.compass].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.compass].slice(0));
         }
 
         /**
@@ -10142,7 +9805,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.compass.setNorthDirection(this.newNorthDirection);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.compass].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.compass].slice(0));
         }
     }
     CompassRotationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassRotationUndoableEdit";
@@ -10171,10 +9834,6 @@ namespace PlanController {
 
         public constructor(controller: PlanController, preferences: any, oldDiameter: number, compass: Compass, newDiameter: number) {
             super(preferences, PlanController, "undoCompassResizeName");
-            if (this.controller === undefined) { this.controller = null; }
-            if (this.oldDiameter === undefined) { this.oldDiameter = 0; }
-            if (this.compass === undefined) { this.compass = null; }
-            if (this.newDiameter === undefined) { this.newDiameter = 0; }
             this.controller = controller;
             this.oldDiameter = oldDiameter;
             this.compass = compass;
@@ -10187,7 +9846,7 @@ namespace PlanController {
         public undo() {
             super.undo();
             this.compass.setDiameter(this.oldDiameter);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.compass].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.compass].slice(0));
         }
 
         /**
@@ -10196,7 +9855,7 @@ namespace PlanController {
         public redo() {
             super.redo();
             this.compass.setDiameter(this.newDiameter);
-            this.controller.selectAndShowItems$java_util_List(/* asList */[this.compass].slice(0));
+            this.controller.selectAndShowItems(/* asList */[this.compass].slice(0));
         }
     }
     CompassResizingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PlanController.CompassResizingUndoableEdit";
@@ -11324,7 +10983,7 @@ namespace PlanController {
             this.toggleMagnetism(this.__parent.wasMagnetismToggledLastMousePress());
             this.selectionUpdateNeeded = /* disjoint */((c1, c2) => { for(let i=0;i<c1.length;i++) { if(c2.indexOf(<any>c1[i])>=0) return false; } return true; } )(selectableItemsAndGroupsFurnitureUnderCursor, this.oldSelection);
             if (this.selectionUpdateNeeded && this.__parent.getPointerTypeLastMousePress() !== View.PointerType.TOUCH){
-                this.__parent.selectItem(this.__parent.getSelectableItemAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), false));
+                this.__parent.selectItem(this.__parent.getSelectableItemAt$float$float$boolean(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), false));
             }
             const selectedItems: Array<Selectable> = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems();
             this.movedItems = <any>([]);
@@ -11403,7 +11062,7 @@ namespace PlanController {
                     this.__parent.moveItems(this.movedItems, x - this.xLastMouseMove, y - this.yLastMouseMove);
                 }
                 if (!this.mouseMoved){
-                    this.__parent.selectItems(this.movedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
+                    this.__parent.selectItems$java_util_List$boolean(this.movedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
                 }
                 this.__parent.getView().makePointVisible(x, y);
                 this.xLastMouseMove = x;
@@ -11430,7 +11089,7 @@ namespace PlanController {
                 }
             } else {
                 if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH || !/* disjoint */((c1, c2) => { for(let i=0;i<c1.length;i++) { if(c2.indexOf(<any>c1[i])>=0) return false; } return true; } )(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems(), this.oldSelection)){
-                    const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt(x, y, false);
+                    const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt$float$float$boolean(x, y, false);
                     if (itemUnderCursor != null){
                         this.__parent.selectItem(itemUnderCursor);
                     } else {
@@ -11566,7 +11225,7 @@ namespace PlanController {
                     }
                     this.__parent.getView().setCursor(PlanView.CursorType.MOVE);
                 }
-                this.__parent.selectItems(this.movedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
+                this.__parent.selectItems$java_util_List$boolean(this.movedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
             }
         }
 
@@ -11723,7 +11382,7 @@ namespace PlanController {
          */
         public releaseMouse(x: number, y: number) {
             if (!this.mouseMoved){
-                const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt(x, y, false);
+                const itemUnderCursor: Selectable = this.__parent.getSelectableItemAt$float$float$boolean(x, y, false);
                 if (itemUnderCursor != null){
                     if (/* contains */(this.selectedItemsMousePressed.indexOf(<any>(itemUnderCursor)) >= 0)){
                         this.selectedItemsMousePressed.splice(this.selectedItemsMousePressed.indexOf(itemUnderCursor), 1); // List.remove of an item it contains (V4-T5-10)
@@ -11738,7 +11397,7 @@ namespace PlanController {
                             /* add */(this.selectedItemsMousePressed.push(itemUnderCursor)>0);
                         }
                     }
-                    this.__parent.selectItems(this.selectedItemsMousePressed, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection() && this.__parent.wasShiftDownLastMousePress());
+                    this.__parent.selectItems$java_util_List$boolean(this.selectedItemsMousePressed, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection() && this.__parent.wasShiftDownLastMousePress());
                 }
             }
             this.__parent.setState(this.__parent.getSelectionState());
@@ -11797,7 +11456,7 @@ namespace PlanController {
                     }
                 }
             }
-            this.__parent.selectItems(selectedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection() && shiftDown);
+            this.__parent.selectItems$java_util_List$boolean(selectedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection() && shiftDown);
         }
 
         constructor(__parent: any) {
@@ -18075,7 +17734,7 @@ namespace PlanController {
                 if (points.length < 3){
                     this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.deleteRoom(this.newRoom);
                 } else {
-                    this.__parent.postCreateRooms(/* asList */[this.newRoom].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
+                    this.__parent.postCreateRooms$java_util_List$java_util_List$boolean$boolean(/* asList */[this.newRoom].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 }
             }
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH){
@@ -18666,7 +18325,7 @@ namespace PlanController {
                 if (points.length < 2){
                     this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.deletePolyline(this.newPolyline);
                 } else {
-                    this.__parent.postCreatePolylines(/* asList */[this.newPolyline].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
+                    this.__parent.postCreatePolylines$java_util_List$java_util_List$boolean$boolean(/* asList */[this.newPolyline].slice(0), this.oldSelection, this.oldBasePlanLocked, this.oldAllLevelsSelection);
                 }
             }
             if (this.__parent.getPointerTypeLastMousePress() === View.PointerType.TOUCH){
@@ -19108,7 +18767,7 @@ namespace PlanController {
                 if (!wall.isAtLevel(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedLevel())){
                     const selectedItems: Array<Selectable> = <any>(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems().slice(0));
                     if (/* remove */(a => { let index = a.indexOf(wall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems)){
-                        this.__parent.selectItems(selectedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
+                        this.__parent.selectItems$java_util_List$boolean(selectedItems, this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
                     }
                 }
             }
