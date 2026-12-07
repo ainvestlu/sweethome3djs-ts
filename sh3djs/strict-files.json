@@ -95,6 +95,7 @@
   "sh3djs/src/core/viewcontroller/PageSetupController.ts",
   "sh3djs/src/core/viewcontroller/PhotoController.ts",
   "sh3djs/src/core/viewcontroller/PhotosController.ts",
+  "sh3djs/src/core/viewcontroller/PlanController.ts",
   "sh3djs/src/core/viewcontroller/PlanView.ts",
   "sh3djs/src/core/viewcontroller/PolylineController.ts",
   "sh3djs/src/core/viewcontroller/RoomController.ts",

@@ -31,13 +31,14 @@
 class PlanController extends FurnitureController implements Controller {
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
     public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController";
-    static SCALE_VISUAL_PROPERTY: string = "com.eteks.sweethome3d.SweetHome3D.PlanScale";
+    private static SCALE_VISUAL_PROPERTY: string = "com.eteks.sweethome3d.SweetHome3D.PlanScale";
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     static PIXEL_MARGIN: number = 4;
 
-    static INDICATOR_PIXEL_MARGIN: number = 5;
+    private static INDICATOR_PIXEL_MARGIN: number = 5;
 
-    static WALL_ENDS_PIXEL_MARGIN: number = 2;
+    private static WALL_ENDS_PIXEL_MARGIN: number = 2;
 
     planHome: Home;
 
@@ -49,136 +50,144 @@ class PlanController extends FurnitureController implements Controller {
 
     planUndoSupport: javax.swing.undo.UndoableEditSupport;
 
-    propertyChangeSupport: PropertyChangeSupport;
+    private propertyChangeSupport: PropertyChangeSupport;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     planView: PlanView | null = null;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     selectionListener!: SelectionListener;
 
-    wallChangeListener!: PropertyChangeListener;
+    private wallChangeListener!: PropertyChangeListener;
 
-    furnitureSizeChangeListener!: PropertyChangeListener;
+    private furnitureSizeChangeListener!: PropertyChangeListener;
 
-    selectionState: PlanController.ControllerState;
+    private selectionState: PlanController.ControllerState;
 
-    rectangleSelectionState: PlanController.ControllerState;
+    private rectangleSelectionState: PlanController.ControllerState;
 
-    selectionMoveState: PlanController.ControllerState;
+    private selectionMoveState: PlanController.ControllerState;
 
-    panningState: PlanController.ControllerState;
+    private panningState: PlanController.ControllerState;
 
-    dragAndDropState: PlanController.ControllerState;
+    private dragAndDropState: PlanController.ControllerState;
 
-    wallCreationState: PlanController.ControllerState;
+    private wallCreationState: PlanController.ControllerState;
 
-    wallDrawingState: PlanController.ControllerState;
+    private wallDrawingState: PlanController.ControllerState;
 
-    wallResizeState: PlanController.ControllerState;
+    private wallResizeState: PlanController.ControllerState;
 
-    wallArcExtentState: PlanController.ControllerState;
+    private wallArcExtentState: PlanController.ControllerState;
 
-    pieceOfFurnitureRotationState: PlanController.ControllerState;
+    private pieceOfFurnitureRotationState: PlanController.ControllerState;
 
-    pieceOfFurniturePitchRotationState: PlanController.ControllerState;
+    private pieceOfFurniturePitchRotationState: PlanController.ControllerState;
 
-    pieceOfFurnitureRollRotationState: PlanController.ControllerState;
+    private pieceOfFurnitureRollRotationState: PlanController.ControllerState;
 
-    pieceOfFurnitureElevationState: PlanController.ControllerState;
+    private pieceOfFurnitureElevationState: PlanController.ControllerState;
 
-    pieceOfFurnitureHeightState: PlanController.ControllerState;
+    private pieceOfFurnitureHeightState: PlanController.ControllerState;
 
-    pieceOfFurnitureResizeState: PlanController.ControllerState;
+    private pieceOfFurnitureResizeState: PlanController.ControllerState;
 
-    lightPowerModificationState: PlanController.ControllerState;
+    private lightPowerModificationState: PlanController.ControllerState;
 
-    pieceOfFurnitureNameOffsetState: PlanController.ControllerState;
+    private pieceOfFurnitureNameOffsetState: PlanController.ControllerState;
 
-    pieceOfFurnitureNameRotationState: PlanController.ControllerState;
+    private pieceOfFurnitureNameRotationState: PlanController.ControllerState;
 
-    cameraYawRotationState: PlanController.ControllerState;
+    private cameraYawRotationState: PlanController.ControllerState;
 
-    cameraPitchRotationState: PlanController.ControllerState;
+    private cameraPitchRotationState: PlanController.ControllerState;
 
-    cameraElevationState: PlanController.ControllerState;
+    private cameraElevationState: PlanController.ControllerState;
 
-    dimensionLineCreationState: PlanController.ControllerState;
+    private dimensionLineCreationState: PlanController.ControllerState;
 
-    dimensionLineDrawingState: PlanController.ControllerState;
+    private dimensionLineDrawingState: PlanController.ControllerState;
 
-    dimensionLineResizeState: PlanController.ControllerState;
+    private dimensionLineResizeState: PlanController.ControllerState;
 
-    dimensionLineOffsetState: PlanController.ControllerState;
+    private dimensionLineOffsetState: PlanController.ControllerState;
 
-    dimensionLinePitchRotationState: PlanController.ControllerState;
+    private dimensionLinePitchRotationState: PlanController.ControllerState;
 
-    dimensionLineHeightState: PlanController.ControllerState;
+    private dimensionLineHeightState: PlanController.ControllerState;
 
-    dimensionLineElevationState: PlanController.ControllerState;
+    private dimensionLineElevationState: PlanController.ControllerState;
 
-    roomCreationState: PlanController.ControllerState;
+    private roomCreationState: PlanController.ControllerState;
 
-    roomDrawingState: PlanController.ControllerState;
+    private roomDrawingState: PlanController.ControllerState;
 
-    roomResizeState: PlanController.ControllerState;
+    private roomResizeState: PlanController.ControllerState;
 
-    roomAreaOffsetState: PlanController.ControllerState;
+    private roomAreaOffsetState: PlanController.ControllerState;
 
-    roomAreaRotationState: PlanController.ControllerState;
+    private roomAreaRotationState: PlanController.ControllerState;
 
-    roomNameOffsetState: PlanController.ControllerState;
+    private roomNameOffsetState: PlanController.ControllerState;
 
-    roomNameRotationState: PlanController.ControllerState;
+    private roomNameRotationState: PlanController.ControllerState;
 
-    polylineCreationState: PlanController.ControllerState;
+    private polylineCreationState: PlanController.ControllerState;
 
-    polylineDrawingState: PlanController.ControllerState;
+    private polylineDrawingState: PlanController.ControllerState;
 
-    polylineResizeState: PlanController.ControllerState;
+    private polylineResizeState: PlanController.ControllerState;
 
-    labelCreationState: PlanController.ControllerState;
+    private labelCreationState: PlanController.ControllerState;
 
-    labelRotationState: PlanController.ControllerState;
+    private labelRotationState: PlanController.ControllerState;
 
-    labelElevationState: PlanController.ControllerState;
+    private labelElevationState: PlanController.ControllerState;
 
-    compassRotationState: PlanController.ControllerState;
+    private compassRotationState: PlanController.ControllerState;
 
-    compassResizeState: PlanController.ControllerState;
+    private compassResizeState: PlanController.ControllerState;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     state!: PlanController.ControllerState;
 
-    previousState: PlanController.ControllerState | null = null;
+    private previousState: PlanController.ControllerState | null = null;
 
-    xLastMousePress: number = 0;
+    private xLastMousePress: number = 0;
 
-    yLastMousePress: number = 0;
+    private yLastMousePress: number = 0;
 
-    shiftDownLastMousePress: boolean = false;
+    private shiftDownLastMousePress: boolean = false;
 
-    alignmentActivatedLastMousePress: boolean = false;
+    private alignmentActivatedLastMousePress: boolean = false;
 
-    duplicationActivatedLastMousePress: boolean = false;
+    private duplicationActivatedLastMousePress: boolean = false;
 
-    magnetismToggledLastMousePress: boolean = false;
+    private magnetismToggledLastMousePress: boolean = false;
 
-    pointerTypeLastMousePress: View.PointerType | null = null;
+    private pointerTypeLastMousePress: View.PointerType | null = null;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     xLastMouseMove: number = 0;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     yLastMouseMove: number = 0;
 
-    wallsAreaCache: java.awt.geom.Area | null = null;
+    private wallsAreaCache: java.awt.geom.Area | null = null;
 
-    wallsIncludingBaseboardsAreaCache: java.awt.geom.Area | null = null;
+    private wallsIncludingBaseboardsAreaCache: java.awt.geom.Area | null = null;
 
-    insideWallsAreaCache: java.awt.geom.Area | null = null;
+    private insideWallsAreaCache: java.awt.geom.Area | null = null;
 
-    roomPathsCache: Array<java.awt.geom.GeneralPath> | null = null;
+    private roomPathsCache: Array<java.awt.geom.GeneralPath> | null = null;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     furnitureSidesCache: Map<HomePieceOfFurniture, java.awt.geom.Area>;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     draggedItems: Array<Selectable> | null = null;
 
+    /** Private in Java, public here: the state classes of the namespace call it. */
     feedbackDisplayed: boolean;
 
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
@@ -703,6 +712,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the dimension line height state.
      * @return {PlanController.ControllerState}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getDimensionLineHeightState(): PlanController.ControllerState {
         return this.dimensionLineHeightState;
@@ -980,7 +990,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {*[]}
      * @private
      */
-    getItemsNotPartOfBasePlan(items: Array<Selectable>): Array<Selectable> {
+    private getItemsNotPartOfBasePlan(items: Array<Selectable>): Array<Selectable> {
         const itemsNotPartOfBasePlan: Array<Selectable> = ([]);
         for (const item of items) {
             if (!this.isItemPartOfBasePlan(item)){
@@ -1803,6 +1813,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {TextStyle} textStyle
      * @return {TextStyle}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getItemTextStyle(item: Selectable, textStyle: TextStyle | null): TextStyle {
         if (textStyle == null){
@@ -2063,7 +2074,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {*[]}
      * @private
      */
-    getVisibleItemsAtSelectedLevel(): Array<Selectable> {
+    private getVisibleItemsAtSelectedLevel(): Array<Selectable> {
         const selectableItems: Array<Selectable> = ([]);
         const selectedLevel: Level | null = this.planHome.getSelectedLevel();
         {
@@ -2097,6 +2108,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the visible (fully or partially) rooms at the selected level in home.
      * @return {Room[]}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getDetectableRoomsAtSelectedLevel(): Array<Room> {
         const rooms: Array<Room> = this.planHome.getRooms();
@@ -2122,6 +2134,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the visible (fully or partially) walls at the selected level in home.
      * @return {Wall[]}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getDetectableWallsAtSelectedLevel(): Array<Wall> {
         const walls: Array<Wall> = this.planHome.getWalls();
@@ -2235,6 +2248,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the selection listener add to the controlled home.
      * @return {Object}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getSelectionListener(): SelectionListener {
         return this.selectionListener;
@@ -2329,6 +2343,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {boolean} forceOrientation
      * @return {Wall}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     adjustPieceOfFurnitureOnWallAt(piece: HomePieceOfFurniture, x: number, y: number, forceOrientation: boolean): Wall | null {
         x = Math.fround(x);
@@ -2527,7 +2542,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {boolean}
      * @private
      */
-    isLevelNullOrViewable(level: Level | null): boolean {
+    private isLevelNullOrViewable(level: Level | null): boolean {
         return level == null || level.isViewable();
     }
 
@@ -2540,7 +2555,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {Wall}
      * @private
      */
-    getReferenceWall(wall: Wall, x: number, y: number): Wall {
+    private getReferenceWall(wall: Wall, x: number, y: number): Wall {
         x = Math.fround(x);
         y = Math.fround(y);
         const arcExtent: number | null = wall.getArcExtent();
@@ -2565,7 +2580,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {java.awt.geom.GeneralPath}
      * @private
      */
-    getClosestPath(paths: Array<java.awt.geom.GeneralPath>, x: number, y: number): java.awt.geom.GeneralPath | null {
+    private getClosestPath(paths: Array<java.awt.geom.GeneralPath>, x: number, y: number): java.awt.geom.GeneralPath | null {
         x = Math.fround(x);
         y = Math.fround(y);
         let closestPath: java.awt.geom.GeneralPath | null = null;
@@ -2798,6 +2813,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Wall} magnetWall
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     adjustPieceOfFurnitureSideBySideAt(piece: HomePieceOfFurniture, forceOrientation: boolean, magnetWall: Wall | null): HomePieceOfFurniture | null {
         let piecePoints: number[][] = piece.getPoints();
@@ -3069,7 +3085,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {boolean}
      * @private
      */
-    isAreaLargerOnFrontOrBackSide(area: java.awt.geom.Area, piecePoints: number[][]): boolean {
+    private isAreaLargerOnFrontOrBackSide(area: java.awt.geom.Area, piecePoints: number[][]): boolean {
         const pieceFrontAndBackQuarters: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
         pieceFrontAndBackQuarters.moveTo(piecePoints[0][0], piecePoints[0][1]);
         pieceFrontAndBackQuarters.lineTo(piecePoints[2][0], piecePoints[2][1]);
@@ -3108,7 +3124,7 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
-    public isIntersectionEmpty(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture, deltaX: number, deltaY: number): boolean {
+    private isIntersectionEmpty(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture, deltaX: number, deltaY: number): boolean {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
         const intersection: java.awt.geom.Area = new java.awt.geom.Area(this.getRotatedRectangle(Math.fround(piece1.getX() - (piece1.getWidthInPlan() / 2)) + deltaX, Math.fround(piece1.getY() - (piece1.getDepthInPlan() / 2)) + deltaY, piece1.getWidthInPlan(), piece1.getDepth(), piece1.getAngle()));
@@ -3138,7 +3154,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {java.awt.geom.GeneralPath}
      * @private
      */
-    getRotatedRectangle(x: number, y: number, width: number, height: number, angle: number): java.awt.geom.GeneralPath {
+    private getRotatedRectangle(x: number, y: number, width: number, height: number, angle: number): java.awt.geom.GeneralPath {
         x = Math.fround(x);
         y = Math.fround(y);
         width = Math.fround(width);
@@ -3157,6 +3173,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {boolean} magnetismEnabled
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getMeasuringDimensionLineAt(x: number, y: number, magnetismEnabled: boolean): DimensionLine | null {
         x = Math.fround(x);
@@ -3209,7 +3226,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {DimensionLine}
      * @private
      */
-    getDimensionLineBetweenPointsAt(points: number[][], x: number, y: number, margin: number, magnetismEnabled: boolean): DimensionLine | null {
+    private getDimensionLineBetweenPointsAt(points: number[][], x: number, y: number, margin: number, magnetismEnabled: boolean): DimensionLine | null {
         points = Float.toFloatArray2D(points);
         x = Math.fround(x);
         y = Math.fround(y);
@@ -3421,6 +3438,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {boolean} viewable
      * @return {com.eteks.sweethome3d.model.Level[]}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getLevels(viewable: boolean): Level[] {
         const levels: Array<Level> = ([]);
@@ -3560,6 +3578,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Wall} ignoredWall
      * @return {Wall}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getWallStartAt(x: number, y: number, ignoredWall: Wall | null): Wall | null {
         x = Math.fround(x);
@@ -3584,6 +3603,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Wall} ignoredWall
      * @return {Wall}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getWallEndAt(x: number, y: number, ignoredWall: Wall | null): Wall | null {
         x = Math.fround(x);
@@ -3604,6 +3624,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the tolerance margin to handle an indicator.
      * @return {number}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getIndicatorMargin(): number {
         let indicatorPixelMagin: number = PlanController.INDICATOR_PIXEL_MARGIN;
@@ -3620,6 +3641,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Wall}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedWallStartAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
@@ -3641,6 +3663,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Wall}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedWallEndAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
@@ -3662,6 +3685,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Wall}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getArcExtentWallAt(x: number, y: number): Wall | null {
         x = Math.fround(x);
@@ -3698,6 +3722,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {float[][]}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     computeRoomPointsAt(x: number, y: number): number[][] | null {
         x = Math.fround(x);
@@ -3844,7 +3869,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {HomePieceOfFurniture[]}
      * @private
      */
-    getVisibleDoorsAndWindowsAtGround(furniture: Array<HomePieceOfFurniture>): Array<HomePieceOfFurniture> {
+    private getVisibleDoorsAndWindowsAtGround(furniture: Array<HomePieceOfFurniture>): Array<HomePieceOfFurniture> {
         const doorsAndWindows: Array<HomePieceOfFurniture> = ([]);
         for (const piece of furniture) {
             if (this.isPieceOfFurnitureVisibleAtSelectedLevel(piece) && piece.getElevation() === 0){
@@ -3864,6 +3889,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Room}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedRoomAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3885,6 +3911,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Room}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRoomNameAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3907,6 +3934,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Room}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRoomRotatedNameAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3928,6 +3956,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Room}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRoomAreaAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -3950,6 +3979,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Room}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRoomRotatedAreaAt(x: number, y: number): Room | null {
         x = Math.fround(x);
@@ -4109,6 +4139,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedDimensionLineStartAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -4131,6 +4162,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedDimensionLineEndAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -4153,6 +4185,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getOffsetDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -4175,6 +4208,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getPitchRotatedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -4197,6 +4231,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getElevatedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -4220,6 +4255,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {DimensionLine}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getHeightResizedDimensionLineAt(x: number, y: number): DimensionLine | null {
         x = Math.fround(x);
@@ -4255,6 +4291,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Polyline}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedPolylineAt(x: number, y: number): Polyline | null {
         x = Math.fround(x);
@@ -4274,6 +4311,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the tolerance margin to select an item.
      * @return {number}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getSelectionMargin(): number {
         let indicatorPixelMagin: number = PlanController.PIXEL_MARGIN;
@@ -4289,6 +4327,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {boolean}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     isItemSelectedAt(x: number, y: number): boolean {
         x = Math.fround(x);
@@ -4510,7 +4549,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {boolean}
      * @private
      */
-    isItemTextAt(item: Selectable, text: string | null, textStyle: TextStyle | null, xText: number, yText: number, textAngle: number, x: number, y: number, textMargin: number): boolean {
+    private isItemTextAt(item: Selectable, text: string | null, textStyle: TextStyle | null, xText: number, yText: number, textAngle: number, x: number, y: number, textMargin: number): boolean {
         xText = Math.fround(xText);
         yText = Math.fround(yText);
         textAngle = Math.fround(textAngle);
@@ -4562,6 +4601,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4583,6 +4623,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getElevatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4605,6 +4646,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getHeightResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4627,6 +4669,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getPitchRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4649,6 +4692,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRollRotatedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4671,6 +4715,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getWidthAndDepthResizedPieceOfFurnitureAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4690,7 +4735,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {HomePieceOfFurniture}
      * @private
      */
-    getSelectedMovablePieceOfFurniture(): HomePieceOfFurniture | null {
+    private getSelectedMovablePieceOfFurniture(): HomePieceOfFurniture | null {
         const selectedPiece: HomePieceOfFurniture | null = this.getSelectedPieceOfFurniture();
         if (selectedPiece != null && this.isItemMovable(selectedPiece)){
             return selectedPiece;
@@ -4703,7 +4748,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {HomePieceOfFurniture}
      * @private
      */
-    getSelectedResizablePieceOfFurniture(): HomePieceOfFurniture | null {
+    private getSelectedResizablePieceOfFurniture(): HomePieceOfFurniture | null {
         const selectedPiece: HomePieceOfFurniture | null = this.getSelectedPieceOfFurniture();
         if (selectedPiece != null && selectedPiece.isResizable() && this.isItemResizable(selectedPiece)){
             return selectedPiece;
@@ -4716,7 +4761,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {HomePieceOfFurniture}
      * @private
      */
-    getSelectedPieceOfFurniture(): HomePieceOfFurniture | null {
+    private getSelectedPieceOfFurniture(): HomePieceOfFurniture | null {
         const selectedItems: Array<Selectable> = this.planHome.getSelectedItems();
         if (selectedItems.length === 1 && (selectedItems[0] != null && selectedItems[0] instanceof HomePieceOfFurniture)){
             const piece: HomePieceOfFurniture = selectedItems[0] as HomePieceOfFurniture;
@@ -4734,6 +4779,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomeLight}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getModifiedLightPowerAt(x: number, y: number): HomeLight | null {
         x = Math.fround(x);
@@ -4755,6 +4801,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getPieceOfFurnitureNameAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4776,6 +4823,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {HomePieceOfFurniture}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getPieceOfFurnitureRotatedNameAt(x: number, y: number): HomePieceOfFurniture | null {
         x = Math.fround(x);
@@ -4805,7 +4853,7 @@ class PlanController extends FurnitureController implements Controller {
      * @return {boolean}
      * @private
      */
-    isTextAnglePointAt(item: Selectable, text: string | null, textStyle: TextStyle | null, xText: number, yText: number, textAngle: number, x: number, y: number, margin: number): boolean {
+    private isTextAnglePointAt(item: Selectable, text: string | null, textStyle: TextStyle | null, xText: number, yText: number, textAngle: number, x: number, y: number, margin: number): boolean {
         xText = Math.fround(xText);
         yText = Math.fround(yText);
         textAngle = Math.fround(textAngle);
@@ -4837,6 +4885,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Label}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRotatedLabelAt(x: number, y: number): Label | null {
         x = Math.fround(x);
@@ -4858,6 +4907,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Label}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getElevatedLabelAt(x: number, y: number): Label | null {
         x = Math.fround(x);
@@ -4901,6 +4951,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Camera}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getYawRotatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
@@ -4926,6 +4977,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Camera}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getPitchRotatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
@@ -4951,6 +5003,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Camera}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getElevatedCameraAt(x: number, y: number): Camera | null {
         x = Math.fround(x);
@@ -4976,6 +5029,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Compass}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getRotatedCompassAt(x: number, y: number): Compass | null {
         x = Math.fround(x);
@@ -5001,6 +5055,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} y
      * @return {Compass}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getResizedCompassAt(x: number, y: number): Compass | null {
         x = Math.fround(x);
@@ -5446,6 +5501,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[]} joinedWalls
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doAddWalls(joinedWalls: PlanController.JoinedWall[], basePlanLocked: boolean) {
         for (const joinedNewWall of joinedWalls) {
@@ -5482,6 +5538,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[]} joinedDeletedWalls
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doDeleteWalls(joinedDeletedWalls: PlanController.JoinedWall[], basePlanLocked: boolean) {
         for (const joinedWall of joinedDeletedWalls) {
@@ -5541,6 +5598,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Level} uniqueRoomsLevel
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doAddRooms(rooms: Room[], roomsIndices: number[], roomsLevels: Array<Level | null> | null, uniqueRoomsLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < roomsIndices.length; i++) {{
@@ -5555,6 +5613,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {com.eteks.sweethome3d.model.Room[]} rooms
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doDeleteRooms(rooms: Room[], basePlanLocked: boolean) {
         for (const room of rooms) {
@@ -5608,6 +5667,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Level} uniqueDimensionLinesLevel
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doAddDimensionLines(dimensionLines: DimensionLine[], dimensionLinesLevels: Array<Level | null> | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < dimensionLines.length; i++) {{
@@ -5623,6 +5683,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {com.eteks.sweethome3d.model.DimensionLine[]} dimensionLines
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doDeleteDimensionLines(dimensionLines: DimensionLine[], basePlanLocked: boolean) {
         for (const dimensionLine of dimensionLines) {
@@ -5682,6 +5743,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Level} uniqueDimensionLinesLevel
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doAddPolylines(polylines: Polyline[], polylinesIndex: number[], polylinesLevels: Array<Level | null> | null, uniqueDimensionLinesLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < polylinesIndex.length; i++) {{
@@ -5696,6 +5758,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {com.eteks.sweethome3d.model.Polyline[]} polylines
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doDeletePolylines(polylines: Polyline[], basePlanLocked: boolean) {
         for (const polyline of polylines) {
@@ -5749,6 +5812,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {Level} uniqueLabelLevel
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doAddLabels(labels: Label[], labelsLevels: Array<Level | null> | null, uniqueLabelLevel: Level | null, basePlanLocked: boolean) {
         for(let i: number = 0; i < labels.length; i++) {{
@@ -5764,6 +5828,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {com.eteks.sweethome3d.model.Label[]} labels
      * @param {boolean} basePlanLocked
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doDeleteLabels(labels: Label[], basePlanLocked: boolean) {
         for (const label of labels) {
@@ -5829,6 +5894,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} dy
      * @param {boolean} allLevelsSelection
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     doMoveAndShowItems(movedItems: Selectable[], selectedItems: Selectable[], dx: number, dy: number, allLevelsSelection: boolean) {
         dx = Math.fround(dx);
@@ -6057,6 +6123,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} depthInPlan
      * @param {number} heightInPlan
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     setPieceOfFurniturePitch(piece: HomePieceOfFurniture, pitch: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
         pitch = Math.fround(pitch);
@@ -6099,6 +6166,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {number} depthInPlan
      * @param {number} heightInPlan
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     setPieceOfFurnitureRoll(piece: HomePieceOfFurniture, roll: number, widthInPlan: number, depthInPlan: number, heightInPlan: number) {
         roll = Math.fround(roll);
@@ -6456,6 +6524,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {java.awt.geom.Area} area
      * @return {java.awt.geom.GeneralPath[]}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getAreaPaths(area: java.awt.geom.Area): Array<java.awt.geom.GeneralPath> {
         const roomPaths: Array<java.awt.geom.GeneralPath> = ([]);
@@ -6491,6 +6560,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the area that includes walls and inside walls area.
      * @return {java.awt.geom.Area}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getInsideWallsArea(): java.awt.geom.Area {
         if (this.insideWallsAreaCache == null){
@@ -6504,6 +6574,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param {boolean} includeBaseboards
      * @return {java.awt.geom.Area}
      * @private
+     * Private in Java, public here: the state classes of the namespace call it.
      */
     getWallsArea(includeBaseboards: boolean): java.awt.geom.Area {
         if (!includeBaseboards && this.wallsAreaCache == null || includeBaseboards && this.wallsIncludingBaseboardsAreaCache == null){

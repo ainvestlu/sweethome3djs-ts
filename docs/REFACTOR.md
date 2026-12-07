@@ -1546,7 +1546,7 @@ Page code carried unchanged: items 61, 72, 73, 74.
 1 049, branches 3 526 of 3 594 and 68 emitted. Typing ratchet 659 to 341. Gates (npm test, `bin/check-build`, `npm run e2e`) at every commit. **For Task 9:** the file still holds 66 `$java_` names (private overloads), plain
 `for(let index` loops, JSweet's `(s => { let a = []; ... })(n)` array allocations and `BigInt.asIntN(64, ...)` long arithmetic, 341 `any`, and the `__parent: any` of every nested class; run `bin/lib/strict-check.mjs` first.
 
-**Rulings of Task 9 (stage 3 of `PlanController.ts`, in progress).**
+**Rulings of Task 9 (stage 3 of `PlanController.ts`).**
 - **V4-T9-1 (the 66 `$java_` names and the other mangled overloads).** All 17 mangled overload declarations go (the idiom gate counted 66 `$java_` occurrences, 60 of the 6 families plus the `float_A`, `com_` and `int_A` ones it does not count): the public shape
   keeps Java's name, the private twin takes `<name>With<Param>` (V3-T5-6, form 3): `selectAndShowItemsWithAllLevelsSelection`, `selectItemsWithAllLevelsSelection`, `getPathWithArea` (`getPath` is the `float[][]` shape),
   `computeIntersectionWithPoint1` (`computeIntersection` is the eight-float shape), `getDimensionLineBetweenPointsWithDistanceBetweenPointsSq`, `getSelectableItemAtWithIgnoreGroupsFurniture`,
@@ -1562,6 +1562,42 @@ Page code carried unchanged: items 61, 72, 73, 74.
 - **V4-T9-3 (`FurnitureController.isPieceOfFurniturePartOfBasePlan` is public).** Java's is `protected` and PlanController's states, inner classes, call it; a TypeScript namespace cannot (the V3-T4-8 precedent). Cost if wrong: a wider visibility.
 - **V4-T9-4 (`PointMagnetizedToClosestWallOrRoomPoint.__parent`, minor 3 of Task 8's re-review).** Dropped: Java's outer reference is used only inside the constructor body (`magnetize`), which the `__parent` parameter serves; `magnetize` is private (Task 5's M3).
   Storing it would put a statement before the constructor's overload chain (`form2-without-chain`). Cost if wrong: none.
+- **V4-T9-F1 (strict nulls; the controller's ruling, with its proof).**
+  - *The contract.* Java's `setState` (`PlanController.java:291-304`) assigns `this.state` and calls `this.state.enter()` before anything else runs; the controller forwards an event (`:338-488`: `getMode`, `setMode`,
+    `deleteSelection`, `escape`, `moveSelection`, `toggleMagnetism`, `setAlignmentActivated`, `setDuplicationActivated`, `setEditionActivated`, `updateEditableProperty`, `pressMouse`, `releaseMouse`, `moveMouse`, `zoom`) to `this.state`
+    and to no other state; `exit()` is called on the current state; `isModificationState` and `isBasePlanModificationState` are asked of the old state before its `exit()` and of the new one after `enter()`. The core's `setState` runs in the same order
+    (`PlanController.ts`, `setState`). One delegation, not an exception: `ControllerStateDecorator` forwards to the state it decorates, which its own `enter()` entered (`SelectionMoveState$0` decorates `getPanningState()`). `previousState` is read
+    only by `stopDraggedItems` (P15). Exceptions found: none.
+  - *Fields.* A field a state assigns in `enter()` or its constructor with a value that is never null, and that only its event methods read, is declared `name!: T` (69 fields, no `= null`); a field Java assigns null outside `exit()` (a new wall before
+    the first click, a draggedItems after `stopDraggedItems`, the lazily made `planView`, the area caches, `state` before the constructor's `setState`) is `T | null` (61 fields), with Java's own `!= null` checks. The `this.f = null` lines of
+    `exit()` (30 of them, for fields typed `!`) are removed: they only released references, no reader runs after `exit()` and `enter()` assigns the field again before any reader (every one is an unconditional statement of `enter()` or the
+    constructor, checked by the tool that wrote the declarations). `PlanController.state` is `!` too: it is null only inside the constructor until its `setState` (its `!= null` test in `setState` stays).
+  - *The `!` sites* (the other non-null assertions: 101 in all, with the 69 fields; a site not tagged `V4-T9-P<n>` is P0). Proofs from the Java, each cost-if-wrong a missed NullPointerException of the Java:
+    P0 a getter called twice, tested `!= null` by the enclosing condition with nothing between (the Java calls the getter twice, so does the core). P1 an array Java filled before the read (`flipSelectedItems` gives every piece, group
+    and room its row of text base offsets;  a piece has four points so `pieceSideWallPoints` was set by its loop). P2 a cache filled by the call just made (`getRoomPathsFromWalls` fills `insideWallsAreaCache`,
+    `resetAreaCache` clears the caches together; the cache of the requested kind in `getWallsArea`). P3 `getClosestPath` answers null only for an empty list, and the area it comes from is not empty (the method returns null for an empty one just before). P4 `home.getSelectedLevel()` is non-null when
+    a surrounding piece has a level: `getSurroundingFurniture` keeps a piece only when `isPieceOfFurnitureVisibleAtSelectedLevel` (`FurnitureController.java:1969-1976`), which for a level that is not null needs `level == selectedLevel` or
+    `isAtLevel(selectedLevel)` (`HomePieceOfFurniture.java:1635-1647`, false for a null level), so a null selected level excludes it. P5 a `HomeShelfUnit` never holds null shelf elevations (`CatalogShelfUnit.java:94-96` gives the empty array, its
+    constructor from a `ShelfUnit` copies them, `setShelfElevations(null)` throws on its own argument). P6 values assigned together (`referencePiece`, `referencePiecePoints`, `intersectionWithReferencePieceArea`; `intersectedShelfUnit` before `largestShelfPoints`).
+    P7 an Area's path iterator starts each subpath with SEG_MOVETO, which sets `roomPath` and `previousRoomPoint`. P8 `groupFurniture*` are assigned in the constructor when the piece is a group, the only case `undo` reads them. P9 `SelectionMoveState` is
+    entered by `SelectionState.pressMouse` only when `getSelectableItemAt(x, y)` finds something at the pressed point, which `getSelectableItemAt(x, y, false)` also finds. P10 `PanningState`'s two Integers are set together (the test is on x).
+    P11 `draggedItems` is set by `startDraggedItems` before `getDragAndDropState()` is entered. P12 `planView` is set by `getView()`, which the constructor's first `setState` (selection `enter()`) calls. P13 a state's new wall, room, polyline, dimension line
+    or last wall at a site that follows its creation in the same step, or that only a creating step reaches (21 sites; **the weakest class: the review should challenge each**). P14 `createNextWall` runs with `wallEndAtStart` or `wallStartAtStart` set:
+    `endWallCreation` sets `wallEndAtStart` (`endWallCreation`) and `setEditionActivated` takes the branch only when one of the three is set. P15 `previousState` is the state before the drag and drop state, entered after the constructor's `setState`.
+    P16 `walls[0]` is set when `walls[1]` is: the loop sets it first, and the sort throws on a null `walls[0]` before `walls[1]` is read.
+  - *Evidence beyond reading.* A scratch build that turned each of the 101 `!` into a function throwing on null ran the 2 140 viewcontroller tests (1 101 of them the PlanController scenarios): no site was hit. That is sampling, not proof; the proofs above are.
+  - *Reachable null paths, now explicit throws with OpenJDK 21's message and a scenario on `exactMessages` (Java's output in the fixture):* `PlanController$0.compare` `this.val$walls[0]` (the existing scenario "joining with no free wall in the selection ..."); `toggleSelectedLevelViewability`
+    and `setSelectedLevelOnlyViewable` (`Level.isViewable()` because `selectedLevel`); `addLevelAtSameElevation` (`Level.getElevation()` because `referencedLevel`); `getPieceOfFurnitureNameAt` and `getPieceOfFurnitureRotatedNameAt` (`String.trim()` because the return value of
+    `HomePieceOfFurniture.getName()`, the helper `trimPieceName`); `deleteSelectedLevel` with no level selected posts its edit, and its undo throws `Level.getElevationIndex()` because `level` inside `Home.addLevel`, now an explicit throw there (`Home.addLevel` and
+    `Home.deleteLevel` take null; the latter answers as Java's `indexOf(null)`); `setAllLevelsViewable` with no level selected keeps null as the level to select back (a scenario, no throw). The other items of the brief: `JavaString.trim(null)` is the helper above;
+    `computeRoomPointsAt`'s fourth-point index is an `ArrayIndexOutOfBoundsException`, not a null path, and stays carried (V4-T3-8); the selected-level unboxing of `adjustPieceOfFurnitureElevation` is P4. `Float.unbox` replaces the one boxed `Float` unboxing (`remainingLevelElevation`).
+  - *Types Java's callers need:* `PlanView.getTextBounds(text: string | null, ...)` (a label whose text is null reaches the view), `PlanView.setDimensionLinesFeedback(... | null)`, `Home.deleteLevel` and `Home.addLevel` (above), and the undo edits' level and levels
+    fields and parameters as Java's nullable `Level` / `Level[]`.
+- **V4-T9-F2 (visibility, idioms).** The 76 members the Java makes `private` and that nothing outside the class body reads are `private`; the 71 that the namespace's state classes or the undo edits read stay public with the doc line
+  "Private in Java, public here: the state classes of the namespace call it." (the regex of the tool is `.name` anywhere in the namespace, so a few are documented that only share a name with a member of a state: harmless). The 98 index loops of Java's for-each
+  are `for (const x of xs)` (`let` where the body assigns the variable), JSweet's array allocations are `PlanController.newArray(length, default)` (Java's `new T[n]`, null or 0) or `[]` filled by index where the loop fills every element, the two `disjoint`
+  closures are `every(... indexOf ... < 0)`. The `planHome`/`planPreferences`/... fields stay (V4-T8-3). Cost if wrong: a name.
+- **V4-T9-N (no other mismatch).** No new defect: every scenario of the stage-1 fixture prints the same lines (java-output.txt only gained the 6 scenarios of V4-T9-F1), and the typing work found no Java behaviour the core lacked.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3
 
