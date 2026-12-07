@@ -108,9 +108,9 @@ const observer = () => new ObserverCamera(10, 20, 30, 1, 0.5, 1.2);
 /** Rectangles of doubles that are not floats: the corner (a, b) and the opposite one 100 to the right and below. */
 const RECTANGLES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((from) => [V[from], V[from + 1], V[from + 2] + 100, V[from + 3] + 100]);
 
-/** The hit tests and the move of a selectable: every observable result of the call; <code>moved</code> reads what move changes. */
 // Where a double and its float differ after the sum (found by search): the ends of this shape and these moves, x + dx rounded once against x + (float)dx
 const WITNESS_MOVES = [[-2.0385895538127032, -3.5255813513199694], [4.731109735260988, 4.304168731758388]];
+/** The hit tests and the move of a selectable: every observable result of the call; <code>moved</code> reads what move changes. */
 const hitTests = (cls, make, lines, extra = [], moved = (o) => [o.getX(), o.getY()], makeMoved = make, moves = undefined) => [
   twin(cls, [lines.intersects], make, (o, [a, b, c, d]) => o.intersectsRectangle(a, b, c, d), () => null, RECTANGLES),
   twin(cls, [lines.contains], make, (o, [a, b, c]) => o.containsPoint(a * 8, b, c), () => null),

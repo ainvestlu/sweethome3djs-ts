@@ -1810,10 +1810,10 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   second path with a double.
 - **AP-T2-5 (the first commit's pending set).** The table was committed with its three red entries held in a `PENDING` set and each fix commit took its entry out, so every commit passed every gate while each defect kept a test that was red before its fix; the
   last fix removed the set. The entries were skipped, not run as expected failures, so no commit shows them red; the red was observed before each fix and is not in the history (a commit cannot be changed). Cost: none left in the tree.
-- **AP-T2-7 (c35dc5f's counts).** The message of the closing docs commit `c35dc5f` gives `REFACTOR.md` as 11 insertions and 9 deletions in item 42 plus 24 for the rulings; the measured diff is 34 insertions and 10 deletions (`FORK.md` 2 and 1). A commit is never amended; these are the true figures.
 - **AP-T2-6 (`BackgroundImage.getScale` undoes P3-C for that method, and `Baseboard` keeps upstream's swap).** P3-C kept the double quotient because no controller called it; the sweep's rule (V4-T2-F1: Java's float semantics at entry, witness or not) overrides it
   for a method with a float parameter and a float result, and its callers are page code (defect 560). The public `Baseboard(float thickness, float height, ...)` still passes `(height, thickness)` to the private constructor, as upstream's Java does (`Baseboard.java:47-49`):
   the table reads the first double with `getHeight`. Cost if wrong: a page that relied on the double scale now gets the float.
+- **AP-T2-7 (c35dc5f's counts).** The message of the closing docs commit `c35dc5f` gives `REFACTOR.md` as 11 insertions and 9 deletions in item 42 plus 24 for the rulings; the measured diff is 34 insertions and 10 deletions (`FORK.md` 2 and 1). A commit is never amended; these are the true figures. The message of `7405179` says "four floats" for the `intersectsRectangle` checks of Wall, DimensionLine and Polyline; only one side of each check passes floats (the rectangle's, or the shape's), as the table's twins do.
 
 ## Next: carried from the viewcontroller wave
 
