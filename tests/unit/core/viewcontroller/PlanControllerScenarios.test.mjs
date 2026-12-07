@@ -46,6 +46,14 @@ test('the harness refuses the ids of its own names, the n<digits> ones and an id
   assert.ok(refused.every((line) => /^X IllegalArgumentException: id \S+ is reserved or already used$/.test(line)));
 });
 
+test('the harness refuses an enumeration constant the enumeration lacks and an i32: that is not an int, and passes an int above 2^24 whole (M6 of the final review)', () => {
+  const lines = playScenario(page, ['new', 'call c.setMode e:NO_SUCH', 'call c.updateEditableProperty e:NO_SUCH n:1', 'call c.pressMouse 1 1 1 false false false false e:NO_SUCH',
+    'level l1 Ground 0 12 250', 'call l1.setElevationIndex i32:2.5', 'call l1.setElevationIndex i32:2147483648', 'call l1.setElevationIndex i32:2147483647']);
+  assert.deepEqual(lines.filter((line) => line.startsWith('X ')), [
+    'X Error: No enum constant PlanController.Mode.NO_SUCH', 'X Error: No enum constant PlanController.EditableProperty.NO_SUCH',
+    'X Error: No enum constant View.PointerType.NO_SUCH', 'X Error: i32: is not an int: i32:2.5', 'X Error: i32: is not an int: i32:2147483648']);
+});
+
 // The divergences: scenarios the core cannot pass because of page code (docs/REFACTOR.md, plan 4: items 72 and 73). The state-class divergences of Tasks 1 and 4 are all fixed (defects 479, 495, 511, 525, 533, 536). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
 // are the same but for the ones each scenario names, asserted here so that neither side can move unnoticed. The task that fixes one moves its scenario to scenarios.txt.
 const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/divergences.txt', import.meta.url), 'utf8'));

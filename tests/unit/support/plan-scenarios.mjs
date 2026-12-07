@@ -52,14 +52,14 @@
 //   M <id> <property> <old> <new>   a property change of an item or level (after "listen home"; an item added later is listened to from its first add, once)
 //   M <collection> ADD|DELETE <id> <index>   M selection <ids>   M home <property> <old> <new>   (listen home)   M plan <property> <old> <new> (listen plan)
 //   U posted <name> undo=<name> redo=<name> significant=<b>   an edit posted to the undo support; U undo|redo <name>
-//   state              LV levels, W walls, RM rooms, PL polylines, D dimension lines, LB labels, P furniture, then S: selection, selected level, lock,
+//   state              LV levels (an elevation index outside 0 to 65535 prints ` index=<n>`), W walls, RM rooms, PL polylines, D dimension lines, LB labels, P furniture, then S: selection, selected level, lock,
 //                      all-levels flag, the mode and the scale. An item the scenario did not name prints as n1, n2, ... in the order it is first printed.
 //                      A piece whose size in the plan is not its size prints ` plan=<w>x<d>x<h>`, and a door bound to its wall ` bound=true`.
 // A dimension line or a wall that a called method returns and the home does not hold prints in its "R" line by its points, DL(xs ys xe ye offset) and Wall(xs ys xe ye thickness).
 // A call may also name a method the controller does not make public (a protected or private one of Java, found by name and number of arguments: isItemMovable,
 // getDetectableRoomsAtSelectedLevel, getWallResizeState, createLabel ...).
 // A value is null, a decimal (a float), d:<n> (a double: the Java program passes the float it casts to, or a Double where the parameter is an Object: updateEditableProperty), c:<hex> (an Integer colour), n:<int>
-// (an Integer, where the parameter is an Object: updateEditableProperty), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items, or an array of them where the parameter is one: Room [], Polyline []), ia:<n>,<n> (an int array), area:<x>,<y>;<x>,<y>... (the Area of the polygon through those points), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
+// (an Integer, where the parameter is an Object: updateEditableProperty), i32:<int> (an int, where the parameter is an int: a decimal is a float on the core's side, which holds no int above 2^24), true or false, e:<NAME> (the constant of the enumeration the method takes: setMode, updateEditableProperty and pressMouse's pointer type, the only ones the interpreter knows; a name the enumeration lacks stops the run, as Java's Enum.valueOf does), s:<text> (_ is a space), i:<id> (an item), list:<id>,<id> (a List of items, or an array of them where the parameter is one: Room [], Polyline []), ia:<n>,<n> (an int array), area:<x>,<y>;<x>,<y>... (the Area of the polygon through those points), ts:<size>[,b][,i][,LEFT|CENTER|RIGHT] (a TextStyle), tex:<name> (a HomeTexture; tex2:<name> a second one equal to it)
 // bb:<thickness>,<height>[,<hex colour>] (a Baseboard), bg:<name> (a BackgroundImage, one per name), fa:<f>,<f>... (a float array) and fa2:<x>,<y>;<x>,<y>... (a float array of points); where the parameter is a double,
 // the number is the double (d:<n> or a decimal); a "\u<4 hex digits>" in a text (s:) is that character (s:\u00a0 is a non-breaking space). A TextStyle, a Baseboard and a texture print as TextStyle(<size> <bold> <italic> <alignment>), BB(<thickness>/<height>/<colour>/<texture>) and tex(<name>).
 //
@@ -122,7 +122,18 @@ const NAMES = /^n[0-9]+$/;
 
 /** The mode named <code>name</code>. */
 function modeNamed(page, name) {
-  return page.PlanController.Mode[name];
+  return known(page.PlanController.Mode, name, 'PlanController.Mode');
+}
+
+/** The constants of PlanController.EditableProperty (PlanController.java:117), plain strings on the page. */
+const EDITABLE_PROPERTIES = ['X', 'Y', 'LENGTH', 'DIAGONAL', 'ANGLE', 'THICKNESS', 'OFFSET', 'ARC_EXTENT'];
+
+/** <code>table[name]</code> of an enumeration's constants, refusing a name the enumeration lacks, as the Java program's Enum.valueOf does. */
+function known(table, name, enumeration) {
+  if (!Object.prototype.hasOwnProperty.call(table, name)) {
+    throw new Error(`No enum constant ${enumeration}.${name}`);
+  }
+  return table[name];
 }
 
 const text = (word) => word.replace(/_/g, ' ').replace(/\\u([0-9a-f]{4})/g, (match, hex) => String.fromCharCode(parseInt(hex, 16)));
@@ -307,11 +318,18 @@ export function playScenario(page, commands) {
     } else if (tk === 'true' || tk === 'false') {
       return tk === 'true';
     } else if (tk.startsWith('e:')) {
-      const constants = { setMode: (name) => modeNamed(page, name), pressMouse: (name) => page.View.PointerType[name], updateEditableProperty: (name) => name };
+      const constants = { setMode: (name) => modeNamed(page, name), pressMouse: (name) => known(page.View.PointerType, name, 'View.PointerType'),
+        updateEditableProperty: (name) => known(Object.fromEntries(EDITABLE_PROPERTIES.map((property) => [property, property])), name, 'PlanController.EditableProperty') };
       if (!(method in constants)) {
         throw new page.IllegalArgumentException(`no enumeration known for ${method}`);
       }
       return constants[method](tk.slice(2));
+    } else if (tk.startsWith('i32:')) {
+      const value = Number(tk.slice(4));
+      if (!Number.isInteger(value) || value !== (value | 0)) {
+        throw new Error(`i32: is not an int: ${tk}`);
+      }
+      return value;
     } else if (tk.startsWith('n:')) {
       return Number(tk.slice(2));
     } else if (tk.startsWith('s:')) {
@@ -388,7 +406,7 @@ export function playScenario(page, commands) {
   };
   const state = () => {
     for (const l of home.getLevels()) {
-      t.line(`LV ${id(l)} ${t.float(l.getElevation())} ${t.float(l.getFloorThickness())} ${t.float(l.getHeight())} viewable=${l.isViewable()}`);
+      t.line(`LV ${id(l)} ${t.float(l.getElevation())} ${t.float(l.getFloorThickness())} ${t.float(l.getHeight())} viewable=${l.isViewable()}${l.getElevationIndex() < 0 || l.getElevationIndex() > 65535 ? ` index=${l.getElevationIndex()}` : ''}`);
     }
     for (const w of home.getWalls()) {
       t.line(`W ${id(w)} ${t.float(w.getXStart())} ${t.float(w.getYStart())} ${t.float(w.getXEnd())} ${t.float(w.getYEnd())} th=${t.float(w.getThickness())}`
