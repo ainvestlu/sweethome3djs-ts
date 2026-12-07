@@ -989,8 +989,9 @@ namespace Compass {
         private readonly longitudeInDegrees: number;
 
         public constructor(latitudeInDegrees: number, longitudeInDegrees: number) {
-            this.latitudeInDegrees = latitudeInDegrees;
-            this.longitudeInDegrees = longitudeInDegrees;
+            // Java's float parameters (Compass.java:1081, docs/FORK.md, defect 559): a double that is not a float is its float
+            this.latitudeInDegrees = Math.fround(latitudeInDegrees);
+            this.longitudeInDegrees = Math.fround(longitudeInDegrees);
         }
 
         public getLatitudeInDegrees(): number {

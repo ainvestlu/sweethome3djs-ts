@@ -796,6 +796,7 @@ the 15 counted are, in order:
 | 556 | viewcontroller wave, plan 4, Task 8 fix round 1 (V4-T8): typed arc extent went through JSweet's arrow, one ulp from Java's Math.toRadians | `git log --grep "(V4-T8, defect 556)"` (the test and the record) and 12a9974 (the fix); the five defects share the one fix commit `12a9974` and the one test commit `68a34ce` (ruling V4-T8-F1) |
 | 557 | viewcontroller wave, plan 4, final review (V4-FR-1): Home.addLevel added the elevation index in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 557)"` |
 | 558 | viewcontroller wave, plan 4, final review fix wave (V4-FR-1): the furniture level comparator took the difference of the elevation indexes in doubles where Java's int wraps | `git log --grep "(V4-FR-1, defect 558)"` |
+| 559 | audit pass, Task 2 (the model sweep, item 42): the constructor of `Compass.GeographicPoint` held the doubles given as latitude and longitude, where Java's float parameters take their floats | `git log --grep "(AP-T2, defect 559)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7840,6 +7841,14 @@ the hit-test queries, item 24, are out of scope).
 - After: `(level1.getElevationIndex() - level2.getElevationIndex()) | 0`.
 - Reach: the furniture table's sort by level (the sign of the answer decides the order; page code and the model's own sorting read nothing else). Not reached by `PlanController`; fixed with 557's class.
 - Proof: the test "HomePieceOfFurniture.getFurnitureComparator returns the int difference of the elevation indexes, which wraps", values printed by OpenJDK 21 (reflection on the private method), red at the parent.
+
+### Compass.GeographicPoint held the doubles of its coordinates (2026-12-07, audit pass, Task 2, the model sweep; defect 559, item 42)
+
+- Java: `private static class GeographicPoint` holds two `private final float` fields (`Compass.java:1078-1079`); its constructor takes the two coordinates as `float` (`:1081`) and stores them (`:1082-1083`); the table of `initGeographicPoint` is written with float literals (`new GeographicPoint(51.466667f, 0f)`, `:673`).
+- Before: the constructor stored the doubles it was given, and the table the core builds holds JSweet's shorter double literals (351 of its 512 points differ from Java's literals as doubles; each coordinate is the same float, measured).
+- After: `Math.fround` where the constructor assigns the two values.
+- Reach: none that shows. `Compass.ts` reads one point, the default zone "UTC" (Greenwich, `51.466667`, `0`), and `(float)Math.toRadians` of that coordinate gives the same float as Java's (0.8982627987861633, measured for the double and for its float); a point whose double and float differ after the cast (164 of the 1024 coordinates, measured) would show in `Compass.getLatitude`/`getLongitude` the day the zone is read from the browser (`Compass.ts:33-37`).
+- Proof: "Compass.GeographicPoint:1081 takes Java's floats at its float parameters" (`model-float-parameters.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

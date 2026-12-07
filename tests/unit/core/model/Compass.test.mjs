@@ -45,9 +45,10 @@ test('Compass(String, float, float, float) keeps the id', () => {
 });
 
 test('Compass.GeographicPoint(float, float) keeps the latitude then the longitude in degrees', () => {
-  // CO:1081-1084 stores latitudeInDegrees then longitudeInDegrees; getters CO:1086, 1090
+  // CO:1081-1084 stores latitudeInDegrees then longitudeInDegrees, two floats (CO:1078-1079, defect 559: 30.05 is a double that is not a
+  // float); getters CO:1086, 1090
   const point = new Compass.GeographicPoint(30.05, 31.25);
-  assert.equal(point.getLatitudeInDegrees(), 30.05);
+  assert.equal(point.getLatitudeInDegrees(), Math.fround(30.05));
   assert.equal(point.getLongitudeInDegrees(), 31.25);
 });
 

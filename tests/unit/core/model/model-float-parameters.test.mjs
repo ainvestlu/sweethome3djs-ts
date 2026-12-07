@@ -429,7 +429,7 @@ test('the doubles of the table are not floats', () => {
 });
 
 // The classes the sweep found unrounded wait for their fixes, one commit each (audit pass Task 2): their entries are named above and run from the fix on
-const PENDING = new Set(['Compass.GeographicPoint:1081', 'BackgroundImage:135', 'HomeFurnitureGroup:89,101']);
+const PENDING = new Set(['BackgroundImage:135', 'HomeFurnitureGroup:89,101']);
 for (const entry of TABLE.filter((candidate) => !PENDING.has(`${candidate.cls}:${candidate.lines.join(',')}`))) {
   test(`${entry.cls}:${entry.lines.join(',')} takes Java's floats at its float parameters (item 42)`, entry.run);
 }
