@@ -7733,7 +7733,7 @@ the hit-test queries, item 24, are out of scope).
 
 ### PlanController's room drawing state read a point before the first of a room of two points (2026-12-06, viewcontroller wave, plan 4, Task 7, fix round 1; defect 547)
 
-- Java: `RoomDrawingState.updateEditableProperty(DIAGONAL, value)` (`PlanController.java:14377`) reads `roomPoints [roomPoints.length - 3]` once the typed diagonal lies between the side and the sum of both sides. A room of two points has no such point:
+- Java: `RoomDrawingState.updateEditableProperty(DIAGONAL, value)` (`PlanController.java:14329-14330`) reads `roomPoints [roomPoints.length - 3]` once the typed diagonal lies between the side and the sum of both sides. A room of two points has no such point:
   the array read throws `ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 2`.
 - Before: the core read `undefined[1]` and threw a JavaScript `TypeError`.
 - After: the read goes through `Objects.checkArrayIndex` (the bridge of defect 520), which throws Java's exception with its message, before anything else changes.

@@ -88,7 +88,7 @@ export { readScenarios };
 function overloadOf(page, target, method, args) {
   const fits = (type, arg) => (/^(float|double|int)$/.test(type) ? typeof arg === 'number' : type === 'boolean' ? typeof arg === 'boolean' : arg === null
     ? !/^(float|double|int|boolean)$/.test(type) : type === 'float_A_A' ? Array.isArray(arg) && (arg.length === 0 || Array.isArray(arg[0])) : type === 'java_awt_geom_Area' ? arg instanceof page.java.awt.geom.Area
-      : arg instanceof page[type.split('_').pop()]);
+      : typeof page[type.split('_').pop()] === 'function' && arg instanceof page[type.split('_').pop()]);
   const found = Object.getOwnPropertyNames(Object.getPrototypeOf(target)).filter((name) => name.startsWith(`${method}$`)
     && name.split('$').length - 1 === args.length && name.split('$').slice(1).every((type, i) => fits(type, args[i])));
   if (found.length !== 1) {

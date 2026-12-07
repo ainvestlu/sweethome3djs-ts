@@ -27913,3 +27913,86 @@ undo
 state
 redo
 state
+@ a label rotated by the mouse from a press near the y axis: the x difference of the press angle (defect 541)
+prefs magnetism=false
+label t1 ab 2.5 101.3
+new
+select t1
+press -0.1 91.8
+move 125.8 -29.2
+release 0 0
+state
+@ the name of a room rotated by the mouse from a press near the x axis: the y sums and differences of the press angle (defect 533)
+prefs magnetism=false
+room r1 -38.9,1.2;61.1,1.2;61.1,101.2;-38.9,101.2
+call r1.setName s:Kitchen
+new
+select r1
+press 14.6 2.4
+move 113 148.6
+release 0 0
+state
+@ the area of a room rotated by the mouse from a press near the x axis: the y sums and differences of the press angle (defect 536)
+prefs magnetism=false
+room r1 -49.6,-45.7;50.4,-45.7;50.4,54.3;-49.6,54.3
+new
+select r1
+press 3 -7.4
+move -83.6 -13.5
+release 0 0
+state
+@ a room drawn with horizontal sides of 4E38: the float difference of the side's x overflows (defect 529)
+prefs magnetism=false
+new
+mode ROOM_CREATION
+click -2.0E38 100
+move -2.0E38 0
+click -2.0E38 0
+move 2.0E38 0
+click 2.0E38 0
+escape
+state
+@ a room drawn with vertical sides of 4E38: the float difference of the side's y overflows (defect 529)
+prefs magnetism=false
+new
+mode ROOM_CREATION
+click 100 -2.0E38
+move 0 -2.0E38
+click 0 -2.0E38
+move 0 2.0E38
+click 0 2.0E38
+escape
+state
+@ a room drawn with a previous side of 4E38: the float difference of its x overflows (defect 529)
+prefs magnetism=false
+new
+mode ROOM_CREATION
+click -2.0E38 0
+move 2.0E38 0
+click 2.0E38 0
+move 2.0E38 100
+click 2.0E38 100
+escape
+state
+@ a polyline drawn with horizontal segments of 4E38: the float difference of the segment's x overflows (defect 538)
+prefs magnetism=false
+new
+mode POLYLINE_CREATION
+click -2.0E38 100
+move -2.0E38 0
+click -2.0E38 0
+move 2.0E38 0
+click 2.0E38 0
+escape
+state
+@ a polyline drawn with a previous segment of 4E38: the float difference of its x overflows (defect 538)
+prefs magnetism=false
+new
+mode POLYLINE_CREATION
+click -2.0E38 0
+move 2.0E38 0
+click 2.0E38 0
+move 2.0E38 100
+click 2.0E38 100
+escape
+state
