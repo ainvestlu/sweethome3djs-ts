@@ -230,7 +230,7 @@ namespace FurnitureCatalogController {
             this.controller = controller;
         }
 
-        public propertyChange(_ev: PropertyChangeEvent): void {
+        public propertyChange(ev: PropertyChangeEvent): void {
             // Forgot current view and create a new one at next getView call
             this.controller.catalogView = null;
         }
