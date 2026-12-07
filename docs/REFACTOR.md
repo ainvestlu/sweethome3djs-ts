@@ -1444,8 +1444,8 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
 - **V4-T7-1 (harness).** `call state.<method>` reaches a method of the controller's current state object (Java: the private field `state`, by reflection; JS: `c.state`), which is how the two lines no gesture reaches are
   played (`getRoomDiagonalLength` of a room of two points throws Java's `IllegalArgumentException`; `getDimensionLineAngle` of a line of no length is 0); `state` is a reserved id. The M lines print a Polyline enumeration
   (`JOIN_STYLE`, `CAP_STYLE`, `DASH_STYLE`, the arrow styles) by its constant's name, as Java's `name()`: the core's enumerations are numbers. Cost if wrong: an id `state` refused in a later scenario.
-- **V4-T7-2 (steps taken without a round, because the receiver rounds: V4-T3-F2).** The offset of a dimension line (`setOffset(-signum * (float)distance)`): the factor is -1, 0 or 1, a sign of 0 means the point lies on the segment
-  (`Line2D.relativeCCW` answers 0 only there, so the distance is at most 1 and never overflows to infinity), and `setOffset` rounds. The new end of a typed length or angle and the new points of a typed room or polyline
+- **V4-T7-2 (steps taken without a round, because the receiver rounds: V4-T3-F2).** The offset of a dimension line (`setOffset(-signum * (float)distance)`): the factor is -1, 0 or 1, a sign of 0 means the cross product rounded to 0 (a point on the line to within double rounding,
+  which at large coordinates is far from the segment, and for the elevation case's unit pitch segment within 1), and 0 times a finite float is a zero on both sides, so the unrounded distance cannot show; `setOffset` rounds. The new end of a typed length or angle and the new points of a typed room or polyline
   (`setXEnd`, `setPoint`, `addPoint`, the `Room` and `Polyline` constructors round), the sum `x + defaultLength` of a room or polyline's default side, the dragged point of a polyline resize (its two receivers round: the
   magnetism's constructor and `setPoint`), and the doubling `2 * sideLength` (exact). Cost if wrong: a step a later review pins with a witness no receiver hides.
 - **V4-T7-3 (the int and long rounds).** Each `Math.round(float)` of a magnetised angle is its own defect with NaN witnesses (526, 534, 537, 542, 545; 18 to 28 of the 1 200 to 1 700 scenarios of the float defect's pools are red before
@@ -1458,17 +1458,26 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
   1.0E10); the origin and the scale extremes in the MAG pools (1E-3 to 1E5, scales 0.01 to 10); Java's int arithmetic in V4-T7-3; the computed allocation sizes of the region are the room and polyline lists and the arrays
   of points, all sized by an existing list (no negative capacity is reachable); the receivers that cover for each other are named (the compass' quantised direction and diameter, the two roundings of a halved sum). The
   inches are out of reach for the magnetised lengths (item 61) and the typed maximum (item 73 (c)): only the default lengths, which are pinned by three scenarios (522, 530, 539). Cost if wrong: a step a later review pins.
+  **Fix round 1 (V4-T7-F2).** The review showed four of those "no witness found" lines false (a label within its text height of an axis, a room and a polyline corner at y = -0.8, an oblique side whose length
+  overflows a float): five scenarios printed by OpenJDK 21 now pin six steps (541, 531, 540, 529 twice and the side length cast), and the reasons of the rest are corrected: the 13 "press within the margin" lines (and the Sterbenz one)
+  say only that the near-axis search (AXIS pool, 1 493 scenarios, seed 601) did not reach them; the angle lines name the overflow search (OVF pool, 800 draws at 1E38, seed 611) and the angle searches. The task's ledger has
+  six more pinned lines and six fewer unpinned. Cost if wrong: a step a later review pins.
 - **V4-T7-5 (stage-1 cleanups, no defect).** The three JSweet sort closures (`list.sort((a, b) => comparator.compare(a, b))`), the four remove closures whose item is always in its list (`toggleItemSelection` after its contains
-  test; the new wall of the wall drawing state, added to its list when made; the selected polyline, one of the home's) as `splice(indexOf(item), 1)`, the door's clone closure (`door.clone()`), the twelve signum closures (the bridge
+  test; the new wall of the wall drawing state, added to its list when made; the list of the other polylines of the polyline resize state, which Java writes and nothing reads, so a selected polyline the home does not hold would only drop an unread element) as `splice(indexOf(item), 1)`, the door's clone closure (`door.clone()`), the twelve signum closures (the bridge
   `Math.signum`: the closure answered 0 for a NaN where Java answers NaN; no gesture of the pools reaches a NaN there) and the two `/* equals */` closures of `getPathPoints` (`Arrays.equals`, Float.equals semantics; the
-  harness has no GeneralPath token, so no witness) became their Java forms so that stage 1 does not leave their dead arms. The typing ratchet went 695, 689, 674. Cost if wrong: a list that does not hold its item
+  1 800 double clicks inside walls of coordinates 0, -0.0 and 100, genpath.mjs, play the same with and without the change: no witness, so no defect number; getPathPoints is reached through the room detection and the walls drawn around a room) became their Java forms so that stage 1 does not leave their dead arms. The typing ratchet went 695, 689, 674. Cost if wrong: a list that does not hold its item
   would lose its last element instead of nothing (the proofs above).
-- **V4-T7-6 (the open branches of stage 1: 8).** `PlanController.ts`: lines 19 397 of 19 397, functions 1 074 of 1 074, branches 3 709 of 3 854 covered, 69 set aside, 68 emitted, 8 open, none reachable:
-  `:3292` (`piece2 === null` of `isIntersectionEmpty`'s second arm: the first arm accepts a null second piece and answers first), `:5799`, `:5892`, `:5993`, `:6061`, `:6162` (the right operand `basePlanLocked` of
-  `!isItemPartOfBasePlan(item) && basePlanLocked` for a wall, a room, a dimension line, a polyline and a label: they are never a piece or a camera, so `isItemPartOfBasePlan` is true and the operand is never read: the same
-  in Java), `:7003` (`getPath(null)`: both Java overloads take a null, so the harness's reflection finds the call ambiguous), `:17418` (`wall.getArcExtent() === 0` of the existing-wall test of the wall drawn around a room: it
-  needs an existing wall of arc 0 exactly on the larger side of the room, which the harness's double click did not make). Task 8 either reaches them (an `isItemPartOfBasePlan` of an item kind that can be a piece) or sets them
-  aside with the checker. Cost if wrong: a gesture that reaches one.
+- **V4-T7-6 (stage 1, as of fix round 1).** `PlanController.ts`: lines 19 377 of 19 377, functions 1 072 of 1 072, branches 3 697 of 3 828 covered, 63 set aside, 68 emitted, 0 open (`refactor:status --file`: stage 1). The first
+  version of this ruling named 8 open branches as unreachable and said Java has the same dead operands: wrong. The five `&& basePlanLocked` sites are JSweet's rewrite of Java's `basePlanLocked &= !isItemPartOfBasePlan(x)`, which has no
+  operand to leave unread (rewritten, V4-T7-F1); `:17418` is reached by `call w0.setArcExtent 0` on an existing scenario; `:3292` and `:7003` were operands of two JSweet dispatchers of private overloads that the first arm shadows
+  (collapsed). Cost if wrong: none.
+- **V4-T7-F1 (fix round 1, stage 1).** (i) The six `&&` sites (:5447 included) read `const part = isItemPartOfBasePlan(x); basePlanLocked = basePlanLocked && !part`, the call always made, and one scenario adds two walls, rooms, dimension lines,
+  polylines and labels to a locked base plan. (ii) `isIntersectionEmpty(piece | wall)` and `getPath(float[][] | Area)` lose their dispatchers (typing ratchet 674 to 659): the core's callers named the overload already, the walls
+  drawn around a room now name `getPath$float_A_A`, no page code calls them, and the harness resolves a `call c.isIntersectionEmpty ...` to the one mangled overload the arguments fit. (iii) The arc 0 on an existing scenario.
+  Defect 547 came out of the same round's overflow pool (the diagonal of a room of two points reads `roomPoints [length - 3]`). Cost if wrong: a caller of a removed dispatcher in page code that no grep found.
+- **V4-T7-F2 (fix round 1, minors).** M1: V4-T7-2 says what holds for the offset's sign. M2: the polyline resize state's list is kept as Java has it (unread). M3: no witness for `Arrays.equals` in `getPathPoints` (above). M4: DimensionLine.ts's
+  branch count moved with the scenarios, not between identical runs: two `npm test` runs at one commit both match the record (112 files), and the record's history (109, 108, 109, 108, 109 at commits that each added scenarios) is the equal-count
+  range merging of V8 on a changed scenario set; FORK 526's "flips between runs" is wrong on that point. M5: the halving comment names the subnormal. M6: a line in the harness comment on `call state.<method>` and JavaScript numbers.
 - **V4-T7-7 (state-gesture list).** The six state-gesture divergences of Tasks 1 and 4 (`core-state-gestures.txt`) are all fixed (the room name and area by 533 and 536, the elevation dimension line by 525, the piece names
   by Task 6): the file and the test's `STATE_DIFFERENCES` are deleted; `divergences.txt` holds the three page-code divergences (items 72 and 73).
 - **V4-T7-8 (item 6 for the region).** 14 arrows (`toRadians`, `toDegrees`) are in the region (22 in the file); they stay for stage 2 (V4-F), where each takes an OpenJDK witness or moves to `Math.toRadians` and
@@ -1479,7 +1488,7 @@ Defects 521 to 546 (26 commits, one per defect, tag `(V4-T7, defect N)`), then t
 - **V4-T7-N (no other mismatch).** Besides defects 521-546 the 16 pools (about 8 000 scenarios per round, plain, EDGE and MAG) found none that is not page code (inches, NaN printed as "NaN cm", item 61). Cost if wrong: a
   defect found later.
 
-**Task 8 and 9.** The stage-2 leftovers of the region: the 14 arrows; the 8 open branches; `WallDrawingState`'s sort and remove idioms are gone (V4-T7-5); the lazy statics (`Mode`, V4-G); the field-default guards.
+**Task 8 and 9.** The stage-2 leftovers of the region: the 14 arrows; `WallDrawingState`'s sort and remove idioms are gone (V4-T7-5); the lazy statics (`Mode`, V4-G); the field-default guards.
 Page code carried unchanged: items 61, 72, 73, 74.
 
 ## Next plan (viewcontroller plan 4): carried from plan 3

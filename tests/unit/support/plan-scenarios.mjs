@@ -27,6 +27,8 @@
 //   lock <b>   selectlevel <id>|null   select <id>...      (a "level=" the command omits keeps the level the home gives the item: the selected one)
 //   elevdim <id> <x> <y> <elevationStart> <elevationEnd> <offset> [level=<id>]   an elevation dimension line (the same point at two elevations)
 //   group <id> <name> <pieceId>... [level=<id>]   a furniture group made of those pieces, which leave the home (the pieces keep their ids)
+// `call state.<method>` passes the numbers of the line as JavaScript numbers to the state's float parameters (the states do not round at entry: the controller does), so a call of a state's gesture method with a non-float number
+// would differ from Java's reflection, which converts to float, for a reason of the harness: give floats.
 // The controller and its gestures (the gesture verbs call the same public methods a view calls, nothing else):
 //   new                                       PlanController(home, prefs, factory, null, undo)
 //   press <x> <y> [clicks=<n>] [shift] [align] [dup] [magnet]   pressMouse(x, y, clicks (1), shift, alignment, duplication, magnetism toggled)

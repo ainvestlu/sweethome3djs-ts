@@ -14819,7 +14819,7 @@ namespace PlanController {
          * @param {number} y
          */
         public moveMouse(x: number, y: number) {
-            // Java's float differences (PlanController.java:13448-13449, defect 524); the distance takes no round: setOffset rounds the product with -1, 0 or 1, and a sign of 0 means a distance of at most 1 (V4-T7-2)
+            // Java's float differences (PlanController.java:13448-13449, defect 524); the distance takes no round: setOffset rounds the product with -1, 0 or 1, and 0 times a finite float is a zero on both sides (a sign of 0 comes from a point on the line to within double rounding, which is not a distance of at most 1 at large coordinates; V4-T7-2)
             const newX: number = Math.fround(x - this.deltaXToOffsetPoint);
             const newY: number = Math.fround(y - this.deltaYToOffsetPoint);
             let distanceToDimensionLine: number;
@@ -16413,7 +16413,7 @@ namespace PlanController {
             this.resizeToolTipFeedback = this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLocalizedString(PlanController, "diameterToolTipFeedback");
             this.selectedCompass = <Compass><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             const compassPoints: number[][] = this.selectedCompass.getPoints();
-            // Java's float sums, quotients and differences (PlanController.java:15833-15836, defect 546); the halving of a float is exact
+            // Java's float sums, quotients and differences (PlanController.java:15833-15836, defect 546); the halving of a float is exact but for a subnormal sum, which the difference that follows absorbs
             const xMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
             const yMiddleSecondAndThirdPoint: number = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
             this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - xMiddleSecondAndThirdPoint);
@@ -19127,7 +19127,7 @@ namespace PlanController {
             super.enter();
             this.selectedPolyline = <Polyline><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             this.polylines = <any>(this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getPolylines().slice(0));
-            this.polylines.splice(this.polylines.indexOf(this.selectedPolyline), 1); // the selected polyline is one of the home's
+            this.polylines.splice(this.polylines.indexOf(this.selectedPolyline), 1); // Java's list of the other polylines, which nothing reads (a selected polyline the home does not hold would drop the last one: harmless)
             const margin: number = this.__parent.getIndicatorMargin();
             this.polylinePointIndex = this.selectedPolyline.getPointIndexAt(this.__parent.getXLastMousePress(), this.__parent.getYLastMousePress(), margin);
             const polylinePoints: number[][] = this.selectedPolyline.getPoints();

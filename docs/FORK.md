@@ -7569,6 +7569,7 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` (the bridge of defect 500, V4-T5-F1).
 - Reach: an elevation dimension line turned with the mouse when the mouse point is NaN (or infinite) with magnetism or alignment on. The saturation and the -0 classes have no gesture: the quotient `newPitch / angleStep` of a pitch in [0, 2*PI) is at most 24, and a negative remainder in (-0.13, 0) needs an old pitch below the angle sum, which no scenario of the generated pools reached.
 - Proof: the scenario "a dimension line pitch magnetised by the mouse rounds its steps as Java's int Math.round: a witness of defect 526 (1)", printed by OpenJDK 21, red before the fix (the pitch is NaN, Java's 0.0); 22 of the 1 709 scenarios of the pools of defect 525 are red before and green after, all NaN.
+- Wrong on one point: the commit message says the DimensionLine.ts branch count "flips between runs of the same tests". It does not: two `npm test` runs at one commit match the record exactly; the count moves when the scenario set changes (fix round 1, V4-T7-F2).
 
 ### PlanController's dimension line height state computed its heights in doubles (2026-12-06, viewcontroller wave, plan 4, Task 7; defect 527)
 
