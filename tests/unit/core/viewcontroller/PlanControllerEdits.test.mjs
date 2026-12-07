@@ -892,8 +892,8 @@ test('PlanController.Mode(String) is a protected constructor of a class that is 
   const mode = new ExtraMode();
   assert.equal(mode.name(), 'EXTRA'); // PC:104-106
   assert.equal(mode.toString(), 'EXTRA'); // PC:108-111
-  assert.equal(Mode.SELECTION_$LI$().name(), 'SELECTION'); // PC:90-96: the predefined modes
-  assert.equal(Mode.LABEL_CREATION_$LI$().name(), 'LABEL_CREATION');
+  assert.equal(Mode.SELECTION.name(), 'SELECTION'); // PC:90-96: the predefined modes
+  assert.equal(Mode.LABEL_CREATION.name(), 'LABEL_CREATION');
 });
 
 test('PlanController.ControllerState() does nothing by default, and ControllerStateDecorator(ControllerState) forwards every call to its state (PC:9247-9407)', () => {

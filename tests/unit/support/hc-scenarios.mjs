@@ -147,7 +147,7 @@ export function playScenario(page, commands, makePreferences) {
       return tk === 'true';
     } else if (tk.startsWith('e:')) {
       const [type, name] = tk.slice(2).split('.');
-      return type === 'Mode' ? PlanController.Mode[`${name}_$LI$`]() : type === 'Lens' ? page.Camera.Lens[name] : page[type][name];
+      return type === 'Mode' ? PlanController.Mode[name] : type === 'Lens' ? page.Camera.Lens[name] : page[type][name];
     } else if (tk.startsWith('s:')) {
       return text(tk.slice(2));
     } else if (tk.startsWith('i:')) {

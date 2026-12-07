@@ -7043,19 +7043,19 @@ namespace PlanController {
      * @class
      */
     export class Mode {
-        public static SELECTION: PlanController.Mode; public static SELECTION_$LI$(): PlanController.Mode { if (Mode.SELECTION == null) { Mode.SELECTION = new PlanController.Mode("SELECTION"); }  return Mode.SELECTION; }
+        public static readonly SELECTION: Mode = new Mode("SELECTION");
 
-        public static PANNING: PlanController.Mode; public static PANNING_$LI$(): PlanController.Mode { if (Mode.PANNING == null) { Mode.PANNING = new PlanController.Mode("PANNING"); }  return Mode.PANNING; }
+        public static readonly PANNING: Mode = new Mode("PANNING");
 
-        public static WALL_CREATION: PlanController.Mode; public static WALL_CREATION_$LI$(): PlanController.Mode { if (Mode.WALL_CREATION == null) { Mode.WALL_CREATION = new PlanController.Mode("WALL_CREATION"); }  return Mode.WALL_CREATION; }
+        public static readonly WALL_CREATION: Mode = new Mode("WALL_CREATION");
 
-        public static ROOM_CREATION: PlanController.Mode; public static ROOM_CREATION_$LI$(): PlanController.Mode { if (Mode.ROOM_CREATION == null) { Mode.ROOM_CREATION = new PlanController.Mode("ROOM_CREATION"); }  return Mode.ROOM_CREATION; }
+        public static readonly ROOM_CREATION: Mode = new Mode("ROOM_CREATION");
 
-        public static POLYLINE_CREATION: PlanController.Mode; public static POLYLINE_CREATION_$LI$(): PlanController.Mode { if (Mode.POLYLINE_CREATION == null) { Mode.POLYLINE_CREATION = new PlanController.Mode("POLYLINE_CREATION"); }  return Mode.POLYLINE_CREATION; }
+        public static readonly POLYLINE_CREATION: Mode = new Mode("POLYLINE_CREATION");
 
-        public static DIMENSION_LINE_CREATION: PlanController.Mode; public static DIMENSION_LINE_CREATION_$LI$(): PlanController.Mode { if (Mode.DIMENSION_LINE_CREATION == null) { Mode.DIMENSION_LINE_CREATION = new PlanController.Mode("DIMENSION_LINE_CREATION"); }  return Mode.DIMENSION_LINE_CREATION; }
+        public static readonly DIMENSION_LINE_CREATION: Mode = new Mode("DIMENSION_LINE_CREATION");
 
-        public static LABEL_CREATION: PlanController.Mode; public static LABEL_CREATION_$LI$(): PlanController.Mode { if (Mode.LABEL_CREATION == null) { Mode.LABEL_CREATION = new PlanController.Mode("LABEL_CREATION"); }  return Mode.LABEL_CREATION; }
+        public static readonly LABEL_CREATION: Mode = new Mode("LABEL_CREATION");
 
         __name: string;
 
@@ -11362,19 +11362,19 @@ namespace PlanController {
          * @param {PlanController.Mode} mode
          */
         public setMode(mode: PlanController.Mode) {
-            if (mode === PlanController.Mode.SELECTION_$LI$()){
+            if (mode === PlanController.Mode.SELECTION){
                 this.__parent.setState(this.__parent.getSelectionState());
-            } else if (mode === PlanController.Mode.PANNING_$LI$()){
+            } else if (mode === PlanController.Mode.PANNING){
                 this.__parent.setState(this.__parent.getPanningState());
-            } else if (mode === PlanController.Mode.WALL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.WALL_CREATION){
                 this.__parent.setState(this.__parent.getWallCreationState());
-            } else if (mode === PlanController.Mode.ROOM_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.ROOM_CREATION){
                 this.__parent.setState(this.__parent.getRoomCreationState());
-            } else if (mode === PlanController.Mode.POLYLINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.POLYLINE_CREATION){
                 this.__parent.setState(this.__parent.getPolylineCreationState());
-            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION){
                 this.__parent.setState(this.__parent.getDimensionLineCreationState());
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.LABEL_CREATION){
                 this.__parent.setState(this.__parent.getLabelCreationState());
             }
         }
@@ -11464,7 +11464,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -11856,7 +11856,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -12018,7 +12018,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.PANNING_$LI$();
+            return PlanController.Mode.PANNING;
         }
 
         /**
@@ -12026,17 +12026,17 @@ namespace PlanController {
          * @param {PlanController.Mode} mode
          */
         public setMode(mode: PlanController.Mode) {
-            if (mode === PlanController.Mode.SELECTION_$LI$()){
+            if (mode === PlanController.Mode.SELECTION){
                 this.__parent.setState(this.__parent.getSelectionState());
-            } else if (mode === PlanController.Mode.WALL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.WALL_CREATION){
                 this.__parent.setState(this.__parent.getWallCreationState());
-            } else if (mode === PlanController.Mode.ROOM_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.ROOM_CREATION){
                 this.__parent.setState(this.__parent.getRoomCreationState());
-            } else if (mode === PlanController.Mode.POLYLINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.POLYLINE_CREATION){
                 this.__parent.setState(this.__parent.getPolylineCreationState());
-            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION){
                 this.__parent.setState(this.__parent.getDimensionLineCreationState());
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.LABEL_CREATION){
                 this.__parent.setState(this.__parent.getLabelCreationState());
             }
         }
@@ -12156,7 +12156,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -12492,7 +12492,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -12647,7 +12647,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -12772,7 +12772,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -12894,7 +12894,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13034,7 +13034,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13200,7 +13200,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13420,7 +13420,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13534,7 +13534,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13652,7 +13652,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13777,7 +13777,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -13897,7 +13897,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -14001,7 +14001,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -14123,7 +14123,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.DIMENSION_LINE_CREATION_$LI$();
+            return PlanController.Mode.DIMENSION_LINE_CREATION;
         }
 
         /**
@@ -14148,17 +14148,17 @@ namespace PlanController {
          */
         public setMode(mode: PlanController.Mode) {
             this.escape();
-            if (mode === PlanController.Mode.SELECTION_$LI$()){
+            if (mode === PlanController.Mode.SELECTION){
                 this.__parent.setState(this.__parent.getSelectionState());
-            } else if (mode === PlanController.Mode.PANNING_$LI$()){
+            } else if (mode === PlanController.Mode.PANNING){
                 this.__parent.setState(this.__parent.getPanningState());
-            } else if (mode === PlanController.Mode.WALL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.WALL_CREATION){
                 this.__parent.setState(this.__parent.getWallCreationState());
-            } else if (mode === PlanController.Mode.ROOM_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.ROOM_CREATION){
                 this.__parent.setState(this.__parent.getRoomCreationState());
-            } else if (mode === PlanController.Mode.POLYLINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.POLYLINE_CREATION){
                 this.__parent.setState(this.__parent.getPolylineCreationState());
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.LABEL_CREATION){
                 this.__parent.setState(this.__parent.getLabelCreationState());
             }
         }
@@ -14520,7 +14520,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -14776,7 +14776,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -14900,7 +14900,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15026,7 +15026,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15140,7 +15140,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15417,7 +15417,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15535,7 +15535,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15660,7 +15660,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15778,7 +15778,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -15998,7 +15998,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -16129,7 +16129,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -16264,7 +16264,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -16387,7 +16387,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -16504,7 +16504,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -16702,7 +16702,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.WALL_CREATION_$LI$();
+            return PlanController.Mode.WALL_CREATION;
         }
 
         /**
@@ -16795,7 +16795,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.DIMENSION_LINE_CREATION_$LI$();
+            return PlanController.Mode.DIMENSION_LINE_CREATION;
         }
 
         /**
@@ -16896,7 +16896,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.ROOM_CREATION_$LI$();
+            return PlanController.Mode.ROOM_CREATION;
         }
 
         /**
@@ -16990,7 +16990,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.POLYLINE_CREATION_$LI$();
+            return PlanController.Mode.POLYLINE_CREATION;
         }
 
         /**
@@ -17045,7 +17045,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.LABEL_CREATION_$LI$();
+            return PlanController.Mode.LABEL_CREATION;
         }
 
         /**
@@ -17128,7 +17128,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.WALL_CREATION_$LI$();
+            return PlanController.Mode.WALL_CREATION;
         }
 
         /**
@@ -17153,17 +17153,17 @@ namespace PlanController {
          */
         public setMode(mode: PlanController.Mode) {
             this.escape();
-            if (mode === PlanController.Mode.SELECTION_$LI$()){
+            if (mode === PlanController.Mode.SELECTION){
                 this.__parent.setState(this.__parent.getSelectionState());
-            } else if (mode === PlanController.Mode.PANNING_$LI$()){
+            } else if (mode === PlanController.Mode.PANNING){
                 this.__parent.setState(this.__parent.getPanningState());
-            } else if (mode === PlanController.Mode.ROOM_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.ROOM_CREATION){
                 this.__parent.setState(this.__parent.getRoomCreationState());
-            } else if (mode === PlanController.Mode.POLYLINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.POLYLINE_CREATION){
                 this.__parent.setState(this.__parent.getPolylineCreationState());
-            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION){
                 this.__parent.setState(this.__parent.getDimensionLineCreationState());
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.LABEL_CREATION){
                 this.__parent.setState(this.__parent.getLabelCreationState());
             }
         }
@@ -17726,7 +17726,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -17936,7 +17936,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -18097,7 +18097,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.ROOM_CREATION_$LI$();
+            return PlanController.Mode.ROOM_CREATION;
         }
 
         /**
@@ -18122,17 +18122,17 @@ namespace PlanController {
          */
         public setMode(mode: PlanController.Mode) {
             this.escape();
-            if (mode === PlanController.Mode.SELECTION_$LI$()){
+            if (mode === PlanController.Mode.SELECTION){
                 this.__parent.setState(this.__parent.getSelectionState());
-            } else if (mode === PlanController.Mode.PANNING_$LI$()){
+            } else if (mode === PlanController.Mode.PANNING){
                 this.__parent.setState(this.__parent.getPanningState());
-            } else if (mode === PlanController.Mode.WALL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.WALL_CREATION){
                 this.__parent.setState(this.__parent.getWallCreationState());
-            } else if (mode === PlanController.Mode.POLYLINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.POLYLINE_CREATION){
                 this.__parent.setState(this.__parent.getPolylineCreationState());
-            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION){
                 this.__parent.setState(this.__parent.getDimensionLineCreationState());
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.LABEL_CREATION){
                 this.__parent.setState(this.__parent.getLabelCreationState());
             }
         }
@@ -18527,7 +18527,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**
@@ -18708,7 +18708,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.POLYLINE_CREATION_$LI$();
+            return PlanController.Mode.POLYLINE_CREATION;
         }
 
         /**
@@ -18733,17 +18733,17 @@ namespace PlanController {
          */
         public setMode(mode: PlanController.Mode) {
             this.escape();
-            if (mode === PlanController.Mode.SELECTION_$LI$()){
+            if (mode === PlanController.Mode.SELECTION){
                 this.__parent.setState(this.__parent.getSelectionState());
-            } else if (mode === PlanController.Mode.PANNING_$LI$()){
+            } else if (mode === PlanController.Mode.PANNING){
                 this.__parent.setState(this.__parent.getPanningState());
-            } else if (mode === PlanController.Mode.WALL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.WALL_CREATION){
                 this.__parent.setState(this.__parent.getWallCreationState());
-            } else if (mode === PlanController.Mode.ROOM_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.ROOM_CREATION){
                 this.__parent.setState(this.__parent.getRoomCreationState());
-            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION){
                 this.__parent.setState(this.__parent.getDimensionLineCreationState());
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()){
+            } else if (mode === PlanController.Mode.LABEL_CREATION){
                 this.__parent.setState(this.__parent.getLabelCreationState());
             }
         }
@@ -19101,7 +19101,7 @@ namespace PlanController {
          * @return {PlanController.Mode}
          */
         public getMode(): PlanController.Mode {
-            return PlanController.Mode.SELECTION_$LI$();
+            return PlanController.Mode.SELECTION;
         }
 
         /**

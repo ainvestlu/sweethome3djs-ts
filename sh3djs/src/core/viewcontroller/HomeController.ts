@@ -619,7 +619,7 @@ class HomeController implements Controller {
         view.setEnabled(HomeView.ActionType.RESET_FURNITURE_ELEVATION, homeSelectionContainsOneMovablePieceOfFurnitureOrMore);
         view.setEnabled(HomeView.ActionType.GROUP_FURNITURE, homeSelectionContainsTwoMovableGroupablePiecesOfFurnitureOrMore && viewableLevel);
         view.setEnabled(HomeView.ActionType.UNGROUP_FURNITURE, homeSelectionContainsFurnitureGroup);
-        const selectionMode: boolean = this.getPlanController() != null && this.getPlanController().getMode() === PlanController.Mode.SELECTION_$LI$();
+        const selectionMode: boolean = this.getPlanController() != null && this.getPlanController().getMode() === PlanController.Mode.SELECTION;
         view.setEnabled(HomeView.ActionType.ADD_ROOM_POINT, homeSelectionContainsOnlyOneRoom && selectionMode);
         view.setEnabled(HomeView.ActionType.DELETE_ROOM_POINT, homeSelectionContainsOnlyOneRoomWithFourPointsOrMore && selectionMode);
         view.setEnabled(HomeView.ActionType.RECOMPUTE_ROOM_POINTS, homeSelectionContainsOnlyOneRoomWithFourPointsOrMore && selectionMode);
@@ -793,8 +793,8 @@ class HomeController implements Controller {
                 this.enableActionsBoundToSelection();
                 if (!(ev.getNewValue() as boolean)) {
                     const mode: PlanController.Mode = this.getPlanController().getMode();
-                    if (mode !== PlanController.Mode.SELECTION_$LI$() && mode !== PlanController.Mode.PANNING_$LI$()) {
-                        this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
+                    if (mode !== PlanController.Mode.SELECTION && mode !== PlanController.Mode.PANNING) {
+                        this.getPlanController().setMode(PlanController.Mode.SELECTION);
                     }
                 }
             }
@@ -891,7 +891,7 @@ class HomeController implements Controller {
     }
 
     private addFurniture(group: HomeFurnitureGroup | null): void {
-        this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
+        this.getPlanController().setMode(PlanController.Mode.SELECTION);
         const selectedFurniture: Array<CatalogPieceOfFurniture> = this.getFurnitureCatalogController().getSelectedFurniture();
         if (selectedFurniture.length !== 0) {
             const addedFurniture: Array<HomePieceOfFurniture> = [];
@@ -950,7 +950,7 @@ class HomeController implements Controller {
      * Imports furniture to the catalog or home depending on the focused view.
      */
     public importFurniture(): void {
-        this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
+        this.getPlanController().setMode(PlanController.Mode.SELECTION);
         if (this.focusedView === this.getFurnitureCatalogController().getView()) {
             this.getFurnitureCatalogController().importFurniture();
         } else {
@@ -1184,7 +1184,7 @@ class HomeController implements Controller {
         if (items.length > 1 || (items.length === 1 && !(items[0] instanceof Compass))) {
             // The compass is not pasted nor dropped with other items (Java: items.removeAll(the compass items of the copy of items))
             items = items.filter((item: Selectable): boolean => !(item instanceof Compass));
-            this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
+            this.getPlanController().setMode(PlanController.Mode.SELECTION);
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (destinationView != null && destinationView === this.getFurnitureController().getView()) {
@@ -1239,7 +1239,7 @@ class HomeController implements Controller {
     public dropFiles(importableModels: Array<string>, dx: number, dy: number): void {
         dx = Math.fround(dx);
         dy = Math.fround(dy);
-        this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
+        this.getPlanController().setMode(PlanController.Mode.SELECTION);
         const importedFurniture: Array<HomePieceOfFurniture> = [];
         const addedFurnitureListener: CollectionListener<HomePieceOfFurniture> = (ev: CollectionEvent<HomePieceOfFurniture>): void => {
             importedFurniture.push(ev.getItem());
@@ -1617,15 +1617,15 @@ class HomeController implements Controller {
     public setMode(mode: PlanController.Mode): void {
         if (this.getPlanController().getMode() !== mode) {
             let actionKey: string | null;
-            if (mode === PlanController.Mode.WALL_CREATION_$LI$()) {
+            if (mode === PlanController.Mode.WALL_CREATION) {
                 actionKey = HomeView.ActionType[HomeView.ActionType.CREATE_WALLS];
-            } else if (mode === PlanController.Mode.ROOM_CREATION_$LI$()) {
+            } else if (mode === PlanController.Mode.ROOM_CREATION) {
                 actionKey = HomeView.ActionType[HomeView.ActionType.CREATE_ROOMS];
-            } else if (mode === PlanController.Mode.POLYLINE_CREATION_$LI$()) {
+            } else if (mode === PlanController.Mode.POLYLINE_CREATION) {
                 actionKey = HomeView.ActionType[HomeView.ActionType.CREATE_POLYLINES];
-            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION_$LI$()) {
+            } else if (mode === PlanController.Mode.DIMENSION_LINE_CREATION) {
                 actionKey = HomeView.ActionType[HomeView.ActionType.CREATE_DIMENSION_LINES];
-            } else if (mode === PlanController.Mode.LABEL_CREATION_$LI$()) {
+            } else if (mode === PlanController.Mode.LABEL_CREATION) {
                 actionKey = HomeView.ActionType[HomeView.ActionType.CREATE_LABELS];
             } else {
                 actionKey = null;

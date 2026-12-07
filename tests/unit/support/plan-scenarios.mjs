@@ -110,10 +110,9 @@ const HOME_PROPERTIES = ['SELECTED_LEVEL', 'BASE_PLAN_LOCKED', 'ALL_LEVELS_SELEC
 const PLAN_PROPERTIES = ['MODE', 'MODIFICATION_STATE', 'BASE_PLAN_MODIFICATION_STATE', 'SCALE'];
 const NAMES = /^n[0-9]+$/;
 
-/** The mode named <code>name</code>, whatever the core calls its lazy static (a <code>NAME_$LI$</code> function or a plain field). */
+/** The mode named <code>name</code>. */
 function modeNamed(page, name) {
-  const { Mode } = page.PlanController;
-  return typeof Mode[`${name}_$LI$`] === 'function' ? Mode[`${name}_$LI$`]() : Mode[name];
+  return page.PlanController.Mode[name];
 }
 
 const text = (word) => word.replace(/_/g, ' ').replace(/\\u([0-9a-f]{4})/g, (match, hex) => String.fromCharCode(parseInt(hex, 16)));
