@@ -91,7 +91,7 @@ interface PlanView extends TransferableView, ExportableView {
      * Returns the coordinates of the bounding rectangle of the <code>text</code> displayed at
      * the point (<code>x</code>,<code>y</code>).
      */
-    getTextBounds(text: string, style: TextStyle, x: number, y: number, angle: number): number[][];
+    getTextBounds(text: string | null, style: TextStyle, x: number, y: number, angle: number): number[][];
 
     /**
      * Sets the cursor of this component as rotation cursor.
@@ -145,7 +145,7 @@ interface PlanView extends TransferableView, ExportableView {
     /**
      * Sets the given dimension lines to be drawn as feedback.
      */
-    setDimensionLinesFeedback(dimensionLines: Array<DimensionLine>): void;
+    setDimensionLinesFeedback(dimensionLines: Array<DimensionLine> | null): void;
 
     /**
      * Deletes all elements shown as feedback.

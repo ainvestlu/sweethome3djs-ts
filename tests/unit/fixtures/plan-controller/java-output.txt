@@ -81684,3 +81684,94 @@ V deleteFeedback
 V setCursor DRAW
 A state
 S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+@ toggling the viewability of the selected level with no level selected is a NullPointerException on selectedLevel (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.toggleSelectedLevelViewability
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.isViewable()" because "selectedLevel" is null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ making the selected level the only viewable one with no level selected is a NullPointerException on selectedLevel (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.setSelectedLevelOnlyViewable
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.isViewable()" because "selectedLevel" is null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ making all levels viewable with no level selected keeps null as the level to select back on undo and redo (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A level l1 Level_1 262 12 250 viewable=false
+A selectlevel null
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A call c.setAllLevelsViewable
+M l1 VIEWABLE false true
+U posted undoModifyLevelViewabilityName undo=Undo undoModifyLevelViewabilityName redo=Redo undoModifyLevelViewabilityName significant=true
+A undo
+U undo Undo undoModifyLevelViewabilityName
+M l1 VIEWABLE true false
+A redo
+U redo Redo undoModifyLevelViewabilityName
+M l1 VIEWABLE false true
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+LV l1 262.0 12.0 250.0 viewable=true
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ adding a level at the elevation of the selected level with levels but none selected is a NullPointerException on referencedLevel (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A level l0 Level_0 0 12 250
+A selectlevel null
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.addLevelAtSameElevation
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "referencedLevel" is null
+A state
+LV l0 0.0 12.0 250.0 viewable=true
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ deleting the selected level with no level selected (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A call c.deleteSelectedLevel
+U posted undoDeleteSelectedLevel undo=Undo undoDeleteSelectedLevel redo=Redo undoDeleteSelectedLevel significant=true
+A undo
+U undo Undo undoDeleteSelectedLevel
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.getElevationIndex()" because "level" is null
+A redo
+U redo Redo undoDeleteSelectedLevel
+X javax.swing.undo.CannotRedoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the name of the selected piece of furniture at a point is a NullPointerException when the piece has no name (V4-T9)
+A prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+A piece p1 40 30 20 100 100 0 0
+A call p1.setName null
+A call p1.setNameVisible true
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select p1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A call c.getPieceOfFurnitureNameAt 100 100
+X java.lang.NullPointerException: Cannot invoke "String.trim()" because the return value of "com.eteks.sweethome3d.model.HomePieceOfFurniture.getName()" is null
+A call c.getPieceOfFurnitureRotatedNameAt 100 100
+X java.lang.NullPointerException: Cannot invoke "String.trim()" because the return value of "com.eteks.sweethome3d.model.HomePieceOfFurniture.getName()" is null
+A state
+P p1 100.0 100.0 elev=0.0 angle=0.0 40.0x30.0x20.0 lvl=null
+S SEL p1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0

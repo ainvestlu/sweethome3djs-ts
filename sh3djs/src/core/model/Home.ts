@@ -353,7 +353,10 @@ class Home {
      * equal to {@link CollectionEvent.Type#ADD}.
      * @param level  the level to add
      */
-    public addLevel(level: Level): void {
+    public addLevel(level: Level | null): void {
+        if (level == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevationIndex()" because "level" is null');
+        }
         if (level.getElevationIndex() < 0) {
             // Search elevation index of the added level
             let elevationIndex = 0;
@@ -384,9 +387,9 @@ class Home {
      * equal to {@link CollectionEvent.Type#DELETE}.
      * @param level  the level to remove
      */
-    public deleteLevel(level: Level): void {
-        const index = this.levels.indexOf(level);
-        if (index !== -1) {
+    public deleteLevel(level: Level | null): void {
+        const index = level == null ? -1 : this.levels.indexOf(level);
+        if (level != null && index !== -1) {
             // Each loop iterates the list the home holds when it starts, as Java's for-each: each deletion replaces the home's list
             // by a copy (docs/FORK.md, defect 179)
             for (const piece of this.furniture) {

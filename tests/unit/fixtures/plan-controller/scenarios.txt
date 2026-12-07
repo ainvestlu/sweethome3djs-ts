@@ -28266,3 +28266,48 @@ call c.setEditionActivated true
 call c.updateEditableProperty e:ARC_EXTENT d:45.000020035259304
 escape
 state
+@ toggling the viewability of the selected level with no level selected is a NullPointerException on selectedLevel (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.toggleSelectedLevelViewability
+state
+@ making the selected level the only viewable one with no level selected is a NullPointerException on selectedLevel (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.setSelectedLevelOnlyViewable
+state
+@ making all levels viewable with no level selected keeps null as the level to select back on undo and redo (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+level l1 Level_1 262 12 250 viewable=false
+selectlevel null
+new
+listen home
+call c.setAllLevelsViewable
+undo
+redo
+state
+@ adding a level at the elevation of the selected level with levels but none selected is a NullPointerException on referencedLevel (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+level l0 Level_0 0 12 250
+selectlevel null
+new
+call c.addLevelAtSameElevation
+state
+@ deleting the selected level with no level selected (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+new
+call c.deleteSelectedLevel
+undo
+redo
+state
+@ the name of the selected piece of furniture at a point is a NullPointerException when the piece has no name (V4-T9)
+prefs unit=CENTIMETER magnetism=true wallthickness=7.5 wallheight=250 floorthickness=12
+piece p1 40 30 20 100 100 0 0
+call p1.setName null
+call p1.setNameVisible true
+new
+select p1
+call c.getPieceOfFurnitureNameAt 100 100
+call c.getPieceOfFurnitureRotatedNameAt 100 100
+state
