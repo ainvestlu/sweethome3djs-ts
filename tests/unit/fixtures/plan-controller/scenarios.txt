@@ -26934,3 +26934,489 @@ press 292.5636291503906 249.9088897705078
 move 310.6248474121094 283.12823486328125
 release 310.6248474121094 283.12823486328125
 state
+@ the mode SELECTION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode SELECTION
+state
+undo
+@ the mode PANNING set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode PANNING
+state
+undo
+@ the mode WALL_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode WALL_CREATION
+state
+undo
+@ the mode ROOM_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode ROOM_CREATION
+state
+undo
+@ the mode POLYLINE_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode POLYLINE_CREATION
+state
+undo
+@ the mode DIMENSION_LINE_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode DIMENSION_LINE_CREATION
+state
+undo
+@ the mode LABEL_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode LABEL_CREATION
+state
+undo
+@ the mode SELECTION set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode SELECTION
+state
+undo
+@ the mode PANNING set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode PANNING
+state
+undo
+@ the mode WALL_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode WALL_CREATION
+state
+undo
+@ the mode ROOM_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode ROOM_CREATION
+state
+undo
+@ the mode POLYLINE_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode POLYLINE_CREATION
+state
+undo
+@ the mode DIMENSION_LINE_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode DIMENSION_LINE_CREATION
+state
+undo
+@ the mode LABEL_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode LABEL_CREATION
+state
+undo
+@ the mode SELECTION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode SELECTION
+state
+undo
+@ the mode PANNING set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode PANNING
+state
+undo
+@ the mode WALL_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode WALL_CREATION
+state
+undo
+@ the mode ROOM_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode ROOM_CREATION
+state
+undo
+@ the mode POLYLINE_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode POLYLINE_CREATION
+state
+undo
+@ the mode DIMENSION_LINE_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode DIMENSION_LINE_CREATION
+state
+undo
+@ the mode LABEL_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 10 10
+press 10 10
+move 100 10
+mode LABEL_CREATION
+state
+undo
+@ a dimension line measured by a double touch on a wall is validated at once and the selection mode comes back (coverage, defect 522)
+wall w1 0 0 400 0 20 250
+new
+listen home
+mode DIMENSION_LINE_CREATION
+call c.moveMouse 100 -10
+call c.pressMouse 100 -10 1 false false false false e:TOUCH
+call c.pressMouse 100 -10 2 false false false false e:TOUCH
+state
+undo
+state
+@ a dimension line drawn with a touch is validated on release and the selection mode comes back (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+call c.moveMouse 20 20
+call c.pressMouse 20 20 1 false false false false e:TOUCH
+call c.moveMouse 220 20
+call c.releaseMouse 220 20
+state
+undo
+state
+@ a dimension line drawing escaped after a touch press comes back to the selection mode (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+call c.moveMouse 20 20
+call c.pressMouse 20 20 1 false false false false e:TOUCH
+call c.moveMouse 220 20
+escape
+state
+@ a room validated after a touch press comes back to the selection mode (coverage)
+new
+listen home
+mode ROOM_CREATION
+call c.moveMouse 20 20
+call c.pressMouse 20 20 1 false false false false e:TOUCH
+call c.moveMouse 220 20
+call c.pressMouse 220 20 1 false false false false e:TOUCH
+call c.moveMouse 220 120
+call c.pressMouse 220 120 2 false false false false e:TOUCH
+state
+undo
+state
+@ a polyline validated after a touch press comes back to the selection mode (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+call c.moveMouse 20 20
+call c.pressMouse 20 20 1 false false false false e:TOUCH
+call c.moveMouse 220 20
+call c.pressMouse 220 20 1 false false false false e:TOUCH
+call c.moveMouse 220 120
+call c.pressMouse 220 120 2 false false false false e:TOUCH
+state
+undo
+state
+@ a double click in the polyline mode before any point comes back to the selection mode after a touch (coverage)
+new
+mode POLYLINE_CREATION
+call c.moveMouse 20 20
+call c.pressMouse 20 20 1 false false false false e:TOUCH
+call c.pressMouse 20 20 2 false false false false e:TOUCH
+state
+@ the label creation mode creates a label at a click (coverage)
+new
+listen home
+mode LABEL_CREATION
+move 50 50
+click 50 50
+state
+@ a missing diagonal and angle text leave the room tool tip without them (coverage)
+prefs missing=roomDiagonalLengthToolTipFeedback,roomSideAngleToolTipFeedback
+new
+listen home
+mode ROOM_CREATION
+move 20 20
+press 20 20
+move 120 20
+click 120 20
+move 120 120
+state
+escape
+@ a missing angle text leaves the polyline tool tip without it (coverage)
+prefs missing=polylineSegmentAngleToolTipFeedback
+new
+listen home
+mode POLYLINE_CREATION
+move 20 20
+press 20 20
+move 120 20
+click 120 20
+move 120 120
+state
+escape
+@ the label creation mode with a touch press creates a label and comes back to the selection mode (coverage)
+new
+listen home
+mode LABEL_CREATION
+call c.moveMouse 50 50
+call c.pressMouse 50 50 1 false false false false e:TOUCH
+state
+@ a typed room closed on its first point is validated without the last point (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 0 0
+press 0 0
+release 0 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+call c.setEditionActivated false
+wait 350
+call c.updateEditableProperty e:LENGTH 300
+call c.updateEditableProperty e:ANGLE 360
+call c.setEditionActivated false
+state
+undo
+state
+@ a typed room goes on with a new side after its side was ended with a click (coverage)
+new
+listen home
+mode ROOM_CREATION
+move 0 0
+press 0 0
+move 100 0
+click 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:OFFSET 5
+call c.updateEditableProperty e:LENGTH 80
+call c.setEditionActivated false
+wait 350
+call c.setEditionActivated false
+state
+escape
+state
+@ a typed polyline closed on its first point is validated without the last point (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 0 0
+press 0 0
+release 0 0
+call c.setEditionActivated true
+call c.setEditionActivated false
+call c.setEditionActivated false
+wait 350
+call c.updateEditableProperty e:LENGTH 300
+call c.updateEditableProperty e:ANGLE 360
+call c.setEditionActivated false
+state
+undo
+state
+@ a typed polyline goes on with a new segment after its segment was ended with a click (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 0 0
+press 0 0
+move 100 0
+click 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:OFFSET 5
+call c.updateEditableProperty e:LENGTH 80
+call c.setEditionActivated false
+wait 350
+call c.setEditionActivated false
+state
+escape
+state
+@ a polyline with a single point is deleted when the drawing is validated (coverage)
+new
+listen home
+mode POLYLINE_CREATION
+move 0 0
+press 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:LENGTH 0
+call c.escape
+state
+@ a typed dimension line receives an unknown property while its length is edited (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 0 0
+press 0 0
+move 100 0
+call c.setEditionActivated true
+call c.updateEditableProperty e:DIAGONAL 5
+call c.setEditionActivated false
+call c.updateEditableProperty e:LENGTH 80
+call c.updateEditableProperty e:OFFSET 12
+call c.setEditionActivated false
+state
+undo
+@ the end of a vertical dimension line is resized with the press point kept on its abscissa (coverage)
+dim d1 0 0 0 200 20
+new
+listen home
+select d1
+press -10 200
+move -10 260
+move -30 300
+release -30 300
+state
+@ the start of a vertical dimension line is resized by the press ordinate (coverage)
+dim d1 0 0 0 200 20
+new
+listen home
+select d1
+press -10 0
+move -10 -50
+release -10 -50
+state
+@ a dimension line of no length is resized by its start and by its end (coverage)
+dim d1 100 100 100 100 20
+new
+listen home
+select d1
+press 100 100
+move 150 100
+move 100 100
+move 100 100
+release 100 100
+state
+@ the alignment activated while a dimension line is resized moves its end as the mouse did (coverage)
+dim d1 0 0 200 0 20
+new
+listen home
+select d1
+press 200 12
+move 215 22
+call c.setAlignmentActivated true
+call c.setAlignmentActivated false
+release 215 22
+state
+@ the alignment activated while a dimension line is drawn moves its end as the mouse did (coverage)
+new
+listen home
+mode DIMENSION_LINE_CREATION
+move 10 10
+press 10 10
+move 100 40
+call c.setAlignmentActivated true
+call c.toggleMagnetism true
+move 160 -50
+click 160 -50
+call c.setAlignmentActivated false
+escape
+state
+@ the magnetism toggled while a dimension line height is resized moves its end as the mouse did (coverage)
+elevdim d2 300 40 0 250 15
+new
+listen home
+select d2
+press 340 40
+move 340 20
+call c.toggleMagnetism true
+move 340 5
+release 340 5
+state
+@ the diagonal length of a room of two points throws Java's exception, called on the room drawing state (coverage)
+room r1 0,0;100,0
+new
+mode ROOM_CREATION
+move 0 0
+press 0 0
+move 100 0
+call state.getRoomDiagonalLength i:r1 1
+@ the angle of a dimension line of no length is 0, called on the dimension line resize state (coverage)
+dim d1 100 100 100 100 20
+new
+select d1
+press 100 100
+call state.getDimensionLineAngle

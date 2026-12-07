@@ -84,7 +84,7 @@
 #   }
 #
 #   /** The ids the harness gives its own objects: a scenario may not use them for its items. */
-#   static final Set<String> RESERVED = new HashSet<String>(Arrays.asList("c", "home", "prefs", "view", "top", "obs", "env", "compass"));
+#   static final Set<String> RESERVED = new HashSet<String>(Arrays.asList("c", "home", "prefs", "view", "state", "top", "obs", "env", "compass"));
 #
 #   static class Ctx {
 #     final Home home = new Home();
@@ -430,6 +430,15 @@
 #   }
 #
 #   static Object target(Ctx x, String t) {
+#     if (t.equals("state")) {
+#       try {
+#         java.lang.reflect.Field field = PlanController.class.getDeclaredField("state");
+#         field.setAccessible(true);
+#         return field.get(x.c);
+#       } catch (ReflectiveOperationException ex) {
+#         throw new IllegalStateException(ex);
+#       }
+#     }
 #     return t.equals("c") ? x.c : t.equals("view") ? x.c.getView() : x.items.get(t);
 #   }
 #
@@ -77321,3 +77330,1666 @@ V setCursor MOVE
 V setResizeIndicatorVisible true
 A state
 S SEL compass selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the mode SELECTION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode SELECTION
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode PANNING set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode PANNING
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+V deleteFeedback
+V setCursor PANNING
+A state
+S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode WALL_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode WALL_CREATION
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.0 10.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode ROOM_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode ROOM_CREATION
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode POLYLINE_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode POLYLINE_CREATION
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode DIMENSION_LINE_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode DIMENSION_LINE_CREATION
+A state
+D n1 10.0 10.0 100.0 10.0 offset=0.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode LABEL_CREATION set while a dimension line is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 10
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 100.0 10.0 0.0) 100.0 10.0 false
+V makePointVisible 100.0 10.0
+A mode LABEL_CREATION
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=LABEL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode SELECTION set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode SELECTION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode PANNING set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode PANNING
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+V deleteFeedback
+V setCursor PANNING
+A state
+S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode WALL_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode WALL_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.0 10.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode ROOM_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode ROOM_CREATION
+A state
+RM n1 [[10.0, 10.0], [100.0, 10.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode POLYLINE_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode POLYLINE_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode DIMENSION_LINE_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode DIMENSION_LINE_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode LABEL_CREATION set while a room is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 10 10
+V setAlignmentFeedback Room null 10.0 10.0 false
+A press 10 10
+V deleteFeedback
+V setAlignmentFeedback Room null 10.0 10.0 false
+M selection
+A move 100 10
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=90 cm<br>roomSideAngleToolTipFeedback=0' 100.0 10.0
+V setAlignmentFeedback Room n1 100.0 10.0 false
+V setDimensionLinesFeedback [DL(10.0 10.0 100.0 10.0 20.0)]
+V makePointVisible 100.0 10.0
+A mode LABEL_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=LABEL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode SELECTION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode SELECTION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode PANNING set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode PANNING
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setCursor PANNING
+A state
+S SEL selLevel=null locked=false allLevels=false mode=PANNING scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode WALL_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode WALL_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setCursor DRAW
+V setAlignmentFeedback Wall null 100.0 10.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=WALL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode ROOM_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode ROOM_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 10.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode POLYLINE_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode POLYLINE_CREATION
+A state
+PL n1 [[10.0, 10.0], [100.0, 10.0]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode DIMENSION_LINE_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode DIMENSION_LINE_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 10.0 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ the mode LABEL_CREATION set while a polyline is drawn leaves the drawing and changes the state (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 10 10
+A press 10 10
+M selection
+A move 100 10
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 10.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=90 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 10.0
+V makePointVisible 100.0 10.0
+A mode LABEL_CREATION
+M n1 POINTS [[10.0, 10.0], [100.0, 10.0]] [[10.0, 10.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=LABEL_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+@ a dimension line measured by a double touch on a wall is validated at once and the selection mode comes back (coverage, defect 522)
+A wall w1 0 0 400 0 20 250
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 10.0 -1.2246468E-15 -10.0 -0.0)]
+A call c.moveMouse 100 -10
+V setAlignmentFeedback DimensionLine null 100.0 -10.0 false
+V setDimensionLinesFeedback [DL(0.0 -10.0 400.0 -10.0 -0.0)]
+A call c.pressMouse 100 -10 1 false false false false e:TOUCH
+V deleteFeedback
+M selection
+V setDimensionLinesFeedback [DL(0.0 -10.0 400.0 -10.0 -0.0)]
+V setAlignmentFeedback DimensionLine null 100.0 -10.0 false
+A call c.pressMouse 100 -10 2 false false false false e:TOUCH
+M dimensionLines ADD n1 -1
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible true
+A state
+W w1 0.0 0.0 400.0 0.0 th=20.0 h=250.0 arc=null start=null end=null lvl=null
+D n1 0.0 -10.0 400.0 -10.0 offset=-0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M dimensionLines DELETE n1 -1
+M selection
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+W w1 0.0 0.0 400.0 0.0 th=20.0 h=250.0 arc=null start=null end=null lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line drawn with a touch is validated on release and the selection mode comes back (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A call c.moveMouse 20 20
+V setAlignmentFeedback DimensionLine null 20.0 20.0 false
+V setDimensionLinesFeedback null
+A call c.pressMouse 20 20 1 false false false false e:TOUCH
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 20.0 20.0 false
+A call c.moveMouse 220 20
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(20.0 20.0 220.0 20.0 0.0) 220.0 20.0 false
+V makePointVisible 220.0 20.0
+A call c.releaseMouse 220 20
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible true
+A state
+D n1 20.0 20.0 220.0 20.0 offset=0.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M dimensionLines DELETE n1 -1
+M selection
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line drawing escaped after a touch press comes back to the selection mode (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A call c.moveMouse 20 20
+V setAlignmentFeedback DimensionLine null 20.0 20.0 false
+V setDimensionLinesFeedback null
+A call c.pressMouse 20 20 1 false false false false e:TOUCH
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 20.0 20.0 false
+A call c.moveMouse 220 20
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(20.0 20.0 220.0 20.0 0.0) 220.0 20.0 false
+V makePointVisible 220.0 20.0
+A escape
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a room validated after a touch press comes back to the selection mode (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A call c.moveMouse 20 20
+V setAlignmentFeedback Room null 20.0 20.0 false
+A call c.pressMouse 20 20 1 false false false false e:TOUCH
+V deleteFeedback
+V setAlignmentFeedback Room null 20.0 20.0 false
+M selection
+A call c.moveMouse 220 20
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=200 cm<br>roomSideAngleToolTipFeedback=0' 220.0 20.0
+V setAlignmentFeedback Room n1 220.0 20.0 false
+V setDimensionLinesFeedback [DL(20.0 20.0 220.0 20.0 20.0)]
+V makePointVisible 220.0 20.0
+A call c.pressMouse 220 20 1 false false false false e:TOUCH
+A call c.moveMouse 220 120
+M n1 POINTS [[20.0, 20.0], [220.0, 20.0]] [[20.0, 20.0], [220.0, 20.0], [193.20508, 120.0]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=103.5 cm<br>roomDiagonalLengthToolTipFeedback=200 cm<br>roomSideAngleToolTipFeedback=75' 220.0 120.0
+V setAlignmentFeedback Room n1 193.20508 120.0 false
+V setAngleFeedback 220.0 20.0 20.0 20.0 193.20508 120.0
+V setDimensionLinesFeedback [DL(193.20508 120.0 220.0 20.0 20.0),DL(20.0 20.0 193.20508 120.0 20.0),DL(20.0 20.0 220.0 20.0 -20.0)]
+V makePointVisible 220.0 120.0
+A call c.pressMouse 220 120 2 false false false false e:TOUCH
+U posted undoCreateRoomsName undo=Undo undoCreateRoomsName redo=Redo undoCreateRoomsName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible true
+A state
+RM n1 [[20.0, 20.0], [220.0, 20.0], [193.20508, 120.0]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCreateRoomsName
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M rooms DELETE n1 0
+M selection
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a polyline validated after a touch press comes back to the selection mode (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A call c.moveMouse 20 20
+A call c.pressMouse 20 20 1 false false false false e:TOUCH
+M selection
+A call c.moveMouse 220 20
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 220.0 20.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=200 cm<br>polylineSegmentAngleToolTipFeedback=0' 220.0 20.0
+V makePointVisible 220.0 20.0
+A call c.pressMouse 220 20 1 false false false false e:TOUCH
+A call c.moveMouse 220 120
+M n1 POINTS [[20.0, 20.0], [220.0, 20.0]] [[20.0, 20.0], [220.0, 20.0], [193.20508, 120.0]]
+V setAlignmentFeedback Polyline null 220.0 120.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=103.5 cm<br>polylineSegmentAngleToolTipFeedback=75' 220.0 120.0
+V setAngleFeedback 220.0 20.0 20.0 20.0 193.20508 120.0
+V makePointVisible 220.0 120.0
+A call c.pressMouse 220 120 2 false false false false e:TOUCH
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible true
+A state
+PL n1 [[20.0, 20.0], [220.0, 20.0], [193.20508, 120.0]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+V setResizeIndicatorVisible false
+M polylines DELETE n1 -1
+M selection
+V setResizeIndicatorVisible false
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a double click in the polyline mode before any point comes back to the selection mode after a touch (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A call c.moveMouse 20 20
+A call c.pressMouse 20 20 1 false false false false e:TOUCH
+A call c.pressMouse 20 20 2 false false false false e:TOUCH
+V deleteFeedback
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the label creation mode creates a label at a click (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode LABEL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 50 50
+A click 50 50
+F createLabelView false preferences controller
+V displayView Label-view plan-view
+A state
+S SEL selLevel=null locked=false allLevels=false mode=LABEL_CREATION scale=1.0
+@ a missing diagonal and angle text leave the room tool tip without them (coverage)
+A prefs missing=roomDiagonalLengthToolTipFeedback,roomSideAngleToolTipFeedback
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 20 20
+V setAlignmentFeedback Room null 20.0 20.0 false
+A press 20 20
+V deleteFeedback
+V setAlignmentFeedback Room null 20.0 20.0 false
+M selection
+A move 120 20
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=100 cm' 120.0 20.0
+V setAlignmentFeedback Room n1 120.0 20.0 false
+V setDimensionLinesFeedback [DL(20.0 20.0 120.0 20.0 20.0)]
+V makePointVisible 120.0 20.0
+A click 120 20
+A move 120 120
+M n1 POINTS [[20.0, 20.0], [120.0, 20.0]] [[20.0, 20.0], [120.0, 20.0], [119.70206, 119.70206]]
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=99.7 cm' 120.0 120.0
+V setAlignmentFeedback Room n1 119.70206 119.70206 false
+V setDimensionLinesFeedback [DL(119.70206 119.70206 120.0 20.0 20.0),DL(20.0 20.0 119.70206 119.70206 20.0),DL(20.0 20.0 120.0 20.0 -20.0)]
+V makePointVisible 120.0 120.0
+A state
+RM n1 [[20.0, 20.0], [120.0, 20.0], [119.70206, 119.70206]] lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A escape
+M n1 POINTS [[20.0, 20.0], [120.0, 20.0], [119.70206, 119.70206]] [[20.0, 20.0], [120.0, 20.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 120.0 120.0 false
+@ a missing angle text leaves the polyline tool tip without it (coverage)
+A prefs missing=polylineSegmentAngleToolTipFeedback
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 20 20
+A press 20 20
+M selection
+A move 120 20
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 120.0 20.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm' 120.0 20.0
+V makePointVisible 120.0 20.0
+A click 120 20
+A move 120 120
+M n1 POINTS [[20.0, 20.0], [120.0, 20.0]] [[20.0, 20.0], [120.0, 20.0], [119.70206, 119.70206]]
+V setAlignmentFeedback Polyline null 120.0 120.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=99.7 cm' 120.0 120.0
+V makePointVisible 120.0 120.0
+A state
+PL n1 [[20.0, 20.0], [120.0, 20.0], [119.70206, 119.70206]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A escape
+M n1 POINTS [[20.0, 20.0], [120.0, 20.0], [119.70206, 119.70206]] [[20.0, 20.0], [120.0, 20.0]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+@ the label creation mode with a touch press creates a label and comes back to the selection mode (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode LABEL_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A call c.moveMouse 50 50
+A call c.pressMouse 50 50 1 false false false false e:TOUCH
+F createLabelView false preferences controller
+V displayView Label-view plan-view
+V setResizeIndicatorVisible false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a typed room closed on its first point is validated without the last point (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 0 0
+V setAlignmentFeedback Room null 0.0 0.0 false
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+A release 0 0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0] 0.0 0.0
+V setAlignmentFeedback Room null 0.0 0.0 true
+V makePointVisible 0.0 0.0
+A call c.setEditionActivated false
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0 0.0
+V setAlignmentFeedback Room n1 300.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 0.0 300.0 0.0 20.0)]
+V makePointVisible 0.0 0.0
+V makePointVisible 300.0 0.0
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0]] [[0.0, 0.0], [300.0, 0.0], [300.0, 300.0]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [300.0,424.26407,90.0] 300.0 300.0
+V setAlignmentFeedback Room n1 300.0 300.0 false
+V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 300.0
+V setDimensionLinesFeedback [DL(300.0 300.0 300.0 0.0 20.0),DL(0.0 0.0 300.0 300.0 20.0),DL(0.0 0.0 300.0 0.0 -20.0)]
+V makePointVisible 300.0 0.0
+V makePointVisible 300.0 300.0
+A wait 350
+A call c.updateEditableProperty e:LENGTH 300
+V setToolTipEditedPropertyValue DIAGONAL 424.26407
+V setAlignmentFeedback Room n1 300.0 300.0 false
+V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 300.0
+V setDimensionLinesFeedback [DL(300.0 300.0 300.0 0.0 20.0),DL(0.0 0.0 300.0 300.0 20.0),DL(0.0 0.0 300.0 0.0 -20.0)]
+V makePointVisible 300.0 0.0
+V makePointVisible 300.0 300.0
+A call c.updateEditableProperty e:ANGLE 360
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [300.0, 300.0]] [[0.0, 0.0], [300.0, 0.0], [0.0, -3.6739404E-14]]
+V setToolTipEditedPropertyValue DIAGONAL 3.6739404E-14
+V setAlignmentFeedback Room n1 0.0 -3.6739404E-14 false
+V setAngleFeedback 300.0 0.0 0.0 -3.6739404E-14 0.0 0.0
+V setDimensionLinesFeedback [DL(0.0 -3.6739404E-14 300.0 0.0 -20.0),DL(0.0 0.0 0.0 -3.6739404E-14 -20.0),DL(0.0 0.0 300.0 0.0 -20.0)]
+V makePointVisible 300.0 0.0
+V makePointVisible 0.0 -3.6739404E-14
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [0.0, -3.6739404E-14]] [[0.0, 0.0], [300.0, 0.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A undo
+X javax.swing.undo.CannotUndoException: null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a typed room goes on with a new side after its side was ended with a click (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 false
+A move 0 0
+V setAlignmentFeedback Room null 0.0 0.0 false
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 false
+M selection
+A move 100 0
+M rooms ADD n1 0
+M n1 CEILING_VISIBLE true false
+M selection n1
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=100 cm<br>roomSideAngleToolTipFeedback=0' 100.0 0.0
+V setAlignmentFeedback Room n1 100.0 0.0 false
+V setDimensionLinesFeedback [DL(0.0 0.0 100.0 0.0 20.0)]
+V makePointVisible 100.0 0.0
+A click 100 0
+A call c.setEditionActivated true
+V deleteFeedback
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]]
+V setToolTipEditedProperties [LENGTH,DIAGONAL,ANGLE] [100.0,141.42136,90.0] 100.0 100.0
+V setAlignmentFeedback Room n1 100.0 100.0 false
+V setAngleFeedback 100.0 0.0 0.0 0.0 100.0 100.0
+V setDimensionLinesFeedback [DL(100.0 100.0 100.0 0.0 20.0),DL(0.0 0.0 100.0 100.0 20.0),DL(0.0 0.0 100.0 0.0 -20.0)]
+V makePointVisible 100.0 0.0
+V makePointVisible 100.0 100.0
+A call c.updateEditableProperty e:OFFSET 5
+A call c.updateEditableProperty e:LENGTH 80
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]]
+V setToolTipEditedPropertyValue DIAGONAL 128.06248
+V setAlignmentFeedback Room n1 100.0 80.0 false
+V setAngleFeedback 100.0 0.0 0.0 0.0 100.0 80.0
+V setDimensionLinesFeedback [DL(100.0 80.0 100.0 0.0 20.0),DL(0.0 0.0 100.0 80.0 20.0),DL(0.0 0.0 100.0 0.0 -20.0)]
+V makePointVisible 100.0 0.0
+V makePointVisible 100.0 80.0
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]] [[0.0, 0.0], [100.0, 0.0]]
+M selection
+V makeSelectionVisible
+M rooms DELETE n1 0
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback Room null 100.0 0.0 false
+A wait 350
+A call c.setEditionActivated false
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+A escape
+A state
+S SEL selLevel=null locked=false allLevels=false mode=ROOM_CREATION scale=1.0
+@ a typed polyline closed on its first point is validated without the last point (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 0 0
+A press 0 0
+M selection
+A release 0 0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [X,Y] [0.0,0.0] 0.0 0.0
+V setAlignmentFeedback Polyline null 0.0 0.0 true
+V makePointVisible 0.0 0.0
+A call c.setEditionActivated false
+M polylines ADD n1 -1
+M selection n1
+V deleteFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,0.0] 300.0 0.0
+V setAlignmentFeedback Polyline null 300.0 0.0 false
+V makePointVisible 0.0 0.0
+V makePointVisible 300.0 0.0
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0]] [[0.0, 0.0], [300.0, 0.0], [300.0, 300.0]]
+V deleteToolTipFeedback
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [300.0,90.0] 300.0 300.0
+V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 300.0
+V setAlignmentFeedback Polyline null 300.0 300.0 false
+V makePointVisible 300.0 0.0
+V makePointVisible 300.0 300.0
+A wait 350
+A call c.updateEditableProperty e:LENGTH 300
+V setAngleFeedback 300.0 0.0 0.0 0.0 300.0 300.0
+V setAlignmentFeedback Polyline null 300.0 300.0 false
+V makePointVisible 300.0 0.0
+V makePointVisible 300.0 300.0
+A call c.updateEditableProperty e:ANGLE 360
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [300.0, 300.0]] [[0.0, 0.0], [300.0, 0.0], [0.0, -3.6739404E-14]]
+V setAngleFeedback 300.0 0.0 0.0 0.0 0.0 -3.6739404E-14
+V setAlignmentFeedback Polyline null 0.0 -3.6739404E-14 false
+V makePointVisible 300.0 0.0
+V makePointVisible 0.0 -3.6739404E-14
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0], [300.0, 0.0], [0.0, -3.6739404E-14]] [[0.0, 0.0], [300.0, 0.0]]
+M n1 CLOSED_PATH false true
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A state
+PL n1 [[0.0, 0.0], [300.0, 0.0]] closed=true th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreatePolylinesName
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+M selection
+V makeSelectionVisible
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a typed polyline goes on with a new segment after its segment was ended with a click (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 0 0
+A press 0 0
+M selection
+A move 100 0
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 0.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 0.0
+V makePointVisible 100.0 0.0
+A click 100 0
+A call c.setEditionActivated true
+V deleteFeedback
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]]
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,90.0] 100.0 100.0
+V setAngleFeedback 100.0 0.0 0.0 0.0 100.0 100.0
+V setAlignmentFeedback Polyline null 100.0 100.0 false
+V makePointVisible 100.0 0.0
+V makePointVisible 100.0 100.0
+A call c.updateEditableProperty e:OFFSET 5
+A call c.updateEditableProperty e:LENGTH 80
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]] [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]]
+V setAngleFeedback 100.0 0.0 0.0 0.0 100.0 80.0
+V setAlignmentFeedback Polyline null 100.0 80.0 false
+V makePointVisible 100.0 0.0
+V makePointVisible 100.0 80.0
+A call c.setEditionActivated false
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0], [100.0, 80.0]] [[0.0, 0.0], [100.0, 0.0]]
+U posted undoCreatePolylinesName undo=Undo undoCreatePolylinesName redo=Redo undoCreatePolylinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+A wait 350
+A call c.setEditionActivated false
+A state
+PL n1 [[0.0, 0.0], [100.0, 0.0]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+A escape
+A state
+PL n1 [[0.0, 0.0], [100.0, 0.0]] closed=false th=2.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a polyline with a single point is deleted when the drawing is validated (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode POLYLINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+A move 0 0
+A press 0 0
+M selection
+A move 100 0
+M polylines ADD n1 -1
+M selection n1
+V setAlignmentFeedback Polyline null 100.0 0.0 false
+V setToolTipFeedback '<html>polylineSegmentLengthToolTipFeedback=100 cm<br>polylineSegmentAngleToolTipFeedback=0' 100.0 0.0
+V makePointVisible 100.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.0 0.0
+V setAlignmentFeedback Polyline null 100.0 0.0 false
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+A call c.updateEditableProperty e:LENGTH 0
+M n1 POINTS [[0.0, 0.0], [100.0, 0.0]] [[0.0, 0.0], [0.001, 0.0]]
+V setAlignmentFeedback Polyline null 0.001 0.0 false
+V makePointVisible 0.0 0.0
+V makePointVisible 0.001 0.0
+A call c.escape
+M n1 POINTS [[0.0, 0.0], [0.001, 0.0]] [[0.0, 0.0]]
+M selection
+V makeSelectionVisible
+M polylines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+A state
+S SEL selLevel=null locked=false allLevels=false mode=POLYLINE_CREATION scale=1.0
+@ a typed dimension line receives an unknown property while its length is edited (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 0 0
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A press 0 0
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+A move 100 0
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 100.0 0.0 0.0) 100.0 0.0 false
+V makePointVisible 100.0 0.0
+A call c.setEditionActivated true
+V deleteFeedback
+V setToolTipEditedProperties [LENGTH,ANGLE] [100.0,0.0] 100.0 0.0
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 100.0 0.0 0.0) 100.0 0.0 false
+V makePointVisible 0.0 0.0
+V makePointVisible 100.0 0.0
+A call c.updateEditableProperty e:DIAGONAL 5
+A call c.setEditionActivated false
+V deleteFeedback
+V setToolTipEditedProperties [OFFSET] [0.0] 100.0 0.0
+A call c.updateEditableProperty e:LENGTH 80
+A call c.updateEditableProperty e:OFFSET 12
+M n1 OFFSET 0.0 12.0
+A call c.setEditionActivated false
+M selection n1
+U posted undoCreateDimensionLinesName undo=Undo undoCreateDimensionLinesName redo=Redo undoCreateDimensionLinesName significant=true
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 100.0 0.0 false
+V setDimensionLinesFeedback null
+A state
+D n1 0.0 0.0 100.0 0.0 offset=12.0 lvl=null
+S SEL n1 selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+A undo
+U undo Undo undoCreateDimensionLinesName
+M selection
+V makeSelectionVisible
+M dimensionLines DELETE n1 -1
+M selection
+V makeSelectionVisible
+@ the end of a vertical dimension line is resized with the press point kept on its abscissa (coverage)
+A dim d1 0 0 0 200 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press -10 200
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 0.0 200.0 20.0) 0.0 200.0 false
+M d1 X_END 0.0 1.22464676E-14
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 1.22464676E-14 200.0 20.0) 1.22464676E-14 200.0 false
+V makePointVisible -10.0 200.0
+A move -10 260
+M d1 X_END 1.22464676E-14 1.5920408E-14
+M d1 Y_END 200.0 260.0
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 1.5920408E-14 260.0 20.0) 1.5920408E-14 260.0 false
+V makePointVisible -10.0 260.0
+A move -30 300
+M d1 X_END 1.5920408E-14 1.8430934E-14
+M d1 Y_END 260.0 301.0
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 1.8430934E-14 301.0 20.0) 1.8430934E-14 301.0 false
+V makePointVisible -30.0 300.0
+A release -30 300
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 0.0 0.0 1.8430934E-14 301.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the start of a vertical dimension line is resized by the press ordinate (coverage)
+A dim d1 0 0 0 200 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press -10 0
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 0.0 200.0 20.0) 0.0 0.0 false
+M d1 X_START 0.0 1.22464676E-14
+M d1 X_START 1.22464676E-14 0.0
+M d1 Y_START 0.0 200.0
+M d1 X_END 0.0 1.22464676E-14
+M d1 Y_END 200.0 0.0
+M d1 OFFSET 20.0 -20.0
+V setAlignmentFeedback DimensionLine DL(0.0 200.0 1.22464676E-14 0.0 -20.0) 1.22464676E-14 0.0 false
+V makePointVisible -10.0 0.0
+A move -10 -50
+M d1 X_END 1.22464676E-14 -67.034134
+M d1 Y_END 0.0 -50.17479
+M d1 X_START 0.0 -67.034134
+M d1 Y_START 200.0 -50.17479
+M d1 X_END -67.034134 0.0
+M d1 Y_END -50.17479 200.0
+M d1 OFFSET -20.0 20.0
+V setAlignmentFeedback DimensionLine DL(-67.034134 -50.17479 0.0 200.0 20.0) -67.034134 -50.17479 false
+V makePointVisible -10.0 -50.0
+A release -10 -50
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor SELECTION
+V setResizeIndicatorVisible true
+A state
+D d1 -67.034134 -50.17479 0.0 200.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ a dimension line of no length is resized by its start and by its end (coverage)
+A dim d1 100 100 100 100 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 100 100
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(100.0 100.0 100.0 100.0 20.0) 100.0 100.0 false
+V deleteFeedback
+V makePointVisible 100.0 100.0
+A move 150 100
+M d1 X_START 100.0 150.0
+M d1 X_START 150.0 100.0
+M d1 X_END 100.0 150.0
+M d1 OFFSET 20.0 -20.0
+V setAlignmentFeedback DimensionLine DL(100.0 100.0 150.0 100.0 -20.0) 150.0 100.0 false
+V makePointVisible 150.0 100.0
+A move 100 100
+V deleteFeedback
+V makePointVisible 100.0 100.0
+A move 100 100
+V deleteFeedback
+V makePointVisible 100.0 100.0
+A release 100 100
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 100.0 100.0 150.0 100.0 offset=-20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the alignment activated while a dimension line is resized moves its end as the mouse did (coverage)
+A dim d1 0 0 200 0 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d1
+A press 200 12
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 200.0 0.0 20.0) 200.0 0.0 false
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 200.0 0.0 20.0) 200.0 0.0 false
+V makePointVisible 200.0 12.0
+A move 215 22
+M d1 X_END 200.0 216.0
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 216.0 0.0 20.0) 216.0 0.0 false
+V makePointVisible 215.0 22.0
+A call c.setAlignmentActivated true
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 216.0 0.0 20.0) 216.0 0.0 false
+V makePointVisible 215.0 22.0
+A call c.setAlignmentActivated false
+V setAlignmentFeedback DimensionLine DL(0.0 0.0 216.0 0.0 20.0) 216.0 0.0 false
+V makePointVisible 215.0 22.0
+A release 215 22
+U posted undoDimensionLineResizeName undo=Undo undoDimensionLineResizeName redo=Redo undoDimensionLineResizeName significant=true
+V deleteFeedback
+V setResizeIndicatorVisible false
+V setCursor RESIZE
+V setResizeIndicatorVisible true
+A state
+D d1 0.0 0.0 216.0 0.0 offset=20.0 lvl=null
+S SEL d1 selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the alignment activated while a dimension line is drawn moves its end as the mouse did (coverage)
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A mode DIMENSION_LINE_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 0.0 0.0 false
+V setDimensionLinesFeedback null
+A move 10 10
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+V setDimensionLinesFeedback null
+A press 10 10
+V deleteFeedback
+M selection
+V setAlignmentFeedback DimensionLine null 10.0 10.0 false
+A move 100 40
+V deleteFeedback
+M dimensionLines ADD n1 -1
+V setDimensionLinesFeedback null
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 99.8311 34.07017 0.0) 99.8311 34.07017 false
+V makePointVisible 100.0 40.0
+A call c.setAlignmentActivated true
+V deleteFeedback
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 99.8311 34.07017 0.0) 99.8311 34.07017 false
+V makePointVisible 100.0 40.0
+A call c.toggleMagnetism true
+V deleteFeedback
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 99.8311 34.07017 0.0) 99.8311 34.07017 false
+V makePointVisible 100.0 40.0
+A move 160 -50
+V deleteFeedback
+M n1 X_END 99.8311 159.7185
+M n1 Y_END 34.07017 -30.116951
+V setAlignmentFeedback DimensionLine DL(10.0 10.0 159.7185 -30.116951 0.0) 159.7185 -30.116951 false
+V makePointVisible 160.0 -50.0
+A click 160 -50
+V setCursor HEIGHT
+V deleteFeedback
+A call c.setAlignmentActivated false
+V deleteFeedback
+M n1 OFFSET 0.0 -19.132694
+V makePointVisible 160.0 -50.0
+A escape
+M dimensionLines DELETE n1 -1
+V deleteFeedback
+V setCursor DRAW
+V setAlignmentFeedback DimensionLine null 160.0 -50.0 false
+V setDimensionLinesFeedback null
+A state
+S SEL selLevel=null locked=false allLevels=false mode=DIMENSION_LINE_CREATION scale=1.0
+@ the magnetism toggled while a dimension line height is resized moves its end as the mouse did (coverage)
+A elevdim d2 300 40 0 250 15
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A listen home
+A select d2
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+M selection d2
+A press 340 40
+V setResizeIndicatorVisible false
+M selection
+A move 340 20
+M selection
+V setRectangleFeedback 340.0 40.0 340.0 20.0
+V makePointVisible 340.0 20.0
+A call c.toggleMagnetism true
+A move 340 5
+M selection
+V setRectangleFeedback 340.0 40.0 340.0 5.0
+V makePointVisible 340.0 5.0
+A release 340 5
+V deleteFeedback
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A state
+D d2 300.0 40.0 300.0 40.0 offset=15.0 lvl=null
+S SEL selLevel=null locked=false allLevels=false mode=SELECTION scale=1.0
+@ the diagonal length of a room of two points throws Java's exception, called on the room drawing state (coverage)
+A room r1 0,0;100,0
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A mode ROOM_CREATION
+V setResizeIndicatorVisible false
+V setCursor DRAW
+V setAlignmentFeedback Room null 0.0 0.0 true
+A move 0 0
+V setAlignmentFeedback Room null 0.0 0.0 true
+A press 0 0
+V deleteFeedback
+V setAlignmentFeedback Room null 0.0 0.0 true
+A move 100 0
+V setToolTipFeedback '<html>roomSideLengthToolTipFeedback=100 cm<br>roomSideAngleToolTipFeedback=0' 100.0 0.0
+V setAlignmentFeedback Room n1 100.0 0.0 true
+V setDimensionLinesFeedback [DL(0.0 0.0 100.0 0.0 20.0)]
+V makePointVisible 100.0 0.0
+A call state.getRoomDiagonalLength i:r1 1
+X java.lang.IllegalArgumentException: Room doesn't have at least 3 points
+@ the angle of a dimension line of no length is 0, called on the dimension line resize state (coverage)
+A dim d1 100 100 100 100 20
+A new
+F createPlanView home preferences controller
+V setCursor SELECTION
+V setResizeIndicatorVisible false
+A select d1
+V setResizeIndicatorVisible true
+V makeSelectionVisible
+A press 100 100
+V setResizeIndicatorVisible false
+V setResizeIndicatorVisible true
+V setAlignmentFeedback DimensionLine DL(100.0 100.0 100.0 100.0 20.0) 100.0 100.0 false
+V deleteFeedback
+V makePointVisible 100.0 100.0
+A call state.getDimensionLineAngle
+R 0.0

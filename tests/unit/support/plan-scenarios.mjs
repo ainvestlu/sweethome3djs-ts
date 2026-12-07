@@ -7,7 +7,7 @@
 // A scenario is "@ <name>" and its commands, one per line. Each scenario starts from a fresh home, preferences, undo manager and view factory;
 // "new" makes the PlanController (the public constructor over those). The controller is driven through the calls a view makes (gestures and public methods) and, with `call`, by the protected and private methods a scenario names.
 //
-// The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "c" and "n<digits>" are the harness's own names and refused,
+// The home (ids name items; "top", "obs", "env", "compass", "home", "prefs", "view", "state", "c" and "n<digits>" are the harness's own names and refused,
 // and so is an id used twice: a collision stops the scenario with an exception, it never shadows an item):
 //   prefs unit=<LengthUnit> magnetism=<b> wallthickness=<f> wallheight=<f> floorthickness=<f> wallpattern=<name>|null roomfloorcolor=<hex>|null   the preferences' setters (they fire);
 //                                             missing=<key>,<key> and empty=<key>,<key>: those localized strings are unknown (getLocalizedString throws IllegalArgumentException) or empty
@@ -35,7 +35,7 @@
 //   dblclick <x> <y> [flags]                  press (1 click), release, press (2 clicks), release, all at that point
 //   escape | mode <NAME>                      escape() | setMode(PlanController.Mode.<NAME>)
 //   wait <ms>                                 lets <ms> milliseconds pass (Java: Thread.sleep; the core's clock, Date.now, stands still between the commands but for this verb)
-//   call <target>.<method> <args>             any call by Java's name (a public method, or a protected or private one of the controller), on c, home, prefs, view (the plan view), or an item id; its result prints as "R <value>".
+//   call <target>.<method> <args>             any call by Java's name (a public method, or a protected or private one of the controller), on c, home, prefs, view (the plan view), state (the controller's current state object, Task 7), or an item id; its result prints as "R <value>".
 //                                             The gestures the verbs do not name go through it: zoom, moveSelection, toggleMagnetism, setAlignmentActivated,
 //                                             setDuplicationActivated, setEditionActivated, updateEditableProperty e:LENGTH 120, selectAll, deleteSelection,
 //                                             setSelectedLevel i:l1, addLevel, startDraggedItems list:a,b 10 20 ...
@@ -80,7 +80,7 @@ import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureName
 export { readScenarios };
 
 /** The ids a scenario may not use: the harness's own names. */
-export const RESERVED_IDS = ['c', 'home', 'prefs', 'view', 'top', 'obs', 'env', 'compass'];
+export const RESERVED_IDS = ['c', 'home', 'prefs', 'view', 'state', 'top', 'obs', 'env', 'compass'];
 
 /** The methods of the PlanView interface (with TransferableView, ExportableView and View): the plan view stub answers these and nothing else, so that duck typing never finds a method it has not got. */
 const PLAN_VIEW_METHODS = new Set(['canImportDraggedItems', 'convertXModelToScreen', 'convertXPixelToModel', 'convertYModelToScreen', 'convertYPixelToModel', 'createTransferData', 'deleteFeedback',
@@ -607,7 +607,7 @@ export function playScenario(page, commands) {
         const dot = tk[1].indexOf('.');
         const name = tk[1].slice(0, dot);
         const method = tk[1].slice(dot + 1);
-        const target = name === 'c' ? c : name === 'view' ? c.getView() : items.get(name);
+        const target = name === 'c' ? c : name === 'view' ? c.getView() : name === 'state' ? c.state : items.get(name);
         const args = tk.slice(2).map((s) => parse(s, method));
         // a static method of the controller's class (computeIntersection) is found on the class
         const result = typeof target[method] === 'function' ? target[method](...args) : target.constructor[method](...args);
