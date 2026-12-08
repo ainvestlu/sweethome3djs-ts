@@ -358,16 +358,16 @@ namespace ImportedTextureWizardController {
             // The ratio of the new size to the old one, a float quotient of two Floats, and the product a float (defect 307)
             this.widthChangeListener = (ev: PropertyChangeEvent) => {
                 this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
-                const newWidth: number = ev.getNewValue();
-                const oldWidth: number = ev.getOldValue();
+                const newWidth = ev.getNewValue() as number;
+                const oldWidth = ev.getOldValue() as number;
                 const ratio = Math.fround(newWidth / oldWidth);
                 this.__parent.setHeight(Math.fround(this.__parent.getHeight() * ratio));
                 this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
             };
             this.heightChangeListener = (ev: PropertyChangeEvent) => {
                 this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
-                const newHeight: number = ev.getNewValue();
-                const oldHeight: number = ev.getOldValue();
+                const newHeight = ev.getNewValue() as number;
+                const oldHeight = ev.getOldValue() as number;
                 const ratio = Math.fround(newHeight / oldHeight);
                 this.__parent.setWidth(Math.fround(this.__parent.getWidth() * ratio));
                 this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);

@@ -2095,7 +2095,7 @@ class PlanController extends FurnitureController implements Controller {
         };
         this.planHome.addSelectionListener(this.selectionListener);
         this.planHome.getObserverCamera().addPropertyChangeListener((ev: PropertyChangeEvent) => {
-            if (this.planHome.getSelectedItems().indexOf(ev.getSource()) >= 0) {
+            if (this.planHome.getSelectedItems().indexOf(ev.getSource() as Selectable) >= 0) {
                 if (this.getView() != null) {
                     this.getView().makeSelectionVisible();
                 }
@@ -2105,7 +2105,7 @@ class PlanController extends FurnitureController implements Controller {
             const propertyName = ev.getPropertyName();
             if (("X_START" === propertyName) || ("X_END" === propertyName) || ("Y_START" === propertyName) || ("Y_END" === propertyName) || ("WALL_AT_START" === propertyName) || ("WALL_AT_END" === propertyName) || ("THICKNESS" === propertyName) || ("ARC_EXTENT" === propertyName) || ("LEVEL" === propertyName) || ("HEIGHT" === propertyName) || ("HEIGHT_AT_END" === propertyName) || ("LEFT_SIDE_BASEBOARD" === propertyName) || ("RIGHT_SIDE_BASEBOARD" === propertyName)) {
                 this.resetAreaCache();
-                const wall: Wall = ev.getSource();
+                const wall = ev.getSource() as Wall;
                 if (!wall.isAtLevel(this.planHome.getSelectedLevel())) {
                     const selectedItems: Selectable[] = this.planHome.getSelectedItems().slice(0);
                     const index = selectedItems.indexOf(wall);
@@ -2130,11 +2130,11 @@ class PlanController extends FurnitureController implements Controller {
         const furnitureChangeListener = (ev: PropertyChangeEvent): void => {
             const propertyName = ev.getPropertyName();
             if (("X" === propertyName) || ("Y" === propertyName) || ("WIDTH_IN_PLAN" === propertyName) || ("DEPTH_IN_PLAN" === propertyName)) {
-                this.furnitureSidesCache.delete(ev.getSource());
+                this.furnitureSidesCache.delete(ev.getSource() as HomePieceOfFurniture);
             }
         };
         this.furnitureSizeChangeListener = (ev: PropertyChangeEvent) => {
-            const piece: HomePieceOfFurniture = ev.getSource();
+            const piece = ev.getSource() as HomePieceOfFurniture;
             const propertyName = ev.getPropertyName();
             if (("MODEL" === propertyName) || ("MODEL_MIRRORED" === propertyName) || ("MODEL_ROTATION" === propertyName) || ("WIDTH" === propertyName) || ("DEPTH" === propertyName) || ("HEIGHT" === propertyName) || ("ROLL" === propertyName) || ("PITCH" === propertyName)) {
                 const size: number[] = this.getView().getPieceOfFurnitureSizeInPlan(piece);
@@ -2143,7 +2143,7 @@ class PlanController extends FurnitureController implements Controller {
                     piece.setDepthInPlan(size[1]);
                     piece.setHeightInPlan(size[2]);
                 } else if ("WIDTH" === propertyName) {
-                    const scale = Math.fround(piece.getWidth() / ev.getOldValue());
+                    const scale = Math.fround(piece.getWidth() / (ev.getOldValue() as number));
                     piece.setWidthInPlan(scale * piece.getWidthInPlan());
                     piece.setDepthInPlan(scale * piece.getDepthInPlan());
                     piece.setHeightInPlan(scale * piece.getHeightInPlan());

@@ -1213,8 +1213,7 @@ namespace HomeFurnitureGroup {
             if (group == null) {
                 // Java casts the source to HomePieceOfFurniture, a ClassCastException for another one; this listener is only added
                 // to the group's pieces (addFurnitureListener, addPieceOfFurniture, duplicate), so the source is always a piece.
-                // getSource() is typed any by the PropertyChangeEvent bridge, and the annotation states the piece's type unchecked.
-                const source: HomePieceOfFurniture = ev.getSource();
+                const source = ev.getSource() as HomePieceOfFurniture;
                 source.removePropertyChangeListener(this);
             } else {
                 const propertyName = ev.getPropertyName();

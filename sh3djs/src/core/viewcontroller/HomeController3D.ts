@@ -99,8 +99,8 @@ class HomeController3D implements Controller {
             if ("ELEVATION" === ev.getPropertyName() && home.getEnvironment().isObserverCameraElevationAdjusted()) {
                 // float sums, each rounded to a float (defect 408)
                 home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home),
-                    Math.fround(Math.fround(home.getObserverCamera().getZ() + Float.unbox(ev.getNewValue(), 'the return value of "java.beans.PropertyChangeEvent.getNewValue()"'))
-                        - Float.unbox(ev.getOldValue(), 'the return value of "java.beans.PropertyChangeEvent.getOldValue()"'))));
+                    Math.fround(Math.fround(home.getObserverCamera().getZ() + Float.unbox(ev.getNewValue() as number | null, 'the return value of "java.beans.PropertyChangeEvent.getNewValue()"'))
+                        - Float.unbox(ev.getOldValue() as number | null, 'the return value of "java.beans.PropertyChangeEvent.getOldValue()"'))));
             }
         };
         const initialSelectedLevel = home.getSelectedLevel();

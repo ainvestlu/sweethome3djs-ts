@@ -291,15 +291,15 @@ namespace AbstractPhotoController {
         public propertyChange(ev: PropertyChangeEvent): void {
             const controller = this.photoController;
             if ("PHOTO_WIDTH" === ev.getPropertyName()) {
-                controller.setWidth(ev.getNewValue(), false);
+                controller.setWidth(ev.getNewValue() as number, false);
             } else if ("PHOTO_HEIGHT" === ev.getPropertyName()) {
-                controller.setHeight(ev.getNewValue(), false);
+                controller.setHeight(ev.getNewValue() as number, false);
             } else if ("PHOTO_ASPECT_RATIO" === ev.getPropertyName()) {
-                controller.setAspectRatio(ev.getNewValue());
+                controller.setAspectRatio(ev.getNewValue() as AspectRatio | null);
             } else if ("PHOTO_QUALITY" === ev.getPropertyName()) {
-                controller.setQuality(ev.getNewValue());
+                controller.setQuality(ev.getNewValue() as number);
             } else if ("CEILING_LIGHT_COLOR" === ev.getPropertyName()) {
-                controller.setCeilingLightColor(ev.getNewValue());
+                controller.setCeilingLightColor(ev.getNewValue() as number);
             }
         }
     }

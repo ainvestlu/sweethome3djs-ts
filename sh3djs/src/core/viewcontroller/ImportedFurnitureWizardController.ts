@@ -895,8 +895,8 @@ namespace ImportedFurnitureWizardController {
 
         /** Java's <code>(Float)ev.getNewValue() / (Float)ev.getOldValue()</code>: the float quotient of the new size and the old one. */
         private ratio(ev: PropertyChangeEvent): number {
-            const newSize: number = ev.getNewValue();
-            const oldSize: number = ev.getOldValue();
+            const newSize = ev.getNewValue() as number;
+            const oldSize = ev.getOldValue() as number;
             return Math.fround(newSize / oldSize);
         }
 

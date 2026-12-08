@@ -167,14 +167,14 @@ namespace PhotoController {
 
         public propertyChange(ev: PropertyChangeEvent): void {
             const controller = this.photoController;
-            const oldCamera: Camera | null = ev.getOldValue();
+            const oldCamera = ev.getOldValue() as Camera | null;
             if (oldCamera == null) {
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.removePropertyChangeListener('
                     + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getOldValue()" is null');
             }
             oldCamera.removePropertyChangeListener(controller.cameraChangeListener);
             controller.updateProperties();
-            const newCamera: Camera | null = ev.getNewValue();
+            const newCamera = ev.getNewValue() as Camera | null;
             if (newCamera == null) {
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.addPropertyChangeListener('
                     + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getNewValue()" is null');
