@@ -801,6 +801,7 @@ the 15 counted are, in order:
 | 561 | audit pass, Task 2 (the model sweep, item 42): the two `HomeFurnitureGroup` constructors that take a `float angle` turned and sized the group with the double given, where Java's float parameter takes its float | `git log --grep "(AP-T2, defect 561)"` |
 | 562 | audit pass, Task 5 fix wave (review A, I1): `HomePieceOfFurniture.setShininess` took -0 for 0 (`!==`), where Java compares the two `Float` objects with `Float.equals` (the bits) | `git log --grep "(AP-T5, defect 562)"` |
 | 563 | audit pass, Task 5 fix wave (review C, minor 2): `PlanController.computeIntersection` returned the end of the first line as given, where Java's eight float parameters take their floats; eight more float methods of the controller took theirs at their callers (V4-T2-F1) | `git log --grep "(AP-T5, defect 563)"` |
+| 564 | audit pass, Task 5 fix wave (batch 4): `PlanController.flipItem` used its `float []` of text base offsets as given, where Java's array holds floats; the vertical flip of a room multiplied a double offset | `git log --grep "(AP-T5, defect 564)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7886,6 +7887,13 @@ the hit-test queries, item 24, are out of scope).
 - After: each of the nine methods rounds its scalar float parameters at entry, `x = Math.fround(x)`, as the other methods of the file do (V4-T2-F1: Java's float semantics at every step, witness or not). The dispatchers `moveSelection`, `releaseMouse` and `zoom` now round at their own entry in that one form, instead of at the call of the state. The float arrays (`flipItem`'s `itemTextBaseOffsets`) hold the floats their callers made.
 - Reach: a caller of the public static method that passes a double (page code or a test); `createLabel` and `adjustMagnetizedPieceOfFurniture` are public here but their callees (`LabelController`'s creation shape, `adjustPieceOfFurnitureOnWallAt`) already round the same values, so they show nothing; the six private ones are reached only through states that hand floats.
 - Proof: `PlanControllerEdits.test.mjs`, "PlanController.computeIntersection takes its eight float parameters as floats ...", red before the fix: two horizontal lines ending at x = 0.1 (not a float) return `[0.1, 0]` where Java's float parameter makes it `Math.fround(0.1)`, 0.10000000149011612. The expected value is Java's own conversion (`:3120-3124`: a float parameter holds a float), not an output of the TypeScript.
+
+### `PlanController.flipItem` used its text base offsets as given (2026-12-08, audit pass, Task 5 fix wave, batch 4; defect 564)
+
+- Java: `protected void flipItem(Selectable item, float [] itemTextBaseOffsets, ...)` (`PlanController.java:1218`): the array holds floats, and a room's vertical flip reads `float baseOffset = itemTextBaseOffsets [0];` and multiplies it by `(float)Math.sin(...)` as floats (`:1323-1330`). The same batch checked the 14 private `getToolTipFeedbackText(float ...)` overloads (`:11578` ... `:15902`): their callers hand floats, and each now rounds its parameters at entry (V4-T2-F1, ruling AP-T5-16).
+- Before: the array was read as given, so a room's name and area offsets were moved by the double product of a double offset, rounded once, where Java rounds the offset first. `flipSelectedItems` builds the array from `getTextBaseOffset`, which returns a float, so the controller's own gesture never showed it; the method is protected (a subclass, or a test, calls it).
+- After: `flipItem` takes the array through `Float.toFloatArray` at entry (V1-FR-2: the caller's array when every element already is a float, else a copy of the rounded elements).
+- Proof: `PlanControllerEdits.test.mjs`, "PlanController.flipItem takes its float [] of text base offsets as floats ...", red before the fix: offsets `[3.7, 3.7]` and a name angle of 1 give a name x offset one float away from Java's `fround(0 - fround(fround(3.7) * fround(sin 1)))`. The expected value is Java's float arithmetic on the float parameter, not an output of the TypeScript.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

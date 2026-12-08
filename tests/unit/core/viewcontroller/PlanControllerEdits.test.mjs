@@ -898,7 +898,7 @@ test('PlanController.Mode(String) is a protected constructor of a class that is 
 
 test('PlanController.ControllerState() does nothing by default, and ControllerStateDecorator(ControllerState) forwards every call to its state (PC:9247-9407)', () => {
   const calls = [];
-  const mode = new PlanController.Mode('RECORDED');
+  const mode = PlanController.Mode.SELECTION; // a predefined mode: the constructor is protected (PC:100)
   class RecordingState extends PlanController.ControllerState {
     getMode() { return mode; }
     enter() { calls.push(['enter']); }
@@ -1116,6 +1116,19 @@ test('PlanController.computeIntersection takes its eight float parameters as flo
   // 0.1 is not a float: Java's computeIntersection(0, 0, 0.1f, 0, 0, 1, 0.1f, 1) holds Math.fround(0.1), the end of both horizontal lines.
   assert.notEqual(Math.fround(0.1), 0.1);
   assert.deepEqual(plain(PlanController.computeIntersection(0, 0, 0.1, 0, 0, 1, 0.1, 1)), [Math.fround(0.1), 0]);
+});
+
+test('PlanController.flipItem takes its float [] of text base offsets as floats: a vertical flip of a room moves its name by the float product of the offset and the sine (PC:1218-1222, 1323-1330; defect 564)', () => {
+  // PC:1218: float [] itemTextBaseOffsets, so 3.7 (not a float) enters as Math.fround(3.7); PC:1323-1326 the float product with (float)Math.sin
+  const { controller } = setUp();
+  const room = squareRoom();
+  room.setNameAngle(1);
+  room.setAreaAngle(1);
+  const sine = Math.fround(Math.sin(1));
+  assert.notEqual(Math.fround(3.7 * sine), Math.fround(Math.fround(3.7) * sine)); // the double product rounds to another float
+  controller.flipItem(room, [3.7, 3.7], 0, 0, false, []);
+  assert.equal(room.getNameXOffset(), Math.fround(0 - Math.fround(Math.fround(3.7) * sine)));
+  assert.equal(room.getAreaXOffset(), Math.fround(0 - Math.fround(Math.fround(3.7) * sine)));
 });
 
 test('PlanController.getSelectableItemAt(float, float) and getSelectableItemsAt(float, float) give the first item, or all the items, under the point in the order dimension line, wall, room (PC:5007-5028, 5033-5260)', () => {

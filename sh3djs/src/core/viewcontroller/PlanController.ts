@@ -1106,6 +1106,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param flippedItems list of all the items that must be flipped
      */
     protected flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Selectable[]): void {
+        itemTextBaseOffsets = itemTextBaseOffsets == null ? null : Float.toFloatArray(itemTextBaseOffsets);
         axisCoordinate = Math.fround(axisCoordinate);
         if (item instanceof HomePieceOfFurniture) {
             const piece = item;
@@ -2593,7 +2594,7 @@ class PlanController extends FurnitureController implements Controller {
         }
         for (let i = dimensionLines.length - 1; i >= 0; i--) {
             if (dimensionLines[i].getLength() < Math.fround(0.01)) {
-                dimensionLines.splice(i, 1)[0];
+                dimensionLines.splice(i, 1);
             }
         }
         return dimensionLines;
@@ -9516,7 +9517,7 @@ namespace PlanController {
                         for (let i = this.selectedItemsMousePressed.length - 1; i >= 0; i--) {
                             const item = this.selectedItemsMousePressed[i];
                             if ((item instanceof Camera) || ((itemUnderCursor instanceof HomePieceOfFurniture) && (item instanceof HomeFurnitureGroup) && (item.getAllFurniture().indexOf(itemUnderCursor) >= 0)) || ((itemUnderCursor instanceof HomeFurnitureGroup) && (item instanceof HomePieceOfFurniture) && (itemUnderCursor.getAllFurniture().indexOf(item) >= 0))) {
-                                this.selectedItemsMousePressed.splice(i, 1)[0];
+                                this.selectedItemsMousePressed.splice(i, 1);
                             }
                         }
                         if (!(itemUnderCursor instanceof Camera) || this.selectedItemsMousePressed.length === 0) {
@@ -10036,6 +10037,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(angle: number): string {
+            angle = Math.fround(angle);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11579, defect 500)
             return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
@@ -10121,6 +10123,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(pitch: number): string {
+            pitch = Math.fround(pitch);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11665, defect 502)
             return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(pitch)) + BigInt(360)) % BigInt(360));
         }
@@ -10206,6 +10209,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(roll: number): string {
+            roll = Math.fround(roll);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11751, defect 504)
             return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(roll)) + BigInt(360)) % BigInt(360));
         }
@@ -10301,6 +10305,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(height: number): string {
+            height = Math.fround(height);
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -10412,6 +10417,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(height: number): string {
+            height = Math.fround(height);
             return CoreTools.format(this.resizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -10580,6 +10586,9 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(width: number, depth: number, height: number): string {
+            width = Math.fround(width);
+            depth = Math.fround(depth);
+            height = Math.fround(height);
             let toolTipFeedbackText = "<html>" + CoreTools.format(this.widthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(width));
             if (!(this.resizedPiece.getPieceOfFurniture() instanceof HomeDoorOrWindow) || !(this.resizedPiece.getPieceOfFurniture() as HomeDoorOrWindow).isBoundToWall() || this.isProprortionallyResized(this.resizedPiece.getPieceOfFurniture())) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.depthResizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(depth));
@@ -10663,6 +10672,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(power: number): string {
+            power = Math.fround(power);
             return CoreTools.format(this.lightPowerToolTipFeedback, Math.roundToInt(Math.fround(power * 100))); // Java's float product (defect 508) and int Math.round(float) (defect 509) (PlanController.java:12266)
         }
 
@@ -10912,6 +10922,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(angle: number): string {
+            angle = Math.fround(angle);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:12528-12529, defect 514)
             return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
@@ -10981,6 +10992,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(angle: number): string {
+            angle = Math.fround(angle);
             // Java's long Math.round(double) and its long remainder (PlanController.java:12603-12604, defect 516)
             return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle)) % BigInt(360));
         }
@@ -11054,6 +11066,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(elevation: number): string {
+            elevation = Math.fround(elevation);
             let toolTipFeedbackText = "<html>" + CoreTools.format(this.cameraElevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(elevation));
             if (!this.selectedCamera.isFixedSize() && elevation >= 70 && elevation <= 218.75) {
                 toolTipFeedbackText += "<br>" + CoreTools.format(this.observerHeightToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(Math.fround(Math.fround(elevation * 15) / 14))); // Java's float product and quotient (PlanController.java:12683, defect 517)
@@ -11920,6 +11933,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(height: number): string {
+            height = Math.fround(height);
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -12639,6 +12653,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(height: number): string {
+            height = Math.fround(height);
             return CoreTools.format(this.elevationToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(height));
         }
 
@@ -12722,6 +12737,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(angle: number): string {
+            angle = Math.fround(angle);
             return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15816, defect 545)
         }
 
@@ -12807,6 +12823,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(diameter: number): string {
+            diameter = Math.fround(diameter);
             return CoreTools.format(this.resizeToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(diameter));
         }
 
@@ -13422,7 +13439,7 @@ namespace PlanController {
                     const point = pointsList[i];
                     const nextPoint = pointsList[(i + 1) % pointsList.length];
                     if (point[0] === nextPoint[0] && point[1] === nextPoint[1]) {
-                        pointsList.splice(i, 1)[0];
+                        pointsList.splice(i, 1);
                     } else {
                         i++;
                     }
@@ -13841,7 +13858,7 @@ namespace PlanController {
                 }
                 for (let i = dimensionLines.length - 1; i >= 0; i--) {
                     if (dimensionLines[i].getLength() < Math.fround(0.01)) {
-                        dimensionLines.splice(i, 1)[0];
+                        dimensionLines.splice(i, 1);
                     }
                 }
                 if (dimensionLines.length === 2 && Math.abs(Math.fround(dimensionLines[0].getLength() - dimensionLines[1].getLength())) < Math.fround(0.01)) {
