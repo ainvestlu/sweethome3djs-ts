@@ -214,7 +214,7 @@ class HomeTexture implements TextureImage {
             return true;
         } else if (obj instanceof HomeTexture) {
             return obj.name === this.name
-                && Objects.equals(obj.image, this.image)
+                && (obj.image === this.image || Objects.equals(obj.image, this.image))
                 && obj.width === this.width
                 && obj.height === this.height
                 && obj.xOffset === this.xOffset

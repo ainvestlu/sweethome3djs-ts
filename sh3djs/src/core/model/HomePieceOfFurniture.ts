@@ -956,7 +956,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setIcon(icon: Content | null): void {
-        if (!Objects.equals(icon, this.icon)) {
+        if (icon !== this.icon && !Objects.equals(icon, this.icon)) {
             const oldIcon = this.icon;
             this.icon = icon;
             this.firePropertyChange("ICON", oldIcon, icon);
@@ -975,7 +975,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setPlanIcon(planIcon: Content | null): void {
-        if (!Objects.equals(planIcon, this.planIcon)) {
+        if (planIcon !== this.planIcon && !Objects.equals(planIcon, this.planIcon)) {
             const oldPlanIcon = this.planIcon;
             this.planIcon = planIcon;
             this.firePropertyChange("PLAN_ICON", oldPlanIcon, planIcon);
@@ -994,7 +994,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setModel(model: Content | null): void {
-        if (!Objects.equals(model, this.model)) {
+        if (model !== this.model && !Objects.equals(model, this.model)) {
             const oldModel = this.model;
             this.model = model;
             this.firePropertyChange("MODEL", oldModel, model);

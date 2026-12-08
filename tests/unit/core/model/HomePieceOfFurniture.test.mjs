@@ -915,6 +915,28 @@ test('HomePieceOfFurniture\'s content setters compare a content without equals o
   }
 });
 
+// A Content whose equals denies itself: Java's setters test `icon != this.icon` first (HPF:989, 1011, 1032), so the same object is no change
+class SelfDenyingContent {
+  openStream() { return null; }
+
+  equals() { return false; }
+}
+SelfDenyingContent.__interfaces = ['com.eteks.sweethome3d.model.Content'];
+
+test('HomePieceOfFurniture\'s content setters take the same object as no change before asking equals (HPF:989, 1011, 1032: icon != this.icon &&)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  for (const [setter, property] of [['setIcon', 'ICON'], ['setPlanIcon', 'PLAN_ICON'], ['setModel', 'MODEL']]) {
+    events.length = 0;
+    const content = new SelfDenyingContent();
+    piece[setter](content);
+    piece[setter](content); // the same object: no event, though equals says false
+    assert.deepEqual(events.map(([name, , newValue]) => [name, newValue]), [[property, content]], setter);
+    piece[setter](new SelfDenyingContent()); // another object: equals is asked, false, so it fires
+    assert.equal(events.length, 2, setter);
+  }
+});
+
 test('HomePieceOfFurniture.setModelTransformations fires for an array of another length (HPF:1575, Arrays.equals)', () => {
   const piece = new HomePieceOfFurniture(catalogPiece());
   const transformation = new Transformation('t', pageArray(page, [[1, 0, 0, 2], [0, 1, 0, 0], [0, 0, 1, 0]]));

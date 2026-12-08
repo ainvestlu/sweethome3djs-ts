@@ -282,3 +282,18 @@ test('every constructor takes the floats of the doubles given as offsets, angle 
   assert.equal(numbered(0.3, 94.4, 1 / 3, 1e-7, true).hashCode(), javaHash);
   assert.equal(numbered(0.3, 94.4, 1 / 3, 1e-7, true, false).hashCode(), javaHashFitting);
 });
+
+/** A Content whose equals denies itself: Java tests the identity of the images before asking it (HT:256-257). */
+class SelfDenyingContent {
+  openStream() { return null; }
+
+  equals() { return false; }
+}
+SelfDenyingContent.__interfaces = ['com.eteks.sweethome3d.model.Content'];
+
+test('equals(Object) of two textures made from one catalog texture is true whatever the image\'s equals says (HT:256-257: texture.image == this.image ||)', () => {
+  const wood = catalog('Wood', new SelfDenyingContent(), 30, 40);
+  assert.equal(new HomeTexture(wood).equals(new HomeTexture(wood)), true);
+  // another image object: equals is asked and denies
+  assert.equal(new HomeTexture(wood).equals(new HomeTexture(catalog('Wood', new SelfDenyingContent(), 30, 40))), false);
+});
