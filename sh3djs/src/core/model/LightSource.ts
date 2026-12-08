@@ -46,7 +46,7 @@ class LightSource {
         this.y = Math.fround(y);
         this.z = Math.fround(z);
         this.color = color;
-        this.diameter = diameter == null ? null : Math.fround(diameter);
+        this.diameter = diameter != null ? Math.fround(diameter) : null;
     }
 
     /** Returns the abscissa of this source. */

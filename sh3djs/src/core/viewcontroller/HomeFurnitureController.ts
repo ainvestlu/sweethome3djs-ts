@@ -2115,7 +2115,8 @@ namespace HomeFurnitureController {
             const propertyNames = this.piece.getPropertyNames();
             for (const names = propertyNames.iterator(); names.hasNext();) {
                 const name = names.next();
-                this.piece.setProperty(name, this.properties.get(name) ?? null);
+                const value = this.properties.get(name);
+                this.piece.setProperty(name, value === undefined ? null : value);
             }
             // Reset removed properties
             for (const name of this.propertyKeys.order()) {

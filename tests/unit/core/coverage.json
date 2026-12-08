@@ -1090,16 +1090,16 @@
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
     "lines": {
-      "covered": 135,
-      "total": 135
+      "covered": 130,
+      "total": 130
     },
     "branches": {
       "covered": 30,
       "total": 30
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 8,
+      "total": 8
     },
     "setAside": {
       "branches": {
@@ -2707,12 +2707,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
     "lines": {
-      "covered": 2304,
-      "total": 2304
+      "covered": 2305,
+      "total": 2305
     },
     "branches": {
-      "covered": 569,
-      "total": 571
+      "covered": 568,
+      "total": 570
     },
     "functions": {
       "covered": 106,

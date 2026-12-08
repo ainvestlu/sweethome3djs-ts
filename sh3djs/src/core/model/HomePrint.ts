@@ -99,7 +99,7 @@ class HomePrint {
         // List (no caller changes the list it passed)
         this.printedLevels = printedLevels != null ? (printedLevels as Level[]).slice(0) : null;
         this.view3DPrinted = view3DPrinted as boolean;
-        this.planScale = planScale == null ? null : Math.fround(planScale as number);
+        this.planScale = planScale != null ? Math.fround(planScale as number) : null;
         this.headerFormat = headerFormat;
         this.footerFormat = footerFormat as string | null;
     }

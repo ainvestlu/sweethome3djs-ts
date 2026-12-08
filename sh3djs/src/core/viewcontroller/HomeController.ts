@@ -1132,7 +1132,7 @@ class HomeController implements Controller {
      */
     private dropAtLevel(items: Selectable[], destinationView: View | null, level: Level | null, dx: number, dy: number, dz: number | null): void {
         // Java's Float parameter holds a float; dx and dy are rounded by addPastedItems (defect 449)
-        dz = dz == null ? null : Math.fround(dz);
+        dz = dz != null ? Math.fround(dz) : null;
         const oldSelectedLevel = this.home.getSelectedLevel();
         if (level !== oldSelectedLevel || dz != null && items.length === 1 && items[0] instanceof HomePieceOfFurniture && this.getApplicationPreferences().isMagnetismEnabled()) {
             const undoSupport = this.getUndoableEditSupport();
