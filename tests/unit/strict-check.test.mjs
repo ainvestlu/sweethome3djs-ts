@@ -297,7 +297,7 @@ const STYLE_BAD = [
 ].join('\n') + '\n';
 const STYLE_GOOD = STYLE_BAD.split('\n').filter((l, i) => ![1, 3, 5, 8, 12, 13].includes(i)).join('\n');
 
-test('styleProblems refuses a method without a return type, Array<T> and a local annotation the initializer already has (AP-T5, batch 2); the good forms and PlanController.ts (until batch 3) are none', () => {
+test('styleProblems refuses a method without a return type, Array<T> and a local annotation the initializer already has (AP-T5, batch 2); the good forms are none, and PlanController.ts is judged like every file (AP-T5, batch 3)', () => {
   const PLAN = 'sh3djs/src/core/viewcontroller/PlanController.ts';
   const { root } = tree({ [GOOD]: STYLE_GOOD, [BAD]: STYLE_BAD, [PLAN]: STYLE_BAD });
   try {
@@ -310,7 +310,7 @@ test('styleProblems refuses a method without a return type, Array<T> and a local
       `${BAD}:14: local annotation the initializer already has`,
     ]);
     assert.deepEqual(styleProblems(root, [GOOD]), []);
-    assert.deepEqual(styleProblems(root, [PLAN]), []);
+    assert.deepEqual(styleProblems(root, [PLAN]), styleProblems(root, [BAD]).map((p) => p.replace(BAD, PLAN)));
     assert.deepEqual(styleProblems(root, []), []);
   } finally { rmSync(root, { recursive: true }); }
 });
@@ -368,7 +368,7 @@ test('styleProblems refuses the expression forms the core does not use (AP-T5, b
   } finally { rmSync(root, { recursive: true }); }
 });
 
-test('idiomProblems refuses the typed tags in every spelling, the JSweet type tags, a keyword glued to its parenthesis and JSweet\'s equals test (AP-T5, batch 2); PlanController.ts is exempt from the last three until batch 3', () => {
+test('idiomProblems refuses the typed tags in every spelling, the JSweet type tags, a keyword glued to its parenthesis and JSweet\'s equals test (AP-T5, batch 2); PlanController.ts is judged like every file', () => {
   const text = [
     '/**',                                          // 1
     ' * @param{string} a',                           // 2: typed, no space
@@ -407,13 +407,8 @@ test('idiomProblems refuses the typed tags in every spelling, the JSweet type ta
       `${BAD}:15: keyword without a space before its parenthesis`,
       `${BAD}:17: JSweet equals test`,
     ]);
-    // PlanController.ts keeps the tags and the spacing until batch 3, but the typed tags and the equals test are refused there too
-    assert.deepEqual(idiomProblems(root, [PLAN]), [
-      `${PLAN}:2: typed @param tag`,
-      `${PLAN}:3: typed @param tag`,
-      `${PLAN}:4: typed @return tag`,
-      `${PLAN}:17: JSweet equals test`,
-    ]);
+    // PlanController.ts is judged like every file (AP-T5, batch 3)
+    assert.deepEqual(idiomProblems(root, [PLAN]), idiomProblems(root, [BAD]).map((p) => p.replace(BAD, PLAN)));
   } finally { rmSync(root, { recursive: true }); }
 });
 

@@ -77,7 +77,7 @@ function strictProgram(root) {
  * has the type `T` the checker would infer for `const x = <expression>` (a `let` widens a literal, a `const` keeps it); an annotation
  * that widens or narrows is kept; a truthiness test of a value that can be null; `!(a === b)`; `=== null` and `!== null`; a loose test of
  * `length`; a function called at once; an arrow function whose block is one return; a single-quoted string that holds no double quote;
- * a TypeScript parameter property. PlanController.ts is exempt until batch 3.
+ * a TypeScript parameter property.
  */
 export function styleProblems(root, files) {
   if (files.length === 0) return [];
@@ -88,7 +88,6 @@ export function styleProblems(root, files) {
   for (const sf of program.getSourceFiles()) {
     if (!listed.has(resolve(sf.fileName))) continue;
     const rel = relative(root, sf.fileName).split(sep).join('/');
-    if (rel === PLAN_CONTROLLER) continue;
     const add = (node, label) => out.push(`${rel}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}: ${label}`);
     // a value that can be null or undefined, tested by truthiness (`if (x)`, `!x`, `x ? a : b`, an operand of && or || in one): `!= null` says what is meant
     const nullableTested = (e) => {
@@ -180,10 +179,6 @@ const JSWEET_MARKER_WORDS = ['get', 'size', 'private', 'asList', 'add', 'name', 
   'set', 'reverse', 'iterator', 'getDefaultFractionDigits', 'emptyMap', 'clear'];
 
 /** The JSweet idioms a finished file no longer holds (V3-T7-F3), each a [pattern, label]. `<any>` and `getSubList<any>` are `any`s: anyProblems counts them. */
-// An idiom marked PENDING is not yet applied to PlanController.ts, whose style pass is batch 3 of the audit pass's Task 5 fix wave (AP-T5):
-// idiomProblems skips that one file for it. Batch 3 removes the mark, and the file with it.
-const PENDING = 'pending';
-const PLAN_CONTROLLER = 'sh3djs/src/core/viewcontroller/PlanController.ts';
 const IDIOMS = [
   // `/* contains */`, `/*private*/`, `/* Enum.name */`, `/* erased method exists(java.lang.String) */`: JSweet's own words, spaces optional
   [new RegExp(`/\\* ?(?:${JSWEET_MARKER_WORDS.map((w) => w.replace('.', '\\.')).join('|')}|erased method [^*]*?) ?\\*/`, 'g'), 'JSweet method marker', (m) => m],
@@ -204,18 +199,18 @@ const IDIOMS = [
   [/(?:^\s*\*|\/\*\*)\s*@param\s*(?:[\w$]+\s+)?\{(?!@)/g, 'typed @param tag', () => ''],                          // ` * @param {string} name`: ` * @param name the prose`, or no line
   [/(?:^\s*\*|\/\*\*)\s*@returns?\s*\{(?!@)/g, 'typed @return tag', () => ''],                      // ` * @return {Home} the home`: ` * @return the home`, or no line
   // `@param{T}`, `@param x {T}` and `@return{T}` are typed tags too (AP-T5, batch 2). The class, its parent and its enum constants are in the
-  // declaration: `@class`, `@extends`, `@enum`, `@property {T} NAME` and `@type {T}` carry nothing it does not (PlanController.ts: batch 3).
-  [/(?:^\s*\*|\/\*\*)\s*@(?:class|extends|enum|property|type|typedef)\b/g, 'JSweet type tag', () => '', PENDING],
+  // declaration: `@class`, `@extends`, `@enum`, `@property {T} NAME` and `@type {T}` carry nothing it does not.
+  [/(?:^\s*\*|\/\*\*)\s*@(?:class|extends|enum|property|type|typedef)\b/g, 'JSweet type tag', () => ''],
   [/(?:^\s*\*|\/\*\*)\s*@private\b/g, 'JSweet @private tag', () => ''],                  // the keyword `private` says it; a member private in Java but public here keeps a "private in Java" note
-  // `for (`, `if (`, `switch (`, `catch (`, `while (`: a space after the keyword (PlanController.ts has 73 without, until batch 3)
-  [/(?<![\w.$])(?:for|if|switch|catch|while)\(/g, 'keyword without a space before its parenthesis', () => '', PENDING],
+  // `for (`, `if (`, `switch (`, `catch (`, `while (`: a space after the keyword
+  [/(?<![\w.$])(?:for|if|switch|catch|while)\(/g, 'keyword without a space before its parenthesis', () => ''],
   // JSweet's `!x.equals(y)` before the style pass of the model: the test of two strings or numbers is `a !== b`
   [/\b(\w+(?:\.\w+)*) !== (\w+(?:\.\w+)*) && \(\1 == null \|\| !\(\1 === \2\)\)/g, 'JSweet equals test', () => ''],
-  [/[ \t]+$/g, 'trailing whitespace', () => '', PENDING],                            // an empty doc line is ` *`
+  [/[ \t]+$/g, 'trailing whitespace', () => ''],                            // an empty doc line is ` *`
   // The class registrations (AP-T5, batch 2): `public static readonly __class` and `__interfaces`, the list written in the class body
   // (bin/lib/java-signatures.mjs reads only that form), none for a class that implements nothing.
   [/^\w+\["__interfaces"\]\s*=/g, 'bracket __interfaces assignment', () => ''],                  // `Wall["__interfaces"] = [...]` after the class: the audit does not read it
-  [/^\s*(?:(?:public|private|protected) )?static (?!readonly\b)\w+\s*[:=]/g, 'static field without readonly', () => '', PENDING],       // `public static readonly __class: string = "..."`; a Java constant is `static readonly` (a method has `(` after its name)
+  [/^\s*(?:(?:public|private|protected) )?static (?!readonly\b)\w+\s*[:=]/g, 'static field without readonly', () => ''],       // `public static readonly __class: string = "..."`; a Java constant is `static readonly` (a method has `(` after its name)
   [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],                           // a class that implements no interface has no list
 ];
 
@@ -224,10 +219,9 @@ export function idiomProblems(root, files) {
   const out = [];
   for (const f of files) {
     const text = readFileSync(join(root, f), 'utf8');
-    if (/\n\n$/.test(text) && f !== PLAN_CONTROLLER) out.push(`${f}:${text.split('\n').length - 1}: trailing blank lines`);
+    if (/\n\n$/.test(text)) out.push(`${f}:${text.split('\n').length - 1}: trailing blank lines`);
     text.split('\n').forEach((line, i) => {
-      for (const [re, label, show, pending] of IDIOMS) {
-        if (pending && f === PLAN_CONTROLLER) continue;
+      for (const [re, label, show] of IDIOMS) {
         for (const m of line.matchAll(re)) out.push(`${f}:${i + 1}: ${label}${show(m[0]) ? ' ' + show(m[0]) : ''}`);
       }
     });
