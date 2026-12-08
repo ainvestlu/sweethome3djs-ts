@@ -38,15 +38,17 @@ class PlanController extends FurnitureController implements Controller {
 
     private static readonly WALL_ENDS_PIXEL_MARGIN: number = 2;
 
+    /** Private in Java, public here: other classes call it. */
     planHome: Home;
 
+    /** Private in Java, public here: other classes call it. */
     planPreferences: UserPreferences;
 
-    planViewFactory: ViewFactory;
+    private planViewFactory: ViewFactory;
 
-    planContentManager: ContentManager | null;
+    private planContentManager: ContentManager | null;
 
-    planUndoSupport: javax.swing.undo.UndoableEditSupport;
+    private planUndoSupport: javax.swing.undo.UndoableEditSupport;
 
     private propertyChangeSupport: PropertyChangeSupport;
 
@@ -1294,7 +1296,7 @@ class PlanController extends FurnitureController implements Controller {
      * Returns the symmetric of <code>value</code> about the axis at <code>axisCoordinate</code>, computed in floats
      * as Java's <code>axisCoordinate * 2 - value</code> is.
      */
-    static mirror(axisCoordinate: number, value: number): number {
+    private static mirror(axisCoordinate: number, value: number): number {
         return Math.fround(Math.fround(axisCoordinate * 2) - value);
     }
 
@@ -2084,7 +2086,7 @@ class PlanController extends FurnitureController implements Controller {
         return this.getView().getVerticalRuler();
     }
 
-    addPlanModelListeners(): void {
+    private addPlanModelListeners(): void {
         this.selectionListener = {
             selectionChanged: () => {
                 this.selectLevelFromSelectedItems();
@@ -2600,10 +2602,12 @@ class PlanController extends FurnitureController implements Controller {
         return dimensionLines;
     }
 
+    /** Private in Java, public here: other classes call it. */
     static computeIntersectionWithPoint1(point1: number[], point2: number[], point3: number[], point4: number[]): number[] {
         return PlanController.computeIntersection(point1[0], point1[1], point2[0], point2[1], point3[0], point3[1], point4[0], point4[1]);
     }
 
+    /** Package-private in Java, public here: other classes call it. */
     public static computeIntersection(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number, xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] {
         xPoint1 = Math.fround(xPoint1);
         yPoint1 = Math.fround(yPoint1);
@@ -3025,7 +3029,7 @@ class PlanController extends FurnitureController implements Controller {
         return intersection.isEmpty();
     }
 
-    isIntersectionEmptyWithPiece(piece: HomePieceOfFurniture, wall: Wall | null, deltaX: number, deltaY: number): boolean {
+    private isIntersectionEmptyWithPiece(piece: HomePieceOfFurniture, wall: Wall | null, deltaX: number, deltaY: number): boolean {
         deltaX = Math.fround(deltaX);
         deltaY = Math.fround(deltaY);
         if (wall != null) {
@@ -3113,7 +3117,7 @@ class PlanController extends FurnitureController implements Controller {
         return this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1, point2, offset, java.awt.geom.Point2D.distanceSq(point1[0], point1[1], point2[0], point2[1]), magnetismEnabled);
     }
 
-    public getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1: number[], point2: number[], offset: number, distanceBetweenPointsSq: number, magnetismEnabled: boolean): DimensionLine {
+    private getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1: number[], point2: number[], offset: number, distanceBetweenPointsSq: number, magnetismEnabled: boolean): DimensionLine {
         point1 = Float.toFloatArray(point1);
         point2 = Float.toFloatArray(point2);
         offset = Math.fround(offset);
@@ -3159,7 +3163,7 @@ class PlanController extends FurnitureController implements Controller {
         this.addLevelWithSameElevation(true);
     }
 
-    public addLevelWithSameElevation(sameElevation: boolean): void {
+    private addLevelWithSameElevation(sameElevation: boolean): void {
         const allLevelsSelection = this.planHome.isAllLevelsSelection();
         const oldSelectedItems: Selectable[] = this.planHome.getSelectedItems();
         const oldSelection: Selectable[] = oldSelectedItems.slice(0);
@@ -3169,7 +3173,7 @@ class PlanController extends FurnitureController implements Controller {
         const newWallHeight = this.planPreferences.getNewWallHeight();
         const newFloorThickness = this.planPreferences.getNewFloorThickness();
         let level0: Level | null;
-        if ((levels.length === 0)) {
+        if (levels.length === 0) {
             const level0Name = this.planPreferences.getLocalizedString(PlanController, "levelName", 0);
             level0 = this.createLevel(level0Name, 0, newFloorThickness, newWallHeight);
             this.moveHomeItemsToLevel(level0);
@@ -4049,6 +4053,7 @@ class PlanController extends FurnitureController implements Controller {
         return this.getSelectableItemAtWithIgnoreGroupsFurniture(x, y, true);
     }
 
+    /** Private in Java, public here: other classes call it. */
     public getSelectableItemAtWithIgnoreGroupsFurniture(x: number, y: number, ignoreGroupsFurniture: boolean): Selectable | null {
         x = Math.fround(x);
         y = Math.fround(y);
@@ -4066,7 +4071,7 @@ class PlanController extends FurnitureController implements Controller {
         return this.getSelectableItemsAtWithStopAtFirstItem(x, y, false, true);
     }
 
-    public getSelectableItemsAtWithStopAtFirstItem(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Selectable[] {
+    private getSelectableItemsAtWithStopAtFirstItem(x: number, y: number, stopAtFirstItem: boolean, ignoreGroupsFurniture: boolean): Selectable[] {
         x = Math.fround(x);
         y = Math.fround(y);
         const items: Selectable[] = [];
@@ -4937,6 +4942,7 @@ class PlanController extends FurnitureController implements Controller {
         this.selectAndShowItemsWithAllLevelsSelection(items, false);
     }
 
+    /** Private in Java, public here: other classes call it. */
     public selectAndShowItemsWithAllLevelsSelection(items: Selectable[], allLevelsSelection: boolean): void {
         this.selectItemsWithAllLevelsSelection(items, allLevelsSelection);
         this.selectLevelFromSelectedItems();
@@ -4948,6 +4954,7 @@ class PlanController extends FurnitureController implements Controller {
         this.selectItemsWithAllLevelsSelection(items, false);
     }
 
+    /** Private in Java, public here: other classes call it. */
     public selectItemsWithAllLevelsSelection(items: Selectable[], allLevelsSelection: boolean): void {
         this.planHome.removeSelectionListener(this.selectionListener);
         this.planHome.setSelectedItems(items);
@@ -5131,6 +5138,7 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
+    /** Private in Java, public here: other classes call it. */
     postCreateRoomsWithRooms(rooms: Room[], oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
         const newRooms: Room[] = rooms.slice(0);
         const roomsIndex: number[] = PlanController.newArray(rooms.length, 0);
@@ -5253,6 +5261,7 @@ class PlanController extends FurnitureController implements Controller {
         }
     }
 
+    /** Private in Java, public here: other classes call it. */
     postCreatePolylinesWithPolylines(polylines: Polyline[], oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
         const newPolylines: Polyline[] = polylines.slice(0);
         const polylinesIndex: number[] = PlanController.newArray(polylines.length, 0);
@@ -5979,7 +5988,7 @@ class PlanController extends FurnitureController implements Controller {
         return path;
     }
 
-    getPathWithArea(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
+    private getPathWithArea(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
         const path = new java.awt.geom.GeneralPath();
         const point: number[] = [0, 0];
         for (const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
@@ -9813,7 +9822,7 @@ namespace PlanController {
             return this.getWallAngleInDegreesWithStartPointToEndPointDistance(wall, wall.getStartPointToEndPointDistance());
         }
 
-        public getWallAngleInDegreesWithStartPointToEndPointDistance(wall: Wall, startPointToEndPointDistance: number): number {
+        private getWallAngleInDegreesWithStartPointToEndPointDistance(wall: Wall, startPointToEndPointDistance: number): number {
             // Java's float parameter, differences, quotients, products and sums (PlanController.java:10445-10475, defect 494)
             startPointToEndPointDistance = Math.fround(startPointToEndPointDistance);
             const wallAtStart = wall.getWallAtStart();
