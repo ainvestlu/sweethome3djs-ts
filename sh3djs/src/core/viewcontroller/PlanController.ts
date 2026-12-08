@@ -11636,7 +11636,7 @@ namespace PlanController {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
             this.oldOffset = this.selectedDimensionLine.getOffset();
             const angle = this.selectedDimensionLine.getYEnd() !== this.selectedDimensionLine.getYStart() || this.selectedDimensionLine.getXEnd() !== this.selectedDimensionLine.getXStart() ? Math.atan2(Math.fround(this.selectedDimensionLine.getYEnd() - this.selectedDimensionLine.getYStart()), Math.fround(this.selectedDimensionLine.getXEnd() - this.selectedDimensionLine.getXStart())) : this.selectedDimensionLine.getPitch();
-            // Java's float casts, products, sums and differences (PlanController.java:13421-13430, defect 524)
+            // Java's float casts, products, sums and differences (PlanController.java:13434-13439, defect 524)
             const dx = Math.fround(Math.fround(-Math.sin(angle)) * this.oldOffset);
             const dy = Math.fround(Math.fround(Math.cos(angle)) * this.oldOffset);
             const xMiddle = Math.fround(Math.fround(this.selectedDimensionLine.getXStart() + this.selectedDimensionLine.getXEnd()) / 2 + dx);
@@ -11648,7 +11648,7 @@ namespace PlanController {
         }
 
         public moveMouse(x: number, y: number): void {
-            // Java's float differences (PlanController.java:13448-13449, defect 524); the distance takes no round: setOffset rounds the product with -1, 0 or 1, and 0 times a finite float is a zero on both sides (a sign of 0 comes from a point on the line to within double rounding, which is not a distance of at most 1 at large coordinates; V4-T7-2)
+            // Java's float differences (PlanController.java:13446-13447, defect 524); the distance takes no round: setOffset rounds the product with -1, 0 or 1, and 0 times a finite float is a zero on both sides (a sign of 0 comes from a point on the line to within double rounding, which is not a distance of at most 1 at large coordinates; V4-T7-2)
             const newX = Math.fround(x - this.deltaXToOffsetPoint);
             const newY = Math.fround(y - this.deltaYToOffsetPoint);
             let distanceToDimensionLine: number;
@@ -11720,7 +11720,7 @@ namespace PlanController {
 
         public enter(): void {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
-            // Java's float differences and cast (PlanController.java:13515-13516, defect 525)
+            // Java's float differences and cast (PlanController.java:13522-13523, defect 525)
             this.pitchMousePress = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedDimensionLine.getXStart())));
             this.oldPitch = this.selectedDimensionLine.getPitch();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
@@ -11730,12 +11730,12 @@ namespace PlanController {
 
         public moveMouse(x: number, y: number): void {
             if (x !== this.selectedDimensionLine.getXStart() || y !== this.selectedDimensionLine.getYStart()) {
-                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:13535-13545, defect 525)
+                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:13535-13543, defect 525)
                 const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedDimensionLine.getYStart() - y), Math.fround(x - this.selectedDimensionLine.getXStart())));
                 let newPitch = Math.fround((Math.fround(Math.fround(this.oldPitch - angleMouseMove) + this.pitchMousePress) + 2 * Math.PI) % (2 * Math.PI));
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_COUNT);
-                    newPitch = Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:13545, defect 526)
+                    newPitch = Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:13543, defect 526)
                 }
                 this.selectedDimensionLine.setPitch(newPitch);
                 this.__parent.planView!.makePointVisible(x, y); // V4-T9-P12
@@ -11799,7 +11799,7 @@ namespace PlanController {
 
         public enter(): void {
             this.selectedDimensionLine = this.__parent.planHome.getSelectedItems()[0] as DimensionLine;
-            this.oldHeight = Math.fround(this.selectedDimensionLine.getElevationEnd() - this.selectedDimensionLine.getElevationStart()); // Java's float difference (PlanController.java:13607, defect 527)
+            this.oldHeight = Math.fround(this.selectedDimensionLine.getElevationEnd() - this.selectedDimensionLine.getElevationStart()); // Java's float difference (PlanController.java:13613, defect 527)
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
             const planView = this.__parent.getView();
             planView.setResizeIndicatorVisible(true);
@@ -11884,7 +11884,7 @@ namespace PlanController {
 
         public moveMouse(x: number, y: number): void {
             const planView = this.__parent.getView();
-            // Java's float differences and its length unit's floats (PlanController.java:13722-13729, defect 528)
+            // Java's float differences and its length unit's floats (PlanController.java:13710-13716, defect 528)
             const deltaY = Math.fround(y - this.__parent.getYLastMousePress());
             let newElevation = Math.max(Math.fround(this.oldElevation - deltaY), 0.0);
             if (this.magnetismEnabled) {
@@ -11971,14 +11971,14 @@ namespace PlanController {
         protected getRoomSideLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             const previousPoint = points[(pointIndex + points.length - 1) % points.length];
-            return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:13896, defect 529)
+            return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:13877-13878, defect 529)
         }
 
         protected getRoomDiagonalLength(room: Room, pointIndex: number): number {
             const points: number[][] = room.getPoints();
             if (points.length > 2) {
                 const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
-                return Math.fround(java.awt.geom.Point2D.distance(points[pointIndex][0], points[pointIndex][1], previousPreviousPoint[0], previousPreviousPoint[1])); // Java's (float) cast (PlanController.java:13903, defect 529)
+                return Math.fround(java.awt.geom.Point2D.distance(points[pointIndex][0], points[pointIndex][1], previousPreviousPoint[0], previousPreviousPoint[1])); // Java's (float) cast (PlanController.java:13885, defect 529)
             } else {
                 throw new IllegalArgumentException("Room doesn\'t have at least 3 points");
             }
@@ -12008,7 +12008,7 @@ namespace PlanController {
         }
 
         private isDimensionInsideRoom(room: Room, point1: number[], point2: number[]): boolean {
-            // Java's float differences, cast and sum (PlanController.java:13945-13947, defect 529)
+            // Java's float differences, cast and sum (PlanController.java:13919-13921, defect 529)
             const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
             const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + 1.0)];
             rotation.transform(dimensionPoint, 0, dimensionPoint, 0, 1);
@@ -12023,7 +12023,7 @@ namespace PlanController {
             const point = points[pointIndex];
             const previousPoint = points[(pointIndex + points.length - 1) % points.length];
             const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
-            // Java's float casts, quotients, products and differences (PlanController.java:13955-13978, defect 529)
+            // Java's float casts, quotients, products and differences (PlanController.java:13934-13950, defect 529)
             const sideLength = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
             const previousSideLength = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
             if (previousPreviousPoint !== point && sideLength !== 0 && previousSideLength !== 0) {
@@ -12418,7 +12418,7 @@ namespace PlanController {
             }
             const points: number[][] = polyline.getPoints();
             const previousPoint = points[(pointIndex + points.length - 1) % points.length];
-            return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:14961, defect 538)
+            return Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1])); // Java's (float) cast (PlanController.java:14953-14954, defect 538)
         }
 
         /**
@@ -12432,7 +12432,7 @@ namespace PlanController {
             const point = points[pointIndex];
             const previousPoint = points[(pointIndex + points.length - 1) % points.length];
             const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
-            // Java's float casts, quotients, products and differences (PlanController.java:14972-14993, defect 538)
+            // Java's float casts, quotients, products and differences (PlanController.java:14969-14985, defect 538)
             const segmentLength = Math.fround(java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], points[pointIndex][0], points[pointIndex][1]));
             const previousSegmentLength = Math.fround(java.awt.geom.Point2D.distance(previousPreviousPoint[0], previousPreviousPoint[1], previousPoint[0], previousPoint[1]));
             if (previousPreviousPoint !== point && segmentLength !== 0 && previousSegmentLength !== 0) {
@@ -12501,7 +12501,7 @@ namespace PlanController {
 
         public enter(): void {
             this.selectedLabel = this.__parent.planHome.getSelectedItems()[0] as Label;
-            // Java's float differences and cast (PlanController.java:15551-15552, defect 541)
+            // Java's float differences and cast (PlanController.java:15564-15565, defect 541)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedLabel.getX())));
             this.oldAngle = this.selectedLabel.getAngle();
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
@@ -12512,12 +12512,12 @@ namespace PlanController {
 
         public moveMouse(x: number, y: number): void {
             if (x !== this.selectedLabel.getX() || y !== this.selectedLabel.getY()) {
-                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:15569-15577, defect 541)
+                // Java's float differences, cast, sums, step, quotient and product (PlanController.java:15578-15586, defect 541)
                 const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedLabel.getY() - y), Math.fround(x - this.selectedLabel.getX())));
                 let newAngle = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / LabelRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15577, defect 542)
+                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15586, defect 542)
                 }
                 this.selectedLabel.setAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
@@ -12588,7 +12588,7 @@ namespace PlanController {
             this.selectedLabel = this.__parent.planHome.getSelectedItems()[0] as Label;
             const textStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
-            // Java's float sum, quotient and difference (PlanController.java:15657, defect 543)
+            // Java's float sum, quotient and difference (PlanController.java:15662, defect 543)
             this.deltaYToElevationPoint = Math.fround(this.__parent.getYLastMousePress() - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
             this.oldElevation = this.selectedLabel.getElevation();
             this.magnetismEnabled = (this.__parent.planPreferences.isMagnetismEnabled()) !== (this.__parent.wasMagnetismToggledLastMousePress());
@@ -12603,7 +12603,7 @@ namespace PlanController {
             const planView = this.__parent.getView();
             const textStyle = this.__parent.getItemTextStyle(this.selectedLabel, this.selectedLabel.getStyle());
             const textBounds: number[][] = this.__parent.getView().getTextBounds(this.selectedLabel.getText(), textStyle, this.selectedLabel.getX(), this.selectedLabel.getY(), this.selectedLabel.getAngle());
-            // Java's float differences and its length unit's floats (PlanController.java:15675-15680, defect 543)
+            // Java's float differences and its length unit's floats (PlanController.java:15681-15683, defect 543)
             const deltaY = Math.fround(Math.fround(y - this.deltaYToElevationPoint) - Math.fround(textBounds[2][1] + textBounds[3][1]) / 2);
             let newElevation = Math.fround(this.oldElevation - deltaY);
             newElevation = Math.min(Math.max(newElevation, 0.0), this.__parent.planPreferences.getLengthUnit().getMaximumElevation());
@@ -12678,7 +12678,7 @@ namespace PlanController {
         public enter(): void {
             this.rotationToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "rotationToolTipFeedback");
             this.selectedCompass = this.__parent.planHome.getSelectedItems()[0] as Compass;
-            // Java's float differences and cast (PlanController.java:15755-15756, defect 544)
+            // Java's float differences and cast (PlanController.java:15762-15763, defect 544)
             this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - this.__parent.getYLastMousePress()), Math.fround(this.__parent.getXLastMousePress() - this.selectedCompass.getX())));
             this.oldNorthDirection = this.selectedCompass.getNorthDirection();
             const planView = this.__parent.getView();
@@ -12690,11 +12690,11 @@ namespace PlanController {
 
         public moveMouse(x: number, y: number): void {
             if (x !== this.selectedCompass.getX() || y !== this.selectedCompass.getY()) {
-                // Java's float differences, cast, sums, step, quotient, product and remainder (PlanController.java:15774-15780, defect 544)
+                // Java's float differences, cast, sums, step, quotient, product and remainder (PlanController.java:15777-15783, defect 544)
                 const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - y), Math.fround(x - this.selectedCompass.getX())));
                 let newNorthDirection = Math.fround(Math.fround(this.oldNorthDirection - angleMouseMove) + this.angleMousePress);
                 const angleStep = Math.fround(Math.fround(Math.PI) / 180);
-                newNorthDirection = Math.fround(Math.roundToInt(Math.fround(newNorthDirection / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15779, defect 545)
+                newNorthDirection = Math.fround(Math.roundToInt(Math.fround(newNorthDirection / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15782, defect 545)
                 newNorthDirection = Math.fround((newNorthDirection + 2 * Math.PI) % (2 * Math.PI));
                 this.selectedCompass.setNorthDirection(newNorthDirection);
                 const planView = this.__parent.getView();
@@ -12722,7 +12722,7 @@ namespace PlanController {
         }
 
         private getToolTipFeedbackText(angle: number): string {
-            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15801, defect 545)
+            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15816, defect 545)
         }
 
         public constructor(__parent: PlanController) {
@@ -12764,7 +12764,7 @@ namespace PlanController {
             this.resizeToolTipFeedback = this.__parent.planPreferences.getLocalizedString(PlanController, "diameterToolTipFeedback");
             this.selectedCompass = this.__parent.planHome.getSelectedItems()[0] as Compass;
             const compassPoints: number[][] = this.selectedCompass.getPoints();
-            // Java's float sums, quotients and differences (PlanController.java:15833-15836, defect 546); the halving of a float is exact but for a subnormal sum, which the difference that follows absorbs
+            // Java's float sums, quotients and differences (PlanController.java:15851-15854, defect 546); the halving of a float is exact but for a subnormal sum, which the difference that follows absorbs
             const xMiddleSecondAndThirdPoint = Math.fround(compassPoints[1][0] + compassPoints[2][0]) / 2;
             const yMiddleSecondAndThirdPoint = Math.fround(compassPoints[1][1] + compassPoints[2][1]) / 2;
             this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - xMiddleSecondAndThirdPoint);
@@ -12779,7 +12779,7 @@ namespace PlanController {
 
         public moveMouse(x: number, y: number): void {
             const planView = this.__parent.getView();
-            // Java's float differences, cast, product and its length unit's floats (PlanController.java:15855-15859, defect 546)
+            // Java's float differences, cast, product and its length unit's floats (PlanController.java:15868-15872, defect 546)
             let newDiameter = Math.fround(Math.fround(java.awt.geom.Point2D.distance(this.selectedCompass.getX(), this.selectedCompass.getY(), Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) * 2);
             newDiameter = Math.fround(this.__parent.planPreferences.getLengthUnit().getMagnetizedLength(newDiameter, planView.getPixelLength()));
             newDiameter = Math.min(Math.max(newDiameter, Math.fround(this.__parent.planPreferences.getLengthUnit().getMinimumLength())), Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength() / 10));
@@ -14229,7 +14229,7 @@ namespace PlanController {
             const points: number[][] = this.newRoom!.getPoints(); // V4-T9-P13
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
-            // Java's float differences (PlanController.java:14261-14262, defect 530)
+            // Java's float differences (PlanController.java:14274-14275, defect 530)
             let previousSideAngle = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
             previousSideAngle -= Math.PI / 2;
             const previousSideLength = this.getRoomSideLength(this.newRoom!, points.length - 1); // V4-T9-P13
@@ -14240,7 +14240,7 @@ namespace PlanController {
 
         public updateEditableProperty(editableProperty: string, value: number | null): void {
             if (this.newRoom == null) {
-                // Java's float maximum length, floatValue, minimum, differences, products and quotient (PlanController.java:14280-14376, defect 530); the new points take no round: setPoint rounds
+                // Java's float maximum length, floatValue, minimum, differences, products and quotient (PlanController.java:14289-14357, defect 530); the new points take no round: setPoint rounds
                 const maximumLength = Math.fround(this.__parent.planPreferences.getLengthUnit().getMaximumLength());
                 switch (editableProperty) {
                 case "X":
@@ -14689,7 +14689,7 @@ namespace PlanController {
             const points: number[][] = this.newPolyline!.getPoints(); // V4-T9-P13
             this.xPreviousPoint = points[points.length - 1][0];
             this.yPreviousPoint = points[points.length - 1][1];
-            // Java's float differences (PlanController.java:15247-15248, defect 539)
+            // Java's float differences (PlanController.java:15259-15262, defect 539)
             let previousSegmentAngle = Math.PI - Math.atan2(Math.fround(points[points.length - 2][1] - points[points.length - 1][1]), Math.fround(points[points.length - 2][0] - points[points.length - 1][0]));
             previousSegmentAngle -= Math.PI / 2;
             const previousSegmentLength = this.getPolylineSegmentLength(this.newPolyline!, points.length - 1); // V4-T9-P13
@@ -14702,7 +14702,7 @@ namespace PlanController {
             if (this.newPolyline == null) {
                 switch (editableProperty) {
                 case "X":
-                    // Java's floatValue, minimum, differences and products (PlanController.java:15262-15305, defect 539); the new points take no round: setPoint rounds
+                    // Java's floatValue, minimum, differences and products (PlanController.java:15274-15320, defect 539); the new points take no round: setPoint rounds
                     this.xPreviousPoint = value != null ? Math.fround(value) : 0;
                     this.xPreviousPoint = Math.max(-100000.0, Math.min(this.xPreviousPoint, 100000.0));
                     break;
@@ -14844,7 +14844,7 @@ namespace PlanController {
             const polylinePoints: number[][] = this.selectedPolyline.getPoints();
             this.oldX = polylinePoints[this.polylinePointIndex][0];
             this.oldY = polylinePoints[this.polylinePointIndex][1];
-            // Java's float differences (PlanController.java:15432-15433, defect 540)
+            // Java's float differences (PlanController.java:15427-15428, defect 540)
             this.deltaXToResizePoint = Math.fround(this.__parent.getXLastMousePress() - this.oldX);
             this.deltaYToResizePoint = Math.fround(this.__parent.getYLastMousePress() - this.oldY);
             this.alignmentActivated = this.__parent.wasAlignmentActivatedLastMousePress();
