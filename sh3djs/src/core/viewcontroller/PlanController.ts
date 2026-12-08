@@ -356,7 +356,9 @@ class PlanController extends FurnitureController implements Controller {
      * Moves the selection of (<code>dx</code>,<code>dy</code>) in home.
      */
     public moveSelection(dx: number, dy: number): void {
-        this.state.moveSelection(Math.fround(dx), Math.fround(dy));
+        dx = Math.fround(dx);
+        dy = Math.fround(dy);
+        this.state.moveSelection(dx, dy);
     }
 
     /**
@@ -439,7 +441,9 @@ class PlanController extends FurnitureController implements Controller {
      * Processes a mouse button released event.
      */
     public releaseMouse(x: number, y: number): void {
-        this.state.releaseMouse(Math.fround(x), Math.fround(y));
+        x = Math.fround(x);
+        y = Math.fround(y);
+        this.state.releaseMouse(x, y);
     }
 
     /**
@@ -457,7 +461,8 @@ class PlanController extends FurnitureController implements Controller {
      * Processes a zoom event.
      */
     public zoom(factor: number): void {
-        this.state.zoom(Math.fround(factor));
+        factor = Math.fround(factor);
+        this.state.zoom(factor);
     }
 
     /**
@@ -1103,6 +1108,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param flippedItems list of all the items that must be flipped
      */
     protected flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Selectable[]): void {
+        axisCoordinate = Math.fround(axisCoordinate);
         if (item instanceof HomePieceOfFurniture) {
             const piece = item;
             if (horizontalFlip) {
@@ -1297,6 +1303,7 @@ class PlanController extends FurnitureController implements Controller {
      * Flips the name of the given <code>piece</code>.
      */
     private static flipPieceOfFurnitureName(piece: HomePieceOfFurniture, nameBaseOffset: number, horizontalFlip: boolean): void {
+        nameBaseOffset = Math.fround(nameBaseOffset);
         if (horizontalFlip) {
             piece.setNameXOffset(-piece.getNameXOffset());
             const nameStyle = piece.getNameStyle();
@@ -1631,6 +1638,8 @@ class PlanController extends FurnitureController implements Controller {
      * Protected in Java, public here: other classes call it.
      */
     createLabel(x: number, y: number): void {
+        x = Math.fround(x);
+        y = Math.fround(y);
         new LabelController(this.planHome, x, y, this.planPreferences, this.planViewFactory, this.planUndoSupport).displayView(this.getView());
     }
 
@@ -1848,6 +1857,7 @@ class PlanController extends FurnitureController implements Controller {
      * Applies a factor to the font size of the texts of the selected items in home.
      */
     private applyFactorToTextSize(factor: number): void {
+        factor = Math.fround(factor);
         const itemsWithText: Selectable[] = [];
         const oldTextStyles: TextStyle[] = [];
         const textStyles: TextStyle[] = [];
@@ -2246,6 +2256,8 @@ class PlanController extends FurnitureController implements Controller {
      * Protected in Java, public here: other classes call it.
      */
     adjustMagnetizedPieceOfFurniture(piece: HomePieceOfFurniture, x: number, y: number): void {
+        x = Math.fround(x);
+        y = Math.fround(y);
         const pieceElevationAdjusted = this.adjustPieceOfFurnitureElevation(piece, false, 3.4028235E38) != null;
         const magnetWall = this.adjustPieceOfFurnitureOnWallAt(piece, x, y, true);
         let referencePiece: HomePieceOfFurniture | null = null;
@@ -2594,6 +2606,14 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public static computeIntersection(xPoint1: number, yPoint1: number, xPoint2: number, yPoint2: number, xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] {
+        xPoint1 = Math.fround(xPoint1);
+        yPoint1 = Math.fround(yPoint1);
+        xPoint2 = Math.fround(xPoint2);
+        yPoint2 = Math.fround(yPoint2);
+        xPoint3 = Math.fround(xPoint3);
+        yPoint3 = Math.fround(yPoint3);
+        xPoint4 = Math.fround(xPoint4);
+        yPoint4 = Math.fround(yPoint4);
         let x = xPoint2;
         let y = yPoint2;
         const alpha1 = Math.fround(Math.fround(yPoint2 - yPoint1) / Math.fround(xPoint2 - xPoint1));
@@ -9649,6 +9669,10 @@ namespace PlanController {
          * <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
          */
         private updateSelectedItems(x0: number, y0: number, x1: number, y1: number, selectedItemsMousePressed: Selectable[]): void {
+            x0 = Math.fround(x0);
+            y0 = Math.fround(y0);
+            x1 = Math.fround(x1);
+            y1 = Math.fround(y1);
             let selectedItems: Selectable[];
             const shiftDown = this.__parent.wasShiftDownLastMousePress();
             if (shiftDown) {
@@ -14311,6 +14335,10 @@ namespace PlanController {
          * The new room is added to home and selected
          */
         private createAndSelectRoom(xStart: number, yStart: number, xEnd: number, yEnd: number): Room {
+            xStart = Math.fround(xStart);
+            yStart = Math.fround(yStart);
+            xEnd = Math.fround(xEnd);
+            yEnd = Math.fround(yEnd);
             const newRoom = this.__parent.createRoom([[xStart, yStart], [xEnd, yEnd]]);
             const insideWallsArea: java.awt.geom.Area | null = this.__parent.getInsideWallsArea();
             newRoom.setCeilingVisible(insideWallsArea.contains(xStart, yStart));
@@ -14771,6 +14799,10 @@ namespace PlanController {
          * The new polyline is added to home and selected
          */
         private createAndSelectPolyline(xStart: number, yStart: number, xEnd: number, yEnd: number): Polyline {
+            xStart = Math.fround(xStart);
+            yStart = Math.fround(yStart);
+            xEnd = Math.fround(xEnd);
+            yEnd = Math.fround(yEnd);
             const newPolyline = this.__parent.createPolyline([[xStart, yStart], [xEnd, yEnd]]);
             if (this.curvedPolyline) {
                 newPolyline.setJoinStyle(Polyline.JoinStyle.CURVED);

@@ -1111,6 +1111,13 @@ test('PlanController.computeIntersection(float, float, float, float, float, floa
   assert.deepEqual(intersection(0, 0, 100, 100, 0, 0, 100, 150).map((value) => value + 0), [0, 0]); // slopes 1 and 1.5 cross at the origin (x = 0 / -0.5: -0 as in Java)
 });
 
+test('PlanController.computeIntersection takes its eight float parameters as floats: the end of the first line, which parallel lines return, is the float of the double given (PC:3120-3127, 3153; defect 563)', () => {
+  // PC:3120-3121: float parameters, so a double enters as its float; PC:3122-3123 and 3153: parallel lines give (xPoint2, yPoint2) as they are.
+  // 0.1 is not a float: Java's computeIntersection(0, 0, 0.1f, 0, 0, 1, 0.1f, 1) holds Math.fround(0.1), the end of both horizontal lines.
+  assert.notEqual(Math.fround(0.1), 0.1);
+  assert.deepEqual(plain(PlanController.computeIntersection(0, 0, 0.1, 0, 0, 1, 0.1, 1)), [Math.fround(0.1), 0]);
+});
+
 test('PlanController.getSelectableItemAt(float, float) and getSelectableItemsAt(float, float) give the first item, or all the items, under the point in the order dimension line, wall, room (PC:5007-5028, 5033-5260)', () => {
   const { home, controller } = setUp();
   const line = new DimensionLine(0, 0, 200, 0, 0);
