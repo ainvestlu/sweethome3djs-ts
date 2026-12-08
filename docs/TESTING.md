@@ -182,7 +182,7 @@ Task 6 (the fifth region, `PlanController.java:10333-12692`) added to the langua
 and for the end-point formulas of `DimensionLineController.setDistanceToEndPoint` and `WallController.setLength` / `setDistanceToEndPoint`; `tests/unit/core/LibmSweep.test.mjs` compares V8's `Math` with them and drives the two controllers (V8 equals `StrictMath`; Java's `Math` intrinsics differ on some inputs of sin, cos and tan: the counts belong to the JVM and CPU on the `h` line and are in
 `docs/REFACTOR.md`, item 49, not in the test; `-XX:+UnlockDiagnosticVMOptions -XX:-UseLibmIntrinsic` turns the intrinsics off).
 
-At the close of plan 4 (2026-12-07) `tests/unit/fixtures/plan-controller/` holds 1026 scenarios (1025 at the close; `scenarios.txt`, played against `java-output.txt`), 3 asserted divergences (`divergences.txt` and `java-divergences.txt`, all page code: items 72 and 73), the ledger `float-steps.txt` (1110 float steps of the plan controller's regions, each replaced alone by the idiom it replaced and the scenarios replayed: 860 pinned, 250 unpinned with their reasons, 67 of them "searched, no witness found: not a proof" and 2 "argued, not searched") and the kept search programs `witness-search-task4.txt` to `witness-search-task8.txt` and `witness-search-generator.txt` (not read by any test; the `#` lines give the commands). `npm test` runs 3772 tests; `npm run e2e` 11 (2 files).
+At the close of plan 4 (2026-12-07) `tests/unit/fixtures/plan-controller/` holds 1026 scenarios (1025 at the close; `scenarios.txt`, played against `java-output.txt`), 3 asserted divergences (`divergences.txt` and `java-divergences.txt`, all page code: items 72 and 73), the ledger `float-steps.txt` (1110 float steps of the plan controller's regions, each replaced alone by the idiom it replaced and the scenarios replayed: 860 pinned, 250 unpinned with their reasons, 67 of them "searched, no witness found: not a proof" and 2 "argued, not searched") and the kept search programs `witness-search-task4.txt` to `witness-search-task8.txt` and `witness-search-generator.txt` (not read by any test; the `#` lines give the commands). `npm test` ran 3777 tests at that close (4028 when measured on 2026-12-08, after the audit pass); `npm run e2e` 11 (2 files).
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
@@ -336,7 +336,7 @@ call can run and no stage can remove (refined 2026-11-25, Ruling H). The checker
   It runs only when the superclass constructor returns nothing; `Error` returns a new Error and a derived TS class `return _this;`.
 - **namespaceMerge**: the `(X = {})` of `(function (X) {…})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
   (not ambient) at the top level of the file. For a namespace nested in a namespace (`X = Outer.X || (Outer.X = {})`, plan 3's item 41,
-  V3-T1-2) c8 maps it instead to the text from the end of `X`'s name through its opening brace (` {`, two columns: `HomeController3D.ts:1522:35`),
+  V3-T1-2) c8 maps it instead to the text from the end of `X`'s name through its opening brace (` {`, two columns: the `SelectionMoveState` namespace of `PlanController.ts:9431`, the one nested namespace left in the core),
   and the closing brace of a nested namespace is real. It runs only when nothing named `X` exists yet: never for a class with a namespace
   of the same name, nor for `HomeRecorder`, whose function `sh3djs/src/HomeRecorder.js` (in `lib/recorderworker.min.js`) defines before the core.
 Only branches count (an uncovered branch whose whole range lies there); a `super.m()` call, a `super()` of a class without `extends`,
@@ -396,7 +396,7 @@ signature audit and the core's interface checks read. A
 class that holds one function per object, as `CollectionChangeSupport` does for `CollectionListenerObject` (removing it removes what
 adding it added; an object never added is ignored), never through a JSweet `funcInst` wrapper made at each call. The property
 listeners of `HomeObject` and its subclasses are outside this rule (ruling PF-1): they go to the `PropertyChangeSupport` bridge of
-`sh3djs/src/core.js` (`core.js:347`), which keeps the function or the object it is given and calls an object's `propertyChange`,
+`sh3djs/src/core.js` (`PropertyChangeSupport`, `core.js:3053`), which keeps the function or the object it is given and calls an object's `propertyChange`,
 registering and telling them as `java.beans.PropertyChangeSupport` does (defects 33, 35-37), except `getPropertyChangeListeners`,
 which is not Java's (`docs/REFACTOR.md`, "Next plan (batch 3)").
 

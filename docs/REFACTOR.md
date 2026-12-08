@@ -26,7 +26,7 @@ files at stage 3 (29 after plan 1, 42 after plan 2; plan 3 added `FurnitureCatal
 and `Home`, plan 4's), none at 1 or 2; the model holds 21098 lines and 1084 `any` (23073 and 1358 after plan 2, 24027 and 1573
 after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). Plan 3 fixed defects 46-104 (`docs/FORK.md`; 98-104 in the fix round of its final review).
 
-| File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
+| File | Lines 197aa6d | `any` 197aa6d | Lines at close | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `AspectRatio.ts` | 60 | 1 | 80 | 0 | 3 |
 | `BackgroundImage.ts` | 212 | 10 | 127 | 0 | 3 |
@@ -91,6 +91,8 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Transformation.ts` | 87 | 4 | 126 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1079 | 0 | 3 |
 | **62 files** | 24625 | 1724 | 17639 | 0 | |
+
+("Lines at close" is `wc -l` at the close of plan 4's fix round, c876408, 2026-11-27; it is not today's count: the files hold 17213 lines in all when measured on 2026-12-08, after the viewcontroller wave and the audit pass edited them.)
 
 ## Rulings of plan 4
 
@@ -222,13 +224,15 @@ bridge); 2, `XMLWriter`; 3, `ObjectXMLExporter` and `HomeXMLExporter` to stage 2
 the model and the io; 6, the strict rewrites of the exporter and the handler; 7, these documents. Every file is at stage 3 and on
 the strict list (`npm run refactor:status`: 62 model files and 4 io files, all 3; none set aside, no leftover in the source).
 
-| File | Lines 3f253bf | `any` 3f253bf | Lines now | `any` now | Stage |
+| File | Lines 3f253bf | `any` 3f253bf | Lines at close | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `HomeXMLExporter.ts` | 1572 | 260 | 1207 | 0 | 3 |
 | `HomeXMLHandler.ts` | 1966 | 113 | 2023 | 0 | 3 |
 | `ObjectXMLExporter.ts` | 73 | 3 | 68 | 0 | 3 |
 | `XMLWriter.ts` | 284 | 28 | 283 | 0 | 3 |
 | **4 files** | 3895 | 404 | 3581 | 0 | |
+
+("Lines at close" is `wc -l` at the close of the io wave, 7988d8d, 2026-12-01: `HomeXMLExporter` 1207, `HomeXMLHandler` 2023, `ObjectXMLExporter` 68, `XMLWriter` 283. Measured on 2026-12-08 the four files hold 1203, 1863, 67 and 283 lines, 3416 in all, after the viewcontroller wave and the audit pass.)
 
 Final numbers (2026-12-01): defects 220-290 fixed (71; 16-290 with Step 1d; `docs/FORK.md`); the whole core 1840 `any` (2244 at the
 wave's start; 0 in the model and in `io/`) and 5113 `tsc --strict` errors (5288; `docs/TYPING.md`); 1814 unit tests; the golden
@@ -340,7 +344,7 @@ controllers (315-324); 7, item 23 in the model (325-337); 8, these documents. Th
 (`npm run refactor:status`: 62 model files, 4 io files and 30 of the 45 viewcontroller files at 3; the other 15 are plans 2-4's, at
 stage 0).
 
-| File | Lines a651d6d | `any` a651d6d | Lines now | `any` now | Stage |
+| File | Lines a651d6d | `any` a651d6d | Lines at close | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `AbstractPhotoController.ts` | 342 | 6 | 322 | 0 | 3 |
 | `BackgroundImageWizardController.ts` | 585 | 15 | 403 | 0 | 3 |
@@ -374,7 +378,7 @@ stage 0).
 | `WizardController.ts` | 421 | 6 | 349 | 0 | 3 |
 | **30 files** | 7741 | 304 | 6015 | 0 | |
 
-(Lines are `wc -l` of the file at a651d6d, the plan's commit, and now; `any` is the count of `bin/lib/count-any.mjs`.)
+(Lines are `wc -l` of the file at a651d6d, the plan's commit, and at the plan's close: closing figures, not today's counts, which later waves changed; `any` is the count of `bin/lib/count-any.mjs`.)
 
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
@@ -546,7 +550,7 @@ and in V2-T7-3); the whole plan was then reviewed ("The final review" below, ver
 62 model files, 4 io files and 40 of the 45 viewcontroller files at 3; the other 5, `FurnitureController`, `HomeFurnitureController`,
 `HomeController`, `HomeController3D` and `PlanController`, are at stage 0: plan 3 takes the first four, plan 4 `PlanController`).
 
-| File | Lines d8bfb6e | `any` d8bfb6e | Lines now | `any` now | Stage |
+| File | Lines d8bfb6e | `any` d8bfb6e | Lines at close | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `CompassController.ts` | 438 | 5 | 341 | 0 | 3 |
 | `DimensionLineController.ts` | 1085 | 30 | 1019 | 0 | 3 |
@@ -560,7 +564,7 @@ and in V2-T7-3); the whole plan was then reviewed ("The final review" below, ver
 | `WallController.ts` | 1926 | 12 | 1713 | 0 | 3 |
 | **10 files** | 9381 | 149 | 8156 | 0 | |
 
-(Lines are `wc -l` of the file at d8bfb6e, the plan's commit, and now; `any` is the count of `bin/lib/count-any.mjs`.)
+(Lines are `wc -l` of the file at d8bfb6e, the plan's commit, and at the plan's close: closing figures, not today's counts, which later waves changed; `any` is the count of `bin/lib/count-any.mjs`.)
 
 Final numbers (2026-12-03, after the final review's fix wave): defects 340-396 fixed (57; 16-396 with Step 1d, the io wave and plan 1; `docs/FORK.md`); the whole core 1387
 `any` (1536 at the plan's start: the 149 above; 0 in the model, in `io/` and in the 40 files at stage 3; 1387 in the 5 files of plans 3-4:
@@ -855,7 +859,7 @@ catalogue piece's order, defect 439); Task 7's `HomeController.ts`, put on the s
 below). No review of the whole plan had run when this section was written; the audit pass that follows it is that review. Four files are at stage 3 and on the strict list
 (`npm run refactor:status`: 62 model files, 4 io files and 44 of the 45 viewcontroller files at 3; the 45th, `PlanController`, is plan 4's, at stage 0).
 
-| File | Lines cc04a91 | `any` cc04a91 | Lines now | `any` now | Stage |
+| File | Lines cc04a91 | `any` cc04a91 | Lines at close | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `FurnitureController.ts` | 2469 | 228 | 1844 | 0 | 3 |
 | `HomeController.ts` | 2821 | 210 | 2082 | 0 | 3 |
@@ -863,7 +867,7 @@ below). No review of the whole plan had run when this section was written; the a
 | `HomeFurnitureController.ts` | 2802 | 104 | 2326 | 0 | 3 |
 | **4 files** | 9911 | 656 | 7752 | 0 | |
 
-(Lines are `wc -l` of the file at cc04a91, the plan's commit, and now (measured again at plan 4's Task 1, `wc -l` of the four files: 1844, 2082, 1500 and 2326, 7752 in all;
+(Lines are `wc -l` of the file at cc04a91, the plan's commit, and at the plan's close (closing figures, not today's counts; measured again at plan 4's Task 1, `wc -l` of the four files: 1844, 2082, 1500 and 2326, 7752 in all;
 the table said 1850, 2126, 1509 and 2330 before); `any` is the count of `bin/lib/count-any.mjs`. The plan's header gave 74, 168, 74 and 158 for the
 four files, which add up to 474; the measured total is 656; the per-file counts above are measured.)
 
@@ -1194,11 +1198,11 @@ removed for want of a witness that existed (V4-T2-F1); Task 3's silent deletion 
 OpenJDK witnesses (defects 552-556); Task 9's two reachable null paths hidden by non-null assertions and the JSweet idioms and typed tags the idiom gate did not know. `PlanController.ts` is at
 stage 3 and on the strict list (`npm run refactor:status`: 62 model files, 4 io files and 45 of the 45 viewcontroller files at 3). No review of the whole plan had run when this section was written.
 
-| File | Lines 037d893 | `any` 037d893 | Lines now | `any` now | Stage |
+| File | Lines 037d893 | `any` 037d893 | Lines at close | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
-| `PlanController.ts` | 19140 | 727 | 15138 | 0 | 3 |
+| `PlanController.ts` | 19140 | 727 | 15137 | 0 | 3 |
 
-(Lines are `wc -l` of the file at 037d893, the plan's commit, and now (the coverage record counts 15134 lines: `npm run refactor:status`); `any` is the count of `bin/lib/count-any.mjs`. At the plan's
+(Lines are `wc -l` of the file at 037d893, the plan's commit, and at the wave's close (fe31aab, the final review's fix wave: 15137 lines, the coverage record 15133; 14933 when measured on 2026-12-08, after the audit pass's restyle and `__parent` work; `npm run refactor:status`); `any` is the count of `bin/lib/count-any.mjs`. At the plan's
 start the file had 727 `any`, the whole core's, and 1382 of the core's 1466 `tsc --strict` errors; the other 84 are in the core's declaration file, below.)
 
 Final numbers (2026-12-07, all measured from the tree or git, not from a report): defects 450-558 fixed (109; 16-558 with Step 1d, the io wave and plans 1-3; 557 and 558 came in the final review's fix wave; `docs/FORK.md`, whose index rows were
@@ -1211,7 +1215,7 @@ V4-T8-F1); the whole core 0 `any` and 0 `@ts-expect-error` (727 and 0 at the sta
 (`tests/unit/fixtures/plan-controller/`): 1026 scenarios printed by OpenJDK 21 from the Java at bb90e71 (28 after Task 1; 1025 at Task 10's close, 1026 after the fix wave's 557), 3 asserted divergences, all page code (items 72 and 73), and the float-step
 ledger `float-steps.txt`, 1110 steps of the regions' methods each replaced alone by the idiom it replaced and the scenarios replayed: 860 pinned (a scenario turns red), 250 unpinned, of which 67 say
 "searched ... no witness found" and 2 "argued, not searched" (a sweep, not a proof, V4-T7-F3), the others name the receiver that rounds again or the float literal or the entry round (V4-T2-F1) that makes them unobservable; the
-`home-controller` fixture gained 1 scenario (117, from 116). Items 6, 10, 11, 24, 38, 41, 46, 48, 49, 59, 62, 64, 69, 71 and 75 closed (and 44 and 52 by defect 557, 76 by V4-FR-2, in the final review's fix wave), 42 narrowed (`## Next: carried from the viewcontroller wave`
+`home-controller` fixture gained 1 scenario (117, from 116) and lost 1 divergence (1, from 2: 4a7b5ae moved "a door resized in a group ..." to `scenarios.txt`, item 62; its 3 sweeps are unchanged). Items 6, 10, 11, 24, 38, 41, 46, 48, 49, 59, 62, 64, 69, 71 and 75 closed (and 44 and 52 by defect 557, 76 by V4-FR-2, in the final review's fix wave), 42 narrowed (`## Next: carried from the viewcontroller wave`
 below), new items 72-76. What changed in behaviour: `PlanController` and the model classes its paths reach hold Java's floats at every step (a `float` parameter is rounded at entry, a float
 sum, product or quotient is rounded where Java's type changes), Java's `int` and `long` arithmetic (saturating `Math.round`, 32-bit wrap), `Double.compare` and `Float.compare` orderings, and
 Java's `NullPointerException`, `IndexOutOfBoundsException` and `ArrayIndexOutOfBoundsException` where its paths throw them; the hit-test queries of eight model classes round their float parameters at
@@ -1235,8 +1239,8 @@ fix wave (item 76 by V4-FR-2; 44 and 52 by defect 557, V4-FR-1; defect 558 close
 
 With plan 4 the viewcontroller wave ends (2026-12-02 to 2026-12-07, plans 1-4: `docs/superpowers/plans/2026-12-02-viewcontroller-batch1.md` to `2026-12-04-viewcontroller-batch4.md`).
 Every file of the core's three directories is at stage 3 and on the strict list: 62 in `model/` (Step 1d), 4 in `io/` (the io wave) and 45 in `viewcontroller/`, 111 in all, and none holds an `any`, a
-`@ts-expect-error`, a leftover or a set-aside branch. The 45 files hold 36716 lines (46175 at a651d6d, the wave's start; the plan tables above give each plan's files), and the core's `any` went from
-1840 at the wave's start to 0 (1536 after plan 1, 1387 after plan 2, 727 after plan 3), the `tsc --strict` errors from 5113 to 84 (the declaration file's), the strict list from 66 files to 111, the unit
+`@ts-expect-error`, a leftover or a set-aside branch. The 45 files hold 36686 lines at fe31aab, the wave's last commit (36716 at 06d0e2c, before the final review's fix wave; 36096 when measured on 2026-12-08, after the audit pass; 46175 at a651d6d, the wave's start; the plan tables above give each plan's files), and the core's `any` went from
+1840 at the wave's start to 0 (1536 after plan 1, 1387 after plan 2, 727 after plan 3), the `tsc --strict` errors from 5113 to 84 (the declaration file's; 0 since the audit pass's batch 4, AP-T5-17), the strict list from 66 files to 111, the unit
 tests from 1814 to 3777. The wave fixed defects 291-558 (268: plan 1 291-339, plan 2 340-396, plan 3 397-449, plan 4 450-558); with Step 1d and the io wave the fork fixes defects 16-558 (543 in all).
 Every controller is pinned by a fixture printed by OpenJDK 21 from the Java at bb90e71 (`tests/unit/fixtures/<controller>/`), played by an interpreter that shares its printers with the others
 (`tests/unit/support/scenario-common.mjs`). What the wave leaves outside the core is the page code (`sh3djs/src/*.js`; items 61, 72-74 among others), the vendored libraries (items 35, 63, 66), Step 2 (the security and logins study, the host backend, typed JS) and Step 3 (a custom interface); inside the core, the style pass of item 70 and the test debts of items 53, 57 and 68.
@@ -1913,7 +1917,7 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   `tests/unit/fixtures/float/equals.txt`), while `Arrays.equals` and `deepEquals` do say equal first (same line), so `Arrays.equalArrays` keeps that shortcut inline (`typeof e1 === "object" && e1 === e2`). A class whose `equals` compares a float field with `==` and has no identity test (`TextStyle.java:209-220`, `HomeTexture`, `BoxBounds`) denies itself when that field is NaN, so the choice is visible there only, with a NaN. (2) `Double.equals` has no function of its own: a JavaScript number does not tell a `Float` from a
   `Double`, `Object.is` is `doubleToLongBits` equality, and nothing in the core would call a second name for it. (3) `Label.setPitch` now asks `Float.equals` as Java's `pitch.equals(this.pitch)` does; no witness separates the two (the positive pitch is
   never -0, and `firePropertyChange` already treats two NaNs as equal), so it is not a defect. (4) Expected values: `tests/unit/fixtures/float/equals.txt` (OpenJDK 21, 100 float pairs, 121 double pairs, 49 pairs of nulls, strings, booleans and
-  integers, the N line), read by `Float.test.mjs` and `Objects.test.mjs`. The d.ts declares both (`Object.is` is declared there too and nothing in the core reads it any more: batch 4). Cost if wrong: a Java `Double.equals` a reader looks for by name finds `Float.equals`;
+  integers, the N line), read by `Float.test.mjs` and `Objects.test.mjs`. The d.ts declares both (`Object.is` was declared there too and nothing in the core read it any more: batch 4 removed it, AP-T5-17). Cost if wrong: a Java `Double.equals` a reader looks for by name finds `Float.equals`;
   a NaN-sized object the same in both arguments follows Java's direct call, not `java.util.Objects.equals`.
 - **AP-T5-3 (the copies of one idea become one helper each; review A I3, I4, I6, minors 3-5, B I3).** (1) `Arrays.deepCopy(array)` in `core.js` (the rows copied, the elements as they are) replaces the private `deepCopy` of `Wall`, `Room`, `Polyline` and `Compass`; `CatalogPieceOfFurniture.deepClone` (package-private in Java, a `kept` member of the signature inventory, which `HomePieceOfFurniture` calls) stays under its Java name as a one-line call of `Arrays.deepCopy`; `Float.copyOf(values)` and `Float.copyOf2D(values)` (the same copies, each element a float) replace the copies that rounded after copying (`Room.copyOfNewRoomPoints`, the model rotation of `CatalogPieceOfFurniture`, the elevations of `CatalogShelfUnit`) and are what `Float.toFloatArray` and `Float.toFloatArray2D` call. (2) `CatalogPieceOfFurniture.copyOrEmpty(array, empty)` (protected: Java's null guard of the `CatalogLight` and `CatalogShelfUnit` copies) replaces the private `copyOf` of `CatalogLight` and the inline copy of the shelf boxes; `CatalogDoorOrWindow.copyOf` stays its own, because Java has no null guard there and a null array must throw. (3) `HomeObject.toPositiveAngle(angle)` (protected, with the one `TWICE_PI`) replaces the three private copies of `HomePieceOfFurniture`, `Room` and `Label`: a float in, a float out; `Label` rounds its input itself (defect 327's `Math.fround`). `HomeObject` is the shared model module, so one copy, not three. (4) `JavaString.trim` replaces `ObjectProperty`'s private copy; Java's `Map.get` of a missing key is `x === undefined ? null : x` in the three places that spelt it otherwise; the eleven leftover `a !== b && (a == null || !(a === b))` tests of `HomePieceOfFurniture`, `HomeDoorOrWindow` and `HomeFurnitureGroup` are `a !== b` (a primitive or a string: the two forms agree). Why: one idiom per idea, the user's standing preference; cost: none, every test unchanged except the next point.
 - **AP-T5-4 (`TexturesCatalog.NULL_LISTENER` is gone; review A I7).** A null listener goes straight to `CollectionChangeSupport`, which throws what Java throws there: `Cannot invoke "com.eteks.sweethome3d.model.CollectionListener.collectionChanged(com.eteks.sweethome3d.model.CollectionEvent)" because "listener" is null` (OpenJDK 21, compiled with `-g`). The old message differed, a message-only difference of an exception already thrown, so not a numbered defect (T6-5); the test now asserts Java's message. Cost: none.
@@ -1925,8 +1929,8 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
 - **AP-T5-10 (one expression style outside PlanController; review A minors 2, 5, 6, 15, 17, B minor 6; Task 4 minor 1).** Each point measured over the whole core first, the predominant form kept. (1) Quotes: 2387 double-quoted strings against 200 single-quoted outside PlanController (364 against 5 inside): double quotes, a string that holds a double quote keeps single quotes (105 of them, against none written `\"`); 98 single-quoted strings became double, two `"\""` became `'"'`. (2) `!("lit" === x)`: 28 in `io/` (the review counted 23), 2 other `!(a === b)` forms there, none in `model/` or `viewcontroller/`: all 30 are `x !== "lit"` / `a !== b` (the operator flipped, nothing else). (3) Null tests: 1228 loose (`== null`, `!= null`) against 9 strict `=== null` / `!== null` outside PlanController; the 9 are loose (`HomeLight`, `HomeShelfUnit`, `HomeDoorOrWindow` and `HomePieceOfFurniture`'s `args[1] == null`, where the argument of a two-argument call is an array, null or an object; `Compass.pointsCache`, a field that holds null or an array; `XMLWriter.writeAttribute`'s `value`/`defaultValue` and `replaceByEntities`' `s`, typed `string | null`, where an undefined would now be the null Java throws on instead of the text "undefined"); the `=== undefined` tests stay, they tell undefined apart. (4) Truthiness of a value that can be null, found by the checker over the conditions, `!` and ternaries: 3 sites, none else. `HomeXMLHandler.setHomeAttributes`' `if (attributes.get("structure"))` is the adapter's own test (`SweetHome3DJSweetAdapter.java:298`, JavaScript truthiness: an empty attribute is skipped as an absent one, a test pins it: `structure=""` gives no structure), now written `structure != null && structure !== ""` with that comment, so that no one corrects it to `!= null`; `HomeTexture.contentHashCode`'s `javaObject.hashCode ? ... :` is `!= null`; `FurnitureController.toggleSelectedFurnitureVisibility`'s `!controller.getVisible()` (a `Boolean`, which Java unboxes: a null throws) is `!Boolean.unbox(controller.getVisible(), ...)`, Java's NullPointerException, where the old `!null` gave true; it cannot be null there: the selection holds exactly one piece, and `HomeFurnitureController.java:727-734` gives `visible` the piece's boolean and nulls it only when another piece differs. (5) The four `() => { return X; }` of `HomeXMLHandler.wrapNumberFormat` are `() => X` (the 2 already were). (6) The two Content casts that change nothing are dropped (`HomeXMLExporter.writeProperty`'s `propertyValue as Content`, `CatalogTexture`'s `nameOrImage as Content | null`; `Content` is an empty interface, so a `string` is assignable to it with or without the cast, which AP-T4-2's reason got wrong; the third, `HomeFurnitureController`'s, went with `Objects.equals`, AP-T5-2); AP-T4-2 now says thirteen were listed and why `CollectionChangeSupport`'s stays (the audit reads the declared type of the argument; a `number` and a numeric enum are assignable both ways), and nine remain (the `HomeTexture` `hashCode` member, `HomeWithStructure`, `CollectionChangeSupport`, six `any` readers). (7) No arrow function is called at once outside PlanController (its 3 stay for batch 3), and `.length == 0` is `=== 0` (PlanController's 11 `!(x.length == 0)` stay for batch 3). The idiom gate and `styleProblems` refuse all of these (tested both ways; PlanController.ts exempt until batch 3, the one file with sites left). The emitted JavaScript changes where the code changed: the null tests, the `structure` local, `Boolean.unbox`, `hashCode != null`, the single-return lambdas' bodies; `sh3djs/dist/lib/sweethome3d.min.js` was rebuilt (e2e 11 of 11). Cost if wrong: an undefined passed to `XMLWriter.writeAttribute` as the value, which no caller does, throws Java's message instead of writing "undefined".
 - **AP-T5-11 (doc tags, the enum wrapper, whitespace, `core.js`; review A minors 18-19, B I3, minors 6 and 8).** The tags `@class` (31 outside PlanController), `@extends` (5), `@enum` (3) and `@property {T} NAME` (170: 158 of `HomeView.ActionType`, 10 of `PlanView.CursorType`, 2 of `View.PointerType`) are deleted from `model/`, `io/` and `viewcontroller/`: the declaration says the class, its parent and its constants; the enums keep their one prose line, as `Camera.Lens` and `TextStyle.Alignment` always had (the `ActionType` list was also one short of the enum's 159). The idiom gate refuses `@class`, `@extends`, `@enum`, `@property` and `@type` (PlanController.ts's 214 stay for batch 3) and now every spelling of a typed tag, `@param{T}`, `@param x {T}` and `@return{T}` (there was none left; Task 4 minor 3). One enum wrapper shape: `AspectRatio` and `Polyline.DashStyle` are the only two enums with a wrapper class; `Polyline.DashStyle` declares its members and assigns them below (a namespace merged with a nested enum leaves a branch no call takes), and `AspectRatio` now does the same instead of merging a namespace with its enum, which also removes its one `namespaceMerge` emitted branch (the coverage record: `AspectRatio` branches 10 of 11 with 1 emitted become 9 of 9 with none; `--allow-drop`). `HomeView`'s two `namespace HomeView` blocks are one. `FurnitureCatalogController`'s `_ev`, the one parameter written with an underscore, is `ev`. Trailing whitespace and blank lines at the end of 21 files are gone from every core file but PlanController.ts (the gate refuses them); `core.js`'s 133 `name [index]` are `name[index]`, its trailing whitespace outside the licence header (the header lines are copied into the minified libraries, left as they were), one tab, `Format.parse`'s three `var value` (one), `StringWriter.toString`'s unused parameter, and `Double` has its header like `Float` and `Integer`. Cost if wrong: none; the one behavioural-looking edit is `Format.parse`, whose redeclared `var` was the same variable.
 - **AP-T5-12 (the outer reference and the anonymous classes; review C I2 and I4, the controller's amendment).** `__parent` stays the core's one name for the enclosing instance of a non-static inner class (Java's `Outer.this`; `bin/lib/java-signatures.mjs` reads it as the first constructor parameter). Every `__parent` field is `readonly` (30 `private readonly` and 4 `protected readonly`, the four abstract states a subclass reads). 13 subclass duplicates of the parent's field, with their assignments, are removed, and 2 `__parent` fields nothing read (`WallPointWithAngleMagnetism`, `RoomPointWithAngleMagnetism`) are gone. `HomeController3D.EditingCameraState`'s `controller` is `__parent`. `FurnitureCatalogController.FurnitureCatalogViewChangeListener.controller` is **not** renamed: that class is static in Java and its `controller` is its own field (a `WeakReference`, `FurnitureCatalogController.java:110-125`), not an outer reference; renaming it would make the audit read a constructor parameter Java does not have. The eleven anonymous `$N` classes of `PlanController` that extend nothing are closures: the two selection listeners are object literals, the property listeners and the comparators arrows; `SelectionMoveState$0` extends `ControllerStateDecorator`, so it stays a class and holds the controller as `__parent`. `npm run audit:signatures` changed once: `callsMatched` 2061 to 2051 (11 `new X$N(...)` calls the closures no longer make, one `Double.compare` more); no entry of the record changed. Cost if wrong: a later rename of `__parent` is a mechanical edit of those fields and of `bin/lib/java-signatures.mjs`'s read; leaving `FurnitureCatalogViewChangeListener.controller` as it is costs nothing but one spelling.
-- **AP-T5-13 (visibility; review C I1, D2).** The members of `PlanController` and of its namespace classes are `private` or `protected` as the Java at bb90e71 declares them, member by member (V4-T9-F2; the Java modifiers were read with java-parser, and every place TypeScript refused was reverted to public). 181 members stay public because another class of the file or `HomeController` calls them: each carries the one note `Private|Protected in Java, public here: other classes call it.` (118 notes added, 66 reworded). `Mode` has a protected constructor and a private `__name`. The tests are `.mjs` and reach no member TypeScript would refuse, but `new PlanController.Mode('RECORDED')` calls a protected constructor (it works at run time); no test was changed to loosen a visibility. **D2:** `WallDrawingState$0.compare` is `Double.compare`, as Java's; it is a ruling and not a defect because no input tells the two apart: the distances it sorts are sums of squares of finite floats, so they are finite, not negative and +0 at zero, and for such doubles the sign of `a - b` is `Double.compare(a, b)` (a difference is zero only for equal operands, gradual underflow included, and cannot overflow). Cost if wrong: a witness would be a defect numbered from 564 with its own test; none exists.
-- **AP-T5-14 (types; review C I3).** The style batch 2 set for the rest of the core: a return type on 589 methods (all `: void`, the checker's), 1010 local annotations the initializer already has are gone (the type identity of 1505 variables was compared before and after), `Array<T>` is `T[]` at 209 sites, and 4 locals lose a `| null` they never held. The signature audit and the record are unchanged by it. **D3 (defect 563):** the nine methods with Java float parameters round them at entry, as V4-T2-F1 requires, a witness or not: `computeIntersection` (8 parameters; the witness is `computeIntersection(0, 0, 0.1, 0, 0, 1, 0.1, 1)`, whose end of the first line was returned as the double 0.1 and is now `Math.fround(0.1)`), `flipItem`, `flipPieceOfFurnitureName`, `createLabel`, `applyFactorToTextSize`, `adjustMagnetizedPieceOfFurniture`, `updateSelectedItems`, `createAndSelectRoom` and `createAndSelectPolyline`; `moveSelection`, `releaseMouse` and `zoom` round in the same one form. Not rounded: `flipItem`'s float array `itemTextBaseOffsets` (an array's elements are rounded where Java stores them) and the 13 private `getToolTipFeedbackText(float)` (outside the nine the brief names; their float is only printed). Cost if wrong: an unneeded `Math.fround` is idempotent on a float.
+- **AP-T5-13 (visibility; review C I1, D2).** The members of `PlanController` and of its namespace classes are `private` or `protected` as the Java at bb90e71 declares them, member by member (V4-T9-F2; the Java modifiers were read with java-parser, and every place TypeScript refused was reverted to public). 181 members stay public because another class of the file or `HomeController` calls them (183 notes when counted again on 2026-12-08: 119 `Private`, 64 `Protected`): each carries the one note `Private|Protected in Java, public here: other classes call it.` (118 notes added, 66 reworded). `Mode` has a protected constructor and a private `__name`. The tests are `.mjs` and reach no member TypeScript would refuse, but `new PlanController.Mode('RECORDED')` called a protected constructor (it worked at run time; batch 4 replaced it with `PlanController.Mode.SELECTION`, AP-T5-16); no test was changed to loosen a visibility. **D2:** `WallDrawingState$0.compare` is `Double.compare`, as Java's; it is a ruling and not a defect because no input tells the two apart: the distances it sorts are sums of squares of finite floats, so they are finite, not negative and +0 at zero, and for such doubles the sign of `a - b` is `Double.compare(a, b)` (a difference is zero only for equal operands, gradual underflow included, and cannot overflow). Cost if wrong: a witness would be a defect numbered from 564 with its own test; none exists.
+- **AP-T5-14 (types; review C I3).** The style batch 2 set for the rest of the core: a return type on 589 methods (all `: void`, the checker's), 1010 local annotations the initializer already has are gone (the type identity of 1505 variables was compared before and after), `Array<T>` is `T[]` at 209 sites, and 4 locals lose a `| null` they never held. The signature audit and the record are unchanged by it. **D3 (defect 563):** the nine methods with Java float parameters round them at entry, as V4-T2-F1 requires, a witness or not: `computeIntersection` (8 parameters; the witness is `computeIntersection(0, 0, 0.1, 0, 0, 1, 0.1, 1)`, whose end of the first line was returned as the double 0.1 and is now `Math.fround(0.1)`), `flipItem`, `flipPieceOfFurnitureName`, `createLabel`, `applyFactorToTextSize`, `adjustMagnetizedPieceOfFurniture`, `updateSelectedItems`, `createAndSelectRoom` and `createAndSelectPolyline`; `moveSelection`, `releaseMouse` and `zoom` round in the same one form. Not rounded in this batch: `flipItem`'s float array `itemTextBaseOffsets` and the private `getToolTipFeedbackText(float)` overloads (both rounded in batch 4: defect 564 and AP-T5-16). Cost if wrong: an unneeded `Math.fround` is idempotent on a float.
 - **AP-T5-15 (expressions, tags, citations and the gate; review C I3, minors 1-4 and 6).** 214 `@class`/`@extends` tags are gone, 50 bare constructors are `public constructor`, 72 keywords are spaced before their parenthesis, 11 static constants are `readonly`, the `!(x.length == 0)` forms and the two `Float.isInfinite` arrow functions (now `Math.abs(v) === Infinity`) are written plainly, and the trailing blank lines are removed. 29 in-code `PlanController.java:A-B` citations pointed at the wrong lines of bb90e71 (the review named 15) and were corrected one by one against the Java; the others were checked and kept. **The gate has no exemption left:** `bin/lib/strict-check.mjs` no longer knows `PlanController.ts` (the `PENDING` mark, the skip in `styleProblems` and `idiomProblems`, the trailing-blank-lines exception), so the idiom and style checks apply to all 111 files, and `tests/unit/strict-check.test.mjs` asserts PlanController is judged as any file. Not fixed here: the 84 `tsc --strict` errors of the declaration file `types/sweethome3djs.d.ts` (review C minor 5, batch 4), and a dead expression statement `dimensionLines.splice(i, 1)[0];` left from JSweet. Cost if wrong: the gate would refuse a PlanController edit that is a deliberate exception; a ruling would then name it.
 
 - **AP-T5-16 (the last float leftovers of `PlanController`; batch 4, V4-T2-F1).** (1) The 14 private `getToolTipFeedbackText(float ...)` overloads (Java `PlanController.java:11578`, `:11664`, `:11750`, `:11854`, `:11980`, `:12175` (three floats), `:12265`,
@@ -1937,14 +1941,26 @@ The pass after the viewcontroller wave (`docs/superpowers/plans/`, workspace `.s
   `ControllerStateDecorator` takes `PlanController.Mode.SELECTION` instead of calling the protected `Mode` constructor (`new PlanController.Mode('RECORDED')`): a public static was there, and the other `Mode` test already reaches the protected
   constructor through a subclass. Cost if wrong: none.
 
+- **AP-T5-17 (the declaration file declares what the core reads, typed; batch 4; review C I6, minors 5 and 10).** `sh3djs/src/core/types/sweethome3djs.d.ts` is used only by the core's type-check (`sh3djs/tsconfig.core.json`): the page's JavaScript is not
+  checked against it, and `sh3djs/dist` is byte-identical before and after (`bin/build`, `bin/check-build`, `npm run e2e` 11 of 11). Each top-level declaration, then each member, was removed alone and `tsc --noEmit -p sh3djs/tsconfig.core.json` run again: what it did not
+  miss stays out. Removed: 25 of the 83 top-level declarations (the 3D block, `vec2`, `vec3`, `vec4`, `mat4` and 19 `*3D` classes, `PropertyChangeListenerProxy`, `ConcurrentModificationException`), 72 members (among them `UserPreferences.isDrawingModeEnabled`,
+  `getUpdatesMinimumDate` and `setUpdatesMinimumDate`, which `UserPreferences.js` lacks), `Object.is` (nothing in the TypeScript reads it since `Float.equals`, AP-T5-2); the file goes from 1888 to 1127 lines. The constructors of the bridged exceptions stay: the
+  removal compiled non-strict but `IllegalHomonymException`'s `super(null)` needs `message?: string | null` under `--strict`, and a bridge declared without the constructor it has would say less than the code does. Typed: every method has its return type (`: void`
+  on the 36 setters and listeners that had none), `getSource()`, `getNewValue()` and `getOldValue()` return `unknown`, and the other six `any`s (the `PropertyChangeSupport` and `EventObject` constructors, `firePropertyChange`, `CoreTools.format`,
+  `getLocalizedString`) are `unknown`; JSweet's doc tags (`@class`, `@extends`, `@private`, typed `@param {T}` and `@return {T}`) are gone, the vendored `j4ts-*` and `bigjs` declarations unchanged. `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` reports **0**
+  errors (84 before, all in this file). The 21 callers `unknown` then refused (7 files: the photo, imported furniture and texture wizards, `HomeController3D`, `HomeFurnitureGroup` and `PlanController`) take `as T` casts, the one form the casts of
+  `FurnitureController`, `HomeController` and `HomeController3D` already used: JSweet erases Java's `(T)` casts, so a checked narrowing would add a `ClassCastException` the bb90e71 JavaScript never throws, with class names a JavaScript number cannot give (`Float`, `Integer` or `Double`);
+  the Java casts are what these lines state. Cost if wrong: a source or value of another type is passed on as before (no behaviour changes, `sh3djs/dist` is identical), where a checked narrowing would throw at the listener; the coverage record drops one line
+  (`HomeFurnitureGroup.ts`, a comment that said the annotation was unchecked, `--allow-drop`).
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
 at the end of the io wave (2026-12-01), of viewcontroller plans 1, 2, 3 and 4 (2026-12-03, 2026-12-03, 2026-12-04 and 2026-12-07; no further plan follows, so the list names none): items 1-11 (`io/` and the
 controllers), 14, 20, 23, 24, 27, 30, 31, 32, 36-38, 41, 46-51, 54, 55, 56, 58, 59, 62, 64, 69, 71 and 75 are closed or resolved, item 42 is narrowed to the few classes left, items 26-31, 33-35 and 37-39 came from plan 1's tasks, 40-41 are plan 1's too, 42 came from its final review (ruling V1-FR-1),
 43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close, 69-70 from its final review and 71-76 from plan 4's tasks. Item numbers
-are kept, since the other documents cite them; line numbers are those of the tree at the wave's close (2026-12-07) unless an item says otherwise, so
-search for the text. No file is left (`npm run refactor:status`: 111 of 111 at stage 3): plan 4 took `PlanController` (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24, 38,
+are kept, since the other documents cite them; the line numbers of an open item are those of the tree at the wave's close (2026-12-07) unless the item says otherwise, so
+search for the text; a closed item keeps the lines of the plan that closed it (items 10, 11, 41 and 46 cite plan 2's and plan 3's lines, which later waves moved). No file is left (`npm run refactor:status`: 111 of 111 at stage 3): plan 4 took `PlanController` (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24, 38,
 41's three namespaces, 46's `PlanController` lines, 48, 59, 62, 64, 69, 71 and 75, and narrowed 42. Every controller, with its model floats, is done; page code waits for Steps 2 and 3, and an audit pass
 over the wave is not part of any plan.
 Items 1, 2, 4, 6, 10, 11, 14, 15, 17 and 18 are also under `docs/FORK.md`, "Findings left unfixed"; the others are recorded here and
@@ -2149,7 +2165,7 @@ dialogs are stubs: item 15)
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
 39. `sh3djs/src/DefaultFurnitureCatalog.js` computes in doubles where Java's `DefaultFurnitureCatalog` works in floats (page code, found by
-    plan 1, Task 7): the wall thickness and distance of a door or window (`:336-339`), the model rotation (`:450-452`), the sashes
+    plan 1, Task 7): the wall thickness and distance of a door or window (`:337-340`), the model rotation (`:450-452`), the sashes
     (`:498-502`: `parseFloat(...) / width`, `* Math.PI / 180`), the light sources (`:558-563`), the shelf elevations (`:584`) and the shelf
     boxes (`:611-613`). The model rounds each value it is given (defects 333-336), so a quotient can differ from Java's float quotient in the
     last bit; the page's `width` and `depth` are the parsed doubles, not floats. No bundled value was found to differ; when the page is next
@@ -2161,7 +2177,7 @@ dialogs are stubs: item 15)
 40. (Found by plan 1, Task 2.) Java's `ViewFactory.createHelpView(UserPreferences, HelpController)` (`ViewFactory.java:225`) and
     `HelpController` are absent from the fork: `HelpView` is an interface only, nothing calls the factory method and the page has no help
     view. Port both when a help view is built (Steps 2 and 3); `docs/FORK.md`, "Findings left unfixed".
-41. (Found by plan 1, Task 4; the checker, to fix before plan 3's files, corrected by the final review, I3.) `bin/lib/set-aside.mjs`
+41. *Closed at plan 4's close:* `PlanController.ts`'s three nested namespaces are at stage 3 with the checker classing them as `namespaceMerge` (the viewcontroller record's `emitted.namespaceMerge` was 28 then; 25 when measured on 2026-12-08, `PlanController.ts` 4 to 2 and `HomeView.ts` 1 to 0 after the audit pass's fix wave). The text below is what was found and fixed on the way. (Found by plan 1, Task 4; the checker, to fix before plan 3's files, corrected by the final review, I3.) `bin/lib/set-aside.mjs`
     classes Ruling H's `emitted` branches (`super(...) || this`, a namespace's `X || (X = {})`) but misses the `X || (X = {})` of a
     namespace nested in a namespace. Task 4 hand-classed the nested ones as dead idioms (ruling U-1), which counts them as leftovers to
     remove rather than as emitted. Plan 2's ten files hold only top-level `namespace X {` blocks (no nested namespace); the nested ones
@@ -2174,10 +2190,17 @@ dialogs are stubs: item 15)
     name through its opening brace (two columns), and no longer its closing brace; `refactor:status --file` lists `1522:35` and `1732:40` as
     `namespaceMerge`. The record's `emitted.namespaceMerge` changed for the two stage-0 files only (`HomeController3D.ts` 1 to 3,
     `PlanController.ts` 1 to 4); the 40 stage-3 files hold no nested namespace and keep their record.
-    *Closed at plan 4's close:* `PlanController.ts`'s three nested namespaces are at stage 3 with the checker classing them as `namespaceMerge` (the viewcontroller record's `emitted.namespaceMerge` is 28).
 
 **Found by the final review of plan 1** (ruling V1-FR-1)
-42. The model's `float`, `Float` and float-array parameters of public constructors and mutators that still store a double (each a
+42. *Closed in the audit pass, Task 2 (the sweep, AP-B; defects 559-561; rulings AP-T2-1 to AP-T2-7).* Every public and protected member of the model with a Java `float`, `Float`, `float[]` or `float[][]` parameter (265 in
+    `tests/unit/core/java-signatures.json`: 217 in classes the TypeScript implements and 48 `Catalog*` and `Selectable` members, below) is a line of the table of `tests/unit/core/model/model-float-parameters.test.mjs` (`Class:<Java line>`), checked against the
+    inventory by the file's first test and driven with doubles that are not floats. The sweep found three classes unrounded, one defect each: `Compass.GeographicPoint`'s constructor (defect 559; no result shows today),
+    `BackgroundImage.getScale` (defect 560: the five parameters and the `(float)` of the quotient, which undoes P3-C for that method) and the two `HomeFurnitureGroup` constructors with a float angle (defect 561, with
+    an OpenJDK 21 witness). Every other member rounded already, by the defects of item 23's 13 classes (325-337), 340-345, 397-407 and 484-491: the 24 `Catalog*` constructor shapes upstream's adapter erased have no TypeScript
+    shape (AP-T2-2), the kept `Catalog*` shapes and `CatalogShelfUnit` are pinned by defects 333-336's tests, and `Selectable`'s three abstract methods are the hit tests and `move` of the classes above.
+    A class no controller reaches no longer stays here: nothing of item 42 is open.
+    What was found and done before the audit pass:
+    The model's `float`, `Float` and float-array parameters of public constructors and mutators that still store a double (each a
     stage-3 model file outside item 23's 13 classes; lines of `git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/<Class>.java`):
     - *Done in plan 2, Task 2 (defect 340).* `Level`: the constructors (`Level.java:55`, `:68`: `float elevation, floorThickness, height`), `setElevation` (`:121`),
       `setFloorThickness` (`:140`), `setHeight` (`:159`); reached by `LevelController` (plan 2), `HomeController` and `PlanController`
@@ -2213,13 +2236,6 @@ dialogs are stubs: item 15)
     `HomePrint` (`HomeController`), `BackgroundImage` (`HomeController.ts:2038`), `LightSource` and `BoxBounds` (the furniture controllers).
     Plan 3 is done (Task 3, defects 397-407; V3-T3-1 to V3-T3-N): `CatalogTexture` is closed by defect 407 (`HomeController.java:2380`, V3-T3-2). Plan 4: `PlanController` reached the model's hit-test queries, which now
     round at entry (item 24, defects 484-491; with 210-217, 100-103, 140-141 and 290 before it), and `Wall`'s int conversions (defect 520).
-    *Closed in the audit pass, Task 2 (the sweep, AP-B; defects 559-561; rulings AP-T2-1 to AP-T2-7).* Every public and protected member of the model with a Java `float`, `Float`, `float[]` or `float[][]` parameter (265 in
-    `tests/unit/core/java-signatures.json`: 217 in classes the TypeScript implements and 48 `Catalog*` and `Selectable` members, below) is a line of the table of `tests/unit/core/model/model-float-parameters.test.mjs` (`Class:<Java line>`), checked against the
-    inventory by the file's first test and driven with doubles that are not floats. The sweep found three classes unrounded, one defect each: `Compass.GeographicPoint`'s constructor (defect 559; no result shows today),
-    `BackgroundImage.getScale` (defect 560: the five parameters and the `(float)` of the quotient, which undoes P3-C for that method) and the two `HomeFurnitureGroup` constructors with a float angle (defect 561, with
-    an OpenJDK 21 witness). Every other member rounded already, by the defects of item 23's 13 classes (325-337), 340-345, 397-407 and 484-491: the 24 `Catalog*` constructor shapes upstream's adapter erased have no TypeScript
-    shape (AP-T2-2), the kept `Catalog*` shapes and `CatalogShelfUnit` are pinned by defects 333-336's tests, and `Selectable`'s three abstract methods are the hit tests and `move` of the classes above.
-    A class no controller reaches no longer stays here: nothing of item 42 is open.
 
 **Found by plan 2, Task 4** (viewcontroller wave)
 43. `LengthUnit.js` (page code) computes in doubles where Java's `LengthUnit` works in floats: `inchToCentimeter(length)` is `length * 2.54`
@@ -2359,7 +2375,7 @@ dialogs are stubs: item 15)
 75. *Closed in plan 4, Task 6, fix round 1 (defect 520).* `Wall.getShapePoints` threw in Java (`ArrayIndexOutOfBoundsException`) for the empty shape of a round wall of 3.0E38 and the core read `undefined`: `Wall.toInt` now saturates, the
     increment wraps, and the first-point reads go through `Objects.checkArrayIndex`; the scenarios are in `scenarios.txt`.
 76. *Closed in plan 4's final review fix wave (V4-FR-2): `Objects.checkArrayIndex` on `intersectionPoints[i + 1]`; no witness was found, so it is a ruling, not a defect.* *(Plan 4, Task 3, V4-T3-8; stage 3 left it as it is.)* `PlanController.computeRoomPointsAt` (the door steps of a room; `PlanController.ts` `intersectionPoints[i + 1]`) reads the next point of the
-    four-point `intersectionPoints` array with `i` up to 3 in its second loop (`PlanController.ts` `:3453`, read at `:3459`; the first loop, `:3416`, runs to `length - 1` and cannot overrun): Java's `ArrayIndexOutOfBoundsException` for `i + 1` equal to 4 is a `TypeError` (undefined) in the core when the fourth point alone meets the room path. 11 000
+    four-point `intersectionPoints` array with `i` up to 3 in its second loop (`PlanController.ts` `:3589`, read at `:3595`; the first loop, `:3552`, runs to `length - 1` and cannot overrun; lines of 2026-12-08): Java's `ArrayIndexOutOfBoundsException` for `i + 1` equal to 4 is a `TypeError` (undefined) in the core when the fourth point alone meets the room path. 11 000
     random scenes did not reach it, so it is neither proved unreachable nor reproduced; the fix, when a witness exists, is `Objects.checkArrayIndex` as defect 520 did for the shape's first point, with the
     scenario on the test's `exactMessages` list.
 
@@ -2369,7 +2385,7 @@ the lists `HomeFurnitureGroup` and `Home` return, copies where Java returns unmo
 Task 8; `docs/FORK.md`); a constructor called with an explicit trailing `undefined` (Task 6's ruling); the wizards'
 step states take no foreign class (`ClassCastException` not reproduced, V1-T5-2: the same finding as the exporters', `docs/FORK.md`);
 `getSelectedFurniture()` as a copy (V1-T6-3); `BaseboardChoiceController.setColor(Integer)` compared by value (V1-T6-1); `HomeFurnitureController`'s Float and Integer box identities and its BigDecimal scale (V3-T6-2, V3-T6-3: `divergences.txt`); the order of two groups that Java's identity hashes decide (V3-T5-3, item 67); in `PlanController.ts` 66 members that Java makes private and the namespace's state classes read stay public, each with the line "Private in Java, public here"
-(V4-T9-F2; V4-T9-F4 then made four of V4-T9-F2's 71 private), `PlanController.newArray` and `state` stay public for their callers (V4-T9-F4), and Java's never-read `PolylineResizeState.polylines` is kept as Java has it (V4-T7-F2).
+(V4-T9-F2; V4-T9-F4 then made four of V4-T9-F2's 71 private and fe31aab a fifth, `state`, leaving 66; AP-T5-13 then made the whole namespace follow Java's modifiers: 183 members carry the note `Private|Protected in Java, public here`, 119 private and 64 protected, measured on 2026-12-08), `PlanController.newArray` stays public for its callers (V4-T9-F4), and Java's never-read `PolylineResizeState.polylines` is kept as Java has it (V4-T7-F2).
 
 ## Rulings of plan 3
 
