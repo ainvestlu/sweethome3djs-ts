@@ -752,6 +752,34 @@ test('namespaceMerge: a dotted namespace `a.b.c` has the dot after `b` (the midd
     ['13:13 namespaceMerge', '13:15 namespaceMerge', '15:0 namespaceMerge']);
 });
 
+test('namespaceMerge: a dotted namespace nested in a namespace has every name\'s merge after the name, and the closing brace of the dotted one is not emitted (libraries wave, plan 1, Task 2)', () => {
+  const src = `${EMITTED}namespace A {
+    export namespace B.C {
+        export const x = 1;
+    }
+}
+`;
+  const at = (line, column, width) => ({ start: { line, column }, end: { line, column: column + width } });
+  // `    export namespace B.C {` on line 14: B at column 21, a dot at 22, C at 23, ` {` at 24; the block's closing brace (16:4) maps nothing
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [[at(14, 22, 1), 0], [at(14, 24, 2), 0], [at(16, 4, 1), 0], [lineRange(src, 17), 0]] }));
+  assert.deepEqual(summary(r), counts({}, 0, 0, { namespaceMerge: 3 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), ['14:22 namespaceMerge', '14:24 namespaceMerge', '17:0 namespaceMerge']);
+});
+
+test('namespaceMerge: a real branch inside the block of a dotted namespace stays real', () => {
+  const src = `${EMITTED}namespace P.Q.R {
+    export function f(x: number): number {
+        if (x > 0) {
+            return 1;
+        }
+        return 2;
+    }
+}
+`;
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [[{ start: { line: 15, column: 21 }, end: { line: 17, column: 9 } }, 0]] }));
+  assert.deepEqual(r, { ...counts(), items: [] });
+});
+
 test('namespaceMerge: the closing brace of a nested namespace is not emitted (nothing maps there) and stays real', () => {
   const src = `${EMITTED}namespace C {
     export namespace D {

@@ -84,85 +84,56 @@ namespace javax.swing.undo {
             } while (next !== edit);
         }
 
-        /** Undoes the edit to be undone, or, once the manager has ended, all of them as the compound edit it then is. */
+        /** Undoes the edit to be undone, and the insignificant ones before it. */
         public undo(): void {
-            if (this.inProgress) {
-                const edit = this.editToBeUndone();
-                if (edit == null) {
-                    throw new CannotUndoException();
-                }
-                this.undoTo(edit);
-            } else {
-                super.undo();
+            const edit = this.editToBeUndone();
+            if (edit == null) {
+                throw new CannotUndoException();
             }
+            this.undoTo(edit);
         }
 
         public canUndo(): boolean {
-            if (this.inProgress) {
-                const edit = this.editToBeUndone();
-                return edit != null && edit.canUndo();
-            }
-            return super.canUndo();
+            const edit = this.editToBeUndone();
+            return edit != null && edit.canUndo();
         }
 
-        /** Redoes the edit to be redone, or, once the manager has ended, all of them as the compound edit it then is. */
+        /** Redoes the edit to be redone, and the insignificant ones before it. */
         public redo(): void {
-            if (this.inProgress) {
-                const edit = this.editToBeRedone();
-                if (edit == null) {
-                    throw new CannotRedoException();
-                }
-                this.redoTo(edit);
-            } else {
-                super.redo();
+            const edit = this.editToBeRedone();
+            if (edit == null) {
+                throw new CannotRedoException();
             }
+            this.redoTo(edit);
         }
 
         public canRedo(): boolean {
-            if (this.inProgress) {
-                const edit = this.editToBeRedone();
-                return edit != null && edit.canRedo();
-            }
-            return super.canRedo();
+            const edit = this.editToBeRedone();
+            return edit != null && edit.canRedo();
         }
 
         /**
          * Adds an edit after the current one, dropping the undone edits after it (they can no longer be redone), then discards the
-         * edits over the limit. True while in progress.
+         * edits over the limit. Always true: the manager is never ended (nothing calls {@link #end}).
          */
         public addEdit(edit: UndoableEdit): boolean {
             this.trimEdits(this.indexOfNextAdd, this.edits.length - 1);
-            let added = super.addEdit(edit);
-            if (this.inProgress) {
-                added = true;
-            }
+            super.addEdit(edit);
             this.indexOfNextAdd = this.edits.length;
             this.trimForLimit();
-            return added;
-        }
-
-        /** Ends the manager: the undone edits are dropped, and it is a compound edit that can no longer take edits. */
-        public end(): void {
-            super.end();
-            this.trimEdits(this.indexOfNextAdd, this.edits.length - 1);
+            return true;
         }
 
         /** The name of the undo action: that of the edit to be undone, "Undo" when none. */
         public getUndoPresentationName(): string {
-            if (this.inProgress) {
-                const edit = this.editToBeUndone();
-                return edit != null && edit.canUndo() ? edit.getUndoPresentationName() : AbstractUndoableEdit.UndoName;
-            }
-            return super.getUndoPresentationName();
+            const edit = this.editToBeUndone();
+            return edit != null && edit.canUndo() ? edit.getUndoPresentationName() : AbstractUndoableEdit.UndoName;
         }
 
         /** The name of the redo action: that of the edit to be redone, "Redo" when none. */
         public getRedoPresentationName(): string {
-            if (this.inProgress) {
-                const edit = this.editToBeRedone();
-                return edit != null && edit.canRedo() ? edit.getRedoPresentationName() : AbstractUndoableEdit.RedoName;
-            }
-            return super.getRedoPresentationName();
+            const edit = this.editToBeRedone();
+            return edit != null && edit.canRedo() ? edit.getRedoPresentationName() : AbstractUndoableEdit.RedoName;
         }
 
         public undoableEditHappened(ev: javax.swing.event.UndoableEditEvent): void {

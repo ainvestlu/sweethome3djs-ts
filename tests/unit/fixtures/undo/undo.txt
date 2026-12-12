@@ -144,17 +144,6 @@
 #     }
 #     p("redone " + redone + " " + drain());
 #     loud = true;
-#     M ended = new M();
-#     ended.addEdit(new E("k0"));
-#     ended.undo();
-#     ended.addEdit(new E("k1"));
-#     ended.end();
-#     p("ended " + flags(ended) + " inProgress=" + ended.isInProgress());
-#     p("addEdit after end " + ended.addEdit(new E("k2")));
-#     p("ended " + names(ended));
-#     ended.undo();
-#     p("ended undone " + names(ended));
-#     ended.redo();
 #     M to = new M();
 #     for (int i = 0; i < 4; i++) { to.addEdit(new E("t" + i)); }
 #     to.undo();
@@ -323,14 +312,6 @@ manager redo: javax.swing.undo.CannotRedoException: null
 died while adding 5 first=die e0 last=die e4
 undone 100 100 first=undo e104 last=undo e5 canUndo=false canRedo=true significant=true
 redone 100 100 first=redo e5 last=redo e104
-undo k0
-die k0
-ended canUndo=true canRedo=false significant=true inProgress=false
-addEdit after end false
-ended name=[k1] undo=[Undo k1] redo=[Redo k1]
-undo k1
-ended undone name=[k1] undo=[Undo k1] redo=[Redo k1]
-redo k1
 addEdit t0 <- t1
 replaceEdit t1 <- t0
 addEdit t1 <- t2

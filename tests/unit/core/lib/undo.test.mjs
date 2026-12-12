@@ -4,7 +4,7 @@
 // section, and each test compares one section with the fixture's. The Java program is the reference, line by line: where this file
 // and the Java disagree, the Java is right.
 //
-// Not played, because the core reaches none of them: UndoManager's getLimit, setLimit (the limit is 100), discardAllEdits, undoOrRedo, canUndoOrRedo and
+// Not played, because the core reaches none of them: UndoManager's end (it is never ended), getLimit, setLimit (the limit is 100), discardAllEdits, undoOrRedo, canUndoOrRedo and
 // getUndoOrRedoPresentationName, UndoableEditSupport's getUpdateLevel, toString, StateEdit and StateEditable.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,11 +34,17 @@ function fixtureSections() {
   return sections;
 }
 
-/** The Java name of an exception the core throws: its first Java class (a CannotUndoException), else java.lang.RuntimeException. */
+/**
+ * The Java name of an exception the core throws, which must be a real CannotUndoException or CannotRedoException of the core (an
+ * `instanceof` of the class: tsc's ES5 `extends Error` would otherwise give a bare Error) and a RuntimeException.
+ */
 function javaName(ex) {
   const classes = Array.from(ex.__classes);
   assert.ok(classes.includes('java.lang.RuntimeException'), 'the exception is a RuntimeException');
-  return classes[1].startsWith('javax.') ? classes[1] : 'java.lang.RuntimeException';
+  const expected = { 'javax.swing.undo.CannotUndoException': CannotUndoException, 'javax.swing.undo.CannotRedoException': CannotRedoException };
+  assert.ok(ex instanceof expected[classes[1]], `${classes[1]} is an instance of its class`);
+  assert.equal(ex.constructor, expected[classes[1]]);
+  return classes[1];
 }
 
 function playAll() {
@@ -163,17 +169,6 @@ function playAll() {
   }
   p(`redone ${redone} ${drain()}`);
   loud = true;
-  const ended = new M();
-  ended.addEdit(new E('k0'));
-  ended.undo();
-  ended.addEdit(new E('k1'));
-  ended.end();
-  p(`ended ${flags(ended)} inProgress=${ended.isInProgress()}`);
-  p(`addEdit after end ${ended.addEdit(new E('k2'))}`);
-  p(`ended ${names(ended)}`);
-  ended.undo();
-  p(`ended undone ${names(ended)}`);
-  ended.redo();
   const to = new M();
   for (let i = 0; i < 4; i++) {
     to.addEdit(new E(`t${i}`));
