@@ -54,7 +54,6 @@ const CORE_SCRIPT = 'lib/sweethome3d.min.js';
 export const SOURCES = {
   'lib/big.min.js': ['lib/big.min.js'],
   'lib/gl-matrix-min.js': ['lib/gl-matrix-min.js'],
-  'lib/jszip.min.js': ['lib/jszip.min.js'],
   'lib/core.min.js': ['src/core.js'],
   'lib/geom.min.js': ['lib/vendor/geom.js'],
   'lib/stroke.min.js': ['lib/stroke.min.js'],

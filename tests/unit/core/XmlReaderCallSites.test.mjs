@@ -52,7 +52,7 @@ function buildHome() {
 function parseEntry(xml) {
   const recorder = Object.create(page.HomeRecorder.prototype);
   const calls = { home: null, error: null };
-  recorder.parseHomeXMLEntry({ name: 'Home.xml', asText: () => xml }, null, HOME_URL, {
+  recorder.parseHomeXMLEntry({ name: 'Home.xml', text: () => xml }, null, HOME_URL, {
     homeLoaded: (home) => { calls.home = home; },
     homeError: (ex) => { calls.error = ex; },
   });

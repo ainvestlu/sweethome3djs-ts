@@ -18,8 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-// Requires jszip.min.js
-//          URLContent.js
+// Requires URLContent.js
 //          big.js
 //          SweetHome3D.js          
 
@@ -65,7 +64,7 @@ HomeRecorder.prototype.readHome = function(url, observer) {
   ZIPTools.getZIP(url, {
       zipReady : function(zip) {
         try {
-          var homeXmlEntry = zip.file(homeEntryName);
+          var homeXmlEntry = zip.entry(homeEntryName);
           if (homeXmlEntry !== null) {
             // An observer which will replace home contents by permanent content or content in cache if it exists
             var contentObserver = {
@@ -110,7 +109,7 @@ HomeRecorder.prototype.readHome = function(url, observer) {
  * @private
  */
 HomeRecorder.prototype.parseHomeXMLEntry = function(homeXmlEntry, zip, zipUrl, observer) {
-  var xmlContent = homeXmlEntry.asText();
+  var xmlContent = homeXmlEntry.text();
   if (observer.progression !== undefined) {
     observer.progression(HomeRecorder.READING_HOME, homeXmlEntry.name, 1);
   
@@ -426,11 +425,11 @@ HomeRecorder.prototype.replaceOrExtractHomeContents = function(home, homeUrl, ob
                     var contentEntryName = homeContent.getJAREntryName();
                     var slashIndex = contentEntryName.indexOf('/');
                     if (slashIndex > 0) {
-                      var contentZipOut = new JSZip();
-                      recorder.writeHomeZipEntries(contentZipOut, "", homeContent, {
+                      var contentZipOut = new ZipWriter();
+                      recorder.writeHomeZipEntries(contentZipOut, compressionLevel, "", homeContent, {
                           blobContentEntryName: contentEntryName.substring(slashIndex + 1),
                           contentSaved: function(homeContent) {
-                            writeBlob(homeContent, recorder.generateZip(contentZipOut, compressionLevel, "blob"), 
+                            writeBlob(homeContent, recorder.generateZip(contentZipOut, "blob"), 
                                 this.blobContentEntryName);
                           }, 
                           contentError: function(status, error) {
@@ -450,8 +449,8 @@ HomeRecorder.prototype.replaceOrExtractHomeContents = function(home, homeUrl, ob
                                   homeContent: this.homeContent,
                                   zipReady : function(zip) {
                                     try {
-                                      var contentEntry = zip.file(contentEntryName);
-                                      var entryData = contentEntry.asUint8Array();
+                                      var contentEntry = zip.entry(contentEntryName);
+                                      var entryData = contentEntry.bytes();
                                       if (ZIPTools.isPNGImage(entryData)
                                           || ZIPTools.isGIFImage(entryData)
                                           || ZIPTools.isJPEGImage(entryData)
@@ -459,10 +458,10 @@ HomeRecorder.prototype.replaceOrExtractHomeContents = function(home, homeUrl, ob
                                         writeBlob(this.homeContent, new Blob([entryData]));
                                       } else {
                                         // Store 3D model and other files in a ZIP file with one entry containing homeContent
-                                        var contentZipOut = new JSZip();
-                                        recorder.writeZipEntry(contentZipOut, "data", this.homeContent, {
+                                        var contentZipOut = new ZipWriter();
+                                        recorder.writeZipEntry(contentZipOut, compressionLevel, "data", this.homeContent, {
                                             contentSaved: function(homeContent) {
-                                              writeBlob(homeContent, recorder.generateZip(contentZipOut, compressionLevel, "blob"), 
+                                              writeBlob(homeContent, recorder.generateZip(contentZipOut, "blob"), 
                                                   "data", ".extract");
                                             }, 
                                             contentError: function(status, error) {
@@ -645,7 +644,7 @@ HomeRecorder.prototype.writeHomeToZip = function(home, homeName, homeContents, s
       && this.configuration.writeHomeWithWorker) {
     // Generate ZIP file in a separate worker
     if (this.writeHomeWorker == null) {
-      var blob = new Blob(["importScripts('" + ZIPTools.getScriptFolder() + "jszip.min.js');"
+      var blob = new Blob(["importScripts('" + ZIPTools.getScriptFolder() + "zip.min.js');"
          + "importScripts('" + (document.getElementById('recorder-worker') != null
               ? document.getElementById('recorder-worker').src
               : ZIPTools.getScriptFolder("URLContent.js") + "URLContent.js', '" + ZIPTools.getScriptFolder("HomeRecorder.js") + "HomeRecorder.js") 
@@ -753,8 +752,9 @@ HomeRecorder.prototype.writeHomeToZipWithoutWorker = function(home, homeXmlEntry
  */
 HomeRecorder.prototype.generateHomeZip = function(homeXmlEntry, homeContents, homeContentTypes, 
                                                   savedContentNames, dataType, observer) {
-  var zipOut = new JSZip();
-  zipOut.file('Home.xml', homeXmlEntry);
+  var compressionLevel = this.getCompressionLevel();
+  var zipOut = new ZipWriter();
+  zipOut.add('Home.xml', homeXmlEntry, compressionLevel);
   
   if (homeContents.length > 0) {
     if (homeContentTypes !== null) {
@@ -790,7 +790,7 @@ HomeRecorder.prototype.generateHomeZip = function(homeXmlEntry, homeContents, ho
         contentSaved: function(content) {
            homeContentsCopy.splice(homeContentsCopy.lastIndexOf(content), 1);
            if (homeContentsCopy.length === 0) {
-             observer.homeSaved(homeXmlEntry, recorder.generateZip(zipOut, recorder.configuration.compressionLevel, dataType));
+             observer.homeSaved(homeXmlEntry, recorder.generateZip(zipOut, dataType));
             }
           }, 
           contentError: function(status, error) {
@@ -808,9 +808,9 @@ HomeRecorder.prototype.generateHomeZip = function(homeXmlEntry, homeContents, ho
         if (!(content instanceof SimpleURLContent)
             && content.isJAREntry()) {
           if (content instanceof HomeURLContent) {
-            this.writeHomeZipEntries(zipOut, contentEntryName, content, contentObserver);
+            this.writeHomeZipEntries(zipOut, compressionLevel, contentEntryName, content, contentObserver);
           } else {
-            this.writeZipEntries(zipOut, contentEntryName, content, contentObserver);
+            this.writeZipEntries(zipOut, compressionLevel, contentEntryName, content, contentObserver);
           }
         } else {
           this.writeZipEntry(zipOut, contentEntryName, content, contentObserver);
@@ -820,38 +820,62 @@ HomeRecorder.prototype.generateHomeZip = function(homeXmlEntry, homeContents, ho
       }
     }
   } else {
-    observer.homeSaved(homeXmlEntry, this.generateZip(zipOut, this.configuration.compressionLevel, dataType));
+    observer.homeSaved(homeXmlEntry, this.generateZip(zipOut, dataType));
   }
 }
 
 /**
- * Returns the zipped data in the given paramater.
- * @param {JSZip} zip the zip instance containing data
- * @param {number} compressionLevel 0 to 9
- * @param {string} dataType base64, array, uint8array, arraybuffer or blob
- * @returns the data zipped according to the configuration of this recorder. 
+ * Returns the compression level (0 to 9) set in the configuration of this recorder, 1 by default.
+ * @return {number}
  * @private
  */
-HomeRecorder.prototype.generateZip = function(zip, compressionLevel, dataType) {
-  var compression = compressionLevel !== undefined && compressionLevel === 0 ? "STORE" : "DEFLATE";
-  var deflateCompressionLevel = compressionLevel !== undefined ? compressionLevel : 1;
-  return zip.generate({
-      type:dataType, 
-      compression: compression, 
-      compressionOptions: {level : deflateCompressionLevel}});
+HomeRecorder.prototype.getCompressionLevel = function() {
+  return this.configuration.compressionLevel !== undefined ? this.configuration.compressionLevel : 1;
+}
+
+/**
+ * Returns the zipped data in the given paramater.
+ * @param {ZipWriter} zip the zip writer containing data
+ * @param {string} dataType base64, array, uint8array, arraybuffer or blob
+ * @returns the data zipped, dated now. 
+ * @private
+ */
+HomeRecorder.prototype.generateZip = function(zip, dataType) {
+  var time = new Date();
+  if (dataType === "blob") {
+    return zip.toBlob(time);
+  }
+  var bytes = zip.toBytes(time);
+  switch (dataType) {
+    case "uint8array":
+      return bytes;
+    case "arraybuffer":
+      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length);
+    case "array":
+      return Array.prototype.slice.call(bytes);
+    case "base64":
+      var binary = "";
+      for (var i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      }
+      return btoa(binary);
+    default:
+      throw new Error("Unknown data type " + dataType);
+  }
 }
 
 /**
  * Writes in <code>zipOut</code> stream one or more entries matching the content
  * <code>urlContent</code> coming from a home file.
- * @param {JSZip} zipOut
+ * @param {ZipWriter} zipOut
+ * @param {number} compressionLevel 0 to 9
  * @param {string} entryNameOrDirectory
  * @param {HomeURLContent} urlContent
  * @param {contentSaved: function, contentError: function} contentObserver 
              called when content is saved or if writing fails
  * @private 
  */
-HomeRecorder.prototype.writeHomeZipEntries = function(zipOut, entryNameOrDirectory, urlContent, contentObserver) {
+HomeRecorder.prototype.writeHomeZipEntries = function(zipOut, compressionLevel, entryNameOrDirectory, urlContent, contentObserver) {
   var entryName = urlContent.getJAREntryName();
   var slashIndex = entryName.indexOf('/');
   // If content comes from a directory of a home file
@@ -864,12 +888,12 @@ HomeRecorder.prototype.writeHomeZipEntries = function(zipOut, entryNameOrDirecto
           ZIPTools.getZIP(url, false, {
               zipReady : function(zip) {
                 try {
-                  var entries = zip.file(new RegExp("^" + entryDirectory + ".*")).reverse();
+                  var entries = zip.entries(new RegExp("^" + entryDirectory + ".*")).reverse();
                   for (var i = entries.length - 1; i >= 0 ; i--) {
                     var zipEntry = entries [i];
                     var siblingContent = new URLContent("jar:" + zipUrl + "!/" 
                         + encodeURIComponent(zipEntry.name).replace("+", "%20"));
-                    recorder.writeZipEntry(zipOut, 
+                    recorder.writeZipEntry(zipOut, compressionLevel, 
                         entryNameOrDirectory.length > 0
                             ? entryNameOrDirectory + zipEntry.name.substring(slashIndex)
                             : zipEntry.name.substring(slashIndex + 1), 
@@ -908,26 +932,27 @@ HomeRecorder.prototype.writeHomeZipEntries = function(zipOut, entryNameOrDirecto
 /**
  * Writes in <code>zipOut</code> stream all the sibling files of the zipped
  * <code>urlContent</code>.
- * @param {JSZip} zipOut
+ * @param {ZipWriter} zipOut
+ * @param {number} compressionLevel 0 to 9
  * @param {string} directory
  * @param {URLContent} urlContent
  * @param {contentSaved: function, contentError: function} contentObserver 
              called when content is saved or if writing fails
  * @private 
  */
-HomeRecorder.prototype.writeZipEntries = function(zipOut, directory, urlContent, contentObserver) {
+HomeRecorder.prototype.writeZipEntries = function(zipOut, compressionLevel, directory, urlContent, contentObserver) {
   var recorder = this;
   URLContent.fromURL(urlContent.getJAREntryURL()).getStreamURL({
       urlReady: function(url) {
         ZIPTools.getZIP(url, false, {
             zipReady : function(zip) {
               try {
-                var entries = zip.file(/.*/).reverse();
+                var entries = zip.entries(/.*/).reverse();
                 for (var i = entries.length - 1; i >= 0 ; i--) {
                   var zipEntry = entries [i];
                   var siblingContent = new URLContent("jar:" + urlContent.getJAREntryURL() + "!/" 
                       + encodeURIComponent(zipEntry.name).replace("+", "%20"));
-                  recorder.writeZipEntry(zipOut, directory + "/" + zipEntry.name, siblingContent, 
+                  recorder.writeZipEntry(zipOut, compressionLevel, directory + "/" + zipEntry.name, siblingContent, 
                      { 
                         zipEntry: zipEntry,  
                         contentSaved: function(content) {
@@ -959,14 +984,15 @@ HomeRecorder.prototype.writeZipEntries = function(zipOut, directory, urlContent,
 /**
  * Writes in <code>zipOut</code> stream a new entry named <code>entryName</code> that
  * contains a given <code>content</code>.
- * @param {JSZip} zipOut
+ * @param {ZipWriter} zipOut
+ * @param {number} compressionLevel 0 to 9
  * @param {string} entryName
  * @param {URLContent} content
  * @param {contentSaved: function, contentError: function} contentObserver 
              called when contents is saved or if writing fails
  * @private 
  */
-HomeRecorder.prototype.writeZipEntry = function(zipOut, entryName, content, contentObserver) {
+HomeRecorder.prototype.writeZipEntry = function(zipOut, compressionLevel, entryName, content, contentObserver) {
   content.getStreamURL({
       urlReady: function(url) {
         if (url.indexOf("jar:") === 0) {
@@ -976,8 +1002,8 @@ HomeRecorder.prototype.writeZipEntry = function(zipOut, entryName, content, cont
           ZIPTools.getZIP(jarUrl, false, {
               zipReady : function(zip) {
                 try {
-                  var contentEntry = zip.file(contentEntryName);
-                  zipOut.file(entryName, contentEntry.asUint8Array(), {binary: true});
+                  var contentEntry = zip.entry(contentEntryName);
+                  zipOut.add(entryName, contentEntry.bytes(), compressionLevel);
                   contentObserver.contentSaved(content);
                 } catch (ex) {
                   this.zipError(ex);
@@ -992,7 +1018,7 @@ HomeRecorder.prototype.writeZipEntry = function(zipOut, entryName, content, cont
           request.open("GET", url, true);
           request.responseType = "arraybuffer";
           request.addEventListener("load", function() {
-              zipOut.file(entryName, request.response);
+              zipOut.add(entryName, request.response, compressionLevel);
               contentObserver.contentSaved(content);
             });
           request.send();

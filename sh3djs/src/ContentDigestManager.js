@@ -18,8 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-// Requires jszip.min.js
-//          URLContent.js
+// Requires URLContent.js
 
 /**
  * Manager able to store and compute content digest to compare content data faster.
@@ -147,15 +146,15 @@ ContentDigestManager.prototype.getZipContentDigest = function(content, digestObs
           var entryDirectory = entryName.substring(0, slashIndex + 1);
           var contentData = new Uint8Array(0);
           var entries = slashIndex > 0 || !(content instanceof HomeURLContent) 
-              ? zip.file(new RegExp("^" + entryDirectory + ".*")).sort(function(entry1, entry2) { return entry1.name === entry2.name ? 0 : (entry1.name < entry2.name ? 1 : -1); }) // Reverse order
-              : [zip.file(entryName)];
+              ? zip.entries(new RegExp("^" + entryDirectory + ".*")).sort(function(entry1, entry2) { return entry1.name === entry2.name ? 0 : (entry1.name < entry2.name ? 1 : -1); }) // Reverse order
+              : [zip.entry(entryName)];
           
           for (var i = entries.length - 1; i >= 0 ; i--) {
             var zipEntry = entries [i];
             if (zipEntry.name !== entryDirectory
                 && manager.isSignificant(zipEntry.name)) {
               // Append entry data to contentData
-              var entryData = zipEntry.asUint8Array();
+              var entryData = zipEntry.bytes();
               var data = new Uint8Array(contentData.length + entryData.length);
               data.set(contentData);
               data.set(entryData, contentData.length);

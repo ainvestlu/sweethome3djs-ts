@@ -18,8 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-// Requires jszip.min.js
-//          URLContent.js
+// Requires URLContent.js
 //          big.js
 
 /**

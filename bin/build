@@ -26,8 +26,11 @@ trap 'rm -rf "$SCRATCH"' EXIT
 # config's outFile so that nothing is written in the repo
 "$ROOT/node_modules/.bin/tsc" -p "$ROOT/sh3djs/tsconfig.core.json" --outFile "$SCRATCH/SweetHome3D.js"
 
+# the zip library alone, for the home recorder's web worker (tsconfig.worker.json: the same files as the core's, in the same order)
+"$ROOT/node_modules/.bin/tsc" -p "$ROOT/sh3djs/tsconfig.worker.json" --outFile "$SCRATCH/zip.js"
+
 mkdir "$SCRATCH/dist-build"
-node "$ROOT/bin/lib/build-dist.mjs" "$SCRATCH/SweetHome3D.js" "$SCRATCH/dist-build"
+node "$ROOT/bin/lib/build-dist.mjs" "$SCRATCH/SweetHome3D.js" "$SCRATCH/zip.js" "$SCRATCH/dist-build"
 
 elapsed=$((SECONDS - start))
 printf 'build: done in %dm%02ds\n' $((elapsed / 60)) $((elapsed % 60))

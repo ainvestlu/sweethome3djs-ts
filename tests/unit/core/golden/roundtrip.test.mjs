@@ -153,9 +153,9 @@ test('golden: the folder holds only the golden files of the cases, their reread 
 });
 
 test('golden: casa-fixture.home.xml is the Home.xml entry of the e2e fixture, read as HomeRecorder.js reads it', () => {
-  // HomeRecorder.js parseHomeXMLEntry: zip.file('Home.xml').asText() with the page's JSZip
-  const zip = new page.JSZip(vm.runInContext('Uint8Array', page).from(fs.readFileSync(FIXTURE_SH3X)));
-  assert.equal(zip.file('Home.xml').asText(), fs.readFileSync(path.join(GOLDEN_DIR, FIXTURE.source), 'utf8'));
+  // HomeRecorder.js parseHomeXMLEntry: ZipArchive.read(...).entry('Home.xml').text() with the page's zip library
+  const zip = page.ZipArchive.read(vm.runInContext('Uint8Array', page).from(fs.readFileSync(FIXTURE_SH3X)));
+  assert.equal(zip.entry('Home.xml').text(), fs.readFileSync(path.join(GOLDEN_DIR, FIXTURE.source), 'utf8'));
 });
 
 // The golden files as they stood before the io wave's Task 5 (ruling P5-C), kept as golden/<name>.pre-floats.xml: the core then held

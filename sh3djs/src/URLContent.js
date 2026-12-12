@@ -906,7 +906,7 @@ ZIPTools.getZIP = function(url, synchronous, zipObserver) {
                         && request.response != null) {
                       try {
                         ZIPTools.runningRequests.splice(ZIPTools.runningRequests.indexOf(request), 1);
-                        var zip = new JSZip(request.response);                        
+                        var zip = ZipArchive.read(request.response);                        
                         ZIPTools.openedZips [url] = zip;
                         zipObserver.zipReady(ZIPTools.openedZips [url]); 
                       } catch (ex) {
@@ -1106,8 +1106,8 @@ ZIPTools.isTransparentImage = function(imageData) {
  */
 ZIPTools.getScriptFolder = function(script) {
   if (script === undefined) {
-    // Consider this script is always here because ZIPTools itself requires it
-    script = "jszip.min.js"; 
+    // Consider this script is always here because ZIPTools itself is in it
+    script = "recorderworker.min.js"; 
   }
   // Search the base URL of this script
   if (typeof document !== "undefined") {

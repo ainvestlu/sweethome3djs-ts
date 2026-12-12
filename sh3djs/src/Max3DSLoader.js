@@ -20,7 +20,7 @@
 
 // Requires core.js
 //          gl-matrix-min.js
-//          jszip.min.js
+//          SweetHome3D.js
 //          scene3d.js
 //          URLContent.js
 //          ModelLoader.js
@@ -401,7 +401,7 @@ Max3DSLoader.prototype.createShapes = function(mesh, meshesGroups, appearances, 
  * @protected
  */
 Max3DSLoader.prototype.getModelContent = function(modelEntry) {
-  return modelEntry.asUint8Array();
+  return modelEntry.bytes();
 }
 
 /**
@@ -444,7 +444,7 @@ Max3DSLoader.prototype.parseEntryScene = function(max3dsContent, max3dsEntryName
  * Returns the scene with data read from the given 3DS stream.
  * @param {Max3DSLoader.ChunksInputStream} input
  * @param {string} max3dsEntryName
- * @param {JSZip}  zip 
+ * @param {ZipArchive}  zip 
  * @param {Array.<Max3DSLoader.Mesh3DS>} meshes 
  * @param {Object} meshesGroups
  * @param {Object} materials
@@ -502,7 +502,7 @@ Max3DSLoader.prototype.parse3DSStream = function(input, max3dsEntryName, zip, me
  * Parses 3DS data in the current chunk.
  * @param {Max3DSLoader.ChunksInputStream} input
  * @param {string} max3dsEntryName
- * @param {JSZip}  zip 
+ * @param {ZipArchive}  zip 
  * @param {Array.<Max3DSLoader.Mesh3DS>} meshes
  * @param {Object} materials
  * @return {number} master scale
@@ -808,7 +808,7 @@ Max3DSLoader.prototype.parseFacesData = function(input) {
  * Returns the 3DS material read from the current chunk.
  * @param {Max3DSLoader.ChunksInputStream} input
  * @param {string} max3dsEntryName
- * @param {JSZip}  zip 
+ * @param {ZipArchive}  zip 
  * @return {Max3DSLoader.Material3DS}  
  * @private
  */
@@ -940,7 +940,7 @@ Max3DSLoader.prototype.parsePercentage = function(input) {
  * Returns the texture entry name read from the current chunk.    
  * @param {Max3DSLoader.ChunksInputStream} input
  * @param {string} max3dsEntryName
- * @param {JSZip}  zip 
+ * @param {ZipArchive}  zip 
  * @return {string}
  * @private
  */
@@ -964,7 +964,7 @@ Max3DSLoader.prototype.parseTextureMap = function(input, max3dsEntryName, zip) {
     if (lastSlash >= 0) {
       mapName = max3dsEntryName.substring(0, lastSlash + 1) + mapName;
     }
-    var imageEntry = zip.file(mapName);
+    var imageEntry = zip.entry(mapName);
     if (imageEntry !== null) {
       return mapName;
     } else {
@@ -981,7 +981,7 @@ Max3DSLoader.prototype.parseTextureMap = function(input, max3dsEntryName, zip) {
  */
 Max3DSLoader.prototype.getEntryNameIgnoreCase = function(zip, searchedEntryName) {
   searchedEntryName = searchedEntryName.toUpperCase();
-  var entries = zip.file(/.*/);
+  var entries = zip.entries(/.*/);
   for (var i = 0; i < entries.length; i++) {
     if (entries [i].name.toUpperCase() == searchedEntryName) {
       return entries [i].name;

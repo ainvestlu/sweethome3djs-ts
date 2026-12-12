@@ -764,8 +764,8 @@
       "total": 220
     },
     "branches": {
-      "covered": 89,
-      "total": 89
+      "covered": 90,
+      "total": 90
     },
     "functions": {
       "covered": 10,
@@ -863,8 +863,8 @@
       "total": 143
     },
     "branches": {
-      "covered": 66,
-      "total": 66
+      "covered": 69,
+      "total": 69
     },
     "functions": {
       "covered": 7,

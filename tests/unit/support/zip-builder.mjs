@@ -8,7 +8,7 @@ const u32 = (value) => Buffer.from([value & 0xff, (value >>> 8) & 0xff, (value >
 
 /**
  * Builds a zip archive. Each entry: { name (or nameBytes, raw), comment (a Buffer, central directory only), data (Buffer), method (8, or 0 to store), packed (the stored bytes instead of the
- * compressed data), flags, crc, size, compressedSize (the header fields instead of the true values), extra }.
+ * compressed data), flags, crc, size, compressedSize (the header fields instead of the true values), extra, externalAttributes (central directory only) }.
  * Options: { comment, entryCount, disks, directoryOffset, directorySize, locator (a zip64 locator before the end record) }.
  */
 export function zipOf(entries, options = {}) {
@@ -28,7 +28,7 @@ export function zipOf(entries, options = {}) {
     const fields = [u16(method), u16(0), u16(0x21), u32(crc), u32(compressedSize), u32(size), u16(name.length)];
     const local = Buffer.concat([u32(0x04034b50), u16(20), u16(flags), ...fields, u16(extra.length), name, extra, packed]);
     centrals.push(Buffer.concat([u32(0x02014b50), u16(20), u16(20), u16(flags), ...fields, u16(extra.length), u16(entry.comment?.length ?? 0), u16(0), u16(0),
-      u32(0), u32(offset), name, extra, entry.comment ?? Buffer.alloc(0)]));
+      u32(entry.externalAttributes ?? 0), u32(offset), name, extra, entry.comment ?? Buffer.alloc(0)]));
     locals.push(local);
     offset += local.length;
   }

@@ -1,0 +1,371 @@
+// The call sites of our own zip library (the libraries wave, plan 1, phase C, Tasks 4 and 5): every home and model the editor opens is
+// read by ZipArchive (ZIPTools.getZIP, HomeRecorder.readHome, ModelLoader, the digests) and every home it saves is written by ZipWriter
+// (HomeRecorder.writeHome). JSZip 2.x, which did both before, is gone. Expected values never come from our code: OpenJDK 21's java.util.zip
+// (tests/unit/fixtures/zip/: the archives the Java wrote, java-archives.txt; names/java-output.txt; call-sites/java-output.txt; the home saved
+// by bb90e71's real HomeFileRecorder, home-file-recorder/program.txt) and node:zlib.
+//
+// Defects (docs/FORK.md), each with the call site that shows it:
+// 571 an archive over the limits (10 000 entries, 256 MiB inflated in all, L1-F) is refused with a ZipException at once, where JSZip
+//     opened any archive and inflated what it was asked, whatever its size (a deflate bomb of some hundred KB inflates to gigabytes);
+// 572 the entries come in the central directory's order (java.util.zip.ZipFile.entries), where JSZip's plain object listed the integer-like
+//     names first ("0", "2" before "Home.xml"): ModelLoader's "first entry" fallback chose another entry;
+// 573 a name that is not valid UTF-8 is refused (ZipException "invalid CEN header (bad entry name or comment)" in Java), where JSZip opened it
+//     and read the bytes one character each;
+// 574 entries named like members of Object.prototype (hasOwnProperty, __proto__) are ordinary entries, where JSZip's plain object broke on
+//     the first and lost the second;
+// 575 only a name ending with a slash is a folder (java.util.zip.ZipEntry.isDirectory), where JSZip also took the DOS directory bit of the
+//     external attributes for one and hid the file from every search;
+// 576 an entry whose inflated size or CRC-32 is not its header's is refused when it is read (java.util.zip.ZipInputStream, which reads homes
+//     in Sweet Home 3D: "invalid entry CRC", "invalid entry size"), where JSZip returned the damaged data.
+// Not defects: a valid UTF-8 name without the flag reads as UTF-8 in both (the test below passes with JSZip too), and the layout the writer
+// gives (the UTF-8 flag always set, the date given as UTC, the entries stored when deflate is not smaller) changes nothing a reader sees.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { crc32, inflateRawSync } from 'node:zlib';
+import { loadCore } from '../support/core.mjs';
+import { zipOf } from '../support/zip-builder.mjs';
+import { CALL_SITE_CASES } from '../support/zip-call-site-cases.mjs';
+import { exportHomeXml } from './golden/homes.mjs';
+
+const FIXTURES = fileURLToPath(new URL('../fixtures/zip/', import.meta.url));
+const fixture = (name) => fs.readFileSync(`${FIXTURES}${name}`);
+
+// What the page's XMLHttpRequest answers: the archives by URL (synchronously, as a local file would)
+const ARCHIVES = new Map();
+class FakeRequest {
+  constructor() {
+    this.listeners = {};
+  }
+
+  open(method, url) {
+    this.url = url;
+  }
+
+  overrideMimeType() {}
+
+  addEventListener(name, listener) {
+    this.listeners[name] = listener;
+  }
+
+  send() {
+    const bytes = ARCHIVES.get(this.url);
+    this.status = bytes === undefined ? 404 : 200;
+    this.response = bytes === undefined ? null : toPage(this.page, bytes);
+    this.readyState = 4;
+    this.listeners.readystatechange();
+  }
+
+  abort() {}
+}
+FakeRequest.DONE = 4;
+
+/** A copy of the bytes as an ArrayBuffer of the page (what the page's XMLHttpRequest gives for responseType arraybuffer) */
+function toPage(page, bytes) {
+  const copy = new (vm.runInContext('Uint8Array', page))(bytes.length);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+function newPage() {
+  const page = loadCore({
+    application: ['scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js', 'LengthUnit.js', 'UserPreferences.js'],
+    stubs: ['crypto'],
+    prepare: (context) => {
+      context.XMLHttpRequest = class extends FakeRequest {
+        constructor() {
+          super();
+          this.page = context;
+        }
+      };
+      context.XMLHttpRequest.DONE = 4;
+      context.Blob = Blob;
+      context.btoa = (binary) => Buffer.from(binary, 'latin1').toString('base64');
+      // OperatingSystem.isInternetExplorer reads document.documentMode, URLContent.getURL looks for the script folder
+      context.document = { documentMode: undefined, getElementsByTagName: () => [] };
+    },
+  });
+  page.Locale.setDefault('en');
+  return page;
+}
+
+const page = newPage();
+let counter = 0;
+/** Serves the archive at a new URL; returns the URL */
+function serve(bytes) {
+  const url = `https://zip.test/${counter++}.zip`;
+  ARCHIVES.set(url, bytes);
+  page.ZIPTools.clear();
+  return url;
+}
+
+/** HomeRecorder.readHome of `url`: { home, error } */
+function readHome(url) {
+  const result = { home: null, error: null };
+  new page.HomeRecorder().readHome(url, { homeLoaded: (home) => { result.home = home; }, homeError: (error) => { result.error = error; } });
+  return result;
+}
+
+/** ModelLoader.load of `url` for `extension`, without parsing: { entry (the entry parseModelEntry was given, or null), error } */
+function chooseModelEntry(url, extension = 'obj') {
+  const loader = new page.ModelLoader(extension);
+  const result = { entry: undefined, error: null };
+  loader.parseModelEntry = (entry) => { result.entry = entry; };
+  loader.load(url, true, { modelLoaded() {}, modelError: (error) => { result.error = error; }, progression() {} });
+  return result;
+}
+
+/** What readHome or chooseModelEntry found, in a line: the exception's class and message, the home's name or the entry's name */
+function describe({ home, entry, error }) {
+  if (error !== null) {
+    return `${error.constructor.name}: ${error.message}`;
+  }
+  return home ? `home ${home.getName()}` : `entry ${entry ? entry.name : entry}`;
+}
+
+const HOME_XML = Buffer.from('<?xml version="1.0"?><home version="7400" name="a home"/>');
+const homeZip = (extra = []) => zipOf([{ name: 'Home.xml', data: HOME_XML }, ...extra]);
+const OBJ = Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Review Focus 1: a home saved by the Java at bb90e71's real HomeFileRecorder
+
+test('a home saved by the real HomeFileRecorder opens through HomeRecorder, with its entries and their bytes', () => {
+  // home-file-recorder/program.txt: the program that wrote home.sh3d (OpenJDK 21, DefaultHomeOutputStream: data descriptors, deflated
+  // entries, level 9) and the entries it printed
+  const bytes = fixture('home-file-recorder/home.sh3d');
+  const url = serve(bytes);
+  const { home, error } = readHome(url);
+  assert.equal(error, null);
+  assert.equal(home.getName(), 'Casa ñandú\'s "home" & <1>');
+  assert.equal(home.getWalls().length, 1);
+  assert.equal(home.getLabels()[0].getText(), 'l\'étoile d\'or & ñ');
+  const piece = home.getFurniture()[0];
+  assert.equal(piece.getName(), 'Silla ñ');
+  assert.equal(piece.getDescription(), 'déjà');
+  assert.equal(piece.getModel().getURL(), `jar:${url}!/1/chair.obj`);
+  assert.equal(piece.getIcon().getURL(), `jar:${url}!/0`);
+
+  const archive = page.ZipArchive.read(toPage(page, bytes));
+  const names = Array.from(archive.entries(/.*/), (entry) => entry.name);
+  assert.deepEqual([...names].sort(), ['0', '1/chair.mtl', '1/chair.obj', '1/wood.png', 'ContentDigests', 'Home', 'Home.xml']);
+  assert.equal(archive.entry('1/chair.obj').text(), 'mtllib chair.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
+  assert.equal(archive.entry('1/chair.mtl').text(), 'newmtl wood\nmap_Kd wood.png\n');
+  assert.equal(archive.entry('1/wood.png').text(), 'not really a png, ñ é');
+  assert.deepEqual(Array.from(archive.entry('0').bytes()), [0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 1, 2, 3, 4, 5]);
+  assert.match(archive.entry('Home.xml').text(), /^<\?xml version='1.0'\?>\n<home version='7400' name='Casa ñandú&apos;s &quot;home&quot; &amp; &lt;1>'/);
+});
+
+test('a model zip of the editor (sh3djs/resources/models) loads through OBJLoader', () => {
+  const url = serve(fs.readFileSync(fileURLToPath(new URL('../../../sh3djs/resources/models/armchair.zip', import.meta.url))));
+  const result = { model: null, error: null };
+  new page.OBJLoader().load(url, true, { modelLoaded: (model) => { result.model = model; }, modelError: (error) => { result.error = error; }, progression() {} });
+  assert.equal(result.error, null);
+  assert.equal(result.model.constructor.name, 'Group3D');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Defect 571
+
+test('an archive of 10 001 entries is refused with a ZipException when the home is opened (defect 571, ruling L1-F)', () => {
+  const entries = [{ name: 'Home.xml', data: HOME_XML }];
+  for (let i = 0; i < 10000; i++) {
+    entries.push({ name: `e${i}`, data: Buffer.alloc(0), method: 0 });
+  }
+  const result = readHome(serve(zipOf(entries)));
+  assert.equal(describe(result), 'ZipException: zip: 10001 entries, more than the 10000 allowed');
+  assert.ok(result.error instanceof page.ZipException);
+});
+
+test('10 000 entries still open (defect 571: the limit is at 10 000)', () => {
+  const entries = [{ name: 'Home.xml', data: HOME_XML }];
+  for (let i = 1; i < 10000; i++) {
+    entries.push({ name: `e${i}`, data: Buffer.alloc(0), method: 0 });
+  }
+  assert.equal(describe(readHome(serve(zipOf(entries)))), 'home a home');
+});
+
+test('an archive that inflates to more than 256 MiB is refused when it is opened, before anything is inflated (defect 571)', () => {
+  // a 257 MiB entry of zeros deflates to about 250 KB: the declared size alone is over the limit (deflate's best ratio is 1032:1)
+  const big = Buffer.alloc(257 * 1024 * 1024);
+  const bytes = homeZip([{ name: 'big.bin', data: big }]);
+  assert.ok(bytes.length < 1024 * 1024);
+  const started = Date.now();
+  const result = readHome(serve(bytes));
+  assert.match(describe(result), /^ZipException: zip: .* more than the 268435456 bytes allowed$/);
+  assert.ok(result.error instanceof page.ZipException);
+  assert.ok(Date.now() - started < 2000);
+});
+
+test('an archive over the limits is refused as a model too: ModelLoader reports the ZipException (defect 571)', () => {
+  const entries = [{ name: 'model.obj', data: OBJ }];
+  for (let i = 0; i < 10000; i++) {
+    entries.push({ name: `e${i}`, data: Buffer.alloc(0), method: 0 });
+  }
+  const result = chooseModelEntry(serve(zipOf(entries)));
+  assert.equal(describe(result), 'ZipException: zip: 10001 entries, more than the 10000 allowed');
+  assert.ok(result.error instanceof page.ZipException);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Defect 572
+
+test('the first entry ModelLoader falls back on is the first of the central directory, not an integer-like name (defect 572)', () => {
+  // java-archives.txt: OpenJDK 21's ZipFile lists java-home-level9.zip as Home.xml, ContentDigests, 0, 1/model.obj, 1/texture.jpg, 2
+  const result = chooseModelEntry(serve(fixture('java-home-level9.zip')), 'xyz');
+  assert.equal(describe(result), 'entry Home.xml');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// A name without the flag, and defect 573
+
+test('a name without the UTF-8 flag is read as UTF-8, as java.util.zip reads it (not a defect: JSZip did too)', () => {
+  // names/java-output.txt: names-valid-noflag.zip holds the name "añ€" (0061 00f1 20ac) with bit 11 clear
+  const url = serve(fixture('names/names-valid-noflag.zip'));
+  const result = chooseModelEntry(`jar:${url}!/${encodeURIComponent('añ€')}`);
+  assert.equal(describe(result), 'entry añ€');
+});
+
+test('a name that is not valid UTF-8 is refused with a ZipException, flag or no flag, as java.util.zip refuses it (defect 573)', () => {
+  // names/java-output.txt: names-latin1-noflag.zip and names-invalid-flag.zip: ZipException "invalid CEN header (bad entry name or comment)"
+  for (const file of ['names-latin1-noflag.zip', 'names-invalid-flag.zip']) {
+    const result = chooseModelEntry(serve(fixture(`names/${file}`)));
+    assert.match(describe(result), /^ZipException: zip: .*bad entry name or comment\)$/, file);
+    assert.ok(result.error instanceof page.ZipException, file);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Defect 574
+
+test('an entry named __proto__ is an ordinary entry (defect 574)', () => {
+  // java-archives.txt: java-names.zip, written by OpenJDK 21, holds "__proto__" (5 bytes)
+  const url = serve(fixture('java-names.zip'));
+  const result = chooseModelEntry(`jar:${url}!/__proto__`);
+  assert.equal(describe(result), 'entry __proto__');
+  assert.equal(result.entry.text().length, 5);
+});
+
+test('an archive with an entry named hasOwnProperty is searched as any other (defect 574)', () => {
+  // call-sites/java-output.txt: OpenJDK 21 lists has-own-property.zip as hasOwnProperty, a.obj
+  assert.deepEqual(CALL_SITE_CASES['has-own-property'], fixture('call-sites/has-own-property.zip'));
+  const result = chooseModelEntry(serve(fixture('call-sites/has-own-property.zip')));
+  assert.equal(describe(result), 'entry a.obj');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Defect 575
+
+test('an entry with the DOS directory bit but no trailing slash is a file (defect 575)', () => {
+  // call-sites/java-output.txt: dos-directory-bit.zip: model.obj, directory=false
+  assert.deepEqual(CALL_SITE_CASES['dos-directory-bit'], fixture('call-sites/dos-directory-bit.zip'));
+  const result = chooseModelEntry(serve(fixture('call-sites/dos-directory-bit.zip')));
+  assert.equal(describe(result), 'entry model.obj');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Defect 576
+
+test('a home whose Home.xml does not match its CRC-32 or its size is refused when it is read, as java.util.zip refuses it (defect 576)', () => {
+  // call-sites/java-output.txt (the stream lines): "invalid entry CRC", "invalid entry size"
+  for (const [file, message] of [['bad-crc', /^ZipException: zip: entry 'Home.xml' does not match its CRC-32$/], ['bad-size', /^ZipException: deflate: .*declared size/]]) {
+    assert.deepEqual(CALL_SITE_CASES[file], fixture(`call-sites/${file}.zip`));
+    const result = readHome(serve(fixture(`call-sites/${file}.zip`)));
+    assert.match(describe(result), message, file);
+    assert.ok(result.error instanceof page.ZipException, file);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Task 5: saving
+
+/** Two homes without any content (a home with contents is saved through the digests and the zips they come from) */
+function homesWithoutContent(testPage) {
+  const plain = new testPage.Home(250);
+  const walls = new testPage.Home(250);
+  walls.addWall(new testPage.Wall('wall-1', 0, 0, 500, 0, 7.5, 250));
+  walls.addWall(new testPage.Wall('wall-2', 500, 0, 500, 300, 7.5, 250));
+  walls.addLabel(new testPage.Label('label-1', 'l\'étoile "d\'or" & ñ <1>', 10, 20));
+  walls.setProperty('note', 'ñandú \'q\' "r" & <s>');
+  return [{ name: 'plain', home: plain }, { name: 'walls', home: walls }];
+}
+
+/** Freezes the page's clock: `new Date()` gives `milliseconds` */
+function freezeClock(testPage, milliseconds) {
+  vm.runInContext(`(function() { var Real = Date; var fixed = ${milliseconds};
+    Date = function(a, b, c, d, e, f, g) { return arguments.length === 0 ? new Real(fixed) : new Real(a, b, c, d, e, f, g); };
+    Date.prototype = Real.prototype; Date.UTC = Real.UTC; Date.parse = Real.parse; Date.now = function() { return fixed; };
+  })()`, testPage);
+}
+
+/** HomeRecorder.writeHome of `home` with the configuration; the data it gives */
+function saveHome(testPage, home, configuration, homeName = 'saved.sh3x') {
+  let saved = null;
+  let failure = null;
+  new testPage.HomeRecorder(configuration).writeHome(home, homeName, { homeSaved: (savedHome, data) => { saved = data; }, homeError: (status, error) => { failure = error; } });
+  assert.equal(failure, null);
+  return saved;
+}
+
+test('a home saved and opened again is the same home, whatever the compression level (task 5, save then open)', () => {
+  const savePage = newPage();
+  const homes = homesWithoutContent(savePage);
+  assert.equal(homes.length, 2);
+  for (const { name, home } of homes) {
+    for (const compressionLevel of [0, 1, 5, 9]) {
+      const bytes = saveHome(savePage, home, { writeDataType: 'uint8array', compressionLevel });
+      const url = `https://zip.test/saved-${name}-${compressionLevel}.sh3x`;
+      ARCHIVES.set(url, bytes);
+      const reread = { home: null, error: null };
+      const recorder = new savePage.HomeRecorder();
+      recorder.readHome(url, { homeLoaded: (read) => { reread.home = read; }, homeError: (error) => { reread.error = error; } });
+      assert.equal(reread.error, null, `${name} level ${compressionLevel}`);
+      // the exporter's output of the home read is the Home.xml that was saved (a fixpoint after the first round trip)
+      const archive = savePage.ZipArchive.read(toPage(savePage, bytes));
+      const savedXml = archive.entry('Home.xml').text();
+      assert.equal(savedXml.charAt(0), '<');
+      assert.equal(exportHomeXml(savePage, reread.home), savedXml, `${name} level ${compressionLevel}`);
+      if (compressionLevel === 0) {
+        // level 0 stores: method 0 in the entry's central directory header (offset 10)
+        const buffer = Buffer.from(bytes);
+        assert.equal(buffer.readUInt16LE(buffer.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])) + 10), 0, name);
+      }
+    }
+  }
+});
+
+test('the saved archive is deterministic for a given date, in every data type (task 5)', async () => {
+  const savePage = newPage();
+  const { home } = homesWithoutContent(savePage)[0];
+  freezeClock(savePage, Date.UTC(2026, 11, 12, 10, 30, 42));
+  const first = saveHome(savePage, home, { writeDataType: 'uint8array' });
+  const second = saveHome(savePage, home, { writeDataType: 'uint8array' });
+  assert.deepEqual(Buffer.from(first), Buffer.from(second));
+  // the same bytes in the other types
+  const asBuffer = Buffer.from(first);
+  assert.deepEqual(Buffer.from(saveHome(savePage, home, { writeDataType: 'arraybuffer' })), asBuffer);
+  assert.deepEqual(Buffer.from(Array.from(saveHome(savePage, home, { writeDataType: 'array' }))), asBuffer);
+  assert.deepEqual(Buffer.from(saveHome(savePage, home, { writeDataType: 'base64' }), 'base64'), asBuffer);
+  assert.deepEqual(Buffer.from(await saveHome(savePage, home, { writeDataType: 'blob' }).arrayBuffer()), asBuffer);
+  assert.deepEqual(Buffer.from(await saveHome(savePage, home, {}).arrayBuffer()), asBuffer);
+  // the date given is the date written: 2026-12-12 10:30:42 as MS-DOS time and date (UTC)
+  const central = asBuffer.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+  assert.equal(asBuffer.readUInt16LE(central + 12), (10 << 11) | (30 << 5) | 21);
+  assert.equal(asBuffer.readUInt16LE(central + 14), ((2026 - 1980) << 9) | (12 << 5) | 12);
+});
+
+test('a home with accents saved by the editor is read back by node:zlib and by the Java layout: UTF-8 Home.xml, entry named Home.xml', () => {
+  const savePage = newPage();
+  const home = new savePage.Home(250);
+  const bytes = Buffer.from(saveHome(savePage, home, { writeDataType: 'uint8array', compressionLevel: 9 }, 'Casa ñandú \'q\' "r" & <s>'));
+  const nameLength = bytes.readUInt16LE(26);
+  assert.equal(bytes.subarray(30, 30 + nameLength).toString(), 'Home.xml');
+  assert.equal(bytes.readUInt16LE(6) & 0x800, 0x800, 'the UTF-8 flag');
+  const method = bytes.readUInt16LE(8);
+  const packed = bytes.subarray(30 + nameLength, 30 + nameLength + bytes.readUInt32LE(18));
+  const xml = (method === 8 ? inflateRawSync(packed) : packed).toString('utf8');
+  assert.match(xml, /name='Casa ñandú &apos;q&apos; &quot;r&quot; &amp; &lt;s>'/);
+  assert.equal(crc32(Buffer.from(xml)), bytes.readUInt32LE(14));
+});

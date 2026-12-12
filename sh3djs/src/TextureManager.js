@@ -223,8 +223,8 @@ TextureManager.prototype.load = function(url, synchronous, loadingTextureObserve
             try {
               textureImage.addEventListener("load", imageLoadingListener);
               textureImage.addEventListener("error", imageErrorListener);
-              var imageEntry = zip.file(imageEntryName);
-              var imageData = imageEntry.asBinary();
+              var imageEntry = zip.entry(imageEntryName);
+              var imageData = imageEntry.binary();
               var base64Image = btoa(imageData);
               // Detect quickly if the image is a PNG using transparency
               textureImage.transparent = ZIPTools.isTransparentImage(imageData);

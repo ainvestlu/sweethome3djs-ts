@@ -20,7 +20,7 @@
 
 // Requires core.js
 //          gl-matrix-min.js
-//          jszip.min.js
+//          SweetHome3D.js
 //          scene3d.js
 //          Triangulator.js
 //          URLContent.js
@@ -1393,9 +1393,9 @@ OBJLoader.prototype.parseMaterialEntry = function(mtlEntryName, appearances, obj
   if (lastSlash >= 0) {
     mtlEntryName = objEntryName.substring(0, lastSlash + 1) + mtlEntryName;
   }
-  var mtlEntry = zip.file(mtlEntryName);
+  var mtlEntry = zip.entry(mtlEntryName);
   if (mtlEntry !== null) {
-    OBJLoader.parseMaterial(mtlEntry.asBinary(), appearances, objEntryName, zip);
+    OBJLoader.parseMaterial(mtlEntry.binary(), appearances, objEntryName, zip);
   }
 }
 
@@ -1485,14 +1485,14 @@ OBJLoader.parseMaterial = function(mtlContent, appearances, objEntryName, zip) {
         if (lastSlash >= 0) {
           imageEntryName = objEntryName.substring(0, lastSlash + 1) + imageEntryName;
         }
-        var imageEntry = zip.file(imageEntryName);
+        var imageEntry = zip.entry(imageEntryName);
         if (imageEntry === null
             && strings.length > 2) {
           imageEntryName = line.substring(7, line.length).trim();
           if (lastSlash >= 0) {
             imageEntryName = objEntryName.substring(0, lastSlash + 1) + imageEntryName;
           }
-          imageEntry = zip.file(imageEntryName);
+          imageEntry = zip.entry(imageEntryName);
         }
         if (imageEntry !== null) {
           currentAppearance.imageEntryName = imageEntryName;

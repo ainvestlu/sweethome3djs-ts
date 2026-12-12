@@ -19,7 +19,7 @@
  */
 
 // Requires core.js
-//          jszip.min.js
+//          SweetHome3D.js
 //          scene3d.js
 //          URLContent.js
 
@@ -72,7 +72,7 @@ ModelLoader.prototype.load = function(url, synchronous, loadingModelObserver) {
         try {
           if (modelEntryName === null) {
             // Search an entry ending with the given extension
-            var entries = zip.file(/.*/);
+            var entries = zip.entries(/.*/);
             for (var i = 0; i < entries.length; i++) {
               if (entries [i].name.toLowerCase().match(new RegExp("\." + loader.modelExtension.toLowerCase() + "$"))) {
                 loader.parseModelEntry(entries [i], zip, url, synchronous, loadingModelObserver);
@@ -89,7 +89,7 @@ ModelLoader.prototype.load = function(url, synchronous, loadingModelObserver) {
               return;
             }
           }
-          loader.parseModelEntry(zip.file(decodeURIComponent(modelEntryName)), zip, url, synchronous, loadingModelObserver);
+          loader.parseModelEntry(zip.entry(decodeURIComponent(modelEntryName)), zip, url, synchronous, loadingModelObserver);
         } catch (ex) {
           zipObserver.zipError(ex);
         }
@@ -205,9 +205,9 @@ ModelLoader.prototype.loadTextureImages = function(node, images, zip, zipUrl, sy
           images [imageEntryName] = image;
           
           var loader = function() {
-            var imageEntry = zip.file(decodeURIComponent(imageEntryName));
+            var imageEntry = zip.entry(decodeURIComponent(imageEntryName));
             if (imageEntry !== null) {
-              var imageData = imageEntry.asBinary();
+              var imageData = imageEntry.binary();
               var base64Image = btoa(imageData);
               var extension = imageEntryName.substring(imageEntryName.lastIndexOf('.') + 1).toLowerCase();
               var mimeType = ZIPTools.isJPEGImage(imageData)
@@ -238,7 +238,7 @@ ModelLoader.prototype.loadTextureImages = function(node, images, zip, zipUrl, sy
  * @protected
  */
 ModelLoader.prototype.getModelContent = function(modelEntry) {
-  return modelEntry.asBinary();
+  return modelEntry.binary();
 }
 
 /**

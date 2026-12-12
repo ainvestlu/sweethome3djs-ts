@@ -1,0 +1,62 @@
+# A home saved by the Java at bb90e71's real HomeFileRecorder (DefaultHomeOutputStream: data descriptors, deflated entries, level 9),
+# opened by tests/unit/core/ZipCallSites.test.mjs through HomeRecorder (the libraries wave, plan 1, phase C, Review Focus 1).
+# Regenerate (docs/TESTING.md, 'The OpenJDK 21 harness'; scratch directory J holds the bb90e71 sources in J/src, Compile.java in J/tool
+# as there, and J/stub/com/apple/eio/FileManager.java, a stub of the macOS-only class OperatingSystem.java imports:
+#   public class FileManager { public static String findFolder(short a, int b) throws java.io.FileNotFoundException { throw new java.io.FileNotFoundException(); } }
+# with package com.apple.eio):
+#   git archive bb90e71 sh3d/src | tar -x -C $J/src
+#   M=$J/src/sh3d/src/com/eteks/sweethome3d
+#   java -cp $J/tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d $J/out -sourcepath $J/src/sh3d/src:$J/stub $M/io/HomeFileRecorder.java $M/model/Home.java
+#   sed -n 's/^# \{0,1\}//p' this-file's-program-lines > $J/Probe.java      (the lines between PROGRAM and END PROGRAM below)
+#   java -cp $J/tool Compile -nowarn -proc:none -encoding UTF-8 -d $J/probe -cp $J/out -sourcepath $J/src/sh3d/src:$J/stub $J/Probe.java
+#   java -Djava.awt.headless=true -cp $J/out:$J/probe:$J/src/sh3d/src Probe home.sh3d
+# PROGRAM
+# import com.eteks.sweethome3d.io.HomeFileRecorder;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import java.io.*;
+# import java.net.URL;
+# import java.nio.charset.StandardCharsets;
+# import java.nio.file.*;
+# import java.util.*;
+# import java.util.zip.*;
+# 
+# public class Probe {
+#   public static void main(String[] args) throws Exception {
+#     Path work = Files.createTempDirectory("hfr");
+#     // a model zip as the catalogue ships them: an OBJ, its material and a texture
+#     File modelZip = work.resolve("chair.zip").toFile();
+#     try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(modelZip))) {
+#       String[][] entries = {{"chair.obj", "mtllib chair.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"},
+#           {"chair.mtl", "newmtl wood\nmap_Kd wood.png\n"}, {"wood.png", "not really a png, ñ é"}};
+#       for (String[] e : entries) { out.putNextEntry(new ZipEntry(e[0])); out.write(e[1].getBytes(StandardCharsets.UTF_8)); out.closeEntry(); }
+#     }
+#     File iconFile = work.resolve("icon.png").toFile();
+#     Files.write(iconFile.toPath(), new byte[] {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 13, 1, 2, 3, 4, 5});
+#     Content icon = new URLContent(iconFile.toURI().toURL());
+#     Content model = new URLContent(new URL("jar:" + modelZip.toURI().toURL() + "!/chair.obj"));
+#     Home home = new Home(250);
+#     home.setName("Casa ñandú's \"home\" & <1>");
+#     home.addWall(new Wall(0, 0, 500, 0, 7.5f, 250));
+#     home.addLabel(new Label("l'étoile d'or & ñ", 10, 20));
+#     CatalogPieceOfFurniture catalogPiece = new CatalogPieceOfFurniture("c#chair", "Silla ñ", "déjà", icon, model,
+#         45, 50, 90, 0, true, false, new float [][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, "me", true, null, null);
+#     home.addPieceOfFurniture(new HomePieceOfFurniture(catalogPiece));
+#     new HomeFileRecorder(9, false, null, false, true).writeHome(home, args[0]);
+#     try (ZipFile zip = new ZipFile(args[0])) {
+#       for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements(); ) {
+#         ZipEntry entry = e.nextElement();
+#         System.out.println(entry.getName() + "\t" + entry.getMethod() + "\t" + entry.getSize());
+#       }
+#     }
+#   }
+# }
+# END PROGRAM
+# What it printed (entry, method, size): 
+# Home	8	8546
+# Home.xml	8	1630
+# ContentDigests	8	143
+# 0	8	17
+# 1/chair.mtl	8	28
+# 1/chair.obj	8	49
+# 1/wood.png	8	23

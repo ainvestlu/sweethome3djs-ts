@@ -808,6 +808,12 @@ the 15 counted are, in order:
 | 568 | libraries wave plan 1, Task 3: `HomeRecorder.parseHomeXMLEntry` replaced every `'` of a Home.xml by `"` before parsing, so a raw apostrophe in a text or in a double-quoted value was corrupted or made the document refuse; our own XML reader takes either quote and decodes each reference once | `git log --grep "(L1-T3, defects 568-569)"` |
 | 569 | libraries wave plan 1, Task 3: a raw tab, line feed or carriage return in an attribute value was kept; XML 1.0 (3.3.3) and OpenJDK 21 read each as one space (`&#9;`, `&#10;`, `&#13;` stay themselves) | `git log --grep "(L1-T3, defects 568-569)"` |
 | 570 | libraries wave plan 1, Task 3 (fix round 1): `HomeXMLHandler` decoded `&quot;` `&lt;` `&gt;` `&amp;` a second time in every attribute value and text, so what the parser had already decoded (`&#38;lt;`) or kept literal (a CDATA `a&lt;b &amp; c`) read wrong; the reader decodes once and the handler keeps its result | `git log --grep "(L1-T3, defect 570)"` |
+| 571 | libraries wave plan 1, Tasks 4 and 5: JSZip opened any archive and inflated what it was asked (a deflate bomb, any number of entries); an archive of more than 10 000 entries or 256 MiB inflated is now a `ZipException` at opening, at every site | `git log --grep "(L1-T4, L1-T5, defects 571-576)"` |
+| 572 | libraries wave plan 1, Tasks 4 and 5: JSZip's plain object listed the integer-like names first, so `ModelLoader`'s "first entry" fallback and the entry searches saw another order than `ZipFile.entries()`; now the central directory's order | same commit |
+| 573 | libraries wave plan 1, Tasks 4 and 5: a zip name that is not valid UTF-8 opened (one character per byte); `java.util.zip` refuses it, now a `ZipException` | same commit |
+| 574 | libraries wave plan 1, Tasks 4 and 5: entries named `__proto__` or `hasOwnProperty` were lost or broke JSZip's `file(regexp)`; now ordinary entries | same commit |
+| 575 | libraries wave plan 1, Tasks 4 and 5: JSZip took the DOS directory bit of a file for a folder and hid it from every search; only a trailing slash is a folder, as `ZipEntry.isDirectory` | same commit |
+| 576 | libraries wave plan 1, Tasks 4 and 5: an entry whose CRC-32 or size is not its header's was returned damaged; `ZipInputStream` (the reader of homes in Sweet Home 3D) refuses it, now a `ZipException` | same commit |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -1053,7 +1059,7 @@ and `docs/REFACTOR.md`, "Next: carried from the viewcontroller wave", lists each
 - A lone surrogate in a saved home (found in the io wave, Task 2; a limit of the language runtime): `XMLWriter` writes it as it is,
   as Java's does (the `XMLWriter` tests pin the escaped text), and Java's UTF-8 `OutputStreamWriter` (`XMLWriter.java:42`) then writes
   `?` for it (bytes printed by OpenJDK 21: `F0 9F 98 80 7C 3F 7C 3F` for `"\uD83D\uDE00|\uD800|\uDC00"`). In the JS edition the page
-  encodes the writer's text when it zips it (`HomeRecorder.js`), and JSZip writes U+FFFD (`EF BF BD`) for a lone surrogate. Reach: a
+  encodes the writer's text when it zips it (`HomeRecorder.js`), and the zip library (`Utf8.encode`, as JSZip did) writes U+FFFD (`EF BF BD`) for a lone surrogate. Reach: a
   home whose name or description holds an unpaired surrogate reads back with U+FFFD where Java's file holds `?`; no bundled catalogue
   or home has one.
 - The exporters' generic bridges (found in the io wave, Task 3; the JS edition's design, kept): `HomeXMLExporter` and each of its piece
@@ -7950,6 +7956,50 @@ Not defects (no handler's result changes): the text between two tags that is onl
 
 `jsXmlSaxParser.min.js` no longer ships (`sh3djs/lib/`, `dist/lib/`, `dev/index.html`); its licence file stays in `licenses/` (ruling L1-G).
 
+### JSZip opened any archive and read what Java refuses (2026-12-12, libraries wave plan 1, Tasks 4 and 5; defects 571 to 576)
+
+The editor opens every home and model zip, saves homes (in a web worker) and computes digests through `ZipArchive` / `ZipWriter` (`sh3djs/src/core/lib/zip/`, ruling L1-B), no longer through the vendored JSZip 2.x. Every defect below has a failing-before test in `tests/unit/core/ZipCallSites.test.mjs`, run on the sources of the merge before the call sites were switched (RED), then on the switched ones.
+
+Defect 571 (the headline):
+- Java: none; the reference is the rule (ruling L1-F). `java.util.zip` has no limit, and OpenJDK 21's `ZipFile` opens 10 001 entries as well; ours refuses what an editor in a tab cannot hold.
+- Before: JSZip opened any archive and inflated what it was asked (a deflate stream is at most 1032 times its size: a few hundred KB inflate to gigabytes), whatever the number of entries.
+- After: more than 10 000 entries, or more than 256 MiB declared in all (`ZipLimits`), is a `ZipException` when the archive is opened, before anything is inflated, at every site (`HomeRecorder.readHome` reports it through `homeError`, `ModelLoader` through `modelError`). An entry that inflates to more than its declared size stops at the first byte over.
+- Proof: "an archive of 10 001 entries is refused", "an archive that inflates to more than 256 MiB is refused" and "... as a model too". RED before: `home a home` (the home opened) and `entry model.obj`.
+
+Defect 572:
+- Java: `ZipFile.entries()` lists the central directory in order (`tests/unit/fixtures/zip/java-archives.txt`: `Home.xml`, `ContentDigests`, `0`, `1/model.obj`, `1/texture.jpg`, `2`).
+- Before: JSZip kept its entries in a plain object, so the integer-like names came first (`0`, `2`, then `Home.xml`): `ModelLoader`'s "first entry" fallback and every search by `file(regexp)` saw another order than the file's.
+- After: the order of the central directory.
+- Proof: "the first entry ModelLoader falls back on is the first of the central directory". RED before: `entry 0`.
+
+Defect 573:
+- Java: `ZipFile` refuses a name that is not valid UTF-8, flag or no flag, with `ZipException: invalid CEN header (bad entry name or comment)` (`tests/unit/fixtures/zip/names/java-output.txt`).
+- Before: JSZip opened the archive and read each byte of such a name as one character.
+- After: a `ZipException` at opening. A valid UTF-8 name without the flag reads as UTF-8 in both: not a defect (the test passes with JSZip).
+- Proof: "a name that is not valid UTF-8 is refused". RED before: `entry a\ufffd` (the name read anyway).
+
+Defect 574:
+- Java: a name is a name (`java-names.zip`, written by OpenJDK 21, holds `__proto__`; `call-sites/has-own-property.zip` holds `hasOwnProperty`, and `call-sites/java-output.txt` lists both).
+- Before: JSZip's plain `files` object lost `__proto__` (`zip.file('__proto__')` found nothing) and broke on `hasOwnProperty` (`TypeError: this.files.hasOwnProperty is not a function` in every `file(regexp)`: a model zip holding such an entry never loaded).
+- After: the names are keys of a `Map`: any name is an ordinary entry.
+- Proof: the two tests "an entry named __proto__ ..." and "an archive with an entry named hasOwnProperty ...". RED before: `entry null` and the `TypeError`.
+
+Defect 575:
+- Java: `ZipEntry.isDirectory()` is true for a name ending with `/` only (`call-sites/java-output.txt`: `dos-directory-bit.zip`, `model.obj`, `directory=false`).
+- Before: JSZip also took the DOS directory bit (0x10) of the external attributes for a folder, and the file disappeared from `file(regexp)` (a model zip made by such a tool answered "Empty file").
+- After: only the trailing slash.
+- Proof: "an entry with the DOS directory bit but no trailing slash is a file". RED before: the loader's `Empty file`.
+
+Defect 576:
+- Java: `ZipInputStream`, which Sweet Home 3D reads homes with (`DefaultHomeInputStream`), refuses an entry whose CRC-32 or size is not its header's: `ZipException: invalid entry CRC (expected 0x43548a50 but got 0x190ed00a)`, `invalid entry size (expected 50 but got 53 bytes)` (`call-sites/java-output.txt`, the `stream` lines). `ZipFile` does not check.
+- Before: JSZip's CRC check is off by default and it ignored the declared size: a damaged `Home.xml` opened with whatever bytes inflated.
+- After: `ZipEntry.bytes()` / `text()` / `binary()` throw a `ZipException` (`does not match its CRC-32`, `the stream gives N bytes, not the declared M`), so the home does not open.
+- Proof: "a home whose Home.xml does not match its CRC-32 or its size is refused". RED before: `home ñ`.
+
+Library differences that are not defects (no call site shows them): the writer sets the UTF-8 flag on every name (JSZip never did; the names of a home are ASCII), writes the date it is given as UTC (JSZip the clock), stores an entry deflate cannot shrink, and refuses 65 535 entries or a total over 4 GiB (Zip64 is refused on both sides); the reader refuses Zip64, encryption and methods other than 0 and 8 with a `ZipException` where JSZip threw its own errors to the same handlers (`zipError`); `text()` decodes invalid UTF-8 with U+FFFD (WHATWG), where JSZip's decoder gave other characters; the bytes our deflate writes differ from pako's (both valid).
+
+`jszip.min.js` no longer ships (`sh3djs/lib/`, `sh3djs/dist/lib/`, `dev/index.html`, `tests/unit/support/core.mjs`); its licence file stays in `licenses/` (ruling L1-G). The home recorder's worker imports `zip.min.js` (`sh3djs/tsconfig.worker.json`: the zip files alone, in the core's order, built by `bin/build` into `dist/lib/zip.min.js`) in its place; `ZIPTools.getScriptFolder()` now defaults to `recorderworker.min.js`, where `ZIPTools` lives and which the page always loads.
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own
@@ -8017,6 +8067,14 @@ Not defects: the ports needed one place each where Java's exact float result can
 doubles (JSweet maps `float` to `number`); each is commented in its port (`RoomTest`: one corner of the second room, one float step;
 `HomeControllerTest`: the rotated group's rectangle, compared after rounding to a float, as Java's exact `Rectangle2D.equals` holds it).
 Upstream's own deltas and `Math.fround` comparisons are used where the Java uses floats; every other expected value is compared exactly. No defect was found by the ports: all 18 scenarios pass against the converted core.
+
+## Our own libraries (2026-12-12, libraries wave plan 1)
+
+The user's rule (2026-12-12): every library is ours, no new dependency. Each library below replaces a vendored one, lives in `sh3djs/src/core/lib/<library>/` as strict TypeScript compiled with the core (ruling L1-B: on the strict list at 100/100/100, in `sh3djs/tsconfig.core.json`, no Java source at bb90e71 so `java-signatures` skips them), and is tested against its reference (ruling L1-C) in `tests/unit/core/lib/` and at the call sites. Later steps of the wave add theirs.
+
+- **undo** (`lib/undo/`, Task 2): `javax.swing.undo` (`UndoableEdit`, `AbstractUndoableEdit`, `CompoundEdit`, `UndoManager`, `UndoableEditSupport`, the events and exceptions). Replaces `swingundo.js` (the j4ts bundle). Reference: OpenJDK 21's `javax.swing.undo` (`tests/unit/fixtures/undo/undo.txt`). Limits: the Swing classes the editor does not use are absent. Defects 566 and 567.
+- **xml** (`lib/xml/`, Task 3): `XmlReader`, `DefaultHandler`, `SAXException`, `Attributes`. Replaces `jsXmlSaxParser.min.js`. Reference: OpenJDK 21's SAX parser, compared as the sequence of start and end tags, attributes and text (`tests/unit/fixtures/xml/events.txt`). Limits (ruling L1-D): a `<!DOCTYPE` is refused and only the five predefined entities and character references are read, where Java expands a document's DTD. Defects 565, 568, 569 and 570.
+- **zip** (`lib/zip/`, Tasks 4 and 5): `ZipArchive`, `ZipEntry`, `ZipWriter`, `Inflater`, `Deflater`, `Crc32`, `Utf8`, `ZipLimits`, `ZipException` and their helpers (Huffman tables and codes, an LZ77 matcher, a bit writer). Replaces `jszip.min.js` (JSZip 2.x, unmaintained, no size limits); the home recorder's worker loads the same files as `zip.min.js`. References: `node:zlib` for deflate streams and CRC-32, OpenJDK 21's `java.util.zip` for archives (`tests/unit/fixtures/zip/`, including a home written by bb90e71's real `HomeFileRecorder`). Limits (ruling L1-F): at most 10 000 entries, 256 MiB inflated in all, every entry's size and CRC-32 checked; Zip64, encryption and methods other than stored and deflate are refused; names are UTF-8; the writer is deterministic for a given date. Defects 571 to 576.
 
 ## Sizes
 

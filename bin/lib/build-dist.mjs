@@ -1,7 +1,8 @@
 // bin/lib/build-dist.mjs: writes sh3djs/dist/ (committed) from the compiled core and the committed sources. Run by bin/build.
 //
-// Usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <scratch dir>
+// Usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <zip.js> <scratch dir>
 //   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.core.json), a build intermediate outside the repo
+//   <zip.js>          the zip library alone compiled by tsc (sh3djs/tsconfig.worker.json), likewise: dist/lib/zip.min.js
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
 // It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
@@ -42,9 +43,9 @@ function fail(message) {
   process.exit(1);
 }
 
-const [corePath, scratch] = process.argv.slice(2);
-if (!corePath || !scratch || process.argv.length !== 4) {
-  fail('usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <scratch dir>');
+const [corePath, zipPath, scratch] = process.argv.slice(2);
+if (!corePath || !zipPath || !scratch || process.argv.length !== 5) {
+  fail('usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <zip.js> <scratch dir>');
 }
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
@@ -170,6 +171,10 @@ write('triangulator.min.js',
 write('graphics2d.min.js',
   licenceHeader('graphics2d.js', 24, 'graphics2d.min.js'),
   minify(src('graphics2d.js'), 'src/graphics2d.js'));
+// The zip library alone (sh3djs/tsconfig.worker.json), which the recorder's worker imports before recorderworker.min.js
+write('zip.min.js',
+  licenceHeader('SweetHome3DJSApplication.js', 19, 'zip.min.js'),
+  minify(read(zipPath), 'zip.js (the zip library of src/core/lib/zip)'));
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
   minify(Buffer.concat(RECORDER_WORKER_SOURCES.map(src)), 'recorderworker.js (URLContent.js + HomeRecorder.js)'));

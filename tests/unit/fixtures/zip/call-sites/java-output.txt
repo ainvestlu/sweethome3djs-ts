@@ -1,0 +1,55 @@
+# What OpenJDK 21's java.util.zip reads from each archive beside this file (tests/unit/support/zip-call-site-cases.mjs makes them): ZipFile (name, isDirectory,
+# the bytes read or the exception) and ZipInputStream ("stream": what DefaultHomeInputStream of bb90e71 reads homes with; it checks the CRC-32 and the size
+# against the header, ZipFile does not). Used by tests/unit/core/ZipCallSites.test.mjs (defects 571-576). Regenerate (from the repo root):
+#   node tests/unit/support/zip-call-site-cases.mjs && cd tests/unit/fixtures/zip/call-sites && sed -n 's/^#java: \{0,1\}//p' java-output.txt > /tmp/CallSites.java \
+#     && (sed -n '/^#/p' java-output.txt; java /tmp/CallSites.java *.zip) > java-output.new && mv java-output.new java-output.txt
+#java: import java.io.*;
+#java: import java.util.*;
+#java: import java.util.zip.*;
+#java: 
+#java: public class CallSites {
+#java:   public static void main(String[] args) throws Exception {
+#java:     for (String file : args) {
+#java:       try (ZipFile zip = new ZipFile(new File(file))) {
+#java:         for (Enumeration<? extends ZipEntry> entries = zip.entries(); entries.hasMoreElements(); ) {
+#java:           ZipEntry entry = entries.nextElement();
+#java:           String result;
+#java:           try (InputStream in = zip.getInputStream(entry)) {
+#java:             result = "read " + in.readAllBytes().length + " bytes";
+#java:           } catch (IOException e) {
+#java:             result = e.getClass().getName() + ": " + e.getMessage();
+#java:           }
+#java:           System.out.println(file + "\t" + entry.getName() + "\tdirectory=" + entry.isDirectory() + "\t" + result);
+#java:         }
+#java:       } catch (ZipException e) {
+#java:         System.out.println(file + "\tZipException\t" + e.getMessage());
+#java:       }
+#java:       // the stream reader, which Sweet Home 3D's HomeFileRecorder reads homes with (DefaultHomeInputStream), checks sizes and CRC-32
+#java:       try (ZipInputStream in = new ZipInputStream(new FileInputStream(file))) {
+#java:         for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
+#java:           String result;
+#java:           try {
+#java:             result = "read " + in.readAllBytes().length + " bytes";
+#java:           } catch (IOException e) {
+#java:             result = e.getClass().getName() + ": " + e.getMessage();
+#java:           }
+#java:           System.out.println(file + "\tstream\t" + entry.getName() + "\t" + result);
+#java:         }
+#java:       } catch (IOException e) {
+#java:         System.out.println(file + "\tstream\t" + e.getClass().getName() + ": " + e.getMessage());
+#java:       }
+#java:     }
+#java:   }
+#java: }
+bad-crc.zip	Home.xml	directory=false	read 53 bytes
+bad-crc.zip	stream	Home.xml	java.util.zip.ZipException: invalid entry CRC (expected 0x43548a50 but got 0x190ed00a)
+bad-crc.zip	stream	java.util.zip.ZipException: invalid entry CRC (expected 0x43548a50 but got 0x190ed00a)
+bad-size.zip	Home.xml	directory=false	read 53 bytes
+bad-size.zip	stream	Home.xml	java.util.zip.ZipException: invalid entry size (expected 50 but got 53 bytes)
+bad-size.zip	stream	java.util.zip.ZipException: invalid entry size (expected 50 but got 53 bytes)
+dos-directory-bit.zip	model.obj	directory=false	read 32 bytes
+dos-directory-bit.zip	stream	model.obj	read 32 bytes
+has-own-property.zip	hasOwnProperty	directory=false	read 1 bytes
+has-own-property.zip	a.obj	directory=false	read 32 bytes
+has-own-property.zip	stream	hasOwnProperty	read 1 bytes
+has-own-property.zip	stream	a.obj	read 32 bytes
