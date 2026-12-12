@@ -27,7 +27,7 @@
  * @author Emmanuel Puybaret
  */
 var ShapeTools = {
-    parsedShapes : {}
+    parsedShapes : new Map()
 };
 
 /**
@@ -143,7 +143,7 @@ ShapeTools.getShape = function(points, closedPath, transform) {
     return path;
   } else {
     var svgPathShape = points;
-    var shape2D = ShapeTools.parsedShapes [svgPathShape];
+    var shape2D = ShapeTools.parsedShapes.get(svgPathShape);
     if (!shape2D) {
       shape2D = new java.awt.geom.Rectangle2D.Float(0, 0, 1, 1);
       try {
@@ -151,7 +151,7 @@ ShapeTools.getShape = function(points, closedPath, transform) {
       } catch (ex) {
         // Keep default value if the path is incorrect
       }
-      ShapeTools.parsedShapes[svgPathShape] = shape2D;
+      ShapeTools.parsedShapes.set(svgPathShape, shape2D);
     }
     return shape2D;
   }

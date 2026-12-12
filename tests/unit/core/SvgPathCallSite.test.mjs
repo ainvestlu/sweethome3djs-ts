@@ -92,3 +92,16 @@ test('an absolute arc starts where Batik\'s does, to the last bit: the vendored 
     assert.deepEqual(segments(text), fixtureRows.get(text), text);
   }
 });
+
+test('a cut-out shape text named like a member of Object.prototype is a text like any other: the unit square, parsed once (defect 592)', () => {
+  // ShapeTools.parsedShapes is a java.util.WeakHashMap keyed by the text (j3d/ShapeTools.java:44, 151, 159 at bb90e71); a plain object answered the
+  // inherited function for `constructor`, `toString` and `hasOwnProperty`, and `__proto__` set the prototype: the piece's shape was a
+  // function and its cut-out threw a TypeError. None of these texts is a path: Batik's parser refuses each, and the fallback is
+  // Rectangle2D.Float(0, 0, 1, 1) (the catch of ShapeTools.getShape).
+  for (const text of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf']) {
+    const shape = ShapeTools.getShape(text);
+    assert.ok(shape instanceof page.java.awt.geom.Rectangle2D.Float, text);
+    assert.deepEqual(segments(text), ['M:00000000,00000000', 'L:3f800000,00000000', 'L:3f800000,3f800000', 'L:00000000,3f800000', 'L:00000000,00000000', 'Z:'], text);
+    assert.equal(ShapeTools.getShape(text), shape, `${text} is cached`);
+  }
+});
