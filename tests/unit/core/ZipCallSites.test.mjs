@@ -579,3 +579,37 @@ test('a home the zip writer refuses is reported by homeError while the home stay
   assert.equal(told, 'error ZipException: zip: the entries hold more than the 268435456 bytes a reader allows');
   assert.equal(home.getName(), null, 'the home keeps its state: nothing was recorded as saved');
 });
+
+test('a worker that throws while it saves is reported by homeError, and its listeners are removed (defect 590)', async () => {
+  const savePage = newPage(true);
+  // a Worker stub: it never answers; it throws, as a worker whose script threw does (an `error` event with the exception's message)
+  const workers = [];
+  savePage.Worker = class {
+    constructor() {
+      this.listeners = { message: [], error: [] };
+      workers.push(this);
+    }
+
+    addEventListener(name, listener) {
+      this.listeners[name].push(listener);
+    }
+
+    removeEventListener(name, listener) {
+      this.listeners[name] = this.listeners[name].filter((candidate) => candidate !== listener);
+    }
+
+    postMessage() {}
+    terminate() {}
+  };
+  savePage.URL = { createObjectURL: () => 'blob:worker' };
+  savePage.document.getElementById = () => null;
+  const told = await new Promise((resolve) => {
+    new savePage.HomeRecorder({ writeDataType: 'uint8array', writeHomeWithWorker: true }).writeHome(new savePage.Home(250), 'worker.sh3x',
+      { homeSaved: () => resolve('saved'), homeError: (status, error) => resolve(`error ${error}`) });
+    assert.equal(workers.length, 1);
+    assert.equal(workers[0].listeners.error.length, 1);
+    workers[0].listeners.error[0]({ message: 'Uncaught ZipException: zip: too much' });
+  });
+  assert.equal(told, 'error Uncaught ZipException: zip: too much');
+  assert.deepEqual(workers[0].listeners, { message: [], error: [] });
+});

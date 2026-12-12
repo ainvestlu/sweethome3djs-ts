@@ -663,8 +663,17 @@ HomeRecorder.prototype.writeHomeToZip = function(home, homeName, homeContents, s
       this.writeHomeWorker = new Worker(URL.createObjectURL(blob));
     }
     var recorder = this;
+    var workerErrorListener = function(ev) {
+        // The worker threw: nothing else will come from it
+        recorder.writeHomeWorker.removeEventListener("message", workerListener);
+        recorder.writeHomeWorker.removeEventListener("error", workerErrorListener);
+        if (observer.homeError !== undefined) {
+          observer.homeError(ev, ev.message);
+        }
+      };
     var workerListener = function(ev) {
         recorder.writeHomeWorker.removeEventListener("message", workerListener);
+        recorder.writeHomeWorker.removeEventListener("error", workerErrorListener);
         if (ev.data.error) {
           if (ev.data.error === "indexedDB unavailable") {
             console.warn("Can't use worker to save home");
@@ -679,6 +688,7 @@ HomeRecorder.prototype.writeHomeToZip = function(home, homeName, homeContents, s
         }
       };
     this.writeHomeWorker.addEventListener("message", workerListener);
+    this.writeHomeWorker.addEventListener("error", workerErrorListener);
   
     var homeContentTypes = new Array(homeContents.length);
     for (var i = 0; i < homeContents.length; i++) {
