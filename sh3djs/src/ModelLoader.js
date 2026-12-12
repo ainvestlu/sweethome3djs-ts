@@ -148,12 +148,24 @@ ModelLoader.prototype.parseNextWaitingEntry = function() {
     for (var key in this.waitingParsedEntries) {
       if (this.waitingParsedEntries.hasOwnProperty(key)) {
         var parsedEntry = this.waitingParsedEntries [key];
+        // Remove parsed entry from waiting list before reading it, so that an entry that can't be read is never met again
+        delete this.waitingParsedEntries [key];
         var modelEntryName = parsedEntry.modelEntry.name;
-        // Get model content to parse
-        var modelContent = this.getModelContent(parsedEntry.modelEntry);
-        parsedEntry.loadingModelObserver.progression(ModelLoader.READING_MODEL, modelEntryName, 1);
+        var modelContent;
         var modelContext = {};
-        this.parseDependencies(modelContent, modelEntryName, parsedEntry.zip, modelContext);
+        try {
+          // Get model content to parse
+          modelContent = this.getModelContent(parsedEntry.modelEntry);
+          parsedEntry.loadingModelObserver.progression(ModelLoader.READING_MODEL, modelEntryName, 1);
+          this.parseDependencies(modelContent, modelEntryName, parsedEntry.zip, modelContext);
+        } catch (ex) {
+          // Tell only the observer of this entry, then go on with the next waiting one
+          if (parsedEntry.loadingModelObserver.modelError !== undefined) {
+            parsedEntry.loadingModelObserver.modelError(ex);
+          }
+          this.parseNextWaitingEntry();
+          break;
+        }
         var loader = this;
         // Post future work (avoid worker because the amount of data to transfer back and forth slows the program) 
         setTimeout(
@@ -169,8 +181,6 @@ ModelLoader.prototype.parseNextWaitingEntry = function() {
             }, 0);
         
         this.parserBusy = true;
-        // Remove parsed entry from waiting list
-        delete this.waitingParsedEntries [key];
         break;
       }
     }
@@ -205,20 +215,25 @@ ModelLoader.prototype.loadTextureImages = function(node, images, zip, zipUrl, sy
           images [imageEntryName] = image;
           
           var loader = function() {
-            var imageEntry = zip.entry(decodeURIComponent(imageEntryName));
-            if (imageEntry !== null) {
-              var imageData = imageEntry.binary();
-              var base64Image = btoa(imageData);
-              var extension = imageEntryName.substring(imageEntryName.lastIndexOf('.') + 1).toLowerCase();
-              var mimeType = ZIPTools.isJPEGImage(imageData)
-                  ? "image/jpeg" 
-                  : (ZIPTools.isPNGImage(imageData) 
-                      ? "image/png"
-                      : ("image/" + extension));
-              // Detect quickly if a PNG image use transparency
-              image.transparent = ZIPTools.isTransparentImage(imageData);
-              image.src = "data:" + mimeType + ";base64," + base64Image;
-            } else {
+            try {
+              var imageEntry = zip.entry(decodeURIComponent(imageEntryName));
+              if (imageEntry !== null) {
+                var imageData = imageEntry.binary();
+                var base64Image = btoa(imageData);
+                var extension = imageEntryName.substring(imageEntryName.lastIndexOf('.') + 1).toLowerCase();
+                var mimeType = ZIPTools.isJPEGImage(imageData)
+                    ? "image/jpeg" 
+                    : (ZIPTools.isPNGImage(imageData) 
+                        ? "image/png"
+                        : ("image/" + extension));
+                // Detect quickly if a PNG image use transparency
+                image.transparent = ZIPTools.isTransparentImage(imageData);
+                image.src = "data:" + mimeType + ";base64," + base64Image;
+              } else {
+                appearance.setTextureImage(null);
+              }
+            } catch (ex) {
+              // A damaged texture entry gives no texture, as a missing one does (the model and the queue go on)
               appearance.setTextureImage(null);
             }
           };

@@ -15,8 +15,12 @@
 //     the first and lost the second;
 // 575 only a name ending with a slash is a folder (java.util.zip.ZipEntry.isDirectory), where JSZip also took the DOS directory bit of the
 //     external attributes for one and hid the file from every search;
-// 576 an entry whose inflated size or CRC-32 is not its header's is refused when it is read (java.util.zip.ZipInputStream, which reads homes
-//     in Sweet Home 3D: "invalid entry CRC", "invalid entry size"), where JSZip returned the damaged data.
+// 576 an entry whose inflated size or CRC-32 is not its header's is refused when it is read, where JSZip returned the damaged data. Ruling
+//     L1-F, not Java's behaviour: java.util.zip.ZipInputStream refuses it ("invalid entry CRC", "invalid entry size") but Sweet Home 3D's
+//     DefaultHomeInputStream falls back to ZipFile (no check) and offers to open the damaged home; the JS edition has no such path.
+// 577 a model that cannot be read (here: a damaged entry) is reported to its own observer and leaves the loader's queue, so the models loaded
+//     after it on the same loader still load (async path of ModelLoader); a damaged texture gives no texture, as a missing one does;
+//     the same for a content a save cannot write: HomeRecorder reports it instead of leaving the save unfinished (contentError);
 // Not defects: a valid UTF-8 name without the flag reads as UTF-8 in both (the test below passes with JSZip too), and the layout the writer
 // gives (the UTF-8 flag always set, the date given as UTC, the entries stored when deflate is not smaller) changes nothing a reader sees.
 import assert from 'node:assert/strict';
@@ -86,6 +90,9 @@ function newPage(digests = false) {
       };
       context.XMLHttpRequest.DONE = 4;
       context.Blob = Blob;
+      context.setTimeout = setTimeout;
+      // ModelLoader makes an Image for each texture of a model
+      context.Image = class { addEventListener() {} };
       // ContentDigestManager computes the SHA-1 of what it saves with the page's window.crypto.subtle
       context.window = context;
       context.btoa = (binary) => Buffer.from(binary, 'latin1').toString('base64');
@@ -275,8 +282,8 @@ test('an entry with the DOS directory bit but no trailing slash is a file (defec
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Defect 576
 
-test('a home whose Home.xml does not match its CRC-32 or its size is refused when it is read, as java.util.zip refuses it (defect 576)', () => {
-  // call-sites/java-output.txt (the stream lines): "invalid entry CRC", "invalid entry size"
+test('a home whose Home.xml does not match its CRC-32 or its size is refused when it is read (defect 576, ruling L1-F)', () => {
+  // call-sites/java-output.txt: ZipInputStream says "invalid entry CRC" / "invalid entry size", ZipFile reads the bytes; we refuse (ruling L1-F)
   for (const [file, message] of [['bad-crc', /^ZipException: zip: entry 'Home.xml' does not match its CRC-32$/], ['bad-size', /^ZipException: deflate: .*declared size/]]) {
     assert.deepEqual(CALL_SITE_CASES[file], fixture(`call-sites/${file}.zip`));
     const result = readHome(serve(fixture(`call-sites/${file}.zip`)));
@@ -447,4 +454,91 @@ test('dist/lib/zip.min.js, which the recorder worker imports, holds the zip libr
   })()`, worker);
   const text = vm.runInContext('(function(bytes) { return ZipArchive.read(new Uint8Array(bytes)).entry("Home.xml").text(); })', worker)(Array.from(bytes));
   assert.equal(text, '<home name="ñ"/>');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Defect 577 (fix round 1 of phase C)
+
+const CORRUPT_OBJ = Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
+const TEXTURED_OBJ = Buffer.from('mtllib m.mtl\nusemtl t\nv 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n');
+const TEXTURE_MTL = Buffer.from('newmtl t\nmap_Kd tex.png\n');
+const TEXTURE_PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 1, 2, 3, 4, 5]);
+
+/** The appearances of the shapes of a scene */
+function appearances(node) {
+  if (node instanceof page.Group3D) {
+    return Array.from(node.children, appearances).flat();
+  }
+  return node instanceof page.Shape3D ? [node.getAppearance()] : [];
+}
+
+/** Loads each url with `loader` asynchronously, one after the other as the editor does; resolves with what each observer was told */
+function loadAllAsync(loader, urls) {
+  const told = [];
+  for (const url of urls) {
+    loader.load(url, false, {
+      modelLoaded: (scene) => told.push([url, 'loaded', scene]),
+      modelError: (error) => told.push([url, `error: ${error.message}`]),
+      progression() {},
+    });
+  }
+  return new Promise((resolve) => setTimeout(() => resolve(told), 100));
+}
+
+test('a damaged model reports its own error, then the models after it on the same loader still load (defect 577)', async () => {
+  // call-sites/java-output.txt: ZipInputStream refuses a CRC-32 that is not the header's; with JSZip nothing was checked and all three loaded
+  const bad = serve(zipOf([{ name: 'm.obj', data: CORRUPT_OBJ, crc: crc32(CORRUPT_OBJ) ^ 1 }]));
+  const good = serve(zipOf([{ name: 'm.obj', data: CORRUPT_OBJ }]));
+  const good2 = serve(zipOf([{ name: 'm.obj', data: CORRUPT_OBJ }]));
+  const loader = new page.OBJLoader();
+  const told = await loadAllAsync(loader, [bad, good, good2]);
+  assert.deepEqual(told.map(([url, outcome]) => [url, outcome]),
+    [[bad, "error: zip: entry 'm.obj' does not match its CRC-32"], [good, 'loaded'], [good2, 'loaded']]);
+  assert.equal(Object.keys(loader.waitingParsedEntries).length, 0, 'the queue is empty');
+  assert.equal(loader.parserBusy, false);
+});
+
+test('a damaged texture gives no texture and does not stop the loader, a good one is loaded (defect 577)', async () => {
+  const model = (crc) => zipOf([{ name: 'm.obj', data: TEXTURED_OBJ }, { name: 'm.mtl', data: TEXTURE_MTL }, { name: 'tex.png', data: TEXTURE_PNG, crc }]);
+  const bad = serve(model(crc32(TEXTURE_PNG) ^ 1));
+  const good = serve(model(crc32(TEXTURE_PNG)));
+  const loader = new page.OBJLoader();
+  const uncaught = [];
+  const listener = (error) => uncaught.push(error.message);
+  process.on('uncaughtException', listener);
+  let told;
+  try {
+    told = await loadAllAsync(loader, [bad, good]);
+  } finally {
+    process.off('uncaughtException', listener);
+  }
+  assert.deepEqual(uncaught, []);
+  assert.deepEqual(told.map(([url, outcome]) => [url, outcome]), [[bad, 'loaded'], [good, 'loaded']]);
+  assert.deepEqual(Array.from(appearances(told[0][2]), (appearance) => appearance.getTextureImage()), [null]);
+  assert.equal(appearances(told[1][2]).length, 1);
+  assert.notEqual(appearances(told[1][2])[0].getTextureImage(), null);
+  assert.equal(loader.parserBusy, false);
+});
+
+test('a content the zip writer refuses is reported by the save, which does not stay unfinished (defect 577)', async () => {
+  const savePage = newPage(true);
+  const home = new savePage.Home(250);
+  const piece = new savePage.HomePieceOfFurniture('piece-1', catalogPiece(savePage, { id: 'x#stool', name: 'Stool', width: 35, depth: 35, height: 65 }));
+  home.addPieceOfFurniture(piece);
+  for (const content of [piece.getIcon(), piece.getPlanIcon(), piece.getModel()]) {
+    ARCHIVES.set(content.getURL(), Buffer.from('content'));
+  }
+  // ZipWriter.add refuses what a zip cannot hold (65 535 entries, 4 GiB in all): the writer of the page is made to refuse every entry but Home.xml
+  const add = savePage.ZipWriter.prototype.add;
+  savePage.ZipWriter.prototype.add = function(name, data, level) {
+    if (name !== 'Home.xml') {
+      throw new savePage.ZipException('zip: too much');
+    }
+    add.call(this, name, data, level);
+  };
+  const told = await new Promise((resolve) => {
+    new savePage.HomeRecorder({ writeDataType: 'uint8array' }).writeHome(home, 'refused.sh3x',
+      { homeSaved: () => resolve('saved'), homeError: (status, error) => resolve(`error ${status.constructor.name}: ${error}`) });
+  });
+  assert.equal(told, 'error ZipException: zip: too much');
 });

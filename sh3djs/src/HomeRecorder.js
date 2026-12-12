@@ -1018,7 +1018,12 @@ HomeRecorder.prototype.writeZipEntry = function(zipOut, compressionLevel, entryN
           request.open("GET", url, true);
           request.responseType = "arraybuffer";
           request.addEventListener("load", function() {
-              zipOut.add(entryName, request.response, compressionLevel);
+              try {
+                zipOut.add(entryName, request.response, compressionLevel);
+              } catch (ex) {
+                contentObserver.contentError(ex, ex.message);
+                return;
+              }
               contentObserver.contentSaved(content);
             });
           request.send();
