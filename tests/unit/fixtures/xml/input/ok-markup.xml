@@ -1,0 +1,12 @@
+<?xml version='1.0' standalone='yes'?>
+<!-- prolog comment -->
+<?prolog instruction?>
+<root>
+  a<!-- inside --> b <![CDATA[<c> & ]] ]]> d<?pi data here?>e<?empty?>f<![CDATA[]]>g
+  <child><!-- only a comment --></child>
+  <child>x<![CDATA[y]]>z</child>
+  <?pi after?>
+</root>
+<!-- epilog comment -->
+<?epilog?>
+

@@ -640,22 +640,6 @@ declare class PropertyChangeEvent extends EventObject {
     public getPropertyName(): string;
 }
 
-declare class DefaultHandler {}
-
-interface Attributes {
-    getLength(): number;
-
-    getQName(index: number): string;
-
-    getValue(index: number): string;
-}
-
-declare class SAXException extends Error {
-    public constructor(message: string);
-
-    public constructor(message: string, cause: Error);
-}
-
 declare class UserPreferences {
     /** Returns the patterns catalog available to fill plan areas (UserPreferences.js), null when none was set. */
     getPatternsCatalog(): PatternsCatalog | null;

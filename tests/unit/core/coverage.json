@@ -131,6 +131,138 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/xml/Attributes.ts": {
+    "lines": {
+      "covered": 53,
+      "total": 53
+    },
+    "branches": {
+      "covered": 16,
+      "total": 16
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/xml/DefaultHandler.ts": {
+    "lines": {
+      "covered": 86,
+      "total": 86
+    },
+    "branches": {
+      "covered": 24,
+      "total": 24
+    },
+    "functions": {
+      "covered": 23,
+      "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/xml/SAXException.ts": {
+    "lines": {
+      "covered": 25,
+      "total": 25
+    },
+    "branches": {
+      "covered": 3,
+      "total": 4
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/xml/XmlReader.ts": {
+    "lines": {
+      "covered": 374,
+      "total": 374
+    },
+    "branches": {
+      "covered": 158,
+      "total": 158
+    },
+    "functions": {
+      "covered": 23,
+      "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
       "covered": 86,
