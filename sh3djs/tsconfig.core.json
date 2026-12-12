@@ -6,6 +6,12 @@
     "newLine": "LF"
   },
   "files": [
+    "src/core/lib/vecmath/mat3.ts",
+    "src/core/lib/vecmath/mat4.ts",
+    "src/core/lib/vecmath/quat.ts",
+    "src/core/lib/vecmath/vec2.ts",
+    "src/core/lib/vecmath/vec3.ts",
+    "src/core/lib/vecmath/vec4.ts",
     "src/core/types/sweethome3djs.d.ts",
     "src/core/types/j4ts-awtgeom.d.ts",
     "src/core/types/j4ts-swingundo.d.ts",

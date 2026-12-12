@@ -131,6 +131,204 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/vecmath/mat3.ts": {
+    "lines": {
+      "covered": 145,
+      "total": 145
+    },
+    "branches": {
+      "covered": 14,
+      "total": 14
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/vecmath/mat4.ts": {
+    "lines": {
+      "covered": 341,
+      "total": 341
+    },
+    "branches": {
+      "covered": 36,
+      "total": 36
+    },
+    "functions": {
+      "covered": 21,
+      "total": 21
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/vecmath/quat.ts": {
+    "lines": {
+      "covered": 19,
+      "total": 19
+    },
+    "branches": {
+      "covered": 1,
+      "total": 1
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/vecmath/vec2.ts": {
+    "lines": {
+      "covered": 17,
+      "total": 17
+    },
+    "branches": {
+      "covered": 1,
+      "total": 1
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/vecmath/vec3.ts": {
+    "lines": {
+      "covered": 196,
+      "total": 196
+    },
+    "branches": {
+      "covered": 28,
+      "total": 28
+    },
+    "functions": {
+      "covered": 22,
+      "total": 22
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/vecmath/vec4.ts": {
+    "lines": {
+      "covered": 36,
+      "total": 36
+    },
+    "branches": {
+      "covered": 5,
+      "total": 5
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
       "covered": 86,
