@@ -3,6 +3,8 @@
   "sh3djs/src/core/io/HomeXMLHandler.ts",
   "sh3djs/src/core/io/ObjectXMLExporter.ts",
   "sh3djs/src/core/io/XMLWriter.ts",
+  "sh3djs/src/core/lib/decimal/BigDecimal.ts",
+  "sh3djs/src/core/lib/decimal/RoundingMode.ts",
   "sh3djs/src/core/model/AspectRatio.ts",
   "sh3djs/src/core/model/BackgroundImage.ts",
   "sh3djs/src/core/model/Baseboard.ts",

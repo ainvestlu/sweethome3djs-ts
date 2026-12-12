@@ -131,6 +131,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/decimal/BigDecimal.ts": {
+    "lines": {
+      "covered": 359,
+      "total": 359
+    },
+    "branches": {
+      "covered": 159,
+      "total": 161
+    },
+    "functions": {
+      "covered": 23,
+      "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 2
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/decimal/RoundingMode.ts": {
+    "lines": {
+      "covered": 16,
+      "total": 16
+    },
+    "branches": {
+      "covered": 3,
+      "total": 4
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
       "covered": 86,

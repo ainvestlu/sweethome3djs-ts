@@ -61,13 +61,23 @@ declare class IndexOutOfBoundsException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.ArithmeticException(String) (src/core.js), which java.math.BigDecimal throws:
+ * <code>new</code> gives an Error, an instance of this bridge, with the Java classes in <code>__classes</code>.
+ */
+declare class ArithmeticException extends Error {
+    public constructor(message: string);
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.NumberFormatException(String) (src/core.js), which
  * <code>Float.parseFloat</code> throws: <code>new</code> gives an Error, an instance of this bridge, with the Java classes in
  * <code>__classes</code> (IllegalArgumentException's, NumberFormatException after Throwable). Not an instance of the
  * IllegalArgumentException bridge.
  */
 declare class NumberFormatException extends Error {
-    public constructor(message: string);
+    public constructor(message?: string);
+    /** The exception that caused this one, set by <code>java.math.BigDecimal</code>'s parse (the ArrayIndexOutOfBoundsException of its array read). */
+    public cause?: unknown;
 }
 
 /**
@@ -344,10 +354,21 @@ declare namespace Integer {
  * The browser's ES2020 BigInt, which the ES5 library the core is compiled with does not declare: the exact Java longs of
  * <code>Math.roundToLong</code> (src/core.js) and their arithmetic.
  */
-declare function BigInt(value: number): bigint;
+declare function BigInt(value: number | string): bigint;
 declare namespace BigInt {
     /** Returns <code>value</code> wrapped to a signed integer of <code>bits</code> bits: Java's long overflow for 64. */
     function asIntN(bits: number, value: bigint): bigint;
+}
+
+/**
+ * A bridge to the JavaScript implementation of <code>Character.digit(char, int)</code> (src/core.js): the value of the char
+ * <code>c</code> (the first one of the string) as a digit of <code>radix</code>, ASCII, full width and the decimal digits of other
+ * scripts included, or -1.
+ */
+declare function characterDigit(c: string, radix: number): number;
+declare namespace characterDigit {
+    /** Returns <code>true</code> when the char <code>c</code> is a decimal digit of Unicode, as <code>Character.isDigit(char)</code>. */
+    function isDecimal(c: string): boolean;
 }
 
 /**

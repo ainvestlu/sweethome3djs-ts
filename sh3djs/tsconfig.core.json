@@ -6,6 +6,8 @@
     "newLine": "LF"
   },
   "files": [
+    "src/core/lib/decimal/RoundingMode.ts",
+    "src/core/lib/decimal/BigDecimal.ts",
     "src/core/types/sweethome3djs.d.ts",
     "src/core/types/j4ts-awtgeom.d.ts",
     "src/core/types/j4ts-swingundo.d.ts",
