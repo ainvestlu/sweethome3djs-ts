@@ -7,10 +7,9 @@
 namespace java {
     export namespace math {
         /**
-         * Immutable, arbitrary-precision signed decimal numbers, with the members of java.math.BigDecimal the editor calls: the
-         * constructors, <code>add</code>, <code>subtract</code>, <code>multiply</code>, <code>divide(BigDecimal)</code> (exact),
-         * <code>setScale(int, RoundingMode.HALF_UP)</code>, <code>compareTo</code>, <code>equals</code> (scale sensitive),
-         * <code>scale</code>, <code>unscaledValue</code>, <code>toString</code> and <code>doubleValue</code>.
+         * Immutable, arbitrary-precision signed decimal numbers, with the members of java.math.BigDecimal the core and the page reach
+         * (a price's and a VAT percentage's parse, the VAT arithmetic of a piece and a group, the percentage spinner, a price's scale in
+         * its currency, the XML and preferences texts). The value is an unscaled integer (a BigInt) and a scale, as Java's.
          */
         export class BigDecimal {
             public static readonly __class: string = "java.math.BigDecimal";
@@ -19,9 +18,9 @@ namespace java {
 
             private static readonly MIN_SCALE: number = -2147483648;
 
-            private readonly unscaled: bigint;
+            private unscaled: bigint;
 
-            private readonly scaleValue: number;
+            private scaleValue: number;
 
             /**
              * Creates a BigDecimal from its decimal text, as <code>new BigDecimal(String)</code> reads it (the char[] constructor of OpenJDK
@@ -32,20 +31,18 @@ namespace java {
              * empty, gives Java's NumberFormatException without a message, whose cause is the ArrayIndexOutOfBoundsException of its array
              * read. Zero has no sign.
              */
-            public constructor(text: string);
-            /**
-             * Creates a BigDecimal from its unscaled value and its scale: <code>unscaledValue * 10^-scale</code>.
-             */
-            public constructor(unscaledValue: bigint, scale: number);
-            public constructor(value: string | bigint, scale: number = 0) {
-                if (typeof value === "string") {
-                    const parsed = BigDecimal.parse(value);
-                    this.unscaled = parsed.unscaled;
-                    this.scaleValue = parsed.scale;
-                } else {
-                    this.unscaled = value;
-                    this.scaleValue = scale;
-                }
+            public constructor(text: string) {
+                const parsed = BigDecimal.parse(text);
+                this.unscaled = parsed.unscaled;
+                this.scaleValue = parsed.scale;
+            }
+
+            /** Returns the number <code>unscaled * 10^-scale</code> (Java's BigDecimal(BigInteger, int), which only the arithmetic here needs). */
+            private static of(unscaled: bigint, scale: number): BigDecimal {
+                const value = new BigDecimal("0");
+                value.unscaled = unscaled;
+                value.scaleValue = scale;
+                return value;
             }
 
             /** The unscaled value and the scale of <code>new BigDecimal(text)</code> (java.math.BigDecimal(char[], int, int, MathContext)). */
@@ -184,27 +181,16 @@ namespace java {
                 return this.scaleValue;
             }
 
-            /** Returns the unscaled value of this BigDecimal. */
-            public unscaledValue(): bigint {
-                return this.unscaled;
-            }
-
             /** Returns <code>this + augend</code>, its scale the larger of the two scales. */
             public add(augend: BigDecimal): BigDecimal {
                 const scale = Math.max(this.scaleValue, augend.scaleValue);
-                return new BigDecimal(this.alignedTo(scale) + augend.alignedTo(scale), scale);
-            }
-
-            /** Returns <code>this - subtrahend</code>, its scale the larger of the two scales. */
-            public subtract(subtrahend: BigDecimal): BigDecimal {
-                const scale = Math.max(this.scaleValue, subtrahend.scaleValue);
-                return new BigDecimal(this.alignedTo(scale) - subtrahend.alignedTo(scale), scale);
+                return BigDecimal.of(this.alignedTo(scale) + augend.alignedTo(scale), scale);
             }
 
             /** Returns <code>this * multiplicand</code>, its scale the sum of the two scales; one out of an int throws ArithmeticException (except from zero). */
             public multiply(multiplicand: BigDecimal): BigDecimal {
                 const scale = this.checkScale(this.scaleValue + multiplicand.scaleValue);
-                return new BigDecimal(this.unscaled * multiplicand.unscaled, scale);
+                return BigDecimal.of(this.unscaled * multiplicand.unscaled, scale);
             }
 
             /**
@@ -219,7 +205,7 @@ namespace java {
                 }
                 const preferredScale = this.scaleValue - divisor.scaleValue;
                 if (this.unscaled === zero) {
-                    return new BigDecimal(zero, Math.min(Math.max(preferredScale, BigDecimal.MIN_SCALE), BigDecimal.MAX_SCALE));
+                    return BigDecimal.of(zero, Math.min(Math.max(preferredScale, BigDecimal.MIN_SCALE), BigDecimal.MAX_SCALE));
                 }
                 const dividendPrecision = BigDecimal.precisionOf(this.unscaled);
                 const divisorPrecision = BigDecimal.precisionOf(divisor.unscaled);
@@ -252,20 +238,21 @@ namespace java {
                 if (scale > BigDecimal.MAX_SCALE || scale < BigDecimal.MIN_SCALE) {
                     throw new ArithmeticException(nonTerminating);
                 }
-                return new BigDecimal(this.unscaled * BigDecimal.powerOfTen(extraDigits) / divisor.unscaled, scale);
+                return BigDecimal.of(this.unscaled * BigDecimal.powerOfTen(extraDigits) / divisor.unscaled, scale);
             }
 
             /**
              * Returns this number with the scale <code>newScale</code>, its unscaled value multiplied by a power of ten, or divided by one
-             * and rounded half up (ties away from zero), as <code>setScale(newScale, RoundingMode.HALF_UP)</code>.
+             * and rounded half up (ties away from zero), as <code>setScale(newScale, RoundingMode.HALF_UP)</code>. Java's signature is kept:
+             * RoundingMode holds HALF_UP only, so the result is always rounded half up.
              */
             public setScale(newScale: number, roundingMode: RoundingMode): BigDecimal {
                 if (newScale === this.scaleValue) {
                     return this;
                 } else if (newScale > this.scaleValue) {
-                    return new BigDecimal(this.unscaled * BigDecimal.powerOfTen(newScale - this.scaleValue), newScale);
+                    return BigDecimal.of(this.unscaled * BigDecimal.powerOfTen(newScale - this.scaleValue), newScale);
                 }
-                return new BigDecimal(BigDecimal.divideAndRound(this.unscaled, BigDecimal.powerOfTen(this.scaleValue - newScale)), newScale);
+                return BigDecimal.of(BigDecimal.divideAndRound(this.unscaled, BigDecimal.powerOfTen(this.scaleValue - newScale)), newScale);
             }
 
             /**
@@ -321,6 +308,22 @@ namespace java {
                 const mantissa = digits.length > 1 ? digits.charAt(0) + "." + digits.substring(1) : digits;
                 // Java writes no exponent for an adjusted exponent of 0, which this notation never has (a negative scale or a number below 10^-6)
                 return sign + mantissa + "E" + (adjusted > 0 ? "+" : "") + adjusted;
+            }
+
+            /**
+             * Returns the string of this number with no exponent, as <code>BigDecimal.toPlainString</code> writes it: zeros appended for
+             * a negative scale (zero is "0"), the point placed by the scale otherwise.
+             */
+            public toPlainString(): string {
+                const digits = String(BigDecimal.abs(this.unscaled));
+                const sign = this.unscaled < BigInt(0) ? "-" : "";
+                if (this.scaleValue === 0) {
+                    return sign + digits;
+                } else if (this.scaleValue < 0) {
+                    return this.unscaled === BigInt(0) ? "0" : sign + digits + new Array(1 - this.scaleValue).join("0");
+                }
+                const padded = new Array(Math.max(0, this.scaleValue + 1 - digits.length) + 1).join("0") + digits;
+                return sign + padded.substring(0, padded.length - this.scaleValue) + "." + padded.substring(padded.length - this.scaleValue);
             }
 
             /** Returns this number as the double nearest to it (rounded once, as Java 21 does): infinite beyond the doubles' range. */

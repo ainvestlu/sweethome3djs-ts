@@ -2,7 +2,8 @@
 // phase B). Every expected value is printed by OpenJDK 21 from the program in the "#" lines of the fixture it is read from (run with the
 // source launcher; docs/TESTING.md, "The OpenJDK 21 harness"):
 //   decimal-parse.txt (tests/unit/fixtures/java-parse/): 420 texts, new BigDecimal(text): the unscaled value and scale, or the exception
-//   decimal-ops.txt: add, subtract, multiply, divide, compareTo and equals on a grid of 35 values (plus the int limits of the scale)
+//   decimal-ops.txt: add, multiply, divide, compareTo and equals on a grid of 35 values (plus the int limits of the scale)
+//   decimal-plain.txt: toPlainString of 44 values (zero with a scale, 1E+3, 1E-7, ...)
 //   decimal-scale.txt: setScale(n, HALF_UP) of 42 values for the scales -4 to 8
 //   decimal-text.txt: toString and doubleValue of 67 values (1E+3, 1.5E-7, zero with a scale, ...)
 //   decimal-vat.txt: the prices' arithmetic of HomePieceOfFurniture, HomeFurnitureGroup, HomeFurnitureController and HomeFurniturePanel
@@ -23,6 +24,7 @@ const PARSE = lines('../../fixtures/java-parse/decimal-parse.txt');
 const OPS = lines('../../fixtures/decimal/decimal-ops.txt');
 const SCALE = lines('../../fixtures/decimal/decimal-scale.txt');
 const TEXT = lines('../../fixtures/decimal/decimal-text.txt');
+const PLAIN = lines('../../fixtures/decimal/decimal-plain.txt');
 const VAT = lines('../../fixtures/decimal/decimal-vat.txt');
 
 /** A Java class and message as the fixtures print them: the class, a space, the message. */
@@ -30,8 +32,12 @@ const classAndMessage = (text) => {
   const space = text.indexOf(' ');
   return [text.slice(0, space), text.slice(space + 1)];
 };
-/** "unscaled scale toString" of a BigDecimal, as the fixtures print them. */
-const show = (value) => [String(value.unscaledValue()), String(value.scale()), value.toString()].join('\t');
+/** "scale toString" of a BigDecimal: the fixtures also print its unscaled value first, which the public API does not give (without). */
+const show = (value) => [String(value.scale()), value.toString()].join('\t');
+/** The fields of results printed as unscaled, scale, string triples, without each unscaled value, tab-joined. */
+const withoutUnscaled = (fields) => fields.filter((_, i) => i % 3 !== 0).join('\t');
+/** A fixture's result without its unscaled value, the first of three fields when it is a number (the others are an int, a boolean or "!"). */
+const without = (result) => (/^-?\d+\t-?\d+\t/.test(result) ? result.slice(result.indexOf('\t') + 1) : result);
 /** What the operation gives as the fixtures print it, or "!class message" of its exception. */
 const outcome = (operation) => {
   try {
@@ -66,22 +72,15 @@ test('new BigDecimal(text) gives the unscaled value and scale of Java, or its ex
       });
     } else {
       const value = new BigDecimal(text);
-      assert.equal(String(value.unscaledValue()), unscaledOrError, json);
+      // the unscaled value is not public: the text it and the scale make must read back as the same number
       assert.equal(String(value.scale()), scaleOrCause, json);
+      assert.ok(value.equals(new BigDecimal(`${unscaledOrError}E${-Number(scaleOrCause)}`)), json);
     }
   }
 });
 
-test('new BigDecimal(unscaledValue, scale) holds that value and scale', () => {
-  const value = new BigDecimal(BigInt(-12345), 3);
-  assert.equal(value.unscaledValue(), BigInt(-12345));
-  assert.equal(value.scale(), 3);
-  assert.equal(value.toString(), '-12.345');
-  assert.equal(new BigDecimal(BigInt(7), -2).toString(), '7E+2');
-});
-
-test('add, subtract, multiply, divide, compareTo and equals give Java\'s result, scale included (decimal-ops.txt, OpenJDK 21)', () => {
-  assert.equal(OPS.length, 8506);
+test('add, multiply, divide, compareTo and equals give Java\'s result, scale included (decimal-ops.txt, OpenJDK 21)', () => {
+  assert.equal(OPS.length, 7281);
   for (const [operation, left, right, ...expected] of OPS) {
     const want = expected.join('\t');
     const run = () => {
@@ -89,7 +88,7 @@ test('add, subtract, multiply, divide, compareTo and equals give Java\'s result,
       const b = new BigDecimal(right);
       return operation === 'compareTo' ? a.compareTo(b) : operation === 'equals' ? a.equals(b) : a[operation](b);
     };
-    assert.equal(outcome(run), want, `${operation} ${left} ${right}`);
+    assert.equal(outcome(run), without(want), `${operation} ${left} ${right}`);
   }
 });
 
@@ -97,7 +96,7 @@ test('setScale(n, HALF_UP) rounds half away from zero, or appends zeros (decimal
   assert.equal(SCALE.length, 546);
   for (const [text, newScale, ...expected] of SCALE) {
     const value = new BigDecimal(text).setScale(Number(newScale), RoundingMode.HALF_UP);
-    assert.equal(show(value), expected.join('\t'), `${text} ${newScale}`);
+    assert.equal(show(value), without(expected.join('\t')), `${text} ${newScale}`);
   }
 });
 
@@ -110,12 +109,18 @@ test('toString and doubleValue are Java\'s: scientific form, zero with a scale, 
   assert.equal(TEXT.length, 67);
   for (const [text, unscaled, scale, string, bits] of TEXT) {
     const value = new BigDecimal(text);
-    assert.equal(String(value.unscaledValue()), unscaled, text);
     assert.equal(String(value.scale()), scale, text);
     assert.equal(value.toString(), string, text);
     const double = new DataView(new ArrayBuffer(8));
     double.setFloat64(0, value.doubleValue());
     assert.equal(double.getBigUint64(0).toString(16).padStart(16, '0'), bits, text);
+  }
+});
+
+test('toPlainString has no exponent: zeros for a negative scale, "0" for a zero (decimal-plain.txt, OpenJDK 21)', () => {
+  assert.equal(PLAIN.length, 44);
+  for (const [text, plain] of PLAIN) {
+    assert.equal(new BigDecimal(text).toPlainString(), plain, text);
   }
 });
 
@@ -136,25 +141,25 @@ test('the VAT of a piece, a group\'s price, a price in its currency, the percent
       const [price, rate, ...expected] = fields;
       const p = new BigDecimal(price);
       const tax = p.multiply(new BigDecimal(rate)).setScale(p.scale(), RoundingMode.HALF_UP);
-      assert.equal(`${show(tax)}\t${show(p.add(tax))}`, expected.join('\t'), `V ${price} ${rate}`);
+      assert.equal(`${show(tax)}\t${show(p.add(tax))}`, withoutUnscaled(expected), `V ${price} ${rate}`);
     } else if (kind === 'G') {
       // HomeFurnitureGroup.getPrice() (HFG:737-750): the prices added one after the other
       const [prices, ...expected] = fields;
       const sum = prices.split(' ').map((price) => new BigDecimal(price)).reduce((total, price) => total.add(price));
-      assert.equal(show(sum), expected.join('\t'), `G ${prices}`);
+      assert.equal(show(sum), withoutUnscaled(expected), `G ${prices}`);
     } else if (kind === 'C') {
       // HomeFurnitureController (HFC:1988): the scale of the price follows the fraction digits of the currency
       const [price, digits, ...expected] = fields;
-      assert.equal(show(new BigDecimal(price).setScale(Number(digits), RoundingMode.HALF_UP)), expected.join('\t'), `C ${price} ${digits}`);
+      assert.equal(show(new BigDecimal(price).setScale(Number(digits), RoundingMode.HALF_UP)), withoutUnscaled(expected), `C ${price} ${digits}`);
     } else if (kind === 'S') {
       // HomeFurniturePanel (HFP:333): the percentage spinner shows the percentage times 100
       const [rate, ...expected] = fields;
-      assert.equal(show(new BigDecimal(rate).multiply(hundred)), expected.join('\t'), `S ${rate}`);
+      assert.equal(show(new BigDecimal(rate).multiply(hundred)), withoutUnscaled(expected), `S ${rate}`);
     } else {
       // HomeFurniturePanel (HFP:344): a typed percentage divided by 100, exact
       assert.equal(kind, 'D');
       const [rate, ...expected] = fields;
-      assert.equal(outcome(() => new BigDecimal(rate).divide(hundred)), expected.join('\t'), `D ${rate}`);
+      assert.equal(outcome(() => new BigDecimal(rate).divide(hundred)), without(expected.join('\t')), `D ${rate}`);
     }
   }
 });

@@ -133,12 +133,12 @@
   },
   "sh3djs/src/core/lib/decimal/BigDecimal.ts": {
     "lines": {
-      "covered": 359,
-      "total": 359
+      "covered": 362,
+      "total": 362
     },
     "branches": {
-      "covered": 159,
-      "total": 161
+      "covered": 164,
+      "total": 166
     },
     "functions": {
       "covered": 23,
