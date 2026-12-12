@@ -200,9 +200,9 @@ test('JoinedWall(Wall, String, String) stores the wall and the ids of its neighb
   assert.equal(joined.getWallAtEndId(), null); // HXH:2023, 2034-2036
 });
 
-test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &amp; last (HXH:535, defect 16)', () => {
+test('startElement keeps an attribute value as XmlReader decoded it, once: &quot; &lt; &gt; &amp; and an escaped entity (HXH:535, L1-T3, defect 570)', () => {
   // HXH:534-536: Java stores attributes.getValue(i), every entity decoded once by the SAX parser: XmlReader expands the five
-  // predefined entities and the character references, and the handler keeps the value as it is (defect 569; the chain of
+  // predefined entities and the character references, and the handler keeps the value as it is (L1-T3, defect 570; the chain of
   // .replace calls the adapter put after jsXmlSaxParser, SAXParserJSweetAdapter.java:63-67 at bb90e71, is gone). The raw value
   // 'say &quot;a&quot; &amp; &amp; &lt;b&gt;&lt;c&gt; &amp;quot;x&amp;lt;' gives 'say "a" & & <b><c> &quot;x&lt;' (an escaped
   // entity stays one entity, as an XML parser reads it)

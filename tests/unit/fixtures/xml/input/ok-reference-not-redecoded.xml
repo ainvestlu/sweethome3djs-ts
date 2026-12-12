@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<home name="a&#38;lt;b &#38;amp;c" other="x&amp;#38;y"><text>t&#38;lt;u</text><text><![CDATA[a&lt;b &amp; c]]></text><text>l'étoile "q"</text><text>x&#13;y</text><text>x&#10;y</text><text>p
+q</text></home>
