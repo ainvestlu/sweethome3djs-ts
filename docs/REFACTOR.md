@@ -1990,6 +1990,46 @@ the commit (Tasks 1 to 5 ran on Sonnet implementers and Opus reviewers); a commi
   the Java casts are what these lines state. Cost if wrong: a source or value of another type is passed on as before (no behaviour changes, `sh3djs/dist` is identical), where a checked narrowing would throw at the listener; the coverage record drops one line
   (`HomeFurnitureGroup.ts`, a comment that said the annotation was unchecked, `--allow-drop`).
 
+## The libraries wave, plan 1
+
+The wave that replaces the vendored libraries of the page by our own strict TypeScript, each tested against an outside reference
+(plan `docs/superpowers/plans/2026-12-12-libraries-wave-plan-1.md`, workspace `.superpowers/sdd/2026-12-12-libraries-wave-plan-1/`;
+design `docs/superpowers/specs/2026-12-12-editor-conversion-design.md`). Plan 1 closes the external-entity hole of the XML reader
+first (Task 1, defect 565: `HomeRecorder.parseHomeXMLEntry` and `DAELoader.parseEntryScene` refuse any text holding `<!DOCTYPE`
+before constructing the `SAXParser`; `tests/unit/core/XmlDoctype.test.mjs`), then replaces undo, XML, zip, decimal, vecmath and the
+SVG path parser.
+
+### Rulings of the libraries wave, plan 1
+
+The rulings made writing the plan (each can be undone), copied from it, then the controller's.
+
+- **L1-A, scope.** The hole, then undo, XML, zip, decimal, vecmath, svgpath. `geom.js` (91 % used, ~12k reachable lines, `Area`)
+  and `stroke.min.js` (OpenJDK 8's Pisces; OpenJDK 21 strokes with Marlin, so its expected values need their own ruling) are plan 2:
+  `core.js` and `graphics2d.js` reach them, they interlock, and they need a staging of their own. The page-code wave follows plan 2.
+- **L1-B, where and how.** `sh3djs/src/core/lib/<library>/*.ts`, global scripts in the core's compile, so `bin/lib/core-files.mjs`,
+  the coverage record, the any count and the strict check see them with no new tool. `npm run refactor:status` stays on model/io/
+  viewcontroller. `bin/lib/java-signatures.mjs` skips `core/lib/` (no Java source at bb90e71; the references are L1-C's). The zip
+  files are also compiled by a new `sh3djs/tsconfig.worker.json` into `dist/lib/zip.min.js`, which the recorder's worker imports in
+  place of `jszip.min.js`.
+- **L1-C, references.** undo and decimal: OpenJDK 21 (`javax.swing.undo`, `java.math`). XML: OpenJDK 21's SAX parser, compared as the
+  sequence of start and end tags, their attributes, and the text between two tags concatenated (Java may split `characters` calls).
+  zip: `node:zlib` for deflate streams, OpenJDK 21's `java.util.zip` for archives. svgpath: Batik's `PathParser` and
+  `AWTPathProducer` from the j4ts jar at bb90e71, run on OpenJDK 21. vecmath: gl-matrix 2.3.2, the code it replaces (there is no Java
+  counterpart), its outputs printed once by a Node program kept in the fixture's `#` lines.
+- **L1-D, XML safety over Java.** Our reader refuses any `<!DOCTYPE` and every entity but `&amp; &lt; &gt; &quot; &apos;` and character
+  references, where Java's parser expands a document's DTD. Our exporter writes no DOCTYPE; Java's at bb90e71 neither
+  (`HomeXMLExporter.java`).
+- **L1-E, names.** Java's names where the core mirrors Java (`javax.swing.undo.*`, `java.math.BigDecimal`, `java.math.RoundingMode`),
+  the page's where they are its own (`DefaultHandler`, `SAXException`, `Attributes`, `mat4`, `mat3`, `vec2`, `vec3`, `vec4`, `quat`),
+  and new ones where the library's were neither (`ZipArchive`, `ZipEntry`, `ZipWriter`, `ZipException`, `XmlReader`,
+  `SvgPathParser`, `SvgPathParseException`).
+- **L1-F, zip limits** (defaults, each a `ZipLimits` field): at most 10 000 entries, 256 MiB uncompressed in total; every entry's
+  inflated size must equal its declared size and its CRC-32 must match. Zip64, encrypted entries and methods other than 0 (stored) and
+  8 (deflate) are refused with a `ZipException`. Names are UTF-8 (as `java.util.zip` reads them by default) and held in a `Map`.
+- **L1-G, licences.** The licence files of the removed libraries stay in `licenses/` (the fork's rule: keep every upstream notice);
+  `docs/FORK.md` records which files no longer ship and why.
+- **L1-X1, how the wave runs (the controller's).** The libraries are built in parallel worktrees and integrated serially on main.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

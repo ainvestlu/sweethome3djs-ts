@@ -120,8 +120,12 @@ HomeRecorder.prototype.parseHomeXMLEntry = function(homeXmlEntry, zip, zipUrl, o
   var handler = this.getHomeXMLHandler();
   // The handler needs the zip URL for creating the right content URL (see HomeXMLHandler#parseContent)
   handler.homeUrl = zipUrl;
-  var saxParser = new SAXParser(handler, handler, handler, handler, handler);
   try {
+    // A DOCTYPE makes SAXParser fetch external entities and expand nested ones without limit
+    if (/<!DOCTYPE/i.test(xmlContent)) {
+      throw new SAXException("DOCTYPE is not allowed");
+    }
+    var saxParser = new SAXParser(handler, handler, handler, handler, handler);
     // Replace ' by " because SAXParser converts &apos; entities to ' in attributes value too early
     xmlContent = xmlContent.replace(/\'/g, '"');
     saxParser.parseString(xmlContent);

@@ -49,9 +49,13 @@ DAELoader.prototype.constructor = DAELoader;
 DAELoader.prototype.parseEntryScene = function(daeContent, daeEntryName, zip, modelContext, onmodelloaded, onprogression) {
   var sceneRoot = new Group3D();
   var handler = new DAEHandler(sceneRoot, daeEntryName);
-  var saxParser = new SAXParser(handler, handler, handler, handler, handler);
   onprogression(ModelLoader.PARSING_MODEL, daeEntryName, 0);
   try {
+    // A DOCTYPE makes SAXParser fetch external entities and expand nested ones without limit
+    if (/<!DOCTYPE/i.test(daeContent)) {
+      throw new SAXException("DOCTYPE is not allowed");
+    }
+    var saxParser = new SAXParser(handler, handler, handler, handler, handler);
     saxParser.parseString(daeContent);
   } catch (ex) {
     sceneRoot.removeAllChildren();

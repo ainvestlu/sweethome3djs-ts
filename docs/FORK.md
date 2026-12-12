@@ -802,6 +802,7 @@ the 15 counted are, in order:
 | 562 | audit pass, Task 5 fix wave (review A, I1): `HomePieceOfFurniture.setShininess` took -0 for 0 (`!==`), where Java compares the two `Float` objects with `Float.equals` (the bits) | `git log --grep "(AP-T5, defect 562)"` |
 | 563 | audit pass, Task 5 fix wave (review C, minor 2): `PlanController.computeIntersection` returned the end of the first line as given, where Java's eight float parameters take their floats; eight more float methods of the controller took theirs at their callers (V4-T2-F1) | `git log --grep "(AP-T5, defect 563)"` |
 | 564 | audit pass, Task 5 fix wave (batch 4): `PlanController.flipItem` used its `float []` of text base offsets as given, where Java's array holds floats; the vertical flip of a room multiplied a double offset | `git log --grep "(AP-T5, defect 564)"` |
+| 565 | libraries wave plan 1, Task 1: the vendored XML parser fetched a DOCTYPE's external entities with a synchronous request and expanded nested entities without limit; a home or DAE holding `<!DOCTYPE` is now refused before parsing | `git log --grep "(L1-T1, defect 565)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7894,6 +7895,13 @@ the hit-test queries, item 24, are out of scope).
 - Before: the array was read as given, so a room's name and area offsets were moved by the double product of a double offset, rounded once, where Java rounds the offset first. `flipSelectedItems` builds the array from `getTextBaseOffset`, which returns a float, so the controller's own gesture never showed it; the method is protected (a subclass, or a test, calls it).
 - After: `flipItem` takes the array through `Float.toFloatArray` at entry (V1-FR-2: the caller's array when every element already is a float, else a copy of the rounded elements).
 - Proof: `PlanControllerEdits.test.mjs`, "PlanController.flipItem takes its float [] of text base offsets as floats ...", red before the fix: offsets `[3.7, 3.7]` and a name angle of 1 give a name x offset one float away from Java's `fround(0 - fround(fround(3.7) * fround(sin 1)))`. The expected value is Java's float arithmetic on the float parameter, not an output of the TypeScript.
+
+### jsXmlSaxParser fetched a DOCTYPE's external entities and expanded nested ones (2026-12-12, libraries wave plan 1, Task 1; defect 565)
+
+- Java: none; the reference is the rule (ruling L1-D). Our exporter writes no DOCTYPE and Java's at bb90e71 neither (`HomeXMLExporter.java`), so no home or model of ours declares one.
+- Before: a `Home.xml` or a `.dae` starting `<!DOCTYPE home [<!ENTITY x SYSTEM "/probe">]>` made the vendored parser call `SAXParser.prototype.resolveEntity`, which calls `loadFile`: a synchronous `XMLHttpRequest` GET to the named URL whose text landed in the parsed document (a probe of the sandbox saw the request). Nested internal entities were expanded without limit.
+- After: `HomeRecorder.parseHomeXMLEntry` and `DAELoader.parseEntryScene` throw `SAXException("DOCTYPE is not allowed")` when the text matches `/<!DOCTYPE/i`, before any parsing; the existing `catch` reports it (`homeError`, or an empty scene). Task 3's reader takes the rule over.
+- Proof: `tests/unit/core/XmlDoctype.test.mjs`, red before the fix: the external entity sent a request, the nested one was parsed, and the DAE path recorded the request.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
