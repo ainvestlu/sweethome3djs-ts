@@ -27,7 +27,7 @@
 // controller), observer, types:<A>,<B> (the data types of createTransferData). "A <command>" is printed for each command and "X" when it throws.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { readScenarios, idNamer, postedLine, textureNamed, untrail } from './scenario-common.mjs';
+import { readScenarios, idNamer, postedLine, textureNamed } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -204,7 +204,7 @@ export function playScenario(page, commands, makePreferences) {
         t.line('V showStoreCameraDialog <now>');
         return answer(method);
       case 'setUndoRedoName':
-        t.line(`V setUndoRedoName ${v(a[0] == null ? null : untrail(a[0]))} ${v(a[1] == null ? null : untrail(a[1]))}`);
+        t.line(`V setUndoRedoName ${v(a[0])} ${v(a[1])}`);
         return undefined;
       default:
         t.line(`V ${method}${args(a)}`);
@@ -648,7 +648,7 @@ export function playScenario(page, commands, makePreferences) {
         c.getUndoableEditSupport().addUndoableEditListener({
           undoableEditHappened(ev) {
             const edit = ev.getEdit();
-            t.line(postedLine(edit, true));
+            t.line(postedLine(edit));
           },
         });
         break;

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/home3d-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeController3D, Home, PlanController, Level, HomePieceOfFurniture, CatalogPieceOfFurniture, PropertyChangeEvent, View } = page;
@@ -206,7 +206,7 @@ const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-con
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
     // the core's IllegalArgumentException is a bridge without __classes: the tracer names it by its constructor
-    const core = withUndoExceptions(playScenario(page, commands, scenarioPreferences))
+    const core = playScenario(page, commands, scenarioPreferences)
       .map((line) => line.replace(/^X IllegalArgumentException: /, 'X java.lang.IllegalArgumentException: '));
     assert.deepEqual(...withoutRuntimeNpeMessages(dayless(core), dayless(javaSection(name, 'home-controller-3d'))));
   });

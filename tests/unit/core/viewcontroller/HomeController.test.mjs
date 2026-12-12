@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, plainView, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
 const { HomeController, HomeApplication, Home, HomePieceOfFurniture, CatalogPieceOfFurniture, Level, FurnitureCatalog, TexturesCatalog,
   CollectionEvent, PropertyChangeEvent, RecorderException } = page;
 
@@ -368,10 +368,31 @@ test('storeCamera() proposes the date of the day in the language of the user (HC
   assert.deepEqual(plain(home.getStoredCameras()).map((camera) => camera.getName()), ['first view']);
 });
 
-test('the vendored AbstractUndoableEdit returns "Undo " and "Redo " followed by the presentation name even when it is empty, where Java returns the text alone (page code, carried: docs/REFACTOR.md, V3-T7-5)', () => {
-  const edit = new page.javax.swing.undo.AbstractUndoableEdit();
-  // sh3djs/lib/vendor/swingundo.js:197-199 concatenates; its own comment (:183-188) and Java's (AbstractUndoableEdit.java) return the defaults value alone for the name ""
-  assert.equal(edit.getPresentationName(), '');
-  assert.equal(edit.getUndoPresentationName(), 'Undo ');
-  assert.equal(edit.getRedoPresentationName(), 'Redo ');
+test('the editor undoes and redoes a wall drawn, then moved, through its undo manager (javax.swing.undo in sh3djs/src/core/lib/undo, libraries wave plan 1, Task 2)', () => {
+  const { controller, home } = dropContext();
+  const plan = controller.getPlanController();
+  const wallX = () => plain(home.getWalls()).map((wall) => wall.getXStart());
+  plan.setMode(page.PlanController.Mode.WALL_CREATION);
+  plan.pressMouse(0, 0, 1, false, false);
+  plan.moveMouse(300, 0);
+  plan.pressMouse(300, 0, 2, false, false);
+  assert.equal(home.getWalls().length, 1);
+  assert.deepEqual(wallX(), [0]);
+  plan.setMode(page.PlanController.Mode.SELECTION);
+  plan.selectAll();
+  plan.moveSelection(10, 20);
+  assert.deepEqual(wallX(), [10]);
+  // the move, then the drawing, are undone one by one, then redone in order
+  controller.undo();
+  assert.deepEqual(wallX(), [0]);
+  assert.equal(controller.undoManager.canUndo(), true);
+  controller.undo();
+  assert.equal(home.getWalls().length, 0);
+  assert.equal(controller.undoManager.canUndo(), false);
+  assert.equal(controller.undoManager.canRedo(), true);
+  controller.redo();
+  assert.deepEqual(wallX(), [0]);
+  controller.redo();
+  assert.deepEqual(wallX(), [10]);
+  assert.equal(controller.undoManager.canRedo(), false);
 });

@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/hfc-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeFurnitureController, Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture,
@@ -392,7 +392,7 @@ const exactMessages = new Set([
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands))
+    const core = playScenario(page, commands)
       .map((line) => line.replace(/^(X java.util.ConcurrentModificationException): $/, '$1: null'));
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'home-furniture-controller'));
@@ -421,7 +421,7 @@ const DIVERGENCES = {
 };
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but one (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands));
+    const core = playScenario(page, commands);
     const java = javaDivergence(name);
     assert.notDeepEqual(core, java);
     assert.deepEqual(core, DIVERGENCES[name](java));

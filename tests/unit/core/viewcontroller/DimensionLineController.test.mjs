@@ -10,7 +10,7 @@ import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { shapeTrace } from '../../support/shape-controller-trace.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
-import { javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { DimensionLineController, Home, DimensionLine, TextStyle } = page;
@@ -240,7 +240,7 @@ const C1 = 0xFF112233 | 0;
 const C2 = 0xFF445566 | 0;
 const MODEL_KINDS = { X_START: 'float', Y_START: 'float', ELEVATION_START: 'float', X_END: 'float', Y_END: 'float', ELEVATION_END: 'float', OFFSET: 'float', LENGTH_STYLE: 'style', COLOR: 'value',
   VISIBLE_IN_3D: 'value', PITCH: 'float' };
-const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines.join('\n').split('\n')), javaSection(section, FIXTURE)));
+const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(t.lines.join('\n').split('\n'), javaSection(section, FIXTURE)));
 
 function printers(t) {
   const S = shapeTrace(page, t);

@@ -8,7 +8,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { playScenario, readScenarios } from '../../support/room-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { RoomController, Home, Room, Wall, TextureChoiceController, HomeTexture, CatalogTexture, URLContent, Level } = page;
@@ -184,7 +184,7 @@ test('RoomController.ModifiedWallSide(WallSide) keeps one side of the wall and p
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/room-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, (t) => tracePreferences(page, t)));
+    const core = playScenario(page, commands, (t) => tracePreferences(page, t));
     assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'room-controller')));
   });
 }

@@ -167,10 +167,6 @@ write('triangulator.min.js',
   minify(src('Triangulator.js'), 'src/Triangulator.js'));
 
 // applicationDistribution
-write('swingundo.min.js',
-  licenceHeader('core.js', 24, 'swingundo.min.js'),
-  headLines(vendor('swingundo.js'), 1, 5),
-  minify(vendor('swingundo.js'), 'lib/vendor/swingundo.js'));
 write('graphics2d.min.js',
   licenceHeader('graphics2d.js', 24, 'graphics2d.min.js'),
   minify(src('graphics2d.js'), 'src/graphics2d.js'));

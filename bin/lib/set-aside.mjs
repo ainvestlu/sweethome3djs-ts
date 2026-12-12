@@ -36,7 +36,10 @@
 //   namespaceMerge the `(X = {})` of `(function (X) {...})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
 //                  declaration (not ambient) at the top level of the file; for a namespace nested in a namespace (`X = Outer.X || (Outer.X = {})`)
 //                  c8 maps it to the text from the end of X's name through the opening brace (item 41): the operand runs only when nothing named X exists yet, never for a class with a
-//                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first
+//                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first;
+//                  a dotted `namespace a.b.c` is nested declarations: at the top of the file the closing brace for `a`, and for the inner ones
+//                  the text from the end of each name to the next name's dot or through the opening brace; in a namespace block, the same for
+//                  every name, `a` included (libraries wave, plan 1, Task 2)
 // Only an uncovered branch counts as emitted (lines and functions are never there); one inside a leftover range keeps that kind.
 //
 // It also counts the leftovers still in the source, covered or not (refined 2026-11-25, Ruling U: stage 2 needs them gone, not
@@ -199,13 +202,20 @@ export function emittedRanges(sf) {
       const extended = owner && (owner.heritageClauses || []).some((h) => h.token === ts.SyntaxKind.ExtendsKeyword);
       if (extended) ranges.push({ kind: 'superReturn', start: node.expression.end, end: node.end });
     }
-    if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name) && node.body && ts.isModuleBlock(node.body) && !isAmbient(node)) {
-      if (ts.isModuleBlock(node.parent)) {
-        // nested in a namespace: tsc emits `(function (X) {...})(X = Outer.X || (Outer.X = {}))`, and c8 maps the `||` to the text from
-        // the end of the name through the opening brace (` {`), not to the closing brace (checked on HomeController3D.ts:1522, :1732)
-        ranges.push({ kind: 'namespaceMerge', start: node.name.end, end: node.body.getStart(sf) + 1 });
-      } else {
+    // A dotted `namespace a.b.c {` is declarations each inside the one before it; the last holds the block. A namespace at the top of the
+    // file (the outermost declaration's parent is the file) has c8 map its `X || (X = {})` to the closing brace of the block (for a dotted
+    // one, the outermost `a`'s). Every other declaration, one nested in a namespace block or an inner name of a dotted one, has its
+    // `X = Outer.X || (Outer.X = {})` after its name, through the next name's start (the dot) or the opening brace (item 41).
+    if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name) && node.body && !isAmbient(node)) {
+      let outermost = node;
+      while (ts.isModuleDeclaration(outermost.parent)) outermost = outermost.parent;
+      const top = ts.isSourceFile(outermost.parent);
+      if (top && ts.isModuleBlock(node.body)) {
         ranges.push({ kind: 'namespaceMerge', start: node.body.end - 1, end: node.body.end });
+      }
+      if (!top || ts.isModuleDeclaration(node.parent)) {
+        const next = ts.isModuleBlock(node.body) ? node.body.getStart(sf) + 1 : node.body.name.getStart(sf);
+        ranges.push({ kind: 'namespaceMerge', start: node.name.end, end: next });
       }
     }
     ts.forEachChild(node, visit);

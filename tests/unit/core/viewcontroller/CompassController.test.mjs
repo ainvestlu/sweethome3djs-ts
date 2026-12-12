@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
-import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { CompassController, Home } = page;
@@ -137,7 +137,7 @@ test('CompassController.modifyCompass() changes the compass and posts one edit, 
   t.act('undo the unchanged edit', () => undoSupport.edits[0].undo());
   t.act('redo the unchanged edit', () => undoSupport.edits[0].redo());
   t.line(`S ${compassState(t, compass)}`);
-  assert.deepEqual(withUndoExceptions(t.lines), javaSection('CC modify', 'environment-controllers'));
+  assert.deepEqual(t.lines, javaSection('CC modify', 'environment-controllers'));
 });
 
 test('CompassController converts the angles between degrees and radians as Java\'s (float)Math.toRadians and (float)Math.toDegrees do (CC:110-120, 274-276; Review Focus 4; defect 346)', () => {
