@@ -248,6 +248,14 @@ test('character references: the boundaries of production [2] (Java: events.txt b
   }
 });
 
+test('leading zeros in a character reference are read as OpenJDK 21 reads them (events.txt ok-reference-leading-zeros), and stay bounded', () => {
+  assert.deepEqual(readEvents('<a>&#0000000065;&#x000000000041;</a>')[1], ['T', 'AA']);
+  refused(`<a>&#${'0'.repeat(100000)}a;</a>`);
+  refused(`<a>&#${'0'.repeat(100000)};</a>`);
+  refused(`<a>&#x${'0'.repeat(100000)}1100000;</a>`);
+  refused('<a>&#x0000000000110000;</a>');
+});
+
 test('a byte order mark at the start is not part of the document, and one elsewhere is a character (Java: events.txt ok-bom)', () => {
   assert.deepEqual(readEvents('﻿<a>﻿</a>'), [['S', 'a', []], ['T', '﻿'], ['E', 'a']]);
   refused(' ﻿<a/>');

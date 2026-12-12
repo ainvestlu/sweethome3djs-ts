@@ -18,8 +18,8 @@ class XmlReader {
     private static readonly NAME_RANGES: number[] = [0x2D, 0x2E, 0x30, 0x39, 0xB7, 0xB7, 0x300, 0x36F, 0x203F, 0x2040];
     // The text of an XML declaration after "<?xml": the version first, then the optional encoding and standalone declarations
     private static readonly DECLARATION: RegExp = /^[ \t\n]+version[ \t\n]*=[ \t\n]*(?:"1\.[0-9]+"|'1\.[0-9]+')(?:[ \t\n]+encoding[ \t\n]*=[ \t\n]*(?:"[A-Za-z][A-Za-z0-9._-]*"|'[A-Za-z][A-Za-z0-9._-]*'))?(?:[ \t\n]+standalone[ \t\n]*=[ \t\n]*(?:"(?:yes|no)"|'(?:yes|no)'))?[ \t\n]*$/;
-    private static readonly DIGITS: RegExp = /^[0-9]{1,8}$/;
-    private static readonly HEXADECIMAL_DIGITS: RegExp = /^[0-9A-Fa-f]{1,8}$/;
+    private static readonly DIGITS: RegExp = /^0*[0-9]{1,7}$/;
+    private static readonly HEXADECIMAL_DIGITS: RegExp = /^0*[0-9A-Fa-f]{1,6}$/;
 
     private readonly text: string;
     private readonly handler: DefaultHandler;
