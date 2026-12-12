@@ -126,3 +126,21 @@ test('a price or percentage whose scale is beyond 100 is refused as a malformed 
   assert.equal(piece.getValueAddedTaxPercentage().toString(), '1E-100');
   assert.ok(piece.getPriceValueAddedTaxIncluded() instanceof BigDecimal);
 });
+
+test('the percentage the VAT spinner shows is the BigDecimal times 100, then its double: 7 % shows 7, and one 0.5 step stores 0.075 (HomeFurniturePanel.java:333 at bb90e71, defect 591)', () => {
+  // printed by OpenJDK 21 (`java V.java`: multiply(new BigDecimal("100")) then doubleValue()): 0.07 -> 7.00 -> 7.0, 0.075 -> 7.500 -> 7.5,
+  // 0.21 -> 21.0, 0.1 -> 10.0, and new BigDecimal("7.5").divide(hundred) is 0.075 (HomeFurniturePanel:333 multiplies the BigDecimal by
+  // `hundred` before the spinner model holds it, :344 divides). In doubles 0.07 * 100 is 7.000000000000001, and the step to
+  // 7.500000000000001 stored 0.07500000000000001.
+  const hundred = new BigDecimal('100');
+  const spinner = (percentage) => new BigDecimal(percentage).multiply(hundred).doubleValue();
+  assert.equal(spinner('0.07'), 7);
+  assert.equal(spinner('0.075'), 7.5);
+  assert.equal(spinner('0.21'), 21);
+  assert.equal(spinner('0.1'), 10);
+  assert.equal(new BigDecimal(String(spinner('0.07') + 0.5)).divide(hundred).toString(), '0.075');
+  // the call sites of JSViewFactory.js (the dialog is not reachable without a DOM) multiply the BigDecimal, never the number
+  const source = readFileSync(new URL('../../../sh3djs/src/JSViewFactory.js', import.meta.url), 'utf8');
+  assert.equal(source.includes('getValueAddedTaxPercentage() * 100'), false);
+  assert.equal(source.split('getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue()').length, 3);
+});

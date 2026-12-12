@@ -2091,7 +2091,8 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
     descriptionInput.value = controller.getDescription() != null ? controller.getDescription() : "";
     priceInput.setValue(this.controller.getPrice());
     if (this.controller.getValueAddedTaxPercentage()) {
-      valueAddedTaxPercentageInput.setValue(this.controller.getValueAddedTaxPercentage() * 100);
+      // HomeFurniturePanel.java:333 at bb90e71: multiply(hundred), a BigDecimal, then the spinner's double
+      valueAddedTaxPercentageInput.setValue(this.controller.getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue());
     }
 
     // 3) Add property listeners
@@ -2109,7 +2110,7 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
       });
     this.registerPropertyChangeListener(this.controller, "VALUE_ADDED_TAX_PERCENTAGE", function(ev) {
         if (controller.getValueAddedTaxPercentage()) {
-          valueAddedTaxPercentageInput.setValue(controller.getValueAddedTaxPercentage() * 100);
+          valueAddedTaxPercentageInput.setValue(controller.getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue());
         } else {
           valueAddedTaxPercentageInput.setValue(null);
         }
