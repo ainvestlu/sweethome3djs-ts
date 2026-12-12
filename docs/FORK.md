@@ -803,6 +803,8 @@ the 15 counted are, in order:
 | 563 | audit pass, Task 5 fix wave (review C, minor 2): `PlanController.computeIntersection` returned the end of the first line as given, where Java's eight float parameters take their floats; eight more float methods of the controller took theirs at their callers (V4-T2-F1) | `git log --grep "(AP-T5, defect 563)"` |
 | 564 | audit pass, Task 5 fix wave (batch 4): `PlanController.flipItem` used its `float []` of text base offsets as given, where Java's array holds floats; the vertical flip of a room multiplied a double offset | `git log --grep "(AP-T5, defect 564)"` |
 | 565 | libraries wave plan 1, Task 1: the vendored XML parser fetched a DOCTYPE's external entities with a synchronous request and expanded nested entities without limit; a home or DAE holding `<!DOCTYPE` is now refused before parsing | `git log --grep "(L1-T1, defect 565)"` |
+| 566 | libraries wave plan 1, Task 2: a second `undo()` / `redo()` of an edit threw a bare `Error` (no `CannotUndoException`, an empty message); our `javax.swing.undo` throws the real exception with a null message | `git log --grep "(L1-T2, defect 566)"` |
+| 567 | libraries wave plan 1, Task 2: an unnamed edit's undo and redo presentation names were `"Undo "` / `"Redo "` with a trailing space; now `"Undo"` / `"Redo"` | `git log --grep "(L1-T2, defect 567)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -821,7 +823,7 @@ Task 4 (wizards, stages 1 and 2) 303-311, Task 5 (wizards, stage 3) 312-314, Tas
 grep for, since a bare `(defect <n>)` is not in them and a later message may cite `defect <n>`). Defects 16-339 are fixed. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
 Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
 its own section and row besides. The audit pass after the viewcontroller wave (2026-12-07, `docs/REFACTOR.md`) numbers from 559: Task 2 (the model sweep, item 42) 559-561, each
-naming its commit by the `(AP-T2, defect <n>)` its message ends with.
+naming its commit by the `(AP-T2, defect <n>)` its message ends with. The libraries wave, plan 1 (2026-12-12) numbers from 565, each naming its commit by `(L1-T<n>, defect <n>)`.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
@@ -7900,8 +7902,25 @@ the hit-test queries, item 24, are out of scope).
 
 - Java: none; the reference is the rule (ruling L1-D). Our exporter writes no DOCTYPE and Java's at bb90e71 neither (`HomeXMLExporter.java`), so no home or model of ours declares one.
 - Before: a `Home.xml` or a `.dae` starting `<!DOCTYPE home [<!ENTITY x SYSTEM "/probe">]>` made the vendored parser call `SAXParser.prototype.resolveEntity`, which calls `loadFile`: a synchronous `XMLHttpRequest` GET to the named URL whose text landed in the parsed document (a probe of the sandbox saw the request). Nested internal entities were expanded without limit.
-- After: `HomeRecorder.parseHomeXMLEntry` and `DAELoader.parseEntryScene` throw `SAXException("DOCTYPE is not allowed")` when the text matches `/<!DOCTYPE/i`, before any parsing; the existing `catch` reports it (`homeError`, or an empty scene). Task 3's reader takes the rule over.
+- After: `HomeRecorder.parseHomeXMLEntry` and `DAELoader.parseEntryScene` throw `SAXException("DOCTYPE is not allowed")` when the text matches `/<!DOCTYPE/i`, before any parsing; the existing `catch` reports it (`homeError`, or an empty scene). A COLLADA model declaring any DOCTYPE, even a harmless one, now loads as an empty scene. Task 3's reader takes the rule over.
 - Proof: `tests/unit/core/XmlDoctype.test.mjs`, red before the fix: the external entity sent a request, the nested one was parsed, and the DAE path recorded the request.
+
+
+### The vendored undo library threw a bare Error and added a space to an empty name (2026-12-12, libraries wave plan 1, Task 2; defects 566 and 567)
+
+Defect 566 (REFACTOR.md item 35):
+- Java: `AbstractUndoableEdit.undo()` throws `new CannotUndoException()` when the edit is not alive or already done, and `redo()` a `CannotRedoException` (`javax.swing.undo`, OpenJDK 21); both have a null message.
+- Before: the vendored `swingundo.js` threw a bare `Error` for a second `undo()` or `redo()` (its exception constructor returned `_super.call(this) || this`): no instance of its class, no `__classes`, an empty message.
+- After: `sh3djs/src/core/lib/undo/` throws `CannotUndoException` / `CannotRedoException`, real instances of their classes with a null message; no code the core ships still reads `swingundo.js`.
+- Proof: `tests/unit/core/lib/undo.test.mjs` against `tests/unit/fixtures/undo/undo.txt` (OpenJDK 21's output): "exception classes" and the lines `second undo: javax.swing.undo.CannotUndoException: null`, `second redo: javax.swing.undo.CannotRedoException: null`.
+
+Defect 567 (REFACTOR.md item 63):
+- Java: `AbstractUndoableEdit.getUndoPresentationName()` returns the UI text alone (`AbstractUndoableEdit.undoText`) when the edit's name is empty (`"Undo"`, `"Redo"`), and the text, a space and the name otherwise.
+- Before: the vendored class returned `"Undo "` / `"Redo "` with a trailing space for an unnamed edit (the compound edits `PlanController.deleteSelection` posts have no name).
+- After: `"Undo"` / `"Redo"`.
+- Proof: `undo.test.mjs`, the lines `abstract name=[] undo=[Undo] redo=[Redo]`, `compound-empty ...` and `compound-unnamed ...` of `undo.txt`, produced by the program in its `#` lines.
+
+`swingundo.js` no longer ships (ruling L1-G: `licenses/sweethome3djs/THIRDPARTY-LICENSE-OPEN-JDK.TXT` stays): `sh3djs/lib/vendor/swingundo.js`, its minified `dist/lib/swingundo.min.js` and `types/j4ts-swingundo.d.ts` are removed; the `javax.swing.undo` classes now compile into `sweethome3d.min.js` from `sh3djs/src/core/lib/undo/`. The mentions of `swingundo.js` above (the vendored files, the shipped scripts, the sha256 table) describe the tree before this change.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
