@@ -131,6 +131,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/svgpath/SvgPathParser.ts": {
+    "lines": {
+      "covered": 686,
+      "total": 686
+    },
+    "branches": {
+      "covered": 250,
+      "total": 251
+    },
+    "functions": {
+      "covered": 41,
+      "total": 41
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
       "covered": 86,
