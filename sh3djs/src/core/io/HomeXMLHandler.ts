@@ -509,8 +509,7 @@ class HomeXMLHandler extends DefaultHandler {
         this.elements.push(name);
         const attributesMap: Map<string, string> = new Map();
         for (let i = 0; i < attributes.getLength(); i++) {
-            // the adapter decodes the entities jsXmlSaxParser leaves in a value (SAXParserJSweetAdapter.java:63-68, defect 16)
-            attributesMap.set(attributes.getQName(i), attributes.getValue(i).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+            attributesMap.set(attributes.getQName(i), attributes.getValue(i));
         }
         this.attributes.push(attributesMap);
         if ("property" !== name && "furnitureVisibleProperty" !== name && "textStyle" !== name) {
@@ -555,10 +554,9 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    public characters(ch: string[], start: number, length: number): void {
-        // StringBuilder.append(char[], int, int); the page's SAX parser (jsXmlSaxParser) gives the characters as a string, which
-        // Array.prototype.slice reads as it reads a char[]
-        this.buffer.append(Array.prototype.slice.call(ch, start, start + length).join(""));
+    public characters(ch: string, start: number, length: number): void {
+        // StringBuilder.append(char[], int, int); XmlReader gives the characters as a string
+        this.buffer.append(ch.substring(start, start + length));
     }
 
     public endElement(uri: string, localName: string, name: string): void {
@@ -768,12 +766,9 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    /**
-     * Returns the trimmed string of last element value: the characters read, the entities jsXmlSaxParser leaves in a text decoded
-     * (the adapter's replacement, SAXParserJSweetAdapter.java:41-44 at bb90e71).
-     */
+    /** Returns the string of last element value: the characters read (XmlReader has expanded their references). */
     private getCharacters(): string {
-        return this.buffer.toString().replace(/&quot;/g, '\"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+        return this.buffer.toString();
     }
 
     public endDocument(): void {

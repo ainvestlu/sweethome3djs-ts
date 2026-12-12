@@ -36,14 +36,14 @@ import { loadCore, plain } from '../../support/core.mjs';
 import { javaDefaultPreferences } from '../../support/test-preferences.mjs';
 
 const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-const { HomeXMLHandler, SAXParser } = page;
+const { HomeXMLHandler, XmlReader } = page;
 const HOME_TEST_XML = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'upstream-junit', 'resources', 'homeTest.xml');
 
 // HomeFileRecorderTest.java:200-206 (testReadXMLFile: "Test direct reading of a XML file")
 test('testReadXMLFile', () => {
   const handler = new HomeXMLHandler(javaDefaultPreferences(page));
   handler.homeUrl = 'test://homeTest.xml';
-  new SAXParser(handler, handler, handler, handler, handler).parseString(fs.readFileSync(HOME_TEST_XML, 'utf8'));
+  XmlReader.parse(fs.readFileSync(HOME_TEST_XML, 'utf8'), handler);
   const home = handler.getHome();
   assert.equal(plain(home.getFurniture()).length, 2, 'Incorrect furniture count');
   assert.equal(plain(home.getWalls()).length, 4, 'Incorrect walls count');

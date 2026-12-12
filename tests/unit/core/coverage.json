@@ -34,8 +34,8 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1863,
-      "total": 1863
+      "covered": 1858,
+      "total": 1858
     },
     "branches": {
       "covered": 489,
@@ -434,8 +434,8 @@
       "total": 53
     },
     "branches": {
-      "covered": 16,
-      "total": 16
+      "covered": 17,
+      "total": 17
     },
     "functions": {
       "covered": 7,
@@ -463,16 +463,16 @@
   },
   "sh3djs/src/core/lib/xml/DefaultHandler.ts": {
     "lines": {
-      "covered": 86,
-      "total": 86
+      "covered": 32,
+      "total": 32
     },
     "branches": {
-      "covered": 24,
-      "total": 24
+      "covered": 7,
+      "total": 7
     },
     "functions": {
-      "covered": 23,
-      "total": 23
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {
@@ -533,8 +533,8 @@
       "total": 374
     },
     "branches": {
-      "covered": 158,
-      "total": 158
+      "covered": 166,
+      "total": 166
     },
     "functions": {
       "covered": 23,

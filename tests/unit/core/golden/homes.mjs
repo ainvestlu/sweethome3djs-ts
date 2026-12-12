@@ -49,8 +49,7 @@ export function exportHomeXml(page, home) {
 export function readHomeXml(page, xml) {
   const handler = new page.HomeXMLHandler();
   handler.homeUrl = HOME_URL;
-  // HomeRecorder.js:125-126: ' is replaced by " before parsing (the SAX parser turns &apos; into ' too early)
-  new page.SAXParser(handler, handler, handler, handler, handler).parseString(xml.replace(/'/g, '"'));
+  page.XmlReader.parse(xml, handler);
   return handler.getHome();
 }
 
@@ -224,7 +223,7 @@ function annotationsHome(page) {
 }
 
 // The 31-argument CatalogPieceOfFurniture (HomeXMLHandler builds pieces with it), every value given
-function catalogPiece(page, options) {
+export function catalogPiece(page, options) {
   const { id, name, width, depth, height, resizable = true, deformable = true, texturable = true, horizontallyRotatable = true,
     movable = true, price = null, vat = null, currency = null, staircase = null, dropOnTop = 1 } = options;
   const file = id.slice(id.indexOf('#') + 1);

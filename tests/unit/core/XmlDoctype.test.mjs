@@ -3,6 +3,8 @@
 // and DAELoader.parseEntryScene now refuse a text holding "<!DOCTYPE" before any parsing (ruling L1-D, plan
 // docs/superpowers/plans/2026-12-12-libraries-wave-plan-1.md). The reference is the rule itself: our exporter writes no
 // DOCTYPE and Java's at bb90e71 neither (HomeXMLExporter.java), so no home or model of ours declares one.
+// Since L1-T3 the refusal is XmlReader's (ruling L1-D), no longer a pre-check of the two call sites: its message carries the
+// position ("Line L, column C: ..."), and a lower-case "<!doctype" is refused as a markup declaration that is not a DOCTYPE.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadCore } from '../support/core.mjs';
@@ -30,7 +32,7 @@ test('a home whose Home.xml declares an external entity is refused, and no reque
   const calls = parseHome(EXTERNAL);
   assert.equal(calls.loaded, 0);
   assert.equal(calls.errors.length, 1);
-  assert.equal(calls.errors[0].message, 'DOCTYPE is not allowed');
+  assert.match(calls.errors[0].message, /^Line 1, column \d+: A DOCTYPE is not allowed$/);
   assert.deepEqual([...page.XMLHttpRequest.requests], []);
 });
 
@@ -38,7 +40,7 @@ test('a home with nested entities is refused before expansion', () => {
   const calls = parseHome(NESTED);
   assert.equal(calls.loaded, 0);
   assert.equal(calls.errors.length, 1);
-  assert.equal(calls.errors[0].message, 'DOCTYPE is not allowed');
+  assert.match(calls.errors[0].message, /^Line 1, column \d+: Markup declarations are not allowed$/);
   assert.deepEqual([...page.XMLHttpRequest.requests], []);
 });
 

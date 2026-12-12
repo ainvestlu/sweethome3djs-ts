@@ -16,7 +16,7 @@ import { isNullAccess } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 page.Locale.setDefault('en');
-const { HomeXMLHandler, SAXParser, HomePrint, TextStyle } = page;
+const { HomeXMLHandler, XmlReader, HomePrint, TextStyle } = page;
 
 // HomeXMLHandler's constructor takes the preferences (HXH:509); the default one builds a
 // DefaultUserPreferences, which the harness does not load
@@ -36,11 +36,11 @@ const XML = `<?xml version="1.0"?>
   <label x="10" y="40"><text>Unknown alignment</text><textStyle fontSize="12" italic="true" alignment="NOWHERE"/></label>
 </home>`;
 
-/** The home read from XML by HomeXMLHandler, as HomeRecorder.js parseHomeXMLEntry runs it (SAXParser of jsXmlSaxParser). */
+/** The home read from XML by HomeXMLHandler, as HomeRecorder.js parseHomeXMLEntry runs it (XmlReader). */
 function readHome(xml) {
   const handler = new HomeXMLHandler(new TestPreferences());
   handler.homeUrl = 'test://home.sh3d';
-  new SAXParser(handler, handler, handler, handler, handler).parseString(xml);
+  XmlReader.parse(xml, handler);
   return handler.getHome();
 }
 
@@ -201,11 +201,10 @@ test('JoinedWall(Wall, String, String) stores the wall and the ids of its neighb
 });
 
 test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &amp; last (HXH:535, defect 16)', () => {
-  // HXH:534-536: Java stores attributes.getValue(i), every entity decoded by the SAX parser. jsXmlSaxParser leaves &quot; &lt;
-  // &gt; &amp; undecoded, so upstream's adapter (SAXParserJSweetAdapter.java:63-67 at bb90e71, "Fix jsXmlSaxParser which doesn't
-  // replace quot lt gt amp entities") appends .replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"):
-  // Java's String.replace(CharSequence, CharSequence) replaces every occurrence. Through that chain, &amp; decoded last, the raw
-  // value 'say &quot;a&quot; &amp; &amp; &lt;b&gt;&lt;c&gt; &amp;quot;x&amp;lt;' gives 'say "a" & & <b><c> &quot;x&lt;' (an escaped
+  // HXH:534-536: Java stores attributes.getValue(i), every entity decoded once by the SAX parser: XmlReader expands the five
+  // predefined entities and the character references, and the handler keeps the value as it is (defect 569; the chain of
+  // .replace calls the adapter put after jsXmlSaxParser, SAXParserJSweetAdapter.java:63-67 at bb90e71, is gone). The raw value
+  // 'say &quot;a&quot; &amp; &amp; &lt;b&gt;&lt;c&gt; &amp;quot;x&amp;lt;' gives 'say "a" & & <b><c> &quot;x&lt;' (an escaped
   // entity stays one entity, as an XML parser reads it)
   const raw = 'say &quot;a&quot; &amp; &amp; &lt;b&gt;&lt;c&gt; &amp;quot;x&amp;lt;';
   const decoded = 'say "a" & & <b><c> &quot;x&lt;';
@@ -306,7 +305,7 @@ function readWithHandler(name, text) {
   handler.homeUrl = 'test://home.sh3d';
   return text.split(/^---\n/m).map((document) => {
     try {
-      new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(document);
+      javaPage.XmlReader.parse(document, handler);
       const home = handler.getHome();
       let output = `@ version ${home.getVersion()}\n${properties('home', home)}`;
       for (const wall of home.getWalls()) {
@@ -364,7 +363,7 @@ for (const [name, text] of CASES) {
 function readCase(name) {
   const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
   handler.homeUrl = 'test://home.sh3d';
-  new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(CASES.get(name));
+  javaPage.XmlReader.parse(CASES.get(name), handler);
   return handler.getHome();
 }
 
@@ -465,7 +464,7 @@ test('setHomeAttributes stores the structure attribute as a content (the JS edit
   const read = (attributes) => {
     const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
     handler.homeUrl = 'test://home.sh3d';
-    new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(`<home version="7400" ${attributes}/>`);
+    javaPage.XmlReader.parse(`<home version="7400" ${attributes}/>`, handler);
     return handler.getHome();
   };
   const absolute = read('structure="http://ainvest.test/structure.obj"').structure;
@@ -500,8 +499,7 @@ test('setHomeAttributes ignores an IllegalArgumentException of setFurnitureSorte
   const handler = handlerWithHome((home) => home.addPropertyChangeListener('FURNITURE_SORTED_PROPERTY', () => {
     throw new javaPage.IllegalArgumentException('listener');
   }));
-  new javaPage.SAXParser(handler, handler, handler, handler, handler)
-    .parseString('<home version="7400" furnitureSortedProperty="NAME" furnitureDescendingSorted="true"/>');
+  javaPage.XmlReader.parse('<home version="7400" furnitureSortedProperty="NAME" furnitureDescendingSorted="true"/>', handler);
   assert.equal(handler.getHome().getFurnitureSortedPropertyName(), 'NAME');
   // HXH:952: the attributes after it are read
   assert.equal(handler.getHome().isFurnitureDescendingSorted(), true);
@@ -547,8 +545,7 @@ function readWithThrowingListener(kind, property, body, exception) {
     }
     return elementObject;
   };
-  new javaPage.SAXParser(handler, handler, handler, handler, handler)
-    .parseString(`<home version="7400"${kind === 'home' ? ' furnitureSortedProperty="NAME"' : ''}>${body}</home>`);
+  javaPage.XmlReader.parse(`<home version="7400"${kind === 'home' ? ' furnitureSortedProperty="NAME"' : ''}>${body}</home>`, handler);
   return handler.getHome();
 }
 
@@ -569,7 +566,7 @@ test('a wall pattern read with preferences without a patterns catalog throws Jav
   const handler = new javaPage.HomeXMLHandler(new PatternPreferences(false));
   handler.homeUrl = 'test://home.sh3d';
   const text = CASES.get('wall pattern without catalog|nopatterns');
-  assert.throws(() => new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(text),
+  assert.throws(() => javaPage.XmlReader.parse(text, handler),
     (ex) => describe(ex) === JAVA_OUTPUT.get('wall pattern without catalog').split(/^---\n/m)[0].trimEnd());
 });
 
@@ -579,9 +576,9 @@ test('a <property> without a name gives a property named null, apart from one na
   // with a null name). Printed by OpenJDK 21 (java-output.txt, "property without name")
   const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
   handler.homeUrl = 'test://home.sh3d';
-  new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(`<home version="7400"><property value="home"/>
+  javaPage.XmlReader.parse(`<home version="7400"><property value="home"/>
     <property name="null" value="string null"/><wall id="w" xStart="0" yStart="0" xEnd="1" yEnd="0" thickness="1">
-    <property value="v"/></wall></home>`);
+    <property value="v"/></wall></home>`, handler);
   const home = handler.getHome();
   assert.equal(home.getProperty(null), 'home');
   assert.equal(home.getProperty('null'), 'string null');
@@ -624,7 +621,7 @@ function readThrowingIn(site, body, exception) {
     }
     return elementObject;
   };
-  new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(`<home version="7400">${body}</home>`);
+  javaPage.XmlReader.parse(`<home version="7400">${body}</home>`, handler);
 }
 
 for (const [site, body, message, lines, defect] of NUMBER_FORMAT_SITES) {
@@ -678,7 +675,7 @@ test('the ClassCastException of a camera that is not an ObserverCamera names the
   const handler = new BareCameraHandler(new PatternPreferences(true));
   handler.homeUrl = 'test://home.sh3d';
   const xml = '<home version="7400"><camera attribute="observerCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25"/></home>';
-  assert.throws(() => new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(xml),
+  assert.throws(() => javaPage.XmlReader.parse(xml, handler),
     (ex) => javaClassOf(ex) === 'java.lang.ClassCastException' && ex.message === 'class BareCamera cannot be cast to class '
       + 'com.eteks.sweethome3d.model.ObserverCamera (BareCamera and com.eteks.sweethome3d.model.ObserverCamera are in unnamed module of '
       + 'loader \'app\')');

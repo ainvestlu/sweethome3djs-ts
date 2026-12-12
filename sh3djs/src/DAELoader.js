@@ -25,7 +25,6 @@
 //          Triangulator.js
 //          URLContent.js
 //          ModelLoader.js
-//          jsXmlSaxParser.min.js
 
 /**
  * Creates a loader for DAE Collada 1.4.1 format as specified by
@@ -51,12 +50,7 @@ DAELoader.prototype.parseEntryScene = function(daeContent, daeEntryName, zip, mo
   var handler = new DAEHandler(sceneRoot, daeEntryName);
   onprogression(ModelLoader.PARSING_MODEL, daeEntryName, 0);
   try {
-    // A DOCTYPE makes SAXParser fetch external entities and expand nested ones without limit
-    if (/<!DOCTYPE/i.test(daeContent)) {
-      throw new SAXException("DOCTYPE is not allowed");
-    }
-    var saxParser = new SAXParser(handler, handler, handler, handler, handler);
-    saxParser.parseString(daeContent);
+    XmlReader.parse(daeContent, handler);
   } catch (ex) {
     sceneRoot.removeAllChildren();
   }

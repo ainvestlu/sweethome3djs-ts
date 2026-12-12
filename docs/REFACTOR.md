@@ -2040,6 +2040,9 @@ The rulings made writing the plan (each can be undone), copied from it, then the
 - **L1-X4, the members of a library.** A library holds only the members the core and the page reach once phase C switches the call
   sites, each mirroring a Java call at bb90e71 (as T2's `setLimit` and `end()`); nothing else. Cost if wrong: a member re-added when a
   caller appears.
+- **L1-X2b, XML names.** The reader's names follow XML 1.0 5th edition, a superset of OpenJDK 21's Xerces 4th-edition tables: U+2070,
+  U+0B70, U+0E5F and the astral pairs are accepted here and refused by Java. Why: the 5th edition is the current standard and nothing
+  the exporter or COLLADA writes is affected. Cost if wrong: a home with such a name, which Java would refuse, is read.
 
 ## Next: carried from the viewcontroller wave
 

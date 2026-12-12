@@ -24,63 +24,9 @@ class DefaultHandler {
     }
 
     /**
-     * Called for each run of text of an element: the reader gives <code>ch</code> as a string, <code>ch.substring(start, start + length)</code> is
-     * the content, references expanded. Java's <code>char[]</code> is typed as an array too, as the handler of the core declares it.
+     * Called for each run of text of an element: the reader gives <code>ch</code> as a string (Java's <code>char[]</code>),
+     * <code>ch.substring(start, start + length)</code> is the content, references expanded.
      */
-    public characters(ch: string | string[], start: number, length: number): void {
-    }
-
-    // Transitional, removed with jsXmlSaxParser (libraries wave, plan 1, phase C): the events that SAXParser of jsXmlSaxParser sends
-    // to its content, lexical and error handlers, which a handler of this class (all of them) must answer while that parser is
-    // still the one the page runs. XmlReader sends none of them.
-    public setDocumentLocator(locator: unknown): void {
-    }
-
-    public ignorableWhitespace(ch: string | string[], start: number, length: number): void {
-    }
-
-    public startPrefixMapping(prefix: string, uri: string): void {
-    }
-
-    public endPrefixMapping(prefix: string): void {
-    }
-
-    public processingInstruction(target: string, data: string): void {
-    }
-
-    public skippedEntity(name: string): void {
-    }
-
-    public comment(ch: string | string[], start: number, length: number): void {
-    }
-
-    public startCDATA(): void {
-    }
-
-    public endCDATA(): void {
-    }
-
-    public startEntity(name: string): void {
-    }
-
-    public endEntity(name: string): void {
-    }
-
-    public startCharacterReference(): void {
-    }
-
-    public startDTD(name: string, publicId: string | null, systemId: string | null): void {
-    }
-
-    public endDTD(): void {
-    }
-
-    public warning(exception: unknown): void {
-    }
-
-    public error(exception: unknown): void {
-    }
-
-    public fatalError(exception: unknown): void {
+    public characters(ch: string, start: number, length: number): void {
     }
 }

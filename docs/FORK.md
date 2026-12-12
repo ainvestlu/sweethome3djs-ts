@@ -805,6 +805,8 @@ the 15 counted are, in order:
 | 565 | libraries wave plan 1, Task 1: the vendored XML parser fetched a DOCTYPE's external entities with a synchronous request and expanded nested entities without limit; a home or DAE holding `<!DOCTYPE` is now refused before parsing | `git log --grep "(L1-T1, defect 565)"` |
 | 566 | libraries wave plan 1, Task 2: a second `undo()` / `redo()` of an edit threw a bare `Error` (no `CannotUndoException`, an empty message); our `javax.swing.undo` throws the real exception with a null message | `git log --grep "(L1-T2, defect 566)"` |
 | 567 | libraries wave plan 1, Task 2: an unnamed edit's undo and redo presentation names were `"Undo "` / `"Redo "` with a trailing space; now `"Undo"` / `"Redo"` | `git log --grep "(L1-T2, defect 567)"` |
+| 568 | libraries wave plan 1, Task 3: `HomeRecorder.parseHomeXMLEntry` replaced every `'` of a Home.xml by `"` before parsing, so a raw apostrophe in a text or in a double-quoted value was corrupted or made the document refuse; our own XML reader takes either quote and decodes each reference once | `git log --grep "(L1-T3, defects 568-569)"` |
+| 569 | libraries wave plan 1, Task 3: a raw tab, line feed or carriage return in an attribute value was kept; XML 1.0 (3.3.3) and OpenJDK 21 read each as one space (`&#9;`, `&#10;`, `&#13;` stay themselves) | `git log --grep "(L1-T3, defects 568-569)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -7921,6 +7923,24 @@ Defect 567 (REFACTOR.md item 63):
 - Proof: `undo.test.mjs`, the lines `abstract name=[] undo=[Undo] redo=[Redo]`, `compound-empty ...` and `compound-unnamed ...` of `undo.txt`, produced by the program in its `#` lines.
 
 `swingundo.js` no longer ships (ruling L1-G: `licenses/sweethome3djs/THIRDPARTY-LICENSE-OPEN-JDK.TXT` stays): `sh3djs/lib/vendor/swingundo.js`, its minified `dist/lib/swingundo.min.js` and `types/j4ts-swingundo.d.ts` are removed; the `javax.swing.undo` classes now compile into `sweethome3d.min.js` from `sh3djs/src/core/lib/undo/`. The mentions of `swingundo.js` above (the vendored files, the shipped scripts, the sha256 table) describe the tree before this change.
+
+### The page's XML parse rewrote every apostrophe and kept raw whitespace in attribute values (2026-12-12, libraries wave plan 1, Task 3; defects 568 and 569)
+
+Defect 568:
+- Java: the SAX parser reads a document as XML 1.0 says: either quote delimits an attribute value, `&apos;` and `&quot;` stand for the characters, and an apostrophe elsewhere is an ordinary character (OpenJDK 21, `tests/unit/fixtures/xml/events.txt`).
+- Before: `HomeRecorder.parseHomeXMLEntry` ran `xmlContent.replace(/\'/g, '"')` because `jsXmlSaxParser` converted `&apos;` to `'` too early. A Home.xml written by another program with a raw `'` (a text `l'étoile`, a value `name="it's"`) was corrupted (`l"étoile`) or refused (`name="it"s"` is not well formed). Our own exporter writes `&apos;`, so a home it wrote read back right.
+- After: `XmlReader.parse` (`sh3djs/src/core/lib/xml/`) reads the text as it is. The rewrite, Task 1's regex DOCTYPE checks (the reader refuses any DOCTYPE itself, ruling L1-D; its messages carry the position, `Line 1, column 22: A DOCTYPE is not allowed`) and the chain of `.replace` calls that decoded `&quot;`, `&lt;`, `&gt;` and `&amp;` in `HomeXMLHandler.startElement` and `getCharacters()` are gone: the reader decodes every reference once, so a literal `&amp;lt;` reads `&lt;` (it did before, through the chain; the tests pin that the handler does not decode it a second time).
+- Proof: `tests/unit/core/XmlReaderCallSites.test.mjs`, red before the switch: the two apostrophe tests (the document was refused).
+
+Defect 569:
+- Java: attribute-value normalisation (XML 1.0, 3.3.3): a tab, a line feed, a carriage return or a CRLF in a value reads as one space; the references `&#9;`, `&#10;` and `&#13;` read as the character (`events.txt`, `input/ok-whitespace.xml`).
+- Before: `jsXmlSaxParser` kept the raw character (its attribute-whitespace normalisation was off).
+- After: one space each, as Java. `XMLWriter` escapes only the line feed (`&#10;`), so a name holding a raw tab or carriage return that our exporter wrote (as Java's does) now reads back with a space: the exporter should write `&#9;` and `&#13;` too; not changed here, since it changes the bytes the golden files pin (carried to the next exporter change).
+- Proof: `XmlReaderCallSites.test.mjs`, "a raw tab, line feed or carriage return in an attribute value reads as one space", red before the switch.
+
+Not defects (no handler's result changes): the text between two tags that is only whitespace now reaches `characters` (Java does; `jsXmlSaxParser` sent it to `ignorableWhitespace`): `HomeXMLHandler` empties its buffer at every `startElement` and `DAEHandler` trims, and the golden round trip, the 1026-case `HomeXMLHandler` comparison with OpenJDK 21 and the upstream `HomeFileRecorderTest` pass unchanged on the new reader. The reader refuses what Java refuses (46 inputs in `events.txt`).
+
+`jsXmlSaxParser.min.js` no longer ships (`sh3djs/lib/`, `dist/lib/`, `dev/index.html`); its licence file stays in `licenses/` (ruling L1-G).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

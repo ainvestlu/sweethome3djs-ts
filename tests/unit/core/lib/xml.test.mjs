@@ -374,13 +374,3 @@ test('hostile text fails at once: many & with no ;, many <!--, many <?, one huge
   refused(`<a>${'<![CDATA['.repeat(100000)}</a>`);
   refused(`<a>${'-'.repeat(1000000)}</a>`.replace('<a>', '<a><!--'));
 });
-
-test("DefaultHandler: every event does nothing, and answers the events SAXParser of jsXmlSaxParser sends until phase C removes it", () => {
-  const handler = new page.DefaultHandler();
-  const events = ['startDocument', 'endDocument', 'startElement', 'endElement', 'characters', 'setDocumentLocator', 'ignorableWhitespace',
-    'startPrefixMapping', 'endPrefixMapping', 'processingInstruction', 'skippedEntity', 'comment', 'startCDATA', 'endCDATA', 'startEntity',
-    'endEntity', 'startCharacterReference', 'startDTD', 'endDTD', 'warning', 'error', 'fatalError'];
-  for (const event of events) {
-    assert.equal(handler[event](), undefined, event);
-  }
-});

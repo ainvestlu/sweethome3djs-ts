@@ -1610,6 +1610,9 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   const INTENTIONAL_SUPERCLASSES = {
     'com.eteks.sweethome3d.io.XMLWriter': 'the adapter maps OutputStream to StringWriter and gives XMLWriter its own `out` field (beforeTypeBody) and constructor (@Replace): it writes to a StringWriter instead of extending java.io.FilterWriter',
   };
+  // the SAX handler's `characters(char[],int,int)`: XmlReader (libraries wave plan 1, Task 3) gives the characters of a text as a
+  // string, which the TS method declares and reads with `substring` (a Java char[] is an array everywhere else)
+  const STRING_CHAR_ARRAYS = new Set(['com.eteks.sweethome3d.io.HomeXMLHandler#characters(char[],int,int)']);
   const hierarchy = [];
   for (const c of tsClasses.values()) {
     const t = inventory.index.get(c.qname);
@@ -2021,6 +2024,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       const m = javaMemberById(c.java, entry.id);
       const kept = !entry.adapter.startsWith('erased');
       const args = m.types.map((ty, i) => javaValue(ty, inventory, m.elemTypes[i]));
+      if (STRING_CHAR_ARRAYS.has(`${c.java}#${entry.id}`)) args[0] = V.string;
       let r = null;
       if (!tsClass || c.adapter !== 'kept') {
         entry.ts = 'none';
