@@ -8042,7 +8042,7 @@ Defect 582:
 
 Defect 583 (ruling L1-X5, not a Java match):
 - Java: none; a `BigDecimal` of scale `-100000000` is legal and `add` aligns two scales by building `10^|difference|` (seconds, then memory).
-- Before: not applicable to big.js (no scale). With our `BigDecimal`, as Java's, a home with two such prices would have frozen the tab at every price sum.
+- Before: big.js's `plus` also pads `10^|difference of exponents|` (measured: `1e+5000000 + 1` builds 5,000,001 digits in 82 ms, and a larger exponent more), so a home with such a price froze the tab at the next price sum, as a `BigDecimal` of Java's would. The RED run (`DecimalCallSites.test.mjs` on the tree before the switch) shows the home opening with the price `1E+101` and the others, where it is now refused.
 - After: `HomeXMLHandler.parseOptionalDecimal` refuses a price or a percentage whose scale is outside [-100, 100] as a malformed number: `SAXException("Invalid value for decimal attribute price")`, in under a millisecond; `1E+100` and `1E-100` open. The catalogue and the preferences, which read their own resources, are not limited.
 
 Library differences that are not defects (no call site shows them): big.js refused `+1`, digits of other scripts and `5.` and threw its own `Error` (already read as Java does by the bridge, defect 240, for homes; the catalogue and the preferences read with `new BigDecimal(text)` now accept them too and throw `NumberFormatException`); the page's percentage spinner divides by 100 exactly (`new BigDecimal(String(vat)).divide(new BigDecimal("100"))`, HFP:344), no longer through the double `vat / 100`.

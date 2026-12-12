@@ -230,8 +230,6 @@ test('startElement keeps an attribute value as XmlReader decoded it, once: &quot
 // page's SAX parser, as HomeRecorder.js does, prints the same way and compares every line, in order, each number as the text Java
 // writes (Float.toString since the io wave's Task 5, which rounds the written values to floats: only a modelRotation value that is not
 // a float prints its double, javaFloat below, so a model value that is not a float is seen there and nowhere else), but:
-// - a decimal (price, valueAddedTaxPercentage) as a number: Big.js keeps no scale, so the core writes 12.5 where Java writes 12.50
-//   (docs/FORK.md, "Findings left unfixed", the writeBigDecimalAttribute entry);
 // - a camera time the text does not give is the clock's (Camera's default), in both;
 // - a NullPointerException is the page's TypeError of a null access (isNullAccess), its message the runtime's (docs/TESTING.md,
 //   "Java exceptions in the core");
@@ -330,13 +328,11 @@ function readWithHandler(name, text) {
   });
 }
 
-/** A line as compared: a decimal as a number, a time the text does not give (in either quotes), a NullPointerException's message. */
+/** A line as compared: a time the text does not give (in either quotes), a NullPointerException's message. */
 function normalized(line, text) {
   return line.replace(/ (\w+)='([^']*)'/g, (attribute, name, value) => {
     if (name === 'time' && !text.includes(`time="${value}"`) && !text.includes(`time='${value}'`)) {
       return ` time='(clock)'`;
-    } else if ((name === 'price' || name === 'valueAddedTaxPercentage') && /^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(value)) {
-      return ` ${name}='${Number(value)}'`;
     }
     return attribute;
   }).replace(/^! java\.lang\.NullPointerException: .*$/, '! java.lang.NullPointerException');

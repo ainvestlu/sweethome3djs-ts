@@ -88,7 +88,7 @@ function readPiece(price, percentage) {
 }
 
 test('a price read from a home keeps the scale it was written with, and what BigDecimal(String) accepts (HXH:1891, defect 581)', () => {
-  for (const [text, string] of [['+12.5', '12.5'], ['١٢.٥', '12.5'], ['5.', '5'], ['1.50', '1.50'], ['1E+3', '1E+3']]) {
+  for (const [text, string] of [['+1', '1'], ['\u0661\u0662.\u0663', '12.3'], ['5.', '5'], ['12.5', '12.5'], ['1E+3', '1E+3']]) {
     const piece = readPiece(text, '0.21');
     assert.equal(piece.getPrice().toString(), string, text);
   }

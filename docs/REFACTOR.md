@@ -302,7 +302,8 @@ its controller while it ran (T3-1 to T7-1). Each line: what was decided; why; th
 - **T5-6**, the filter of `golden.mjs` that keeps `*.pre-floats.xml` has no unit test (a break fails `bin/check-build` anyway).
   Cost: none known.
 - **T5-7**, prices and VAT are compared numerically in the handler fixture: Big.js keeps no scale (the existing `getValueAddedTax`
-  finding in `docs/FORK.md`). Cost: a scale difference is not seen there.
+  finding in `docs/FORK.md`). Cost: a scale difference is not seen there. Superseded by L1-T6 (defects 580 and 581): `java.math.BigDecimal`
+  keeps the scale, the fixture compares the text as Java writes it.
 - **T5-8**, the slowdown after Java's floats (saving about 5 times, opening about 1.35 times) is accepted for interactive saves.
   Cost: the page's auto-recovery (`AutoRecoveryManager`, on in `dev/index.html`) already saves each modified home periodically through
   the same exporter, so each of those saves pays it too: about 7 µs per float written, the golden `furniture.xml` exported in 1.3 ms

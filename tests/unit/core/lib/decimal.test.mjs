@@ -81,11 +81,14 @@ test('new BigDecimal(text) gives the unscaled value and scale of Java, or its ex
 
 test('new BigDecimal(text) reads a leading +, the digits of other scripts and a point at the end, and zero has no sign (OpenJDK 21; decimal-parse.txt rows)', () => {
   // folded from the bridge's test of src/core.js (the bridge is gone): what big.js refused and Java's constructor accepts
-  assert.equal(new BigDecimal('+12.5').toString(), '12.5');
-  assert.equal(new BigDecimal('١٢.٥').toString(), '12.5');
-  assert.equal(new BigDecimal('12.').toString(), '12');
-  assert.equal(new BigDecimal('-0').toString(), '0');
-  assert.ok(new BigDecimal('-0').equals(new BigDecimal('0')));
+  // each text is a row of decimal-parse.txt (OpenJDK 21): +1 is 1, ١٢.٣ (U+0661 U+0662 . U+0663) is 12.3, 5. is 5, -0 is 0 at scale 0
+  const row = (text) => PARSE.find(([json]) => JSON.parse(json) === text);
+  for (const [text, string] of [['+1', '1'], ['\u0661\u0662.\u0663', '12.3'], ['5.', '5'], ['-0', '0']]) {
+    const [, unscaled, scale] = row(text);
+    assert.equal(new BigDecimal(text).toString(), string, text);
+    assert.equal(String(new BigDecimal(text).scale()), scale, text);
+    assert.equal(unscaled, string.replace('.', ''), text);
+  }
 });
 
 test('add, multiply, divide, compareTo and equals give Java\'s result, scale included (decimal-ops.txt, OpenJDK 21)', () => {
