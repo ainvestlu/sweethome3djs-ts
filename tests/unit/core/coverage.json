@@ -38,8 +38,8 @@
       "total": 1870
     },
     "branches": {
-      "covered": 493,
-      "total": 494
+      "covered": 494,
+      "total": 495
     },
     "functions": {
       "covered": 59,
@@ -100,16 +100,16 @@
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
     "lines": {
-      "covered": 283,
-      "total": 283
+      "covered": 306,
+      "total": 306
     },
     "branches": {
-      "covered": 48,
-      "total": 48
+      "covered": 67,
+      "total": 67
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {

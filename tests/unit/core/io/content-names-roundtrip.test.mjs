@@ -113,3 +113,14 @@ test('every content of a home keeps its saved name between export and read (Revi
   const readNames = Object.fromEntries(Object.entries(saved).map(([where, name]) => [readContents[where].getURL(), name]));
   assert.equal(exportWithNames(read, readNames), xml);
 });
+
+test('a label whose text holds a control character XML 1.0 refuses is saved and reopened with U+FFFD (defect 587, ruling F-A1)', async () => {
+  const { exportHomeXml, loadGoldenPage, readHomeXml } = await import('../golden/homes.mjs');
+  const page = loadGoldenPage();
+  for (const text of ['a\u000Bb', 'a\fb']) {
+    const home = new page.Home(250);
+    home.addLabel(new page.Label('label-1', text, 10, 20));
+    // XML 1.0 section 2.2: the reader refuses the raw character, so the home written before the fix never reopened
+    assert.equal(readHomeXml(page, exportHomeXml(page, home)).getLabels()[0].getText(), 'a�b');
+  }
+});

@@ -163,11 +163,12 @@ test('write(String, int, int) writes length characters from the offset (XW:238-2
 
 // Review Focus 3: every kind of character a name, a description or a property may hold
 const ALL = 'a&b<c>d\'e"f\ng\rh\ti\u0001j\u001Fk\u007Fl mñn€o😀p\uD800q\uDC00r￾s';
-// XW:218: & < ' " and the line feed replaced; > , the carriage return, the tab, the other control characters, a non-BMP character
-// (a surrogate pair) and a lone surrogate written as they are
-const ALL_ESCAPED = 'a&amp;b&lt;c>d&apos;e&quot;f&#10;g\rh\ti\u0001j\u001Fk\u007Fl mñn€o😀p\uD800q\uDC00r￾s';
+// XW:218: & < ' " and the line feed replaced; > , the carriage return, the tab, DEL and a non-BMP character (a surrogate pair) written as
+// they are. The characters XML 1.0 refuses (U+0001, a lone surrogate, U+FFFE) are written as U+FFFD, where Java writes them raw:
+// defect 587 (ruling F-A1), the amendment of this expected value
+const ALL_ESCAPED = 'a&amp;b&lt;c>d&apos;e&quot;f&#10;g\rh\ti\uFFFDj\uFFFDk\u007Fl\u00A0mñn€o😀p\uFFFDq\uFFFDr\uFFFDs';
 
-test('writeAttribute(String, String) escapes & < \' " and the line feed only, any other character written as it is (XW:93-95, 217-219)', () => {
+test('writeAttribute(String, String) escapes & < \' " and the line feed only, any other character XML 1.0 allows written as it is (XW:93-95, 217-219)', () => {
   const { out, writer } = open();
   writer.writeAttribute('name', ALL);
   // printed by OpenJDK 21: <e name='a&amp;b&lt;c>d&apos;e&quot;f&#10;g\u000Dh\u0009i\u0001j\u001Fk\u007Fl mñn€o😀p\uD800q\uDC00r￾s'
@@ -319,7 +320,7 @@ test('writeIntegerAttribute and writeLongAttribute write the extreme values (XW:
   assert.equal(out.toString(), `${HEADER}<e a='-2147483648' b='2147483647' d='-9007199254740991' e='9007199254740991'`);
 });
 
-test('write(int) writes the char of the int\'s low 16 bits, a surrogate as it is (XW:224-226)', () => {
+test('write(int) writes the char of the int\'s low 16 bits, a lone surrogate as U+FFFD (XW:224-226, defect 587)', () => {
   const { out, writer } = open();
   writer.write(0x10041);
   writer.write(-1);
@@ -327,8 +328,9 @@ test('write(int) writes the char of the int\'s low 16 bits, a surrogate as it is
   writer.write(0xD83D);
   writer.write(0xDE00);
   writer.writeEndElement();
-  // printed by OpenJDK 21: (char)c (XW:225)
-  assert.equal(out.toString(), `${HEADER}<e>A￿&amp;😀</e>`);
+  // printed by OpenJDK 21: (char)c (XW:225), `A\uFFFF&amp;\uD83D\uDE00`; defect 587 writes U+FFFD for U+FFFF and for each half of the
+  // pair, which two write(int) calls hand over one at a time (a pair in one text, writeText, stays a pair)
+  assert.equal(out.toString(), `${HEADER}<e>A\uFFFD&amp;\uFFFD\uFFFD</e>`);
 });
 
 test('write(char[], int, int) and write(String, int, int) write the whole text, or nothing at the end (XW:231-240)', () => {
@@ -426,4 +428,19 @@ test('the NullPointerExceptions of a null text and of a null value against a def
   assert.throws(() => open().writer.writeAttribute('n', null), npe(replace));
   assert.throws(() => open().writer.writeText(null), npe(replace));
   assert.throws(() => open().writer.writeAttribute('n', null, 'x'), npe('Cannot invoke "String.equals(Object)" because "value" is null'));
+});
+
+test('a character XML 1.0 refuses is written as U+FFFD, tab and carriage return keep their bytes (defect 587, ruling F-A1)', () => {
+  // XML 1.0 section 2.2 (Char ::= #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]); XW:217-219 writes the raw
+  // character, which XmlReader (and OpenJDK 21's parser: "An invalid XML character (Unicode: 0xb) was found") refuses
+  for (const [text, written] of [['a\u000Bb', 'a\uFFFDb'], ['a\fb', 'a\uFFFDb'], ['\u0000\u0001\u0008\u000E\u001F', '\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD'],
+    ['x\uFFFEy\uFFFF', 'x\uFFFDy\uFFFD'], ['\uD800|\uDC00|\uD83D', '\uFFFD|\uFFFD|\uFFFD'], ['😀', '😀'],
+    ['\uDE00\uD83D', '\uFFFD\uFFFD'], ['a\tb\rc', 'a\tb\rc']]) {
+    const { out, writer } = open();
+    writer.writeText(text);
+    assert.equal(out.toString(), `${HEADER}<e>${written}`);
+  }
+  const { out, writer } = open();
+  writer.writeAttribute('a', 'x\u000By');
+  assert.equal(out.toString(), `${HEADER}<e a='x\uFFFDy'`);
 });

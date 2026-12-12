@@ -247,7 +247,30 @@ class XMLWriter {
         if (s == null) {
             throw new TypeError('Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null');
         }
-        return s.split("&").join("&amp;").split("<").join("&lt;").split("'").join("&apos;").split('"').join("&quot;").split("\n").join("&#10;");
+        return XMLWriter.replaceXml10Refused(s).split("&").join("&amp;").split("<").join("&lt;").split("'").join("&apos;").split('"').join("&quot;").split("\n").join("&#10;");
+    }
+
+    /**
+     * Returns the string with each character XML 1.0 refuses (U+0000-U+0008, U+000B, U+000C, U+000E-U+001F, U+FFFE, U+FFFF and a
+     * surrogate with no partner) replaced by U+FFFD. Java writes them raw and the reader then refuses the whole home (docs/FORK.md,
+     * defect 587); tab, carriage return and line feed keep Java's bytes.
+     */
+    private static replaceXml10Refused(s: string): string {
+        let result = "";
+        for (let i = 0; i < s.length; i++) {
+            const c = s.charCodeAt(i);
+            const high = c >= 0xd800 && c <= 0xdbff;
+            const low = c >= 0xdc00 && c <= 0xdfff;
+            if (high && i + 1 < s.length && s.charCodeAt(i + 1) >= 0xdc00 && s.charCodeAt(i + 1) <= 0xdfff) {
+                result += s.charAt(i) + s.charAt(i + 1);
+                i++;
+            } else if (c <= 8 || c === 0xb || c === 0xc || (c >= 0xe && c <= 0x1f) || high || low || c === 0xfffe || c === 0xffff) {
+                result += "\uFFFD";
+            } else {
+                result += s.charAt(i);
+            }
+        }
+        return result;
     }
 
     /**
