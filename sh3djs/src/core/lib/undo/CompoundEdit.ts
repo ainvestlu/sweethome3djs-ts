@@ -12,7 +12,7 @@ namespace javax.swing.undo {
 
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        // Kept under these names: the manager of an UndoManager reads them in the subclass
+        // Kept under these names: UndoManager, a subclass, reads them
         protected inProgress: boolean;
 
         protected edits: UndoableEdit[];

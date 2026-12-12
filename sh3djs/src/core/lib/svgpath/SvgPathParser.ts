@@ -20,6 +20,16 @@ class SvgPathParseException extends Error {
     }
 }
 
+/** The fields of Java's <code>Arc2D.Double</code>: the unrotated arc of an SVG elliptical arc. */
+interface UnrotatedArc {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    start: number;
+    extent: number;
+}
+
 /**
  * Reads the text of an SVG path (the <code>d</code> attribute of a <code>path</code> element: the commands <code>MmLlHhVvCcSsQqTtAaZz</code>
  * with their numbers) as Batik's <code>PathParser</code> reads it, and builds the <code>GeneralPath</code> Batik's
@@ -126,7 +136,7 @@ class SvgPathParser {
                 return;
             }
             this.apply(letter, this.readArguments(letter));
-            numberExpected = this.skipCommaSpacesAndTellComma();
+            numberExpected = this.skipCommaSpaces();
             if (letter === "m" || letter === "M") {
                 letter = letter === "m" ? "l" : "L";
             }
@@ -313,13 +323,8 @@ class SvgPathParser {
         }
     }
 
-    /** Skips spaces, and one comma with the spaces after it. */
-    private skipCommaSpaces(): void {
-        this.skipCommaSpacesAndTellComma();
-    }
-
-    /** As {@link skipCommaSpaces}; tells whether a comma was skipped (a number must follow it). */
-    private skipCommaSpacesAndTellComma(): boolean {
+    /** Skips spaces, and one comma with the spaces after it; tells whether a comma was skipped (a number must follow it). */
+    private skipCommaSpaces(): boolean {
         this.skipSpaces();
         if (this.current !== 44) {
             return false;
@@ -514,7 +519,7 @@ namespace SvgPathParser {
          * curve for each quarter of the arc at most, computed in doubles, turned in doubles and stored as floats. The move to is dropped when
          * the path ends there. The extent of the arc is under 360 degrees, so Java's four-segment case never comes, and a nonzero extent gives a nonzero curve factor (Java's check of it for zero is dead); a zero or NaN extent has no segment.
          */
-        private appendArc(arc: { x: number; y: number; width: number; height: number; start: number; extent: number }, theta: number): void {
+        private appendArc(arc: UnrotatedArc, theta: number): void {
             const w = arc.width / 2.0;
             const h = arc.height / 2.0;
             const x = arc.x + w;
@@ -624,7 +629,7 @@ namespace SvgPathParser {
          * parametrisation of the SVG specification (appendix F.6), the arithmetic of Batik in doubles.
          */
         private static computeArc(x0: number, y0: number, rx: number, ry: number, rotation: number, largeArc: boolean, sweep: boolean,
-                                  x: number, y: number): { x: number; y: number; width: number; height: number; start: number; extent: number } {
+                                  x: number, y: number): UnrotatedArc {
             const dx2 = (x0 - x) / 2.0;
             const dy2 = (y0 - y) / 2.0;
             const angle = Math.toRadians(rotation % 360.0);

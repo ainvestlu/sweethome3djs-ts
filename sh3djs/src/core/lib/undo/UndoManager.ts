@@ -20,7 +20,6 @@ namespace javax.swing.undo {
         /** The index in <code>edits</code> of the edit a new one would follow: everything before it is done, everything from it undone. */
         private indexOfNextAdd: number;
 
-
         public constructor() {
             super();
             this.indexOfNextAdd = 0;

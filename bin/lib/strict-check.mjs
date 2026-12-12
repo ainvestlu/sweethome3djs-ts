@@ -40,6 +40,23 @@ export function listProblems(list, core) {
   return out;
 }
 
+const WORKER_CONFIG = 'sh3djs/tsconfig.worker.json';
+const ZIP_DIR = 'src/core/lib/zip/';
+
+/**
+ * The problems of the recorder worker's zip build: <root>/sh3djs/tsconfig.worker.json compiles the zip library alone into
+ * dist/lib/zip.min.js, so its file list must be the core's own zip files (tsconfig.core.json, `src/core/lib/zip/`), the same ones in
+ * the same order; a file added to one list and not to the other would leave the worker without it. None without a worker config.
+ */
+export function workerProblems(root) {
+  const worker = join(root, WORKER_CONFIG);
+  if (!existsSync(worker)) return [];
+  const files = (path) => JSON.parse(readFileSync(path, 'utf8')).files.filter((f) => f.startsWith(ZIP_DIR));
+  const core = files(join(root, CONFIG));
+  const listed = files(worker);
+  return JSON.stringify(core) === JSON.stringify(listed) ? [] : [`${WORKER_CONFIG}: its zip files (${listed.join(', ')}) are not the core's (${core.join(', ')}) in ${CONFIG}`];
+}
+
 /**
  * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of
  * <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`; diagnostics of unlisted files are dropped.
@@ -270,7 +287,7 @@ function main(argv) {
   let problems;
   if (mode === '--check') {
     problems = listProblems(list, core);
-    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list)];
+    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
     problems = historyProblems(root, list, core);

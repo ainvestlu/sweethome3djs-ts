@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, anyProblems, idiomProblems, styleProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, idiomProblems, styleProblems, listProblems, historyProblems, workerProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -418,4 +418,24 @@ test('idiomProblems refuses trailing whitespace and blank lines at the end of a 
     assert.deepEqual(idiomProblems(root, [GOOD]), []);
     assert.deepEqual(idiomProblems(root, [BAD]), [`${BAD}:5: trailing blank lines`, `${BAD}:2: trailing whitespace`, `${BAD}:4: trailing whitespace`]);
   } finally { rmSync(root, { recursive: true }); }
+});
+
+test('workerProblems: the worker config lists the core\'s zip files, the same ones in the same order; none without a worker config', () => {
+  const zip = ['src/core/lib/zip/A.ts', 'src/core/lib/zip/B.ts'];
+  const { root, put } = tree({});
+  const config = (files) => JSON.stringify({ compilerOptions: {}, files });
+  try {
+    put('sh3djs/tsconfig.core.json', config(['src/core/lib/undo/U.ts', ...zip, 'src/core/model/M.ts']));
+    assert.deepEqual(workerProblems(root), []);
+    put('sh3djs/tsconfig.worker.json', config(zip));
+    assert.deepEqual(workerProblems(root), []);
+    put('sh3djs/tsconfig.worker.json', config(['src/core/lib/zip/A.ts']));
+    assert.match(workerProblems(root).join('\n'), /tsconfig\.worker\.json: its zip files \(src\/core\/lib\/zip\/A\.ts\) are not the core's/);
+    put('sh3djs/tsconfig.worker.json', config([...zip].reverse()));
+    assert.equal(workerProblems(root).length, 1);
+    put('sh3djs/tsconfig.worker.json', config([...zip, 'src/core/lib/zip/C.ts']));
+    assert.equal(workerProblems(root).length, 1);
+  } finally { rmSync(root, { recursive: true }); }
+  // the repository's own two lists agree
+  assert.deepEqual(workerProblems(join(dirname(fileURLToPath(import.meta.url)), '../..')), []);
 });
