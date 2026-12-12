@@ -337,7 +337,7 @@ class SvgPathParser {
     }
 }
 
-/** The private builder of the parser: a member of its namespace, so that no global of the page has its name. */
+/** The builder of the parser: a member of its namespace, not a page global. */
 namespace SvgPathParser {
     /**
      * The path of the commands the parser reads: Batik's <code>AWTPathProducer</code> (the commands turned into absolute floats) on the

@@ -65,11 +65,30 @@ test('a relative coordinate is the float sum of floats: 1 + (-0.8) is 3e4ccccc, 
   }
 });
 
-test('the curves of an arc have the floats Java computes, to the last bit (defect 586)', () => {
+test('the parsed numbers of an arc are floats: ry 0.997 and the endpoint 0.71077 give Batik\'s catalogue curves, 3f248ae0 and 3e0809ad (defect 585)', () => {
   const curves = (list) => list.filter((segment) => segment[0] === 'C');
   const arcs = ROWS.filter(([text]) => text.startsWith('M0,1 a0.5,0.997') || text.startsWith('M0.71077'));
   assert.equal(arcs.length, 2);
   for (const [text, java] of arcs) {
     assert.deepEqual(curves(segments(text)), curves(java), text);
+  }
+});
+
+test('an absolute arc starts where Batik\'s does, to the last bit: the vendored code left about 1e-15 of noise at its start point (defect 586)', () => {
+  const rows = ['A 5 5 0 0 0 9 2', 'M 0 0 A 10 5 390 1 1 10 10', 'M 0 0 A 7 7 90 0 0 14 0', 'M 0 0 A 100 100 0 0 0 1 1', 'M 0 0 A 100 100 0 1 1 1 1',
+    'M 3 4 A 0 0 0 0 0 3 4', 'M 0 0 A 1e5 1e-5 0 0 0 1 1', 'M 0 0 A 5 3 -45 1 0 8 4', 'M 0 0 A 5 5 0 0 0 10 0.0001'];
+  const fixtureRows = new Map();
+  let inside = false;
+  for (const line of readFileSync(new URL('../fixtures/svgpath/paths.txt', import.meta.url), 'utf8').split('\n')) {
+    if (line.startsWith('@ ')) {
+      inside = line === '@ hand';
+    } else if (inside && line !== '' && !line.startsWith('#')) {
+      const tab = line.indexOf('\t');
+      fixtureRows.set(JSON.parse(line.slice(0, tab)), line.slice(tab + 1).split(' ').slice(2));
+    }
+  }
+  for (const text of rows) {
+    assert.ok(fixtureRows.has(text), text);
+    assert.deepEqual(segments(text), fixtureRows.get(text), text);
   }
 });
