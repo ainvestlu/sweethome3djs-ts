@@ -189,6 +189,30 @@ The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/RE
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a
 for-each's array or index), by the `<localN>` printed.
 
+## Libraries (`sh3djs/src/core/lib/`)
+
+The libraries that used to be vendored (JSweet conversions of Java, JavaScript ports) are being rewritten as our own TypeScript, one
+folder per library under `sh3djs/src/core/lib/<library>/`, one public class or interface per file in the namespace Java gives it.
+Today: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`). A library holds only the
+members the core and the page code reach, nothing more (no dead code), and no code of the original: it is written from the documented
+behaviour and checked against the reference.
+
+Adding a library:
+
+1. The files go in `sh3djs/src/core/lib/<library>/`, each starting with the licence header of the existing ones, and are listed at the
+   top of `sh3djs/tsconfig.core.json` (before `types/` and the core, base classes before subclasses). They are global scripts compiled
+   with the core; remove the vendored script, its `<script>` line in `dev/index.html`, its entry in `bin/lib/build-dist.mjs` and its
+   `SOURCES` entry in `tests/unit/support/core.mjs`, and its declaration file in `types/`.
+2. Every file is on `sh3djs/strict-files.json` (sorted) from the commit that creates it, at 100 % lines, branches and functions (the
+   `emitted` ES5 branches apart) in `tests/unit/core/coverage.json` (`npm run coverage:record`), with no `any` and no JSweet idiom
+   (`node bin/lib/strict-check.mjs --check`). `bin/lib/java-signatures.mjs` and `npm run refactor:status` do not look at `core/lib/`:
+   there is no Java source at bb90e71 to compare with.
+3. The references are the library's own, not the Java of bb90e71: OpenJDK 21 (a program kept in the `#` lines of a fixture under
+   `tests/unit/fixtures/<library>/`, "The OpenJDK 21 harness" above), `node:zlib`, or the code the library replaces. The test is
+   `tests/unit/core/lib/<library>.test.mjs`: it plays the program's sections on the TypeScript classes and compares each with the
+   fixture, citing it. For `undo/`: `tests/unit/fixtures/undo/undo.txt` and `tests/unit/core/lib/undo.test.mjs`.
+4. A behaviour the library changes in the editor is listed in the commit and in the task's report, and fixed or numbered as a defect.
+
 ## Java exceptions in the core
 
 Where the Java throws, the core throws the matching JavaScript error, in one way (settled 2026-11-25, final review of Step 1d plan 1):

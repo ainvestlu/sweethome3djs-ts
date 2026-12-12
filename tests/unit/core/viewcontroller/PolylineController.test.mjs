@@ -7,7 +7,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { shapeTrace } from '../../support/shape-controller-trace.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
-import { javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PolylineController, Home, Polyline, Label } = page;
@@ -93,7 +93,7 @@ const C1 = 0xFF112233 | 0;
 const C2 = 0xFF445566 | 0;
 const MODEL_KINDS = { THICKNESS: 'float', CAP_STYLE: CapStyle, JOIN_STYLE: JoinStyle, DASH_STYLE: DashStyle, DASH_PATTERN: 'floats', DASH_OFFSET: 'float', START_ARROW_STYLE: ArrowStyle,
   END_ARROW_STYLE: ArrowStyle, COLOR: 'value', ELEVATION: 'float' };
-const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection(section, FIXTURE)));
+const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection(section, FIXTURE)));
 
 /** The state line of a controller and of a polyline, as the Java program prints them. */
 function printers(t) {

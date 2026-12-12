@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
-import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { LevelController, Home, Level, Wall, Room, Label, Polyline, DimensionLine, HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent } = page;
@@ -194,7 +194,7 @@ function listenModel(t, home) {
 }
 
 const names = (t, levels) => levels.forEach((level, i) => t.label(level, 'ABC'[i]));
-const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection(section, FIXTURE)));
+const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection(section, FIXTURE)));
 
 test('LevelController(...) reads the selected level and a clone of the levels, and every property is editable (LVC:68-79, 116-153; printed by OpenJDK 21)', () => {
   const t = tracer(page);

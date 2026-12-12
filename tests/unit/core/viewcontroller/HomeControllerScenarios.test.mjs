@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { loadCore } from '../../support/core.mjs';
 import { testPreferences } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/hc-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 
@@ -26,7 +26,7 @@ const exactMessages = new Set([
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, () => testPreferences(page)));
+    const core = playScenario(page, commands, () => testPreferences(page));
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'home-controller'));
     } else {
@@ -52,7 +52,7 @@ const DIVERGENCES = {
 };
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, () => testPreferences(page)));
+    const core = playScenario(page, commands, () => testPreferences(page));
     const java = javaDivergence(name);
     assert.notDeepEqual(core, java);
     assert.deepEqual(core, DIVERGENCES[name](java));
@@ -68,6 +68,6 @@ const javaSweep = (title) => {
 };
 for (const { name, commands } of readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/sweeps.txt', import.meta.url), 'utf8'))) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    assert.deepEqual(withUndoExceptions(playScenario(page, commands, () => testPreferences(page))), javaSweep(name));
+    assert.deepEqual(playScenario(page, commands, () => testPreferences(page)), javaSweep(name));
   });
 }

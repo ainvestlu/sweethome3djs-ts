@@ -131,6 +131,303 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/undo/AbstractUndoableEdit.ts": {
+    "lines": {
+      "covered": 87,
+      "total": 87
+    },
+    "branches": {
+      "covered": 26,
+      "total": 29
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/CannotRedoException.ts": {
+    "lines": {
+      "covered": 25,
+      "total": 25
+    },
+    "branches": {
+      "covered": 5,
+      "total": 9
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/CannotUndoException.ts": {
+    "lines": {
+      "covered": 25,
+      "total": 25
+    },
+    "branches": {
+      "covered": 5,
+      "total": 8
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 2
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/CompoundEdit.ts": {
+    "lines": {
+      "covered": 113,
+      "total": 113
+    },
+    "branches": {
+      "covered": 39,
+      "total": 42
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/UndoManager.ts": {
+    "lines": {
+      "covered": 172,
+      "total": 172
+    },
+    "branches": {
+      "covered": 54,
+      "total": 58
+    },
+    "functions": {
+      "covered": 16,
+      "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/UndoableEdit.ts": {
+    "lines": {
+      "covered": 44,
+      "total": 44
+    },
+    "branches": {
+      "covered": 0,
+      "total": 0
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/UndoableEditEvent.ts": {
+    "lines": {
+      "covered": 25,
+      "total": 25
+    },
+    "branches": {
+      "covered": 6,
+      "total": 6
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/UndoableEditListener.ts": {
+    "lines": {
+      "covered": 14,
+      "total": 14
+    },
+    "branches": {
+      "covered": 0,
+      "total": 0
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/undo/UndoableEditSupport.ts": {
+    "lines": {
+      "covered": 92,
+      "total": 92
+    },
+    "branches": {
+      "covered": 20,
+      "total": 23
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
       "covered": 86,
@@ -2645,8 +2942,8 @@
       "total": 2075
     },
     "branches": {
-      "covered": 537,
-      "total": 543
+      "covered": 539,
+      "total": 545
     },
     "functions": {
       "covered": 139,
@@ -2678,8 +2975,8 @@
       "total": 1496
     },
     "branches": {
-      "covered": 386,
-      "total": 389
+      "covered": 387,
+      "total": 390
     },
     "functions": {
       "covered": 116,

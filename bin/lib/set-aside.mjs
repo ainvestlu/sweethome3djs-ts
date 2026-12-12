@@ -36,7 +36,9 @@
 //   namespaceMerge the `(X = {})` of `(function (X) {...})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
 //                  declaration (not ambient) at the top level of the file; for a namespace nested in a namespace (`X = Outer.X || (Outer.X = {})`)
 //                  c8 maps it to the text from the end of X's name through the opening brace (item 41): the operand runs only when nothing named X exists yet, never for a class with a
-//                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first
+//                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first;
+//                  a dotted `namespace a.b.c` is nested declarations: the closing brace for `a`, the text from the end of `b` to the dot and from
+//                  the end of `c` through the opening brace for the inner ones (libraries wave, plan 1, Task 2)
 // Only an uncovered branch counts as emitted (lines and functions are never there); one inside a leftover range keeps that kind.
 //
 // It also counts the leftovers still in the source, covered or not (refined 2026-11-25, Ruling U: stage 2 needs them gone, not
@@ -198,6 +200,14 @@ export function emittedRanges(sf) {
       const owner = fn && ts.isConstructorDeclaration(fn) ? fn.parent : null;
       const extended = owner && (owner.heritageClauses || []).some((h) => h.token === ts.SyntaxKind.ExtendsKeyword);
       if (extended) ranges.push({ kind: 'superReturn', start: node.expression.end, end: node.end });
+    }
+    // `namespace javax.swing.undo {` is three declarations, each inside the one before it: the last holds the block. Its closing brace is where
+    // c8 maps the outermost `javax || (javax = {})`; each inner one has its `X = Outer.X || (Outer.X = {})` after its name, through the next
+    // name's start (the dot) or the opening brace
+    if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name) && node.body && ts.isModuleDeclaration(node.parent)
+      && !isAmbient(node)) {
+      const next = ts.isModuleBlock(node.body) ? node.body.getStart(sf) + 1 : node.body.name.getStart(sf);
+      ranges.push({ kind: 'namespaceMerge', start: node.name.end, end: next });
     }
     if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name) && node.body && ts.isModuleBlock(node.body) && !isAmbient(node)) {
       if (ts.isModuleBlock(node.parent)) {

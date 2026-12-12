@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
-import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { Home3DAttributesController, Home, HomeTexture, CatalogTexture, URLContent } = page;
@@ -197,7 +197,7 @@ test('Home3DAttributesController.modify3DAttributes() changes the environment an
   const noFactory = new Home3DAttributesController(bare, preferences, null, null, null);
   t.act('getView with no factory', () => noFactory.getView());
   t.act('displayView with no factory', () => noFactory.displayView(null));
-  assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection('H3AC modify', 'environment-controllers')));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('H3AC modify', 'environment-controllers')));
 });
 
 test('Home3DAttributesController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (H3AC:143-155; defect 354)', () => {

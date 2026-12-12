@@ -77,7 +77,7 @@
 import vm from 'node:vm';
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
-import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureNamed, undoRecorder, untrail, valuePrinter } from './scenario-common.mjs';
+import { idNamer, isIntegerProperty, listenSelection, readScenarios, textureNamed, undoRecorder, valuePrinter } from './scenario-common.mjs';
 
 export { readScenarios };
 
@@ -187,7 +187,7 @@ export function playScenario(page, commands) {
     ['compass', home.getCompass()]]);
   const extra = new Map();
   const manager = new page.javax.swing.undo.UndoManager();
-  const { undo } = undoRecorder(page, t, { manager, untrailed: true });
+  const { undo } = undoRecorder(page, t, { manager });
   const views = { scale: 1, plan: null, height: 10, descent: 0, sizeInPlan: true };
   const pageMath = vm.runInContext('Math', page);
   let c = null;
@@ -674,13 +674,13 @@ export function playScenario(page, commands) {
         break;
       case 'undo':
         if (manager.canUndo()) {
-          t.line(`U undo ${untrail(manager.getUndoPresentationName())}`);
+          t.line(`U undo ${manager.getUndoPresentationName()}`);
         }
         manager.undo();
         break;
       case 'redo':
         if (manager.canRedo()) {
-          t.line(`U redo ${untrail(manager.getRedoPresentationName())}`);
+          t.line(`U redo ${manager.getRedoPresentationName()}`);
         }
         manager.redo();
         break;

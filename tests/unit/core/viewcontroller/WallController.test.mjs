@@ -11,7 +11,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { playScenario, readScenarios } from '../../support/wall-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { WallController, Home, Wall, BaseboardChoiceController, TextureChoiceController, HomeTexture, CatalogTexture, URLContent } = page;
@@ -136,7 +136,7 @@ test('WallController.ModifiedWall(Wall) keeps the wall values for the modificati
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/wall-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, (t) => tracePreferences(page, t)));
+    const core = playScenario(page, commands, (t) => tracePreferences(page, t));
     assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'wall-controller')));
   });
 }

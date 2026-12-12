@@ -37,16 +37,15 @@ export function textureNamed(page) {
   };
 }
 
-/** The "U posted ..." line of an edit; <code>untrailed</code>: the undo and redo names without the trailing space of the vendored swingundo (<code>untrail</code>). */
-export function postedLine(edit, untrailed = false) {
-  const shown = untrailed ? untrail : (name) => name;
-  return `U posted ${edit.getPresentationName()} undo=${shown(edit.getUndoPresentationName())} redo=${shown(edit.getRedoPresentationName())}`
+/** The "U posted ..." line of an edit. */
+export function postedLine(edit) {
+  return `U posted ${edit.getPresentationName()} undo=${edit.getUndoPresentationName()} redo=${edit.getRedoPresentationName()}`
     + ` significant=${edit.isSignificant()}`;
 }
 
 /**
  * The undo support of a scenario: every edit it receives is kept in <code>edits</code>, printed as the "U posted ..." line of the tracer <code>t</code> and, with
- * <code>options.manager</code>, added to that UndoManager; <code>options.untrailed</code> as <code>postedLine</code> says.
+ * <code>options.manager</code>, added to that UndoManager.
  */
 export function undoRecorder(page, t, options = {}) {
   const edits = [];
@@ -58,7 +57,7 @@ export function undoRecorder(page, t, options = {}) {
       if (options.manager) {
         options.manager.addEdit(edit);
       }
-      t.line(postedLine(edit, options.untrailed));
+      t.line(postedLine(edit));
     },
   });
   return { undo, edits };
@@ -129,13 +128,4 @@ export function listenSelection(t, home, id) {
 /** The baseboard printer of a scenario: <code>value(kind, o)</code> is its value printer (a baseboard's texture is printed as <code>value('X', texture)</code>). */
 export function baseboardPrinter(t, value) {
   return (b) => (b == null ? 'null' : `BB(${t.float(b.getThickness())}/${t.float(b.getHeight())}/${b.getColor()}/${value('X', b.getTexture())})`);
-}
-
-/**
- * An undo or redo presentation name without its trailing space: the vendored swingundo's AbstractUndoableEdit returns 'Undo ' + name, with a
- * space even for the empty name of the compound edits the plan controller posts, where Java returns the text alone (the vendored file's own
- * comment says so, sh3djs/lib/vendor/swingundo.js:183-188: page code, carried in docs/REFACTOR.md). The Java program prints the same.
- */
-export function untrail(name) {
-  return name.endsWith(' ') ? name.slice(0, -1) : name;
 }

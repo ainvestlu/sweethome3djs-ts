@@ -86,12 +86,8 @@ test('PageSetupController\'s edit, undone and redone, restores the home\'s print
   t.act('undo to p2', () => undo.edits[2].undo());
   t.act('redo to null', () => undo.edits[2].redo());
   snapshot();
-  // a second undo or redo throws Java's CannotUndoException / CannotRedoException (AbstractUndoableEdit, which LocalizedUndoableEdit
-  // extends, LUE:31): the vendored swingundo.js throws a bare Error for both (swingundo.js:88, its `_super.call(this) || this`),
-  // so the two lines are told apart by their place
-  const lines = t.lines.map((line, i) => (line === 'X Error: '
-    ? `X javax.swing.undo.${t.lines[i - 1] === 'A undo again' ? 'CannotUndoException' : 'CannotRedoException'}: null` : line));
-  assert.deepEqual(lines, javaSection('PSC history', 'choice'));
+  // a second undo or redo throws Java's CannotUndoException / CannotRedoException (AbstractUndoableEdit, which LocalizedUndoableEdit extends, LUE:31)
+  assert.deepEqual(t.lines, javaSection('PSC history', 'choice'));
 });
 
 test('PageSetupController\'s view is made once, displayView shows it, and a home without levels has none printable (PSC:74-87, 124-126)', () => {

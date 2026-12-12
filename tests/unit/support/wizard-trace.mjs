@@ -237,25 +237,3 @@ export function withoutRuntimeNpeMessages(core, java) {
   const cut = (lines) => lines.map((line, i) => (strip[i] ? 'X java.lang.NullPointerException' : line));
   return [cut(core), cut(java)];
 }
-
-/**
- * The lines of a trace with the vendored swingundo's bare <code>Error</code> told apart: a second undo or redo throws Java's
- * CannotUndoException / CannotRedoException (AbstractUndoableEdit, which LocalizedUndoableEdit extends), which swingundo.js throws as one
- * bare Error for both (its `_super.call(this) || this`), so the two lines are told apart by the action before them ("A undo..." or not).
- */
-export function withUndoExceptions(lines) {
-  // the action is the last "A" line before the exception, the line 0 included: lines of the events the action's first calls fired may come
-  // between them. It must be an undo or a redo: a bare Error after another action (or on no action) is no CannotUndoException.
-  const actionBefore = (i) => {
-    let k = i - 1;
-    while (k >= 0 && !lines[k].startsWith('A ')) {
-      k -= 1;
-    }
-    if (k < 0 || !/^A (undo|redo)/.test(lines[k])) {
-      throw new Error(`withUndoExceptions: the bare Error at line ${i} does not follow an "A undo" or "A redo" line (${k < 0 ? 'no action before it' : lines[k]})`);
-    }
-    return lines[k];
-  };
-  return lines.map((line, i) => (line === 'X Error: '
-    ? `X javax.swing.undo.${actionBefore(i).startsWith('A undo') ? 'CannotUndoException' : 'CannotRedoException'}: null` : line));
-}

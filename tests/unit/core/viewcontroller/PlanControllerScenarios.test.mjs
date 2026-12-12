@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCore } from '../../support/core.mjs';
 import { playScenario, readScenarios, RESERVED_IDS } from '../../support/plan-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
 
@@ -28,7 +28,7 @@ const exactMessages = new Set(['the harness refuses an id of its own and a secon
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands));
+    const core = playScenario(page, commands);
     if (exactMessages.has(name)) {
       assert.deepEqual(core, javaSection(name, 'plan-controller'));
     } else {
@@ -76,7 +76,7 @@ const DIVERGENCES = {
 };
 for (const { name, commands } of divergences) {
   test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands));
+    const core = playScenario(page, commands);
     const java = javaDivergence(name);
     assert.notDeepEqual(core, java);
     assert.deepEqual(core, DIVERGENCES[name](java));

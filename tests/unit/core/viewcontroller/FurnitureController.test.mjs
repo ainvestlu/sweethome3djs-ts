@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/furniture-scenarios.mjs';
-import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
+import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { FurnitureController, Home, HomePieceOfFurniture, HomeFurnitureGroup, CatalogPieceOfFurniture, Level, Wall } = page;
@@ -326,7 +326,7 @@ const runtimeMessages = new Set([
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, () => preferences));
+    const core = playScenario(page, commands, () => preferences);
     if (runtimeMessages.has(name)) {
       assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'furniture-controller')));
     } else {

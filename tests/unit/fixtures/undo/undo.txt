@@ -1,0 +1,459 @@
+# // Prints the data of tests/unit/fixtures/undo/undo.txt, whose "#" lines are this program: what OpenJDK 21's javax.swing.undo and
+# // javax.swing.event classes do, one section per behaviour (libraries wave, plan 1, Task 2). Run with OpenJDK 21's source launcher
+# // (docs/TESTING.md, "The OpenJDK 21 harness"); tests/unit/core/lib/undo.test.mjs plays the same sections on the TypeScript classes.
+# import java.util.ArrayList;
+# import java.util.List;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.AbstractUndoableEdit;
+# import javax.swing.undo.CompoundEdit;
+# import javax.swing.undo.UndoManager;
+# import javax.swing.undo.UndoableEdit;
+# import javax.swing.undo.UndoableEditSupport;
+#
+# public class Undo {
+#   /** An UndoManager that shows its protected editToBeUndone and editToBeRedone. */
+#   static class M extends UndoManager {
+#     UndoableEdit toUndo() { return editToBeUndone(); }
+#     UndoableEdit toRedo() { return editToBeRedone(); }
+#   }
+#
+#   static void p(String line) { System.out.println(line); }
+#
+#   /** Whether the edits print what is done to them; what is done is always kept in trail. */
+#   static boolean loud = true;
+#   static List<String> trail = new ArrayList<>();
+#
+#   static void a(String line) { trail.add(line); if (loud) p(line); }
+#
+#   /** What was done since the last call: how many things, the first and the last. */
+#   static String drain() {
+#     String s = trail.isEmpty() ? "none" : trail.size() + " first=" + trail.get(0) + " last=" + trail.get(trail.size() - 1);
+#     trail.clear();
+#     return s;
+#   }
+#
+#   static String label(UndoableEdit e) { return e instanceof E ? ((E) e).name : e.getClass().getName(); }
+#
+#   static String names(UndoableEdit e) {
+#     return "name=[" + e.getPresentationName() + "] undo=[" + e.getUndoPresentationName() + "] redo=[" + e.getRedoPresentationName() + "]";
+#   }
+#
+#   static String flags(UndoableEdit e) {
+#     return "canUndo=" + e.canUndo() + " canRedo=" + e.canRedo() + " significant=" + e.isSignificant();
+#   }
+#
+#   static String thrown(Runnable r) {
+#     try {
+#       r.run();
+#       return "nothing";
+#     } catch (RuntimeException ex) {
+#       return ex.getClass().getName() + ": " + ex.getMessage();
+#     }
+#   }
+#
+#   /** An edit that traces what is done to it; absorbs: addEdit answers it; replaces: replaceEdit answers it. */
+#   static class E extends AbstractUndoableEdit {
+#     final String name;
+#     final boolean significant;
+#     final boolean absorbs;
+#     final boolean replaces;
+#
+#     E(String name) { this(name, true, false, false); }
+#
+#     E(String name, boolean significant, boolean absorbs, boolean replaces) {
+#       this.name = name;
+#       this.significant = significant;
+#       this.absorbs = absorbs;
+#       this.replaces = replaces;
+#     }
+#
+#     public void undo() { super.undo(); a("undo " + name); }
+#     public void redo() { super.redo(); a("redo " + name); }
+#     public void die() { super.die(); a("die " + name); }
+#     public boolean addEdit(UndoableEdit e) { if (loud) p("addEdit " + name + " <- " + label(e)); return absorbs; }
+#     public boolean replaceEdit(UndoableEdit e) { if (loud) p("replaceEdit " + name + " <- " + label(e)); return replaces; }
+#     public boolean isSignificant() { return significant; }
+#     public String getPresentationName() { return name; }
+#   }
+#
+#   public static void main(String[] args) {
+#     p("== names");
+#     loud = false;
+#     p("abstract " + names(new AbstractUndoableEdit()));
+#     p("empty " + names(new E("")));
+#     p("named " + names(new E("wall")));
+#     p("compound-empty " + names(new CompoundEdit()));
+#     CompoundEdit named = new CompoundEdit();
+#     named.addEdit(new E("first"));
+#     named.addEdit(new E("last"));
+#     p("compound-last " + names(named));
+#     CompoundEdit unnamed = new CompoundEdit();
+#     unnamed.addEdit(new E(""));
+#     p("compound-unnamed " + names(unnamed));
+#     M emptyManager = new M();
+#     p("manager-empty " + names(emptyManager) + " " + flags(emptyManager));
+#     M nameManager = new M();
+#     nameManager.addEdit(new E("move"));
+#     nameManager.addEdit(new E(""));
+#     p("manager-last " + names(nameManager) + " " + flags(nameManager));
+#     nameManager.undo();
+#     p("manager-undone " + names(nameManager) + " " + flags(nameManager));
+#     nameManager.undo();
+#     p("manager-all-undone " + names(nameManager) + " " + flags(nameManager));
+#
+#     loud = true;
+#     p("== second undo and redo");
+#     E once = new E("once");
+#     p("fresh " + flags(once));
+#     once.undo();
+#     p("undone " + flags(once));
+#     p("second undo: " + thrown(once::undo));
+#     once.redo();
+#     p("redone " + flags(once));
+#     p("second redo: " + thrown(once::redo));
+#     once.undo();
+#     once.die();
+#     p("dead " + flags(once));
+#     p("undo dead: " + thrown(once::undo));
+#     p("redo dead: " + thrown(once::redo));
+#     p("exception classes: " + (new javax.swing.undo.CannotUndoException() instanceof RuntimeException)
+#       + " " + (new javax.swing.undo.CannotRedoException() instanceof RuntimeException));
+#     M empty = new M();
+#     p("manager undo: " + thrown(empty::undo));
+#     p("manager redo: " + thrown(empty::redo));
+#
+#     p("== limit");
+#     loud = false;
+#     drain();
+#     M big = new M();
+#     for (int i = 0; i < 105; i++) {
+#       big.addEdit(new E("e" + i));
+#     }
+#     p("died while adding " + drain());
+#     int undone = 0;
+#     while (big.canUndo()) {
+#       big.undo();
+#       undone++;
+#     }
+#     p("undone " + undone + " " + drain() + " " + flags(big));
+#     int redone = 0;
+#     while (big.canRedo()) {
+#       big.redo();
+#       redone++;
+#     }
+#     p("redone " + redone + " " + drain());
+#     loud = true;
+#     M ended = new M();
+#     ended.addEdit(new E("k0"));
+#     ended.undo();
+#     ended.addEdit(new E("k1"));
+#     ended.end();
+#     p("ended " + flags(ended) + " inProgress=" + ended.isInProgress());
+#     p("addEdit after end " + ended.addEdit(new E("k2")));
+#     p("ended " + names(ended));
+#     ended.undo();
+#     p("ended undone " + names(ended));
+#     ended.redo();
+#     M to = new M();
+#     for (int i = 0; i < 4; i++) { to.addEdit(new E("t" + i)); }
+#     to.undo();
+#     to.undo();
+#     p("undo twice " + names(to));
+#     to.redo();
+#     p("redo once " + names(to));
+#     to.addEdit(new E("t4"));
+#     p("after new edit " + flags(to) + " redoable " + to.canRedo());
+#     M insignificant = new M();
+#     insignificant.addEdit(new E("sig"));
+#     insignificant.addEdit(new E("hidden", false, false, false));
+#     p("insignificant: next undo " + insignificant.toUndo().getPresentationName() + " " + names(insignificant));
+#     insignificant.undo();
+#     p("insignificant undone: next redo " + insignificant.toRedo().getPresentationName() + " " + names(insignificant));
+#
+#     p("== compound");
+#     CompoundEdit c = new CompoundEdit();
+#     p("new " + flags(c) + " inProgress=" + c.isInProgress());
+#     p("addEdit a " + c.addEdit(new E("a")));
+#     p("addEdit b " + c.addEdit(new E("b")));
+#     p("addEdit c " + c.addEdit(new E("c")));
+#     p("while in progress: undo " + thrown(c::undo));
+#     c.end();
+#     p("ended " + flags(c) + " inProgress=" + c.isInProgress());
+#     p("addEdit after end " + c.addEdit(new E("late")));
+#     c.undo();
+#     p("undone " + flags(c));
+#     c.redo();
+#     p("redone " + flags(c));
+#     c.undo();
+#     c.die();
+#     p("dead " + flags(c));
+#     CompoundEdit quiet = new CompoundEdit();
+#     quiet.addEdit(new E("q1", false, false, false));
+#     quiet.addEdit(new E("q2", false, false, false));
+#     p("quiet " + flags(quiet));
+#     quiet.addEdit(new E("q3"));
+#     p("quiet then significant " + flags(quiet));
+#     p("empty compound significant " + new CompoundEdit().isSignificant());
+#
+#     p("== addEdit and replaceEdit");
+#     CompoundEdit order = new CompoundEdit();
+#     p("first -> " + order.addEdit(new E("x1", true, false, false)));
+#     p("absorbed -> " + order.addEdit(new E("x2", true, true, false)));
+#     p("replacing -> " + order.addEdit(new E("x3", true, false, true)));
+#     p("neither -> " + order.addEdit(new E("x4", true, false, false)));
+#     order.end();
+#     order.undo();
+#     order.redo();
+#     CompoundEdit replacing = new CompoundEdit();
+#     replacing.addEdit(new E("r1"));
+#     replacing.addEdit(new E("r2", true, false, true));
+#     replacing.end();
+#     replacing.undo();
+#     M viaManager = new M();
+#     p("manager first -> " + viaManager.addEdit(new E("m1", true, false, false)));
+#     p("manager absorbed -> " + viaManager.addEdit(new E("m2", true, true, false)));
+#     p("manager replacing -> " + viaManager.addEdit(new E("m3", true, false, true)));
+#     viaManager.undo();
+#     p("manager " + flags(viaManager));
+#     viaManager.undo();
+#     M afterUndo = new M();
+#     afterUndo.addEdit(new E("n1"));
+#     afterUndo.addEdit(new E("n2"));
+#     afterUndo.undo();
+#     p("addEdit after undo");
+#     afterUndo.addEdit(new E("n3"));
+#     p("afterUndo " + flags(afterUndo));
+#     p("plain addEdit " + new AbstractUndoableEdit().addEdit(new E("p")) + " replaceEdit " + new AbstractUndoableEdit().replaceEdit(new E("p")));
+#
+#     p("== support");
+#     Object source = new Object();
+#     List<String> log = new ArrayList<>();
+#     UndoableEditSupport own = new UndoableEditSupport();
+#     UndoableEditListener first = ev -> { log.add("first got " + label(ev.getEdit())); p("first: source is support " + (ev.getSource() == own)); };
+#     UndoableEditListener second = ev -> p("second got " + (ev.getEdit() instanceof E ? label(ev.getEdit()) : ev.getEdit().getClass().getName()));
+#     own.addUndoableEditListener(first);
+#     own.addUndoableEditListener(second);
+#     p("listeners " + own.getUndoableEditListeners().length);
+#     own.postEdit(new E("p1"));
+#     p("beginUpdate");
+#     own.beginUpdate();
+#     own.beginUpdate();
+#     own.postEdit(new E("p2"));
+#     own.postEdit(new E("p3"));
+#     own.endUpdate();
+#     p("inner endUpdate");
+#     own.endUpdate();
+#     p("outer endUpdate");
+#     own.removeUndoableEditListener(first);
+#     p("listeners " + own.getUndoableEditListeners().length);
+#     own.postEdit(new E("p4"));
+#     p("second update");
+#     own.beginUpdate();
+#     own.postEdit(new E("p5"));
+#     own.endUpdate();
+#     UndoableEditSupport external = new UndoableEditSupport(source);
+#     external.addUndoableEditListener(ev -> p("external: source is the object " + (ev.getSource() == source)));
+#     external.postEdit(new E("p6"));
+#     UndoableEditSupport mutating = new UndoableEditSupport();
+#     UndoableEditListener[] added = new UndoableEditListener[1];
+#     mutating.addUndoableEditListener(ev -> { p("mutating got " + label(ev.getEdit())); mutating.addUndoableEditListener(added[0]); });
+#     added[0] = ev -> p("late listener got " + label(ev.getEdit()));
+#     mutating.postEdit(new E("p7"));
+#     p("listeners after " + mutating.getUndoableEditListeners().length);
+#     mutating.postEdit(new E("p8"));
+#     UndoableEditSupport nested = new UndoableEditSupport() {
+#       protected CompoundEdit createCompoundEdit() { p("createCompoundEdit"); return super.createCompoundEdit(); }
+#     };
+#     nested.addUndoableEditListener(ev -> p("nested got a compound " + (ev.getEdit() instanceof CompoundEdit) + " inProgress=" + ((CompoundEdit) ev.getEdit()).isInProgress()));
+#     nested.beginUpdate();
+#     nested.beginUpdate();
+#     nested.endUpdate();
+#     nested.endUpdate();
+#     nested.beginUpdate();
+#     nested.endUpdate();
+#
+#     p("== manager as listener");
+#     M listening = new M();
+#     UndoableEditSupport feed = new UndoableEditSupport();
+#     feed.addUndoableEditListener(listening);
+#     feed.beginUpdate();
+#     feed.postEdit(new E("l1"));
+#     feed.postEdit(new E("l2"));
+#     feed.endUpdate();
+#     feed.postEdit(new E("l3"));
+#     p("manager " + names(listening) + " " + flags(listening));
+#     listening.undo();
+#     listening.undo();
+#     p("manager " + names(listening) + " " + flags(listening));
+#     listening.redo();
+#     listening.redo();
+#     UndoableEditEvent ev = new UndoableEditEvent(source, new E("ev"));
+#     p("event source is the object " + (ev.getSource() == source) + " edit " + label(ev.getEdit()));
+#   }
+# }
+== names
+abstract name=[] undo=[Undo] redo=[Redo]
+empty name=[] undo=[Undo] redo=[Redo]
+named name=[wall] undo=[Undo wall] redo=[Redo wall]
+compound-empty name=[] undo=[Undo] redo=[Redo]
+compound-last name=[last] undo=[Undo last] redo=[Redo last]
+compound-unnamed name=[] undo=[Undo] redo=[Redo]
+manager-empty name=[] undo=[Undo] redo=[Redo] canUndo=false canRedo=false significant=false
+manager-last name=[] undo=[Undo] redo=[Redo] canUndo=true canRedo=false significant=true
+manager-undone name=[] undo=[Undo move] redo=[Redo] canUndo=true canRedo=true significant=true
+manager-all-undone name=[] undo=[Undo] redo=[Redo move] canUndo=false canRedo=true significant=true
+== second undo and redo
+fresh canUndo=true canRedo=false significant=true
+undo once
+undone canUndo=false canRedo=true significant=true
+second undo: javax.swing.undo.CannotUndoException: null
+redo once
+redone canUndo=true canRedo=false significant=true
+second redo: javax.swing.undo.CannotRedoException: null
+undo once
+die once
+dead canUndo=false canRedo=false significant=true
+undo dead: javax.swing.undo.CannotUndoException: null
+redo dead: javax.swing.undo.CannotRedoException: null
+exception classes: true true
+manager undo: javax.swing.undo.CannotUndoException: null
+manager redo: javax.swing.undo.CannotRedoException: null
+== limit
+died while adding 5 first=die e0 last=die e4
+undone 100 100 first=undo e104 last=undo e5 canUndo=false canRedo=true significant=true
+redone 100 100 first=redo e5 last=redo e104
+undo k0
+die k0
+ended canUndo=true canRedo=false significant=true inProgress=false
+addEdit after end false
+ended name=[k1] undo=[Undo k1] redo=[Redo k1]
+undo k1
+ended undone name=[k1] undo=[Undo k1] redo=[Redo k1]
+redo k1
+addEdit t0 <- t1
+replaceEdit t1 <- t0
+addEdit t1 <- t2
+replaceEdit t2 <- t1
+addEdit t2 <- t3
+replaceEdit t3 <- t2
+undo t3
+undo t2
+undo twice name=[t3] undo=[Undo t1] redo=[Redo t2]
+redo t2
+redo once name=[t3] undo=[Undo t2] redo=[Redo t3]
+die t3
+addEdit t2 <- t4
+replaceEdit t4 <- t2
+after new edit canUndo=true canRedo=false significant=true redoable false
+addEdit sig <- hidden
+replaceEdit hidden <- sig
+insignificant: next undo sig name=[hidden] undo=[Undo sig] redo=[Redo]
+undo hidden
+undo sig
+insignificant undone: next redo sig name=[hidden] undo=[Undo] redo=[Redo sig]
+== compound
+new canUndo=false canRedo=false significant=false inProgress=true
+addEdit a true
+addEdit a <- b
+replaceEdit b <- a
+addEdit b true
+addEdit b <- c
+replaceEdit c <- b
+addEdit c true
+while in progress: undo javax.swing.undo.CannotUndoException: null
+ended canUndo=true canRedo=false significant=true inProgress=false
+addEdit after end false
+undo c
+undo b
+undo a
+undone canUndo=false canRedo=true significant=true
+redo a
+redo b
+redo c
+redone canUndo=true canRedo=false significant=true
+undo c
+undo b
+undo a
+die c
+die b
+die a
+dead canUndo=false canRedo=false significant=true
+addEdit q1 <- q2
+replaceEdit q2 <- q1
+quiet canUndo=false canRedo=false significant=false
+addEdit q2 <- q3
+replaceEdit q3 <- q2
+quiet then significant canUndo=false canRedo=false significant=true
+empty compound significant false
+== addEdit and replaceEdit
+first -> true
+addEdit x1 <- x2
+replaceEdit x2 <- x1
+absorbed -> true
+addEdit x2 <- x3
+replacing -> true
+addEdit x2 <- x4
+neither -> true
+undo x2
+undo x1
+redo x1
+redo x2
+addEdit r1 <- r2
+replaceEdit r2 <- r1
+undo r2
+manager first -> true
+addEdit m1 <- m2
+replaceEdit m2 <- m1
+manager absorbed -> true
+addEdit m2 <- m3
+manager replacing -> true
+undo m2
+manager canUndo=true canRedo=true significant=true
+undo m1
+addEdit n1 <- n2
+replaceEdit n2 <- n1
+undo n2
+addEdit after undo
+die n2
+addEdit n1 <- n3
+replaceEdit n3 <- n1
+afterUndo canUndo=true canRedo=false significant=true
+plain addEdit false replaceEdit false
+== support
+listeners 2
+first: source is support true
+second got p1
+beginUpdate
+addEdit p2 <- p3
+replaceEdit p3 <- p2
+inner endUpdate
+first: source is support true
+second got javax.swing.undo.CompoundEdit
+outer endUpdate
+listeners 1
+second got p4
+second update
+second got javax.swing.undo.CompoundEdit
+external: source is the object true
+mutating got p7
+listeners after 2
+mutating got p8
+late listener got p8
+createCompoundEdit
+nested got a compound true inProgress=false
+createCompoundEdit
+nested got a compound true inProgress=false
+== manager as listener
+addEdit l1 <- l2
+replaceEdit l2 <- l1
+replaceEdit l3 <- javax.swing.undo.CompoundEdit
+manager name=[l3] undo=[Undo l3] redo=[Redo] canUndo=true canRedo=false significant=true
+undo l3
+undo l2
+undo l1
+manager name=[l3] undo=[Undo] redo=[Redo l2] canUndo=false canRedo=true significant=true
+redo l1
+redo l2
+redo l3
+event source is the object true edit ev

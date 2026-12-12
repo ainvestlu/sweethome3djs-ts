@@ -739,6 +739,19 @@ test('namespaceMerge: a namespace nested in a namespace has its `X = Outer.X || 
   assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), ['14:22 namespaceMerge', '15:27 namespaceMerge', '19:0 namespaceMerge']);
 });
 
+test('namespaceMerge: a dotted namespace `a.b.c` has the dot after `b` (the middle name), ` {` after `c` and the closing brace as emitted (libraries wave, plan 1, Task 2)', () => {
+  const src = `${EMITTED}namespace P.Q.R {
+    export const x = 1;
+}
+`;
+  const at = (line, column, width) => ({ start: { line, column }, end: { line, column: column + width } });
+  // `namespace P.Q.R {` on line 13: P at column 10, a dot at 11 (nothing maps there: `P` is the closing brace), Q at 12, a dot at 13, R at 14, ` {` at 15
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [[at(13, 13, 1), 0], [at(13, 15, 2), 0], [lineRange(src, 15), 0]] }));
+  assert.deepEqual(summary(r), counts({}, 0, 0, { namespaceMerge: 3 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`),
+    ['13:13 namespaceMerge', '13:15 namespaceMerge', '15:0 namespaceMerge']);
+});
+
 test('namespaceMerge: the closing brace of a nested namespace is not emitted (nothing maps there) and stays real', () => {
   const src = `${EMITTED}namespace C {
     export namespace D {
