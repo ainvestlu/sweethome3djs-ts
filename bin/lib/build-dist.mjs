@@ -157,12 +157,6 @@ write('geom.min.js',
   licenceHeader('core.js', 24, 'geom.min.js'),
   headLines(vendor('geom.js'), 1, 13),
   minify(vendor('geom.js'), 'lib/vendor/geom.js'));
-write('batik-svgpathparser.min.js',
-  Buffer.from('/*\n'),
-  headLines(licence('THIRDPARTY-LICENSE-BATIK.TXT'), 3, 14),
-  Buffer.from('*/\n'),
-  headLines(vendor('batik-svgpathparser.js'), 1, 5),
-  minify(vendor('batik-svgpathparser.js'), 'lib/vendor/batik-svgpathparser.js'));
 write('triangulator.min.js',
   licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
   minify(src('Triangulator.js'), 'src/Triangulator.js'));

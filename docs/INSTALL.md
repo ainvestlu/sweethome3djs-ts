@@ -37,7 +37,7 @@ What it does:
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
 `sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`, `geom.min.js`, `stroke.min.js`,
-`batik-svgpathparser.min.js`, `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`; the recorder's web worker also imports `zip.min.js`, the zip library alone),
+`triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`; the recorder's web worker also imports `zip.min.js`, the zip library alone),
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
 `licenses/`. No PHP and no HTML.
 

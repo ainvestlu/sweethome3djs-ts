@@ -147,13 +147,9 @@ ShapeTools.getShape = function(points, closedPath, transform) {
     if (!shape2D) {
       shape2D = new java.awt.geom.Rectangle2D.Float(0, 0, 1, 1);
       try {
-        var pathProducer = new org.apache.batik.parser.AWTPathProducer();
-        var pathParser = new org.apache.batik.parser.PathParser();
-        pathParser.setPathHandler(pathProducer);
-        pathParser.parse(svgPathShape);
-        shape2D = pathProducer.getShape();
+        shape2D = SvgPathParser.parse(svgPathShape);
       } catch (ex) {
-        // Keep default value if Batik is not available or if the path is incorrect
+        // Keep default value if the path is incorrect
       }
       ShapeTools.parsedShapes[svgPathShape] = shape2D;
     }

@@ -55,7 +55,6 @@ export const SOURCES = {
   'lib/core.min.js': ['src/core.js'],
   'lib/geom.min.js': ['lib/vendor/geom.js'],
   'lib/stroke.min.js': ['lib/stroke.min.js'],
-  'lib/batik-svgpathparser.min.js': ['lib/vendor/batik-svgpathparser.js'],
   'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/graphics2d.min.js': ['src/graphics2d.js'],
   'lib/recorderworker.min.js': ['src/URLContent.js', 'src/HomeRecorder.js'],

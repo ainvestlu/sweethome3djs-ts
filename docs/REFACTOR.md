@@ -2050,6 +2050,7 @@ The rulings made writing the plan (each can be undone), copied from it, then the
   `10^|difference|`, so a hostile home with two such prices costs seconds on every price sum; no real price needs more than 100 digits of
   scale. The catalogue and the preferences read their own resources and are not limited. Cost if wrong: a home with an absurd price,
   which Java would open, is refused (defect 583).
+- **L1-T8-1, the svgpath reference.** The svgpath reference is Batik 1.10 on OpenJDK 21 with only the sin/cos intrinsics off (`-XX:DisableIntrinsic=_dsin,_dcos`): fdlibm trigonometry as Node's V8, pow's intrinsic kept so Batik's pow10 table stays the one desktop Java builds (-XX:-UseLibmIntrinsic breaks Math.pow(10,i) for 9 exponents); the unit suite (Node) matches bit for bit; Chromium's V8 trig differs in the last bit (sin/cos/acos on ~3-8 % of inputs), so in the browser 6 of 2478 cases (no catalogue shape) differ at the 1e-15 level; no JS can match both — cost if wrong: a noise-level coordinate in an arc of a cut-out shape.
 
 ## Next: carried from the viewcontroller wave
 
@@ -2392,6 +2393,7 @@ dialogs are stubs: item 15)
       117 of 1600 coordinates of each setter at `60197ee^` (before defect 381), at `27d68d0^` (before defect 385) and on 0 at `27d68d0` (defect 385, the float differences before `atan2`). The differing cases start at the origin or on a vertical line, like run 11707 and the wall runs. So the plan-2 observations were most likely defects 377 and 385 (the replay's script was scratch, and its magnitudes are not plan 2's; a difference held in a double reaches `atan2` as a
       tiny non-zero value where Java's float difference is 0), not 374 as the review of Task 1 guessed. The magnitudes of plan 2's runs (`1.1e-16`, `1.3e-24`) were not reproduced: the replay's first examples are end coordinates of `4e-10`, `4e-11` and `-1.2e-4` that differ in the last float bit.
     No bridge is built (V2-CTRL-1, the user's "cleanest": the difference is the JVM's intrinsic); `Math.hypot` of V8 differs from both on 371 of 951 inputs, but neither Java at bb90e71 nor the core calls it. No defect number was used.
+    - Chromium 1243's V8 is not Node's (measured in the svgpath review, 2026-12-12): its `sin`, `cos` and `acos` differ in the last bit on a few percent of inputs, so V4-E's "V8 equals StrictMath" holds for Node's V8, not for the page's browser. Bit-exact claims about the page hold in the unit suite (Node) and differ at the 1e-15 level in the browser.
 
 **Carried from plan 2's task reviews and its final review** (viewcontroller wave; 45 above, `UserPreferences.js:303`, is the other one the task reviews carried)
 50. *Done in viewcontroller plan 3, Task 2 (V3-T2-4): `HomeEnvironment.test.mjs` pins both with 13 widths above 2^24 at each of the 5 ratios (65 lines) printed by OpenJDK 21 (`tests/unit/fixtures/home-environment/video-height.txt`); each removed alone turns it red.* `HomeEnvironment.getVideoHeight`'s two inner `Math.fround` (`HomeEnvironment.ts:460`, `Math.fround(Math.fround(width) / Math.fround(ratio))`; defect 63) are not pinned: removed, `HomeEnvironment.test.mjs:393`

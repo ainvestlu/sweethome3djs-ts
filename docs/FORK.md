@@ -821,6 +821,9 @@ the 15 counted are, in order:
 | 581 | libraries wave plan 1, Task 6: a price or percentage read from a home lost the scale it was written with (`1.50` read as `1.5`); it is read as `new BigDecimal(String)` reads it | same commit |
 | 582 | libraries wave plan 1, Task 6: the controller's price rounded to the currency's fraction digits printed without them (`10` in EUR stayed `10`, in XAU `1230` for `1.23E+3`); it is `setScale(digits, HALF_UP)`, as Java, and keeps that scale | same commit |
 | 583 | libraries wave plan 1, Task 6 (ruling L1-X5): a home with a price whose scale is beyond 100 (`1E+100000000`) froze the tab at the next price sum; it is refused as a malformed number (`Invalid value for decimal attribute price`) | same commit |
+| 584 | libraries wave plan 1, Task 8: an arc after a move to drew a second line to the point the path already stood on (`M0,0.5 a…`: `M L C C C…`); the path is the move, then the curves, as Batik's (5 of the 7 catalogue shapes) | same commit |
+| 585 | libraries wave plan 1, Task 8: a relative or parsed coordinate of a cut-out shape was a double, not the float Java holds (`M0,1 v-0.8` ended at `3e4ccccd`, Batik's `3e4ccccc`) | same commit |
+| 586 | libraries wave plan 1, Task 8: the curves of an arc differed from Batik's in the last float bit (`3f248adf` for `3f248ae0`, `3e0809ac` for `3e0809ad`), the vendored `ArcIterator` not being OpenJDK 21's | same commit |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8119,6 +8122,29 @@ doubles (JSweet maps `float` to `number`); each is commented in its port (`RoomT
 `HomeControllerTest`: the rotated group's rectangle, compared after rounding to a float, as Java's exact `Rectangle2D.equals` holds it).
 Upstream's own deltas and `Math.fround` comparisons are used where the Java uses floats; every other expected value is compared exactly. No defect was found by the ports: all 18 scenarios pass against the converted core.
 
+### Batik's path parser in our own TypeScript replaced the JSweet conversion (2026-12-12, libraries wave plan 1, Task 8; defects 584 to 586)
+
+`ShapeTools.getShape` (the cut-out shapes of doors, windows and staircases) calls `SvgPathParser.parse` (`sh3djs/src/core/lib/svgpath/`, ruling L1-B). The vendored `batik-svgpathparser.js` differed from Batik's classes on OpenJDK 21 in 5 of the 7 catalogue shapes (`tests/unit/fixtures/svgpath/paths.txt`, section `catalogue`; the test is `tests/unit/core/SvgPathCallSite.test.mjs`, RED on the tree before the switch, GREEN after).
+
+Defect 584:
+- Java: `ExtendedGeneralPath` passes a move to to the path only when a drawing command follows it, and an arc's own initial move to is collapsed into it: `M0,0.5 a0.5,0.5 0 1,0 1,0 a… z` is `M C C C C C C Z`.
+- Before: `M L C C C L C C C Z`, a line to the point the path stood on, and one before the second arc.
+- After: Java's segments.
+
+Defect 585:
+- Java: the parsed numbers and every relative sum are `float`s (`1 + (-0.8f)` is `0x3e4ccccc` in `v-0.8`).
+- Before: they were doubles, written to the path as `0x3e4ccccd` (rounded to a float only at the end).
+- After: each number and sum rounds to a float as it is made.
+
+Defect 586:
+- Java: the arc's curves come from `Arc2D`'s `ArcIterator` and `AffineTransform.getRotateInstance` of OpenJDK 21, in the arithmetic of its `float` and `double` fields.
+- Before: the vendored geom's `ArcIterator` (noise at the 1e-15 level and a last float bit apart from Java on some coordinates).
+- After: OpenJDK 21's arithmetic, ported inside the parser; the 2478 fixture cases are bit-exact.
+
+Library differences that are not defects (no call site shows them): `getShape` returns the inner `GeneralPath` and not an `ExtendedGeneralPath` (whose `transform` threw); messages are ours; Java's `NullPointerException` and `IllegalPathStateException` are `SvgPathParseException` (the call site catches all; the fallback `Rectangle2D.Float(0, 0, 1, 1)` is kept). The winding rule is even-odd, Batik's (the vendored one was too). Ruling L1-T8-1 (`docs/REFACTOR.md`): in Chromium 1243 six arc cases of 2478 (no catalogue shape) differ at the 1e-15 level, its V8's sin, cos and acos not being Node's.
+
+`batik-svgpathparser.js`, `batik-svgpathparser.min.js` and `types/j4ts-batik-svgpathparser.d.ts` no longer ship (`sh3djs/lib/`, `sh3djs/dist/lib/`, `dev/index.html`, `tests/unit/support/core.mjs`, `bin/lib/build-dist.mjs`, `docs/INSTALL.md`); its licence file stays in `licenses/` (ruling L1-G). `SvgPathParser.Builder` is a member of the parser's namespace, so the parser adds one global, `SvgPathParser`, and the exception.
+
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 
 The user's rule (2026-12-12): every library is ours, no new dependency. Each library below replaces a vendored one, lives in `sh3djs/src/core/lib/<library>/` as strict TypeScript compiled with the core (ruling L1-B: on the strict list at 100/100/100, in `sh3djs/tsconfig.core.json`, no Java source at bb90e71 so `java-signatures` skips them), and is tested against its reference (ruling L1-C) in `tests/unit/core/lib/` and at the call sites. Later steps of the wave add theirs.
@@ -8128,6 +8154,7 @@ The user's rule (2026-12-12): every library is ours, no new dependency. Each lib
 - **zip** (`lib/zip/`, Tasks 4 and 5): `ZipArchive`, `ZipEntry`, `ZipWriter`, `Inflater`, `Deflater`, `Crc32`, `Utf8`, `ZipLimits`, `ZipException` and their helpers (Huffman tables and codes, an LZ77 matcher, a bit writer). Replaces `jszip.min.js` (JSZip 2.x, unmaintained, no size limits); the home recorder's worker loads the same files as `zip.min.js`. References: `node:zlib` for deflate streams and CRC-32, OpenJDK 21's `java.util.zip` for archives (`tests/unit/fixtures/zip/`, including a home written by bb90e71's real `HomeFileRecorder`). Limits (ruling L1-F): at most 10 000 entries, 256 MiB inflated in all, every entry's size and CRC-32 checked; Zip64, encryption and methods other than stored and deflate are refused; names are UTF-8; the writer is deterministic for a given date. Defects 571 to 577.
 - **decimal** (`lib/decimal/`, Task 6): `java.math.BigDecimal` (an unscaled `BigInt` and a scale, as Java's) and `RoundingMode` (HALF_UP, the only mode Java's call sites use). Replaces `big.min.js` (big.js 3.1.3, which kept no scale). Members: the String constructor, `add`, `multiply`, `divide` (exact), `setScale`, `scale`, `compareTo`, `equals` (scale sensitive), `toString`, `toPlainString`, `doubleValue`. Reference: OpenJDK 21's `java.math` (`tests/unit/fixtures/decimal/`, `java-parse/decimal-parse.txt`). Limit (ruling L1-X5): a home's price or percentage of scale beyond +-100 is refused. Defects 578 to 583.
 - **vecmath** (`lib/vecmath/`, Task 7): the globals `mat3`, `mat4`, `vec2`, `vec3`, `vec4` and `quat`, the 56 functions the page calls, with gl-matrix 2.3.2's signatures (`out` first and returned, `Float32Array` storage, column-major). Replaces `gl-matrix-min.js` (gl-matrix 2.3.2). Reference: gl-matrix 2.3.2 itself (ruling L1-C; `tests/unit/fixtures/vecmath/values.txt`, 3191 calls compared bit for bit, the program in its `#` lines; get the vendored file with `git show e31d9f9:sh3djs/lib/gl-matrix-min.js`). Limit: one known library difference, not a defect: `mat4.fromTranslation(out, v)` with `out === v` (gl-matrix writes `out` before it reads `v`, ours reads `v` first); no page call site aliases them (the 8 sites pass a fresh `vec3.fromValues`). No defect: nothing the page does changed. Licence: `THIRDPARTY-LICENSE-GLMATRIX.TXT` stays in `licenses/` (L1-G) though the file no longer ships.
+- **svgpath** (`lib/svgpath/`, Task 8): `SvgPathParser.parse(text)` and `SvgPathParseException`, the cut-out shapes' path text read as Batik's `PathParser` and `AWTPathProducer` read it, with `ExtendedGeneralPath`'s arcs. Replaces `batik-svgpathparser.min.js` (the JSweet conversion of Batik 1.10). Reference: Batik's classes of the j4ts jar run on OpenJDK 21 (`tests/unit/fixtures/svgpath/paths.txt`, 2478 cases, bit for bit in the unit suite; ruling L1-T8-1 for the browser). Defects 584 to 586.
 
 ## Sizes
 
