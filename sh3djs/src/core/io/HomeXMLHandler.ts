@@ -424,6 +424,9 @@ class HomeXMLHandler extends DefaultHandler {
     /** The largest scale, positive or negative, of a price or a VAT percentage a home may hold (docs/REFACTOR.md, L1-X5). */
     private static readonly MAX_DECIMAL_SCALE: number = 100;
 
+    /** The most significant digits a price or a VAT percentage a home may hold (docs/REFACTOR.md, L1-X5, extended by ruling F-B5). */
+    private static readonly MAX_DECIMAL_DIGITS: number = 100;
+
     private readonly preferences: UserPreferences;
 
     private home: Home | null = null;
@@ -1663,10 +1666,29 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
+    /** The digits of the text before its exponent, not counting the zeros before the first other digit (a character that is not a sign, a point or an "e" counts as a digit). */
+    private static significantDigits(text: string): number {
+        let count = 0;
+        for (let i = 0; i < text.length; i++) {
+            const c = text.charAt(i);
+            if (c === "e" || c === "E") {
+                break;
+            }
+            if (c !== "+" && c !== "-" && c !== "." && (count > 0 || c !== "0")) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private parseOptionalDecimal(attributes: Map<string, string>, name: string): java.math.BigDecimal | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
             return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => {
+                // a text of millions of digits takes seconds to read (BigInt), and as many on each price sum: counted before it is read
+                if (HomeXMLHandler.significantDigits(value) > HomeXMLHandler.MAX_DECIMAL_DIGITS) {
+                    throw new NumberFormatException("More than " + HomeXMLHandler.MAX_DECIMAL_DIGITS + " significant digits in " + value.substring(0, 20) + "...");
+                }
                 const decimal = new java.math.BigDecimal(value);
                 // Java's BigDecimal aligns two scales by building 10^|difference|: a price with a scale of 1E+100000000 would freeze the tab
                 // at the next price sum, and no price needs more than 100 digits of scale (docs/REFACTOR.md, L1-X5, defect 583)
