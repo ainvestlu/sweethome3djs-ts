@@ -123,6 +123,22 @@ class ZipArchive {
         return files;
     }
 
+    /**
+     * Returns the files (not the folders) whose name starts with <code>prefix</code> (a folder's name, slash included, or ""), in the
+     * order of the central directory. The prefix is plain text, where a name built from a Home.xml attribute made into a pattern ran
+     * its metacharacters (docs/FORK.md, defect 588).
+     */
+    public entriesStartingWith(prefix: string): ZipEntry[] {
+        const files: ZipEntry[] = [];
+        for (let i = 0; i < this.list.length; i++) {
+            const name = this.list[i].name;
+            if (name.charAt(name.length - 1) !== "/" && name.substring(0, prefix.length) === prefix) {
+                files.push(this.list[i]);
+            }
+        }
+        return files;
+    }
+
     private static findEndOfCentralDirectory(bytes: Uint8Array): number {
         // the record is 22 bytes, then a comment of up to 65535: the one whose comment ends the archive is the record
         for (let position = bytes.length - 22; position >= 0 && position >= bytes.length - 22 - 65535; position--) {

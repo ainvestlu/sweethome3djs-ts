@@ -887,7 +887,7 @@ HomeRecorder.prototype.writeHomeZipEntries = function(zipOut, compressionLevel, 
           ZIPTools.getZIP(url, false, {
               zipReady : function(zip) {
                 try {
-                  var entries = zip.entries(new RegExp("^" + entryDirectory + ".*")).reverse();
+                  var entries = zip.entriesStartingWith(entryDirectory).reverse();
                   for (var i = entries.length - 1; i >= 0 ; i--) {
                     var zipEntry = entries [i];
                     var siblingContent = new URLContent("jar:" + zipUrl + "!/" 

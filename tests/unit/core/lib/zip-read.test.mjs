@@ -361,6 +361,19 @@ test('ZipArchive.read takes an ArrayBuffer as well as a Uint8Array, and opens an
   assert.deepEqual(ZipArchive.read(view(zipOf([]))).entries(/.*/).length, 0);
 });
 
+test('entriesStartingWith(prefix) lists the files under a plain prefix, in the central directory order, and runs no metacharacter (defect 588)', () => {
+  const archive = ZipArchive.read(view(readFileSync(`${FIXTURES}java-home-level9.zip`)));
+  // the same files as entries(/^1\\//) (java.util.zip.ZipFile.entries order), and every file for the empty prefix
+  assert.deepEqual(plain(archive.entriesStartingWith('1/').map((entry) => entry.name)), ['1/model.obj', '1/texture.jpg']);
+  assert.deepEqual(plain(archive.entriesStartingWith('').map((entry) => entry.name)), ['Home.xml', 'ContentDigests', '0', '1/model.obj', '1/texture.jpg', '2']);
+  assert.deepEqual(plain(archive.entriesStartingWith('3/')), []);
+  const hostile = ZipArchive.read(view(zipOf([{ name: 'a.b/x', data: Buffer.from('1') }, { name: 'aXb/x', data: Buffer.from('2') }, { name: '(a+)+b/x.obj', data: Buffer.from('3') },
+    { name: `${'a'.repeat(40)}!`, data: Buffer.from('4') }])));
+  // a '.' or a '(' is an ordinary character of the prefix
+  assert.deepEqual(plain(hostile.entriesStartingWith('a.b/').map((entry) => entry.name)), ['a.b/x']);
+  assert.deepEqual(plain(hostile.entriesStartingWith('(a+)+b/').map((entry) => entry.name)), ['(a+)+b/x.obj']);
+});
+
 test('entries(pattern) ignores the lastIndex of a global pattern, and a bytes() call gives a new array each time', () => {
   const archive = ZipArchive.read(view(zipOf([{ name: 'a1' }, { name: 'a2' }, { name: 'b' }])));
   const pattern = /^a/g;

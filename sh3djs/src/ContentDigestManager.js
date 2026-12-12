@@ -146,7 +146,7 @@ ContentDigestManager.prototype.getZipContentDigest = function(content, digestObs
           var entryDirectory = entryName.substring(0, slashIndex + 1);
           var contentData = new Uint8Array(0);
           var entries = slashIndex > 0 || !(content instanceof HomeURLContent) 
-              ? zip.entries(new RegExp("^" + entryDirectory + ".*")).sort(function(entry1, entry2) { return entry1.name === entry2.name ? 0 : (entry1.name < entry2.name ? 1 : -1); }) // Reverse order
+              ? zip.entriesStartingWith(entryDirectory).sort(function(entry1, entry2) { return entry1.name === entry2.name ? 0 : (entry1.name < entry2.name ? 1 : -1); }) // Reverse order
               : [zip.entry(entryName)];
           
           for (var i = entries.length - 1; i >= 0 ; i--) {

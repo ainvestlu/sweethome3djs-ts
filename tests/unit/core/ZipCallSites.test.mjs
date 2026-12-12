@@ -542,3 +542,21 @@ test('a content the zip writer refuses is reported by the save, which does not s
   });
   assert.equal(told, 'error ZipException: zip: too much');
 });
+
+test('a content whose entry name holds regular expression metacharacters is digested at once, never run as a pattern (defect 588)', async () => {
+  // ContentDigestManager.getZipContentDigest built new RegExp("^" + entryDirectory + ".*") from the name a Home.xml gives: (a+)+b/ against an
+  // entry of 40 'a' and a '!' backtracks for hours (a catastrophic pattern; V8 has no safeguard)
+  const digestPage = newPage(true);
+  const url = 'https://zip.test/redos.zip';
+  ARCHIVES.set(url, zipOf([{ name: 'Home.xml', data: Buffer.from('<home/>') }, { name: '(a+)+b/x.obj', data: Buffer.from('v 0 0 0\n') },
+    { name: `${'a'.repeat(40)}!`, data: Buffer.from('x') }]));
+  digestPage.ZIPTools.clear();
+  const content = new digestPage.HomeURLContent(`jar:${url}!/(a+)+b/x.obj`);
+  const started = Date.now();
+  const told = await new Promise((resolve) => {
+    new digestPage.ContentDigestManager().getContentDigest(content, { digestReady: (c, digest) => resolve(`ready ${digest.length}`),
+      digestError: (status, error) => resolve(`error ${error}`) });
+  });
+  assert.equal(told, 'ready 28');
+  assert.ok(Date.now() - started < 1000);
+});
