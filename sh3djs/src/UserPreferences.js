@@ -436,13 +436,13 @@ UserPreferences.prototype.getDefaultValueAddedTaxPercentage = function() {
 
 /**
  * Sets the Value Added Tax percentage applied to prices by default.
- * @param {Big} valueAddedTaxPercentage the default VAT percentage
+ * @param {java.math.BigDecimal} valueAddedTaxPercentage the default VAT percentage
  * @since 6.0
  * @ignore
  */
 UserPreferences.prototype.setDefaultValueAddedTaxPercentage = function(valueAddedTaxPercentage) {
   if (valueAddedTaxPercentage !== this.defaultValueAddedTaxPercentage
-      && (valueAddedTaxPercentage == null || this.defaultValueAddedTaxPercentage == null || !valueAddedTaxPercentage.eq(this.defaultValueAddedTaxPercentage))) {
+      && (valueAddedTaxPercentage == null || this.defaultValueAddedTaxPercentage == null || !valueAddedTaxPercentage.equals(this.defaultValueAddedTaxPercentage))) {
     var oldValueAddedTaxPercentage = this.defaultValueAddedTaxPercentage;
     this.defaultValueAddedTaxPercentage = valueAddedTaxPercentage;
     this.propertyChangeSupport.firePropertyChange("DEFAULT_VALUE_ADDED_TAX_PERCENTAGE", oldValueAddedTaxPercentage, valueAddedTaxPercentage);
@@ -1475,7 +1475,7 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
   var valueAddedTaxPercentage = defaultPreferences.getDefaultValueAddedTaxPercentage();
   if (percentage !== null) {
     try {
-      valueAddedTaxPercentage = new Big(percentage);
+      valueAddedTaxPercentage = new java.math.BigDecimal(percentage);
     } catch (ex) {
     }
   }
@@ -1810,7 +1810,7 @@ RecordedUserPreferences.prototype.write = function() {
     if (valueAddedTaxPercentage === null) {
       this.removeProperty(properties, RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE);
     } else {
-      this.setProperty(properties, RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE, valueAddedTaxPercentage.toString());
+      this.setProperty(properties, RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE, valueAddedTaxPercentage.toPlainString());
     }
     this.setProperty(properties, RecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE, '' + this.isFurnitureCatalogViewedInTree());
     this.setProperty(properties, RecordedUserPreferences.NAVIGATION_PANEL_VISIBLE, '' + this.isNavigationPanelVisible());

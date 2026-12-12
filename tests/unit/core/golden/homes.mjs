@@ -244,7 +244,7 @@ function furnitureHome(page) {
 
   const box = new page.HomePieceOfFurniture('pieceOfFurniture-box', catalogPiece(page, {
     id: 'golden#box', name: 'Box', width: 60.5, depth: 58.25, height: 85.5, resizable: false, deformable: false,
-    texturable: false, horizontallyRotatable: false, movable: false, price: new page.Big('349.99'), vat: new page.Big('0.21'),
+    texturable: false, horizontallyRotatable: false, movable: false, price: new page.java.math.BigDecimal('349.99'), vat: new page.java.math.BigDecimal('0.21'),
     currency: 'EUR', staircase: 'M0,0 v1 h1 v-1 z', dropOnTop: 0.75 }));
   box.setModel(page.URLContent.fromURL('jar:https://golden.test/models/box.zip!/box.obj'));
   box.setX(120.5);
@@ -437,7 +437,7 @@ function readDifferencesHome(page) {
   const chair = new page.HomePieceOfFurniture('pieceOfFurniture-chair', catalogPiece(page, { id: 'golden#chair', name: 'Chair', width: 40.5, depth: 45.5, height: 90.5 }));
   const table = new page.HomePieceOfFurniture('pieceOfFurniture-table', catalogPiece(page, { id: 'golden#table', name: 'Table', width: 120.5, depth: 80.5, height: 75.5 }));
   const group = new page.HomeFurnitureGroup('furnitureGroup-priced', pageArray(page, [chair, table]), 0, false, 'Priced');
-  group.setPrice(new page.Big('599.5'));
+  group.setPrice(new page.java.math.BigDecimal('599.5'));
   home.addPieceOfFurniture(group);
 
   const observer = home.getObserverCamera();

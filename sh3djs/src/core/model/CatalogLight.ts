@@ -185,7 +185,7 @@ namespace CatalogLight {
         model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
         movable: boolean, lightSources: LightSource[] | null, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
         backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null,
         currency: string | null];
 
     /** CL:408. */
@@ -194,7 +194,7 @@ namespace CatalogLight {
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
         dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, staircaseCutOutShape: string | null,
         modelRotation: number[][] | null, backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean,
-        deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null,
         currency: string | null, properties: { [name: string]: string } | null];
 
     /** CL:464. */
@@ -204,7 +204,7 @@ namespace CatalogLight {
         dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: (string | null)[] | null,
         staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
         creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
-        price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null];
+        price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null, properties: { [name: string]: string } | null];
 
     /** CL:522, the constructor the page's catalogue reader and HomeXMLHandler call. */
     export type ContentsArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
@@ -213,7 +213,7 @@ namespace CatalogLight {
         dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: (string | null)[] | null,
         staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
         creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
-        price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null,
+        price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null, properties: { [name: string]: string } | null,
         contents: { [name: string]: Content } | null];
 
     /** The arguments of any of the constructors. */

@@ -6,15 +6,16 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { CatalogShelfUnit, BoxBounds, URLContent, Big } = page;
+const { CatalogShelfUnit, BoxBounds, URLContent } = page;
+const { BigDecimal } = page.java.math;
 
 const icon = new URLContent('test://icon.png');
 const planIcon = new URLContent('test://plan-icon.png');
 const model = new URLContent('test://shelf.obj');
 const extra = new URLContent('test://extra.bin');
 const ROTATION = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-const price = new Big('120');
-const vat = new Big('0.21');
+const price = new BigDecimal('120');
+const vat = new BigDecimal('0.21');
 
 function shelf(shelfElevations, shelfBoxes) {
   // CS:78-89: the 34 arguments of the constructor, in the order of the Java signature

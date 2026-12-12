@@ -38,7 +38,6 @@
     "src/core/types/sweethome3djs.d.ts",
     "src/core/types/j4ts-awtgeom.d.ts",
     "src/core/types/j4ts-batik-svgpathparser.d.ts",
-    "src/core/types/bigjs.d.ts",
     "src/core/io/HomeXMLHandler.ts",
     "src/core/io/ObjectXMLExporter.ts",
     "src/core/io/XMLWriter.ts",

@@ -36,7 +36,7 @@ What it does:
    folder other than `vendor/` there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
-`sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`big.min.js`, `gl-matrix-min.js`,
+`sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`gl-matrix-min.js`,
 `core.min.js`, `geom.min.js`, `stroke.min.js`,
 `batik-svgpathparser.min.js`, `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`; the recorder's web worker also imports `zip.min.js`, the zip library alone),
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and

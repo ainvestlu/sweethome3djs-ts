@@ -74,10 +74,11 @@ test('with a RegExp that refuses \\p{...} (before ES2018) the core loads, and a 
     })()`, context),
   });
   assert.throws(() => vm.runInContext('new RegExp("^\\\\p{Nd}$", "u")', page), { name: 'SyntaxError' });
-  const { Integer, BigDecimal } = page;
+  const { Integer } = page;
+  const { BigDecimal } = page.java.math;
   // ASCII digits are read before the Unicode test
   assert.equal(Integer.parseInt('12'), 12);
-  for (const call of [() => Integer.parseInt('٣'), () => BigDecimal.parse('1')]) {
+  for (const call of [() => Integer.parseInt('٣'), () => new BigDecimal('1')]) {
     assert.throws(call, (ex) => ex.name === 'SyntaxError' && /Invalid escape/.test(ex.message));
   }
 });

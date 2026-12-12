@@ -19,7 +19,6 @@
  */
 
 // Requires URLContent.js
-//          big.js
 
 /**
  * Creates a home recorder able to save homes and its resources directly on server, 

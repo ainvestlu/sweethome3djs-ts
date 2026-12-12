@@ -715,8 +715,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the price of the furniture of this group with a price.
      */
-    public getPrice(): Big | null {
-        let price: Big | null = null;
+    public getPrice(): java.math.BigDecimal | null {
+        let price: java.math.BigDecimal | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             // the getter read for the test, then again for the value, as Java does (HG:739-745)
@@ -730,7 +730,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                         // OpenJDK 21)
                         throw new TypeError('Cannot read field "intCompact" because "augend" is null');
                     }
-                    price = price.plus(piecePrice);
+                    price = price.add(piecePrice);
                 }
             }
         }
@@ -745,7 +745,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Sets the price of this group.
      * @throws UnsupportedOperationException if the price of one of the pieces is set
      */
-    public setPrice(price: Big | null): void {
+    public setPrice(price: java.math.BigDecimal | null): void {
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             if (piece.getPrice() != null) {
@@ -760,12 +760,12 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * or <code>null</code> if one piece has no VAT percentage
      * or has a VAT percentage different from the other furniture.
      */
-    public getValueAddedTaxPercentage(): Big | null {
+    public getValueAddedTaxPercentage(): java.math.BigDecimal | null {
         const valueAddedTaxPercentage = this.furniture[0].getValueAddedTaxPercentage();
         if (valueAddedTaxPercentage != null) {
             for (let index = 0; index < this.furniture.length; index++) {
                 const pieceValueAddedTaxPercentage = this.furniture[index].getValueAddedTaxPercentage();
-                if (pieceValueAddedTaxPercentage == null || !pieceValueAddedTaxPercentage.eq(valueAddedTaxPercentage)) {
+                if (pieceValueAddedTaxPercentage == null || !pieceValueAddedTaxPercentage.equals(valueAddedTaxPercentage)) {
                     return null;
                 }
             }
@@ -785,15 +785,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the VAT of the furniture of this group.
      */
-    public getValueAddedTax(): Big | null {
-        let valueAddedTax: Big | null = null;
+    public getValueAddedTax(): java.math.BigDecimal | null {
+        let valueAddedTax: java.math.BigDecimal | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
             const pieceValueAddedTax = this.furniture[index].getValueAddedTax();
             if (pieceValueAddedTax != null) {
                 if (valueAddedTax == null) {
                     valueAddedTax = pieceValueAddedTax;
                 } else {
-                    valueAddedTax = valueAddedTax.plus(pieceValueAddedTax);
+                    valueAddedTax = valueAddedTax.add(pieceValueAddedTax);
                 }
             }
         }
@@ -803,8 +803,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the total price of the furniture of this group.
      */
-    public getPriceValueAddedTaxIncluded(): Big | null {
-        let priceValueAddedTaxIncluded: Big | null = null;
+    public getPriceValueAddedTaxIncluded(): java.math.BigDecimal | null {
+        let priceValueAddedTaxIncluded: java.math.BigDecimal | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             if (piece.getPrice() != null) {
@@ -817,7 +817,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                         // printed by OpenJDK 21)
                         throw new TypeError('Cannot read field "intCompact" because "augend" is null');
                     }
-                    priceValueAddedTaxIncluded = priceValueAddedTaxIncluded.plus(piecePriceValueAddedTaxIncluded);
+                    priceValueAddedTaxIncluded = priceValueAddedTaxIncluded.add(piecePriceValueAddedTaxIncluded);
                 }
             }
         }

@@ -19,7 +19,6 @@
  */
 
 // Requires URLContent.js
-//          big.js
 //          SweetHome3D.js          
 
 /**

@@ -153,9 +153,9 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
 
     private readonly horizontallyRotatable: boolean;
 
-    private readonly price: Big | null;
+    private readonly price: java.math.BigDecimal | null;
 
-    private readonly valueAddedTaxPercentage: Big | null;
+    private readonly valueAddedTaxPercentage: java.math.BigDecimal | null;
 
     private readonly currency: string | null;
 
@@ -698,12 +698,12 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     }
 
     /** Returns the price of this piece of furniture or <code>null</code>. */
-    public getPrice(): Big | null {
+    public getPrice(): java.math.BigDecimal | null {
         return this.price;
     }
 
     /** Returns the Value Added Tax percentage applied to the price of this piece of furniture. */
-    public getValueAddedTaxPercentage(): Big | null {
+    public getValueAddedTaxPercentage(): java.math.BigDecimal | null {
         return this.valueAddedTaxPercentage;
     }
 
@@ -919,26 +919,26 @@ namespace CatalogPieceOfFurniture {
     /** CPF:133, deprecated. */
     export type DoorOrWindowFlagArguments = [id: string | null, name: string | null, description: string | null, icon: Content | null,
         model: Content | null, width: number, depth: number, height: number, elevation: number, movable: boolean, doorOrWindow: boolean,
-        modelRotation: number[][] | null, creator: string | null, resizable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null];
+        modelRotation: number[][] | null, creator: string | null, resizable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null];
 
     /** CPF:191. */
     export type PlanIconArguments = [id: string | null, name: string | null, description: string | null, icon: Content | null,
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number, movable: boolean,
-        modelRotation: number[][] | null, creator: string | null, resizable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null];
+        modelRotation: number[][] | null, creator: string | null, resizable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null];
 
     /** CPF:224. */
     export type DeformableArguments = [id: string | null, name: string | null, description: string | null, icon: Content | null,
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number, movable: boolean,
         modelRotation: number[][] | null, creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean,
-        price: Big | null, valueAddedTaxPercentage: Big | null];
+        price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null];
 
     /** CPF:399. */
     export type BackFaceArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
         tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null,
         model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
         movable: boolean, staircaseCutOutShape: string | null, modelRotation: number[][] | null, backFaceShown: boolean,
-        creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, price: Big | null,
-        valueAddedTaxPercentage: Big | null, currency: string | null];
+        creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, price: java.math.BigDecimal | null,
+        valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null];
 
     /** CPF:450. */
     export type ModelSizeArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
@@ -946,7 +946,7 @@ namespace CatalogPieceOfFurniture {
         model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
         movable: boolean, staircaseCutOutShape: string | null, modelRotation: number[][] | null, backFaceShown: boolean,
         modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean,
-        horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null];
+        horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null];
 
     /** CPF:502. */
     export type BackFacePropertiesArguments = [id: string | null, name: string | null, description: string | null,
@@ -954,7 +954,7 @@ namespace CatalogPieceOfFurniture {
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
         dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
         backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null,
         currency: string | null, properties: { [name: string]: string } | null];
 
     /** CPF:556. */
@@ -963,7 +963,7 @@ namespace CatalogPieceOfFurniture {
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
         dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
         modelFlags: number, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null,
         currency: string | null, properties: { [name: string]: string } | null];
 
     /** CPF:612, the constructor the page's catalogue reader and HomeXMLHandler call. */
@@ -972,7 +972,7 @@ namespace CatalogPieceOfFurniture {
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
         dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
         modelFlags: number, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null,
         currency: string | null, properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null];
 
     /** CPF:734, a piece of the 3D importer. */
@@ -993,7 +993,7 @@ namespace CatalogPieceOfFurniture {
         planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
         dropOnTopElevation: number, movable: boolean, doorOrWindow: boolean, staircaseCutOutShape: string | null, color: number | null,
         modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null, resizable: boolean,
-        deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null,
         currency: string | null, properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null,
         iconYaw: number, iconPitch: number, iconScale: number, proportional: boolean, modifiable: boolean];
 

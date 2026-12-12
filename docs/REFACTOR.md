@@ -2043,6 +2043,12 @@ The rulings made writing the plan (each can be undone), copied from it, then the
 - **L1-X2b, XML names.** The reader's names follow XML 1.0 5th edition, a superset of OpenJDK 21's Xerces 4th-edition tables: U+2070,
   U+0B70, U+0E5F and the astral pairs are accepted here and refused by Java. Why: the 5th edition is the current standard and nothing
   the exporter or COLLADA writes is affected. Cost if wrong: a home with such a name, which Java would refuse, is read.
+- **L1-X5, the scale of a price.** A price or a VAT percentage read from a home (`HomeXMLHandler`) whose scale is outside [-100, 100]
+  (`1E+101`, `1E-101`, `1E+100000000`) is refused as a malformed number, the way `parseOptionalDecimal` refuses `12,5`
+  (`SAXException("Invalid value for decimal attribute price")`). Why: our `BigDecimal`, like Java's, aligns two scales by building
+  `10^|difference|`, so a hostile home with two such prices costs seconds on every price sum; no real price needs more than 100 digits of
+  scale. The catalogue and the preferences read their own resources and are not limited. Cost if wrong: a home with an absurd price,
+  which Java would open, is refused (defect 583).
 
 ## Next: carried from the viewcontroller wave
 

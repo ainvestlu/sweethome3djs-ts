@@ -60,11 +60,11 @@ class HomeFurnitureController implements Controller {
 
     private priceEditable: boolean = false;
 
-    private price: Big | null = null;
+    private price: java.math.BigDecimal | null = null;
 
     private valueAddedTaxPercentageEditable: boolean = false;
 
-    private valueAddedTaxPercentage: Big | null = null;
+    private valueAddedTaxPercentage: java.math.BigDecimal | null = null;
 
     private nameVisible: boolean | null = null;
 
@@ -388,7 +388,7 @@ class HomeFurnitureController implements Controller {
                 let price = firstPiece.getPrice();
                 if (price != null) {
                     for (let i = 1; i < selectedFurniture.length; i++) {
-                        if (!HomeFurnitureController.bigEquals(price, selectedFurniture[i].getPrice())) {
+                        if (!price.equals(selectedFurniture[i].getPrice())) {
                             price = null;
                             break;
                         }
@@ -400,7 +400,7 @@ class HomeFurnitureController implements Controller {
                 let valueAddedTaxPercentage = firstPiece.getValueAddedTaxPercentage();
                 if (valueAddedTaxPercentage != null) {
                     for (let i = 1; i < selectedFurniture.length; i++) {
-                        if (!HomeFurnitureController.bigEquals(valueAddedTaxPercentage, selectedFurniture[i].getValueAddedTaxPercentage())) {
+                        if (!valueAddedTaxPercentage.equals(selectedFurniture[i].getValueAddedTaxPercentage())) {
                             valueAddedTaxPercentage = null;
                             break;
                         }
@@ -683,14 +683,6 @@ class HomeFurnitureController implements Controller {
         }
     }
 
-    /**
-     * Returns <code>value.equals(other)</code> of two BigDecimals, the first one not null: a Big keeps no scale, so only the numbers are compared
-     * (a BigDecimal of another scale is not equal in Java: V3-T6-3).
-     */
-    private static bigEquals(value: Big, other: Big | null): boolean {
-        return other != null && value.eq(other);
-    }
-
     /** Returns all the pieces of the given <code>furniture</code> list except groups. */
     private static getFurnitureWithoutGroups(furniture: HomePieceOfFurniture[]): HomePieceOfFurniture[] {
         const pieces: HomePieceOfFurniture[] = [];
@@ -873,9 +865,9 @@ class HomeFurnitureController implements Controller {
      * @since 4.0
      * @java setPrice(java.math.BigDecimal)
      */
-    public setPrice(price: Big | null, updateCurrencyAndValueAddedTaxPercentage: boolean = true): void {
+    public setPrice(price: java.math.BigDecimal | null, updateCurrencyAndValueAddedTaxPercentage: boolean = true): void {
         if (price !== this.price
-            && (price == null || !HomeFurnitureController.bigEquals(price, this.price))) {
+            && (price == null || !price.equals(this.price))) {
             const oldPrice = this.price;
             this.price = price;
             this.propertyChangeSupport.firePropertyChange("PRICE", oldPrice, price);
@@ -894,7 +886,7 @@ class HomeFurnitureController implements Controller {
      * Returns the edited price.
      * @since 4.0
      */
-    public getPrice(): Big | null {
+    public getPrice(): java.math.BigDecimal | null {
         return this.price;
     }
 
@@ -910,9 +902,9 @@ class HomeFurnitureController implements Controller {
      * Sets the edited Value Added Tax percentage.
      * @since 6.0
      */
-    public setValueAddedTaxPercentage(valueAddedTaxPercentage: Big | null): void {
+    public setValueAddedTaxPercentage(valueAddedTaxPercentage: java.math.BigDecimal | null): void {
         if (valueAddedTaxPercentage !== this.valueAddedTaxPercentage
-            && (valueAddedTaxPercentage == null || !HomeFurnitureController.bigEquals(valueAddedTaxPercentage, this.valueAddedTaxPercentage))) {
+            && (valueAddedTaxPercentage == null || !valueAddedTaxPercentage.equals(this.valueAddedTaxPercentage))) {
             const oldValueAddedTaxPercentage = this.valueAddedTaxPercentage;
             this.valueAddedTaxPercentage = valueAddedTaxPercentage;
             this.propertyChangeSupport.firePropertyChange("VALUE_ADDED_TAX_PERCENTAGE", oldValueAddedTaxPercentage, valueAddedTaxPercentage);
@@ -923,7 +915,7 @@ class HomeFurnitureController implements Controller {
      * Returns edited Value Added Tax percentage.
      * @since 6.0
      */
-    public getValueAddedTaxPercentage(): Big | null {
+    public getValueAddedTaxPercentage(): java.math.BigDecimal | null {
         return this.valueAddedTaxPercentage;
     }
 
@@ -1709,7 +1701,7 @@ class HomeFurnitureController implements Controller {
             if (!(piece instanceof HomeFurnitureGroup)) {
                 if (price != null || modification.removePrice) {
                     if (price !== piece.getPrice()
-                        && (price == null || !HomeFurnitureController.bigEquals(price, piece.getPrice()))) {
+                        && (price == null || !price.equals(piece.getPrice()))) {
                         // Update currency when price changes
                         piece.setCurrency(price != null ? modification.currency : null);
                     }
@@ -1717,9 +1709,7 @@ class HomeFurnitureController implements Controller {
                         // Update scale according to fraction digits of the currency
                         try {
                             const fractionDigits = Currency.getInstance(modification.currency).getDefaultFractionDigits();
-                            // big.js rounds to a number of decimals that is not negative: a pseudo-currency (XAU, XXX: -1) has a scale that rounds to tens (defect 429)
-                            price = fractionDigits >= 0 ? price.round(fractionDigits, 1)
-                                : price.times(new Big(10).pow(fractionDigits)).round(0, 1).times(new Big(10).pow(-fractionDigits));
+                            price = price.setScale(fractionDigits, java.math.RoundingMode.HALF_UP);
                         } catch (ex) {
                             // Unknown currency: Java catches an IllegalArgumentException only, a null currency is its NullPointerException
                             if (!(ex instanceof IllegalArgumentException)) {
@@ -1901,9 +1891,9 @@ namespace HomeFurnitureController {
         readonly description: string | null;
         /** The edited properties by name, in the order of Java's HashMap<String, Object> that holds them. */
         readonly additionalProperties: [string | null, string | Content | null][] | null;
-        readonly price: Big | null;
+        readonly price: java.math.BigDecimal | null;
         readonly removePrice: boolean;
-        readonly valueAddedTaxPercentage: Big | null;
+        readonly valueAddedTaxPercentage: java.math.BigDecimal | null;
         readonly removeValueAddedTaxPercentage: boolean;
         readonly currency: string | null;
         readonly x: number | null;
@@ -2020,9 +2010,9 @@ namespace HomeFurnitureController {
         /** The keys of the HashMap Java captures the properties in, which tell the order its entries are read in. */
         private readonly propertyKeys: JavaHashMapKeys;
 
-        private readonly price: Big | null;
+        private readonly price: java.math.BigDecimal | null;
 
-        private readonly valueAddedTaxPercentage: Big | null;
+        private readonly valueAddedTaxPercentage: java.math.BigDecimal | null;
 
         private readonly currency: string | null;
 

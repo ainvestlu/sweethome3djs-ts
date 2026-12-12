@@ -815,6 +815,12 @@ the 15 counted are, in order:
 | 575 | libraries wave plan 1, Tasks 4 and 5: JSZip took the DOS directory bit of a file for a folder and hid it from every search; only a trailing slash is a folder, as `ZipEntry.isDirectory` | same commit |
 | 576 | libraries wave plan 1, Tasks 4 and 5: an entry whose CRC-32 or size is not its header's was returned damaged; `ZipInputStream` (the reader of homes in Sweet Home 3D) refuses it, now a `ZipException` | same commit |
 | 577 | libraries wave plan 1, phase C fix round 1: a model entry that cannot be read stayed in `ModelLoader`'s queue and broke every later async load, a damaged texture threw uncaught and left the parser busy, and a refused `zipOut.add` in `writeZipEntry` left the save unfinished; each is now reported to its own observer (`modelError`, no texture, `contentError`) | `git log --grep "defect 577"` |
+| 578 | libraries wave plan 1, Task 6: the VAT of a piece was rounded to 2 decimals (Big.js kept no scale) and the sums of prices lost their scale; they are now Java's, at the price's scale and the larger scale of a sum (`10` and `0.196` give VAT `2`, total `12`; `100.00` and `0.196` give `19.60`) | `git log --grep "defect 578"` |
+| 579 | libraries wave plan 1, Task 6: a price or VAT percentage of another scale (`10.5`, `10.50`) was the same price; it is now another (a change event, a group's percentage `null`, the controller's edited value), as `BigDecimal.equals` | same commit |
+| 580 | libraries wave plan 1, Task 6: a price was written to the XML at its smallest non-negative scale (`10.5` for `10.50`, `1000` for `1E+3`); it is now `BigDecimal.toString` (`10.50`, `1E+3`) | same commit |
+| 581 | libraries wave plan 1, Task 6: a price or percentage read from a home lost the scale it was written with (`1.50` read as `1.5`); it is read as `new BigDecimal(String)` reads it | same commit |
+| 582 | libraries wave plan 1, Task 6: the controller's price rounded to the currency's fraction digits printed without them (`10` in EUR stayed `10`, in XAU `1230` for `1.23E+3`); it is `setScale(digits, HALF_UP)`, as Java, and keeps that scale | same commit |
+| 583 | libraries wave plan 1, Task 6 (ruling L1-X5): a home with a price whose scale is beyond 100 (`1E+100000000`) froze the tab at the next price sum; it is refused as a malformed number (`Invalid value for decimal attribute price`) | same commit |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -1014,13 +1020,13 @@ and `docs/REFACTOR.md`, "Next: carried from the viewcontroller wave", lists each
   float sums and products in its pieces (`HomeFurnitureGroup.java:156-258`, `:924-1129`: the group's size and center, each piece's
   location, size, angle and elevation), the core doubles. The exporter writes each of them, so they change with its float writing. The
   tests compare them within P3-C's tolerance (the nested group of Review Focus 3 within `9E-7` relatively of OpenJDK 21's).
-- `HomePieceOfFurniture.getValueAddedTax` (found in plan 4, Task 5; the JS edition's design, kept): Java rounds to the price's scale,
+- *Fixed in the libraries wave, plan 1, Task 6 (defects 578 to 580; `java.math.BigDecimal` is our own and keeps the scale, `docs/FORK.md` "Our own libraries")*: `HomePieceOfFurniture.getValueAddedTax` (found in plan 4, Task 5; the JS edition's design, then kept): Java rounds to the price's scale,
   `setScale(price.scale(), HALF_UP)` (`HomePieceOfFurniture.java:1262-1263`); the converter writes `scale()` as 2 and `setScale(n)` as
   `round(n)` (`SweetHome3DJSweetAdapter.java:488-495`), as Big.js keeps no scale. OpenJDK 21 prints a tax of `2` for the price `10` and
   `0.196`, the core `1.96`; equal for a price of scale 2 (`10.00`). Likewise `setPrice` and `setValueAddedTaxPercentage` compare with
   Big.js's `eq` (the adapter's `equals` macro, `:502-508`), where Java's `BigDecimal.equals` also compares the scales (`2.0` and `2.00`
   differ). A port of Java's scale would need a decimal type that keeps it.
-- `XMLWriter.writeBigDecimalAttribute` (found in the io wave, Task 2; the JS edition's design, kept, as `getValueAddedTax`'s scale
+- *Fixed in the libraries wave, plan 1, Task 6 (defect 580)*: `XMLWriter.writeBigDecimalAttribute` (found in the io wave, Task 2; the JS edition's design, then kept, as `getValueAddedTax`'s scale
   above): Java's `BigDecimal.toString` writes the value's scale, `12.50` for `new BigDecimal("12.50")` and `1E+21` for
   `new BigDecimal("1e21")` (scale -21), printed by OpenJDK 21; the adapter maps `BigDecimal` to Big.js, which keeps no scale, so the
   core writes `12.5` and `1000000000000000000000` (defect 223 writes each value at its smallest scale that is not negative). Java
@@ -8008,6 +8014,43 @@ Behaviour change under ruling L1-F, not a library detail: the reader refuses Zip
 
 `jszip.min.js` no longer ships (`sh3djs/lib/`, `sh3djs/dist/lib/`, `dev/index.html`, `tests/unit/support/core.mjs`); its licence file stays in `licenses/` (ruling L1-G). The home recorder's worker imports `zip.min.js` (`sh3djs/tsconfig.worker.json`: the zip files alone, in the core's order, built by `bin/build` into `dist/lib/zip.min.js`) in its place; `ZIPTools.getScriptFolder()` now defaults to `recorderworker.min.js`, where `ZIPTools` lives and which the page always loads.
 
+### java.math.BigDecimal in our own TypeScript replaced big.js (2026-12-12, libraries wave plan 1, Task 6; defects 578 to 583)
+
+The core and the page hold a price and a VAT percentage as `java.math.BigDecimal` (`sh3djs/src/core/lib/decimal/`, ruling L1-B), no longer as a `Big` of the vendored big.js 3.1.3, which kept no scale. Every call site is the Java call of bb90e71 at the same place (`HomePieceOfFurniture.java:1230, 1250, 1262-1263, 1274`, `HomeFurnitureGroup.java:743, 781, 811, 830`, `HomeFurnitureController.java:1988`, `XMLWriter.java:178`, `UserPreferences.java:597`, `FileUserPreferences.java:967`); the bridge `BigDecimal.parse` of `core.js` is gone (the constructor parses, with its messages). The tests of the call sites are `tests/unit/core/DecimalCallSites.test.mjs` (expected values printed by OpenJDK 21: `tests/unit/fixtures/decimal/decimal-vat.txt`, `decimal-text.txt`), each defect's test failing before (the file run on the tree before the switch with `Big` as the value type).
+
+Defect 578:
+- Java: `price.multiply(percentage).setScale(price.scale(), RoundingMode.HALF_UP)` (HPF:1262-1263) and `add` keep the scale; decimal-vat.txt: `100 * 0.196` is `20`, `100.00 * 0.196` is `19.60`, `12.50 + 19.99 + 0.99` is `33.48`, `100 + 12.5 + 0.005` is `112.505`.
+- Before: `times(...).round(2)`, `plus`: a tax of `20` read `20`, but `5.5` for a price of `100` and `0.055` printed as `5.5` where Java prints `6`; sums printed without their scale.
+- After: Java's results at every site. Proof: the 210 `V` rows and the 7 `G` rows.
+
+Defect 579:
+- Java: `BigDecimal.equals` compares the scale: `10.5` and `10.50` differ (HPF:1230, 1250; HFG:781; HFC `price.equals`; `UserPreferences.java:597`).
+- Before: `eq`, the number: setting `10.50` over `10.5` fired nothing, and a group of pieces with `0.1` and `0.10` had the percentage `0.1`; the controller's divergence scenario `a price of another scale is not the price in Java` printed one line fewer than Java.
+- After: the scale counts. The scenario is no divergence any more: it is compared with Java's lines whole (`HomeFurnitureController.test.mjs`).
+
+Defect 580:
+- Java: `String.valueOf(value)` (XW:178): `10.50`, `1E+3`, `1.5E-7` (decimal-text.txt).
+- Before: the smallest non-negative scale, an exponent only below 10^-6. After: Java's text.
+
+Defect 581:
+- Java: a price read from a home is `new BigDecimal(text)` of its text, scale included.
+- Before: `1.50` was read as the number `1.5` (the bridge returned a `Big`). After: the value read has the scale written.
+
+Defect 582:
+- Java: `price.setScale(Currency.getInstance(currency).getDefaultFractionDigits(), HALF_UP)` (HFC:1988; decimal-vat.txt `C` rows: `100` in EUR is `100.00`, `1234.5` in XAU (-1) is `1.23E+3`).
+- Before: big.js's `round(digits)`, with a workaround for a pseudo-currency (defect 429), which printed `100` and `1230`. After: Java's, the scale kept.
+
+Defect 583 (ruling L1-X5, not a Java match):
+- Java: none; a `BigDecimal` of scale `-100000000` is legal and `add` aligns two scales by building `10^|difference|` (seconds, then memory).
+- Before: not applicable to big.js (no scale). With our `BigDecimal`, as Java's, a home with two such prices would have frozen the tab at every price sum.
+- After: `HomeXMLHandler.parseOptionalDecimal` refuses a price or a percentage whose scale is outside [-100, 100] as a malformed number: `SAXException("Invalid value for decimal attribute price")`, in under a millisecond; `1E+100` and `1E-100` open. The catalogue and the preferences, which read their own resources, are not limited.
+
+Library differences that are not defects (no call site shows them): big.js refused `+1`, digits of other scripts and `5.` and threw its own `Error` (already read as Java does by the bridge, defect 240, for homes; the catalogue and the preferences read with `new BigDecimal(text)` now accept them too and throw `NumberFormatException`); the page's percentage spinner divides by 100 exactly (`new BigDecimal(String(vat)).divide(new BigDecimal("100"))`, HFP:344), no longer through the double `vat / 100`.
+
+The e2e suite (`npm run e2e`) does not touch a price, a VAT percentage or the furniture table's price columns; the page's sites are pinned by unit tests through the page code (`IncrementalHomeRecorder.test.mjs`: the recorded `java.math.BigDecimal`; `FurnitureTablePanel.bigToNumber`).
+
+`big.min.js` and `types/bigjs.d.ts` no longer ship (`sh3djs/lib/`, `sh3djs/dist/lib/`, `dev/index.html`, `tests/unit/support/core.mjs`, `docs/INSTALL.md`); its licence file stays in `licenses/` (ruling L1-G).
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own
@@ -8083,6 +8126,7 @@ The user's rule (2026-12-12): every library is ours, no new dependency. Each lib
 - **undo** (`lib/undo/`, Task 2): `javax.swing.undo` (`UndoableEdit`, `AbstractUndoableEdit`, `CompoundEdit`, `UndoManager`, `UndoableEditSupport`, the events and exceptions). Replaces `swingundo.js` (the j4ts bundle). Reference: OpenJDK 21's `javax.swing.undo` (`tests/unit/fixtures/undo/undo.txt`). Limits: the Swing classes the editor does not use are absent. Defects 566 and 567.
 - **xml** (`lib/xml/`, Task 3): `XmlReader`, `DefaultHandler`, `SAXException`, `Attributes`. Replaces `jsXmlSaxParser.min.js`. Reference: OpenJDK 21's SAX parser, compared as the sequence of start and end tags, attributes and text (`tests/unit/fixtures/xml/events.txt`). Limits (ruling L1-D): a `<!DOCTYPE` is refused and only the five predefined entities and character references are read, where Java expands a document's DTD. Defects 565, 568, 569 and 570.
 - **zip** (`lib/zip/`, Tasks 4 and 5): `ZipArchive`, `ZipEntry`, `ZipWriter`, `Inflater`, `Deflater`, `Crc32`, `Utf8`, `ZipLimits`, `ZipException` and their helpers (Huffman tables and codes, an LZ77 matcher, a bit writer). Replaces `jszip.min.js` (JSZip 2.x, unmaintained, no size limits); the home recorder's worker loads the same files as `zip.min.js`. References: `node:zlib` for deflate streams and CRC-32, OpenJDK 21's `java.util.zip` for archives (`tests/unit/fixtures/zip/`, including a home written by bb90e71's real `HomeFileRecorder`). Limits (ruling L1-F): at most 10 000 entries, 256 MiB inflated in all, every entry's size and CRC-32 checked; Zip64, encryption and methods other than stored and deflate are refused; names are UTF-8; the writer is deterministic for a given date. Defects 571 to 577.
+- **decimal** (`lib/decimal/`, Task 6): `java.math.BigDecimal` (an unscaled `BigInt` and a scale, as Java's) and `RoundingMode` (HALF_UP, the only mode Java's call sites use). Replaces `big.min.js` (big.js 3.1.3, which kept no scale). Members: the String constructor, `add`, `multiply`, `divide` (exact), `setScale`, `scale`, `compareTo`, `equals` (scale sensitive), `toString`, `toPlainString`, `doubleValue`. Reference: OpenJDK 21's `java.math` (`tests/unit/fixtures/decimal/`, `java-parse/decimal-parse.txt`). Limit (ruling L1-X5): a home's price or percentage of scale beyond +-100 is refused. Defects 578 to 583.
 
 ## Sizes
 

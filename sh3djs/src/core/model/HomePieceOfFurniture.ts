@@ -148,13 +148,13 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Compares two prices, a null one first (HPF:270-280).
      * @java compare(java.math.BigDecimal,java.math.BigDecimal)
      */
-    private static compare(value1: Big | null, value2: Big | null): number;
+    private static compare(value1: java.math.BigDecimal | null, value2: java.math.BigDecimal | null): number;
     /**
      * Compares two levels by elevation then elevation index, a null one first (HPF:282-297).
      * @java compare(com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level)
      */
     private static compare(level1: Level | null, level2: Level | null): number;
-    private static compare(value1: number | boolean | Big | Level | null, value2: number | boolean | Big | Level | null): number {
+    private static compare(value1: number | boolean | java.math.BigDecimal | Level | null, value2: number | boolean | java.math.BigDecimal | Level | null): number {
         // the four private shapes, told apart by the kind of their arguments: a null one is a price or a level, as the other one.
         // Each overload takes two values of one kind, which the casts below state for the second one.
         if (typeof value1 === "number") {
@@ -179,7 +179,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 }
             }
         } else {
-            const price2 = value2 as Big | null;
+            const price2 = value2 as java.math.BigDecimal | null;
             if (value1 === price2) {
                 return 0;
             } else if (value1 == null) {
@@ -187,7 +187,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             } else if (price2 == null) {
                 return 1;
             } else {
-                return value1.cmp(price2);
+                return value1.compareTo(price2);
             }
         }
     }
@@ -290,9 +290,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
 
     private horizontallyRotatable: boolean;
 
-    private price: Big | null;
+    private price: java.math.BigDecimal | null;
 
-    private valueAddedTaxPercentage: Big | null;
+    private valueAddedTaxPercentage: java.math.BigDecimal | null;
 
     private currency: string | null;
 
@@ -1163,7 +1163,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     /**
      * Returns the price of this piece of furniture or <code>null</code>.
      */
-    public getPrice(): Big | null {
+    public getPrice(): java.math.BigDecimal | null {
         return this.price;
     }
 
@@ -1171,8 +1171,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Sets the price of this piece of furniture. Once this piece is updated,
      * listeners added to this piece will receive a change notification.
      */
-    public setPrice(price: Big | null): void {
-        if (price !== this.price && (price == null || this.price == null || !price.eq(this.price))) {
+    public setPrice(price: java.math.BigDecimal | null): void {
+        if (price !== this.price && (price == null || this.price == null || !price.equals(this.price))) {
             const oldPrice = this.price;
             this.price = price;
             this.firePropertyChange("PRICE", oldPrice, price);
@@ -1182,17 +1182,17 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     /**
      * Returns the Value Added Tax percentage applied to the price of this piece of furniture.
      */
-    public getValueAddedTaxPercentage(): Big | null {
+    public getValueAddedTaxPercentage(): java.math.BigDecimal | null {
         return this.valueAddedTaxPercentage;
     }
 
     /**
      * Sets the Value Added Tax percentage applied to prices.
      */
-    public setValueAddedTaxPercentage(valueAddedTaxPercentage: Big | null): void {
+    public setValueAddedTaxPercentage(valueAddedTaxPercentage: java.math.BigDecimal | null): void {
         if (valueAddedTaxPercentage !== this.valueAddedTaxPercentage
                 && (valueAddedTaxPercentage == null || this.valueAddedTaxPercentage == null
-                || !valueAddedTaxPercentage.eq(this.valueAddedTaxPercentage))) {
+                || !valueAddedTaxPercentage.equals(this.valueAddedTaxPercentage))) {
             const oldValueAddedTaxPercentage = this.valueAddedTaxPercentage;
             this.valueAddedTaxPercentage = valueAddedTaxPercentage;
             this.firePropertyChange("VALUE_ADDED_TAX_PERCENTAGE", oldValueAddedTaxPercentage, valueAddedTaxPercentage);
@@ -1202,11 +1202,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     /**
      * Returns the Value Added Tax applied to the price of this piece of furniture.
      */
-    public getValueAddedTax(): Big | null {
+    public getValueAddedTax(): java.math.BigDecimal | null {
         if (this.price != null && this.valueAddedTaxPercentage != null) {
-            // price.multiply(percentage).setScale(price.scale(), HALF_UP) (HPF:1262-1263): the adapter writes scale() as 2 and setScale
-            // as Big's half-up round (docs/FORK.md, "Findings left unfixed"), tested as written
-            return this.price.times(this.valueAddedTaxPercentage).round(2);
+            return this.price.multiply(this.valueAddedTaxPercentage).setScale(this.price.scale(), java.math.RoundingMode.HALF_UP);
         } else {
             return null;
         }
@@ -1215,14 +1213,14 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     /**
      * Returns the price of this piece of furniture, Value Added Tax included.
      */
-    public getPriceValueAddedTaxIncluded(): Big | null {
+    public getPriceValueAddedTaxIncluded(): java.math.BigDecimal | null {
         if (this.price != null && this.valueAddedTaxPercentage != null) {
             const valueAddedTax = this.getValueAddedTax();
             if (valueAddedTax == null) {
                 // BigDecimal.add(null), with the tax of a subclass (defect 175; message printed by OpenJDK 21)
                 throw new TypeError('Cannot read field "intCompact" because "augend" is null');
             }
-            return this.price.plus(valueAddedTax);
+            return this.price.add(valueAddedTax);
         } else {
             return this.price;
         }

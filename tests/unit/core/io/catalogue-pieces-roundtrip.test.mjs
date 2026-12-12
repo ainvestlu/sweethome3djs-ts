@@ -14,7 +14,8 @@ import { exportHomeXml, loadGoldenPage, readHomeXml } from '../golden/homes.mjs'
 
 const page = loadGoldenPage();
 const { Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeShelfUnit, CatalogPieceOfFurniture, CatalogDoorOrWindow,
-  CatalogLight, CatalogShelfUnit, PieceOfFurniture, Sash, LightSource, BoxBounds, Big } = page;
+  CatalogLight, CatalogShelfUnit, PieceOfFurniture, Sash, LightSource, BoxBounds } = page;
+const { BigDecimal } = page.java.math;
 
 const url = (file) => page.URLContent.fromURL(`https://golden.test/${file}`);
 const TIME = 1795348800000;
@@ -78,7 +79,7 @@ function catalogueHome() {
   const table = new HomePieceOfFurniture('pieceOfFurniture-table', new CatalogPieceOfFurniture('golden#table', 'Side table',
     'Table description', 'Table information', 'CC0', pageArray(page, ['side']), TIME, 4.5, url('icons/table.png'),
     url('plan-icons/table.png'), url('models/table.obj'), 45.5, 45.5, 60.5, 0, 0.5, true, null, pageArray(page, ROTATION),
-    PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL, 1024, 'eTeks', false, true, false, true, new Big('99.5'), new Big('0.1'), 'USD',
+    PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL, 1024, 'eTeks', false, true, false, true, new BigDecimal('99.5'), new BigDecimal('0.1'), 'USD',
     pageObject(page, { brand: 'Acme' }), pageObject(page, { manual: url('docs/table.pdf') })), null);
   // A door of the import wizard (CDW:706-722, the 20-argument modifiable shape): a catalogue color, the back face shown, a sash
   const door = new HomeDoorOrWindow('doorOrWindow-door', new CatalogDoorOrWindow('Imported door', url('icons/door.png'),

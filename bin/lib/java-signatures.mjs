@@ -1211,7 +1211,7 @@ function javaValue(type, inventory, elem = null) {
       return { k: 'array', elem: V.unknown };
     case 'java.lang.Object': return { k: 'object', cls: 'java.lang.Object' };
     // the adapter's type mappings (SweetHome3DJSweetAdapter.java, addTypeMapping)
-    case 'java.math.BigDecimal': return { k: 'object', cls: 'Big' };
+    case 'java.math.BigDecimal': return { k: 'object', cls: 'java.math.BigDecimal' };
     // Java exceptions are JS Errors (RecorderException extends Error; core.js)
     case 'java.lang.Throwable': case 'java.lang.Exception': return { k: 'object', cls: 'Error' };
     case 'java.io.OutputStream': return { k: 'object', cls: 'StringWriter' };

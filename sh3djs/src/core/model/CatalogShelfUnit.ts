@@ -86,8 +86,8 @@ class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
                        height: number, elevation: number, dropOnTopElevation: number, shelfElevations: number[] | null,
                        shelfBoxes: BoxBounds[] | null, movable: boolean, staircaseCutOutShape: string | null,
                        modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null,
-                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
-                       valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null,
+                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: java.math.BigDecimal | null,
+                       valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null, properties: { [name: string]: string } | null,
                        contents: { [name: string]: Content } | null) {
         super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
             elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,

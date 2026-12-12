@@ -15,15 +15,16 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { CatalogDoorOrWindow, PieceOfFurniture, Sash, URLContent, Big } = page;
+const { CatalogDoorOrWindow, PieceOfFurniture, Sash, URLContent } = page;
+const { BigDecimal } = page.java.math;
 
 const icon = new URLContent('test://icon.png');
 const planIcon = new URLContent('test://plan-icon.png');
 const model = new URLContent('test://window.obj');
 const ROTATION = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
 const IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-const price = new Big('250.5');
-const vat = new Big('0.21');
+const price = new BigDecimal('250.5');
+const vat = new BigDecimal('0.21');
 const sash = new Sash(0.25, 0.5, 0.75, 0, Math.PI / 2);
 const SHOW_BACK_FACE = PieceOfFurniture.SHOW_BACK_FACE;
 // CPF:627: (float)Math.PI / 8, the icon yaw of a piece of the default catalog, as a float

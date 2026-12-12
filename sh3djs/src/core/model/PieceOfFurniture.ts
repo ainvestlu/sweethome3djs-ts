@@ -109,10 +109,10 @@ interface PieceOfFurniture {
     isHorizontallyRotatable(): boolean;
 
     /** Returns the price of this piece of furniture, or <code>null</code>. */
-    getPrice(): Big | null;
+    getPrice(): java.math.BigDecimal | null;
 
     /** Returns the Value Added Tax percentage applied to the price of this piece of furniture, or <code>null</code>. */
-    getValueAddedTaxPercentage(): Big | null;
+    getValueAddedTaxPercentage(): java.math.BigDecimal | null;
 
     /**
      * Returns the price currency, noted with ISO 4217 code, or <code>null</code> if it has no price or the default currency

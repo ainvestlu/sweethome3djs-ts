@@ -7,7 +7,8 @@ import vm from 'node:vm';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent, Big } = page;
+const { HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent } = page;
+const { BigDecimal } = page.java.math;
 
 const icon = new URLContent('test://icon.png');
 const model = new URLContent('test://chair.obj');
@@ -16,7 +17,7 @@ const extra = new URLContent('test://extra.bin');
 // A catalog piece with two text properties and a content one (the 31-argument constructor, CatalogPieceOfFurniture.java:612-628)
 const catalogPiece = () => new CatalogPieceOfFurniture('chair-1', 'Chair', 'A chair', 'info', 'CC-BY', pageArray(page, ['chair']),
   1234567890123, 4.5, icon, null, model, 45, 50, 90, 2, 0.5, true, null, null, 0, 4096, 'eTeks', true, true, true, true,
-  new Big('99.9'), new Big('0.21'), 'EUR', pageObject(page, { a: '1', b: '2' }), pageObject(page, { c: extra }));
+  new BigDecimal('99.9'), new BigDecimal('0.21'), 'EUR', pageObject(page, { a: '1', b: '2' }), pageObject(page, { c: extra }));
 
 /** HPF:411-437 and 470-489 for a catalog piece: the values copied, the position at the center of the footprint. */
 function assertCopiedFromCatalog(piece) {
@@ -169,8 +170,8 @@ class OtherPiece {
   isDeformable() { return false; }
   isTexturable() { return true; }
   isHorizontallyRotatable() { return false; }
-  getPrice() { return new Big('5'); }
-  getValueAddedTaxPercentage() { return new Big('0.1'); }
+  getPrice() { return new BigDecimal('5'); }
+  getValueAddedTaxPercentage() { return new BigDecimal('0.1'); }
   getCurrency() { return 'USD'; }
 }
 OtherPiece.__interfaces = ['com.eteks.sweethome3d.model.PieceOfFurniture'];
@@ -507,15 +508,15 @@ test('HomePieceOfFurniture\'s price setters compare the values and fire once per
   const piece = new HomePieceOfFurniture(catalogPiece());
   const events = allEventsOf(piece);
   const price = piece.getPrice();
-  piece.setPrice(new Big('99.9')); // HPF:1229: equals (the adapter's Big.eq, SweetHome3DJSweetAdapter.java:502-508)
+  piece.setPrice(new BigDecimal('99.9')); // HPF:1229: equals (BigDecimal.equals)
   piece.setPrice(null);
   piece.setPrice(null);
-  piece.setPrice(new Big('5'));
+  piece.setPrice(new BigDecimal('5'));
   const percentage = piece.getValueAddedTaxPercentage();
-  piece.setValueAddedTaxPercentage(new Big('0.21'));
+  piece.setValueAddedTaxPercentage(new BigDecimal('0.21'));
   piece.setValueAddedTaxPercentage(null);
   piece.setValueAddedTaxPercentage(null);
-  piece.setValueAddedTaxPercentage(new Big('0.1'));
+  piece.setValueAddedTaxPercentage(new BigDecimal('0.1'));
   assert.deepEqual(events.map(([name, oldValue, newValue]) => [name, oldValue === null ? null : oldValue.toString(),
     newValue === null ? null : newValue.toString()]),
   [['PRICE', '99.9', null], ['PRICE', null, '5'], ['VALUE_ADDED_TAX_PERCENTAGE', '0.21', null], ['VALUE_ADDED_TAX_PERCENTAGE', null, '0.1']]);
@@ -523,21 +524,23 @@ test('HomePieceOfFurniture\'s price setters compare the values and fire once per
   assert.equal(events[2][1], percentage);
 });
 
-test('HomePieceOfFurniture.getValueAddedTax rounds the tax half up to 2 decimals, the adapter\'s scale (HPF:1260-1278)', () => {
-  // HPF:1262-1263: price.multiply(percentage).setScale(price.scale(), HALF_UP); the JS edition's BigDecimal is Big.js, which keeps no
-  // scale: SweetHome3DJSweetAdapter.java:488-495 writes scale() as 2 and setScale(n) as round(n), Big's default rounding being half
-  // up. OpenJDK 21 prints 1.96 and 11.96 for the price 10.00 (scale 2) and 0.196 (and 2 and 12 for the price 10: docs/FORK.md,
-  // "Findings left unfixed")
+test('HomePieceOfFurniture.getValueAddedTax rounds the tax half up to the price\'s scale (HPF:1260-1278, defect 578)', () => {
+  // HPF:1262-1263: price.multiply(percentage).setScale(price.scale(), HALF_UP), with our own java.math.BigDecimal, as Java's: the scale
+  // is the price's. OpenJDK 21 prints 1.96 and 11.96 for the price 10.00 (scale 2) and 0.196, and 2 and 12 for the price 10
+  // (decimal-vat.txt, V rows: 100 * 0.196 = 20, 100.00 * 0.196 = 19.60)
   const piece = new HomePieceOfFurniture(catalogPiece());
-  piece.setPrice(new Big('10.00'));
-  piece.setValueAddedTaxPercentage(new Big('0.196'));
+  piece.setPrice(new BigDecimal('10.00'));
+  piece.setValueAddedTaxPercentage(new BigDecimal('0.196'));
   assert.equal(piece.getValueAddedTax().toString(), '1.96');
   assert.equal(piece.getPriceValueAddedTaxIncluded().toString(), '11.96'); // HPF:1274: price.add(getValueAddedTax())
   piece.setValueAddedTaxPercentage(null);
   assert.equal(piece.getValueAddedTax(), null); // HPF:1261, 1265
-  assert.equal(piece.getPriceValueAddedTaxIncluded().toString(), '10'); // HPF:1276: the price
+  assert.equal(piece.getPriceValueAddedTaxIncluded().toString(), '10.00'); // HPF:1276: the price, its scale kept
+  piece.setValueAddedTaxPercentage(new BigDecimal('0.196'));
+  piece.setPrice(new BigDecimal('10'));
+  assert.equal(piece.getValueAddedTax().toString(), '2'); // price 10, scale 0: 1.960 rounded to 2
+  assert.equal(piece.getPriceValueAddedTaxIncluded().toString(), '12');
   piece.setPrice(null);
-  piece.setValueAddedTaxPercentage(new Big('0.196'));
   assert.equal(piece.getValueAddedTax(), null);
   assert.equal(piece.getPriceValueAddedTaxIncluded(), null);
 });
@@ -872,17 +875,17 @@ test('HomePieceOfFurniture.getFurnitureComparator compares prices and taxes with
   const b = namedPiece('b');
   const properties = ['PRICE', 'VALUE_ADDED_TAX_PERCENTAGE', 'VALUE_ADDED_TAX', 'PRICE_VALUE_ADDED_TAX_INCLUDED'];
   assert.deepEqual(properties.map((property) => both(property, a, b)), [[0, 0], [0, 0], [0, 0], [0, 0]]);
-  a.setPrice(new page.Big('10'));
-  a.setValueAddedTaxPercentage(new page.Big('0.2'));
+  a.setPrice(new page.java.math.BigDecimal('10'));
+  a.setValueAddedTaxPercentage(new page.java.math.BigDecimal('0.2'));
   assert.deepEqual(properties.map((property) => both(property, a, b)), [[1, -1], [1, -1], [1, -1], [1, -1]]);
-  b.setPrice(new page.Big('20'));
-  b.setValueAddedTaxPercentage(new page.Big('0.1'));
+  b.setPrice(new page.java.math.BigDecimal('20'));
+  b.setValueAddedTaxPercentage(new page.java.math.BigDecimal('0.1'));
   // 10 < 20; 0.2 > 0.1; tax 2 = 2; 12 < 22
   assert.deepEqual(properties.map((property) => both(property, a, b)), [[-1, 1], [1, -1], [0, 0], [-1, 1]]);
 });
 
 test('HomePieceOfFurniture.compare tells its Java shapes apart by the arguments\' kind (HPF:260-297, private compare methods)', () => {
-  const big = (value) => new page.Big(value);
+  const big = (value) => new page.java.math.BigDecimal(value);
   // compare(BigDecimal, BigDecimal), HPF:270-280
   assert.deepEqual([HomePieceOfFurniture.compare(big('1'), big('2')), HomePieceOfFurniture.compare(null, big('2')),
     HomePieceOfFurniture.compare(big('1'), null), HomePieceOfFurniture.compare(null, null)], [-1, -1, 1, 0]);

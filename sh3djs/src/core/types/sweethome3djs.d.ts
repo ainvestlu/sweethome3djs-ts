@@ -385,17 +385,6 @@ declare namespace Long {
 }
 
 /**
- * A bridge to the JavaScript implementation of java.math.BigDecimal(String) (src/core.js).
- */
-declare namespace BigDecimal {
-    /**
-     * Returns the value of <code>new BigDecimal(text)</code> as a Big (which keeps no scale), or throws Java's NumberFormatException
-     * with its message.
-     */
-    function parse(text: string): Big;
-}
-
-/**
  * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
  */
 declare namespace Float {
@@ -781,13 +770,13 @@ declare class UserPreferences {
      * Returns the Value Added Tax percentage applied to prices by default, or <code>null</code>
      * if VAT isn't taken into account in the application.
      */
-    public getDefaultValueAddedTaxPercentage(): Big;
+    public getDefaultValueAddedTaxPercentage(): java.math.BigDecimal;
 
     /**
      * Sets the Value Added Tax percentage applied to prices by default.
      * @param valueAddedTaxPercentage the default VAT percentage
      */
-    public setDefaultValueAddedTaxPercentage(valueAddedTaxPercentage: Big): void;
+    public setDefaultValueAddedTaxPercentage(valueAddedTaxPercentage: java.math.BigDecimal): void;
 
     /**
      * Returns <code>true</code> if the furniture catalog should be viewed in a tree.

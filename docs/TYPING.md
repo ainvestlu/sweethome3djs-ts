@@ -83,7 +83,7 @@ longer exists in the core. `--check` also fails a listed file that holds an `any
     writes every float with `Float.toString`, so without `BigInt` no home is saved or opened; `Home.getNumericProperty` parses with
     `Long.parseLong`);
   - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018, Java's
-    `Character.digit` and `Character.isDigit`: `characterDigit.isDecimal` of `core.js`, which the parses and `BigDecimal.parse` read
+    `Character.digit` and `Character.isDigit`: `characterDigit.isDecimal` of `core.js`, which the parses and `new java.math.BigDecimal(String)` read
     their digits with), built at its first use so that an older browser still parses and loads the script.
 
   The page's own scripts (`sh3djs/src/*.js`) and libraries have their own floor, not listed here.

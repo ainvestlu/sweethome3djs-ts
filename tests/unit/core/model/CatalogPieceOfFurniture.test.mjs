@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { CatalogPieceOfFurniture, URLContent, Big } = page;
+const { CatalogPieceOfFurniture, URLContent } = page;
+const { BigDecimal } = page.java.math;
 
 // The 38-argument constructor with only the name and no tags set: the other values are null, as the Java's matching code
 // (getFilterCriteria, CatalogPieceOfFurniture.java:1317-1336) then looks at the name alone
@@ -89,8 +90,8 @@ const icon = new URLContent('test://icon.png');
 const planIcon = new URLContent('test://plan-icon.png');
 const model = new URLContent('test://chair.obj');
 const ROTATION = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
-const price = new Big('99.9');
-const vat = new Big('0.21');
+const price = new BigDecimal('99.9');
+const vat = new BigDecimal('0.21');
 // CPF:315: (float)Math.PI / 8, the icon yaw of a piece of the default catalog, as a float
 const DEFAULT_ICON_YAW = Math.fround(Math.fround(Math.PI) / 8);
 

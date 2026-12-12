@@ -22,7 +22,8 @@ import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['CoreTools.js'] });
-const { XMLWriter, StringWriter, Big, IndexOutOfBoundsException } = page;
+const { XMLWriter, StringWriter, IndexOutOfBoundsException } = page;
+const { BigDecimal } = page.java.math;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 const HEADER = "<?xml version='1.0'?>\n";
@@ -220,7 +221,7 @@ test('write*Attribute of a null name write the name null (XW:93-200)', () => {
   writer.writeFloatAttribute(null, 1.5);
   writer.writeFloatAttribute(null, 2.5, 0);
   writer.writeFloatAttribute(null, 3.5);
-  writer.writeBigDecimalAttribute(null, new Big('7.5'));
+  writer.writeBigDecimalAttribute(null, new BigDecimal('7.5'));
   writer.writeBooleanAttribute(null, true, false);
   writer.writeColorAttribute(null, 0x12AB);
   // printed by OpenJDK 21 (writeLongAttribute(null, 5L), (null, Long.valueOf(6)), writeFloatAttribute(null, 1.5f), (null, 2.5f, 0f),
@@ -279,7 +280,7 @@ test('writeText(String) and write(int) with no element open write the text alone
 test('writeBigDecimalAttribute(String, BigDecimal) writes the value and skips null (XW:176-180)', () => {
   const { out, writer } = open();
   for (const value of ['12.5', '0.000001', '100', '-0', '-3.25']) {
-    writer.writeBigDecimalAttribute('v', new Big(value));
+    writer.writeBigDecimalAttribute('v', new BigDecimal(value));
   }
   writer.writeBigDecimalAttribute('none', null);
   // printed by OpenJDK 21 for new BigDecimal(<the same text>): BigDecimal.toString, plain from 10^-6 (XW:178); a BigDecimal has no
@@ -409,7 +410,7 @@ test('writeBigDecimalAttribute(String, BigDecimal) writes an exponent as BigDeci
   const { out, writer } = open();
   for (const value of ['1.5e-7', '1e-7', '-1.5e-7', '1.23456789e-10', '0.0000001', '1500000000000000000000', '1000000000000000000000',
     '123456789012345678901234567890']) {
-    writer.writeBigDecimalAttribute('v', new Big(value));
+    writer.writeBigDecimalAttribute('v', new BigDecimal(value));
   }
   // printed by OpenJDK 21 for new BigDecimal(<the same text>): below 10^-6 (an adjusted exponent under -6) the digits, "E" and the
   // exponent; from 10^21 up plain digits, those texts giving a BigDecimal of scale 0. A Big holds no scale (docs/FORK.md, "Findings

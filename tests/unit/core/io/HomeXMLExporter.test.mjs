@@ -12,6 +12,7 @@ const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeErro
 const { HomeXMLExporter, XMLWriter, StringWriter, Home, Level, Wall, Label, HomePieceOfFurniture, CatalogPieceOfFurniture, ObjectXMLExporter,
   CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomeDoorOrWindow, HomeLight, HomeShelfUnit, HomeFurnitureGroup, Sash, LightSource,
   BoxBounds, URLContent } = page;
+const { BigDecimal } = page.java.math;
 
 const HEADER = "<?xml version='1.0'?>\n";
 
@@ -274,7 +275,7 @@ const JAVA_PIECES = {
 
 /** The home of JAVA_PIECES, its exporter (with the saved content names, the level ids stored) and its pieces by id. */
 function javaPiecesHome() {
-  const { CatalogTexture, HomeTexture, HomeMaterial, Transformation, TextStyle, PieceOfFurniture, Big } = page;
+  const { CatalogTexture, HomeTexture, HomeMaterial, Transformation, TextStyle, PieceOfFurniture } = page;
   const TIME = 1795348800000;
   const names = {};
   const content = (url, savedName) => {
@@ -332,7 +333,7 @@ function javaPiecesHome() {
   const box = new HomePieceOfFurniture('pieceOfFurniture-box', new CatalogPieceOfFurniture('cat#box', 'Box', null, null,
     null, none(), TIME, null, content('file:/icons/box.png', '6/icon.png'), null,
     content('file:/models/box.obj', null), 60.5, 58.25, 85.5, 2.5, 0.75, false, 'M0,0 v1 h1 v-1 z',
-    identity(), 0, null, null, false, false, false, false, new Big('349.99'), new Big('0.21'), 'EUR', null, null));
+    identity(), 0, null, null, false, false, false, false, new BigDecimal('349.99'), new BigDecimal('0.21'), 'EUR', null, null));
   box.setX(-20.5);
   box.setY(0.5);
   home.addPieceOfFurniture(box);
@@ -341,7 +342,7 @@ function javaPiecesHome() {
     'Window information', 'GPL', none(), TIME, null, content('file:/icons/window.png', '7/icon.png'), null,
     content('file:/models/window.obj', '8/window.obj'), 120.5, 15.25, 100.5, 90.5, 1, true, 'M0,0 v1 h1 v-1 z', 0.75, 0.125, true, false,
     pageArray(page, [new Sash(0.25, 0.5, 0.75, 0.5, 1.5), new Sash(0.75, 0.5, 0.25, 3.25, 1.5)]),
-    identity(), 0, null, 'AInvest', false, true, false, new Big('120'), null, 'USD', null, null));
+    identity(), 0, null, 'AInvest', false, true, false, new BigDecimal('120'), null, 'USD', null, null));
   window.setX(200.5);
   window.setY(0.5);
   window.setWallWidth(0.875);
@@ -378,7 +379,7 @@ function javaPiecesHome() {
   stool2.setX(141.5);
   stool2.setY(200.25);
   const stools = new HomeFurnitureGroup('furnitureGroup-stools', pageArray(page, [stool1, stool2]), 0, false, 'Stools');
-  stools.setPrice(new Big('80.5'));
+  stools.setPrice(new BigDecimal('80.5'));
   stools.setProperty('set', 'stools');
   home.addPieceOfFurniture(stools);
   stools.setLevel(level);
@@ -387,8 +388,8 @@ function javaPiecesHome() {
   pricedStool.setX(300.25);
   pricedStool.setY(400.25);
   const priced = new HomeFurnitureGroup('furnitureGroup-priced', pageArray(page, [pricedStool]), 0, false, 'Priced');
-  priced.setPrice(new Big('99.5')); // set while its piece has no price (HomeFurnitureGroup.java:760-764 refuses it otherwise)
-  pricedStool.setPrice(new Big('40.25'));
+  priced.setPrice(new BigDecimal('99.5')); // set while its piece has no price (HomeFurnitureGroup.java:760-764 refuses it otherwise)
+  pricedStool.setPrice(new BigDecimal('40.25'));
   home.addPieceOfFurniture(priced);
 
   const exporter = new HomeXMLExporter();
@@ -424,13 +425,12 @@ test('HomeXMLExporter.writePieceOfFurniture writes doorOrWindow=\'true\' for a p
   // CatalogDoorOrWindow's is true, so the piece writes doorOrWindow='true' with horizontallyRotatable (HXE:424-426), which
   // HomeXMLHandler reads back as a HomeDoorOrWindow (HXH:1258-1259). Printed by OpenJDK 21 (the window of JAVA_PIECES, one sash, made into
   // new HomePieceOfFurniture("pieceOfFurniture-door", windowModel), at x 200.5f, y 0.5f, its contents named 7/icon.png and 8/window.obj).
-  const { Big } = page;
   const icon = new URLContent('file:/icons/window.png');
   const model = new URLContent('file:/models/window.obj');
   const windowModel = new CatalogDoorOrWindow('cat#window', 'Window', 'Window description', 'Window information', 'GPL',
     pageArray(page, []), 1795348800000, null, icon, null, model, 120.5, 15.25, 100.5, 90.5, 1, true, 'M0,0 v1 h1 v-1 z', 0.75, 0.125,
     true, false, pageArray(page, [new Sash(0.25, 0.5, 0.75, 0.5, 1.5)]), pageArray(page, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), 0, null,
-    'AInvest', false, true, false, new Big('120'), null, 'USD', null, null);
+    'AInvest', false, true, false, new BigDecimal('120'), null, 'USD', null, null);
   const piece = new HomePieceOfFurniture('pieceOfFurniture-door', windowModel);
   piece.setX(200.5);
   piece.setY(0.5);

@@ -421,6 +421,9 @@ class HomeXMLHandler extends DefaultHandler {
 
     private static readonly UNIQUE_ATTRIBUTE: string = "@&unique&@";
 
+    /** The largest scale, positive or negative, of a price or a VAT percentage a home may hold (docs/REFACTOR.md, L1-X5). */
+    private static readonly MAX_DECIMAL_SCALE: number = 100;
+
     private readonly preferences: UserPreferences;
 
     private home: Home | null = null;
@@ -1660,10 +1663,19 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    private parseOptionalDecimal(attributes: Map<string, string>, name: string): Big | null {
+    private parseOptionalDecimal(attributes: Map<string, string>, name: string): java.math.BigDecimal | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => BigDecimal.parse(value));
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => {
+                const decimal = new java.math.BigDecimal(value);
+                // Java's BigDecimal aligns two scales by building 10^|difference|: a price with a scale of 1E+100000000 would freeze the tab
+                // at the next price sum, and no price needs more than 100 digits of scale (docs/REFACTOR.md, L1-X5, defect 583)
+                if (Math.abs(decimal.scale()) > HomeXMLHandler.MAX_DECIMAL_SCALE) {
+                    throw new NumberFormatException("Scale of " + value + " out of the range -" + HomeXMLHandler.MAX_DECIMAL_SCALE
+                        + " to " + HomeXMLHandler.MAX_DECIMAL_SCALE + ".");
+                }
+                return decimal;
+            });
         } else {
             return null;
         }

@@ -164,7 +164,8 @@ test('a LocationAndSizeChangeListener without its group removes itself from the 
 // within 1E-5 relatively (ruling P3-C; closeTo). Java's NullPointerException is the page's own TypeError (docs/TESTING.md).
 const PageTypeError = vm.runInContext('TypeError', page);
 const { HomeDoorOrWindow, CatalogDoorOrWindow, Level, HomeTexture, CatalogTexture, HomeMaterial, Transformation, URLContent,
-  IllegalStateException, UnsupportedOperationException, Big } = page;
+  IllegalStateException, UnsupportedOperationException } = page;
+const { BigDecimal } = page.java.math;
 
 /** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
 function closeTo(actual, expected, message) {
@@ -429,28 +430,28 @@ test('a HomeFurnitureGroup is turned horizontally when one of its pieces is (HG:
 });
 
 test('a HomeFurnitureGroup\'s prices are the sums of its pieces\', its own price only for pieces without one (HG:735-835)', () => {
-  const a = homePiece('a', 10, 10, 10, 0, { price: new Big('10'), percentage: new Big('0.2'), currency: 'EUR' });
-  const b = homePiece('b', 10, 10, 10, 0, { price: new Big('20'), percentage: new Big('0.2'), currency: 'EUR' });
+  const a = homePiece('a', 10, 10, 10, 0, { price: new BigDecimal('10'), percentage: new BigDecimal('0.2'), currency: 'EUR' });
+  const b = homePiece('b', 10, 10, 10, 0, { price: new BigDecimal('20'), percentage: new BigDecimal('0.2'), currency: 'EUR' });
   const c = homePiece('c', 10, 10, 10, 0);
   const priced = new HomeFurnitureGroup(pageArray(page, [a, b, c]), 'priced');
   assert.deepEqual([priced.getPrice().toString(), priced.getValueAddedTax().toString(), priced.getPriceValueAddedTaxIncluded().toString()],
     ['30', '6', '36']); // HG:737-751, 805-816, 824-834
   assert.equal(priced.getValueAddedTaxPercentage(), null); // HG:780-782: c has none
   assert.equal(priced.getCurrency(), null); // HG:170-174: c has none
-  assertThrowsBridge(() => priced.setPrice(new Big('1')), UnsupportedOperationException,
+  assertThrowsBridge(() => priced.setPrice(new BigDecimal('1')), UnsupportedOperationException,
     "Can't change the price of a group containing pieces with a price"); // HG:761-765
-  const same = new HomeFurnitureGroup(pageArray(page, [homePiece('d', 10, 10, 10, 0, { price: new Big('5'), percentage: new Big('0.1'), currency: 'EUR' }),
-    homePiece('e', 10, 10, 10, 0, { price: new Big('5'), percentage: new Big('0.10'), currency: 'EUR' })]), 'same');
-  assert.equal(same.getValueAddedTaxPercentage().toString(), '0.1'); // HG:776-786; 0.1 and 0.10, equal Big values (the adapter's eq)
+  const same = new HomeFurnitureGroup(pageArray(page, [homePiece('d', 10, 10, 10, 0, { price: new BigDecimal('5'), percentage: new BigDecimal('0.1'), currency: 'EUR' }),
+    homePiece('e', 10, 10, 10, 0, { price: new BigDecimal('5'), percentage: new BigDecimal('0.10'), currency: 'EUR' })]), 'same');
+  assert.equal(same.getValueAddedTaxPercentage(), null); // HG:781: BigDecimal.equals is scale sensitive, 0.1 and 0.10 differ (defect 579)
   assert.equal(same.getCurrency(), 'EUR'); // HG:164-176
-  const mixed = new HomeFurnitureGroup(pageArray(page, [homePiece('f', 10, 10, 10, 0, { percentage: new Big('0.1'), currency: 'EUR' }),
-    homePiece('g', 10, 10, 10, 0, { percentage: new Big('0.2'), currency: 'USD' })]), 'mixed');
+  const mixed = new HomeFurnitureGroup(pageArray(page, [homePiece('f', 10, 10, 10, 0, { percentage: new BigDecimal('0.1'), currency: 'EUR' }),
+    homePiece('g', 10, 10, 10, 0, { percentage: new BigDecimal('0.2'), currency: 'USD' })]), 'mixed');
   assert.equal(mixed.getValueAddedTaxPercentage(), null); // HG:781: another percentage
   assert.equal(mixed.getCurrency(), null); // HG:172: another currency
   const free = new HomeFurnitureGroup(pageArray(page, [homePiece('h', 10, 10, 10, 0), homePiece('i', 10, 10, 10, 0)]), 'free');
   assert.deepEqual([free.getPrice(), free.getValueAddedTax(), free.getPriceValueAddedTaxIncluded(), free.getValueAddedTaxPercentage()],
     [null, null, null, null]);
-  free.setPrice(new Big('99')); // HG:766: super.setPrice
+  free.setPrice(new BigDecimal('99')); // HG:766: super.setPrice
   assert.equal(free.getPrice().toString(), '99'); // HG:747-748: super.getPrice()
 });
 
@@ -629,14 +630,14 @@ test('the price with tax of a group throws Java\'s NullPointerException after a 
   // with tax null, then java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null; the child group first,
   // 12 (its null, then the piece's 10 + 2)
   const inner = new HomeFurnitureGroup(pageArray(page, [homePiece('a', 10, 10, 10, 0)]), 'inner');
-  inner.setPrice(new Big('5'));
-  const outer = new HomeFurnitureGroup(pageArray(page, [homePiece('b', 10, 10, 10, 0, { price: new Big('10'), percentage: new Big('0.2') }),
+  inner.setPrice(new BigDecimal('5'));
+  const outer = new HomeFurnitureGroup(pageArray(page, [homePiece('b', 10, 10, 10, 0, { price: new BigDecimal('10'), percentage: new BigDecimal('0.2') }),
     inner]), 'outer');
   assert.equal(outer.getPrice().toString(), '15');
   assert.equal(inner.getPriceValueAddedTaxIncluded(), null);
   assertThrowsNullPointer(() => outer.getPriceValueAddedTaxIncluded(), 'Cannot read field "intCompact" because "augend" is null');
   const reversed = new HomeFurnitureGroup(pageArray(page, [inner.clone(),
-    homePiece('c', 10, 10, 10, 0, { price: new Big('10'), percentage: new Big('0.2') })]), 'reversed');
+    homePiece('c', 10, 10, 10, 0, { price: new BigDecimal('10'), percentage: new BigDecimal('0.2') })]), 'reversed');
   assert.equal(reversed.getPriceValueAddedTaxIncluded().toString(), '12');
 });
 
@@ -697,16 +698,16 @@ test('a HomeFurnitureGroup reads each piece\'s price twice, and throws Java\'s N
         return super.getPrice();
       }
       this.calls = (this.calls || 0) + 1;
-      return this.calls === 1 ? new Big('5') : null;
+      return this.calls === 1 ? new BigDecimal('5') : null;
     }
   }
   const flip = new FlipPricePiece(catalogPiece('flip', 10, 10, 10, 0));
-  const after = new HomeFurnitureGroup(pageArray(page, [homePiece('a', 10, 10, 10, 0, { price: new Big('10') }), flip]), 'after');
+  const after = new HomeFurnitureGroup(pageArray(page, [homePiece('a', 10, 10, 10, 0, { price: new BigDecimal('10') }), flip]), 'after');
   flip.armed = true;
   assertThrowsNullPointer(() => after.getPrice(), 'Cannot read field "intCompact" because "augend" is null');
   assert.equal(flip.calls, 2);
   const first = new FlipPricePiece(catalogPiece('first', 10, 10, 10, 0));
-  const before = new HomeFurnitureGroup(pageArray(page, [first, homePiece('b', 10, 10, 10, 0, { price: new Big('10') })]), 'first');
+  const before = new HomeFurnitureGroup(pageArray(page, [first, homePiece('b', 10, 10, 10, 0, { price: new BigDecimal('10') })]), 'first');
   first.armed = true;
   assert.equal(before.getPrice().toString(), '10');
   assert.equal(first.calls, 2);

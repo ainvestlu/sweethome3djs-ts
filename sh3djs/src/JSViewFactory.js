@@ -2137,13 +2137,13 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
       });
     this.registerEventListener(priceInput, "input", function(ev) {
         controller.setPrice(priceInput.getValue() != null  
-            ? new Big(priceInput.getValue()) 
+            ? new java.math.BigDecimal(String(priceInput.getValue())) 
             : null);
       });
     this.registerEventListener(valueAddedTaxPercentageInput, "input", function(ev) {
         var vat = valueAddedTaxPercentageInput.getValue();
         controller.setValueAddedTaxPercentage(vat != null 
-            ? new Big(vat / 100) 
+            ? new java.math.BigDecimal(String(vat)).divide(new java.math.BigDecimal("100")) 
             : null);
       });
   }

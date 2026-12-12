@@ -16,13 +16,14 @@ import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-tra
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeFurnitureController, Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture,
-  CatalogDoorOrWindow, CatalogLight, Sash, LightSource, Transformation, URLContent, Big, ObjectProperty } = page;
+  CatalogDoorOrWindow, CatalogLight, Sash, LightSource, Transformation, URLContent, ObjectProperty } = page;
+const { BigDecimal } = page.java.math;
 
 const manager = contentManager();
 const preferences = testPreferences(page);
 preferences.setCurrency('EUR');
 preferences.setValueAddedTaxEnabled(true);
-preferences.setDefaultValueAddedTaxPercentage(new Big('0.2'));
+preferences.setDefaultValueAddedTaxPercentage(new BigDecimal('0.2'));
 
 const icon = new URLContent('test://icon.png');
 const model = new URLContent('test://model.obj');
@@ -90,12 +91,12 @@ test('setPrice(BigDecimal) sets the price, and the default value added tax of a 
   controller.addPropertyChangeListener('PRICE', listener);
   assert.equal(controller.getPrice(), null);
   assert.equal(controller.getValueAddedTaxPercentage(), null);
-  controller.setPrice(new Big('99.9'));
+  controller.setPrice(new BigDecimal('99.9'));
   assert.equal(String(controller.getPrice()), '99.9');
   assert.deepEqual(listener.events.map((e) => [e[0], e[1], String(e[2])]), [['PRICE', null, '99.9']]);
   // HFC:971-976: price != null, VAT editable and unset, one piece: the preferences' default VAT
   assert.equal(String(controller.getValueAddedTaxPercentage()), '0.2');
-  controller.setPrice(new Big('99.9')); // an equal price changes nothing (HFC:964-965)
+  controller.setPrice(new BigDecimal('99.9')); // an equal price changes nothing (HFC:964-965)
   assert.equal(listener.events.length, 1);
   controller.setPrice(null);
   assert.equal(controller.getPrice(), null);
@@ -218,7 +219,7 @@ test('setModelTransformations(Transformation[], float x6) sets them with the loc
 test('HomeFurnitureController.ModifiedPieceOfFurniture(HomePieceOfFurniture) remembers the values of the piece and resets them (HFC:2135-2260)', () => {
   const piece = chair();
   piece.setProperty('finish', 'oak');
-  piece.setPrice(new Big('10'));
+  piece.setPrice(new BigDecimal('10'));
   piece.setDescription('first');
   const modified = new HomeFurnitureController.ModifiedPieceOfFurniture(piece);
   assert.equal(modified.getPieceOfFurniture(), piece);
@@ -226,7 +227,7 @@ test('HomeFurnitureController.ModifiedPieceOfFurniture(HomePieceOfFurniture) rem
   piece.setNameVisible(true);
   piece.setDescription('second');
   piece.setProperty('finish', 'pine');
-  piece.setPrice(new Big('20'));
+  piece.setPrice(new BigDecimal('20'));
   piece.setX(100);
   piece.setY(110);
   piece.setElevation(5);
@@ -402,7 +403,7 @@ for (const { name, commands } of scenarios) {
   });
 }
 
-// The divergences: scenarios whose Java behaviour the core cannot have (docs/REFACTOR.md, V3-T6-2 and V3-T6-3). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the
+// The divergences: scenarios whose Java behaviour the core cannot have (docs/REFACTOR.md, V3-T6-2; V3-T6-3 is gone with big.js, L1-T6). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the
 // core's lines are the same but for the one line each scenario names, which is asserted here, so that neither side can move unnoticed.
 const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/home-furniture-controller/divergences.txt', import.meta.url), 'utf8'));
 const javaDivergences = fs.readFileSync(new URL('../../fixtures/home-furniture-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
@@ -415,11 +416,10 @@ const DIVERGENCES = {
   // HFC:708 compares the two Float boxes with != first: two boxes of 0.5 are two objects (Java: unknown shininess), a number has no identity (the core: SHINY)
   'two pieces with equal shininess held in two boxes show an unknown shininess in Java': (java) => java.map((line) => (line === 'R null' ? "R 'SHINY'" : line)),
   // HFC:1089-1100: the Integer 200 of the view is another box than the one setAngle made (above 127 there is no cache): Java sets the radian angle from the degrees again
-  'an angle in degrees above 127 typed again is another Integer box in Java, which sets the radian angle again': (java) => java.filter((line) => line !== 'M c ANGLE 3.49 3.4906585'),
-  // HFC:966-967: BigDecimal.equals compares the scale, 12.5 and 12.50 differ; a Big has no scale
-  'a price of another scale is not the price in Java': (java) => java.filter((line) => line !== 'M c PRICE 12.5 12.5')
+  'an angle in degrees above 127 typed again is another Integer box in Java, which sets the radian angle again': (java) => java.filter((line) => line !== 'M c ANGLE 3.49 3.4906585')
 };
-for (const { name, commands } of divergences) {
+const SCALE_SCENARIO = 'a price of another scale is not the price in Java';
+for (const { name, commands } of divergences.filter((scenario) => scenario.name !== SCALE_SCENARIO)) {
   test(`the divergence "${name}": the core prints Java's lines but one (printed by OpenJDK 21)`, () => {
     const core = playScenario(page, commands);
     const java = javaDivergence(name);
@@ -427,6 +427,13 @@ for (const { name, commands } of divergences) {
     assert.deepEqual(core, DIVERGENCES[name](java));
   });
 }
+
+// HFC:966-967: BigDecimal.equals compares the scale, 12.5 and 12.50 differ. java.math.BigDecimal is our own, as Java's, so this scenario
+// is no divergence any more: the core prints exactly the lines OpenJDK 21 printed (big.js kept no scale; L1-T6, defect 579)
+test('a price of another scale is not the price, as in Java (HFC:966-967, printed by OpenJDK 21)', () => {
+  const { commands } = divergences.find((scenario) => scenario.name === SCALE_SCENARIO);
+  assert.deepEqual(playScenario(page, commands), javaDivergence(SCALE_SCENARIO));
+});
 
 // Item 6 (V3-T6-1): the sweeps of degrees-sweeps.txt (printed by OpenJDK 21) found the arrows no different from Math.toRadians and Math.toDegrees, and the core's bridges and degreesOf compute
 // the values Java computes (the checksums are over every value).

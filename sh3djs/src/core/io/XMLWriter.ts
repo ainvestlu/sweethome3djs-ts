@@ -196,13 +196,13 @@ class XMLWriter {
 
     /**
      * Writes the name and the value of an attribute in the tag of the last started element,
-     * except if <code>value</code> equals <code>null</code>. The value is written as Java's BigDecimal.toString writes it at
-     * its smallest scale that is not negative, as Big.js keeps no scale: the digits, "E" and the exponent below 10^-6, else
-     * plain digits (docs/FORK.md, defect 223).
+     * except if <code>value</code> equals <code>null</code>. The value is written as Java's <code>BigDecimal.toString</code> writes it, at
+     * its own scale: <code>10.50</code> stays <code>10.50</code>, a negative scale or an exponent below -6 uses the "E" form (XW:178,
+     * docs/FORK.md, defect 580).
      */
-    public writeBigDecimalAttribute(name: string | null, value: Big | null): void {
+    public writeBigDecimalAttribute(name: string | null, value: java.math.BigDecimal | null): void {
         if (value != null) {
-            this.writeAttribute(name, value.e < -6 ? value.toExponential().replace("e", "E") : value.toFixed());
+            this.writeAttribute(name, value.toString());
         }
     }
 

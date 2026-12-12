@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { CatalogLight, LightSource, URLContent, Big } = page;
+const { CatalogLight, LightSource, URLContent } = page;
+const { BigDecimal } = page.java.math;
 
 
 const icon = new URLContent('test://icon.png');
@@ -15,8 +16,8 @@ const model = new URLContent('test://lamp.obj');
 const extra = new URLContent('test://extra.bin');
 const ROTATION = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
 const TAGS = ['lamp', 'oak'];
-const price = new Big('49.5');
-const vat = new Big('0.21');
+const price = new BigDecimal('49.5');
+const vat = new BigDecimal('0.21');
 const source = new LightSource(0.25, 0.5, 0.75, 0xFFFFFF, 10);
 const sources = () => pageArray(page, [source]);
 

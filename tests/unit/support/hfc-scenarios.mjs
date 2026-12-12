@@ -41,19 +41,28 @@ const INTEGERS = new Set(['ANGLE_IN_DEGREES', 'COLOR', 'getAngleInDegrees', 'get
 const ENUMS = { PAINT: 'FurniturePaint', getPaint: 'FurniturePaint', SHININESS: 'FurnitureShininess', getShininess: 'FurnitureShininess',
   HORIZONTAL_AXIS: 'FurnitureHorizontalAxis', getHorizontalAxis: 'FurnitureHorizontalAxis' };
 
+/** The harness's <code>dec</code> (java-output.txt): zero is 0, else the digits without trailing zeros, in plain form. */
+const decimal = (value) => {
+  const plain = value.toPlainString();
+  return value.compareTo(new (value.constructor)('0')) === 0 ? '0' : plain.includes('.') ? plain.replace(/\.?0+$/, '') : plain;
+};
+
 /** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
-export function playScenario(page, commands) {
+export function playScenario(page, commands, { exactDecimals = false } = {}) {
+  // the Java program's printer drops the scale of a decimal; a test of the scale asks for BigDecimal.toString
+  const printDecimal = exactDecimals ? (value) => value.toString() : decimal;
   const t = tracer(page);
   const { HomeFurnitureController, Home, Level, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomePieceOfFurniture,
-    HomeDoorOrWindow, HomeLight, HomeShelfUnit, ObjectProperty, HomeFurnitureGroup, FurnitureCatalog, FurnitureCategory, Big, Sash, Transformation, HomeMaterial,
+    HomeDoorOrWindow, HomeLight, HomeShelfUnit, ObjectProperty, HomeFurnitureGroup, FurnitureCatalog, FurnitureCategory, Sash, Transformation, HomeMaterial,
     HomeTexture, CatalogTexture, URLContent, Float } = page;
+  const { BigDecimal } = page.java.math;
   // what the controller prints with System.out.println, the page's console.info, is a line of the scenario
   page.console = { info: (message) => message.split('\n').forEach((line) => t.line(line)) };
   const items = new Map();
   const home = new Home();
   items.set('home', home);
   const category = new FurnitureCategory('c');
-  const prefs = scenarioPreferences(page, t);
+  const prefs = scenarioPreferences(page, t, printDecimal);
   prefs.setFurnitureCatalog(new FurnitureCatalog());
   items.set('prefs', prefs);
   const manager = { __interfaces: ['com.eteks.sweethome3d.viewcontroller.ContentManager'] };
@@ -79,8 +88,8 @@ export function playScenario(page, commands) {
       return INTEGERS.has(kind) ? String(o) : t.float(o);
     } else if (typeof o === 'string') {
       return `'${o}'`;
-    } else if (o instanceof Big) {
-      return o.toFixed();
+    } else if (o instanceof BigDecimal) {
+      return printDecimal(o);
     } else if (o instanceof Transformation) {
       return `T(${o.getName()} ${floats(o.getMatrix())})`;
     } else if (o instanceof Sash) {
@@ -165,7 +174,7 @@ export function playScenario(page, commands) {
       const [enumeration, name] = tk.slice(2).split('.');
       return enumeration === 'Property' ? name : HomeFurnitureController[enumeration][name];
     } else if (tk.startsWith('b:')) {
-      return new Big(tk.slice(2));
+      return new BigDecimal(tk.slice(2));
     } else if (tk.startsWith('s:')) {
       return text(tk.slice(2));
     } else if (tk.startsWith('i:')) {
@@ -314,7 +323,7 @@ export function playScenario(page, commands) {
           prefs.setValueAddedTaxEnabled(opt(tk, 'vat', '?') === 'true');
         }
         if (opt(tk, 'vatpct', '?') !== '?') {
-          prefs.setDefaultValueAddedTaxPercentage(opt(tk, 'vatpct', '?') === 'null' ? null : new Big(opt(tk, 'vatpct', '?')));
+          prefs.setDefaultValueAddedTaxPercentage(opt(tk, 'vatpct', '?') === 'null' ? null : new BigDecimal(opt(tk, 'vatpct', '?')));
         }
         prefs.quiet = false;
         break;
@@ -419,7 +428,7 @@ export function playScenario(page, commands) {
 }
 
 /** The preferences double of a scenario: localized strings are their keys and arguments, two setters print a "P" line unless <code>quiet</code>. */
-function scenarioPreferences(page, t) {
+function scenarioPreferences(page, t, printDecimal) {
   page.Locale.setDefault('en');
   const text = (s) => (s == null ? 'null' : `'${s}'`);
   class ScenarioPreferences extends page.UserPreferences {
@@ -431,7 +440,7 @@ function scenarioPreferences(page, t) {
 
     setDefaultValueAddedTaxPercentage(percentage) {
       if (!this.quiet) {
-        t.line(`P setDefaultValueAddedTaxPercentage ${percentage == null ? 'null' : percentage.toFixed()}`);
+        t.line(`P setDefaultValueAddedTaxPercentage ${percentage == null ? 'null' : printDecimal(percentage)}`);
       }
       super.setDefaultValueAddedTaxPercentage(percentage);
     }

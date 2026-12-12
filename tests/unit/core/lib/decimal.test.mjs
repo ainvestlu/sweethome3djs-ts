@@ -79,6 +79,15 @@ test('new BigDecimal(text) gives the unscaled value and scale of Java, or its ex
   }
 });
 
+test('new BigDecimal(text) reads a leading +, the digits of other scripts and a point at the end, and zero has no sign (OpenJDK 21; decimal-parse.txt rows)', () => {
+  // folded from the bridge's test of src/core.js (the bridge is gone): what big.js refused and Java's constructor accepts
+  assert.equal(new BigDecimal('+12.5').toString(), '12.5');
+  assert.equal(new BigDecimal('١٢.٥').toString(), '12.5');
+  assert.equal(new BigDecimal('12.').toString(), '12');
+  assert.equal(new BigDecimal('-0').toString(), '0');
+  assert.ok(new BigDecimal('-0').equals(new BigDecimal('0')));
+});
+
 test('add, multiply, divide, compareTo and equals give Java\'s result, scale included (decimal-ops.txt, OpenJDK 21)', () => {
   assert.equal(OPS.length, 7281);
   for (const [operation, left, right, ...expected] of OPS) {

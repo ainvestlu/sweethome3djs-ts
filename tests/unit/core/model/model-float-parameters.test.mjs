@@ -24,9 +24,10 @@ const page = loadCore();
 const {
   Camera, ObserverCamera, Compass, DimensionLine, Label, Level, Polyline, Room, Wall, Sash, TextStyle, Baseboard, BoxBounds, BackgroundImage,
   HomeEnvironment, HomeFurnitureGroup, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeMaterial, HomePrint, HomeTexture,
-  HomeShelfUnit, LightSource, CatalogTexture, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, URLContent, Big, Home,
+  HomeShelfUnit, LightSource, CatalogTexture, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, URLContent, Home,
   Transformation
 } = page;
+const { BigDecimal } = page.java.math;
 const f = Math.fround;
 
 // Doubles that are not floats (checked below), in a range every setter accepts
@@ -38,14 +39,14 @@ const image = new URLContent('test://image.png');
 /** A catalog piece (the 31-argument constructor of CPF:612) that is resizable, deformable, texturable and rotatable. */
 const catalogPiece = () => new CatalogPieceOfFurniture('chair-1', 'Chair', 'A chair', 'info', 'CC-BY', pageArray(page, ['chair']),
   1234567890123, 4.5, icon, null, modelContent, 45, 50, 90, 2, 0.5, true, null, null, 0, 4096, 'eTeks', true, true, true, true,
-  new Big('99.9'), new Big('0.21'), 'EUR', pageObject(page, { a: '1' }), pageObject(page, {}));
+  new BigDecimal('99.9'), new BigDecimal('0.21'), 'EUR', pageObject(page, { a: '1' }), pageObject(page, {}));
 const catalogDoor = () => new CatalogDoorOrWindow('d1', 'Door', 'd', 'i', 'l', pageArray(page, []), 1, 4.5, icon, null, modelContent, 45, 50, 90, 2, 0.5, true,
-  'cutout', 0.5, 0.1, true, false, [new Sash(0.5, 0.5, 20, 0, 1)], null, 0, 4096, 'eTeks', true, true, true, true, new Big('1'), new Big('0.21'), 'EUR',
+  'cutout', 0.5, 0.1, true, false, [new Sash(0.5, 0.5, 20, 0, 1)], null, 0, 4096, 'eTeks', true, true, true, true, new BigDecimal('1'), new BigDecimal('0.21'), 'EUR',
   pageObject(page, {}), pageObject(page, {}));
 const piece = () => new HomePieceOfFurniture(catalogPiece());
 const group = () => new HomeFurnitureGroup(pageArray(page, [new HomePieceOfFurniture(catalogPiece()), new HomePieceOfFurniture(catalogPiece())]), 'g');
 const light = () => new HomeLight(new CatalogLight('l1', 'Light', 'd', 'i', 'l', pageArray(page, []), 1, 4.5, icon, null, modelContent, 45, 50, 90, 2, 0.5,
-  true, pageArray(page, [new LightSource(1, 1, 1, 0xFFFFFF)]), null, null, null, 0, 4096, 'eTeks', true, true, true, true, new Big('1'), new Big('0.21'), 'EUR',
+  true, pageArray(page, [new LightSource(1, 1, 1, 0xFFFFFF)]), null, null, null, 0, 4096, 'eTeks', true, true, true, true, new BigDecimal('1'), new BigDecimal('0.21'), 'EUR',
   pageObject(page, {}), pageObject(page, {})));
 
 /** The events a listener added to <code>object</code> hears, as [name, new value]. */
@@ -342,7 +343,7 @@ add(setters('HomePieceOfFurniture', piece, [[599, 'setNameXOffset', 'getNameXOff
   setters('HomeLight', light, [[181, 'setPower', 'getPower', 0.3]]),
   { cls: 'HomeShelfUnit', lines: [99], run() {
     const shelf = new HomeShelfUnit(new page.CatalogShelfUnit('s1', 'Shelf', 'd', 'i', 'l', pageArray(page, []), 1, 4.5, icon, null, modelContent, 45, 50, 90, 2, 0.5,
-      [0.1, 0.5], [], true, null, null, 0, 4096, 'eTeks', true, true, true, true, new Big('1'), new Big('0.21'), 'EUR', pageObject(page, {}), pageObject(page, {})));
+      [0.1, 0.5], [], true, null, null, 0, 4096, 'eTeks', true, true, true, true, new BigDecimal('1'), new BigDecimal('0.21'), 'EUR', pageObject(page, {}), pageObject(page, {})));
     shelf.setShelfElevations([V[0], V[1]]);
     assert.deepEqual(shelf.getShelfElevations(), [f(V[0]), f(V[1])]);
   } },
