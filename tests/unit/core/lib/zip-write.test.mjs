@@ -326,3 +326,28 @@ test('ZipWriter.add checks the level before it encodes the name or the data (def
   refusesLevel('a', null);
   refusesLevel(null, 'x');
 });
+
+test('an entry that starts with the signature of a JPEG, PNG, GIF, zip or gzip file is stored at any level, and reads back (ruling F-A4)', () => {
+  // Compressible bytes after each signature: only the signature can make the writer store them (deflate would shrink them to a few bytes).
+  // Measured on 20 MB of JPEG-like random bytes, level 1: 4493 ms before (deflate, then stored because it did not shrink), 64 ms after.
+  const signatures = { jpeg: [0xFF, 0xD8, 0xFF], png: [0x89, 0x50, 0x4E, 0x47], gif: [0x47, 0x49, 0x46, 0x38], zip: [0x50, 0x4B, 0x03, 0x04], gzip: [0x1F, 0x8B] };
+  for (const [kind, signature] of Object.entries(signatures)) {
+    const data = new Uint8Array(1000);
+    data.set(signature);
+    const writer = new ZipWriter();
+    writer.add(`file.${kind}`, data, 9);
+    const bytes = Buffer.from(writer.toBytes(WRITTEN_TIME));
+    assert.equal(bytes.readUInt16LE(8), 0, `${kind}: stored`);
+    assert.equal(bytes.readUInt32LE(18), 1000, `${kind}: compressed size is the size`);
+    assert.deepEqual(Array.from(ZipArchive.read(view(bytes)).entry(`file.${kind}`).bytes()), Array.from(data));
+  }
+  // the same zeros under another start, or one byte short of a signature, are deflated
+  for (const start of [[0xFF, 0xD8], [0x89, 0x50, 0x4E], [0x47, 0x49, 0x46], [0x50, 0x4B, 0x03], [0x1F], [0xFF, 0xD8, 0x00], [0x89, 0x50, 0x4E, 0x00], [0x47, 0x49, 0x46, 0x00],
+    [0x50, 0x4B, 0x03, 0x00], [0x1F, 0x00], [0x00]]) {
+    const data = new Uint8Array(1000);
+    data.set(start);
+    const writer = new ZipWriter();
+    writer.add('other', data, 9);
+    assert.equal(Buffer.from(writer.toBytes(WRITTEN_TIME)).readUInt16LE(8), 8, `${start}: deflated`);
+  }
+});

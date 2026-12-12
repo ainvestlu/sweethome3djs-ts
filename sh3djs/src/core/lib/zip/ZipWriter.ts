@@ -1,6 +1,6 @@
 /**
- * Writes a zip archive: entries in the order added, names flagged as UTF-8, each deflated at its level (or stored when level 0, or
- * when deflating does not make it smaller), sizes and CRC-32 in the local headers (no data descriptors), no zip64. The time of the
+ * Writes a zip archive: entries in the order added, names flagged as UTF-8, each deflated at its level (or stored when level 0, when it
+ * starts with the signature of a compressed format, or when deflating does not make it smaller), sizes and CRC-32 in the local headers (no data descriptors), no zip64. The time of the
  * entries is given to {@link toBytes}, never read from the clock, so the same entries and the same time give the same bytes. It holds
  * the archive to the {@link ZipLimits} the reader applies, so that no home is saved that cannot be opened again (docs/FORK.md, defect 589).
  */
@@ -81,7 +81,7 @@ class ZipWriter {
             const crc = Crc32.of(content);
             let method = 0;
             let data = content;
-            if (this.levels[i] > 0) {
+            if (this.levels[i] > 0 && !ZipWriter.isCompressed(content)) {
                 const deflated = Deflater.deflate(content, this.levels[i]);
                 if (deflated.length < content.length) {
                     method = 8;
@@ -113,6 +113,18 @@ class ZipWriter {
     /** Returns the archive of {@link toBytes} as a Blob of type <code>application/zip</code>. */
     public toBlob(time: Date): Blob {
         return new Blob([this.toBytes(time)], { type: "application/zip" });
+    }
+
+    /**
+     * Whether the data starts with the signature of a format that is already compressed (JPEG, PNG, GIF, zip or gzip): deflating it
+     * costs seconds on a photo and does not make it smaller, so it is stored (docs/FORK.md, ruling F-A4).
+     */
+    private static isCompressed(data: Uint8Array): boolean {
+        return (data.length >= 3 && data[0] === 0xFF && data[1] === 0xD8 && data[2] === 0xFF)
+            || (data.length >= 4 && data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4E && data[3] === 0x47)
+            || (data.length >= 4 && data[0] === 0x47 && data[1] === 0x49 && data[2] === 0x46 && data[3] === 0x38)
+            || (data.length >= 4 && data[0] === 0x50 && data[1] === 0x4B && data[2] === 0x03 && data[3] === 0x04)
+            || (data.length >= 2 && data[0] === 0x1F && data[1] === 0x8B);
     }
 
     /** A local file header (30 bytes, signature 0x04034B50) or a central directory header (46 bytes, with the local header's offset) followed by the name. */
