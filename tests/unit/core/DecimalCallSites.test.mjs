@@ -53,7 +53,7 @@ test('the price of a group is its prices added one after the other, the larger s
   }
 });
 
-test('a price of another scale is another price: 10.5 and 10.50 fire a change, 0.1 and 0.10 make a group\'s percentage null (HPF:1230, 1250, HFG:781, defect 579)', () => {
+test('a price of another scale is another price: 10.5 and 10.50 fire a change, 0.1 and 0.10 make a group\'s percentage null (HPF:1229, 1249, HFG:781, defect 579)', () => {
   const piece = pieceWith('10.5', '0.1');
   const events = [];
   piece.addPropertyChangeListener((event) => events.push([event.getPropertyName(), String(event.getOldValue()), String(event.getNewValue())]));

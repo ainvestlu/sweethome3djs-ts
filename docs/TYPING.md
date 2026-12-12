@@ -77,7 +77,7 @@ longer exists in the core. `--check` also fails a listed file that holds an `any
     `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
     (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
     and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);
-  - ES2020's `BigInt` (`sh3djs/src/core.js`, called as a function, so the syntax stays ES5): `Float.toString` and `Float.parseFloat`,
+  - ES2020's `BigInt` (called as a function, so the syntax stays ES5, never at load): `java.math.BigDecimal` of `sh3djs/src/core/lib/decimal/` (the unscaled integer, read at call time: the price and VAT of a piece, the XML text, the preferences) and, in `sh3djs/src/core.js`, `Float.toString` and `Float.parseFloat`,
     through the exact arithmetic `Float.exact()` builds at its first call, and `Integer.parseInt`, `Long.parseLong` and
     `Long.parseLongToInt` (Java's parses; the handler reads its float, integer, long and colour attributes with them and the exporter
     writes every float with `Float.toString`, so without `BigInt` no home is saved or opened; `Home.getNumericProperty` parses with

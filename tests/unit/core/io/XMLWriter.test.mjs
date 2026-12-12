@@ -415,9 +415,8 @@ test('writeBigDecimalAttribute(String, BigDecimal) writes an exponent as BigDeci
     writer.writeBigDecimalAttribute('v', new BigDecimal(value));
   }
   // printed by OpenJDK 21 for new BigDecimal(<the same text>): below 10^-6 (an adjusted exponent under -6) the digits, "E" and the
-  // exponent; from 10^21 up plain digits, those texts giving a BigDecimal of scale 0. A Big holds no scale (docs/FORK.md, "Findings
-  // left unfixed"): Java writes new BigDecimal("1e21") as 1E+21, its scale -21, where the core writes every value as its smallest
-  // scale that is not negative would
+  // exponent; from 10^21 up plain digits, those texts giving a BigDecimal of scale 0. The core's BigDecimal keeps the scale as Java's
+  // (docs/FORK.md, defect 580), so new BigDecimal("1e21") is written 1E+21 here too, its scale -21
   assert.equal(out.toString(), `${HEADER}<e v='1.5E-7' v='1E-7' v='-1.5E-7' v='1.23456789E-10' v='1E-7' v='1500000000000000000000' v='1000000000000000000000' v='123456789012345678901234567890'`);
 });
 

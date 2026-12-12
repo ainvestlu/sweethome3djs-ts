@@ -193,7 +193,7 @@ for-each's array or index), by the `<localN>` printed.
 
 The libraries that used to be vendored (JSweet conversions of Java, JavaScript ports) are being rewritten as our own TypeScript, one
 folder per library under `sh3djs/src/core/lib/<library>/`, one public class or interface per file in the namespace Java gives it.
-Today: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`). A library holds only the
+Today: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`), `xml/`, `zip/`, `decimal/`, `vecmath/` and `svgpath/` (docs/FORK.md, "Our own libraries"). A library holds only the
 members the core and the page code reach, nothing more (no dead code), and no code of the original: it is written from the documented
 behaviour and checked against the reference.
 

@@ -1082,7 +1082,7 @@ Made by the implementers while it runs, with the prefix `V3-T<n>-` (the tasks' o
   `HomePieceOfFurniture.java:459`) hold one box and show it (OpenJDK 21: `R 'SHINY'`, the scenario "pieces edited together by the controller hold one shininess box, as do a piece and its copy"); a piece made from a catalog piece holds none (a catalog piece has no shininess). The core compares by value (`Object.is`: the second operand
   of Java's test, `equals`). (b) `setAngleInDegrees(Integer)` compares `Integer` boxes: above 127 two boxes of one value differ, so Java sets the angle again from the degrees at each call of the view (OpenJDK 21: `M c ANGLE 3.49 3.4906585` for a second 200); the core compares by value, as the external setters always did (V1-T6-1).
   Both are kept in `tests/unit/fixtures/home-furniture-controller/divergences.txt`, played by the Java program (`java-divergences.txt`) and by the core, whose lines the controller test asserts: the core's lines are Java's but the one that shows the box. Cost if wrong: (a) the shininess of a selection read from two loaded pieces is a choice where Java shows none; (b) an angle typed in degrees above 127 does not replace the radian angle with the rounded one.
-- **V3-T6-3 (BigDecimal scale):** a price or a VAT percentage compares by value (`Big` keeps no scale: `docs/REFACTOR.md`, T5-7 and the `getValueAddedTax` ruling), where Java's `BigDecimal.equals` also compares the scale. `setPrice(12.5)` after `12.50` is a change in Java (`M c PRICE 12.5 12.5`) and the scale of the price a modification sets is
+- **V3-T6-3 (BigDecimal scale; superseded by the libraries wave, plan 1, Task 6, defects 578-583: our `BigDecimal` keeps the scale, `equals` compares it, and the divergence is gone):** a price or a VAT percentage compares by value (`Big` keeps no scale: `docs/REFACTOR.md`, T5-7 and the `getValueAddedTax` ruling), where Java's `BigDecimal.equals` also compares the scale. `setPrice(12.5)` after `12.50` is a change in Java (`M c PRICE 12.5 12.5`) and the scale of the price a modification sets is
   the currency's, which no `Big` shows. Kept in `divergences.txt` ("a price of another scale is not the price in Java"). Cost if wrong: a property change with an equal value, and the currency of a piece whose price differs from the typed one by its scale only. Carried (item 60): `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` (page code) compares with `eq` too.
 - **V3-T6-4 (the live key set of `getPropertyNames`; carried by the first review, FIXED in fix round 1, V3-T6-F1, defect 438):** `ModifiedPieceOfFurniture.reset` loops over `piece.getPropertyNames()`, the live `keySet` of the piece's property map, and its removals (`setProperty(name, null)`) throw a `ConcurrentModificationException` when the removed name is not the
   last of a `HashMap`'s order: OpenJDK 21 stops the undo of a modification that added a property to a piece that had one (`color` beside `weight`: `x` stays 150). This ruling carried it as a model mismatch; the review found it reachable from the controller, so it is not a carry: `HomeObject` and `Home` hold Java's map state and return its fail-fast key set (`docs/FORK.md`, defect 438).
@@ -2051,6 +2051,56 @@ The rulings made writing the plan (each can be undone), copied from it, then the
   scale. The catalogue and the preferences read their own resources and are not limited. Cost if wrong: a home with an absurd price,
   which Java would open, is refused (defect 583).
 - **L1-T8-1, the svgpath reference.** The svgpath reference is Batik 1.10 on OpenJDK 21 with only the sin/cos intrinsics off (`-XX:DisableIntrinsic=_dsin,_dcos`): fdlibm trigonometry as Node's V8, pow's intrinsic kept so Batik's pow10 table stays the one desktop Java builds (-XX:-UseLibmIntrinsic breaks Math.pow(10,i) for 9 exponents); the unit suite (Node) matches bit for bit; Chromium's V8 trig differs in the last bit (sin/cos/acos on ~3-8 % of inputs), so in the browser 6 of 2478 cases (no catalogue shape) differ at the 1e-15 level; no JS can match both — cost if wrong: a noise-level coordinate in an arc of a cut-out shape.
+- **L1-X3, worktrees.** The libraries are built in worktrees under the scratch directory (`wt/<library>`), their `node_modules` symlinked
+  from the main checkout. Why: there is no network for `npm ci`, and a worktree outside the repo keeps the checkout clean. Cost if wrong:
+  none; they are removed with the wave.
+- **L1-X6, one commit per call-site switch.** Phase C numbered its defects serially but committed each library's call-site switch once
+  (571-576, 578-583, 584-586): the switch is what fixes them, and splitting would need intermediate states that do not build. The
+  `docs/FORK.md` index names each real commit by a `git log --grep` text it finds. The final review's defects (587 to 592) have one
+  commit each. Cost: none.
+- **L1-T4-1, incomplete Huffman codes.** The inflater refuses an incomplete code as zlib does (`invalid code lengths set`), except a
+  single distance code. Why: `node:zlib` is the reference (L1-C) and a stream zlib refuses is damaged. Cost if wrong: a stream zlib
+  refuses, which another inflater reads, is refused.
+- **L1-T4-2, zip names.** A name is read as `java.util.zip` reads it (UTF-8; a malformed name is `ZipException: invalid CEN header (bad
+  entry name or comment)`), confirmed by running OpenJDK 21. Why: L1-F said "as `java.util.zip` reads them"; the first draft let a
+  malformed name collapse to U+FFFD. Cost if wrong: an archive with a non-UTF-8 name (which desktop Sweet Home 3D refuses too) is refused.
+- **L1-T6-1, `RoundingMode` and `setScale`.** `setScale` keeps Java's `(scale, RoundingMode)` signature; `RoundingMode` holds `HALF_UP`
+  only, said in its doc comment, and nothing throws for another mode (unreachable: no call site uses one). Cost if wrong: a mode added
+  when a caller needs it.
+- **L1-T6-2, `doubleValue` kept.** The page's two number conversions (`toolkit.js:1253`, `FurnitureTablePanel.js:568`) call one named
+  method instead of `parseFloat(String(x))`; it is `java.lang.Number.doubleValue`, which Java's `BigDecimal` has, and the VAT spinner
+  (defect 591) uses it too. Cost if wrong: one small member.
+- **L1-T8-2, the arc port stays in `lib/svgpath`.** `ArcIterator`, `AffineTransform.getRotateInstance` and `Path2D.Float.append` of
+  OpenJDK 21 are ported inside `SvgPathParser`, because bit-exactness needs them today and the vendored `geom.js` is replaced by plan 2
+  anyway. Cost if wrong: one move in plan 2 (carried below).
+- **L1-T8-3, defect 586 re-based.** 586 is kept and re-based on its own cause, the vendored arc code's start-point noise (9 of the 64
+  absolute-arc rows, no catalogue shape), tested through `getShape` on those fixture rows and described as exact in Node only (L1-T8-1);
+  the catalogue's arc bits belong to 585. Why: a real, distinct cause, and the numbering stays contiguous. Cost if wrong: a defect number
+  for noise below what `Area` and `getBounds2D` show.
+- **L1-X5 extended (F-B5).** A price or a VAT percentage read from a home with more than 100 significant digits is refused like a
+  malformed number, as one whose scale is outside [-100, 100] is: the scale cap alone let a text of four million digits cost 2 s to read
+  and 1.5 s at each render. It amends defect 583 (same cause) and takes no number. Cost if wrong: a 101-digit price, which Java would
+  open, is refused.
+- **F-A1, characters XML 1.0 refuses.** `XMLWriter` writes a character XML 1.0 refuses (U+0001 to U+0008, U+000B, U+000C, U+000E to
+  U+001F, U+FFFE, U+FFFF, a lone surrogate; U+0000 too, which the reader refuses as well) as U+FFFD (defect 587). Why: Java writes it raw
+  and desktop Sweet Home 3D then falls back to its serialized `Home` entry, which our editor does not write, so the home would be lost;
+  U+FFFD keeps a visible mark. Tab and carriage return keep Java's bytes (the carry below). Cost if wrong: a pasted soft line break
+  becomes a replacement character instead of a line break.
+- **F-A4, already compressed entries.** `ZipWriter` stores an entry whose data starts with a JPEG, PNG, GIF, zip or gzip signature,
+  whatever the level: they do not shrink and deflating them cost seconds (20 MiB: 4493 ms before, 64 ms after). Not a numbered defect (a
+  speed regression of this wave). Cost if wrong: a few bytes larger saves for such files.
+- **F-A6, parked.** The zip reader's budget counts the sizes the headers declare, not the bytes read, so a hostile archive can inflate
+  one entry several times within 256 MiB each; low, and bounded by L1-F. Cost: that bound.
+- **Fix wave scope.** One fix wave took F-A1 to F-A5, F-B1 to F-B6 and the triaged items of the two final reviews (defects 587 to 592,
+  the amendment of 583, the cleanups, the documents); F-A6 was parked.
+
+### Carried by the libraries wave, plan 1
+
+- *(Plan 2, geom.)* Move `ArcIterator`, the rotation and the append that `SvgPathParser.Builder` ports from OpenJDK 21 into our
+  `java.awt.geom`; the parser then calls `Arc2D` (L1-T8-2).
+- *(Exporter.)* `XMLWriter` escapes only the line feed (`&#10;`) where XML 1.0 reads a raw tab or carriage return in an attribute value
+  as a space, and a raw carriage return in a text as a line feed; the exporter should write `&#9;` and `&#13;` (a value) and `&#13;` (a
+  text). Not changed: Java's exporter writes them raw and the golden files pin those bytes (defect 569, ruling F-A1).
 
 ## Next: carried from the viewcontroller wave
 
@@ -2422,7 +2472,7 @@ dialogs are stubs: item 15)
 59. *Closed in viewcontroller plan 4, Task 3: `addLevel`, `addLevelAtSameElevation`, `deleteSelectedLevel`, the viewability edits, `modifySelectedLevel`, their undo and redo and the background image of the home are scenarios of `tests/unit/fixtures/plan-controller/scenarios.txt` (defect 469 for the elevation sum).* Review Focus 5 (the plan's) named "adding and deleting levels"; none of that is in `LevelController.java`. They are `PlanController.addLevel`, `addLevelAtSameElevation` and `deleteSelectedLevel`
     (`PlanController.java:3744-3758`, `:4050`), plan 4's file: plan 2 pinned only the modifying and moving of levels (ruling V2-FR-3).
 
-60. `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` (`sh3djs/src/UserPreferences.js`, page code) compares the percentages with `eq` (the value) where Java's `UserPreferences` compares `BigDecimal`s with `equals`, which also compares the scale (V3-T6-3): `12.5` after `12.50` is a change in Java and fires `DEFAULT_VALUE_ADDED_TAX_PERCENTAGE`. Found by plan 3, Task 6; page code, not fixed.
+60. *Closed in the libraries wave, plan 1, Task 6 (defect 579): `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` now compares with `BigDecimal.equals`, the scale included, as Java's.* `UserPreferences.js`'s `setDefaultValueAddedTaxPercentage` (`sh3djs/src/UserPreferences.js`, page code) compared the percentages with `eq` (the value) where Java's `UserPreferences` compares `BigDecimal`s with `equals`, which also compares the scale (V3-T6-3): `12.5` after `12.50` is a change in Java and fires `DEFAULT_VALUE_ADDED_TAX_PERCENTAGE`. Found by plan 3, Task 6; page code, not fixed.
 
 61. `LengthUnit.js`'s `getMagnetizedMeterLength` (and the inch variants; `sh3djs/src/LengthUnit.js:165`, page code) computes `Math.round(length / precision) * precision` with doubles, where Java's is a float product (`LengthUnit.java:1038`): the height 30.33 of a new piece under magnetism is 30.300001 in Java and 30.3 in the core. Pinned by the divergence "magnetism rounds the height of a new piece with Java's floats" (`tests/unit/fixtures/home-controller/divergences.txt`). Found by plan 3, Task 7 (V3-T7-3); page code, not fixed.
 62. *Closed in viewcontroller plan 4, Task 3 (defect 470; the divergence moved to `tests/unit/fixtures/home-controller/scenarios.txt`); the `:8738-8739` half, `ResizedPieceOfFurniture.setPieceOfFurnitureSize`'s pitched branch, whose `scale` was a double, is defect 478 (Task 5).* `PlanController.ts` (plan 4's file): when a piece's width changes and the plan view cannot give its size in plan, the size-in-plan listener scales the depth and the height in plan by `scale * piece.getDepthInPlan()` (`PlanController.java:2536-2538`, `:8738-8739`) with `scale = piece.getWidth() / oldWidth`, floats, where the core multiplies doubles: a door of 200.3 resized from 90.04 to 90 in a group has a height in plan of 200.21103 in Java, 200.21101 in the core, and so has the group. Pinned by the divergence "a door resized in a group scales its size in plan with Java's floats". Found by plan 3, Task 7 (V3-T7-4); plan 4's.

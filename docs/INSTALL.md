@@ -42,7 +42,7 @@ What it does:
 `licenses/`. No PHP and no HTML.
 
 `sh3djs/resources/` and `sh3djs/lib/vendor/` are committed sources (frozen catalogue and translation JSON, models, textures;
-the JavaScript of three libraries): no build regenerates them.
+the JavaScript of one library, `geom.js`; the others are our own TypeScript, `docs/FORK.md` "Our own libraries"): no build regenerates them.
 
 ## bin/check-build and bin/dev-serve
 
