@@ -813,7 +813,7 @@ HomeRecorder.prototype.generateHomeZip = function(homeXmlEntry, homeContents, ho
             this.writeZipEntries(zipOut, compressionLevel, contentEntryName, content, contentObserver);
           }
         } else {
-          this.writeZipEntry(zipOut, contentEntryName, content, contentObserver);
+          this.writeZipEntry(zipOut, compressionLevel, contentEntryName, content, contentObserver);
         }
       } else {
         contentObserver.contentSaved(content);
@@ -925,7 +925,7 @@ HomeRecorder.prototype.writeHomeZipEntries = function(zipOut, compressionLevel, 
         }    
       });
   } else {
-    this.writeZipEntry(zipOut, entryNameOrDirectory, urlContent, contentObserver);
+    this.writeZipEntry(zipOut, compressionLevel, entryNameOrDirectory, urlContent, contentObserver);
   }
 }
 

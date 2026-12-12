@@ -24,11 +24,12 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { webcrypto } from 'node:crypto';
 import { crc32, inflateRawSync } from 'node:zlib';
 import { loadCore } from '../support/core.mjs';
 import { zipOf } from '../support/zip-builder.mjs';
 import { CALL_SITE_CASES } from '../support/zip-call-site-cases.mjs';
-import { exportHomeXml } from './golden/homes.mjs';
+import { catalogPiece, exportHomeXml } from './golden/homes.mjs';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/zip/', import.meta.url));
 const fixture = (name) => fs.readFileSync(`${FIXTURES}${name}`);
@@ -55,7 +56,8 @@ class FakeRequest {
     this.status = bytes === undefined ? 404 : 200;
     this.response = bytes === undefined ? null : toPage(this.page, bytes);
     this.readyState = 4;
-    this.listeners.readystatechange();
+    this.listeners.readystatechange?.();
+    this.listeners.load?.();
   }
 
   abort() {}
@@ -69,9 +71,11 @@ function toPage(page, bytes) {
   return copy.buffer;
 }
 
-function newPage() {
+/** A page of the editor; with `digests`, ContentDigestManager too (a home is then read and saved through the digests of its contents, asynchronously) */
+function newPage(digests = false) {
   const page = loadCore({
-    application: ['scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js', 'LengthUnit.js', 'UserPreferences.js'],
+    application: ['scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js',
+      ...(digests ? ['ModelManager.js'] : []), 'LengthUnit.js', 'UserPreferences.js', ...(digests ? ['ContentDigestManager.js'] : [])],
     stubs: ['crypto'],
     prepare: (context) => {
       context.XMLHttpRequest = class extends FakeRequest {
@@ -82,12 +86,15 @@ function newPage() {
       };
       context.XMLHttpRequest.DONE = 4;
       context.Blob = Blob;
+      // ContentDigestManager computes the SHA-1 of what it saves with the page's window.crypto.subtle
+      context.window = context;
       context.btoa = (binary) => Buffer.from(binary, 'latin1').toString('base64');
       // OperatingSystem.isInternetExplorer reads document.documentMode, URLContent.getURL looks for the script folder
       context.document = { documentMode: undefined, getElementsByTagName: () => [] };
     },
   });
   page.Locale.setDefault('en');
+  Object.defineProperty(page.crypto, 'subtle', { value: webcrypto.subtle });
   return page;
 }
 
@@ -368,4 +375,76 @@ test('a home with accents saved by the editor is read back by node:zlib and by t
   const xml = (method === 8 ? inflateRawSync(packed) : packed).toString('utf8');
   assert.match(xml, /name='Casa ñandú &apos;q&apos; &quot;r&quot; &amp; &lt;s>'/);
   assert.equal(crc32(Buffer.from(xml)), bytes.readUInt32LE(14));
+});
+
+test('a home opened from the Java HomeFileRecorder file, saved with its contents and opened again keeps every entry (task 5, writeZipEntry)', async () => {
+  const savePage = newPage(true);
+  const readAgain = (url) => new Promise((resolve, reject) => {
+    new savePage.HomeRecorder().readHome(url, { homeLoaded: resolve, homeError: reject });
+  });
+  const javaUrl = 'https://zip.test/java-home.sh3x';
+  ARCHIVES.set(javaUrl, fixture('home-file-recorder/home.sh3d'));
+  const opened = await readAgain(javaUrl);
+  assert.equal(opened.getFurniture().length, 1);
+
+  const saved = await new Promise((resolve, reject) => {
+    new savePage.HomeRecorder({ writeDataType: 'uint8array', compressionLevel: 9 }).writeHome(opened, 'again.sh3x',
+      { homeSaved: (home, data) => resolve(data), homeError: (status, error) => reject(new Error(`${status}: ${error}`)) });
+  });
+  const url = 'https://zip.test/again.sh3x';
+  ARCHIVES.set(url, Buffer.from(saved));
+  const reread = await readAgain(url);
+  assert.equal(reread.getName(), 'again.sh3x');
+  const piece = reread.getFurniture()[0];
+  assert.equal(piece.getName(), 'Silla ñ');
+
+  // the entries the editor wrote (the contents are numbered in the order it saves them) hold the bytes the Java wrote
+  // (home-file-recorder/program.txt), entry by entry
+  const again = savePage.ZipArchive.read(toPage(savePage, Buffer.from(saved)));
+  const [, modelEntry] = /!\/(.*)\/chair\.obj$/.exec(piece.getModel().getURL());
+  const [, iconEntry] = /!\/(.*)$/.exec(piece.getIcon().getURL());
+  assert.deepEqual(Array.from(again.entries(/.*/), (entry) => entry.name).sort(),
+    [iconEntry, `${modelEntry}/chair.mtl`, `${modelEntry}/chair.obj`, `${modelEntry}/wood.png`, 'Home.xml'].sort());
+  assert.equal(again.entry(`${modelEntry}/chair.obj`).text(), 'mtllib chair.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
+  assert.equal(again.entry(`${modelEntry}/chair.mtl`).text(), 'newmtl wood\nmap_Kd wood.png\n');
+  assert.equal(again.entry(`${modelEntry}/wood.png`).text(), 'not really a png, ñ é');
+  assert.deepEqual(Array.from(again.entry(iconEntry).bytes()), [0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 1, 2, 3, 4, 5]);
+});
+
+test('a home whose contents are plain URLs is saved with each of them as an entry, and opened again (task 5, writeZipEntry of a URL)', async () => {
+  const savePage = newPage(true);
+  const home = new savePage.Home(250);
+  const piece = new savePage.HomePieceOfFurniture('piece-1', catalogPiece(savePage, { id: 'x#stool', name: 'Stool', width: 35, depth: 35, height: 65 }));
+  home.addPieceOfFurniture(piece);
+  const contents = [piece.getIcon(), piece.getPlanIcon(), piece.getModel()];
+  contents.forEach((content, index) => ARCHIVES.set(content.getURL(), Buffer.from(`content ${index} ñ`)));
+
+  const saved = await new Promise((resolve, reject) => {
+    new savePage.HomeRecorder({ writeDataType: 'uint8array', compressionLevel: 5 }).writeHome(home, 'plain.sh3x',
+      { homeSaved: (savedHome, data) => resolve(data), homeError: (status, error) => reject(new Error(`${status}: ${error}`)) });
+  });
+  const url = 'https://zip.test/plain.sh3x';
+  ARCHIVES.set(url, Buffer.from(saved));
+  const reread = await new Promise((resolve, reject) => {
+    new savePage.HomeRecorder().readHome(url, { homeLoaded: resolve, homeError: reject });
+  });
+  const archive = savePage.ZipArchive.read(toPage(savePage, Buffer.from(saved)));
+  const reopened = reread.getFurniture()[0];
+  const texts = [reopened.getIcon(), reopened.getPlanIcon(), reopened.getModel()].map((content) => archive.entry(/!\/(.*)$/.exec(content.getURL())[1]).text());
+  assert.deepEqual(texts, ['content 0 ñ', 'content 1 ñ', 'content 2 ñ']);
+});
+
+test('dist/lib/zip.min.js, which the recorder worker imports, holds the zip library alone and writes what it reads (task 5, tsconfig.worker.json)', () => {
+  // a bare global object, as a worker's: nothing of the editor, only what the library needs (Blob, for toBlob)
+  const worker = vm.createContext({ Blob });
+  vm.runInContext(fs.readFileSync(fileURLToPath(new URL('../../../sh3djs/dist/lib/zip.min.js', import.meta.url)), 'utf8'), worker);
+  assert.equal(vm.runInContext('[typeof ZipArchive, typeof ZipWriter, typeof ZipException, typeof Home].join()', worker), 'function,function,function,undefined');
+  const bytes = vm.runInContext(`(function() {
+    var writer = new ZipWriter();
+    writer.add('Home.xml', '<home name="ñ"/>', 5);
+    writer.add('0', new Uint8Array([1, 2, 3]), 0);
+    return Array.from(writer.toBytes(new Date(Date.UTC(2026, 11, 12, 10, 30, 42))));
+  })()`, worker);
+  const text = vm.runInContext('(function(bytes) { return ZipArchive.read(new Uint8Array(bytes)).entry("Home.xml").text(); })', worker)(Array.from(bytes));
+  assert.equal(text, '<home name="ñ"/>');
 });
