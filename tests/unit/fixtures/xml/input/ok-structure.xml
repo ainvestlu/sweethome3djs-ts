@@ -1,0 +1,6 @@
+<a:root xmlns:a="urn:a" xmlns="urn:default" a:x="1">
+  <empty/><empty x="1"/><empty x="1" y='2' /><open></open>
+  <señal ñ="1" é.x-y_z="2">nombre</señal>
+  <a:child a:attr="v"><deep><deeper><deepest>t</deepest></deeper></deep></a:child>
+  <_under.score-1 :colon="c"/>
+</a:root>

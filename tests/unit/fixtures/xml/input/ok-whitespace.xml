@@ -1,0 +1,10 @@
+<root	a="1	2"
+  b="line1
+line2" c="crlf
+end" d="crend" e="&#9;&#10;&#13;" f="  two  spaces  "
+	g = "spaced" h
+=
+'quoted'>
+first
+secondthird
+</root>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><unit meter="0.01" name="centimeter"/><up_axis>Y_UP</up_axis></asset>
+  <library_geometries>
+    <geometry id="g1-lib" name="Pi&#232;ce &amp; &quot;1&quot;">
+      <mesh>
+        <source id="g1-positions"><float_array id="g1-array" count="6">0 0.5 -1.25e-3
+ 1 1 1</float_array>
+          <technique_common><accessor source="#g1-array" count="2" stride="3"><param name="X" type="float"/></accessor></technique_common>
+        </source>
+        <triangles material="m1" count="1"><input semantic="VERTEX" source="#v" offset="0"/><p>0 1 0</p></triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_images><image id="i1"><init_from><![CDATA[textures/a b.png]]></init_from></image></library_images>
+</COLLADA>
