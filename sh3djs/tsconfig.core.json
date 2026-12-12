@@ -6,6 +6,7 @@
     "newLine": "LF"
   },
   "files": [
+    "src/core/lib/svgpath/SvgPathParser.ts",
     "src/core/lib/undo/UndoableEdit.ts",
     "src/core/lib/undo/UndoableEditListener.ts",
     "src/core/lib/undo/UndoableEditEvent.ts",
@@ -43,7 +44,6 @@
     "src/core/lib/vecmath/vec4.ts",
     "src/core/types/sweethome3djs.d.ts",
     "src/core/types/j4ts-awtgeom.d.ts",
-    "src/core/types/j4ts-batik-svgpathparser.d.ts",
     "src/core/io/HomeXMLHandler.ts",
     "src/core/io/ObjectXMLExporter.ts",
     "src/core/io/XMLWriter.ts",

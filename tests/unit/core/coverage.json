@@ -197,6 +197,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/svgpath/SvgPathParser.ts": {
+    "lines": {
+      "covered": 689,
+      "total": 689
+    },
+    "branches": {
+      "covered": 254,
+      "total": 256
+    },
+    "functions": {
+      "covered": 41,
+      "total": 41
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/lib/undo/AbstractUndoableEdit.ts": {
     "lines": {
       "covered": 87,

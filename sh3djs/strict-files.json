@@ -5,6 +5,7 @@
   "sh3djs/src/core/io/XMLWriter.ts",
   "sh3djs/src/core/lib/decimal/BigDecimal.ts",
   "sh3djs/src/core/lib/decimal/RoundingMode.ts",
+  "sh3djs/src/core/lib/svgpath/SvgPathParser.ts",
   "sh3djs/src/core/lib/undo/AbstractUndoableEdit.ts",
   "sh3djs/src/core/lib/undo/CannotRedoException.ts",
   "sh3djs/src/core/lib/undo/CannotUndoException.ts",
