@@ -15,7 +15,7 @@ import { loadCore, plain, pageErrorClass } from '../../support/core.mjs';
 import { WRITTEN_INPUTS, WRITTEN_TIME, writtenArchives } from '../../support/zip-written.mjs';
 
 const page = loadCore({ prepare: (context) => { context.Blob = Blob; } });
-const { Deflater, HuffmanCodes, ZipArchive, ZipException, ZipWriter, DeflateTables } = page;
+const { Deflater, HuffmanCodes, ZipArchive, ZipException, ZipLimits, ZipWriter, DeflateTables } = page;
 const WRITTEN = fileURLToPath(new URL('../../fixtures/zip/written/', import.meta.url));
 const FIXTURES = fileURLToPath(new URL('../../fixtures/zip/', import.meta.url));
 
@@ -253,7 +253,8 @@ test('ZipWriter flags the names as UTF-8 and writes sizes and CRC-32 in the loca
 });
 
 test('ZipWriter refuses a level out of range, a name over 65535 bytes, 4 GiB of data, and 65535 entries (zip64 is not written)', () => {
-  const writer = new ZipWriter();
+  // limits above the format's, so that the format is what refuses (the reader's limits are the default, below)
+  const writer = new ZipWriter(new ZipLimits(100000, 2 ** 40));
   refuses(() => writer.add('a', 'x', 10), /level must be an integer/);
   refuses(() => writer.add('a', 'x', 1.5), /level must be an integer/);
   refuses(() => writer.add('x'.repeat(65536), 'x', 1), /too big/);
@@ -261,7 +262,7 @@ test('ZipWriter refuses a level out of range, a name over 65535 bytes, 4 GiB of 
   refuses(() => writer.add('big', { length: 0xFFFFFFFF }, 0), /too big/);
   writer.add('a', 'x', 0);
   refuses(() => writer.add('a', { length: 0xFFFFFFFF }, 0), /too big/);
-  const many = new ZipWriter();
+  const many = new ZipWriter(new ZipLimits(100000, 2 ** 40));
   for (let i = 0; i < 65534; i++) many.add(`e${i}`, '', 0);
   refuses(() => many.add('one more', '', 0), /too many entries/);
   many.add('e0', 'replacing is not adding', 0);
@@ -299,4 +300,29 @@ test('OpenJDK 21 lists our archives as the writer was given them: names, sizes, 
 test('ZipException is the class every refusal throws', () => {
   assert.throws(() => new ZipWriter().add('a', 'x', -1), (error) => error instanceof pageErrorClass(page) && error.constructor === ZipException);
   assert.equal(vm.runInContext('typeof ZipWriter', page), 'function');
+});
+
+test('ZipWriter refuses what the reader refuses: more than 10 000 entries or 256 MiB in all, and an archive within them is read again (defect 589, ruling L1-F)', () => {
+  // ZipArchive.read refuses an archive of more than maxEntries entries or maxTotalSize inflated bytes (ZipArchiveTest rows of zip-read.test.mjs);
+  // a home saved above them would never open again
+  const writer = new ZipWriter();
+  for (let i = 0; i < 10000; i++) writer.add(`e${i}`, '', 0);
+  refuses(() => writer.add('one more', '', 0), /more than the 10000 entries/);
+  writer.add('e0', 'replacing is not adding', 0);
+  assert.equal(ZipArchive.read(writer.toBytes(WRITTEN_TIME)).entry('e0').text(), 'replacing is not adding');
+  const big = new ZipWriter();
+  big.add('big', new Uint8Array(268435456), 0);
+  refuses(() => big.add('one byte', 'x', 0), /more than the 268435456 bytes/);
+  refuses(() => big.add('big', new Uint8Array(268435457), 0), /more than the 268435456 bytes/);
+  // replacing the big entry by a small one frees the room
+  big.add('big', 'x', 0);
+  big.add('one byte', 'x', 0);
+  assert.equal(ZipArchive.read(big.toBytes(WRITTEN_TIME)).entry('one byte').text(), 'x');
+});
+
+test('ZipWriter.add checks the level before it encodes the name or the data (defect 589, fold-in)', () => {
+  // a level out of range is refused whatever the data: a string that cannot be encoded is not reached
+  const refusesLevel = (name, data) => refuses(() => new ZipWriter().add(name, data, 10), /level must be an integer/);
+  refusesLevel('a', null);
+  refusesLevel(null, 'x');
 });

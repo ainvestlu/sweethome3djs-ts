@@ -1,7 +1,8 @@
 /**
  * Writes a zip archive: entries in the order added, names flagged as UTF-8, each deflated at its level (or stored when level 0, or
  * when deflating does not make it smaller), sizes and CRC-32 in the local headers (no data descriptors), no zip64. The time of the
- * entries is given to {@link toBytes}, never read from the clock, so the same entries and the same time give the same bytes.
+ * entries is given to {@link toBytes}, never read from the clock, so the same entries and the same time give the same bytes. It holds
+ * the archive to the {@link ZipLimits} the reader applies, so that no home is saved that cannot be opened again (docs/FORK.md, defect 589).
  */
 class ZipWriter {
     private readonly names: string[] = [];
@@ -9,24 +10,40 @@ class ZipWriter {
     private readonly contents: Uint8Array[] = [];
     private readonly levels: number[] = [];
     private readonly indexes: Map<string, number> = new Map<string, number>();
+    private readonly limits: ZipLimits;
+    /** The bytes of the entries, all together: what a reader inflates. */
+    private total: number = 0;
     /** The most bytes the archive can take: the data stored, each name twice and the fixed parts of the headers and of the end record. */
     private size: number = 22;
+
+    /** The limits default to the reader's. */
+    public constructor(limits: ZipLimits = new ZipLimits()) {
+        this.limits = limits;
+    }
 
     /**
      * Adds the entry <code>name</code>; a string is written as UTF-8. Adding a name already added replaces that entry, which keeps
      * its place.
      * @param level 0 (stored) to 9 (see {@link Deflater.deflate})
-     * @throws ZipException when the level is not an integer from 0 to 9, the name is longer than 65535 bytes, the archive would be
-     *         4 GiB or more, or would hold 65535 entries or more (zip64 is not written)
+     * @throws ZipException when the level is not an integer from 0 to 9, the archive would hold more entries or more bytes than its
+     *         {@link ZipLimits} allow, the name is longer than 65535 bytes, the archive would be 4 GiB or more, or would hold 65535
+     *         entries or more (zip64 is not written)
      */
     public add(name: string, data: Uint8Array | ArrayBuffer | string, level: number): void {
-        const nameBytes = Utf8.encode(name);
-        const bytes = typeof data === "string" ? Utf8.encode(data)
-            : Object.prototype.toString.call(data) === "[object ArrayBuffer]" ? new Uint8Array(data as ArrayBuffer) : data as Uint8Array;
         if (!(level >= 0 && level <= 9) || level !== Math.floor(level)) {
             throw new ZipException("zip: the level must be an integer from 0 to 9");
         }
+        const nameBytes = Utf8.encode(name);
+        const bytes = typeof data === "string" ? Utf8.encode(data)
+            : Object.prototype.toString.call(data) === "[object ArrayBuffer]" ? new Uint8Array(data as ArrayBuffer) : data as Uint8Array;
         const index = this.indexes.get(name);
+        const total = this.total + bytes.length - (index === undefined ? 0 : this.contents[index].length);
+        if (index === undefined && this.names.length >= this.limits.maxEntries) {
+            throw new ZipException("zip: more than the " + this.limits.maxEntries + " entries a reader allows");
+        }
+        if (total > this.limits.maxTotalSize) {
+            throw new ZipException("zip: the entries hold more than the " + this.limits.maxTotalSize + " bytes a reader allows");
+        }
         const size = this.size + bytes.length - (index === undefined ? 0 : this.contents[index].length)
             + (index === undefined ? 76 + 2 * nameBytes.length : 0);
         if (nameBytes.length > 65535 || size > 0xFFFFFFFF) {
@@ -46,6 +63,7 @@ class ZipWriter {
             this.levels[index] = level;
         }
         this.size = size;
+        this.total = total;
     }
 
     /**

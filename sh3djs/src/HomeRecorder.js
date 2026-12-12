@@ -753,7 +753,13 @@ HomeRecorder.prototype.generateHomeZip = function(homeXmlEntry, homeContents, ho
                                                   savedContentNames, dataType, observer) {
   var compressionLevel = this.getCompressionLevel();
   var zipOut = new ZipWriter();
-  zipOut.add('Home.xml', homeXmlEntry, compressionLevel);
+  try {
+    zipOut.add('Home.xml', homeXmlEntry, compressionLevel);
+  } catch (ex) {
+    // The zip writer refuses what a reader would refuse (ZipException)
+    observer.homeError(ex, ex.message);
+    return;
+  }
   
   if (homeContents.length > 0) {
     if (homeContentTypes !== null) {

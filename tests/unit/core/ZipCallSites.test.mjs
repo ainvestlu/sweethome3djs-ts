@@ -560,3 +560,22 @@ test('a content whose entry name holds regular expression metacharacters is dige
   assert.equal(told, 'ready 28');
   assert.ok(Date.now() - started < 1000);
 });
+
+test('a home the zip writer refuses is reported by homeError while the home stays open, when the refused entry is Home.xml (defect 589; a content: defect 577)', async () => {
+  const savePage = newPage(true);
+  const home = new savePage.Home(250);
+  // the writer's own limits are those of the reader (10 000 entries, 256 MiB): a Home.xml over them is refused by add
+  const add = savePage.ZipWriter.prototype.add;
+  savePage.ZipWriter.prototype.add = function(name, data, level) {
+    if (name === 'Home.xml') {
+      throw new savePage.ZipException('zip: the entries hold more than the 268435456 bytes a reader allows');
+    }
+    add.call(this, name, data, level);
+  };
+  const told = await new Promise((resolve) => {
+    new savePage.HomeRecorder({ writeDataType: 'uint8array' }).writeHome(home, 'refused.sh3x',
+      { homeSaved: () => resolve('saved'), homeError: (status, error) => resolve(`error ${status.constructor.name}: ${error}`) });
+  });
+  assert.equal(told, 'error ZipException: zip: the entries hold more than the 268435456 bytes a reader allows');
+  assert.equal(home.getName(), null, 'the home keeps its state: nothing was recorded as saved');
+});
