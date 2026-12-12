@@ -9,9 +9,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import zlib, { constants, crc32, deflateRawSync } from 'node:zlib';
+import { constants, crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 import { loadCore, pageErrorClass, plain } from '../../support/core.mjs';
-import { Bits, zipOf } from '../../support/zip-builder.mjs';
+import { NAME_CASES, nameArchive } from '../../support/zip-name-cases.mjs';
+import { Bits, dynamicHeader as dynamicBlockHeader, zipOf } from '../../support/zip-builder.mjs';
 
 const page = loadCore();
 const PageObject = vm.runInContext('Object', page);
@@ -86,6 +87,28 @@ test('Utf8.decode and Utf8.encode equal TextDecoder and TextEncoder, replacement
   }
 });
 
+test('Utf8.decode with fatal true refuses exactly what TextDecoder({ fatal: true }) refuses', () => {
+  const strict = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const verdict = (action) => {
+    try {
+      return action();
+    } catch {
+      return 'refused';
+    }
+  };
+  const awkward = [0x80, 0xc0, 0xc2, 0xe0, 0xed, 0xf0, 0xf4, 0xf5, 0xff, 0xa0, 0x9f, 0x8f, 0x41, 0xef, 0xbf, 0xbd];
+  for (const a of awkward) {
+    for (const b of awkward) {
+      for (const c of awkward) {
+        const bytes = Buffer.from([a, b, c]);
+        assert.equal(verdict(() => Utf8.decode(view(bytes), true)), verdict(() => strict.decode(bytes)), bytes.toString('hex'));
+      }
+    }
+  }
+  // a U+FFFD that is really there is valid
+  assert.equal(Utf8.decode(view(Buffer.from([0xef, 0xbf, 0xbd])), true), '\ufffd');
+});
+
 // Inflater against node:zlib: every level, every strategy, inputs of every shape
 const INPUTS = {
   empty: Buffer.alloc(0),
@@ -141,7 +164,7 @@ test('Inflater.inflate refuses a block type 3, a stored block whose length and c
 
 test('Inflater.inflate refuses a stream that ends early, in a header, in a symbol or without its last block', () => {
   refuses(inflate(Buffer.alloc(0), 0), /unexpected end/);
-  refuses(inflate(Buffer.from([0x03]), 0), /invalid Huffman code or unexpected end/);
+  refuses(inflate(Buffer.from([0x03]), 0), /unexpected end/);
   // a non-final block only: the data ends where the next block's header is due
   refuses(inflate(new Bits().value(0, 1).value(1, 2).fixed(256).bytes(), 0), /unexpected end/);
 });
@@ -154,12 +177,12 @@ test('Inflater.inflate refuses a fixed block that gives more bytes than declared
   assert.equal(buffer(Inflater.inflate(view(fixedBlock(97, 257).code(0, 5).fixed(256).bytes()), 4)).toString(), 'aaaa');
 });
 
-test('Inflater.inflate refuses a match that reaches before the start, a length code that does not exist, a distance code no code starts with', () => {
+test('Inflater.inflate refuses a match that reaches before the start, length and distance codes that do not exist', () => {
   // 'a' then a match of length 3 at distance 2 (distance code 1)
   refuses(inflate(fixedBlock(97, 257).code(1, 5).fixed(256).bytes(), 4), /before the start/);
   refuses(inflate(fixedBlock(286).bytes(), 0), /invalid length code/);
-  // the fixed distance code has 30 symbols: 30 and 31 are bit patterns no code starts with
-  refuses(inflate(fixedBlock(97, 257).code(30, 5).fixed(256).bytes(), 4), /invalid Huffman code/);
+  // the fixed distance code has 32 symbols of 5 bits, of which 30 and 31 never occur
+  refuses(inflate(fixedBlock(97, 257).code(30, 5).fixed(256).bytes(), 4), /invalid distance code/);
 });
 
 // Dynamic blocks made by hand. The code length code gives 1 bit to two symbols, so each length is one bit: the lower symbol '0', the other '1'
@@ -201,6 +224,69 @@ test('Inflater.inflate reads a dynamic block with one code and no distances, and
   };
   assert.equal(Inflater.inflate(view(build(0)), 0).length, 0);
   refuses(inflate(build(1), 0), /invalid Huffman code/);
+});
+
+// Codes of 15 bits (CPU: the table of every code of 15 bits would cost 32 768 entries per block) and the completeness rules of zlib
+const LONG_LITERALS = Array.from({ length: 257 }, (_, symbol) => (symbol < 14 ? symbol + 1 : symbol === 14 || symbol === 256 ? 15 : 0));
+const zlibRefuses = (bytes) => assert.throws(() => inflateRawSync(bytes), 'zlib refuses it too');
+
+test('Inflater.inflate reads about 1 MB of dynamic blocks of 15-bit codes at once, as node:zlib does (no table of every code)', () => {
+  const bits = new Bits();
+  const emptyBlock = () => {
+    const { literals } = dynamicBlockHeader(bits, 0, LONG_LITERALS, [1]);
+    bits.code(literals[256], 15);
+  };
+  while (bits.bits.length < 8_000_000) emptyBlock();
+  bits.value(1, 1).value(1, 2).fixed(256);
+  const data = bits.bytes();
+  assert.ok(data.length >= 1_000_000);
+  assert.equal(inflateRawSync(data).length, 0);
+  const started = Date.now();
+  assert.equal(Inflater.inflate(view(data), 0).length, 0);
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed < 1000, `${data.length} bytes took ${elapsed} ms`);
+  console.log(`# 15-bit dynamic blocks: ${data.length} bytes inflated in ${elapsed} ms`);
+});
+
+test('Inflater.inflate decodes literal codes of 10 to 15 bits (longer than the root table), and refuses a stream cut inside one', () => {
+  const stream = (symbols) => {
+    const bits = new Bits();
+    const { literals } = dynamicBlockHeader(bits, 1, LONG_LITERALS, [1]);
+    for (const symbol of symbols) bits.code(literals[symbol], LONG_LITERALS[symbol]);
+    return bits.bytes();
+  };
+  const whole = stream([9, 13, 14, 3, 256]);
+  assert.deepEqual(inflateRawSync(whole), Buffer.from([9, 13, 14, 3]));
+  assert.deepEqual(buffer(Inflater.inflate(view(whole), 4)), Buffer.from([9, 13, 14, 3]));
+  zlibRefuses(whole.subarray(0, whole.length - 1));
+  refuses(inflate(whole.subarray(0, whole.length - 1), 4), /unexpected end/);
+});
+
+test('Inflater.inflate refuses an incomplete literal/length code, as node:zlib does (a lone code of one bit stays allowed)', () => {
+  // three codes of 2 bits fill only three quarters of the code space
+  const lengths = Array.from({ length: 257 }, (_, symbol) => (symbol >= 254 ? 2 : 0));
+  const bits = new Bits();
+  const { literals } = dynamicBlockHeader(bits, 1, lengths, [1]);
+  bits.code(literals[256], 2);
+  zlibRefuses(bits.bytes());
+  refuses(inflate(bits.bytes(), 0), /incomplete Huffman code/);
+});
+
+test('Inflater.inflate refuses an incomplete code length code, as node:zlib does', () => {
+  // one symbol of one bit: the order is 16 17 18 0: only the length 0 has a code
+  const bits = new Bits().value(1, 1).value(2, 2).value(0, 5).value(0, 5).value(0, 4).value(0, 3).value(0, 3).value(0, 3).value(1, 3);
+  zlibRefuses(bits.bytes());
+  refuses(inflate(bits.bytes(), 0), /incomplete Huffman code/);
+});
+
+test('Inflater.inflate accepts a single distance code, as node:zlib does', () => {
+  // a, a match of length 3 at distance 1 through the only distance code, the end of block
+  const lengths = Array.from({ length: 259 }, (_, symbol) => ([97, 256, 257, 258].includes(symbol) ? 2 : 0));
+  const bits = new Bits();
+  const { literals } = dynamicBlockHeader(bits, 1, lengths, [1]);
+  bits.code(literals[97], 2).code(literals[257], 2).code(0, 1).code(literals[256], 2);
+  assert.equal(inflateRawSync(bits.bytes()).toString(), 'aaaa');
+  assert.equal(buffer(Inflater.inflate(view(bits.bytes()), 4)).toString(), 'aaaa');
 });
 
 test('Inflater.inflate refuses a declared size that no stream of that length can give, before allocating it', () => {
@@ -376,6 +462,25 @@ test('zip64, several volumes, encrypted entries and unsupported methods are refu
   refuses(() => ZipArchive.read(view(zipOf([{ ...entry, method: 12, packed: Buffer.from('BZh9') }]))), /compression method 12/);
   refuses(() => ZipArchive.read(view(zipOf([{ ...entry, method: 9, packed: Buffer.from('x') }]))), /compression method 9/);
   refuses(() => ZipArchive.read(view(zipOf([{ ...entry, method: 0, compressedSize: 3 }]))), /not its size/);
+});
+
+// Names the way java.util.zip.ZipFile reads them (fixtures/zip/names/java-output.txt: OpenJDK 21, the program in its `#` lines)
+test('central directory names and comments are UTF-8 whatever the flag says, and invalid ones refuse the archive, as java.util.zip does', () => {
+  const rows = readFileSync(`${FIXTURES}names/java-output.txt`, 'utf8').split('\n').filter((line) => line !== '' && !line.startsWith('#'))
+    .map((line) => line.split('\t'));
+  assert.deepEqual(rows.map(([file]) => file.replace(/^names-|\.zip$/g, '')).sort(), Object.keys(NAME_CASES).sort());
+  for (const [file, kind, detail] of rows) {
+    const id = file.replace(/^names-|\.zip$/g, '');
+    const bytes = nameArchive(id);
+    assert.deepEqual(bytes, readFileSync(`${FIXTURES}names/${file}`), `${file} is what zip-name-cases.mjs makes`);
+    if (kind === 'name') {
+      const units = Array.from(ZipArchive.read(view(bytes)).entries(/.*/)[0].name, (char) => char.charCodeAt(0).toString(16).padStart(4, '0'));
+      assert.equal(units.join(' '), detail, file);
+    } else {
+      assert.equal(kind, 'ZipException');
+      refuses(() => ZipArchive.read(view(bytes)), /bad entry name or comment/);
+    }
+  }
 });
 
 test('a damaged archive is refused: no end record, a comment that hides one, a bad directory, a bad local header, data out of bounds', () => {

@@ -298,12 +298,12 @@
   },
   "sh3djs/src/core/lib/zip/HuffmanTable.ts": {
     "lines": {
-      "covered": 48,
-      "total": 48
+      "covered": 74,
+      "total": 74
     },
     "branches": {
-      "covered": 11,
-      "total": 11
+      "covered": 20,
+      "total": 20
     },
     "functions": {
       "covered": 1,
@@ -331,16 +331,16 @@
   },
   "sh3djs/src/core/lib/zip/Inflater.ts": {
     "lines": {
-      "covered": 191,
-      "total": 191
+      "covered": 220,
+      "total": 220
     },
     "branches": {
-      "covered": 79,
-      "total": 79
+      "covered": 89,
+      "total": 89
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {
@@ -397,12 +397,12 @@
   },
   "sh3djs/src/core/lib/zip/Utf8.ts": {
     "lines": {
-      "covered": 90,
-      "total": 90
+      "covered": 99,
+      "total": 99
     },
     "branches": {
-      "covered": 46,
-      "total": 46
+      "covered": 50,
+      "total": 50
     },
     "functions": {
       "covered": 2,
@@ -430,12 +430,12 @@
   },
   "sh3djs/src/core/lib/zip/ZipArchive.ts": {
     "lines": {
-      "covered": 135,
-      "total": 135
+      "covered": 143,
+      "total": 143
     },
     "branches": {
-      "covered": 64,
-      "total": 64
+      "covered": 66,
+      "total": 66
     },
     "functions": {
       "covered": 7,

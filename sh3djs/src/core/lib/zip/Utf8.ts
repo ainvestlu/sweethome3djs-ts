@@ -4,11 +4,15 @@
  * A leading byte order mark is kept, as the entry's bytes hold it.
  */
 namespace Utf8 {
-    /** Decodes <code>bytes</code> into a string. */
-    export function decode(bytes: Uint8Array): string {
+    /**
+     * Decodes <code>bytes</code> into a string; an invalid sequence becomes U+FFFD, or, when <code>fatal</code> is true, is refused.
+     * @throws ZipException when <code>fatal</code> and <code>bytes</code> is not valid UTF-8
+     */
+    export function decode(bytes: Uint8Array, fatal: boolean = false): string {
         const parts: string[] = [];
         let units: number[] = [];
         let i = 0;
+        let broken = false;
         while (i < bytes.length) {
             const first = bytes[i++];
             let codePoint = first;
@@ -30,6 +34,7 @@ namespace Utf8 {
                 upper = first === 0xF4 ? 0x8F : 0xBF;
             } else if (first >= 0x80) {
                 codePoint = 0xFFFD;
+                broken = true;
             }
             for (let k = 0; k < needed; k++) {
                 if (i < bytes.length && bytes[i] >= lower && bytes[i] <= upper) {
@@ -39,6 +44,7 @@ namespace Utf8 {
                 } else {
                     // the byte that broke the sequence is read again as the start of the next one
                     codePoint = 0xFFFD;
+                    broken = true;
                     break;
                 }
             }
@@ -52,6 +58,9 @@ namespace Utf8 {
                 parts.push(String.fromCharCode.apply(null, units));
                 units = [];
             }
+        }
+        if (broken && fatal) {
+            throw new ZipException("utf-8: invalid byte sequence");
         }
         parts.push(String.fromCharCode.apply(null, units));
         return parts.join("");

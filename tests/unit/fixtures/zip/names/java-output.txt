@@ -1,0 +1,35 @@
+# What OpenJDK 21's java.util.zip.ZipFile (opened with new ZipFile(File): UTF-8 names) does with the central directory of each
+# names-*.zip beside this file (tests/unit/support/zip-name-cases.mjs makes them): the name's UTF-16 code units in hex, or the exception.
+# Found 2026-12-12: the UTF-8 flag changes nothing; an invalid UTF-8 name (or comment) is refused whole, with or without the flag;
+# a valid UTF-8 name is read as UTF-8 with or without the flag. Regenerate (from the repo root):
+#   node tests/unit/support/zip-name-cases.mjs && cd tests/unit/fixtures/zip/names && sed -n 's/^#java: \{0,1\}//p' java-output.txt > /tmp/ZipNames.java \
+#     && (sed -n '/^#/p' java-output.txt; java /tmp/ZipNames.java names-*.zip) > java-output.new && mv java-output.new java-output.txt
+#java: import java.io.*;
+#java: import java.util.*;
+#java: import java.util.zip.*;
+#java:
+#java: public class ZipNames {
+#java:   public static void main(String[] args) throws Exception {
+#java:     for (String file : args) {
+#java:       try (ZipFile zip = new ZipFile(new File(file))) {
+#java:         for (Enumeration<? extends ZipEntry> entries = zip.entries(); entries.hasMoreElements(); ) {
+#java:           StringBuilder units = new StringBuilder();
+#java:           for (char c : entries.nextElement().getName().toCharArray()) {
+#java:             units.append(String.format("%04x ", (int) c));
+#java:           }
+#java:           System.out.println(file + "\tname\t" + units.toString().trim());
+#java:         }
+#java:       } catch (ZipException e) {
+#java:         System.out.println(file + "\tZipException\t" + e.getMessage());
+#java:       }
+#java:     }
+#java:   }
+#java: }
+names-invalid-comment.zip	ZipException	invalid CEN header (bad entry name or comment)
+names-invalid-flag.zip	ZipException	invalid CEN header (bad entry name or comment)
+names-invalid-noflag.zip	ZipException	invalid CEN header (bad entry name or comment)
+names-latin1-noflag.zip	ZipException	invalid CEN header (bad entry name or comment)
+names-overlong-flag.zip	ZipException	invalid CEN header (bad entry name or comment)
+names-surrogate-flag.zip	ZipException	invalid CEN header (bad entry name or comment)
+names-valid-flag.zip	name	0061 00f1 20ac
+names-valid-noflag.zip	name	0061 00f1 20ac

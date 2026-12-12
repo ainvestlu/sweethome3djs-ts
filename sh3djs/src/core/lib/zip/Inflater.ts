@@ -53,15 +53,16 @@ class Inflater {
         for (let symbol = 0; symbol < 288; symbol++) {
             lengths[symbol] = symbol < 144 ? 8 : symbol < 256 ? 9 : symbol < 280 ? 7 : 8;
         }
-        return new HuffmanTable(lengths, 288);
+        return new HuffmanTable(lengths, 288, true);
     }
 
     private static fixedDistances(): HuffmanTable {
-        const lengths = new Uint8Array(30);
-        for (let symbol = 0; symbol < 30; symbol++) {
+        // RFC 1951 section 3.2.6: 32 codes of 5 bits, of which 30 and 31 never occur in a stream
+        const lengths = new Uint8Array(32);
+        for (let symbol = 0; symbol < 32; symbol++) {
             lengths[symbol] = 5;
         }
-        return new HuffmanTable(lengths, 30);
+        return new HuffmanTable(lengths, 32, true);
     }
 
     private bits(count: number): number {
@@ -83,14 +84,39 @@ class Inflater {
             this.bitBuffer |= this.data[this.position++] << this.bitCount;
             this.bitCount += 8;
         }
-        const entry = table.entries[this.bitBuffer & ((1 << table.maxLength) - 1)];
-        const length = entry & 15;
-        if (length === 0 || length > this.bitCount) {
-            throw new ZipException("deflate: invalid Huffman code or unexpected end of data");
+        const entry = table.root[this.bitBuffer & ((1 << table.rootBits) - 1)];
+        let length = entry & 15;
+        if (length > 0) {
+            this.consume(length);
+            return entry >> 4;
+        }
+        // a code longer than the root table: walk the canonical code one bit at a time
+        let code = 0;
+        let first = 0;
+        let index = 0;
+        for (length = 1; length <= table.maxLength; length++) {
+            if (length > this.bitCount) {
+                throw new ZipException("deflate: unexpected end of data");
+            }
+            code |= (this.bitBuffer >>> (length - 1)) & 1;
+            const count = table.counts[length];
+            if (code - count < first) {
+                this.consume(length);
+                return table.symbols[index + code - first];
+            }
+            index += count;
+            first = (first + count) << 1;
+            code <<= 1;
+        }
+        throw new ZipException("deflate: invalid Huffman code");
+    }
+
+    private consume(length: number): void {
+        if (length > this.bitCount) {
+            throw new ZipException("deflate: unexpected end of data");
         }
         this.bitBuffer >>>= length;
         this.bitCount -= length;
-        return entry >> 4;
     }
 
     private storedBlock(): void {
@@ -119,7 +145,7 @@ class Inflater {
         for (let i = 0; i < codeLengthCount; i++) {
             codeLengthLengths[DeflateTables.CODE_LENGTH_ORDER[i]] = this.bits(3);
         }
-        const codeLengthTable = new HuffmanTable(codeLengthLengths, 19);
+        const codeLengthTable = new HuffmanTable(codeLengthLengths, 19, true);
         const total = literalCount + distanceCount;
         const lengths = new Uint8Array(total);
         let filled = 0;
@@ -152,8 +178,8 @@ class Inflater {
         if (lengths[256] === 0) {
             throw new ZipException("deflate: the block has no end-of-block code");
         }
-        this.codedBlock(new HuffmanTable(lengths.subarray(0, literalCount), literalCount),
-            new HuffmanTable(lengths.subarray(literalCount), distanceCount));
+        this.codedBlock(new HuffmanTable(lengths.subarray(0, literalCount), literalCount, false),
+            new HuffmanTable(lengths.subarray(literalCount), distanceCount, false));
     }
 
     private codedBlock(literals: HuffmanTable, distances: HuffmanTable): void {
@@ -174,6 +200,9 @@ class Inflater {
                 }
                 const length = DeflateTables.LENGTH_BASE[lengthIndex] + this.bits(DeflateTables.LENGTH_EXTRA_BITS[lengthIndex]);
                 const distanceSymbol = this.symbol(distances);
+                if (distanceSymbol >= 30) {
+                    throw new ZipException("deflate: invalid distance code");
+                }
                 const distance = DeflateTables.DISTANCE_BASE[distanceSymbol] + this.bits(DeflateTables.DISTANCE_EXTRA_BITS[distanceSymbol]);
                 if (distance > this.outputLength) {
                     throw new ZipException("deflate: a match reaches before the start of the data");

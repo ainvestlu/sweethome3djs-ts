@@ -59,7 +59,15 @@ class ZipArchive {
             if (headerEnd > directoryEnd) {
                 throw new ZipException("zip: invalid central directory entry");
             }
-            const name = Utf8.decode(bytes.subarray(position + 46, position + 46 + nameLength));
+            // java.util.zip.ZipFile reads every name and comment as UTF-8, whatever bit 11 says, and refuses the archive when one is not
+            // valid; two different byte names must not collapse into one key either
+            let name: string;
+            try {
+                name = Utf8.decode(bytes.subarray(position + 46, position + 46 + nameLength), true);
+                Utf8.decode(bytes.subarray(headerEnd - ZipArchive.u16(bytes, position + 32), headerEnd), true);
+            } catch (e) {
+                throw new ZipException("zip: invalid central directory entry (bad entry name or comment)");
+            }
             if ((flags & 0x2041) !== 0) {
                 throw new ZipException("zip: entry '" + name + "' is encrypted");
             }
