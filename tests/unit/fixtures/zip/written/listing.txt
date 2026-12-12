@@ -1,0 +1,49 @@
+# What OpenJDK 21's java.util.zip.ZipFile lists in each *.zip beside this file, which tests/unit/support/zip-written.mjs makes with
+# our ZipWriter (node tests/unit/support/core.mjs && node tests/unit/support/zip-written.mjs): archive, name, size, CRC-32 (hex),
+# method (0 stored, 8 deflated), modification time (milliseconds since the Epoch), SHA-256 of the entry's bytes, tab separated.
+# Java reads each entry completely, so it checks the CRC-32 and the sizes itself. Regenerate (from the repo root):
+#   cd tests/unit/fixtures/zip/written && sed -n 's/^#java: \{0,1\}//p' listing.txt > /tmp/ZipListing.java \
+#     && (sed -n '/^#/p' listing.txt; TZ=UTC java /tmp/ZipListing.java "$PWD") > listing.new && mv listing.new listing.txt
+#java: import java.io.*;
+#java: import java.security.MessageDigest;
+#java: import java.util.*;
+#java: import java.util.zip.*;
+#java:
+#java: public class ZipListing {
+#java:   public static void main(String[] args) throws Exception {
+#java:     PrintStream stdout = new PrintStream(System.out, true, "UTF-8");
+#java:     File[] archives = new File(args[0]).listFiles((dir, name) -> name.endsWith(".zip"));
+#java:     Arrays.sort(archives);
+#java:     for (File archive : archives) {
+#java:       try (ZipFile zip = new ZipFile(archive)) {
+#java:         for (Enumeration<? extends ZipEntry> entries = zip.entries(); entries.hasMoreElements(); ) {
+#java:           ZipEntry entry = entries.nextElement();
+#java:           byte[] content = zip.getInputStream(entry).readAllBytes();
+#java:           StringBuilder hex = new StringBuilder();
+#java:           for (byte b : MessageDigest.getInstance("SHA-256").digest(content)) {
+#java:             hex.append(String.format("%02x", b));
+#java:           }
+#java:           stdout.println(archive.getName() + "\t" + entry.getName() + "\t" + entry.getSize() + "\t" + Long.toHexString(entry.getCrc())
+#java:               + "\t" + entry.getMethod() + "\t" + entry.getTime() + "\t" + hex);
+#java:         }
+#java:       }
+#java:     }
+#java:   }
+#java: }
+home.zip	Home.xml	26589	bc93de	8	1700000000000	448c3f1e8c2d69b6f59ea4546bf9face2e2375250b5becc6e71720977429ad19
+home.zip	ContentDigests	81	5fd3ee82	8	1700000000000	615e572ba60dbf1af6e38a15dea680e11d786d7b6f0f35bbf93a226ba1563b38
+home.zip	0	5000	a968b0c4	0	1700000000000	b044efcb37513a971ce0d2f7807a03696c8428573bf1e290a16bce1a3b7a8f5d
+home.zip	1/model.obj	14289	373dbb32	8	1700000000000	eafe87ab546c78d8615e955d2e5998ca95ef02d4d03ee0175e392a9a5996c791
+home.zip	2	0	0	0	1700000000000	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+levels.zip	level-0.txt	33389	d94e30c0	0	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-1.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-2.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-3.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-4.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-5.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-6.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-7.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-8.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	level-9.txt	33389	d94e30c0	8	1700000000000	372858bd832f567569ca95fa7558d487c1fa4700b8e5bff52f7776d6f62dc5c5
+levels.zip	ñandú €/é.txt	16	753fb2e4	0	1700000000000	aca4c56a47c08d4a3fb28a5117fb792e511d326c94dfdf6db04c2513520ad96b
+levels.zip	incompressible.bin	3000	32ab5a8d	0	1700000000000	26f5f50d2c4344321a4f0f6143020d27eeb2a093ad67ca89d6b458cc9d3ddee9

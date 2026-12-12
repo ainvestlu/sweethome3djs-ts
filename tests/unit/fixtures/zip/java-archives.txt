@@ -1,0 +1,116 @@
+# The archives java-*.zip beside this file and, below, the listing OpenJDK 21's java.util.zip.ZipFile gives of each: name, size, CRC-32,
+# method, SHA-256 of the entry's bytes (tab separated). The program writes the archives with ZipOutputStream, as
+# DefaultHomeOutputStream.writeHome at bb90e71 does (HomeFileRecorder's stream; sh3d/src/com/eteks/sweethome3d/io/
+# DefaultHomeOutputStream.java:112-200): zipOut.setLevel(level), the entries "Home.xml", "ContentDigests", then the content entries
+# ("0", "1/model.obj", ...) each with putNextEntry / write / closeEntry, so every deflated entry has a data descriptor and a UTF-8 name.
+# It is the same layout, not the Home of the real recorder: compiling bb90e71's recorder, home and XML exporter was not worth it for an
+# archive whose bytes a reader sees only as entries (the files are written with a fixed time, so a regeneration gives the same bytes).
+# Regenerate, from the repo root:
+#   cd tests/unit/fixtures/zip && sed -n 's/^#java: \{0,1\}//p' java-archives.txt > /tmp/ZipProbe.java \
+#     && (sed -n '/^#/p' java-archives.txt; TZ=UTC java /tmp/ZipProbe.java "$PWD") > java-archives.new && mv java-archives.new java-archives.txt
+#java: import java.io.*;
+#java: import java.nio.charset.StandardCharsets;
+#java: import java.security.MessageDigest;
+#java: import java.util.*;
+#java: import java.util.zip.*;
+#java:
+#java: public class ZipProbe {
+#java:   static byte[] random(int seed, int size) {
+#java:     byte[] bytes = new byte[size];
+#java:     new Random(seed).nextBytes(bytes);
+#java:     return bytes;
+#java:   }
+#java:   static byte[] text(String line, int count) {
+#java:     StringBuilder text = new StringBuilder();
+#java:     for (int i = 0; i < count; i++) {
+#java:       text.append(line.replace("N", String.valueOf(i))).append('\n');
+#java:     }
+#java:     return text.toString().getBytes(StandardCharsets.UTF_8);
+#java:   }
+#java:   static void put(ZipOutputStream out, String name, byte[] data) throws IOException {
+#java:     ZipEntry entry = new ZipEntry(name);
+#java:     entry.setTime(1700000000000L);
+#java:     out.putNextEntry(entry);
+#java:     out.write(data);
+#java:     out.closeEntry();
+#java:   }
+#java:   static void home(File file, int level) throws IOException {
+#java:     try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(file))) {
+#java:       out.setLevel(level);
+#java:       put(out, "Home.xml", text("<wall id='wall-N' name='Pared de la casa \u00f1and\u00fa N' thickness='7.5' color='FFE0A0'/>", 120));
+#java:       put(out, "ContentDigests", "ContentDigests-Version: 1.0\n\nName: 0\nSHA-1-Digest: AAAAAAAAAAAAAAAAAAAAAAAAAAA=\n\n".getBytes(StandardCharsets.UTF_8));
+#java:       put(out, "0", random(1, 3000));
+#java:       put(out, "1/model.obj", text("v 0.N 1.N 2.N", 400));
+#java:       put(out, "1/texture.jpg", random(2, 20000));
+#java:       put(out, "2", new byte[0]);
+#java:     }
+#java:   }
+#java:   static void names(File file) throws IOException {
+#java:     try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(file))) {
+#java:       put(out, "\u00f1and\u00fa.txt", "contenido\n".getBytes(StandardCharsets.UTF_8));
+#java:       put(out, "dir/", new byte[0]);
+#java:       put(out, "dir/\u00e9 \u20ac.txt", text("l\u00ednea N con acentos", 50));
+#java:       put(out, "__proto__", "proto".getBytes(StandardCharsets.UTF_8));
+#java:       ZipEntry stored = new ZipEntry("stored.bin");
+#java:       byte[] data = random(3, 500);
+#java:       CRC32 crc = new CRC32();
+#java:       crc.update(data);
+#java:       stored.setMethod(ZipEntry.STORED);
+#java:       stored.setSize(data.length);
+#java:       stored.setCompressedSize(data.length);
+#java:       stored.setCrc(crc.getValue());
+#java:       stored.setTime(1700000000000L);
+#java:       out.putNextEntry(stored);
+#java:       out.write(data);
+#java:       out.closeEntry();
+#java:     }
+#java:   }
+#java:   static String hex(byte[] bytes) {
+#java:     StringBuilder hex = new StringBuilder();
+#java:     for (byte b : bytes) {
+#java:       hex.append(String.format("%02x", b));
+#java:     }
+#java:     return hex.toString();
+#java:   }
+#java:   public static void main(String[] args) throws Exception {
+#java:     File dir = new File(args[0]);
+#java:     PrintStream stdout = new PrintStream(System.out, true, "UTF-8");
+#java:     home(new File(dir, "java-home-level9.zip"), 9);
+#java:     home(new File(dir, "java-home-level0.zip"), 0);
+#java:     home(new File(dir, "java-home-level1.zip"), 1);
+#java:     names(new File(dir, "java-names.zip"));
+#java:     for (String archive : new String[] {"java-home-level9.zip", "java-home-level0.zip", "java-home-level1.zip", "java-names.zip"}) {
+#java:       try (ZipFile zip = new ZipFile(new File(dir, archive))) {
+#java:         for (Enumeration<? extends ZipEntry> entries = zip.entries(); entries.hasMoreElements(); ) {
+#java:           ZipEntry entry = entries.nextElement();
+#java:           byte[] content = zip.getInputStream(entry).readAllBytes();
+#java:           stdout.println(archive + "\t" + entry.getName() + "\t" + entry.getSize() + "\t" + Long.toHexString(entry.getCrc())
+#java:               + "\t" + entry.getMethod() + "\t" + hex(MessageDigest.getInstance("SHA-256").digest(content)));
+#java:         }
+#java:       }
+#java:     }
+#java:   }
+#java: }
+java-home-level9.zip	Home.xml	10460	25991b9d	8	535e424b48951d135528e3bf035f71f764e77978eb24e9b542243a77b932c79d
+java-home-level9.zip	ContentDigests	81	5fd3ee82	8	615e572ba60dbf1af6e38a15dea680e11d786d7b6f0f35bbf93a226ba1563b38
+java-home-level9.zip	0	3000	551795a	8	9f42df60ff75df60f0fa2bee0eea5445d2e736c46cf66e7fe3e654c9a2174b88
+java-home-level9.zip	1/model.obj	7670	dd3dde01	8	157cf107cb8ed079761f6ecd7c174cbe9dd65ac24d73a1a7714658d26f1cd67e
+java-home-level9.zip	1/texture.jpg	20000	a4734414	8	e96cb1eed2713d8352233ad5eb8eb72426b492f72e74ccc58edd6b9ff97f1cd2
+java-home-level9.zip	2	0	0	8	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+java-home-level0.zip	Home.xml	10460	25991b9d	8	535e424b48951d135528e3bf035f71f764e77978eb24e9b542243a77b932c79d
+java-home-level0.zip	ContentDigests	81	5fd3ee82	8	615e572ba60dbf1af6e38a15dea680e11d786d7b6f0f35bbf93a226ba1563b38
+java-home-level0.zip	0	3000	551795a	8	9f42df60ff75df60f0fa2bee0eea5445d2e736c46cf66e7fe3e654c9a2174b88
+java-home-level0.zip	1/model.obj	7670	dd3dde01	8	157cf107cb8ed079761f6ecd7c174cbe9dd65ac24d73a1a7714658d26f1cd67e
+java-home-level0.zip	1/texture.jpg	20000	a4734414	8	e96cb1eed2713d8352233ad5eb8eb72426b492f72e74ccc58edd6b9ff97f1cd2
+java-home-level0.zip	2	0	0	8	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+java-home-level1.zip	Home.xml	10460	25991b9d	8	535e424b48951d135528e3bf035f71f764e77978eb24e9b542243a77b932c79d
+java-home-level1.zip	ContentDigests	81	5fd3ee82	8	615e572ba60dbf1af6e38a15dea680e11d786d7b6f0f35bbf93a226ba1563b38
+java-home-level1.zip	0	3000	551795a	8	9f42df60ff75df60f0fa2bee0eea5445d2e736c46cf66e7fe3e654c9a2174b88
+java-home-level1.zip	1/model.obj	7670	dd3dde01	8	157cf107cb8ed079761f6ecd7c174cbe9dd65ac24d73a1a7714658d26f1cd67e
+java-home-level1.zip	1/texture.jpg	20000	a4734414	8	e96cb1eed2713d8352233ad5eb8eb72426b492f72e74ccc58edd6b9ff97f1cd2
+java-home-level1.zip	2	0	0	8	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+java-names.zip	ñandú.txt	10	f2bdcd07	8	190696fbd6ea158ff055179fa487f63e5954dac917b7a1ecf383c3dd47f391ed
+java-names.zip	dir/	0	0	8	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+java-names.zip	dir/é €.txt	1090	9311f3c2	8	b9cceee12479763b011838e4d81543cbc6696a703a45d2a50ac9858c6b4d4fee
+java-names.zip	__proto__	5	2b1333e3	8	1cafa6d851c65817d04c841673d025dcf4ed498435407058d3a36608d17e32b6
+java-names.zip	stored.bin	500	5c9a8e66	0	fa5328f6d97756881d2ddb6cb2f7eff61184de2692159020b7c292f1675dbbcc
