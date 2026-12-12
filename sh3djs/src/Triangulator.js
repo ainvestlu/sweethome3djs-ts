@@ -42,8 +42,6 @@
 
 // Java 3D com.sun.j3d.utils.geometry.Triangulator class translated to Javascript
 
-// Requires gl-matrix-min.js
-
 /**
  * Triangulator class.
  * @constructor

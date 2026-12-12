@@ -18,8 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-// Requires gl-matrix-min.js
-//          scene3d.js
+// Requires scene3d.js
 
 /**
  * Creates a canvas 3D bound to HTML canvas with the given id.

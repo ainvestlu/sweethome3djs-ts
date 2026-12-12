@@ -19,7 +19,6 @@
  */
 
 // Requires core.js
-//          gl-matrix-min.js
 //          SweetHome3D.js
 //          scene3d.js
 //          Triangulator.js
