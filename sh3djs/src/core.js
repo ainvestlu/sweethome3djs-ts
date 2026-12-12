@@ -71,6 +71,14 @@ var RUNTIME_EXCEPTION = ["java.lang.Object", "java.lang.RuntimeException", "java
 var IllegalArgumentException = javaException("IllegalArgumentException", "java.lang.IllegalArgumentException", RUNTIME_EXCEPTION);
 
 /**
+ * Creates an ArithmeticException instance, as <code>java.math.BigDecimal</code> throws it (a division by zero, an exact division with no
+ * exact quotient, a scale out of an int).
+ * Adapted from java.lang.ArithmeticException(String)
+ * @constructor
+ */
+var ArithmeticException = javaException("ArithmeticException", "java.lang.ArithmeticException", RUNTIME_EXCEPTION);
+
+/**
  * Creates an IllegalStateException instance.
  * Adapted from java.lang.IllegalStateException(String)
  * @constructor
