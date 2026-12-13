@@ -1525,8 +1525,8 @@ Long.parse = function(text, radix) {
  * transformed or not, to a <code>GeneralPath</code>: java.awt.geom's <code>RectIterator</code> and <code>EllipseIterator</code> compute
  * each point of their segments as a float (<code>currentSegment(float[])</code>: the corner plus the size, in floats, for a rectangle;
  * <code>(float)(x + ctrl * w)</code> for an ellipse's curves) before the transform, the transform's result is a float again, and the
- * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. geom.js (the page library, unchanged) does all three in doubles.
- * Each returns a geom.js <code>GeneralPath</code> holding Java's float points, an empty one for a negative width or height (the
+ * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. the page's old geom.js (deleted at the switch) did all three in doubles; our <code>Path2D.Float</code> now does them as Java does, and this bridge
+ * reproduces the same until the page-code wave. Each returns a <code>GeneralPath</code> holding Java's float points, an empty one for a negative width or height (the
  * iterators are done at once then: <code>w &lt; 0 || h &lt; 0</code>). <code>spanningRectangle</code> returns the
  * <code>Rectangle2D.Float</code> itself that Java builds from two corners, its four fields floats as Java stores them.
  * <code>createTransformedShape</code> turns a path of float points as <code>Path2D.Float.createTransformedShape</code> does.
@@ -1591,7 +1591,7 @@ Path2DFloat.rectangle = function(x, y, width, height, transform) {
  * float, as <code>new Rectangle2D.Float(x0, y0, 0, 0)</code> then <code>add(x1, y1)</code>: <code>Rectangle2D.add</code> takes the
  * least and the greatest abscissa and ordinate and calls <code>setRect(x1, y1, x2 - x1, y2 - y1)</code>, and
  * <code>Rectangle2D.Float.setRect(double, double, double, double)</code> stores <code>(float)</code> of each value, so the width and
- * the height are rounded to floats and the far sides may differ from the corner given. geom.js's <code>setRect</code> stores the doubles.
+ * the height are rounded to floats and the far sides may differ from the corner given. the old geom.js's <code>setRect</code> stored the doubles.
  * @param {number} x0
  * @param {number} y0
  * @param {number} x1
@@ -1665,7 +1665,7 @@ Path2DFloat.ellipse = function(x, y, width, height, transform) {
  * Returns <code>path.createTransformedShape(transform)</code> of a <code>GeneralPath</code> whose points are floats, as Java's
  * <code>Path2D.Float</code> gives it: a new path of the same winding rule and segments, each point through <code>transform</code> (or as
  * it is when it is null) rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> stores it.
- * geom.js's own <code>createTransformedShape</code> keeps the doubles. <code>path</code> is unchanged.
+ * the old geom.js's own <code>createTransformedShape</code> kept the doubles. <code>path</code> is unchanged.
  * Adapted from java.awt.geom.Path2D.createTransformedShape and Path2D.Float.transform (OpenJDK 21)
  * @param {java.awt.geom.GeneralPath} path
  * @param {java.awt.geom.AffineTransform} transform  or null

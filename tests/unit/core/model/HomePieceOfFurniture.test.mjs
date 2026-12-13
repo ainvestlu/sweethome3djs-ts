@@ -1043,7 +1043,7 @@ test('HomePieceOfFurniture\'s rectangle in plan starts at a float corner, as Jav
 test('HomePieceOfFurniture.getPoints reads its points as floats, as Java\'s (defect 156)', () => {
   // HPF:1667-1675: float [][] points filled by currentSegment(float []). Printed by OpenJDK 21: the piece at (461.75638f, -179.83838f),
   // 104.35742f × 166.85852f, turned by 4.4657087f, has its third point at (529.9188, -250.80978): no corner within 6.4256887f of
-  // (529.9188f, -257.2355f). The core's point is a float now, within a float of Java's (geom.js's iterator adds the size to the
+  // (529.9188f, -257.2355f). The core's point is a float now, within a float of Java's (before the switch geom.js's iterator added the size to the
   // corner in doubles: docs/FORK.md, "Findings left unfixed")
   const piece = floatPiece(461.75638, -179.83838, 104.35742, 166.85852, 4.4657087);
   const point = piece.getPoints()[2];

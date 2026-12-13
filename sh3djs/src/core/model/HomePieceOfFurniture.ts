@@ -1773,7 +1773,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             const xLeft = Math.fround(this.getX() - Math.fround(this.getWidthInPlan() / 2));
             const yTop = Math.fround(this.getY() - Math.fround(this.getDepthInPlan() / 2));
             // Java's Rectangle2D.Float(xLeft, yTop, widthInPlan, depthInPlan) appended to a GeneralPath through its turned path iterator:
-            // the float sums of RectIterator and the float points of a Path2D.Float, which geom.js computes in doubles (defect 168)
+            // the float sums of RectIterator and the float points of a Path2D.Float, which geom.js computed in doubles before the switch (defect 168)
             const rotation = java.awt.geom.AffineTransform.getRotateInstance(this.getAngle(), this.getX(), this.getY());
             this.shapeCache = Path2DFloat.rectangle(xLeft, yTop, this.getWidthInPlan(), this.getDepthInPlan(), rotation);
         }
