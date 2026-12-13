@@ -2153,13 +2153,12 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
 - **L2-X1, staged files are core files for the gates** (strict list, 100 % record, no `any`). Cost: none.
 - **L2-X2, a file may be in only one config.** Cost: none.
 - **L2-T1-1, `Dimension2D` is not ported** (nothing reaches it: `setFrame(Point2D, Dimension2D)` is left out). Cost if wrong: add it, 40 lines.
-- **L2-T1-2, Java's overloads of `contains`, `intersects`, `outcode`, `transform` and `inverseTransform` are one method each,** with
+- **L2-T1-2, Java's overloads of `contains`, `intersects`, `outcode` and `transform` are one method each,** with
   protected hooks `containsPoint`, `containsRectangle` and `intersectsRectangle` for `RectangularShape`'s subclasses (Java's abstract
   overloads taking doubles). Cost: later shapes (`Ellipse2D`, `Path2D`) implement the hooks.
 - **L2-T1-3, `float[]` is a `Float32Array`** (the store rounds, as Java's float store) and `double[]` a `number[]`; `currentSegment` and
   `transform` take either. Cost: a caller passing a plain array expecting float rounding gets doubles.
-- **L2-T1-4, unreachable Java code is not ported:** `AffineTransform.calculateType`'s `m0 * m1 - m2 * m3 !== 1.0` test in the flip
-  case (always true: it equals `-(m0 * m0 + m2 * m2)`), the `Float`/`Double` `Rectangle2D`/`Line2D` members no caller reaches
+- **L2-T1-4, unreachable Java code is not ported:** the `Float`/`Double` `Rectangle2D`/`Line2D` members no caller reaches
   (`setLine`, `getBounds`, `setFrameFromCenter`), the float constructors of `AffineTransform` from arrays, and its `hashCode`. Cost if
   wrong: a missing member is a runtime TypeError, found by Task 6's switch.
 - **L2-T1-5** (superseded by L2-T1-6): it rebuilt the `NoninvertibleTransformException` message; that class no longer exists.

@@ -1,7 +1,7 @@
 // Unit tests of the base classes of java.awt.geom in our own TypeScript, sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 1):
 // Point2D, Line2D, Rectangle2D with their iterators and AffineTransform (without createTransformedShape, Task 2) and their exceptions.
 // The expected values are what OpenJDK 21 prints: tests/unit/fixtures/geom/base.txt, whose "#" lines are the Java program
-// (docs/TESTING.md, "The OpenJDK 21 harness"). playAll() below plays the same program on the staged TypeScript classes (loadGeom(): the
+// (docs/TESTING.md, "The OpenJDK 21 harness"). play() below plays the same program on the staged TypeScript classes (loadGeom(): the
 // build of sh3djs/tsconfig.geom.json, ruling L2-A), section by section, and each test compares one section with the fixture's. The Java
 // program is the reference, line by line: where this file and the Java disagree, the Java is right.
 // Doubles are compared as their bits (Double.doubleToLongBits); a Java float[] is a Float32Array of the page and a double[] an array.
@@ -57,7 +57,7 @@ function fixtureSections() {
  */
 function play(ns, arrays) {
   const { AffineTransform, Line2D, PathIterator, Point2D, Rectangle2D, IllegalPathStateException } = ns;
-  const { f32, zeros, tf } = arrays;
+  const { f32, zeros, tf, arr } = arrays;
   const P = (q) => `${kind(q)} ${d(q.getX())} ${d(q.getY())}`;
   const R = (r) => `${kind(r)} ${d(r.getX())} ${d(r.getY())} ${d(r.getWidth())} ${d(r.getHeight())}`;
   const L = (l) => `${kind(l)} ${d(l.getX1())} ${d(l.getY1())} ${d(l.getX2())} ${d(l.getY2())}`;
@@ -65,7 +65,16 @@ function play(ns, arrays) {
   const S = (t) => `${M(t)} | ${P(t.transform(new Point2D.Double(1.5, -2.5), null))}`;
   const f = (a) => Array.from(a, d).join(' ');
 
-  function thrown(run) {
+  /** What the call returns, or `[X: message]` when it throws (L2-E records a throw as that call's result, the section goes on). */
+function callOrThrows(run) {
+  try {
+    return run();
+  } catch (ex) {
+    return `[${ex.constructor.name}: ${ex.message}]`;
+  }
+}
+
+function thrown(run) {
     try {
       run();
       return 'nothing';
@@ -94,18 +103,8 @@ function play(ns, arrays) {
   };
   const p = (line) => cur.push(line);
 
-  let SEGMENTS;
-  try {
-    SEGMENTS = [[0, 0, 4, 2], [1, 1, 1, 1], [4, 2, 0, 0]];
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
-  let POINTS;
-  try {
-    POINTS = [[2, 1], [0, 0], [4, 2], [-2, -1], [6, 3], [2, 3], [2, -1], [1, 1], [1, 1.5], [5, 5], [0.1, 0.2]];
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
+  const SEGMENTS = [[0, 0, 4, 2], [1, 1, 1, 1], [4, 2, 0, 0]];
+  const POINTS = [[2, 1], [0, 0], [4, 2], [-2, -1], [6, 3], [2, 3], [2, -1], [1, 1], [1, 1.5], [5, 5], [0.1, 0.2]];
   let tr;
   try {
     tr = AffineTransform.getTranslateInstance(1.5, -2);
@@ -143,12 +142,7 @@ function play(ns, arrays) {
   } catch (ex) {
     // the sections that need it record their own failure
   }
-  let RECTS;
-  try {
-    RECTS = [[0.1, 0.2, 0.3, 0.4], [1, 2, 3, 4], [-5.5, 7.25, 1e-3, 2e5], [0, 0, 0, 0], [1, 2, -1, 4], [1, 2, 3, -4], [1, 2, NaN, 4]];
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
+  const RECTS = [[0.1, 0.2, 0.3, 0.4], [1, 2, 3, 4], [-5.5, 7.25, 1e-3, 2e5], [0, 0, 0, 0], [1, 2, -1, 4], [1, 2, 3, -4], [1, 2, NaN, 4]];
   let subjects;
   try {
     subjects = [new Rectangle2D.Float(1, 2, 3, 4), new Rectangle2D.Double(1, 2, 3, 4), new Rectangle2D.Double(1, 2, 0, 4), new Rectangle2D.Float(1, 2, 3, -4)];
@@ -217,7 +211,7 @@ function play(ns, arrays) {
       if (!(a instanceof Point2D)) {
         continue;
       }
-      p(points.map((b) => tb(a.equals(b))).join(''));
+      p(points.map((b) => callOrThrows(() => tb(a.equals(b)))).join(''));
     }
   });
 
@@ -533,7 +527,7 @@ function play(ns, arrays) {
   });
 
   section('affine-transform-arrays', () => {
-    const src = [0.1, 0.2, 1.7, -2.3, 142.857, 5.5, -0.0, 1e-300];
+    const src = arr([0.1, 0.2, 1.7, -2.3, 142.857, 5.5, -0.0, 1e-300]);
     const srcF = tf(src);
     for (let i = 0; i < NB; i++) {
       const t = fresh(i);
@@ -548,15 +542,15 @@ function play(ns, arrays) {
       const part = zeros(8);
       t.transform(src, 2, part, 3, 2);
       p(`${i} ${f(ff)} | ${f(dd)} | ${f(fd)} | ${f(df)} | ${f(part)}`);
-      const self = src.slice();
+      const self = arr(src);
       t.transform(self, 0, self, 0, 4);
-      const over = src.slice();
+      const over = arr(src);
       t.transform(over, 0, over, 2, 3);
-      const back = src.slice();
+      const back = arr(src);
       t.transform(back, 2, back, 0, 3);
-      const selfF = srcF.slice();
+      const selfF = tf(srcF);
       t.transform(selfF, 0, selfF, 0, 4);
-      const overF = srcF.slice();
+      const overF = tf(srcF);
       t.transform(overF, 0, overF, 2, 3);
       p(`${i} ${f(self)} | ${f(over)} | ${f(back)} | ${f(selfF)} | ${f(overF)}`);
     }
@@ -583,6 +577,7 @@ const played = play(page.java.awt.geom, {
   f32: (n) => new Float32(n),
   zeros: (n) => new Array(n).fill(0),
   tf: (a) => Float32.from(a),
+  arr: (a) => Array.from(a),
 });
 const fixture = fixtureSections();
 
@@ -610,6 +605,7 @@ test('L2-E: where geom.js differs from OpenJDK 21 (recording only, never fails)'
     f32: makeArray,
     zeros: makeArray,
     tf: (a) => fromArray(Array.from(a, Math.fround)),
+    arr: fromArray,
   });
   const rows = [];
   const summary = [];
