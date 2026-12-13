@@ -203,8 +203,8 @@
       "total": 761
     },
     "branches": {
-      "covered": 228,
-      "total": 231
+      "covered": 230,
+      "total": 233
     },
     "functions": {
       "covered": 26,
@@ -230,18 +230,183 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/Curve.ts": {
+  "sh3djs/src/core/lib/geom/Area.ts": {
     "lines": {
-      "covered": 940,
-      "total": 940
+      "covered": 276,
+      "total": 276
     },
     "branches": {
-      "covered": 413,
-      "total": 413
+      "covered": 73,
+      "total": 76
     },
     "functions": {
-      "covered": 24,
-      "total": 24
+      "covered": 20,
+      "total": 20
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/AreaIterator.ts": {
+    "lines": {
+      "covered": 122,
+      "total": 122
+    },
+    "branches": {
+      "covered": 39,
+      "total": 42
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/AreaOp.ts": {
+    "lines": {
+      "covered": 476,
+      "total": 476
+    },
+    "branches": {
+      "covered": 144,
+      "total": 148
+    },
+    "functions": {
+      "covered": 29,
+      "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 4
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/ChainEnd.ts": {
+    "lines": {
+      "covered": 108,
+      "total": 108
+    },
+    "branches": {
+      "covered": 19,
+      "total": 22
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Crossings.ts": {
+    "lines": {
+      "covered": 171,
+      "total": 171
+    },
+    "branches": {
+      "covered": 47,
+      "total": 51
+    },
+    "functions": {
+      "covered": 10,
+      "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 4
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Curve.ts": {
+    "lines": {
+      "covered": 1004,
+      "total": 1004
+    },
+    "branches": {
+      "covered": 442,
+      "total": 442
+    },
+    "functions": {
+      "covered": 25,
+      "total": 25
     },
     "setAside": {
       "branches": {
@@ -256,6 +421,72 @@
     "emitted": {
       "superReturn": 0,
       "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/CurveLink.ts": {
+    "lines": {
+      "covered": 102,
+      "total": 102
+    },
+    "branches": {
+      "covered": 23,
+      "total": 26
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Edge.ts": {
+    "lines": {
+      "covered": 108,
+      "total": 108
+    },
+    "branches": {
+      "covered": 21,
+      "total": 24
+    },
+    "functions": {
+      "covered": 8,
+      "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -397,16 +628,16 @@
   },
   "sh3djs/src/core/lib/geom/Order0.ts": {
     "lines": {
-      "covered": 129,
-      "total": 129
+      "covered": 134,
+      "total": 134
     },
     "branches": {
-      "covered": 26,
-      "total": 29
+      "covered": 30,
+      "total": 33
     },
     "functions": {
-      "covered": 22,
-      "total": 22
+      "covered": 23,
+      "total": 23
     },
     "setAside": {
       "branches": {
@@ -430,16 +661,16 @@
   },
   "sh3djs/src/core/lib/geom/Order1.ts": {
     "lines": {
-      "covered": 212,
-      "total": 212
+      "covered": 255,
+      "total": 255
     },
     "branches": {
-      "covered": 71,
-      "total": 74
+      "covered": 90,
+      "total": 93
     },
     "functions": {
-      "covered": 22,
-      "total": 22
+      "covered": 23,
+      "total": 23
     },
     "setAside": {
       "branches": {
@@ -467,8 +698,8 @@
       "total": 344
     },
     "branches": {
-      "covered": 98,
-      "total": 101
+      "covered": 100,
+      "total": 103
     },
     "functions": {
       "covered": 26,
@@ -698,8 +929,8 @@
       "total": 128
     },
     "branches": {
-      "covered": 20,
-      "total": 23
+      "covered": 24,
+      "total": 27
     },
     "functions": {
       "covered": 10,

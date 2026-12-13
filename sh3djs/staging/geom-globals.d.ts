@@ -17,3 +17,17 @@ interface Math {
 interface ObjectConstructor {
     assign<T extends object, U>(target: T, source: U): T & U;
 }
+
+declare namespace java.awt.geom {
+    /**
+     * Task 3's class, of which Area.getPathIterator(at, flatness) calls the constructor: this declaration (and its test's stand-in) goes
+     * when the real class joins the staged build.
+     */
+    class FlatteningPathIterator implements PathIterator {
+        public constructor(src: PathIterator, flatness: number);
+        public getWindingRule(): number;
+        public isDone(): boolean;
+        public next(): void;
+        public currentSegment(coords: PathCoordinates): number;
+    }
+}

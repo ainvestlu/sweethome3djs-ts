@@ -108,6 +108,11 @@ namespace sun.awt.geom {
             return 0;
         }
 
+        /** Tells whether the point is strictly inside the rectangle <code>c</code> stands for: then the curve enters it. */
+        public accumulateCrossings(c: Crossings): boolean {
+            return this.x > c.getXLo() && this.x < c.getXHi() && this.y > c.getYLo() && this.y < c.getYHi();
+        }
+
         public enlarge(r: java.awt.geom.Rectangle2D): void {
             r.add(this.x, this.y);
         }

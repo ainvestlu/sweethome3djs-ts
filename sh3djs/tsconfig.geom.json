@@ -23,6 +23,13 @@
     "src/core/lib/geom/Order0.ts",
     "src/core/lib/geom/Order1.ts",
     "src/core/lib/geom/Order2.ts",
-    "src/core/lib/geom/Order3.ts"
+    "src/core/lib/geom/Order3.ts",
+    "src/core/lib/geom/Edge.ts",
+    "src/core/lib/geom/CurveLink.ts",
+    "src/core/lib/geom/ChainEnd.ts",
+    "src/core/lib/geom/Crossings.ts",
+    "src/core/lib/geom/AreaOp.ts",
+    "src/core/lib/geom/AreaIterator.ts",
+    "src/core/lib/geom/Area.ts"
   ]
 }

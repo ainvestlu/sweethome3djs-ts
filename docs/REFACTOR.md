@@ -2201,6 +2201,42 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   curve ending at Infinity (those two lines are not run on it). Its solver and its path crossings agree with Java (0 of 137 and 0 of 44 lines) once
   the harness gives it arrays it recognises (`Symbol.hasInstance` of its realm's `Array`) and `currentSegment$double_A`. Task 6 turns the
   differences above into numbered defects. Cost: none, a record.
+- **L2-T4-1 (L2-X4), a member of `java.awt.geom.Area` and its helpers that nothing reaches is not ported.** Ported: the constructor (a shape, and the
+  copy of an `Area`), `add`, `subtract`, `intersect`, `exclusiveOr`, `isEmpty`, `isSingular`, `getBounds2D`, `clone`, `transform`,
+  `createTransformedArea`, the four `contains` and the two `intersects` overloads (one method each, L2-T1-2), `getPathIterator(at)` and
+  `getPathIterator(at, flatness)`; every one is called by the core (`PlanController`, `RoomController`) or the page (`sh3djs/src/*.js`). Left out, each
+  searched for in `sh3djs/src/core/**/*.ts` (minus `types/` and `lib/`) and `sh3djs/src/*.js` and not found: `Area.reset`, `isRectangular`,
+  `isPolygonal`, `getBounds`, `equals(Area)`; `AreaOp`'s verbose dumps and its `if (false)` code; `Crossings`' `NonZero`, `findCrossings(PathIterator)`,
+  the `accumulate*` path scanners and `print` (only `EvenOdd` and `findCrossings(curves)` are ported). Cost if wrong: add the member, each is a few lines.
+- **L2-T4-2, the staged `Area.getPathIterator(at, flatness)` names `FlatteningPathIterator`, Task 3's class.** `sh3djs/staging/geom-globals.d.ts`
+  declares it ambient until Task 3 merges; the declaration must be deleted at the merge (it would be a duplicate identifier), and the flatness
+  overload is tested with a stand-in class only (what it passes: the area iterator and the flatness). Cost if wrong: the overload is unverified
+  against Java until Task 3's class exists; a one-line test then.
+- **L2-T4-3, the `InternalError("backstepping to … from …")` of `AreaOp.pruneEdges` is kept and tested with a stand-in comparison.** No input
+  reached it in the fixture (7 000 inputs, curves, non-finite values), nor in a random search; the one throw is Java's own text
+  (`AreaOp.java:304`). Cost if wrong: if it is unreachable, 3 lines of dead code (the user's preference is none); if it is reachable, a hang or a
+  wrong area where Java throws.
+- **L2-T4-4, one dead Java branch is not ported:** `Crossings.EvenOdd.record`'s swap `if (ylh > yhl)`. After the leading ranges are skipped,
+  `ystart <= yrhi` holds at every step (the ranges are sorted and disjoint and `ystart` only takes the later of two values), so `ylh <= yhl`. 600 random
+  runs of `record` against Java (section `crossings-record`) and 20 000 random areas never reach it. Cost if wrong: a wrong range list for a record
+  that overlaps no range, which Java would swap.
+- **L2-T4-5, `Crossings.EvenOdd.record` is also tested on its own** (section `crossings-record`, 600 runs of 1 to 7 ranges, the `limit` and the
+  `yranges` read back by reflection: the regeneration command opens `sun.awt.geom`), because the area operations reach few of its branches.
+  Cost if wrong: none, a test.
+- **L2-T4-6, the fixture is printed with the fdlibm `Math.cos`** (`-XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_dcos`): HotSpot's x86
+  `Math.cos` intrinsic differs from StrictMath's (V8's `Math.cos`) in the last bit for about 3 % of the arguments, and `Order3.TforY`'s cubic solver
+  calls it (a cubic control point of the `chain` section differed by 3 ulp). `Math.pow` stays HotSpot's: V8's `pow` agrees with it where fdlibm's does
+  not (18 of 20 000 random arguments against 11 %). The same flags as item 49. Cost if wrong: a fixture printed by another CPU's intrinsic
+  fails the area tests in the last bit; regenerate with the flags.
+- **L2-T4-7, `Curve.accumulateCrossings`, `Order0.accumulateCrossings` and `Order1.accumulateCrossings` are added** to Task 2's files (the
+  Crossings of `Area.contains`/`intersects` call them; Task 2 left them out under L2-X4 because nothing reached them then). The merge with Task 2's
+  files touches only those three methods. Cost if wrong: a conflict at the merge, resolved by keeping both.
+- **L2-T4-8, what the L2-E record of Task 4 shows** (`L2E_OUT=<file> node --test --test-name-pattern=L2-E tests/unit/core/lib/geom-area.test.mjs`:
+  550 of 6039 lines differ, the list and the causes in the task's workspace, `task-4-l2e-differences.txt`): 497 lines come from `fairlyClose`
+  (`1.0E-10` in geom.js, `1E-8` in JDK 21, the same finding as L2-T2-6: with it patched the record drops to 53 lines); 26 from `AreaOp.pruneEdges`,
+  which returns its list of `Edge`s where Java returns an empty list when fewer than 2 edges remain (an area built on a NaN coordinate then holds an `Edge`
+  and the next call fails with `... is not a function`); 27 are unattributed (the two libraries make about 25 000 identical calls, then diverge: a
+  second rare difference in the sweep). Task 6 turns them into numbered defects. Cost: none, a record.
 
 
 ## Next: carried from the viewcontroller wave
