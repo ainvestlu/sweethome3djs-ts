@@ -2363,25 +2363,31 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   float rounding of the stroked shape's coordinates (the old `Path2D.Float` keeps doubles: L2-T3-6). The one other departure from the old library is L2-T5-11: where the
   script never returns, ours does.
 - **L2-T5-11 (defect 593), the Dasher terminates where the script and OpenJDK 8's Pisces never do.** The script's `Dasher` (and Java's: `Dasher.java`, the constructor's phase loop and
-  `lineTo`'s `while (true)`) loops for ever on a NaN or infinite segment length and on a NaN, infinite or huge phase (1e17: `phase -= d` no longer changes it). A home file can hold
-  all of them (`Float.parseFloat` reads `NaN` and `Infinity`, for a point and for `dashOffset`; `Polyline3D` strokes every dashed polyline), and the page froze; OpenJDK 21's Marlin
-  returns at once (measured in the review: huge phase 6 segments, NaN line 12, infinite line 0). Ours has a limit modelled on Marlin's `MAX_CYCLES` (16 000 000 turns of the
-  pattern; the value is the reviewer's memory of Marlin, no OpenJDK 21 source was at hand, only its behaviour was measured): the constructor starts the pattern at 0 when
-  `phase / cycleLength` is not below it (NaN, infinite or too many turns); `lineTo` gives a segment whose `length / cycleLength` is not below it (NaN, infinite or too long) as one piece and
-  leaves the pattern where it was; `somethingTo` gives a finite curve whose control polygon spans that many turns as one piece. Every finite case below the limit is untouched, so the
-  fixture stays bit-exact. Not changed: a dashed curve with a NaN or infinite control point still throws a `TypeError` (`LengthIterator.goLeft` writes past its stack: the script throws
-  too, with "reading" for "setting", Java an `ArrayIndexOutOfBoundsException`); it is a throw, not a hang, and a test pins it. Cost if wrong: a pattern that restarts at 0 for a phase beyond
-  16 million turns (nobody draws one), a dash pattern ignored on a segment that long (it was never drawn), and the limit's value being Marlin's only to the best of memory.
+  `lineTo`'s `while (true)`) loops for ever on a NaN or infinite segment length and on a NaN, infinite or huge phase (1e17: `phase -= d` no longer changes it), and walks a phase one
+  dash at a time. A home file can hold all of them (`Float.parseFloat` reads `NaN` and `Infinity`, for a point and for `dashOffset`; a `dashPattern` has any number of entries;
+  `Polyline3D` strokes every dashed polyline), and the page froze. What is Marlin's and what is ours (OpenJDK 21, tag jdk-21.0.13.1-ga):
+  - **Marlin's:** the limit `MAX_CYCLES = 16000000` (`Dasher.java:52-56`) and the phase handling of the constructor (`Dasher.java:157-186`): a phase of `MAX_CYCLES` turns of the
+    pattern or more starts it at 0; below that, the whole turns are taken off at once (`floor(phase / cycle) * cycle`, the dash on or off by the parity of the turns and the pattern length),
+    so the walk that follows is one turn at most. Ours does both (a phase that is NaN or infinite also starts at 0; Marlin keeps a NaN).
+  - **Ours:** the limit on a segment or a curve. Marlin has none: OpenJDK 21 returns on a NaN or infinite point because `DMarlinRenderingEngine.pathToLoop` drops every point outside
+    `±Float.MAX_VALUE / 2`, NaN and the infinities included, before the stroker sees it (measured in the review: NaN line 12 segments, infinite line 0, huge phase 6). Ours gives a
+    segment whose `length / cycleLength` is not below `MAX_CYCLES` (NaN, infinite, or too long) as one piece and leaves the pattern where it was; `somethingTo` does the same for a finite
+    curve whose control polygon spans that many turns. The output for a non-finite point therefore holds NaN where Java 21's drops the point; a solid polyline with a NaN point gives NaN
+    geometry too, and the old page hung.
+  Every finite case below the limit is untouched (the whole-turn subtraction changes nothing in the fixture, whose phases are at most 100), so the fixture stays bit-exact. A finite
+  segment below the limit still emits up to `MAX_CYCLES * dash.length / 2` dashes (3.1e7 long with `[1, 1]`: 9.3e7 segments, 7 s), as Java 21 does: the limit counts turns, not dashes.
+  Not changed: a dashed curve with a NaN or infinite control point still throws a `TypeError` (`LengthIterator.goLeft` writes past its stack: the script throws too, with "reading" for
+  "setting", Java an `ArrayIndexOutOfBoundsException`); it is a throw, not a hang, and a test pins it. The value and its boundaries are pinned by tests (a phase of 16 000 001.33 and
+  one of 15 999 998.67 turns; a line and a quadratic of exactly 16 000 000 turns; the mutants 1e6, 1e8, the line guard `<=` and the curve guard `>` die). The phase guard's `<=` is an equivalent
+  mutant: at exactly `MAX_CYCLES` turns (an even count) the walk and the reset both end at a phase of 0 with the same parity. Cost if wrong: a pattern that restarts at 0 for a phase
+  beyond 16 million turns (nobody draws one), and a dash pattern ignored on a segment that long (it was never drawn).
 - **L2-T5-12, the stubbed `break` and the boundary mutants** (fix round 1). The `break` of `Curve.falsePositionROCsqMinusX` (`else { break; }`) is not dead: it runs when
   `ROCsq(r) - x` is exactly 0 or NaN (a root hit exactly, or `r` landing on a cusp where `ROCsq` is 0/0); both have measure zero, so 3 000 000 random cubics and quadratics found none.
   Dropping it would change nothing in the output (the loop would recompute the same `r` up to `iterLimit`) and would not remove the branch from the coverage count, so it stays and is
   covered by the `curve-false-position` section: it sets the private `ROCsq` of a `Curve` on both libraries to a stub and calls the private `falsePositionROCsqMinusX`, the expected values
-  being the old script's with the same stub. Boundary mutants killed by fixture cases in fix round 1: the miter test `lenSq < miterLimitSq` changed to `<=` (`shape-boundary`: a turn
-  whose miter ratio is exactly 5/4 or 5/3, with a limit of that value), the dash phase at a curve's end `>=` changed to `>` (`flat-quad-dash-then-line`). One survives, with its reason: the
-  round-join threshold `<` changed to `<=` (`Stroker.drawRoundJoin`) needs the two offsets exactly 1000/65536 apart in squared length, which needs a rotation whose cosine is 16259/16384
-  with an irrational sine, so no direction built from float coordinates reaches it; the `round-threshold-*` cases sit on either side of it. Cost if wrong: one round join of a turn too small to
-  see, drawn or not. The fixture also carries the dashes and phases as `ShapeTools.getStroke` computes them (`shapetools-*`: pattern times thickness, their sum times the offset, doubles that
-  are not floats), so a `Math.fround` on the stored dash or phase fails `shape-editor` (both mutants were run and die); one on the miter survives because the page's miter is always 10, a float.
+  being the old script's with the same stub. Boundary mutants killed by fixture cases in fix rounds 1 and 2: the miter test `lenSq < miterLimitSq` changed to `<=` (`shape-boundary`: a turn
+  whose miter ratio is exactly 5/4 or 5/3, with a limit of that value), the dash phase at a curve's end `>=` changed to `>` (`flat-quad-dash-then-line`). The round-join threshold `<` changed to `<=` (`Stroker.drawRoundJoin`) dies too (fix round 2): the equality is reachable with a half width of 25/128 (width 0.390625, a float) and a turn whose cosine is 0.8 and sine 0.6, where the two offsets are exactly 1000/65536 apart in squared length (`round-threshold-exact-a` to `-c`: `M 0 0 L 10 0 L 14 3`, `... 14 -3`, `... 18 6`; 12 segments, the mutant 11); the first argument given for its survival (a cosine of 16259/16384) held for a half width of 1 only. The fixture also carries the dashes and phases as `ShapeTools.getStroke` computes them (`shapetools-*`: pattern times thickness, their sum times the offset, doubles that
+  are not floats), so a `Math.fround` on the stored dash or phase fails `shape-editor` (both mutants were run and die); one on the miter dies as well, through the miter limits of `shape-boundary` that are not floats (`1.6666666666666667`, `1.2499999999999998`, `1.2500000000000002`); the page's miter is always 10, a float, so no page stroke is affected either way. Cost if wrong: none for the output (these rulings and tests only pin what is already so); a stub that reaches a private member is the one coupling to the implementation.
 
 ## Next: carried from the viewcontroller wave
 

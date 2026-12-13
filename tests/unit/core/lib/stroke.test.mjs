@@ -283,3 +283,45 @@ test('a dashed curve with a NaN or infinite control point throws a TypeError, as
     assert.throws(() => stroke.createStrokedShape(p), (ex) => javaClassOf(ex) === "TypeError" || ex.name === "TypeError", bad);
   }
 });
+
+/** The segments createStrokedShape gives for a straight line of the given length (our own output, compared with itself: no old library can print these). */
+function dashedLine(length, dash, phase) {
+  const p = new geom.GeneralPath();
+  p.moveTo(0, 0);
+  p.lineTo(length, 0);
+  return segments(new java.awt.BasicStroke(1, 0, 0, 10, dash, phase).createStrokedShape(p)).join('\n');
+}
+
+test('a long pattern with a phase just below the limit returns at once: the whole turns are taken off first, as Marlin does (defect 593)', () => {
+  const dash = [];
+  for (let i = 0; i < 240; i++) {
+    dash.push(1 + (i % 3));
+  }
+  const cycle = dash.reduce((a, b) => a + b, 0);
+  const started = Date.now();
+  const phase = 15900000 * cycle + 5;
+  const walked = dashedLine(4, dash, phase);
+  assert.ok(Date.now() - started < 3000, `${Date.now() - started} ms: the constructor walks the pattern one dash at a time (14 s for 240 entries)`);
+  assert.equal(walked, dashedLine(4, dash, 5), 'the whole turns change nothing but the time (an even number of turns of an even pattern)');
+});
+
+test('the limit of the phase is Marlin\'s 16 000 000 turns: a phase of 16 000 001.33 turns starts the pattern at 0, one of 15 999 998.67 walks to its remainder (defect 593)', () => {
+  // [1, 2] has a cycle of 3: 48000004 / 3 = 16 000 001.33 turns, 47999996 / 3 = 15 999 998.67 turns (remainder 2)
+  assert.equal(dashedLine(10, [1, 2], 48000004), dashedLine(10, [1, 2], 0));
+  assert.equal(dashedLine(10, [1, 2], 47999996), dashedLine(10, [1, 2], 2));
+  assert.notEqual(dashedLine(10, [1, 2], 2), dashedLine(10, [1, 2], 0));
+});
+
+test('a segment or a curve of exactly 16 000 000 turns of the pattern is given as one piece; the limit is exclusive (defect 593)', () => {
+  for (const setup of ['p.lineTo(32000000, 0);', 'p.quadTo(16000000, 0, 32000000, 0);']) {
+    const script = `import { loadGeom } from ${JSON.stringify(GEOM_MJS)};
+      const { java } = loadGeom();
+      const p = new java.awt.geom.GeneralPath(); p.moveTo(0, 0); ${setup}
+      const shape = new java.awt.BasicStroke(1, 0, 0, 10, [1, 1], 0).createStrokedShape(p);
+      let n = 0; for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) n++;
+      console.log('segments ' + n);`;
+    const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { timeout: 30000, encoding: 'utf8' });
+    assert.equal(run.status, 0, `${setup} ${run.error ? run.error.message : run.stderr}`);
+    assert.ok(Number(/segments (\d+)/.exec(run.stdout)[1]) < 100, setup);
+  }
+});

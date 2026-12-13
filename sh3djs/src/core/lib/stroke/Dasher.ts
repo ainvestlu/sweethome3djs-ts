@@ -285,7 +285,9 @@ namespace sun.java2d.pisces {
         /**
          * The most turns of the pattern a phase or a segment may span before the dasher stops walking the pattern (ruling L2-T5-11): a NaN or an
          * infinite length, or a phase that no longer changes when a dash is taken off it, would loop for ever in the script (and did, in the page).
-         * The value is Marlin's <code>MAX_CYCLES</code> as I remember it, not from a source of OpenJDK 21's; both Pisces references have no limit.
+         * The value and the phase reset are those of Marlin's <code>Dasher.MAX_CYCLES</code> (<code>Dasher.java:52-56</code> of OpenJDK 21,
+         * jdk-21.0.13.1-ga); the limit on the length of a segment or a curve is ours: Marlin has none (OpenJDK 21 returns on a NaN or infinite point because
+         * <code>DMarlinRenderingEngine.pathToLoop</code> drops it before the stroker), and both Pisces references of OpenJDK 8 and the script have no limit at all.
          */
         private static readonly MAX_CYCLES: number = 16000000;
 
@@ -307,6 +309,14 @@ namespace sun.java2d.pisces {
             }
             let idx = 0;
             let dashOn = true;
+            if (phase > 0) {
+                // the whole turns of the pattern first, as Marlin's Dasher.java:176-186 does, so that the walk below is one turn at most (ruling L2-T5-11)
+                const fullcycles = Math.floor(phase / cycleLen);
+                if ((fullcycles & dash.length & 1) !== 0) {
+                    dashOn = !dashOn;
+                }
+                phase -= fullcycles * cycleLen;
+            }
             let d: number;
             while (phase >= (d = dash[idx])) {
                 phase -= d;
