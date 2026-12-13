@@ -32,6 +32,9 @@ namespace sun.awt.geom {
     import PathIterator = java.awt.geom.PathIterator;
     import Rectangle2D = java.awt.geom.Rectangle2D;
 
+    /** The eight bytes <code>Curve.ulp</code> reads the exponent of a double from. */
+    const ULP_BITS = new DataView(new ArrayBuffer(8));
+
     export abstract class Curve {
         public static readonly __class: string = "sun.awt.geom.Curve";
 
@@ -538,9 +541,8 @@ namespace sun.awt.geom {
             if (v < 2.2250738585072014E-308) {
                 return 4.9E-324;
             }
-            const bits = new DataView(new ArrayBuffer(8));
-            bits.setFloat64(0, v);
-            return Math.pow(2, ((bits.getUint32(0) >>> 20) & 0x7ff) - 1023 - 52);
+            ULP_BITS.setFloat64(0, v);
+            return Math.pow(2, ((ULP_BITS.getUint32(0) >>> 20) & 0x7ff) - 1023 - 52);
         }
 
         /**
@@ -787,7 +789,7 @@ namespace sun.awt.geom {
                 const th = that.nextVertical(t0, t1);
                 const xth = that.XforT(th);
                 const yth = that.YforT(th);
-                if (this.findIntersect(that, yrange, ymin, 0, 0, s0, xs0, ys0, sh, xsh, ysh, t0, xt0, yt0, th, xth, yth)) {
+                if (this.findIntersect(that, yrange, s0, xs0, ys0, sh, xsh, ysh, t0, xt0, yt0, th, xth, yth)) {
                     break;
                 }
                 if (ysh < yth) {
@@ -820,7 +822,7 @@ namespace sun.awt.geom {
          * Looks for the height at which this curve (between the parameters s0 and s1) meets that one (between t0 and t1), by halving the
          * parameter ranges while their bounding boxes meet; when one is found it narrows <code>yrange[1]</code> to it and returns true.
          */
-        public findIntersect(that: Curve, yrange: number[], ymin: number, slevel: number, tlevel: number, s0: number, xs0: number, ys0: number,
+        public findIntersect(that: Curve, yrange: number[], s0: number, xs0: number, ys0: number,
                              s1: number, xs1: number, ys1: number, t0: number, xt0: number, yt0: number, t1: number, xt1: number, yt1: number): boolean {
             if (ys0 > yt1 || yt0 > ys1) {
                 return false;
@@ -837,33 +839,33 @@ namespace sun.awt.geom {
                     const xt = that.XforT(t);
                     const yt = that.YforT(t);
                     if (ys >= yt0 && yt >= ys0) {
-                        if (this.findIntersect(that, yrange, ymin, slevel + 1, tlevel + 1, s0, xs0, ys0, s, xs, ys, t0, xt0, yt0, t, xt, yt)) {
+                        if (this.findIntersect(that, yrange, s0, xs0, ys0, s, xs, ys, t0, xt0, yt0, t, xt, yt)) {
                             return true;
                         }
                     }
                     if (ys >= yt) {
-                        if (this.findIntersect(that, yrange, ymin, slevel + 1, tlevel + 1, s0, xs0, ys0, s, xs, ys, t, xt, yt, t1, xt1, yt1)) {
+                        if (this.findIntersect(that, yrange, s0, xs0, ys0, s, xs, ys, t, xt, yt, t1, xt1, yt1)) {
                             return true;
                         }
                     }
                     if (yt >= ys) {
-                        if (this.findIntersect(that, yrange, ymin, slevel + 1, tlevel + 1, s, xs, ys, s1, xs1, ys1, t0, xt0, yt0, t, xt, yt)) {
+                        if (this.findIntersect(that, yrange, s, xs, ys, s1, xs1, ys1, t0, xt0, yt0, t, xt, yt)) {
                             return true;
                         }
                     }
                     if (ys1 >= yt && yt1 >= ys) {
-                        if (this.findIntersect(that, yrange, ymin, slevel + 1, tlevel + 1, s, xs, ys, s1, xs1, ys1, t, xt, yt, t1, xt1, yt1)) {
+                        if (this.findIntersect(that, yrange, s, xs, ys, s1, xs1, ys1, t, xt, yt, t1, xt1, yt1)) {
                             return true;
                         }
                     }
                 } else {
                     if (ys >= yt0) {
-                        if (this.findIntersect(that, yrange, ymin, slevel + 1, tlevel, s0, xs0, ys0, s, xs, ys, t0, xt0, yt0, t1, xt1, yt1)) {
+                        if (this.findIntersect(that, yrange, s0, xs0, ys0, s, xs, ys, t0, xt0, yt0, t1, xt1, yt1)) {
                             return true;
                         }
                     }
                     if (yt1 >= ys) {
-                        if (this.findIntersect(that, yrange, ymin, slevel + 1, tlevel, s, xs, ys, s1, xs1, ys1, t0, xt0, yt0, t1, xt1, yt1)) {
+                        if (this.findIntersect(that, yrange, s, xs, ys, s1, xs1, ys1, t0, xt0, yt0, t1, xt1, yt1)) {
                             return true;
                         }
                     }
@@ -873,12 +875,12 @@ namespace sun.awt.geom {
                 const xt = that.XforT(t);
                 const yt = that.YforT(t);
                 if (yt >= ys0) {
-                    if (this.findIntersect(that, yrange, ymin, slevel, tlevel + 1, s0, xs0, ys0, s1, xs1, ys1, t0, xt0, yt0, t, xt, yt)) {
+                    if (this.findIntersect(that, yrange, s0, xs0, ys0, s1, xs1, ys1, t0, xt0, yt0, t, xt, yt)) {
                         return true;
                     }
                 }
                 if (ys1 >= yt) {
-                    if (this.findIntersect(that, yrange, ymin, slevel, tlevel + 1, s0, xs0, ys0, s1, xs1, ys1, t, xt, yt, t1, xt1, yt1)) {
+                    if (this.findIntersect(that, yrange, s0, xs0, ys0, s1, xs1, ys1, t, xt, yt, t1, xt1, yt1)) {
                         return true;
                     }
                 }

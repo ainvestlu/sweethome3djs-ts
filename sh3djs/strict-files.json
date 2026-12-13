@@ -11,7 +11,6 @@
   "sh3djs/src/core/lib/geom/InternalError.ts",
   "sh3djs/src/core/lib/geom/Line2D.ts",
   "sh3djs/src/core/lib/geom/LineIterator.ts",
-  "sh3djs/src/core/lib/geom/NoninvertibleTransformException.ts",
   "sh3djs/src/core/lib/geom/Order0.ts",
   "sh3djs/src/core/lib/geom/Order1.ts",
   "sh3djs/src/core/lib/geom/Order2.ts",

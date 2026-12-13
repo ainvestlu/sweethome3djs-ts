@@ -388,7 +388,7 @@ namespace sun.awt.geom {
                     }
                     t = t2;
                 } else {
-                    const slope = this.dYforT(t, 1);
+                    const slope = this.dYforT(t);
                     if (slope === 0) {
                         useslope = false;
                         continue;
@@ -430,20 +430,9 @@ namespace sun.awt.geom {
             return (((this.ycoeff3 * t) + this.ycoeff2) * t + this.ycoeff1) * t + this.ycoeff0;
         }
 
-        /** Returns the derivative of order <code>deriv</code> (0 is the value itself) of Y at the parameter t. */
-        public dYforT(t: number, deriv: number): number {
-            switch (deriv) {
-            case 0:
-                return (((this.ycoeff3 * t) + this.ycoeff2) * t + this.ycoeff1) * t + this.ycoeff0;
-            case 1:
-                return ((3 * this.ycoeff3 * t) + 2 * this.ycoeff2) * t + this.ycoeff1;
-            case 2:
-                return (6 * this.ycoeff3 * t) + 2 * this.ycoeff2;
-            case 3:
-                return 6 * this.ycoeff3;
-            default:
-                return 0;
-            }
+        /** Returns the first derivative of Y at the parameter t (the only derivative that <code>refine</code> reads). */
+        public dYforT(t: number): number {
+            return ((3 * this.ycoeff3 * t) + 2 * this.ycoeff2) * t + this.ycoeff1;
         }
 
         public nextVertical(t0: number, t1: number): number {

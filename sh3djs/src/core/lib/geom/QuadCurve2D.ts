@@ -32,10 +32,10 @@ namespace java.awt.geom {
         public static readonly __class: string = "java.awt.geom.QuadCurve2D";
 
         /**
-         * Solves the quadratic <code>eqn[2] x^2 + eqn[1] x + eqn[0] = 0</code> and stores its real roots in <code>res</code> (by default
-         * <code>eqn</code> itself), returning their number, or -1 when the equation is a constant (always or never 0).
+         * Solves the quadratic <code>eqn[2] x^2 + eqn[1] x + eqn[0] = 0</code> and stores its real roots in <code>res</code>, returning their number, or -1 when the
+         * equation is a constant (always or never 0).
          */
-        public static solveQuadratic(eqn: number[], res: number[] = eqn): number {
+        public static solveQuadratic(eqn: number[], res: number[]): number {
             const a = eqn[2];
             const b = eqn[1];
             const c = eqn[0];

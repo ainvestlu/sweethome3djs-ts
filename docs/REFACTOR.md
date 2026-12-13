@@ -384,52 +384,7 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## The libraries wave, plan 2
-
-Replaces the two vendored scripts left, `sh3djs/lib/vendor/geom.js` (`java.awt.geom`, `Area`) and `sh3djs/lib/stroke.min.js` (Pisces),
-by our own strict TypeScript (plan `docs/superpowers/plans/2026-12-13-libraries-wave-plan-2.md`, workspace
-`.superpowers/sdd/2026-12-13-libraries-wave-plan-2/`). Task 1 (2026-12-13): the staging and the base classes (`Shape`, `PathIterator`,
-`Point2D`, `AffineTransform` without `createTransformedShape`, `RectangularShape`, `Rectangle2D` and `RectIterator`, `Line2D` and
-`LineIterator`, `IllegalPathStateException`, `NoninvertibleTransformException`), 11 files in `sh3djs/src/core/lib/geom/`, at 100 % in the
-record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 40 sections, bit-exact).
-
-### Rulings of the libraries wave, plan 2
-
-- **L2-A, staging.** Until Task 6 the new classes are compiled alone by `sh3djs/tsconfig.geom.json` and loaded by
-  `tests/unit/support/geom.mjs` (`loadGeom`, `loadOldGeom`); c8, the coverage record and the strict check include them, and a file in both
-  configs is refused. Cost if wrong: a staged class compiles alone but not in the core; Task 6 fixes it.
-- **L2-B, the reference for geom is OpenJDK 21**, including where it differs from the OpenJDK 8 that `geom.js` converts. Cost: a bound or
-  a hit test that changes.
-- **L2-C, the reference for the stroke is `stroke.min.js`** (Pisces, to the bit), not OpenJDK 21's Marlin. Cost: outlines stay Pisces's.
-- **L2-D, names and overloads.** Java's names; the overloads the callers use are one TypeScript method with a dispatch on the argument
-  count and type; Float subclasses round with `Math.fround`. Cost: a caller of JSweet's mangled names is renamed at the switch.
-- **L2-E, finding the defects.** Each staged case is also tried on the old library; the differences go to the task report and, at Task 6,
-  become numbered defects.
-- **L2-F, exceptions** are made by `javaException` with Java's class names; iterators throw the core's `NoSuchElementException`.
-- **L2-G, licences.** `THIRDPARTY-LICENSE-OPEN-JDK.TXT` covers the port; `docs/FORK.md` is updated at Task 6.
-- **L2-X1, staged files are core files for the gates** (strict list, 100 % record, no `any`). Cost: none.
-- **L2-X2, a file may be in only one config.** Cost: none.
-- **L2-T1-1, `Dimension2D` is not ported** (nothing reaches it: `setFrame(Point2D, Dimension2D)` is left out). Cost if wrong: add it, 40 lines.
-- **L2-T1-2, Java's overloads of `contains`, `intersects`, `outcode`, `transform` and `inverseTransform` are one method each,** with
-  protected hooks `containsPoint`, `containsRectangle` and `intersectsRectangle` for `RectangularShape`'s subclasses (Java's abstract
-  overloads taking doubles). Cost: later shapes (`Ellipse2D`, `Path2D`) implement the hooks.
-- **L2-T1-3, `float[]` is a `Float32Array`** (the store rounds, as Java's float store) and `double[]` a `number[]`; `currentSegment` and
-  `transform` take either. Cost: a caller passing a plain array expecting float rounding gets doubles.
-- **L2-T1-4, unreachable Java code is not ported:** `AffineTransform.calculateType`'s `m0 * m1 - m2 * m3 !== 1.0` test in the flip
-  case (always true: it equals `-(m0 * m0 + m2 * m2)`), the `Float`/`Double` `Rectangle2D`/`Line2D` members no caller reaches
-  (`setLine`, `getBounds`, `setFrameFromCenter`), the float constructors of `AffineTransform` from arrays, and its `hashCode`. Cost if
-  wrong: a missing member is a runtime TypeError, found by Task 6's switch.
-- **L2-T1-5, the NoninvertibleTransformException message** is rebuilt as Java's `Double.toString` prints it for the cases the 3-line
-  determinant check can reach (`0.0`, `-0.0`, `4.9E-324`, `-4.9E-324`; `0` in the shear and scale states). Cost: another determinant would print differently.
-- **L2-T2-1, the members of `sun.awt.geom` nothing reaches are not ported:** `Curve.accumulateCrossings` (Task 4 adds it with `Crossings`), the unused parameters of `refine` (Java's `refineTforY(t0, yt0, y0)` and `refine(a, b, c, target, t)` keep only what they read: `refineTforY(t0, y0)`, `refine(target, t)`), and the members Java declares only for debugging or for other callers (`toString`, `Curve.print`-style helpers). Cost if wrong: a missing member is a TypeError in Task 3 or 4; add it with its Java test.
-- **L2-T2-2, `Vector<Curve>` is `Curve[]`, and the Java defensive code that cannot run is not ported** (L2-T1-4 precedent): the bisection fallback of `Order3.TforY` (a fuzz of 10^7 cubics never reached it), and the checks the types make dead. Cost if wrong: a cubic that no fuzz found would return a negative t where Java bisects.
-- **L2-T2-3, `QuadCurve2D.ts` holds only `solveQuadratic`,** the one member `Order3` calls, because the class itself belongs to Task 3, which owns the file: the two branches will conflict (add/add) and Task 3's version wins, keeping the solver as it is. Cost: a merge fix by the controller.
-- **L2-T2-4, `java.lang.InternalError` is a bridged exception** (`javaException`, class listed first, then Object and its superclasses, as Task 1's exceptions) with the message Java prints for `backstepping from <a> to <b>`; the numbers are printed with JavaScript's formatting, which differs from `Double.toString` for exponent forms (the fixture masks them as `#`). Cost: a different digit string in an error message nobody parses.
-- **L2-T2-5, `Curve.ulp` is a `DataView` implementation** (`Math.ulp` does not exist in JavaScript), exact for normal and subnormal numbers, tested against Java for 0, subnormals, powers of two and the largest double. Cost: none known.
-- **L2-E, the old library on this fixture:** geom.js lacks `accumulateExtremaBounds*` and the path-crossing entry points the new classes expose, calls `refineTforY` and `refine` with extra parameters, throws `VirtualMachineError` for `InternalError`, and differs in `compareTo` on 38 of 361 lines; it never returns on a curve ending at Infinity (those two lines are not run on it). 746 of 5162 lines differ in all; the test prints them and never fails on them. Cost: none, a record.
-
-
-## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -2171,6 +2126,82 @@ external-entity hole of the XML reader (defect 565), bounded the zip reader (L1-
 - *(Exporter.)* `XMLWriter` escapes only the line feed (`&#10;`) where XML 1.0 reads a raw tab or carriage return in an attribute value
   as a space, and a raw carriage return in a text as a line feed; the exporter should write `&#9;` and `&#13;` (a value) and `&#13;` (a
   text). Not changed: Java's exporter writes them raw and the golden files pin those bytes (defect 569, ruling F-A1).
+
+## The libraries wave, plan 2
+
+Replaces the two vendored scripts left, `sh3djs/lib/vendor/geom.js` (`java.awt.geom`, `Area`) and `sh3djs/lib/stroke.min.js` (Pisces),
+by our own strict TypeScript (plan `docs/superpowers/plans/2026-12-13-libraries-wave-plan-2.md`, workspace
+`.superpowers/sdd/2026-12-13-libraries-wave-plan-2/`). Task 1 (2026-12-13): the staging and the base classes (`Shape`, `PathIterator`,
+`Point2D`, `AffineTransform` without `createTransformedShape`, `RectangularShape`, `Rectangle2D` and `RectIterator`, `Line2D` and
+`LineIterator`, `IllegalPathStateException`), 10 files in `sh3djs/src/core/lib/geom/`, at 100 % in the
+record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 sections, bit-exact; the fix round of 2026-12-13 removed the members nothing reaches, L2-T1-6).
+
+### Rulings of the libraries wave, plan 2
+
+- **L2-A, staging.** Until Task 6 the new classes are compiled alone by `sh3djs/tsconfig.geom.json` and loaded by
+  `tests/unit/support/geom.mjs` (`loadGeom`, `loadOldGeom`); c8, the coverage record and the strict check include them, and a file in both
+  configs is refused. Cost if wrong: a staged class compiles alone but not in the core; Task 6 fixes it.
+- **L2-B, the reference for geom is OpenJDK 21**, including where it differs from the OpenJDK 8 that `geom.js` converts. Cost: a bound or
+  a hit test that changes.
+- **L2-C, the reference for the stroke is `stroke.min.js`** (Pisces, to the bit), not OpenJDK 21's Marlin. Cost: outlines stay Pisces's.
+- **L2-D, names and overloads.** Java's names; the overloads the callers use are one TypeScript method with a dispatch on the argument
+  count and type; Float subclasses round with `Math.fround`. Cost: a caller of JSweet's mangled names is renamed at the switch.
+- **L2-E, finding the defects.** Each staged case is also tried on the old library; the differences go to the task report and, at Task 6,
+  become numbered defects.
+- **L2-F, exceptions** are made by `javaException` with Java's class names; iterators throw the core's `NoSuchElementException`.
+- **L2-G, licences.** `THIRDPARTY-LICENSE-OPEN-JDK.TXT` covers the port; `docs/FORK.md` is updated at Task 6.
+- **L2-X1, staged files are core files for the gates** (strict list, 100 % record, no `any`). Cost: none.
+- **L2-X2, a file may be in only one config.** Cost: none.
+- **L2-T1-1, `Dimension2D` is not ported** (nothing reaches it: `setFrame(Point2D, Dimension2D)` is left out). Cost if wrong: add it, 40 lines.
+- **L2-T1-2, Java's overloads of `contains`, `intersects`, `outcode` and `transform` are one method each,** with
+  protected hooks `containsPoint`, `containsRectangle` and `intersectsRectangle` for `RectangularShape`'s subclasses (Java's abstract
+  overloads taking doubles). Cost: later shapes (`Ellipse2D`, `Path2D`) implement the hooks.
+- **L2-T1-3, `float[]` is a `Float32Array`** (the store rounds, as Java's float store) and `double[]` a `number[]`; `currentSegment` and
+  `transform` take either. Cost: a caller passing a plain array expecting float rounding gets doubles.
+- **L2-T1-4, unreachable Java code is not ported:** the `Float`/`Double` `Rectangle2D`/`Line2D` members no caller reaches
+  (`setLine`, `getBounds`, `setFrameFromCenter`), the float constructors of `AffineTransform` from arrays, and its `hashCode`. Cost if
+  wrong: a missing member is a runtime TypeError, found by Task 6's switch.
+- **L2-T1-5** (superseded by L2-T1-6): it rebuilt the `NoninvertibleTransformException` message; that class no longer exists.
+- **L2-T1-6 (L2-X4), a member nothing reaches is not ported.** Removed after the Task 1 review, each checked against the core
+  (`sh3djs/src/core/**/*.ts` without `types/`), the page (`sh3djs/src/*.js`) and the Java sources the later tasks port (`Path2D`,
+  `GeneralPath`, the curves and their iterators, `Area` and `sun.awt.geom`, OpenJDK 8's Pisces and `BasicStroke`; `createStrokedShape`
+  strokes with a null transform, so `PiscesRenderingEngine.userSpaceLineWidth`'s `getType` and `isIdentity` are not reached):
+  `AffineTransform` `getType`, `calculateType`, the `TYPE_*` constants and the `type` field, `isIdentity`, `createInverse`, `invert`,
+  `inverseTransform`, `equals`; the whole `NoninvertibleTransformException` (nothing throws it any more); `Rectangle2D.intersect`,
+  `union`, `createIntersection`, `createUnion`, `intersectsLine(Line2D)` (the four-number form stays: `Arc2D` calls it);
+  `RectangularShape.setFrameFromDiagonal`; `Line2D.linesIntersect`, `intersectsLine`, `getP1`, `getP2`; the instance `Point2D.distance` and
+  `distanceSq` (the static ones stay: the core calls them). Their fixture sections and tests went too (`affine-type`, `affine-inverse`,
+  `affine-noninvertible`, `affine-inverseTransform`, `affine-equals`, `line2d-intersect`, `rect2d-diagonal`,
+  `rect2d-intersection-union`; the others lost only those calls). Cost if wrong: Task 6's grep of the page's member calls finds a
+  member missing and re-adds it from the OpenJDK 21 source (a few lines each).
+- **L2-T2-1 (L2-X4), a member of `sun.awt.geom` nothing reaches is not ported, nor a parameter nothing reads.** Left out: `Curve.toString`,
+  `controlPointString`, `round`, `signeddiffbits`, `diffbits`, `prev`, `next`; `dXforT` of every order and `dYforT` of the orders 0 to 2;
+  `Order3.dYforT` keeps only the first derivative (`refine`, its one caller, reads nothing else); `Order2.getCX0`/`getCY0` and
+  `Order3.getCX0` to `getCY1`; `accumulateCrossings` (Task 4 adds it with `Crossings`); the parameters of `refineTforY(t0, yt0, y0)`,
+  `refine(a, b, c, target, t)` and `findIntersect` (`ymin`, `slevel`, `tlevel`: Java read them only in commented-out prints) that nothing reads;
+  `QuadCurve2D.solveQuadratic`'s one-argument form (every caller passes the result array). Checked against the page, the core and the Java
+  sources of `Path2D`, `Area`, `AreaOp` and `sun.awt.geom`. Cost if wrong: a TypeError in Task 3 or 4, fixed by adding the member with its Java test.
+- **L2-T2-2, Java code that cannot run is not ported** (L2-T1-4 precedent): `Curve.compareTo`'s `try { ... } catch (Throwable) { return 0; }` around
+  `findIntersect` (the parameters s and t stay in [-0.1, 1] and a span above `TMIN` = 1E-3 always has a midpoint different from both ends, a
+  NaN span fails `> TMIN`, and the recursion is about 22 levels deep, so nothing is thrown and no `StackOverflowError` can be caught); the three
+  `InternalError("no s/t progress!")` of `findIntersect` (the same reason); `Order3.refine`'s `if (false && ...)` block; and the debugging prints of
+  `compareTo`. The bisection fallback of `Order3.TforY` IS ported (it runs: the `order3-tfory` curve with a tiny `ycoeff3` reaches it). Cost if
+  wrong: a case that throws in Java would loop or return in ours; none was found by the fixture or a fuzz of about 10^7 curve pairs.
+- **L2-T2-3, `QuadCurve2D.ts` holds only `solveQuadratic`,** the one member `Order3` calls, because the class belongs to Task 3, which grows this
+  file and keeps the solver as it is. Cost: none if Task 2 merges before Task 3 starts; else a merge fix.
+- **L2-T2-4, `java.lang.InternalError` is a bridged exception** (`javaException`, as Task 1's exceptions) with Java's message; the numbers in
+  `backstepping from <a> to <b>` print JavaScript's way (`5`, Java `5.0`), masked as `#` in the fixture. Cost: another digit string in a message
+  nobody parses.
+- **L2-T2-5, `Curve.ulp` is a `DataView` implementation** on one module-level buffer (`Math.ulp` does not exist in JavaScript), checked against Java
+  for 0, subnormals, powers of two and the largest double. Cost: none known.
+- **L2-T2-6, what the L2-E record of Task 2 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-curve.test.mjs`: 567 of 5162 lines
+  differ, the list in the task's workspace): geom.js has no `accumulateExtremaBounds*` (495 lines); it throws a plain `Error` where Java throws
+  `IllegalPathStateException`, and `VirtualMachineError` for `InternalError`; its `fairlyClose` tolerance is `1.0E-10` where JDK 21 has `1E-8`
+  (the 38 `compareTo` and 22 `curve-refine-close` lines) and it has no `isFinite(y1)` return in `compareTo`, so it never leaves its search for a
+  curve ending at Infinity (those two lines are not run on it). Its solver and its path crossings agree with Java (0 of 137 and 0 of 44 lines) once
+  the harness gives it arrays it recognises (`Symbol.hasInstance` of its realm's `Array`) and `currentSegment$double_A`. Task 6 turns the
+  differences above into numbered defects. Cost: none, a record.
+
 
 ## Next: carried from the viewcontroller wave
 

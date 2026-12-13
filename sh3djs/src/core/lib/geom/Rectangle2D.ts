@@ -42,47 +42,11 @@ namespace java.awt.geom {
         /** The bitmask of outcode: the point is below the rectangle. */
         public static readonly OUT_BOTTOM: number = 8;
 
-        /** Sets <code>dest</code> to the intersection of two rectangles (a negative size when they do not meet). */
-        public static intersect(src1: Rectangle2D, src2: Rectangle2D, dest: Rectangle2D): void {
-            const x1 = Math.max(src1.getMinX(), src2.getMinX());
-            const y1 = Math.max(src1.getMinY(), src2.getMinY());
-            const x2 = Math.min(src1.getMaxX(), src2.getMaxX());
-            const y2 = Math.min(src1.getMaxY(), src2.getMaxY());
-            dest.setFrame(x1, y1, x2 - x1, y2 - y1);
-        }
-
-        /** Sets <code>dest</code> to the union of two rectangles. */
-        public static union(src1: Rectangle2D, src2: Rectangle2D, dest: Rectangle2D): void {
-            const x1 = Math.min(src1.getMinX(), src2.getMinX());
-            const y1 = Math.min(src1.getMinY(), src2.getMinY());
-            const x2 = Math.max(src1.getMaxX(), src2.getMaxX());
-            const y2 = Math.max(src1.getMaxY(), src2.getMaxY());
-            dest.setFrameFromDiagonal(x1, y1, x2, y2);
-        }
-
         /** Sets the location and size of this rectangle, from its coordinates or from another rectangle. */
         public abstract setRect(...args: [number, number, number, number] | [Rectangle2D]): void;
 
-        /** Returns a new rectangle, the intersection of this one and <code>r</code>. */
-        public abstract createIntersection(r: Rectangle2D): Rectangle2D;
-
-        /** Returns a new rectangle, the union of this one and <code>r</code>. */
-        public abstract createUnion(r: Rectangle2D): Rectangle2D;
-
-        /** Tells whether the line from (x1, y1) to (x2, y2), or a line, meets the interior of this rectangle or its border. */
-        public intersectsLine(...args: [number, number, number, number] | [Line2D]): boolean {
-            let x1: number;
-            let y1: number;
-            let x2: number;
-            let y2: number;
-            if (args.length === 4) {
-                [x1, y1, x2, y2] = args;
-            } else {
-                x1 = args[0].getX1();
-                y1 = args[0].getY1();
-                x2 = args[0].getX2();
-                y2 = args[0].getY2();
-            }
+        /** Tells whether the line from (x1, y1) to (x2, y2) meets the interior of this rectangle or its border. */
+        public intersectsLine(x1: number, y1: number, x2: number, y2: number): boolean {
             let out1: number;
             const out2 = this.outcode(x2, y2);
             if (out2 === 0) {
@@ -263,19 +227,7 @@ namespace java.awt.geom {
                 return new Rectangle2D.Float(this.x, this.y, this.width, this.height);
             }
 
-            /** Returns the intersection with <code>r</code>, a float rectangle when <code>r</code> is one, else a double one. */
-            public createIntersection(r: Rectangle2D): Rectangle2D {
-                const dest = r instanceof Rectangle2D.Float ? new Rectangle2D.Float() : new Rectangle2D.Double();
-                Rectangle2D.intersect(this, r, dest);
-                return dest;
-            }
 
-            /** Returns the union with <code>r</code>, a float rectangle when <code>r</code> is one, else a double one. */
-            public createUnion(r: Rectangle2D): Rectangle2D {
-                const dest = r instanceof Rectangle2D.Float ? new Rectangle2D.Float() : new Rectangle2D.Double();
-                Rectangle2D.union(this, r, dest);
-                return dest;
-            }
         }
 
         /** A rectangle whose location and size are doubles. */
@@ -337,19 +289,7 @@ namespace java.awt.geom {
                 return new Rectangle2D.Double(this.x, this.y, this.width, this.height);
             }
 
-            /** Returns the intersection with <code>r</code>, a double rectangle. */
-            public createIntersection(r: Rectangle2D): Rectangle2D {
-                const dest = new Rectangle2D.Double();
-                Rectangle2D.intersect(this, r, dest);
-                return dest;
-            }
 
-            /** Returns the union with <code>r</code>, a double rectangle. */
-            public createUnion(r: Rectangle2D): Rectangle2D {
-                const dest = new Rectangle2D.Double();
-                Rectangle2D.union(this, r, dest);
-                return dest;
-            }
         }
     }
 }

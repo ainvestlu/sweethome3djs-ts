@@ -199,16 +199,16 @@
   },
   "sh3djs/src/core/lib/geom/AffineTransform.ts": {
     "lines": {
-      "covered": 1265,
-      "total": 1265
+      "covered": 761,
+      "total": 761
     },
     "branches": {
-      "covered": 415,
-      "total": 418
+      "covered": 228,
+      "total": 231
     },
     "functions": {
-      "covered": 37,
-      "total": 37
+      "covered": 26,
+      "total": 26
     },
     "setAside": {
       "branches": {
@@ -232,8 +232,8 @@
   },
   "sh3djs/src/core/lib/geom/Curve.ts": {
     "lines": {
-      "covered": 938,
-      "total": 938
+      "covered": 940,
+      "total": 940
     },
     "branches": {
       "covered": 413,
@@ -331,16 +331,16 @@
   },
   "sh3djs/src/core/lib/geom/Line2D.ts": {
     "lines": {
-      "covered": 329,
-      "total": 329
+      "covered": 297,
+      "total": 297
     },
     "branches": {
-      "covered": 92,
-      "total": 96
+      "covered": 83,
+      "total": 87
     },
     "functions": {
-      "covered": 33,
-      "total": 33
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {
@@ -374,39 +374,6 @@
     "functions": {
       "covered": 5,
       "total": 5
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/NoninvertibleTransformException.ts": {
-    "lines": {
-      "covered": 39,
-      "total": 39
-    },
-    "branches": {
-      "covered": 3,
-      "total": 6
-    },
-    "functions": {
-      "covered": 0,
-      "total": 0
     },
     "setAside": {
       "branches": {
@@ -529,12 +496,12 @@
   },
   "sh3djs/src/core/lib/geom/Order3.ts": {
     "lines": {
-      "covered": 522,
-      "total": 522
+      "covered": 511,
+      "total": 511
     },
     "branches": {
-      "covered": 150,
-      "total": 153
+      "covered": 145,
+      "total": 148
     },
     "functions": {
       "covered": 27,
@@ -595,16 +562,16 @@
   },
   "sh3djs/src/core/lib/geom/Point2D.ts": {
     "lines": {
-      "covered": 164,
-      "total": 164
+      "covered": 140,
+      "total": 140
     },
     "branches": {
-      "covered": 34,
-      "total": 38
+      "covered": 30,
+      "total": 34
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
@@ -632,8 +599,8 @@
       "total": 66
     },
     "branches": {
-      "covered": 17,
-      "total": 20
+      "covered": 16,
+      "total": 19
     },
     "functions": {
       "covered": 2,
@@ -694,16 +661,16 @@
   },
   "sh3djs/src/core/lib/geom/Rectangle2D.ts": {
     "lines": {
-      "covered": 355,
-      "total": 355
+      "covered": 295,
+      "total": 295
     },
     "branches": {
-      "covered": 106,
-      "total": 112
+      "covered": 94,
+      "total": 100
     },
     "functions": {
-      "covered": 32,
-      "total": 32
+      "covered": 26,
+      "total": 26
     },
     "setAside": {
       "branches": {
@@ -727,16 +694,16 @@
   },
   "sh3djs/src/core/lib/geom/RectangularShape.ts": {
     "lines": {
-      "covered": 143,
-      "total": 143
+      "covered": 128,
+      "total": 128
     },
     "branches": {
-      "covered": 23,
-      "total": 26
+      "covered": 20,
+      "total": 23
     },
     "functions": {
-      "covered": 11,
-      "total": 11
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {

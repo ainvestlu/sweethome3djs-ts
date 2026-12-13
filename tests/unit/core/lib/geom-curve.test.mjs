@@ -7,12 +7,15 @@
 // Java reaches the orders by reflection (they are not public); here they are plain classes of the namespace.
 //
 // Not played, because nothing reaches them (ruling L2-T2-1): Curve.toString and controlPointString, round, signeddiffbits, diffbits, prev,
-// next; dXforT everywhere and dYforT of the orders 0 to 2; Order2.getCX0/getCY0 and Order3.getCX0..getCY1; accumulateCrossings (Task 4, with
-// Crossings). Ruling L2-T2-2: the debugging prints and the dead code of the Java are not ported.
+// next; dXforT everywhere and dYforT of the orders 0 to 2 and its derivatives other than the first; Order2.getCX0/getCY0 and
+// Order3.getCX0..getCY1; accumulateCrossings (Task 4, with Crossings); the unread parameters of refine, refineTforY and findIntersect; the
+// one-argument solveQuadratic. Ruling L2-T2-2: compareTo's try/catch, the "no s/t progress" errors, refine's `if (false && ...)` block and the
+// debugging prints cannot run or print nothing the callers see, and are not ported.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { loadGeom, loadOldGeom } from '../../support/geom.mjs';
 
 const page = loadGeom();
@@ -141,6 +144,11 @@ function playAll(lib, old) {
       this.index++;
     }
 
+    // geom.js calls the overload of a double[] by the name JSweet gives it
+    currentSegment$double_A(c) {
+      return this.currentSegment(c);
+    }
+
     currentSegment(c) {
       const s = this.coords[this.index];
       for (let j = 0; j < s.length; j++) {
@@ -175,11 +183,9 @@ function playAll(lib, old) {
     for (const t of triples) {
       p(() => {
         const eqn = t.slice();
-        const n1 = QuadCurve2D.solveQuadratic(eqn);
-        const eqn2 = t.slice();
-        const res = [7, 7, 7];
-        const n2 = QuadCurve2D.solveQuadratic(eqn2, res);
-        return `${n++} ${n1} ${hex(eqn)} | ${n2} ${hex(res)} ${hex(eqn2)}`;
+        const res = zeros(3).fill(7);
+        const n1 = QuadCurve2D.solveQuadratic(eqn, res);
+        return `${n++} ${n1} ${hex(res)} ${hex(eqn)}`;
       });
     }
   }
@@ -545,13 +551,7 @@ function playAll(lib, old) {
     }
     const c = o3(0, 0, 2, 2, 6, 8, 8, 10, 1);
     for (const t of [-1, 0, 0.3, 0.7, 1.2]) {
-      p(() => {
-        let s = '';
-        for (let deriv = 0; deriv < 5; deriv++) {
-          s += `${d(c.dYforT(t, deriv))} `;
-        }
-        return `dYforT ${d(t)} ${s.trim()}`;
-      });
+      p(() => `dYforT ${d(t)} ${d(old ? c.dYforT(t, 1) : c.dYforT(t))}`);
     }
     const rf = [[5, 0.5], [5, -0.5], [5, 1.2], [5, 0.4999], [0.001, 0.0001], [9.99, 0.99], [5, 0], [5, 1], [10, 1.0000001], [0, 0], [5, NaN]];
     for (const r of rf) {
@@ -868,15 +868,20 @@ test('QuadCurve2D, the stand-in for the class of Task 3, is abstract in Java: it
 test('L2-E: the old library played on every section of the fixture (a record, never a failure)', (t) => {
   const old = loadOldGeom();
   old.console = { info() {}, error() {}, log() {}, warn() {} };
+  // geom.js tells a double[] by `instanceof Array` of its own realm, so the arrays made here (another realm) are refused as an invalid
+  // overload: in its realm an Array is whatever Array.isArray says, which is the harness's change, not the library's
+  vm.runInContext('Object.defineProperty(Array, Symbol.hasInstance, { value: function (x) { return Array.isArray(x); } })', old);
   const oldPlayed = playAll(old, true);
   let total = 0;
   let different = 0;
+  const rows = [];
   for (const [name, lines] of fixture) {
     const theirs = oldPlayed.get(name);
     const diffs = [];
     lines.forEach((line, k) => {
       if (theirs[k] !== line) {
         diffs.push(k);
+        rows.push(`${name} line ${k + 1}\n  java: ${line}\n  old : ${theirs[k]}`);
       }
     });
     total += lines.length;
@@ -885,4 +890,7 @@ test('L2-E: the old library played on every section of the fixture (a record, ne
     t.diagnostic(`L2-E ${name}: ${diffs.length} of ${lines.length} lines differ${first.length > 0 ? `\n${first.join('\n')}` : ''}`);
   }
   t.diagnostic(`L2-E total: ${different} of ${total} lines differ`);
+  if (process.env.L2E_OUT) {
+    fs.writeFileSync(process.env.L2E_OUT, `${rows.join('\n')}\n\ntotal: ${different} of ${total} lines differ\n`);
+  }
 });
