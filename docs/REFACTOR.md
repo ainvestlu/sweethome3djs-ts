@@ -2094,6 +2094,31 @@ The rulings made writing the plan (each can be undone), copied from it, then the
 - **Fix wave scope.** One fix wave took F-A1 to F-A5, F-B1 to F-B6 and the triaged items of the two final reviews (defects 587 to 592,
   the amendment of 583, the cleanups, the documents); F-A6 was parked.
 
+### Close of the libraries wave, plan 1 (2026-12-13)
+
+Plan 1 ran from 2026-12-12 to 2026-12-13 (start e31d9f9, 40 commits before this closing one; the figures below were measured on the final tree).
+It replaced six of the eight vendored scripts of the page by our own strict TypeScript, each tested against its outside reference
+(L1-C): `jsXmlSaxParser.min.js` by `lib/xml/`, `jszip.min.js` by `lib/zip/` (read in the page, written in the recorder's worker,
+`dist/lib/zip.min.js`), `big.min.js` by `lib/decimal/` (`java.math.BigDecimal`, with its scale), `gl-matrix-min.js` by `lib/vecmath/`,
+`swingundo.js` by `lib/undo/` (`javax.swing.undo`) and `batik-svgpathparser.js` by `lib/svgpath/`. The wave also closed the
+external-entity hole of the XML reader (defect 565), bounded the zip reader (L1-F) and removed a regex built from a home's attribute
+(defect 588).
+
+- **Defects 565 to 592** (28; 583 amended by ruling F-B5), listed in `docs/FORK.md`; the call-site switch of a library fixed its defects in
+  one commit (ruling L1-X6), so some index rows name a shared commit. Items 35 (defect 566) and 63 (defect 567) of the carry list are
+  closed, with 60 (defect 579), and V3-T6-3 is superseded (defects 578 to 583).
+- **Tests:** `npm test` runs 4272 tests (4030 at the close of the audit pass, 2026-12-08, 62e3103; `npm run e2e` 11 as then).
+  `tests/unit/core/coverage.json` holds 147 files (the 111 model, io and viewcontroller files and the 36 files of `core/lib/`), all on
+  `sh3djs/strict-files.json`; the typing debt stays 0 `any`.
+- **Vendored files left:** two. `sh3djs/lib/vendor/geom.js` (1 080 158 bytes, `java.awt.geom` of OpenJDK 8) and `sh3djs/lib/stroke.min.js`
+  (65 252 bytes, OpenJDK 8's Pisces); they were eight at e31d9f9 (the six above and these two). The licence files of the removed ones stay
+  (L1-G).
+- **`sh3djs/dist/`:** 514 files and 9 257 122 bytes at e31d9f9, 509 files and 9 037 089 bytes at the close (`find sh3djs/dist -type f`); `bin/build`
+  does not print a size. `dist/lib/sweethome3d.min.js` is 1 976 652 bytes. `dist/lib/zip.min.js` is new (the worker's zip library).
+- **Order of the plan 2 work, then:** `geom.js` and `stroke.min.js` (one plan: `core.js` and `graphics2d.js` reach both, they interlock;
+  OpenJDK 21 strokes with Marlin, so the stroke's expected values need their own ruling), carrying the arc port of `SvgPathParser.Builder`
+  into `java.awt.geom` (L1-T8-2); then the page-code wave, then Steps 2 and 3.
+
 ### Carried by the libraries wave, plan 1
 
 - *(Plan 2, geom.)* Move `ArcIterator`, the rotation and the append that `SvgPathParser.Builder` ports from OpenJDK 21 into our
@@ -2110,8 +2135,8 @@ controllers), 14, 20-24, 27, 30-32, 36-38, 41, 42, 44, 46-59, 62, 64, 68-71, 75 
 43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close, 69-70 from its final review and 71-76 from plan 4's tasks. Item numbers
 are kept, since the other documents cite them; the line numbers of an open item are those of the tree at the wave's close (2026-12-07) unless the item says otherwise, so
 search for the text; a closed item keeps the lines of the plan that closed it (items 10, 11, 41 and 46 cite plan 2's and plan 3's lines, which later waves moved). No file is left (`npm run refactor:status`: 111 of 111 at stage 3): plan 4 took `PlanController` (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24, 38,
-41's three namespaces, 46's `PlanController` lines, 48, 59, 62, 64, 69, 71 and 75, and narrowed 42. Every controller, with its model floats, is done, and the audit pass ("The audit pass" above) closed the core's own items. What stays carried: page code (items 12, 13, 15-19, 25, 26, 28, 29, 33, 34, 39, 40, 43, 45, 60, 61, 65, 72-74), which waits for Steps 2 and 3, the vendored libraries
-(35, 63, 66), and item 67 (a Java identity hash's order, which a JS edition cannot reproduce: AP-A). Steps 2 and 3 are not part of this list.
+41's three namespaces, 46's `PlanController` lines, 48, 59, 62, 64, 69, 71 and 75, and narrowed 42. Every controller, with its model floats, is done, and the audit pass ("The audit pass" above) closed the core's own items. What stays carried: page code (items 12, 13, 15-19, 25, 26, 28, 29, 33, 34, 39, 40, 43, 45, 60, 61, 65, 72-74), which waits for the page-code wave and Steps 2 and 3, the vendored libraries
+(item 66, `geom.js` and `stroke.min.js`: plan 2 of the libraries wave; items 35 and 63 were closed by plan 1), and item 67 (a Java identity hash's order, which a JS edition cannot reproduce: AP-A). Steps 2 and 3 are not part of this list.
 Items 1, 2, 4, 6, 10, 11, 14, 15, 17 and 18 are also under `docs/FORK.md`, "Findings left unfixed"; the others are recorded here and
 in the earlier carry lists below. The batch-4 list further down is kept as history: each of its items is marked done in plan 4, closed
 by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rulings: clones copy their fields and share nothing

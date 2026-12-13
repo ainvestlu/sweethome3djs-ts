@@ -8202,6 +8202,24 @@ The user's rule (2026-12-12): every library is ours, no new dependency. Each lib
 - **vecmath** (`lib/vecmath/`, Task 7): the globals `mat3`, `mat4`, `vec2`, `vec3`, `vec4` and `quat`, the 56 functions the page calls, with gl-matrix 2.3.2's signatures (`out` first and returned, `Float32Array` storage, column-major). Replaces `gl-matrix-min.js` (gl-matrix 2.3.2). Reference: gl-matrix 2.3.2 itself (ruling L1-C; `tests/unit/fixtures/vecmath/values.txt`, 3191 calls compared bit for bit, the program in its `#` lines; get the vendored file with `git show e31d9f9:sh3djs/lib/gl-matrix-min.js`). Limit: one known library difference, not a defect: `mat4.fromTranslation(out, v)` with `out === v` (gl-matrix writes `out` before it reads `v`, ours reads `v` first); no page call site aliases them (the 8 sites pass a fresh `vec3.fromValues`). No defect: nothing the page does changed. Licence: `THIRDPARTY-LICENSE-GLMATRIX.TXT` stays in `licenses/` (L1-G) though the file no longer ships.
 - **svgpath** (`lib/svgpath/`, Task 8): `SvgPathParser.parse(text)` and `SvgPathParseException`, the cut-out shapes' path text read as Batik's `PathParser` and `AWTPathProducer` read it, with `ExtendedGeneralPath`'s arcs. Replaces `batik-svgpathparser.min.js` (the JSweet conversion of Batik 1.10). Reference: Batik's classes of the j4ts jar run on OpenJDK 21 (`tests/unit/fixtures/svgpath/paths.txt`, 2478 cases, bit for bit in the unit suite; ruling L1-T8-1 for the browser). Defects 584 to 586.
 
+### Vendored files after plan 1 (2026-12-13)
+
+| File | Ships? | Replaced by / why it stays |
+|---|---|---|
+| `jsXmlSaxParser.min.js` | no | `lib/xml/` (defects 565, 568 to 570) |
+| `jszip.min.js` | no | `lib/zip/` (defects 571 to 577); the worker imports `dist/lib/zip.min.js` |
+| `big.min.js` | no | `lib/decimal/` (defects 578 to 583) |
+| `gl-matrix-min.js` | no | `lib/vecmath/` (no defect) |
+| `lib/vendor/swingundo.js` | no | `lib/undo/` (defects 566, 567) |
+| `lib/vendor/batik-svgpathparser.js` (the Batik conversion) | no | `lib/svgpath/` (defects 584 to 586) |
+| `lib/vendor/geom.js` | yes | `java.awt.geom` of OpenJDK 8 (JSweet); plan 2 |
+| `lib/stroke.min.js` | yes | OpenJDK 8's Pisces stroker; plan 2 |
+
+Licences (ruling L1-G): no licence file was removed. `licenses/sweethome3djs/` still holds `THIRDPARTY-LICENSE-BIG-JS.TXT`,
+`THIRDPARTY-LICENSE-GLMATRIX.TXT`, `THIRDPARTY-LICENSE-JSXMLSAXPARSER.TXT`, `THIRDPARTY-LICENSE-JSZIP.TXT`, `THIRDPARTY-LICENSE-BATIK.TXT` and
+`THIRDPARTY-LICENSE-OPEN-JDK.TXT` (the last also covers `geom.js`), although the files they cover no longer ship: they record where the
+fork came from, and the build still copies `licenses/` to `dist/licenses/`.
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.

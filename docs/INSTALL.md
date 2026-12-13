@@ -32,7 +32,7 @@ What it does:
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
 2. `bin/lib/build-dist.mjs`: concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
-   `dist/lib/`; copies the files at the top of `sh3djs/lib/` (third-party minified libraries, `sweethome3djs.css`, images; a
+   `dist/lib/`; copies the files at the top of `sh3djs/lib/` (`stroke.min.js`, the one third-party minified library left, `sweethome3djs.css`, images; a
    folder other than `vendor/` there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 

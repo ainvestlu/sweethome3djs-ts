@@ -191,9 +191,9 @@ for-each's array or index), by the `<localN>` printed.
 
 ## Libraries (`sh3djs/src/core/lib/`)
 
-The libraries that used to be vendored (JSweet conversions of Java, JavaScript ports) are being rewritten as our own TypeScript, one
+The libraries that used to be vendored (JSweet conversions of Java, JavaScript ports) are rewritten as our own TypeScript, one
 folder per library under `sh3djs/src/core/lib/<library>/`, one public class or interface per file in the namespace Java gives it.
-Today: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`), `xml/`, `zip/`, `decimal/`, `vecmath/` and `svgpath/` (docs/FORK.md, "Our own libraries"). A library holds only the
+Libraries wave, plan 1 (2026-12-12 to 2026-12-13) did six: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`), `xml/`, `zip/`, `decimal/`, `vecmath/` and `svgpath/` (docs/FORK.md, "Our own libraries"); 36 files, each at 100 % in the coverage record. `npm test` ran 4272 tests at its close; `sh3djs/lib/vendor/geom.js` and `sh3djs/lib/stroke.min.js` are the vendored scripts left (plan 2). A library holds only the
 members the core and the page code reach, nothing more (no dead code), and no code of the original: it is written from the documented
 behaviour and checked against the reference.
 
