@@ -3002,7 +3002,7 @@ export function scriptSources({ tree = ROOT, at = null } = {}) {
   const read = at ? (p) => git(['show', `${at}:${p}`]) : (p) => readFileSync(join(tree, p), 'utf8');
   const list = at ? (dir) => git(['ls-tree', '--name-only', `${at}:${dir}`]).split('\n').filter(Boolean)
     : (dir) => readdirSync(join(tree, dir));
-  const tsconfig = JSON.parse(read('sh3djs/tsconfig.core.json'));
+  const tsconfig = JSON.parse(read('sh3djs/tsconfig.logic.json'));
   const tsFiles = tsconfig.files.map((f) => ({ path: 'sh3djs/' + f, text: read('sh3djs/' + f) }));
   const js = list('sh3djs/src').filter((f) => f.endsWith('.js')).sort().map((f) => ({ path: 'sh3djs/src/' + f, text: read('sh3djs/src/' + f) }));
   // the hand-written files the build ships: those bin/lib/build-dist.mjs names

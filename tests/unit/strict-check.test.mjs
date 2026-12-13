@@ -14,7 +14,7 @@ const BAD = 'sh3djs/src/core/model/Bad.ts';
 function tree(files) {
   const root = mkdtempSync(join(tmpdir(), 'strict-check-'));
   const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
-  put('sh3djs/tsconfig.core.json', JSON.stringify({ compilerOptions: { target: 'ES5', outFile: '.tsc-out/x.js', types: [] }, files: Object.keys(files).map((f) => f.slice('sh3djs/'.length)) }));
+  put('sh3djs/tsconfig.logic.json', JSON.stringify({ compilerOptions: { target: 'ES5', outFile: '.tsc-out/x.js', types: [] }, files: Object.keys(files).map((f) => f.slice('sh3djs/'.length)) }));
   for (const [rel, text] of Object.entries(files)) put(rel, text);
   return { root, put };
 }
@@ -36,7 +36,7 @@ test('listProblems: sorted, unique, every entry an existing core file', () => {
   assert.deepEqual(listProblems([BAD, GOOD], core), []);
   assert.match(listProblems([GOOD, BAD], core).join('\n'), /must be sorted/);
   assert.match(listProblems([BAD, BAD], core).join('\n'), /duplicate/);
-  assert.match(listProblems(['sh3djs/src/core/model/Nope.ts'], core).join('\n'), /Nope\.ts is not a core file/);
+  assert.match(listProblems(['sh3djs/src/core/model/Nope.ts'], core).join('\n'), /Nope\.ts is not a file of the logic project/);
   assert.match(listProblems('x', core).join('\n'), /must be an array/);
   assert.match(listProblems([3], core).join('\n'), /strings/);
 });
@@ -425,7 +425,7 @@ test('workerProblems: the worker config lists the core\'s zip files, the same on
   const { root, put } = tree({});
   const config = (files) => JSON.stringify({ compilerOptions: {}, files });
   try {
-    put('sh3djs/tsconfig.core.json', config(['src/core/lib/undo/U.ts', ...zip, 'src/core/model/M.ts']));
+    put('sh3djs/tsconfig.logic.json', config(['src/core/lib/undo/U.ts', ...zip, 'src/core/model/M.ts']));
     assert.deepEqual(workerProblems(root), []);
     put('sh3djs/tsconfig.worker.json', config(zip));
     assert.deepEqual(workerProblems(root), []);

@@ -27,7 +27,7 @@ Time on this machine: about 4 s. If a build fails half way, restore the committe
 
 What it does:
 
-1. `node_modules/.bin/tsc -p sh3djs/tsconfig.core.json --outFile <scratch>/SweetHome3D.js`: the core, in the order the config lists
+1. `node_modules/.bin/tsc -p sh3djs/tsconfig.logic.json --outFile <scratch>/SweetHome3D.js`: the core, in the order the config lists
    its files (global scripts, no modules). The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadCore, pageArray, plain } from '../support/core.mjs';
 
-const page = loadCore({ application: ['ShapeTools.js'] });
+const page = loadCore();
 const { ShapeTools } = page;
 
 const view = new DataView(new ArrayBuffer(4));

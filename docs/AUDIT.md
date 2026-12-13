@@ -42,7 +42,7 @@ What it reads:
   types, `java.lang`, type parameters to their bound), fields and return types (the call matcher uses them);
 - upstream's adapters at bb90e71, `SweetHome3DJSweetAdapter.java` and `SAXParserJSweetAdapter.java` (the factory stacks them with
   `SweetHome3DJava3DJSweetAdapter`, which only maps Java 3D types, outside the core);
-- the core's TypeScript in `sh3djs/tsconfig.core.json` order and every `sh3djs/src/*.js`, with the repo's TypeScript compiler
+- the core's TypeScript in `sh3djs/tsconfig.logic.json` order and every `sh3djs/src/*.js`, with the repo's TypeScript compiler
   API (one program, `allowJs`: the checker reads the JSDoc types of the hand-written files).
 
 Each class (the Java types of the 111 core files, nested types included) lists its non-private constructors and methods (a private

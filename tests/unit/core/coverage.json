@@ -1,4 +1,37 @@
 {
+  "sh3djs/src/ShapeTools.ts": {
+    "lines": {
+      "covered": 138,
+      "total": 138
+    },
+    "branches": {
+      "covered": 45,
+      "total": 45
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/io/HomeXMLExporter.ts": {
     "lines": {
       "covered": 1203,

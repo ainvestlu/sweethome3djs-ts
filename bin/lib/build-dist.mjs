@@ -1,7 +1,7 @@
 // bin/lib/build-dist.mjs: writes sh3djs/dist/ (committed) from the compiled core and the committed sources. Run by bin/build.
 //
 // Usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <zip.js> <scratch dir>
-//   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.core.json), a build intermediate outside the repo
+//   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.logic.json), a build intermediate outside the repo
 //   <zip.js>          the zip library alone compiled by tsc (sh3djs/tsconfig.worker.json), likewise: dist/lib/zip.min.js
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
@@ -25,10 +25,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SH3DJS = path.join(ROOT, 'sh3djs');
 const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 
-// The application, in order (applicationConcat): the compiled core, then these files of sh3djs/src
+// The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
   'scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js',
-  'ModelManager.js', 'ModelPreviewComponent.js', 'ShapeTools.js', 'HomeComponent3D.js', 'Object3DBranch.js',
+  'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js',
   'TextureManager.js', 'LengthUnit.js', 'UserPreferences.js', 'ResourceAction.js', 'PlanComponent.js', 'HomePane.js',
   'ContentDigestManager.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js', 'FurnitureCatalogListPanel.js',

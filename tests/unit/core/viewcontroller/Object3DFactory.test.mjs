@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js',
-  'Max3DSLoader.js', 'ModelManager.js', 'ModelPreviewComponent.js', 'ShapeTools.js', 'HomeComponent3D.js', 'Object3DBranch.js',
+  'Max3DSLoader.js', 'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'LengthUnit.js',
   'UserPreferences.js'] });
 const { Object3DBranchFactory, Home, Wall, Room, Polyline, DimensionLine, Group3D, Wall3D, Room3D, Polyline3D, DimensionLine3D } = page;

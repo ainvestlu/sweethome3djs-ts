@@ -41,6 +41,10 @@ Create `tests/unit/core/<folder>/<Class>.test.mjs` (the folder of the class unde
 `assert from 'node:assert/strict'`, and `loadCore` from `../../support/core.mjs`. Then run `npm run coverage:record` and commit the
 suite and the changed record together. No retries, skips, sleeps or `any`.
 
+A converted page file that holds logic (page-code wave: `sh3djs/src/<File>.ts`, listed in `sh3djs/tsconfig.logic.json` after the core) is compiled with
+the core, so `loadCore()` has it with no `application` option; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
+`tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`logicFiles` of `bin/lib/core-files.mjs`).
+
 ## Expected values
 
 An expected value comes from the Java the core was converted from, at commit bb90e71 (`git show
@@ -198,7 +202,7 @@ members the core and the page code reach, nothing more (no dead code). The plan-
 the documented behaviour and checked against the reference. `geom/` and `stroke/` are ports of OpenJDK's files and keep their licence headers.
 
 **`geom/` and `stroke/` (libraries wave plan 2, switched at Task 6, 2026-12-13).** `java.awt.geom` and `BasicStroke` with the Pisces stroker are
-our TypeScript in `sh3djs/src/core/lib/geom/` and `lib/stroke/`, compiled with the core (`tsconfig.core.json`) and tested through `loadCore()`;
+our TypeScript in `sh3djs/src/core/lib/geom/` and `lib/stroke/`, compiled with the core (`tsconfig.logic.json`) and tested through `loadCore()`;
 `geom.js` and `stroke.min.js` are deleted, and with them the staging (`tsconfig.geom.json`, `geom-globals.d.ts`, `support/geom.mjs`, `loadOldGeom`).
 Fixtures: `tests/unit/fixtures/geom/*.txt` (OpenJDK 21's output; their "#" lines hold the program) and `tests/unit/fixtures/stroke/strokes.txt`
 (the old script's output; its header gives the command: the four files it reads are taken from commit 52deb7c with `git archive`, no worktree and no `npm ci`). Defects of the switch:
@@ -208,7 +212,7 @@ Fixtures: `tests/unit/fixtures/geom/*.txt` (OpenJDK 21's output; their "#" lines
 Adding a library:
 
 1. The files go in `sh3djs/src/core/lib/<library>/`, each starting with the licence header of the existing ones, and are listed at the
-   top of `sh3djs/tsconfig.core.json` (before `types/` and the core, base classes before subclasses). They are global scripts compiled
+   top of `sh3djs/tsconfig.logic.json` (before `types/` and the core, base classes before subclasses). They are global scripts compiled
    with the core; remove the vendored script, its `<script>` line in `dev/index.html`, its entry in `bin/lib/build-dist.mjs` and its
    `SOURCES` entry in `tests/unit/support/core.mjs`, and its declaration file in `types/`.
 2. Every file is on `sh3djs/strict-files.json` (sorted) from the commit that creates it, at 100 % lines, branches and functions (the

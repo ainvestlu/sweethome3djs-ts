@@ -7,7 +7,7 @@
 // needs one of the hand-written sources that follow (UserPreferences.js, the abstract preferences every controller takes) asks
 // for it by name (loadCore's application option), and the harness runs those files after the core, in their page order.
 //
-// The core is compiled by tsc from sh3djs/tsconfig.core.json, exactly as bin/build compiles it, plus --sourceMap, into
+// The core is compiled by tsc from sh3djs/tsconfig.logic.json, exactly as bin/build compiles it, plus --sourceMap, into
 // .test-build/ (git-ignored): the JavaScript is the same, with a sourceMappingURL comment at its end, and the file is run
 // under its absolute path so that c8 maps its coverage back to each .ts file. .c8rc.json includes only that compiled file:
 // c8 then reports every .ts file of its source map (sh3djs/src/core/**/*.ts) and nothing else. (Including the .ts files
@@ -27,7 +27,7 @@
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
 //   pageObject(page, entries), pageError(page, message), pageErrorClass(page) an Object (a Java Map) and an Error made in the page's realm
 //
-// loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.core.json and of every
+// loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.logic.json and of every
 // file it lists with the one written at compile time).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -39,7 +39,7 @@ import { installBrowserStubs } from './browser-stubs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SH3DJS = path.join(ROOT, 'sh3djs');
-const TSCONFIG = path.join(SH3DJS, 'tsconfig.core.json');
+const TSCONFIG = path.join(SH3DJS, 'tsconfig.logic.json');
 const PAGE = path.join(ROOT, 'dev', 'index.html');
 const TSC = path.join(ROOT, 'node_modules', '.bin', 'tsc');
 export const TEST_BUILD = path.join(ROOT, '.test-build');
