@@ -172,7 +172,7 @@ fixes them, each with a failing test first. Under the checkpoint's 15: the plan 
 Not live (listed, not counted): `sh3djs/src/viewHome.js`, in `HomePreviewComponent`, `new HomeController3D(home, previewComponent.preferences)`: no
 branch takes 2 arguments (the Java constructors take 5 and 6). `viewHome.js` is upstream's viewer entry, built for the
 SweetHome3DJSViewer target, where the adapter erases the 6-argument constructor and the remaining one is not dispatched; this
-fork's build does not ship it (`bin/lib/build-dist.mjs`). It would throw if it were ever loaded with this build.
+fork's build does not ship it (`bin/lib/build-dist.mjs`). It would throw if it were ever loaded with this build. (The file was deleted in the page-code wave, plan 1, Task 4, and with it this entry.)
 
 **The matcher finds the wizard defect.** On the sources before Task 4's fix, `node bin/lib/java-signatures.mjs --report --at 479ebf4`
 reports, besides the five above, `ImportedFurnitureWizardController.ts:689` `new CatalogDoorOrWindow(this.getName(), this.getIcon(),
