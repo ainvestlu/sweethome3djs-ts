@@ -613,3 +613,33 @@ test('a worker that throws while it saves is reported by homeError, and its list
   assert.equal(told, 'error Uncaught ZipException: zip: too much');
   assert.deepEqual(workers[0].listeners, { message: [], error: [] });
 });
+
+test('a worker whose script failed to load (an error event with no message) is reported by plain text, not by the event (defect 590)', async () => {
+  const savePage = newPage(true);
+  const workers = [];
+  savePage.Worker = class {
+    constructor() {
+      this.listeners = { message: [], error: [] };
+      workers.push(this);
+    }
+
+    addEventListener(name, listener) {
+      this.listeners[name].push(listener);
+    }
+
+    removeEventListener(name, listener) {
+      this.listeners[name] = this.listeners[name].filter((candidate) => candidate !== listener);
+    }
+
+    postMessage() {}
+    terminate() {}
+  };
+  savePage.URL = { createObjectURL: () => 'blob:worker' };
+  savePage.document.getElementById = () => null;
+  const told = await new Promise((resolve) => {
+    new savePage.HomeRecorder({ writeDataType: 'uint8array', writeHomeWithWorker: true }).writeHome(new savePage.Home(250), 'worker.sh3x',
+      { homeSaved: () => resolve('saved'), homeError: (status, error) => resolve(`${status}<br>${error}`) });
+    workers[0].listeners.error[0]({ type: 'error' });
+  });
+  assert.equal(told, "worker<br>The worker's script could not be loaded");
+});

@@ -668,7 +668,8 @@ HomeRecorder.prototype.writeHomeToZip = function(home, homeName, homeContents, s
         recorder.writeHomeWorker.removeEventListener("message", workerListener);
         recorder.writeHomeWorker.removeEventListener("error", workerErrorListener);
         if (observer.homeError !== undefined) {
-          observer.homeError(ev, ev.message);
+          // A script that failed to load is a plain Event, which has no message
+          observer.homeError("worker", ev.message !== undefined ? ev.message : "The worker's script could not be loaded");
         }
       };
     var workerListener = function(ev) {

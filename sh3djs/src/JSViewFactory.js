@@ -2091,7 +2091,7 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
     descriptionInput.value = controller.getDescription() != null ? controller.getDescription() : "";
     priceInput.setValue(this.controller.getPrice());
     if (this.controller.getValueAddedTaxPercentage()) {
-      // HomeFurniturePanel.java:333 at bb90e71: multiply(hundred), a BigDecimal, then the spinner's double
+      // HomeFurniturePanel.java:325 at bb90e71 (the initial value; :333 is the listener below): multiply(hundred), a BigDecimal, then the spinner's double
       valueAddedTaxPercentageInput.setValue(this.controller.getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue());
     }
 
