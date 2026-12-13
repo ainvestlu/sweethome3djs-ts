@@ -21,7 +21,7 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
     tests/unit/ node:test unit tests (the core's suites, the harness, the typing-debt counter, the coverage record)
     docs/      FORK.md, INSTALL.md, TYPING.md, TESTING.md, AUDIT.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
 
-Steps 1, 1b and 1c (fork, build, Java removal, core unit tests) are done; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
+Steps 1, 1b and 1c (fork, build, Java removal, core unit tests) are done; Steps 2 and 3 (integration into a host application, kept private; a custom interface) are pending (`CLAUDE.md`).
 
 ## Commands
 

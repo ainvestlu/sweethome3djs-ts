@@ -192,7 +192,7 @@ names the input in warnings.
 
 ## TypeScript 5.9.3 (2026-11-22)
 
-Since this step the core compiles with TypeScript 5.9.3 (`typescript` 5.9.3, an exact devDependency, a pinned exact version; 3.7.4 is gone from `package.json`) with `target` ES5 (it was ES3), still non-strict. Not a newer
+Since this step the core compiles with TypeScript 5.9.3 (`typescript` 5.9.3, an exact devDependency, the same pin as the host application; 3.7.4 is gone from `package.json`) with `target` ES5 (it was ES3), still non-strict. Not a newer
 target: the hand-written JS calls converted constructors as plain functions (`UserPreferences.call(this, ...)`,
 `HomeController.call(this, ...)`, `FurnitureCatalog.call(this)`, ...), which native classes refuse.
 

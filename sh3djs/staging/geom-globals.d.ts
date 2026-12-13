@@ -10,24 +10,16 @@ declare namespace System {
     function arraycopy(src: number[] | Float32Array, srcOff: number, dst: number[] | Float32Array, dstOff: number, size: number): void;
 }
 
+declare class IllegalArgumentException extends Error {
+    public constructor(message?: string);
+}
+
 interface Math {
     fround(x: number): number;
+    toRadians(angdeg: number): number;
+    toDegrees(angrad: number): number;
 }
 
 interface ObjectConstructor {
     assign<T extends object, U>(target: T, source: U): T & U;
-}
-
-declare namespace java.awt.geom {
-    /**
-     * Task 3's class, of which Area.getPathIterator(at, flatness) calls the constructor: this declaration (and its test's stand-in) goes
-     * when the real class joins the staged build.
-     */
-    class FlatteningPathIterator implements PathIterator {
-        public constructor(src: PathIterator, flatness: number);
-        public getWindingRule(): number;
-        public isDone(): boolean;
-        public next(): void;
-        public currentSegment(coords: PathCoordinates): number;
-    }
 }

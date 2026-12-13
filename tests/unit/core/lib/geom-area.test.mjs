@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadGeom, loadOldGeom } from '../../support/geom.mjs';
 
 const page = loadGeom();
 
@@ -66,16 +66,12 @@ const hex = (...a) => a.flat().map(d).join(' ');
 const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16);
 const bit = (b) => (b ? '1' : '0');
 
-/** The Java classes this program expects an exception to be one of: the one the exception lists is the one printed. */
-const JAVA_EXCEPTIONS = ['java.util.NoSuchElementException', 'java.lang.InternalError', 'java.lang.NullPointerException'];
-
 /** What a computation returns, or what it throws: `threw <class>: <message>` with every number replaced by # (Java and JavaScript print numbers differently). */
 function safe(run) {
   try {
     return run();
   } catch (ex) {
-    const named = ex.__classes ? JAVA_EXCEPTIONS.find((name) => ex.__classes.includes(name)) : undefined;
-    return `threw ${named ?? ex.name}: ${String(ex.message).replace(/-?[0-9]+(\.[0-9]+)?(E-?[0-9]+)?/g, '#')}`;
+    return `threw ${javaClassOf(ex)}: ${String(ex.message).replace(/-?[0-9]+(\.[0-9]+)?(E-?[0-9]+)?/g, '#')}`;
   }
 }
 
@@ -630,6 +626,30 @@ function playAll(lib, old) {
     }
   }
 
+  section('iterator-flat');
+  for (const name of input.tested) {
+    for (const x of ['', 'R 0.5235987755982988']) {
+      for (const flatness of [0.25, 0.01, 1e-6]) {
+        p(() => {
+          const a = byName(name);
+          const at = x === '' ? null : xform(x);
+          const it = old ? a.getPathIterator$java_awt_geom_AffineTransform$double(at, flatness) : a.getPathIterator(at, flatness);
+          const c = new Array(6).fill(0);
+          let s = `w${it.getWindingRule()}`;
+          while (!it.isDone()) {
+            const t = it.currentSegment(c);
+            s += ` | ${t}`;
+            for (let i = 0; i < 2 * segmentPoints(t); i++) {
+              s += ` ${d(c[i])}`;
+            }
+            it.next();
+          }
+          return `${name} | ${x} | ${d(flatness)} | ${s.length > 600 ? `sha ${sha(s)}` : s}`;
+        });
+      }
+    }
+  }
+
   section('iterator');
   for (const name of input.tested) {
     for (const x of ['', 'T 1.5 -2', 'S 2 3', 'R 0.5235987755982988']) {
@@ -732,24 +752,6 @@ test('L2-E: the old library played on every section of the fixture (a record, ne
   if (process.env.L2E_OUT) {
     fs.writeFileSync(process.env.L2E_OUT, `${rows.join('\n')}\n\ntotal: ${different} of ${total} lines differ\n`);
   }
-});
-
-test('Area.getPathIterator(at, flatness) flattens its outline through FlatteningPathIterator (Task 3\'s class: a stand-in here, until it joins the staged build)', () => {
-  const lib = loadGeom();
-  const calls = [];
-  lib.java.awt.geom.FlatteningPathIterator = class {
-    constructor(source, flatness) {
-      calls.push([source, flatness]);
-    }
-  };
-  const { Area, Rectangle2D } = lib.java.awt.geom;
-  const area = new Area(new Rectangle2D.Double(0, 0, 2, 2));
-  const flat = area.getPathIterator(null, 0.25);
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0][1], 0.25);
-  assert.equal(calls[0][0].constructor.__class, 'java.awt.geom.AreaIterator');
-  assert.ok(flat instanceof lib.java.awt.geom.FlatteningPathIterator);
-  assert.equal(calls[0][0].constructor, area.getPathIterator(null).constructor);
 });
 
 // L2-T4-3: the one throw no input reaches (AreaOp.java:304, "backstepping to <yrange[1]> from <yrange[0]>"): a comparison that answers a

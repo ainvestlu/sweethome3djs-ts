@@ -13,7 +13,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadGeom, loadOldGeom } from '../../support/geom.mjs';
 
 const page = loadGeom();
 const Float32 = vm.runInContext('Float32Array', page);
@@ -79,7 +79,7 @@ function thrown(run) {
       run();
       return 'nothing';
     } catch (ex) {
-      return `${ex.__classes ? ex.__classes[1] : ex.constructor.name}: ${ex.message}`;
+      return `${javaClassOf(ex)}: ${ex.message}`;
     }
   }
 
