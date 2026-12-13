@@ -1,7 +1,7 @@
 # sweethome3djs-ts: project rules
 
 A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Home 3D 7.5 (GPL v2+; the Java core was converted once to TypeScript). Own repo, standalone
-(inside a host repository it may be git-ignored). Spec: `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
+(inside another repository it may be git-ignored). Spec: `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
 
 ## Rules
 - **One-time fork.** No upstream tracking or merging; imported once, sources and checksums in `docs/FORK.md`. Keep every upstream
