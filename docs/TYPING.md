@@ -68,7 +68,7 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   (`IllegalHomonymException`) takes the prototype of the class built back from `super(...)` and splices its Java class into `__classes`.
   Before item 57 four of them were plain functions (`function IllegalArgumentException(message) { this.message = message; }`: no `stack`,
   not an `Error`, `String(e)` was `[object Object]`), and `NullPointerException`, which nothing threw (a Java
-  NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `java.lang.InternalError` is made by `javaException` as well,
+  NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `GeomInternalError` (Java's `java.lang.InternalError`) is made by `javaException` as well,
   in `sh3djs/src/core/lib/geom/GeomInternalError.ts` (the Java class `java.awt.geom` throws).
 - **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.logic.json` targets ES5 with the ES5 library, so
   the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions

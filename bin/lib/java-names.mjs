@@ -154,12 +154,15 @@ export const RULED_NAMES = { 'java.awt.geom.Path2D': 'GeomPath2D', 'sun.awt.geom
  */
 export function libraryDeclarations(root, names) {
   const out = new Map();
-  // a family whose wrappers are gone declares its classes at the top level of its files: the qualified name is the Java one the table maps to
-  const javaOf = new Map(Object.entries(names).map(([java, name]) => [name, java]));
+  // a family whose wrappers are gone declares its classes at the top level of its files: the qualified name is the Java one the table maps to,
+  // looked up among the entries of the file's own family (two families may map to one TS name: that is a collision, not one declaration)
+  const javaOfFamily = (family) => new Map(Object.entries(names).filter(([java]) => familyOf(java) === family).map(([java, name]) => [name, java]));
   for (const f of javaNameFiles(root)) {
     if (!FLATTENED_DIRS.some((d) => f.startsWith(d))) continue;
+    const javaOf = javaOfFamily(/lib\/(\w+)\//.exec(f)[1] === 'decimal' ? 'undo' : /lib\/(\w+)\//.exec(f)[1]);
+    const seen = new Set(); // one file declares a name once (a class and its merged namespace); two files declaring it are two declarations
     const sf = ts.createSourceFile(f, readFileSync(join(root, f), 'utf8'), ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
-    const declare = (name, path) => { const q = path.length === 0 && javaOf.has(name) && javaOf.get(name) !== name ? javaOf.get(name) : [...path, name].join('.'); if (!out.has(q)) out.set(q, { file: f, qualified: q, name }); };
+    const declare = (name, path) => { const q = path.length === 0 && javaOf.has(name) && javaOf.get(name) !== name ? javaOf.get(name) : [...path, name].join('.'); if (!seen.has(q)) { seen.add(q); out.set(f + ' ' + q, { file: f, qualified: q, name }); } };
     const walkBlock = (statements, path) => {
       for (const st of statements) {
         if (ts.isModuleDeclaration(st)) walkModule(st, path);

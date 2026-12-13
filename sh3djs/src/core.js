@@ -1525,7 +1525,7 @@ Long.parse = function(text, radix) {
  * transformed or not, to a <code>GeneralPath</code>: java.awt.geom's <code>RectIterator</code> and <code>EllipseIterator</code> compute
  * each point of their segments as a float (<code>currentSegment(float[])</code>: the corner plus the size, in floats, for a rectangle;
  * <code>(float)(x + ctrl * w)</code> for an ellipse's curves) before the transform, the transform's result is a float again, and the
- * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. the page's old geom.js (deleted at the switch) did all three in doubles; our <code>Path2D.Float</code> now does them as Java does, and this bridge
+ * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. the page's old geom.js (deleted at the switch) did all three in doubles; our <code>GeomPath2D.Float</code> now does them as Java does, and this bridge
  * reproduces the same until the page-code wave. Each returns a <code>GeneralPath</code> holding Java's float points, an empty one for a negative width or height (the
  * iterators are done at once then: <code>w &lt; 0 || h &lt; 0</code>). <code>spanningRectangle</code> returns the
  * <code>Rectangle2D.Float</code> itself that Java builds from two corners, its four fields floats as Java stores them.

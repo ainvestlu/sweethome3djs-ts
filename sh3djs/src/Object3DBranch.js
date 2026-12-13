@@ -20,7 +20,6 @@
 
 // Requires scene3d.js
 //          ShapeTools.js
-//          geom.js
 
 /**
  * Root of a 3D branch that matches a home object. 

@@ -670,6 +670,7 @@ test('the geometry classes are plain globals: Area, GeomPath2D, AreaCurve and Ge
   assert.equal(member(page, 'java', 'lang', 'InternalError'), undefined);
 });
 
+// no earlier test builds a GeneralPath from a capacity (the fixture's path-growth section only grows one): the points are made up
 test('new GeneralPath(WIND_NON_ZERO, 4) is an empty single-precision path with that winding rule, as before the rename', () => {
   const { GeneralPath, GeomPath2D, PathIterator } = page;
   const path = new GeneralPath(GeomPath2D.WIND_NON_ZERO, 4);

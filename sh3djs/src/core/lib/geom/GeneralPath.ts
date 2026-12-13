@@ -25,7 +25,7 @@
 // java.awt.geom.GeneralPath: our TypeScript port of OpenJDK 21's class for sweethome3djs-ts (libraries wave, plan 2; the reference is tests/unit/fixtures/geom/).
 /**
  * The <code>GeneralPath</code> class represents a geometric path constructed from straight lines, and quadratic and cubic Bézier curves. It is
- * <code>Path2D.Float</code> under the name the page and the core use: its constructors are those of <code>Path2D.Float</code>.
+ * <code>GeomPath2D.Float</code> under the name the page and the core use: its constructors are those of <code>GeomPath2D.Float</code>.
  */
 class GeneralPath extends GeomPath2D.Float {
     public static readonly __class: string = "java.awt.geom.GeneralPath";

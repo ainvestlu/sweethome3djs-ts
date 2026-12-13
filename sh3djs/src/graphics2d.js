@@ -702,7 +702,7 @@ AbstractAction.LARGE_ICON_KEY = "SwingLargeIconKey";
 /**
  * Unsupported operation. Subclasses should override this method if they want
  * to associate a real action to this class.
- * @param {event.ActionEvent} ev
+ * @param {java.awt.event.ActionEvent} ev
  */
 AbstractAction.prototype.actionPerformed = function(ev) {
   throw new UnsupportedOperationException();

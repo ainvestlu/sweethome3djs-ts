@@ -1987,7 +1987,7 @@ PlanComponent.createCustomCursor = function(name, defaultCursor) {
 
 /**
  * Returns the preferred size of this component in actual screen pixels size.
- * @return {Dimension}
+ * @return {java.awt.Dimension}
  */
 PlanComponent.prototype.getPreferredSize = function() {
   var insets = this.getInsets();
@@ -2474,7 +2474,7 @@ PlanComponent.prototype.paintComponent = function(g2D) {
  * Returns the print preferred scale of the plan drawn in this component
  * to make it fill <code>pageFormat</code> imageable size.
  * @param {Graphics2D} g
- * @param {print.PageFormat} pageFormat
+ * @param {java.awt.print.PageFormat} pageFormat
  * @return {number}
  */
 PlanComponent.prototype.getPrintPreferredScale = function(g, pageFormat) {
@@ -3423,7 +3423,7 @@ PlanComponent.prototype.paintText = function(g2D, selectableClass, text, style, 
  * @param {Object[]} items
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {BasicStroke} selectionOutlineStroke
+ * @param {java.awt.BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -3772,7 +3772,7 @@ PlanComponent.prototype.fillAndDrawWallsArea = function(g2D, area, planScale, fi
  * @param {Object[]} items
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {BasicStroke} selectionOutlineStroke
+ * @param {java.awt.BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -4428,7 +4428,7 @@ PlanComponent.prototype.paintFurnitureName = function(g2D, furniture, selectedIt
  * @param {Object[]} items
  * @param {Level} level 
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {BasicStroke} selectionOutlineStroke
+ * @param {java.awt.BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -4591,7 +4591,7 @@ PlanComponent.prototype.paintPieceOfFurnitureIcon = function(g2D, piece, icon, p
  * @param {Graphics2D} g2D
  * @param {HomePieceOfFurniture} piece
  * @param {Object} pieceShape2D
- * @param {BasicStroke} pieceBorderStroke
+ * @param {java.awt.BasicStroke} pieceBorderStroke
  * @param {number} planScale
  * @param {string} backgroundColor
  * @param {string} foregroundColor
@@ -4863,9 +4863,9 @@ PlanComponent.prototype.paintArrow = function(g2D, point, angle, arrowStyle, thi
  * @param {Object[]} selectedItems
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {BasicStroke} selectionOutlineStroke
+ * @param {java.awt.BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
- * @param {BasicStroke} extensionLineStroke
+ * @param {java.awt.BasicStroke} extensionLineStroke
  * @param {number} planScale
  * @param {string} backgroundColor
  * @param {string} foregroundColor
@@ -5110,7 +5110,7 @@ PlanComponent.prototype.paintDimensionLineResizeIndicators = function(g2D, dimen
  * @param {Object[]} selectedItems
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {BasicStroke} selectionOutlineStroke
+ * @param {java.awt.BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -5210,7 +5210,7 @@ PlanComponent.prototype.paintCompass = function(g2D, selectedItems, planScale, f
  * @param {Graphics2D} g2D
  * @param {Object[]} items
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {BasicStroke} selectionOutlineStroke
+ * @param {java.awt.BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -5277,10 +5277,10 @@ PlanComponent.prototype.paintCompassIndicators = function(g2D, compass, indicato
  * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {BasicStroke} feedbackStroke
+ * @param {java.awt.BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {BasicStroke} pointStroke
+ * @param {java.awt.BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintWallAlignmentFeedback = function(g2D, alignedWall, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5402,7 +5402,7 @@ PlanComponent.prototype.getViewedItems = function(homeItems, level, otherLevelIt
  * @param {string|CanvasPattern} feedbackPaint
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {BasicStroke} pointStroke
+ * @param {java.awt.BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintPointFeedback = function(g2D, locationFeedback, feedbackPaint, planScale, pointPaint, pointStroke) {
@@ -5447,10 +5447,10 @@ PlanComponent.prototype.equalsWallPoint = function(x, y, wall) {
  * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {BasicStroke} feedbackStroke
+ * @param {java.awt.BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {BasicStroke} pointStroke
+ * @param {java.awt.BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5538,10 +5538,10 @@ PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, 
  * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {BasicStroke} feedbackStroke
+ * @param {java.awt.BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {BasicStroke} pointStroke
+ * @param {java.awt.BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintDimensionLineAlignmentFeedback = function(g2D, alignedDimensionLine, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5721,7 +5721,7 @@ PlanComponent.prototype.paintAngleFeedback = function(g2D, center, point1, point
  * @param {Graphics2D} g2D
  * @param {Object[]} selectedItems
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {Stroke} selectionOutlineStroke
+ * @param {java.awt.Stroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} backgroundColor
@@ -6427,7 +6427,7 @@ PlanComponent.PieceOfFurnitureTopViewIcon.prototype.setIcon = function(image) {
 /**
  * Creates a plan icon proxy for a <code>piece</code> of furniture.
  * @param {HomePieceOfFurniture} piece an object containing a plan icon content
- * @param {Component} waitingComponent a waiting component. If <code>null</code>, the returned icon will
+ * @param {java.awt.Component} waitingComponent a waiting component. If <code>null</code>, the returned icon will
  * be read immediately in the current thread.
  * @constructor
  * @extends PlanComponent.PieceOfFurnitureTopViewIcon

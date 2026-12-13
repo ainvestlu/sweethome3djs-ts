@@ -170,6 +170,11 @@ test('after the geometry family\'s rename no flattened name collides; the check 
   // a stroke class given the DOM's name or a browser global's name is found
   const clashes = flattenedNameCollisions(undefined, { ...TS_NAMES, 'sun.java2d.pisces.Curve': 'Path2D', 'sun.java2d.pisces.Dasher': 'InternalError' });
   assert.deepEqual(clashes.map((c) => c.name), ['InternalError', 'Path2D']);
+  // two classes of two families that end with one name are two declarations, whichever family's name came last in the table
+  for (const name of ['Area', 'AreaCurve']) {
+    const twice = flattenedNameCollisions(undefined, { ...TS_NAMES, 'sun.java2d.pisces.Curve': name });
+    assert.deepEqual(twice.map((c) => [c.name, c.where]), [[name, ['another flattened name']]]);
+  }
   assert.deepEqual(clashes.find((c) => c.name === 'Path2D').where, ['lib.dom.d.ts', 'lib.webworker.d.ts']);
   assert.deepEqual(clashes.find((c) => c.name === 'InternalError').where, ['a browser global']);
   const cli = spawnSync(process.execPath, [SCRIPT, '--collisions'], { encoding: 'utf8' });
