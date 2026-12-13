@@ -600,7 +600,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         const previousPoint = [0, 0];
         const point = [0, 0];
         let length = 0;
-        for (const it: java.awt.geom.PathIterator = this.getPolylinePath().getPathIterator(null, 0.1); !it.isDone(); it.next()) {
+        for (const it = this.getPolylinePath().getPathIterator(null, 0.1); !it.isDone(); it.next()) {
             const segmentType = it.currentSegment(point);
             // Java reads each point with currentSegment(float[]) and sums the length in a float (defect 138)
             point[0] = Math.fround(point[0]);

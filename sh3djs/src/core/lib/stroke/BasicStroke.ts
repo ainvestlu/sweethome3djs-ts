@@ -29,11 +29,11 @@
  * one, as stroke.min.js converted it: ruling L2-C). Everything it holds is a double, as stroke.min.js's, where Java keeps floats.
  */
 namespace java.awt {
-    /** Gives what the stroker emits to a <code>Path2D.Float</code>, which rounds each coordinate to a float. */
+    /** Gives what the stroker emits to a <code>Path2D.Double</code>, which keeps each coordinate a double. */
     class Path2DConsumer implements sun.awt.geom.PathConsumer2D {
-        private readonly p2d: geom.Path2D.Float;
+        private readonly p2d: geom.Path2D.Double;
 
-        public constructor(p2d: geom.Path2D.Float) {
+        public constructor(p2d: geom.Path2D.Double) {
             this.p2d = p2d;
         }
 
@@ -148,13 +148,13 @@ namespace java.awt {
         }
 
         /**
-         * Returns the outline of the area the pen covers while it follows the outline of <code>s</code>, as a <code>Path2D.Float</code>. Java goes
+         * Returns the outline of the area the pen covers while it follows the outline of <code>s</code>, as a <code>Path2D.Double</code> (OpenJDK 21 gives doubles too). Java goes
          * through <code>RenderingEngine</code> and <code>PiscesRenderingEngine.strokeTo</code>, whose transform, normalisation and thin-line branches
          * are not reached with the null transform used here (ruling L2-T5-1); what is left is the chain of the stroker (behind the dasher when there is
          * a dash pattern) fed with the segments of <code>s</code> as doubles.
          */
         public createStrokedShape(s: Shape): Shape {
-            const p2d = new geom.Path2D.Float();
+            const p2d = new geom.Path2D.Double();
             let pc2d: sun.awt.geom.PathConsumer2D = new sun.java2d.pisces.Stroker(new Path2DConsumer(p2d), this.width, this.cap, this.join, this.miterlimit);
             if (this.dash != null) {
                 pc2d = new sun.java2d.pisces.Dasher(pc2d, this.dash, this.dashPhase);

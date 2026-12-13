@@ -1547,7 +1547,7 @@ var Path2DFloat = {}
  */
 Path2DFloat.transformed = function(coordinates, transform) {
   if (transform != null) {
-    transform.transform$double_A$int$double_A$int$int(coordinates, 0, coordinates, 0, coordinates.length / 2);
+    transform.transform(coordinates, 0, coordinates, 0, coordinates.length / 2);
   }
   for (var i = 0; i < coordinates.length; i++) {
     coordinates[i] = Math.fround(coordinates[i]);

@@ -625,7 +625,7 @@ class RoomController implements Controller {
         const currentPathPoints: number[][] = [];
         for (const it = area.getPathIterator(null); !it.isDone();) {
             const roomPoint: number[] = [0, 0];
-            const segment: number = it.currentSegment(roomPoint);
+            const segment = it.currentSegment(roomPoint);
             roomPoint[0] = Math.fround(roomPoint[0]); // a float[] holds floats
             roomPoint[1] = Math.fround(roomPoint[1]);
             switch (segment) {

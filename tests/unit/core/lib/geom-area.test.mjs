@@ -1,7 +1,7 @@
 // Unit tests of java.awt.geom.Area, in our own TypeScript, with the machinery under it (sun.awt.geom.AreaOp, Edge, CurveLink, ChainEnd and
 // Crossings), sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 4). The expected values are what OpenJDK 21 prints:
 // tests/unit/fixtures/geom/area.txt, whose "#" lines are the Java program (docs/TESTING.md, "The OpenJDK 21 harness"). playAll() below plays
-// the same program on the staged TypeScript classes (loadGeom(): the build of sh3djs/tsconfig.geom.json, ruling L2-A), section by section, and
+// the same program on our TypeScript classes (loadCore(): the compiled core), section by section, and
 // each test compares one section with the fixture's. The Java program is the reference, line by line: where this file and the Java disagree,
 // the Java is right. Doubles are compared as their bits (Double.doubleToLongBits), floats as Float.floatToRawIntBits; a big result compares a
 // SHA-256 prefix of its full text. What the classes are fed (the shapes as path specs, the transforms, the rectangles, the operation chains)
@@ -19,9 +19,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { javaClassOf, loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadCore } from '../../support/core.mjs';
 
-const page = loadGeom();
+const page = loadCore();
 
 const bits = new DataView(new ArrayBuffer(8));
 
@@ -128,17 +128,15 @@ function num(token) {
 }
 
 /**
- * Plays the Java program of the fixture on the classes of one library: the new one (loadGeom) or, for ruling L2-E's record, the old one
- * (loadOldGeom, `old` true). Every printed line goes through safe(): a throw while computing it becomes the line `threw <class>: <message>`,
- * so that one missing member of the old library costs one line, not a section.
+ * Plays the Java program of the fixture on the classes of <code>lib</code> (a loadCore() page). Every printed line goes through safe(): a
+ * throw while computing it becomes the line `threw <class>: <message>`, so that one failing member costs one line, not a section.
  */
-function playAll(lib, old) {
+function playAll(lib) {
   const { Area, AffineTransform, Line2D, PathIterator, Point2D, Rectangle2D } = lib.java.awt.geom;
-  // a Java float[]: a Float32Array of the library's realm; the old library has none, and its iterator tells a float[] by the name JSweet gives
-  // that overload, over a plain array
+  // a Java float[]: a Float32Array of the page
   const Float32 = vm.runInContext('Float32Array', lib);
-  const floats = () => (old ? new Array(6).fill(0) : new Float32(6));
-  const floatSegment = (it, c) => (old ? it.currentSegment$float_A(c) : it.currentSegment(c));
+  const floats = () => new Float32(6);
+  const floatSegment = (it, c) => it.currentSegment(c);
   const out = new Map();
   let cur = [];
   const section = (name) => {
@@ -183,11 +181,6 @@ function playAll(lib, old) {
       this.index++;
     }
 
-    // geom.js calls the overload of a double[] by the name JSweet gives it
-    currentSegment$double_A(c) {
-      return this.currentSegment(c);
-    }
-
     currentSegment(c) {
       const s = this.coords[this.index];
       for (let j = 0; j < s.length; j++) {
@@ -207,11 +200,6 @@ function playAll(lib, old) {
 
     getPathIterator() {
       return new TestPath(this.spec, this.rule);
-    }
-
-    // geom.js calls the overload of a transform by the name JSweet gives it
-    getPathIterator$java_awt_geom_AffineTransform() {
-      return this.getPathIterator();
     }
   }
   TestShape.__interfaces = ['java.awt.Shape'];
@@ -633,7 +621,7 @@ function playAll(lib, old) {
         p(() => {
           const a = byName(name);
           const at = x === '' ? null : xform(x);
-          const it = old ? a.getPathIterator$java_awt_geom_AffineTransform$double(at, flatness) : a.getPathIterator(at, flatness);
+          const it = a.getPathIterator(at, flatness);
           const c = new Array(6).fill(0);
           let s = `w${it.getWindingRule()}`;
           while (!it.isDone()) {
@@ -706,7 +694,7 @@ function playAll(lib, old) {
   return out;
 }
 
-const played = playAll(page, false);
+const played = playAll(page);
 
 test('the fixture and the played program have the same sections', () => {
   assert.deepEqual([...played.keys()], [...fixture.keys()]);
@@ -734,35 +722,3 @@ for (const [name, lines] of fixture) {
     }
   });
 }
-
-// L2-E: where the vendored geom.js (the library the page loads today) and OpenJDK 21 differ, recorded section by section by playing every
-// line of the fixture on the old library. Nothing here fails: the record is the test's diagnostic (the differing lines, Java then geom.js).
-test('L2-E: the old library played on every section of the fixture (a record, never a failure)', (t) => {
-  const old = loadOldGeom();
-  old.console = { info() {}, error() {}, log() {}, warn() {} };
-  // geom.js tells a double[] by `instanceof Array` of its own realm, so the arrays made here (another realm) are refused as an invalid
-  // overload: in its realm an Array is whatever Array.isArray says, which is the harness's change, not the library's
-  vm.runInContext('Object.defineProperty(Array, Symbol.hasInstance, { value: function (x) { return Array.isArray(x); } })', old);
-  const oldPlayed = playAll(old, true);
-  let total = 0;
-  let different = 0;
-  const rows = [];
-  for (const [name, lines] of fixture) {
-    const theirs = oldPlayed.get(name);
-    const diffs = [];
-    lines.forEach((line, k) => {
-      if (theirs[k] !== line) {
-        diffs.push(k);
-        rows.push(`${name} line ${k + 1}\n  java: ${line.slice(0, 600)}\n  old : ${String(theirs[k]).slice(0, 600)}`);
-      }
-    });
-    total += lines.length;
-    different += diffs.length;
-    const first = diffs.slice(0, 3).map((k) => `    line ${k + 1}\n      java: ${lines[k].slice(0, 220)}\n      old : ${String(theirs[k]).slice(0, 220)}`);
-    t.diagnostic(`L2-E ${name}: ${diffs.length} of ${lines.length} lines differ${first.length > 0 ? `\n${first.join('\n')}` : ''}`);
-  }
-  t.diagnostic(`L2-E total: ${different} of ${total} lines differ`);
-  if (process.env.L2E_OUT) {
-    fs.writeFileSync(process.env.L2E_OUT, `${rows.join('\n')}\n\ntotal: ${different} of ${total} lines differ\n`);
-  }
-});

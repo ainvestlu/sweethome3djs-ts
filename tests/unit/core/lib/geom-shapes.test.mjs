@@ -1,8 +1,7 @@
 // Unit tests of Path2D (Path2D.Float and GeneralPath), FlatteningPathIterator, Ellipse2D.Float, Arc2D (Float and Double), CubicCurve2D.Float and the
 // array statics of QuadCurve2D and CubicCurve2D in our own TypeScript, sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 3). The expected values
 // are what OpenJDK 21 prints: tests/unit/fixtures/geom/shapes.txt, whose "#" lines are the Java program (docs/TESTING.md, "The OpenJDK 21
-// harness"). playAll() below plays the same program on the staged TypeScript classes (loadGeom(): the build of sh3djs/tsconfig.geom.json, ruling
-// L2-A), section by section, and each test compares one section with the fixture's. The Java program is the reference, line by line: where this
+// harness"). playAll() below plays the same program on our TypeScript classes (loadCore(): the compiled core), section by section, and each test compares one section with the fixture's. The Java program is the reference, line by line: where this
 // file and the Java disagree, the Java is right. Numbers are compared as their raw bits (Double.doubleToRawLongBits, Float.floatToRawIntBits); a
 // NaN is printed as NaN. A Java float[] is a Float32Array and a double[] a number[]. Every printed line is a function: a throw while computing it
 // becomes the line `threw <class>: <message>` (the numbers of the message as #).
@@ -18,9 +17,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { loadCore } from '../../support/core.mjs';
 
-const page = loadGeom();
+const page = loadCore();
 
 const bits = new DataView(new ArrayBuffer(8));
 
@@ -78,10 +77,10 @@ const RECTS = [
 ];
 
 /**
- * Plays the Java program of the fixture on the classes of one library: the new one (loadGeom) or, for ruling L2-E's record, the old one
- * (loadOldGeom, `old` true). `arrays` makes the page's float[] and double[] of the library's realm.
+ * Plays the Java program of the fixture on the classes of <code>lib</code> (a loadCore() page). `arrays` makes the page's float[] and
+ * double[].
  */
-function playAll(lib, old, arrays) {
+function playAll(lib, arrays) {
   const { AffineTransform, Arc2D, CubicCurve2D, Ellipse2D, FlatteningPathIterator, GeneralPath, Line2D, Path2D, PathIterator, Point2D, QuadCurve2D, Rectangle2D } = lib.java.awt.geom;
   const { f32, zeros } = arrays;
   const out = new Map();
@@ -643,7 +642,7 @@ function fixtureSections() {
 }
 
 const Float32 = vm.runInContext('Float32Array', page);
-const played = playAll(page, false, { f32: (n) => new Float32(n), zeros: (n) => new Array(n).fill(0) });
+const played = playAll(page, { f32: (n) => new Float32(n), zeros: (n) => new Array(n).fill(0) });
 const fixture = fixtureSections();
 
 test('the fixture and the played program have the same sections', () => {
@@ -659,35 +658,3 @@ for (const [name, lines] of fixture) {
     }
   });
 }
-
-// L2-E: where the vendored geom.js (the library the page loads today) and OpenJDK 21 differ, recorded section by section by playing every
-// line of the fixture on the old library. Nothing here fails: the record is the test's diagnostic (the differing lines, Java then geom.js).
-test('L2-E: the old library played on every section of the fixture (a record, never a failure)', (t2) => {
-  const old = loadOldGeom();
-  old.console = { info() {}, error() {}, log() {}, warn() {} };
-  // geom.js tells a double[] by `instanceof Array` of its own realm, so the arrays made here (another realm) are refused as an invalid
-  // overload: in its realm an Array is whatever Array.isArray says, which is the harness's change, not the library's
-  vm.runInContext('Object.defineProperty(Array, Symbol.hasInstance, { value: function (x) { return Array.isArray(x); } })', old);
-  const oldArray = vm.runInContext('(function (n) { return new Array(n).fill(0); })', old);
-  const oldPlayed = playAll(old, true, { f32: oldArray, zeros: oldArray });
-  let total = 0;
-  let different = 0;
-  const rows = [];
-  for (const [name, lines] of fixture) {
-    const theirs = oldPlayed.get(name);
-    const diffs = [];
-    lines.forEach((line, k) => {
-      if (theirs[k] !== line) {
-        diffs.push(k);
-        rows.push(`${name} line ${k + 1}\n  java: ${line.slice(0, 600)}\n  old : ${String(theirs[k]).slice(0, 600)}`);
-      }
-    });
-    total += lines.length;
-    different += diffs.length;
-    t2.diagnostic(`L2-E ${name}: ${diffs.length} of ${lines.length} lines differ`);
-  }
-  t2.diagnostic(`L2-E total: ${different} of ${total} lines differ`);
-  if (process.env.L2E_OUT) {
-    fs.writeFileSync(process.env.L2E_OUT, `${rows.join('\n')}\n\ntotal: ${different} of ${total} lines differ\n`);
-  }
-});

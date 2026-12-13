@@ -171,7 +171,7 @@
     },
     "branches": {
       "covered": 3,
-      "total": 4
+      "total": 3
     },
     "functions": {
       "covered": 0,
@@ -189,7 +189,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 1
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -203,8 +203,8 @@
       "total": 761
     },
     "branches": {
-      "covered": 230,
-      "total": 233
+      "covered": 231,
+      "total": 234
     },
     "functions": {
       "covered": 26,
@@ -269,8 +269,8 @@
       "total": 163
     },
     "branches": {
-      "covered": 33,
-      "total": 36
+      "covered": 34,
+      "total": 37
     },
     "functions": {
       "covered": 6,
@@ -302,8 +302,8 @@
       "total": 276
     },
     "branches": {
-      "covered": 73,
-      "total": 76
+      "covered": 74,
+      "total": 77
     },
     "functions": {
       "covered": 20,
@@ -335,8 +335,8 @@
       "total": 122
     },
     "branches": {
-      "covered": 39,
-      "total": 42
+      "covered": 40,
+      "total": 43
     },
     "functions": {
       "covered": 5,
@@ -368,8 +368,8 @@
       "total": 476
     },
     "branches": {
-      "covered": 143,
-      "total": 147
+      "covered": 145,
+      "total": 149
     },
     "functions": {
       "covered": 29,
@@ -401,8 +401,8 @@
       "total": 108
     },
     "branches": {
-      "covered": 19,
-      "total": 22
+      "covered": 21,
+      "total": 24
     },
     "functions": {
       "covered": 5,
@@ -500,8 +500,8 @@
       "total": 84
     },
     "branches": {
-      "covered": 18,
-      "total": 21
+      "covered": 19,
+      "total": 22
     },
     "functions": {
       "covered": 5,
@@ -533,8 +533,8 @@
       "total": 1004
     },
     "branches": {
-      "covered": 444,
-      "total": 444
+      "covered": 494,
+      "total": 494
     },
     "functions": {
       "covered": 25,
@@ -698,8 +698,8 @@
       "total": 236
     },
     "branches": {
-      "covered": 40,
-      "total": 43
+      "covered": 41,
+      "total": 44
     },
     "functions": {
       "covered": 8,
@@ -929,8 +929,8 @@
       "total": 255
     },
     "branches": {
-      "covered": 90,
-      "total": 93
+      "covered": 96,
+      "total": 99
     },
     "functions": {
       "covered": 23,
@@ -995,8 +995,8 @@
       "total": 511
     },
     "branches": {
-      "covered": 145,
-      "total": 148
+      "covered": 148,
+      "total": 151
     },
     "functions": {
       "covered": 27,
@@ -1024,16 +1024,16 @@
   },
   "sh3djs/src/core/lib/geom/Path2D.ts": {
     "lines": {
-      "covered": 610,
-      "total": 610
+      "covered": 858,
+      "total": 858
     },
     "branches": {
-      "covered": 174,
-      "total": 178
+      "covered": 258,
+      "total": 262
     },
     "functions": {
-      "covered": 36,
-      "total": 36
+      "covered": 49,
+      "total": 49
     },
     "setAside": {
       "branches": {
@@ -1062,7 +1062,7 @@
     },
     "branches": {
       "covered": 4,
-      "total": 4
+      "total": 5
     },
     "functions": {
       "covered": 0,
@@ -1080,7 +1080,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 0
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1193,8 +1193,8 @@
       "total": 295
     },
     "branches": {
-      "covered": 94,
-      "total": 100
+      "covered": 100,
+      "total": 106
     },
     "functions": {
       "covered": 26,
@@ -1226,8 +1226,8 @@
       "total": 128
     },
     "branches": {
-      "covered": 25,
-      "total": 28
+      "covered": 26,
+      "total": 29
     },
     "functions": {
       "covered": 10,
@@ -1519,16 +1519,16 @@
   },
   "sh3djs/src/core/lib/svgpath/SvgPathParser.ts": {
     "lines": {
-      "covered": 694,
-      "total": 694
+      "covered": 642,
+      "total": 642
     },
     "branches": {
-      "covered": 252,
-      "total": 254
+      "covered": 238,
+      "total": 240
     },
     "functions": {
-      "covered": 40,
-      "total": 40
+      "covered": 39,
+      "total": 39
     },
     "setAside": {
       "branches": {

@@ -150,7 +150,15 @@ declare class ClassCastException extends Error {
 declare namespace System {
     /** Returns the identity hash code of <code>x</code> (an object), 0 for null: an int, the same at every call on the same object. */
     function identityHashCode(x: object | null): number;
+    /** Copies <code>size</code> elements of <code>src</code> from <code>srcOff</code> to <code>dst</code> from <code>dstOff</code>: Java's <code>System.arraycopy</code> on number arrays. */
+    function arraycopy(src: number[] | Float32Array, srcOff: number, dst: number[] | Float32Array, dstOff: number, size: number): void;
 }
+
+/**
+ * The bridge of src/core.js that makes a Java exception class: an Error subclass named <code>name</code>, whose <code>__classes</code>
+ * lists the Java class name <code>javaClass</code> and the names of its superclasses.
+ */
+declare function javaException(name: string, javaClass: string, superclasses: string[]): new (message?: string | null) => Error & { __classes: string[] };
 
 /**
  * A bridge to the JavaScript implementation of java.util.Objects (src/core.js).
@@ -196,18 +204,6 @@ interface BooleanConstructor {
      * <code>because</code> being what its message names (<code>the return value of "C.m()"</code>).
      */
     unbox(value: boolean | null, because: string): boolean;
-}
-
-/**
- * The stroke of lib/stroke.min.js (OpenJDK 8's java.awt.BasicStroke, converted by JSweet), as the core uses it.
- */
-declare namespace java.awt {
-    class BasicStroke {
-        /** Creates a solid stroke of the given width, with square caps and mitered joins: Java's <code>BasicStroke(float)</code>. */
-        public constructor(width: number);
-        /** Returns the outline of <code>shape</code> drawn with this stroke. */
-        public createStrokedShape(shape: java.awt.Shape): java.awt.Shape;
-    }
 }
 
 /**

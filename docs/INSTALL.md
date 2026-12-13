@@ -32,11 +32,11 @@ What it does:
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
 2. `bin/lib/build-dist.mjs`: concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
-   `dist/lib/`; copies the files at the top of `sh3djs/lib/` (`stroke.min.js`, the one third-party minified library left, `sweethome3djs.css`, images; a
+   `dist/lib/`; copies the files at the top of `sh3djs/lib/` (`sweethome3djs.css`, images; no third-party script is left; a
    folder other than `vendor/` there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
-`sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`, `geom.min.js`, `stroke.min.js`,
+`sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`,
 `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`; the recorder's web worker also imports `zip.min.js`, the zip library alone),
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
 `licenses/`. No PHP and no HTML.
