@@ -118,10 +118,9 @@ test('Path2DFloat.createTransformedShape turns a float path as Path2D.Float.crea
     [0, -48.382103, 196.40128], [1, -48.382114, -49.41168], [1, 79.02927, -49.411686], [1, 79.029274, 196.40128], [4]]));
   assert.deepEqual(turned(0), floats([
     [0, -196.40128, -48.38211], [1, 49.411682, -48.38211], [1, 49.411682, 79.02927], [1, -196.40128, 79.02927], [4]]));
-  // geom.js's own createTransformedShape keeps the doubles: its first turned point is not Java's float
-  const doubles = segments(outline(PIECE).createTransformedShape(AffineTransform.getRotateInstance(-F(2.7320533))));
-  assert.notDeepEqual(doubles[0], [0, F(160.89462), F(122.585526)]);
-  assert.deepEqual(doubles[0].map(F), [0, F(160.89462), F(122.585526)]);
+  // our own Path2D.Float.createTransformedShape stores floats too (the bridge is now redundant: ruling L2-T6-3)
+  const own = segments(outline(PIECE).createTransformedShape(AffineTransform.getRotateInstance(-F(2.7320533))));
+  assert.deepEqual(own[0], [0, F(160.89462), F(122.585526)]);
 });
 
 test('Path2DFloat.createTransformedShape turns an ellipse\'s curves as Java does, and as the ellipse\'s own transformed iterator gives', () => {

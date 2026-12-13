@@ -10,7 +10,7 @@
 // same esbuild 0.25.12 minification and the same licence headers, so dist/lib/ keeps the same bytes:
 // - dist/lib/<name>.min.js: the licence header of its sources (the first lines of a source file, its own name replaced by
 //   "<name>.min.js  version 7.5.2", as Ant's headfilter + replacestring did), then the esbuild output;
-// - dist/lib/: the files at the top of sh3djs/lib/ (not its vendor/ folder), and resources/ = sh3djs/resources/;
+// - dist/lib/: the files at the top of sh3djs/lib/, and resources/ = sh3djs/resources/;
 // - dist/licenses/: a copy of licenses/ (the upstream licence files).
 // Every file is read and written as bytes (Buffer), never re-decoded. Ant's <concat encoding="UTF-8"> decoded and re-encoded
 // each input, which leaves valid UTF-8 unchanged: every input that is concatenated is checked to be valid UTF-8, so these
@@ -59,7 +59,6 @@ function read(file) {
   return bytes;
 }
 const src = (name) => read(path.join(SH3DJS, 'src', name));
-const vendor = (name) => read(path.join(SH3DJS, 'lib', 'vendor', name));
 const licence = (name) => read(path.join(ROOT, 'licenses', 'sweethome3djs', name));
 
 // The lines of a file, each with its terminator: \r\n, \n or a lone \r, as Ant's line-based filters read them
@@ -153,10 +152,6 @@ const write = (name, ...parts) => fs.writeFileSync(path.join(stageLib, name), Bu
 
 // commonLibrariesDistribution
 write('core.min.js', licenceHeader('core.js', 24, 'core.min.js'), minify(src('core.js'), 'src/core.js'));
-write('geom.min.js',
-  licenceHeader('core.js', 24, 'geom.min.js'),
-  headLines(vendor('geom.js'), 1, 13),
-  minify(vendor('geom.js'), 'lib/vendor/geom.js'));
 write('triangulator.min.js',
   licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
   minify(src('Triangulator.js'), 'src/Triangulator.js'));
@@ -177,13 +172,13 @@ write('sweethome3d.min.js',
   minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),
     'sweethome3d.js (SweetHome3D.js + the application sources)'));
 
-// applicationDist: the files of sh3djs/lib (its vendor/ folder holds sources, minified above), and the resources
+// applicationDist: the files of sh3djs/lib, and the resources
 const libDir = path.join(SH3DJS, 'lib');
 for (const entry of fs.readdirSync(libDir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
   if (entry.isFile()) {
     fs.writeFileSync(path.join(stageLib, entry.name), fs.readFileSync(path.join(libDir, entry.name)));
-  } else if (!(entry.isDirectory() && entry.name === 'vendor')) {
-    fail(`sh3djs/lib/${entry.name} is unexpected: sh3djs/lib holds files and the vendor/ folder only`);
+  } else {
+    fail(`sh3djs/lib/${entry.name} is unexpected: sh3djs/lib holds files only`);
   }
 }
 copyTree(path.join(SH3DJS, 'resources'), path.join(stageLib, 'resources'));

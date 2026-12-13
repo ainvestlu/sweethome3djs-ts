@@ -2443,7 +2443,7 @@ class PlanController extends FurnitureController implements Controller {
                                         adjustingArea.add(new java.awt.geom.Area(path));
                                     }
                                 }
-                                const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(-wallAngle);
+                                const rotation = java.awt.geom.AffineTransform.getRotateInstance(-wallAngle);
                                 const adjustingAreaBounds = adjustingArea.createTransformedArea(rotation).getBounds2D();
                                 const adjustedPiecePathInAreaBounds = Path2DFloat.createTransformedShape(adjustedPiecePathInArea!, rotation).getBounds2D(); // V4-T9-P3
                                 if (!adjustingAreaBounds.contains(adjustedPiecePathInAreaBounds)) {
@@ -3049,7 +3049,7 @@ class PlanController extends FurnitureController implements Controller {
         width = Math.fround(width);
         height = Math.fround(height);
         angle = Math.fround(angle);
-        const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(angle, Math.fround(x + (width / 2)), Math.fround(y + (height / 2)));
+        const rotation = java.awt.geom.AffineTransform.getRotateInstance(angle, Math.fround(x + (width / 2)), Math.fround(y + (height / 2)));
         return Path2DFloat.rectangle(x, y, width, height, rotation);
     }
 
@@ -3551,7 +3551,7 @@ class PlanController extends FurnitureController implements Controller {
                                     const doorMiddleY = Math.fround(door.getY() + Math.fround(door.getDepth() * Math.fround(Math.fround(Math.fround(-0.5) + door.getWallDistance()) + (door.getWallThickness() / 2))));
                                     const halfWidth = (door.getWidth() / 2);
                                     const doorMiddlePoints: number[] = [Math.fround(door.getX() - halfWidth), doorMiddleY, Math.fround(door.getX() + halfWidth), doorMiddleY];
-                                    const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(door.getAngle(), door.getX(), door.getY());
+                                    const rotation = java.awt.geom.AffineTransform.getRotateInstance(door.getAngle(), door.getX(), door.getY());
                                     Path2DFloat.transformed(doorMiddlePoints, rotation);
                                     for (let i = 0; i < intersectionPoints.length - 1; i++) {
                                         if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)) {
@@ -5867,7 +5867,7 @@ class PlanController extends FurnitureController implements Controller {
     getPathPoints(path: java.awt.geom.GeneralPath, removeAlignedPoints: boolean): number[][] {
         const pathPoints: number[][] = [];
         let previousPathPoint: number[] | null = null;
-        for (const it: java.awt.geom.PathIterator = path.getPathIterator(null); !it.isDone(); it.next()) {
+        for (const it = path.getPathIterator(null); !it.isDone(); it.next()) {
             const pathPoint: number[] = [0, 0];
             if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE && (previousPathPoint == null || !Arrays.equals(pathPoint, previousPathPoint))) {
                 let replacePoint = false;
@@ -5917,9 +5917,9 @@ class PlanController extends FurnitureController implements Controller {
         const roomPaths: java.awt.geom.GeneralPath[] = [];
         let roomPath: java.awt.geom.GeneralPath | null = null;
         let previousRoomPoint: number[] | null = null;
-        for (const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
+        for (const it = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
             const roomPoint: number[] = [0, 0];
-            const segment: number = it.currentSegment(roomPoint);
+            const segment = it.currentSegment(roomPoint);
             roomPoint[0] = Math.fround(roomPoint[0]);
             roomPoint[1] = Math.fround(roomPoint[1]);
             switch (segment) {
@@ -5991,8 +5991,8 @@ class PlanController extends FurnitureController implements Controller {
     private getPathWithArea(area: java.awt.geom.Area): java.awt.geom.GeneralPath {
         const path = new java.awt.geom.GeneralPath();
         const point: number[] = [0, 0];
-        for (const it: java.awt.geom.PathIterator = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
-            const segment: number = it.currentSegment(point);
+        for (const it = area.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
+            const segment = it.currentSegment(point);
             point[0] = Math.fround(point[0]);
             point[1] = Math.fround(point[1]);
             switch (segment) {
@@ -12032,7 +12032,7 @@ namespace PlanController {
 
         private isDimensionInsideRoom(room: Room, point1: number[], point2: number[]): boolean {
             // Java's float differences, cast and sum (PlanController.java:13919-13921, defect 529)
-            const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
+            const rotation = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
             const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + 1.0)];
             rotation.transform(dimensionPoint, 0, dimensionPoint, 0, 1);
             return room.containsPoint(dimensionPoint[0], dimensionPoint[1], 0);
@@ -13879,7 +13879,7 @@ namespace PlanController {
 
         private isDimensionInsideWall(wall: Wall, point1: number[], point2: number[]): boolean {
             // Java's float differences, cast and sum (PlanController.java:11313-11315, defect 497)
-            const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
+            const rotation = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(Math.fround(point2[1] - point1[1]), Math.fround(point2[0] - point1[0])), point1[0], point1[1]);
             const dimensionPoint: number[] = [Math.fround(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), Math.fround(point1[1] + Math.fround(0.01))];
             rotation.transform(dimensionPoint, 0, dimensionPoint, 0, 1);
             return wall.containsPoint(dimensionPoint[0], dimensionPoint[1], 0);

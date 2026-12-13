@@ -1,8 +1,7 @@
 // Unit tests of the base classes of java.awt.geom in our own TypeScript, sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 1):
 // Point2D, Line2D, Rectangle2D with their iterators and AffineTransform (without createTransformedShape, Task 2) and their exceptions.
 // The expected values are what OpenJDK 21 prints: tests/unit/fixtures/geom/base.txt, whose "#" lines are the Java program
-// (docs/TESTING.md, "The OpenJDK 21 harness"). play() below plays the same program on the staged TypeScript classes (loadGeom(): the
-// build of sh3djs/tsconfig.geom.json, ruling L2-A), section by section, and each test compares one section with the fixture's. The Java
+// (docs/TESTING.md, "The OpenJDK 21 harness"). play() below plays the same program on our TypeScript classes (loadCore(): the compiled core), section by section, and each test compares one section with the fixture's. The Java
 // program is the reference, line by line: where this file and the Java disagree, the Java is right.
 // Doubles are compared as their bits (Double.doubleToLongBits); a Java float[] is a Float32Array of the page and a double[] an array.
 //
@@ -13,9 +12,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { javaClassOf, loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadCore } from '../../support/core.mjs';
 
-const page = loadGeom();
+const page = loadCore();
 const Float32 = vm.runInContext('Float32Array', page);
 
 const bits = new DataView(new ArrayBuffer(8));
@@ -53,7 +52,7 @@ function fixtureSections() {
 
 /**
  * Plays the Java program of the fixture on the classes of <code>ns</code> (a java.awt.geom namespace) and returns the lines of each section.
- * <code>arrays</code> makes the page's float[] and double[] (the old library takes plain arrays of its own realm).
+ * <code>arrays</code> makes the page's float[] and double[].
  */
 function play(ns, arrays) {
   const { AffineTransform, Line2D, PathIterator, Point2D, Rectangle2D, IllegalPathStateException } = ns;
@@ -91,7 +90,7 @@ function thrown(run) {
 
   const out = new Map();
   let cur = [];
-  /** Runs one section: its lines go to out; an exception it throws is recorded as a line of the section (a staged class never throws one). */
+  /** Runs one section: its lines go to out; an exception it throws is recorded as a line of the section (our class never throws one). */
   const section = (name, run) => {
     cur = [];
     out.set(name, cur);
@@ -590,38 +589,3 @@ for (const [name, lines] of fixture) {
     assert.deepEqual(played.get(name), lines);
   });
 }
-
-
-// L2-E: the same program, played on the vendored geom.js (the library the page loads today; loadOldGeom()), diffed against the fixture.
-// It only records: it never asserts what geom.js returns. The differences (section, line, Java's line, geom.js's line) are printed as the
-// test's diagnostic summary and, when L2E_OUT names a file, written there in full (the task report quotes them). A section the old library
-// cannot finish ends with a line `THROWS <class>: <message>` (a method or an overload geom.js lacks). The old library takes plain arrays
-// of its own realm for float[] and double[] and has no Float32Array: float[] values are made with Math.fround so that they are floats.
-test('L2-E: where geom.js differs from OpenJDK 21 (recording only, never fails)', (t) => {
-  const old = loadOldGeom();
-  const makeArray = vm.runInContext('(function (n) { return new Array(n).fill(0); })', old);
-  const fromArray = vm.runInContext('(function (a) { return Array.from(a); })', old);
-  const recorded = play(old.java.awt.geom, {
-    f32: makeArray,
-    zeros: makeArray,
-    tf: (a) => fromArray(Array.from(a, Math.fround)),
-    arr: fromArray,
-  });
-  const rows = [];
-  const summary = [];
-  for (const [name, lines] of fixture) {
-    const other = recorded.get(name) ?? [];
-    let different = 0;
-    for (let i = 0; i < Math.max(lines.length, other.length); i++) {
-      if (lines[i] !== other[i]) {
-        different++;
-        rows.push(`${name} line ${i + 1}\n  java:    ${lines[i]}\n  geom.js: ${other[i]}`);
-      }
-    }
-    summary.push(`${name}: ${different} of ${lines.length} lines differ`);
-  }
-  t.diagnostic(summary.join('\n'));
-  if (process.env.L2E_OUT) {
-    fs.writeFileSync(process.env.L2E_OUT, `${summary.join('\n')}\n\n${rows.join('\n')}\n`);
-  }
-});

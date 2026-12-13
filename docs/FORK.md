@@ -8200,6 +8200,22 @@ Defect 593 (ruling L2-T5-11):
 - After: `Dasher` takes the whole turns but the first off the phase first (Marlin takes all of them; one less keeps every phase the UI can give, up to a dash offset of 100 %, bit-exact with the old script, whose walk can leave a dash of 7e-15 at 100 %; a 240-entry pattern with a phase just below the limit took 14.5 s to walk in the first fix), starts the pattern at 0 when the phase spans no fewer than 16 000 000 turns (or is NaN or infinite), and gives a segment, or a finite curve, that long (or NaN or infinite) as one piece (the last is ours, not Marlin's); every phase below 2 turns of the pattern (dash offsets up to 200 %, so every offset the UI gives, 0 to 100 %) is as before (0 of 6 424 random cases from 100 % to 200 %) and the fixture stays bit-exact. From 2 turns up, which only a home file can hold, the start of the pattern differs: at non-whole offsets the start phase, by at most about 12 ulps of the phase; at whole-number offsets, in about 18 % of cases (5 553 of 30 647), a dash or gap of about 1e-12 at the line's start appears or disappears (a dot with a round or square cap: 18 segments in the script against 24 in ours with a butt cap, 30 against 40 with a round cap, in L2-T5-11's example). A phase of 16 000 000 turns or more starts the pattern at 0, where the script walked it, and a NaN or infinite one terminates. A dashed curve with a NaN or infinite control point still throws a `TypeError`, as the script's does.
 - Proof: `stroke.test.mjs`, "a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)" (each case in a child process under a 30 s timeout; red before: the first case ran past 7 s and the test failed), "a long pattern with a phase just below the limit returns at once ..." (240 entries, 3 s bound; 14.5 s before), the two tests that pin `MAX_CYCLES` and its exclusive boundary, and "a dashed curve with a NaN or infinite control point throws a TypeError".
 
+### The switch to our geom and stroke classes (2026-12-13, libraries wave plan 2, Task 6; defects 594 to 596)
+
+Defect 594 (ruling L2-T6-1):
+- Java: OpenJDK 21's `DMarlinRenderingEngine.createStrokedShape` builds a `Path2D.Double`: the outline of a stroke keeps doubles.
+- Before: the first port (Task 5) wrote the outline into a `Path2D.Float`, which rounds each point to a float and moves an edge by up to an ulp; a rectangle whose corner lies within that of the edge changed its answer (1 042 of 60 000 adversarial `Polyline.intersectsRectangle` cases differed from the old script and from Java).
+- After: `Path2D.Double` (the double-precision form of Path2D, with `Float64Array` storage) and `BasicStroke.createStrokedShape` returns it.
+- Proof: `stroke.test.mjs`, "defect 594 ..." (8 hit tests printed by OpenJDK 21; red with `Path2D.Float`).
+
+Defect 595 (ruling L2-T6-2): `geom.js` took the box of the control points for the bounds of a path with curves (OpenJDK 8) and answered a `Rectangle2D.Float`; JDK 21's `Path2D.getBounds2D` is tight around the curves and a `Rectangle2D.Double`. Reached by `Wall` arcs, `Area.getBounds2D` and the page's `getBounds2D` calls. Proof: `switch-defects.test.mjs` (printed by OpenJDK 21; red on the old library).
+
+Defect 596: `geom.js` kept the coordinates of the `Float` shapes (`Ellipse2D.Float`, `Arc2D.Float`, `CubicCurve2D.Float`, `Path2D.Float`, `Rectangle2D.Float`) as doubles where Java rounds to floats; the core had the `Path2DFloat` bridges for the places it reaches. Proof: `switch-defects.test.mjs`.
+
+Unreached L2-E causes (no path from the core or the page; `grep` of `sh3djs/src` and `sh3djs/src/core` for the member): `AreaOp.pruneEdges` on NaN coordinates (no NaN reaches an `Area`: the walls and rooms are finite, 3000-case differential fuzz of the Area operations old against new: 0 differences), `MAX_LINK_COUNT` (needs 1 024 links in one Area operation; the same fuzz did not reach it), `fairlyClose` 1e-10 against 1e-8 (the fuzz showed no difference), `compareTo` on an infinite curve end, `Area.reset/isPolygonal/isRectangular`, `AffineTransform.getType/createInverse/invert/isIdentity/getMatrix` (the page's `.invert`, `.getMatrix`, `.isIdentity` calls are on `Transform3D`), `Rectangle2D.intersect/union`, `Line2D.linesIntersect`, `RoundRectangle2D`, `Dimension2D`.
+
+Page members called on geom and stroke objects, all present on our classes: `Area` (`add`, `subtract`, `intersect`, `transform`, `getBounds2D`, `getPathIterator`), `GeneralPath` (`reset`, `append`, `createTransformedShape`, `moveTo`, `lineTo`, `quadTo`, `curveTo`, `closePath`, `transform`), `CubicCurve2D.Float.setCurve`, `Arc2D.Float/Double`, `Ellipse2D.Float`, `Rectangle2D.Float/Double`, `AffineTransform` (statics, `concatenate`, `transform`), the path iterators with `currentSegment`, `Point2D.distance/distanceSq`, `BasicStroke` (the six-argument constructor, `createStrokedShape`, `CAP_*`, `JOIN_*`), `Path2D.WIND_NON_ZERO`. The one mangled name, `transform$double_A$int$double_A$int$int` in `Path2DFloat.transformed`, is renamed to `transform`. `SvgPathParser` calls our `Arc2D.Double` (Batik's arcTo computes in doubles and rounds on append).
+
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 
 The user's rule (2026-12-12): every library is ours, no new dependency. Each library below replaces a vendored one, lives in `sh3djs/src/core/lib/<library>/` as strict TypeScript compiled with the core (ruling L1-B: on the strict list at 100/100/100, in `sh3djs/tsconfig.core.json`, no Java source at bb90e71 so `java-signatures` skips them), and is tested against its reference (ruling L1-C) in `tests/unit/core/lib/` and at the call sites.
@@ -8221,8 +8237,8 @@ The user's rule (2026-12-12): every library is ours, no new dependency. Each lib
 | `gl-matrix-min.js` | no | `lib/vecmath/` (no defect) |
 | `lib/vendor/swingundo.js` | no | `lib/undo/` (defects 566, 567) |
 | `lib/vendor/batik-svgpathparser.js` (the Batik conversion) | no | `lib/svgpath/` (defects 584 to 586) |
-| `lib/vendor/geom.js` | yes | `java.awt.geom` of OpenJDK 8 (JSweet); plan 2 |
-| `lib/stroke.min.js` | yes | OpenJDK 8's Pisces stroker; plan 2 |
+| `lib/vendor/geom.js` | no (deleted at plan 2, Task 6) | `lib/geom/` (defects 594 to 596) |
+| `lib/stroke.min.js` | no (deleted at plan 2, Task 6) | `lib/stroke/` (defect 594) |
 
 Licences (ruling L1-G): no licence file was removed. `licenses/sweethome3djs/` still holds `THIRDPARTY-LICENSE-BIG-JS.TXT`,
 `THIRDPARTY-LICENSE-GLMATRIX.TXT`, `THIRDPARTY-LICENSE-JSXMLSAXPARSER.TXT`, `THIRDPARTY-LICENSE-JSZIP.TXT`, `THIRDPARTY-LICENSE-BATIK.TXT` and

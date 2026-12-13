@@ -514,84 +514,20 @@ namespace SvgPathParser {
 
         /**
          * Appends the arc, turned by <code>theta</code> around its center, to the path joined to it, as Java does with the path iterator of
-         * the <code>Arc2D</code> that <code>AffineTransform.getRotateInstance(theta, centerX, centerY)</code> transforms (OpenJDK 21's
-         * <code>ArcIterator</code>, the transform's states and <code>Path2D.Float.append(PathIterator, true)</code>): a move to, then a cubic
-         * curve for each quarter of the arc at most, computed in doubles, turned in doubles and stored as floats. The move to is dropped when
-         * the path ends there. The extent of the arc is under 360 degrees, so Java's four-segment case never comes, and a nonzero extent gives a nonzero curve factor (Java's check of it for zero is dead); a zero or NaN extent has no segment.
+         * the <code>Arc2D</code> that <code>AffineTransform.getRotateInstance(theta, centerX, centerY)</code> transforms: a move to, joined
+         * to the path unless it ends there, then a cubic curve for each quarter of the arc at most, in floats.
          */
         private appendArc(arc: UnrotatedArc, theta: number): void {
-            const w = arc.width / 2.0;
-            const h = arc.height / 2.0;
-            const x = arc.x + w;
-            const y = arc.y + h;
-            const extent = -arc.extent;
-            const segments = Math.ceil(Math.abs(extent) / 90.0) | 0;
-            const increment = Math.toRadians(extent / segments);
-            const half = increment / 2.0;
-            const cv = 1.3333333333333333 * Math.sin(half) / (1.0 + Math.cos(half));
-            // AffineTransform.getRotateInstance(theta, x, y): the matrix and which of its terms the transform applies
-            let sin = Math.sin(theta);
-            let cos = 0.0;
-            let shear = true;
-            let scale = false;
-            if (sin !== 1.0 && sin !== -1.0) {
-                cos = Math.cos(theta);
-                shear = false;
-                scale = true;
-                if (cos === 1.0) {
-                    sin = 0.0;
-                    scale = false;
-                } else if (cos === -1.0) {
-                    sin = 0.0;
+            const unrotated = new java.awt.geom.Arc2D.Double(arc.x, arc.y, arc.width, arc.height, arc.start, arc.extent, java.awt.geom.Arc2D.OPEN);
+            const rotation = java.awt.geom.AffineTransform.getRotateInstance(theta, arc.x + arc.width / 2.0, arc.y + arc.height / 2.0);
+            // Batik's arcTo appends the transformed arc of a Path2D.Double: the arc is computed and turned in doubles, a float only when stored
+            const coords: number[] = [0, 0, 0, 0, 0, 0];
+            for (const it = unrotated.getPathIterator(rotation); !it.isDone(); it.next()) {
+                if (it.currentSegment(coords) === java.awt.geom.PathIterator.SEG_MOVETO) {
+                    this.connectTo(Math.fround(coords[0]), Math.fround(coords[1]));
                 } else {
-                    shear = true;
+                    this.path.curveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);
                 }
-            }
-            const oneMinusCos = 1.0 - cos;
-            const translateX = x * oneMinusCos + y * sin;
-            const translateY = y * oneMinusCos - x * sin;
-            const translate = translateX !== 0.0 || translateY !== 0.0;
-            const point = (px: number, py: number): number[] => {
-                let tx = px;
-                let ty = py;
-                if (shear && scale) {
-                    tx = cos * px + -sin * py;
-                    ty = sin * px + cos * py;
-                } else if (shear) {
-                    tx = -sin * py;
-                    ty = sin * px;
-                } else if (scale) {
-                    tx = cos * px;
-                    ty = cos * py;
-                }
-                return translate ? [Math.fround(tx + translateX), Math.fround(ty + translateY)] : [Math.fround(tx), Math.fround(ty)];
-            };
-            const startAngle = -Math.toRadians(arc.start);
-            const start = point(x + Math.cos(startAngle) * w, y + Math.sin(startAngle) * h);
-            this.connectTo(start[0], start[1]);
-            for (let i = 1; i <= segments; i++) {
-                let angle = startAngle + increment * (i - 1);
-                let c = Math.cos(angle);
-                let s = Math.sin(angle);
-                const first = point(x + (c - cv * s) * w, y + (s + cv * c) * h);
-                angle += increment;
-                c = Math.cos(angle);
-                s = Math.sin(angle);
-                const second = point(x + (c + cv * s) * w, y + (s - cv * c) * h);
-                const end = point(x + c * w, y + s * h);
-                this.path.curveTo(first[0], first[1], second[0], second[1], end[0], end[1]);
-            }
-        }
-
-        /** Joins a line to the point, unless the path is empty (then it starts there) or ends there (a close does not count: the line is drawn). */
-        private connectTo(x: number, y: number): void {
-            const end = this.lastKind === Builder.NONE ? null : this.path.getCurrentPoint();
-            if (end == null) {
-                this.path.moveTo(x, y);
-            } else if (!(this.lastKind === Builder.CLOSE && this.previousKind !== Builder.MOVE) && end.getX() === x && end.getY() === y) {
-                return;
-            } else {
-                this.path.lineTo(x, y);
             }
         }
 
@@ -689,6 +625,18 @@ namespace SvgPathParser {
                 start: -angleStart,
                 extent: -angleExtent
             };
+        }
+
+        /** Joins a line to the point, unless the path is empty (then it starts there) or ends there (a close does not count: the line is drawn). */
+        private connectTo(x: number, y: number): void {
+            const end = this.lastKind === Builder.NONE ? null : this.path.getCurrentPoint();
+            if (end == null) {
+                this.path.moveTo(x, y);
+            } else if (!(this.lastKind === Builder.CLOSE && this.previousKind !== Builder.MOVE) && end.getX() === x && end.getY() === y) {
+                return;
+            } else {
+                this.path.lineTo(x, y);
+            }
         }
     }
 }

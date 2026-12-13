@@ -1,3 +1,5 @@
+(Since libraries wave plan 2 the scripts geom.js, stroke.min.js and swingundo.js no longer ship: our own TypeScript replaced them; this notice stays as
+the record of where the fork came from.)
 The following additional provisions apply to src/core.js, src/graphics2d.js,
 lib/stroke.min.js, lib/generated/geom.js and lib/generated/swingundo.js 
 

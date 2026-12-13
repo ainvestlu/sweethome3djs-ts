@@ -24,7 +24,6 @@ export { readList, LIST_PATH };
 const ts = createRequire(import.meta.url)('typescript');
 
 const CONFIG = 'sh3djs/tsconfig.core.json';
-const GEOM_CONFIG = 'sh3djs/tsconfig.geom.json';
 
 /** The list's own problems: an array of strings, sorted, unique, each an existing core .ts file (<coreFiles>, repo-relative). */
 export function listProblems(list, core) {
@@ -59,19 +58,6 @@ export function workerProblems(root) {
 }
 
 /**
- * The problems of the staged geom build: <root>/sh3djs/tsconfig.geom.json compiles the new java.awt.geom classes beside the vendored geom.js
- * that the core's program still declares, so a file may be in one config or the other, never both (Task 6 moves them from the staged
- * config into the core's). None without a staged config.
- */
-export function stagedProblems(root) {
-  const staged = join(root, GEOM_CONFIG);
-  if (!existsSync(staged)) return [];
-  const files = (path) => JSON.parse(readFileSync(path, 'utf8')).files;
-  const core = new Set(files(join(root, CONFIG)));
-  return files(staged).filter((f) => core.has(f)).map((f) => `${GEOM_CONFIG}: ${f} is also in ${CONFIG} (a file is staged or in the core, not both)`);
-}
-
-/**
  * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of
  * <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`; diagnostics of unlisted files are dropped.
  */
@@ -79,14 +65,13 @@ export function strictProblems(root, files) {
   if (files.length === 0) return [];
   const listed = new Set(files.map((f) => resolve(root, f)));
   const out = [];
-  for (const program of strictPrograms(root)) {
-    for (const sf of program.getSourceFiles()) {
-      if (!listed.has(resolve(sf.fileName))) continue;
-      for (const d of [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)]) {
-        const { line, character } = sf.getLineAndCharacterOfPosition(d.start ?? 0);
-        const rel = relative(root, sf.fileName).split(sep).join('/');
-        out.push(`${rel}:${line + 1}:${character + 1} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
-      }
+  const program = strictProgram(root, CONFIG);
+  for (const sf of program.getSourceFiles()) {
+    if (!listed.has(resolve(sf.fileName))) continue;
+    for (const d of [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)]) {
+      const { line, character } = sf.getLineAndCharacterOfPosition(d.start ?? 0);
+      const rel = relative(root, sf.fileName).split(sep).join('/');
+      out.push(`${rel}:${line + 1}:${character + 1} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
     }
   }
   return out;
@@ -103,16 +88,6 @@ function strictProgram(root, config) {
 }
 
 /**
- * The strict programs of <root>: the core's (tsconfig.core.json) and, while the java.awt.geom classes are staged, the staged build's
- * (tsconfig.geom.json). They are separate programs because the staged classes carry the global names of the vendored geom.js that the
- * core's program still declares (docs/TESTING.md, "Libraries"; libraries wave plan 2, ruling L2-A); a listed file is checked in the
- * program that compiles it.
- */
-function strictPrograms(root) {
-  return [CONFIG, ...(existsSync(join(root, GEOM_CONFIG)) ? [GEOM_CONFIG] : [])].map((config) => strictProgram(root, config));
-}
-
-/**
  * The style of the listed files that only the compiler can judge (AP-T5, batch 2), as `path:line: <label>`, over the same program
  * as strictProblems: a method or function with a body and no return type (`: void` included: the signature says what a call gives);
  * `Array<T>` where `T[]` is the form (a union is `(A | B)[]`); a local declared `const x: T = <expression>` whose initializer already
@@ -123,7 +98,7 @@ function strictPrograms(root) {
  */
 export function styleProblems(root, files) {
   if (files.length === 0) return [];
-  return [...new Set(strictPrograms(root).flatMap((program) => programStyleProblems(root, program, files)))];
+  return [...new Set(programStyleProblems(root, strictProgram(root, CONFIG), files))];
 }
 
 /** The style problems of the listed files that <program> compiles, as styleProblems reports them. */
@@ -316,7 +291,7 @@ function main(argv) {
   let problems;
   if (mode === '--check') {
     problems = listProblems(list, core);
-    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root), ...stagedProblems(root)];
+    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
     problems = historyProblems(root, list, core);

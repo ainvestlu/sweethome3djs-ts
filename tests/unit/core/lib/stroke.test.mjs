@@ -2,7 +2,7 @@
 // wave, plan 2, Task 5). The expected values are what stroke.min.js prints (ruling L2-C: OpenJDK 21 strokes with Marlin, so the reference of the
 // stroke is the Pisces conversion the page runs today): tests/unit/fixtures/stroke/strokes.txt, whose "#" lines are the Node program that ran
 // the old scripts in a vm context (docs/TESTING.md). Each data line is `<id> | <shape> | <stroke> => <result>`: this file reads the shape and the
-// stroke back from the line, plays them on the staged TypeScript classes (loadGeom(): the build of sh3djs/tsconfig.geom.json, ruling L2-A) and
+// stroke back from the line, plays them on our TypeScript classes (loadCore(): the compiled core) and
 // compares the result, which is the raw bits of each number (Float.floatToRawIntBits for the segments of createStrokedShape, which a Path2D.Float
 // stores as floats; Double.doubleToRawLongBits for what the Stroker and the Dasher hand to their consumer). A NaN is printed as NaN. The notation
 // of the shapes, the strokes and the results is described at the top of the program in the fixture.
@@ -18,10 +18,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { javaClassOf, loadGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadCore } from '../../support/core.mjs';
 
 const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', 'stroke', 'strokes.txt');
-const page = loadGeom();
+const page = loadCore();
 const { java, sun } = page;
 const geom = java.awt.geom;
 
@@ -245,7 +245,7 @@ test('constants: the cap and join values', () => {
 // or huge phase; a home file can hold all three (Float.parseFloat reads NaN and Infinity; Polyline3D strokes every dashed polyline). Ours returns.
 // Each case runs in a child process under a timeout, so a regression fails the test instead of freezing the suite; what is asserted is that it
 // terminates with a path of a sane size (the bits are not asserted: no old library can print them).
-const GEOM_MJS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'support', 'geom.mjs');
+const CORE_MJS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'support', 'core.mjs');
 const TERMINATION_CASES = [
   ['a NaN point of a dashed line', "p.lineTo(NaN, 3); p.lineTo(4, 4); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
   ['an infinite point of a dashed line', "p.lineTo(Infinity, 3); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
@@ -260,8 +260,8 @@ const TERMINATION_CASES = [
 
 test('a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)', () => {
   for (const [what, setup] of TERMINATION_CASES) {
-    const script = `import { loadGeom } from ${JSON.stringify(GEOM_MJS)};
-      const { java } = loadGeom();
+    const script = `import { loadCore } from ${JSON.stringify(CORE_MJS)};
+      const { java } = loadCore();
       const p = new java.awt.geom.GeneralPath(); p.moveTo(0, 0); let s;
       ${setup}
       const shape = s.createStrokedShape(p);
@@ -314,8 +314,8 @@ test('the limit of the phase is Marlin\'s 16 000 000 turns: a phase of 16 000 00
 
 test('a segment or a curve of exactly 16 000 000 turns of the pattern is given as one piece; the limit is exclusive (defect 593)', () => {
   for (const setup of ['p.lineTo(32000000, 0);', 'p.quadTo(16000000, 0, 32000000, 0);']) {
-    const script = `import { loadGeom } from ${JSON.stringify(GEOM_MJS)};
-      const { java } = loadGeom();
+    const script = `import { loadCore } from ${JSON.stringify(CORE_MJS)};
+      const { java } = loadCore();
       const p = new java.awt.geom.GeneralPath(); p.moveTo(0, 0); ${setup}
       const shape = new java.awt.BasicStroke(1, 0, 0, 10, [1, 1], 0).createStrokedShape(p);
       let n = 0; for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) n++;
@@ -331,4 +331,40 @@ test('the phase guard resets at exactly 16 000 000 turns even where the product 
   // the 16e6 turns off and leave a phase of -5.96e-8, which the Stroker would be handed as a first dash of a different length
   const stroke = (phase) => directResult('M 0 0 L 100 0', `w=1 cap=0 join=0 miter=10 dash=32.4401629185013 phase=${phase}`);
   assert.equal(stroke('519042606.6960208'), stroke('0'));
+});
+
+// Defect 594: the outline BasicStroke.createStrokedShape returns is a Path2D.Double, as OpenJDK 21's DMarlinRenderingEngine builds it
+// (RenderingEngine.createStrokedShape -> DMarlinRenderingEngine.createStrokedShape: `new Path2D.Double(Path2D.WIND_NON_ZERO)`). The old
+// stroke.min.js kept doubles; our first port stored floats, which moved the edge up to an ulp and flipped a hit test whose rectangle corner
+// lies within that of the edge. Each row is [point count, [the points, thickness, then the rectangle's x0, y0, x1, y1, all as float bits],
+// intersects], printed by OpenJDK 21 running `new BasicStroke(thickness).createStrokedShape(path).intersects(rectangle)` on a path of
+// lines (a Rectangle2D.Float from the first corner grown to the second).
+const OUTLINE_HITS = [
+  [2, [-1061601766, -1049216447, -1035103364, 1112740832, 1077936128, -1036185285, 1110416768, -1032662670, 1107460996], 1],
+  [2, [-1034538148, -1038131000, 1101923034, 1116817436, 1086267648, -1035125494, -1040643943, -1031681467, -1044530904], 1],
+  [3, [1110093684, 1110265204, 1107673500, -1063329860, -1031522306, -1031455861, 1077936128, -1040392834, -1036251650, -1043481880, -1033137289], 1],
+  [3, [-1055744159, -1033168894, 1109244174, 1115605974, 1117310539, 1112280208, 1073873254, 1110929553, 1114746156, 1109285337, 1111499941], 1],
+  [2, [-1028263213, 1103914020, 1120365260, -1036706085, 1093424506, 1120287264, -1038270035, 1121167744, -1042180535], 0],
+  [2, [-1031095494, -1056173006, -1028634906, -1051762319, 1088567932, -1028277920, -1048065889, -1026622776, -1047774770], 0],
+  [3, [1100553310, 1118774291, -1036215207, 1092798862, 1084909545, 1117171942, 1093806978, 1067533169, 1117673811, -1053749693, 1118966970], 0],
+  [3, [1108048818, -1027725950, -1035739015, 1115843952, 1101755784, 1076924900, 1071403188, -1041714362, 1111681062, -1045731527, 1114809491], 0],
+];
+
+test('defect 594: a stroked outline keeps doubles, so a rectangle at its edge hits as in Java', () => {
+  const view = new DataView(new ArrayBuffer(4));
+  const float = (bits) => { view.setInt32(0, bits); return view.getFloat32(0); };
+  for (const [n, bits, expected] of OUTLINE_HITS) {
+    const path = new page.java.awt.geom.GeneralPath();
+    for (let k = 0; k < n; k++) {
+      const x = float(bits[2 * k]);
+      const y = float(bits[2 * k + 1]);
+      if (k === 0) path.moveTo(x, y); else path.lineTo(x, y);
+    }
+    const [thickness, x0, y0, x1, y1] = bits.slice(2 * n).map(float);
+    const outline = new page.java.awt.BasicStroke(thickness).createStrokedShape(path);
+    assert.ok(outline instanceof page.java.awt.geom.Path2D.Double);
+    const rectangle = new page.java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
+    rectangle.add(x1, y1);
+    assert.equal(outline.intersects(rectangle), expected === 1);
+  }
 });

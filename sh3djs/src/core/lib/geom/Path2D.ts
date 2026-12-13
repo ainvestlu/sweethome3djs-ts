@@ -24,8 +24,7 @@
  */
 // java.awt.geom.Path2D: our TypeScript port of OpenJDK 21's class for sweethome3djs-ts (libraries wave, plan 2; the reference is tests/unit/fixtures/geom/).
 /**
- * A path made of lines and curves, stored as the types of its segments and their coordinates. Only the single-precision form is written,
- * <code>Path2D.Float</code> and its subclass <code>GeneralPath</code>: nothing makes a double-precision path. The coordinates are held in a
+ * A path made of lines and curves, stored as the types of its segments and their coordinates. The single-precision form <code>Path2D.Float</code> (and its subclass <code>GeneralPath</code>) and the double-precision <code>Path2D.Double</code>, which the stroker gives back as OpenJDK 21's DMarlinRenderingEngine does. The coordinates are held in a
  * <code>Float32Array</code>, so that a store rounds to a float as Java's float cast does; the capacities Java passes to its constructors only
  * size that array, and its growth policy is not ported (it cannot be seen). The fields Java leaves to its package are public here, for the
  * iterators.
@@ -295,9 +294,9 @@ namespace java.awt.geom {
 
             protected pointIdx: number = 0;
 
-            protected readonly path: Float;
+            protected readonly path: Float | Double;
 
-            public constructor(path: Float) {
+            public constructor(path: Float | Double) {
                 this.path = path;
             }
 
@@ -319,11 +318,11 @@ namespace java.awt.geom {
 
         /** The iterator over a path whose coordinates are not transformed. */
         class CopyIterator extends Iterator {
-            private readonly floatCoords: Float32Array;
+            private readonly floatCoords: Float32Array | Float64Array;
 
-            public constructor(p2df: Float) {
+            public constructor(p2df: Float | Double, coords: Float32Array | Float64Array) {
                 super(p2df);
-                this.floatCoords = p2df.floatCoords;
+                this.floatCoords = coords;
             }
 
             public currentSegment(coords: PathCoordinates): number {
@@ -338,13 +337,13 @@ namespace java.awt.geom {
 
         /** The iterator over a path whose coordinates are transformed by an affine transform. */
         class TxIterator extends Iterator {
-            private readonly floatCoords: Float32Array;
+            private readonly floatCoords: Float32Array | Float64Array;
 
             private readonly affine: AffineTransform;
 
-            public constructor(p2df: Float, at: AffineTransform) {
+            public constructor(p2df: Float | Double, coords: Float32Array | Float64Array, at: AffineTransform) {
                 super(p2df);
-                this.floatCoords = p2df.floatCoords;
+                this.floatCoords = coords;
                 this.affine = at;
             }
 
@@ -599,11 +598,260 @@ namespace java.awt.geom {
             }
 
             protected createIterator(at: AffineTransform | null): PathIterator {
-                return at == null ? new CopyIterator(this) : new TxIterator(this, at);
+                return at == null ? new CopyIterator(this, this.floatCoords) : new TxIterator(this, this.floatCoords, at);
             }
 
             public clone(): Path2D {
                 return this instanceof GeneralPath ? new GeneralPath(this) : new Path2D.Float(this);
+            }
+        }
+
+        /** A path whose coordinates are doubles. */
+        export class Double extends Path2D {
+            public static readonly __class: string = "java.awt.geom.Path2D.Double";
+
+            /** The coordinates of the segments, as floats. Package-private in Java. */
+            public doubleCoords: Float64Array;
+
+            /**
+             * Makes an empty path with the winding rule <code>WIND_NON_ZERO</code> or the given one and room for the given number of segments, or a copy
+             * of a shape: the winding rule and the segments of its iterator.
+             */
+            public constructor(...args: [] | [number] | [number, number] | [Shape]) {
+                super();
+                const first = args[0];
+                if (first === undefined || typeof first === "number") {
+                    this.setWindingRule(typeof first === "number" ? first : Path2D.WIND_NON_ZERO);
+                    this.doubleCoords = new Float64Array((args.length === 2 ? args[1] : Path2D.INIT_SIZE) * 2);
+                } else if (first instanceof Path2D.Double) {
+                    this.windingRule = first.windingRule;
+                    this.numTypes = first.numTypes;
+                    this.pointTypes = first.pointTypes.slice(0, first.numTypes);
+                    this.numCoords = first.numCoords;
+                    this.doubleCoords = first.doubleCoords.slice(0, first.numCoords);
+                } else {
+                    const pi = first.getPathIterator(null);
+                    this.setWindingRule(pi.getWindingRule());
+                    this.doubleCoords = new Float64Array(Path2D.INIT_SIZE * 2);
+                    this.append(pi, false);
+                }
+            }
+
+            protected needRoom(needMove: boolean, newCoords: number): void {
+                if (this.numTypes === 0 && needMove) {
+                    throw new IllegalPathStateException("missing initial moveto in path definition");
+                }
+                if (this.numCoords > this.doubleCoords.length - newCoords) {
+                    const expanded = new Float64Array(Math.max(this.doubleCoords.length * 2, this.numCoords + newCoords));
+                    expanded.set(this.doubleCoords);
+                    this.doubleCoords = expanded;
+                }
+            }
+
+            protected getPoint(coordindex: number): Point2D {
+                return new Point2D.Double(this.doubleCoords[coordindex], this.doubleCoords[coordindex + 1]);
+            }
+
+            public moveTo(x: number, y: number): void {
+                if (this.numTypes > 0 && this.pointTypes[this.numTypes - 1] === PathIterator.SEG_MOVETO) {
+                    this.doubleCoords[this.numCoords - 2] = x;
+                    this.doubleCoords[this.numCoords - 1] = y;
+                } else {
+                    this.needRoom(false, 2);
+                    this.pointTypes[this.numTypes++] = PathIterator.SEG_MOVETO;
+                    this.doubleCoords[this.numCoords++] = x;
+                    this.doubleCoords[this.numCoords++] = y;
+                }
+            }
+
+            public lineTo(x: number, y: number): void {
+                this.needRoom(true, 2);
+                this.pointTypes[this.numTypes++] = PathIterator.SEG_LINETO;
+                this.doubleCoords[this.numCoords++] = x;
+                this.doubleCoords[this.numCoords++] = y;
+            }
+
+            public quadTo(x1: number, y1: number, x2: number, y2: number): void {
+                this.needRoom(true, 4);
+                this.pointTypes[this.numTypes++] = PathIterator.SEG_QUADTO;
+                this.doubleCoords[this.numCoords++] = x1;
+                this.doubleCoords[this.numCoords++] = y1;
+                this.doubleCoords[this.numCoords++] = x2;
+                this.doubleCoords[this.numCoords++] = y2;
+            }
+
+            public curveTo(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void {
+                this.needRoom(true, 6);
+                this.pointTypes[this.numTypes++] = PathIterator.SEG_CUBICTO;
+                this.doubleCoords[this.numCoords++] = x1;
+                this.doubleCoords[this.numCoords++] = y1;
+                this.doubleCoords[this.numCoords++] = x2;
+                this.doubleCoords[this.numCoords++] = y2;
+                this.doubleCoords[this.numCoords++] = x3;
+                this.doubleCoords[this.numCoords++] = y3;
+            }
+
+            protected pointCrossings(px: number, py: number): number {
+                let endx: number;
+                let endy: number;
+                const coords = this.doubleCoords;
+                let curx: number;
+                let cury: number;
+                let movx: number;
+                let movy: number;
+                curx = movx = coords[0];
+                cury = movy = coords[1];
+                let crossings = 0;
+                let ci = 2;
+                for (let i = 1; i < this.numTypes; i++) {
+                    switch (this.pointTypes[i]) {
+                    case PathIterator.SEG_MOVETO:
+                        if (cury !== movy) {
+                            crossings += sun.awt.geom.Curve.pointCrossingsForLine(px, py, curx, cury, movx, movy);
+                        }
+                        movx = curx = coords[ci++];
+                        movy = cury = coords[ci++];
+                        break;
+                    case PathIterator.SEG_LINETO:
+                        crossings += sun.awt.geom.Curve.pointCrossingsForLine(px, py, curx, cury, endx = coords[ci++], endy = coords[ci++]);
+                        curx = endx;
+                        cury = endy;
+                        break;
+                    case PathIterator.SEG_QUADTO:
+                        crossings += sun.awt.geom.Curve.pointCrossingsForQuad(px, py, curx, cury, coords[ci++], coords[ci++], endx = coords[ci++], endy = coords[ci++], 0);
+                        curx = endx;
+                        cury = endy;
+                        break;
+                    case PathIterator.SEG_CUBICTO:
+                        crossings += sun.awt.geom.Curve.pointCrossingsForCubic(px, py, curx, cury, coords[ci++], coords[ci++], coords[ci++], coords[ci++],
+                            endx = coords[ci++], endy = coords[ci++], 0);
+                        curx = endx;
+                        cury = endy;
+                        break;
+                    case PathIterator.SEG_CLOSE:
+                        if (cury !== movy) {
+                            crossings += sun.awt.geom.Curve.pointCrossingsForLine(px, py, curx, cury, movx, movy);
+                        }
+                        curx = movx;
+                        cury = movy;
+                        break;
+                    }
+                }
+                if (cury !== movy) {
+                    crossings += sun.awt.geom.Curve.pointCrossingsForLine(px, py, curx, cury, movx, movy);
+                }
+                return crossings;
+            }
+
+            protected rectCrossings(rxmin: number, rymin: number, rxmax: number, rymax: number): number {
+                if (this.numTypes === 0) {
+                    return 0;
+                }
+                const coords = this.doubleCoords;
+                let curx: number;
+                let cury: number;
+                let movx: number;
+                let movy: number;
+                let endx: number;
+                let endy: number;
+                curx = movx = coords[0];
+                cury = movy = coords[1];
+                let crossings = 0;
+                let ci = 2;
+                for (let i = 1; crossings !== sun.awt.geom.Curve.RECT_INTERSECTS && i < this.numTypes; i++) {
+                    switch (this.pointTypes[i]) {
+                    case PathIterator.SEG_MOVETO:
+                        if (curx !== movx || cury !== movy) {
+                            crossings = sun.awt.geom.Curve.rectCrossingsForLine(crossings, rxmin, rymin, rxmax, rymax, curx, cury, movx, movy);
+                        }
+                        // Count should always be a multiple of 2 here. assert((crossings & 1) != 0);
+                        movx = curx = coords[ci++];
+                        movy = cury = coords[ci++];
+                        break;
+                    case PathIterator.SEG_LINETO:
+                        crossings = sun.awt.geom.Curve.rectCrossingsForLine(crossings, rxmin, rymin, rxmax, rymax, curx, cury, endx = coords[ci++], endy = coords[ci++]);
+                        curx = endx;
+                        cury = endy;
+                        break;
+                    case PathIterator.SEG_QUADTO:
+                        crossings = sun.awt.geom.Curve.rectCrossingsForQuad(crossings, rxmin, rymin, rxmax, rymax, curx, cury, coords[ci++], coords[ci++],
+                            endx = coords[ci++], endy = coords[ci++], 0);
+                        curx = endx;
+                        cury = endy;
+                        break;
+                    case PathIterator.SEG_CUBICTO:
+                        crossings = sun.awt.geom.Curve.rectCrossingsForCubic(crossings, rxmin, rymin, rxmax, rymax, curx, cury, coords[ci++], coords[ci++],
+                            coords[ci++], coords[ci++], endx = coords[ci++], endy = coords[ci++], 0);
+                        curx = endx;
+                        cury = endy;
+                        break;
+                    case PathIterator.SEG_CLOSE:
+                        if (curx !== movx || cury !== movy) {
+                            crossings = sun.awt.geom.Curve.rectCrossingsForLine(crossings, rxmin, rymin, rxmax, rymax, curx, cury, movx, movy);
+                        }
+                        curx = movx;
+                        cury = movy;
+                        // Count should always be a multiple of 2 here. assert((crossings & 1) != 0);
+                        break;
+                    }
+                }
+                if (crossings !== sun.awt.geom.Curve.RECT_INTERSECTS && (curx !== movx || cury !== movy)) {
+                    crossings = sun.awt.geom.Curve.rectCrossingsForLine(crossings, rxmin, rymin, rxmax, rymax, curx, cury, movx, movy);
+                }
+                // Count should always be a multiple of 2 here. assert((crossings & 1) != 0);
+                return crossings;
+            }
+
+            /**
+             * Appends the segments of a shape's outline or of an iterator. The coordinates are read as floats (the iterator's float version), and the first
+             * move to of the iterator is dropped when <code>connect</code> is true and it is where the path ends (a close does not count): it becomes a line to
+             * otherwise.
+             */
+            public append(s: Shape | PathIterator, connect: boolean): void {
+                const pi = "getPathIterator" in s ? s.getPathIterator(null) : s;
+                const coords = new Float64Array(6);
+                while (!pi.isDone()) {
+                    switch (pi.currentSegment(coords)) {
+                    case PathIterator.SEG_MOVETO:
+                        if (!connect || this.numTypes < 1 || this.numCoords < 1) {
+                            this.moveTo(coords[0], coords[1]);
+                            break;
+                        }
+                        if (this.pointTypes[this.numTypes - 1] !== PathIterator.SEG_CLOSE && this.doubleCoords[this.numCoords - 2] === coords[0]
+                            && this.doubleCoords[this.numCoords - 1] === coords[1]) {
+                            // Collapse out initial moveto/lineto
+                            break;
+                        }
+                        this.lineTo(coords[0], coords[1]);
+                        break;
+                    case PathIterator.SEG_LINETO:
+                        this.lineTo(coords[0], coords[1]);
+                        break;
+                    case PathIterator.SEG_QUADTO:
+                        this.quadTo(coords[0], coords[1], coords[2], coords[3]);
+                        break;
+                    case PathIterator.SEG_CUBICTO:
+                        this.curveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);
+                        break;
+                    case PathIterator.SEG_CLOSE:
+                        this.closePath();
+                        break;
+                    }
+                    pi.next();
+                    connect = false;
+                }
+            }
+
+            public transform(at: AffineTransform): void {
+                at.transform(this.doubleCoords, 0, this.doubleCoords, 0, this.numCoords / 2);
+            }
+
+            protected createIterator(at: AffineTransform | null): PathIterator {
+                return at == null ? new CopyIterator(this, this.doubleCoords) : new TxIterator(this, this.doubleCoords, at);
+            }
+
+            public clone(): Path2D {
+                return new Path2D.Double(this);
             }
         }
     }

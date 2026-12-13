@@ -1,4 +1,5 @@
 # // Reference: stroke.min.js (the JSweet conversion of OpenJDK 8's BasicStroke and Pisces stroker that the page runs today; ruling L2-C), run in a
+# // NOTE (Task 6): stroke.min.js, geom.js and loadOldGeom were deleted at the switch; regenerate this file only from a checkout of 52deb7c.
 # // vm context with src/core.js and lib/vendor/geom.js (loadOldGeom of tests/unit/support/geom.mjs). The files it runs and their sha256:
 # //   5613061d7622d80325d7f6f9a8a393c698bd01ff81faaadde2624e6a9c9f1642  sh3djs/lib/stroke.min.js
 # //   bb01f68b4dadab0ac71ad3d54ecd26a8250a12adf888998ffd77c70587aea54b  sh3djs/lib/vendor/geom.js

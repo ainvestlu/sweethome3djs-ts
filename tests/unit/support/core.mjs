@@ -53,8 +53,6 @@ const CORE_SCRIPT = 'lib/sweethome3d.min.js';
 // these sources; minifying does not change what the code does)
 export const SOURCES = {
   'lib/core.min.js': ['src/core.js'],
-  'lib/geom.min.js': ['lib/vendor/geom.js'],
-  'lib/stroke.min.js': ['lib/stroke.min.js'],
   'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/graphics2d.min.js': ['src/graphics2d.js'],
   'lib/recorderworker.min.js': ['src/URLContent.js', 'src/HomeRecorder.js'],
@@ -185,6 +183,20 @@ export function loadCore({ application = [], stubs = [], prepare = () => {} } = 
   // The page's own Array (its built-ins are not properties that can be read from outside the context)
   PAGE_ARRAYS.set(context, vm.runInContext('Array', context));
   return context;
+}
+
+const GENERIC_BASES = ['java.lang.Throwable', 'java.lang.Object', 'java.lang.Exception', 'java.lang.RuntimeException', 'java.lang.Error',
+  'java.lang.VirtualMachineError'];
+
+/**
+ * The Java class name of a thrown exception made by core.js's javaException: the `__classes` list names the class and its superclasses,
+ * and the class is the first entry that is not one of the generic bases. A plain JavaScript error gives its own name.
+ */
+export function javaClassOf(ex) {
+  if (!ex.__classes) {
+    return ex.constructor.name;
+  }
+  return Array.from(ex.__classes).find((c) => !GENERIC_BASES.includes(c)) ?? ex.__classes[0];
 }
 
 /**

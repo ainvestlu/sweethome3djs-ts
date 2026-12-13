@@ -1,7 +1,7 @@
 // Unit tests of sun.awt.geom.Curve and its orders (Order0 to Order3), and of the quadratic solver they call, in our own TypeScript,
 // sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 2). The expected values are what OpenJDK 21 prints:
 // tests/unit/fixtures/geom/curve.txt, whose "#" lines are the Java program (docs/TESTING.md, "The OpenJDK 21 harness"). playAll() below plays
-// the same program on the staged TypeScript classes (loadGeom(): the build of sh3djs/tsconfig.geom.json, ruling L2-A), section by section, and
+// the same program on our TypeScript classes (loadCore(): the compiled core), section by section, and
 // each test compares one section with the fixture's. The Java program is the reference, line by line: where this file and the Java disagree,
 // the Java is right. Doubles are compared as their bits (Double.doubleToLongBits); a big grid compares a SHA-256 prefix of its full text.
 // Java reaches the orders by reflection (they are not public); here they are plain classes of the namespace.
@@ -16,9 +16,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { javaClassOf, loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadCore } from '../../support/core.mjs';
 
-const page = loadGeom();
+const page = loadCore();
 
 const bits = new DataView(new ArrayBuffer(8));
 
@@ -68,11 +68,10 @@ const P6 = [[2, 2], [1, 3], [3, 1], [0, 2], [5, 2], [2.5, 2.5]];
 const R4 = [[1, 1, 3, 3], [2, 0, 5, 5], [0, 2, 2, 4], [1, 1, 1, 3]];
 
 /**
- * Plays the Java program of the fixture on the classes of one library: the new one (loadGeom) or, for ruling L2-E's record, the old one
- * (loadOldGeom, `old` true). Every printed line is a function: a throw while computing it becomes the line `threw <name>: <message>`, so that
- * one missing member of the old library costs one line, not a section.
+ * Plays the Java program of the fixture on the classes of <code>lib</code> (a loadCore() page). Every printed line is a function: a throw
+ * while computing it becomes the line `threw <name>: <message>`, so that one failing member costs one line, not a section.
  */
-function playAll(lib, old) {
+function playAll(lib) {
   const { Curve, Order0, Order1, Order2, Order3 } = lib.sun.awt.geom;
   const { QuadCurve2D, PathIterator, Rectangle2D } = lib.java.awt.geom;
   const out = new Map();
@@ -88,15 +87,9 @@ function playAll(lib, old) {
       cur.push(`threw ${ex.name}: ${ex.message}`);
     }
   };
-  const list = () => {
-    const v = [];
-    if (old) {
-      v.add = (c) => v.push(c);
-    }
-    return v;
-  };
-  const refineTforY = (c, t0, y0) => (old ? c.refineTforY(t0, 0.0, y0) : c.refineTforY(t0, y0));
-  const refine = (c, target, t) => (old ? c.refine(0.0, 0.0, 0.0, target, t) : c.refine(target, t));
+  const list = () => [];
+  const refineTforY = (c, t0, y0) => c.refineTforY(t0, y0);
+  const refine = (c, target, t) => c.refine(target, t);
   const o0 = (x, y) => new Order0(x, y);
   const o1 = (x0, y0, x1, y1, dir) => new Order1(x0, y0, x1, y1, dir);
   const o2 = (x0, y0, cx, cy, x1, y1, dir) => new Order2(x0, y0, cx, cy, x1, y1, dir);
@@ -141,11 +134,6 @@ function playAll(lib, old) {
 
     next() {
       this.index++;
-    }
-
-    // geom.js calls the overload of a double[] by the name JSweet gives it
-    currentSegment$double_A(c) {
-      return this.currentSegment(c);
     }
 
     currentSegment(c) {
@@ -550,7 +538,7 @@ function playAll(lib, old) {
     }
     const c = o3(0, 0, 2, 2, 6, 8, 8, 10, 1);
     for (const t of [-1, 0, 0.3, 0.7, 1.2]) {
-      p(() => `dYforT ${d(t)} ${d(old ? c.dYforT(t, 1) : c.dYforT(t))}`);
+      p(() => `dYforT ${d(t)} ${d(c.dYforT(t))}`);
     }
     const rf = [[5, 0.5], [5, -0.5], [5, 1.2], [5, 0.4999], [0.001, 0.0001], [9.99, 0.99], [5, 0], [5, 1], [10, 1.0000001], [0, 0], [5, NaN]];
     for (const r of rf) {
@@ -665,11 +653,9 @@ function playAll(lib, old) {
     const inf1 = o2(1, 0, 2, 5, 1, Infinity, 1);
     const inf2 = o3(1, 0, 0, 3, 2, 7, 1, Infinity, 1);
     const yr4 = [0, Infinity];
-    // geom.js never leaves its search when a curve ends at Infinity: the record notes that instead of running it
-    const hangs = (run) => (old ? 'old library: does not return (not run)' : run());
-    p(() => hangs(() => `13 ${inf1.compareTo(inf2, yr4)} ${d(yr4[1])}`));
+    p(() => `13 ${inf1.compareTo(inf2, yr4)} ${d(yr4[1])}`);
     const yr5 = [Infinity, Infinity];
-    p(() => hangs(() => `14 ${thrown(() => inf1.compareTo(inf2, yr5))}`));
+    p(() => `14 ${thrown(() => inf1.compareTo(inf2, yr5))}`);
   }
 
   section('path-crossings');
@@ -824,7 +810,7 @@ function fixtureSections() {
   return sections;
 }
 
-const played = playAll(page, false);
+const played = playAll(page);
 const fixture = fixtureSections();
 
 test('the fixture and the played program have the same sections', () => {
@@ -860,36 +846,4 @@ test('QuadCurve2D, the stand-in for the class of Task 3, is abstract in Java: it
   class Sub extends QuadCurve2D {}
   assert.ok(new Sub() instanceof QuadCurve2D);
   assert.equal(QuadCurve2D.__class, 'java.awt.geom.QuadCurve2D');
-});
-
-// L2-E: where the vendored geom.js (the library the page loads today) and OpenJDK 21 differ, recorded section by section by playing every
-// line of the fixture on the old library. Nothing here fails: the record is the test's diagnostic (the differing lines, Java then geom.js).
-test('L2-E: the old library played on every section of the fixture (a record, never a failure)', (t) => {
-  const old = loadOldGeom();
-  old.console = { info() {}, error() {}, log() {}, warn() {} };
-  // geom.js tells a double[] by `instanceof Array` of its own realm, so the arrays made here (another realm) are refused as an invalid
-  // overload: in its realm an Array is whatever Array.isArray says, which is the harness's change, not the library's
-  vm.runInContext('Object.defineProperty(Array, Symbol.hasInstance, { value: function (x) { return Array.isArray(x); } })', old);
-  const oldPlayed = playAll(old, true);
-  let total = 0;
-  let different = 0;
-  const rows = [];
-  for (const [name, lines] of fixture) {
-    const theirs = oldPlayed.get(name);
-    const diffs = [];
-    lines.forEach((line, k) => {
-      if (theirs[k] !== line) {
-        diffs.push(k);
-        rows.push(`${name} line ${k + 1}\n  java: ${line}\n  old : ${theirs[k]}`);
-      }
-    });
-    total += lines.length;
-    different += diffs.length;
-    const first = diffs.slice(0, 3).map((k) => `    line ${k + 1}\n      java: ${lines[k].slice(0, 220)}\n      old : ${String(theirs[k]).slice(0, 220)}`);
-    t.diagnostic(`L2-E ${name}: ${diffs.length} of ${lines.length} lines differ${first.length > 0 ? `\n${first.join('\n')}` : ''}`);
-  }
-  t.diagnostic(`L2-E total: ${different} of ${total} lines differ`);
-  if (process.env.L2E_OUT) {
-    fs.writeFileSync(process.env.L2E_OUT, `${rows.join('\n')}\n\ntotal: ${different} of ${total} lines differ\n`);
-  }
 });
