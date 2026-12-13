@@ -1055,6 +1055,237 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/core/lib/stroke/BasicStroke.ts": {
+    "lines": {
+      "covered": 215,
+      "total": 215
+    },
+    "branches": {
+      "covered": 57,
+      "total": 59
+    },
+    "functions": {
+      "covered": 15,
+      "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 2
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/Curve.ts": {
+    "lines": {
+      "covered": 230,
+      "total": 230
+    },
+    "branches": {
+      "covered": 44,
+      "total": 47
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/Dasher.ts": {
+    "lines": {
+      "covered": 496,
+      "total": 496
+    },
+    "branches": {
+      "covered": 95,
+      "total": 98
+    },
+    "functions": {
+      "covered": 20,
+      "total": 20
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/Helpers.ts": {
+    "lines": {
+      "covered": 297,
+      "total": 297
+    },
+    "branches": {
+      "covered": 43,
+      "total": 44
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/PathConsumer2D.ts": {
+    "lines": {
+      "covered": 50,
+      "total": 50
+    },
+    "branches": {
+      "covered": 0,
+      "total": 0
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/Stroke.ts": {
+    "lines": {
+      "covered": 34,
+      "total": 34
+    },
+    "branches": {
+      "covered": 0,
+      "total": 0
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/Stroker.ts": {
+    "lines": {
+      "covered": 787,
+      "total": 787
+    },
+    "branches": {
+      "covered": 152,
+      "total": 155
+    },
+    "functions": {
+      "covered": 33,
+      "total": 33
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 3
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/core/lib/svgpath/SvgPathParser.ts": {
     "lines": {
       "covered": 694,

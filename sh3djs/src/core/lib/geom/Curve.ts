@@ -533,7 +533,7 @@ namespace sun.awt.geom {
          * Java's <code>Math.ulp</code>: the distance from the value to the next double of larger magnitude (NaN for NaN, infinity for
          * an infinity, <code>Double.MIN_VALUE</code> up to the smallest normal number).
          */
-        private static ulp(value: number): number {
+        public static ulp(value: number): number {
             const v = Math.abs(value);
             if (!isFinite(v)) {
                 return v;

@@ -2134,7 +2134,7 @@ by our own strict TypeScript (plan `docs/superpowers/plans/2026-12-13-libraries-
 `.superpowers/sdd/2026-12-13-libraries-wave-plan-2/`). Task 1 (2026-12-13): the staging and the base classes (`Shape`, `PathIterator`,
 `Point2D`, `AffineTransform` without `createTransformedShape`, `RectangularShape`, `Rectangle2D` and `RectIterator`, `Line2D` and
 `LineIterator`, `IllegalPathStateException`), 10 files in `sh3djs/src/core/lib/geom/`, at 100 % in the
-record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 sections, bit-exact; the fix round of 2026-12-13 removed the members nothing reaches, L2-T1-6).
+record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 sections, bit-exact; the fix round of 2026-12-13 removed the members nothing reaches, L2-T1-6). Task 5 (2026-12-13): `BasicStroke` and the Pisces stroker (`Stroke`, `PathConsumer2D`, `Helpers`, `Curve`, `Stroker`, `Dasher`, `BasicStroke`), 7 files in `sh3djs/src/core/lib/stroke/`, staged with the geom classes and at 100 % in the record, tested bit for bit against `stroke.min.js` (`tests/unit/fixtures/stroke/strokes.txt`, a Node program in its `#` lines that runs the old scripts in a vm context; ruling L2-C).
 
 ### Rulings of the libraries wave, plan 2
 
@@ -2240,6 +2240,61 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   `Arc2D.Double` lines, where no float rounding takes part (arc lines 405, 415, 416, 417, 429 and so on: `getBounds2D` and the end points). A few hit-test
   lines differ where the unrounded coordinates flip a crossing. No line differs by a thrown exception; `quad-statics` agrees (0 of 14). Task 6
   turns these into numbered defects. Cost: none, a record.
+
+- **L2-T5-1 (L2-X4), what of Java's stroking is not ported.** Searched in the core, the page (`sh3djs/src/*.js`: `graphics2d.js`, `PlanComponent.js`, `ShapeTools.js`,
+  `Polyline3D.js`, `JSViewFactory.js`) and `Polyline.ts`: the page calls `BasicStroke` with 1, 3 or 6 arguments, the six constants, `createStrokedShape`, `getLineWidth`,
+  `getEndCap`, `getLineJoin`, `getMiterLimit`, `getDashArray` and `getDashPhase`, and nothing calls `equals`, `hashCode`, a zero-argument or a two- or four-argument
+  constructor beyond the defaults. Left out: `BasicStroke.equals`, `hashCode` and the zero-argument constructor; `RenderingEngine` and `PiscesRenderingEngine`
+  (`createStrokedShape` strokes with a null transform, so `strokeTo`'s transform, normalisation (`NormalizingPathIterator`) and thin-line (`userSpaceLineWidth`,
+  `nearZero`) branches, `getAATileGenerator` and the tile classes are never reached: what is left, the chain Stroker, then Dasher when there is a dash, fed by
+  the shape's iterator, is `BasicStroke.createStrokedShape`), `TransformingPathConsumer2D` and its filters (every `transformConsumer` returns its consumer for a null
+  transform), `PathConsumer2D.getNativeConsumer` and the `getNativeConsumer` of the consumers; in `Helpers`: `polyLineLength`, `evalCubic`, `evalQuad`, `widenArray`
+  (both), the `InternalError` of `subdivide` for a type other than 6 and 8, the private constructor; in `Curve`: `xat`, `yat`, `dxat`, `dyat` and the `InternalError`
+  of `set` for another type; in `Stroker`: the private `somethingTo` (Java declares it and never calls it; `curveTo` and `quadTo` hold its code) and `PolyStack.pop(float[])`,
+  `toString` and its growth (`ensureSpace`, `INIT_SIZE`: a JavaScript array grows); in `Dasher`: the `IllegalArgumentException("phase < 0 !")` (only `BasicStroke`
+  makes a Dasher, and it refuses a negative phase first) and the starting values of `LengthIterator` that `initializeIterationOnCurve` overwrites before anything reads
+  them (`Float.MAX_VALUE`, `Integer.MIN_VALUE`). Cost if wrong: a TypeError at Task 6's grep of the page's member calls, or a caller of an equal strokes check; a few lines each.
+- **L2-T5-2 (L2-C), `Stroker.drawBezApproxForArc` has no early return** where OpenJDK 8's Java has `if (cosext2 >= 0.5f) return;` (Stroker.java, `drawBezApproxForArc`, the
+  line before `float cv`); the script's method (`drawBezApproxForArc`) goes on to `4/3 * Math.sqrt(0.5 - w) / (1 + Math.sqrt(w + 0.5))`. Ours follows the script. Only a
+  round join of a pen so wide that the cosine of the half angle rounds to 0.5 reaches it (a width of 1e8 on a turn of 7.6e-9 rad: `wide-round-join-1`, the fixture's `shape-rare`
+  section): the script then draws a flat curve where Java draws nothing. Played: 3 cases, and a mutation that adds Java's return fails them. Cost if wrong: one degenerate
+  Bezier segment in an outline nobody draws.
+- **L2-T5-3 (L2-C), `Helpers.cubicRootsInAB` takes the real root with `Math.pow(x, 1 / 3)`** where Java has `cbrt(x)` (Helpers.java, the `else` branch for `D >= 0`; the script's
+  `cubicRootsInAB`, `var m = Math.pow(E - w, 1 / 3)`). `Math.pow` of a negative number is NaN, which `filterOutNotInAB` drops, so a cut parameter that Java finds is missing.
+  Ours follows the script. Reached in about 6 of 20 000 random cubics with a round join (the fixture's `negative-root-1` to `-6`); a mutation with an exact cube root changes
+  the editor sections of the fixture too. Cost if wrong: a curve of a thick stroke cut one place less, so an offset curve that bulges a little; Java's `cbrt` is a one-line change.
+- **L2-T5-4 (L2-C), `Curve.eliminateInf` returns `Number.MAX_VALUE` and `Number.MIN_VALUE`** (1.8e308 and 5e-324) where Java returns `Float.MAX_VALUE` and `Float.MIN_VALUE`
+  (3.4e38 and 1.4e-45): the script's conversion of those constants. It matters when the false-position search starts at a point of infinite radius of curvature (the fixture's
+  `infinite-roc-1` to `-4`); the two give different last digits there. Ours follows the script; a mutation with Java's values fails those cases. Cost if wrong: a cut parameter
+  that differs in the last digits on a cubic with three collinear control points and a sharp end.
+- **L2-T5-5 (L2-C), the round-cap constant is `0.5522848`** (the script's), where Java's literal is `0.5522847498307933f`; the two differ in the 8th digit, so every round cap
+  and round join of the old page differs from Java's at the micrometre. Ours follows the script (a mutation with Java's literal fails 10 of the 19 tests). Cost if wrong:
+  a round cap that is 3e-9 relative off its circle.
+- **L2-T5-6 (L2-C), the arithmetic is double, not float.** The script has no floats: `(float)` casts and the float literals (`2.0f`, `0.125f`, `1000/65536f`) are plain
+  doubles, `Math.ulp` is the double one, and `BasicStroke` keeps its width, miter limit, dash and phase as given. Ours does the same and uses `Math.fround` nowhere in the
+  stroker. Only the stroked shape's `Path2D.Float` rounds each coordinate to a float on its store, as Java's does (L2-T3-2); the old `Path2D.Float` kept the doubles
+  (L2-T3-6, cause 1), so the fixture's `shape-*` sections print the float each old double rounds to, and its `pipeline-*` sections print the doubles the Stroker emits, which
+  are equal to the bit. The inputs are floats (a model coordinate is one; `ShapeTools.getShape` rounds them), because the old `Path2D.Float` keeps a double and ours a float:
+  the program refuses a number that is not exactly a float. Cost if wrong: Java's float arithmetic differs in the 7th digit; the editor drew the double results until now.
+- **L2-T5-7, structure.** The behaviour is Java's, the code is not always: `Curve.breakPtsAtTs` takes a callback and calls it with each piece's offset, where Java returns an
+  `Iterator<Integer>` (same work, same order; the pieces are cut in place); Java's overloads that only one caller reaches are one method each (`Curve.setCubic`, `setQuad` and
+  `setPoints` for `set`, one `drawRoundJoin`, `emitLineTo(x, y, rev = false)`, `drawBezApproxForArc` called with its arguments); `LengthIterator`'s sides are booleans for
+  `Side.RIGHT`; `Helpers` is a namespace of functions (a class of statics with no constructor would leave an uncalled function in the coverage); the Pisces classes other than
+  `Stroker` and `Dasher` are not exported in Java and are exported here only as far as `Curve` and `Helpers` need. `Stroker` and `Dasher` stay exported because the fixture
+  drives them directly (the `pipeline-*` sections). `PathConsumer2D` lives in `sun.awt.geom` as Java's does, without its native method.
+- **L2-T5-8, `sun.awt.geom.Curve.ulp` is public** (Task 2's file, `Curve.ts`): `Stroker` needs `Math.ulp` of a double, which JavaScript has not, and Task 2 wrote one
+  (checked against Java for 0, subnormals, powers of two and the largest double; the script's own is the same function). Cost: one word; a merge with Task 4 touches that
+  file elsewhere.
+- **L2-T5-9, `new BasicStroke(w, cap, join, miter, undefined, undefined)`** (what `ShapeTools.getStroke` passes for a pattern that is not an array) makes a solid stroke
+  whose `getDashPhase()` is 0; the script's is `undefined` (it takes the four-argument constructor, and keeps its argument). Nothing reads the phase of a solid stroke
+  (`Graphics2D.setStroke` reads it with a dash array only). The constructor's messages are Java's, thrown as `IllegalArgumentException` of `core.js`.
+- **L2-T5-10, what the L2-E record of Task 5 is.** The fixture is the old library's own output, so there is nothing to record in a separate `describe`: every case of the
+  fixture (2 600 lines: 19 sections, the page's strokes, the degenerate cases, the sweeps of caps, joins, widths, miter limits and dashes, 300 seeded random paths with a pipeline
+  line for each) is played on ours and compared to the bit, and all agree. The differences between OpenJDK 8's Java and the script (L2-T5-2 to L2-T5-6) are not differences
+  between the new library and the old one: ours reproduces the script, and each is pinned by a fixture case that a mutation back to Java's behaviour fails. The one difference
+  Task 6 will show against the old library is the float rounding of the stroked shape's coordinates (the old `Path2D.Float` keeps doubles: L2-T3-6). A hang or a stack overflow
+  the old script had would be ours too (the loops are the same: the Dasher's pattern walk loops for ever on a NaN or infinite segment length with a dash, as the script does;
+  the fixture does not play dashes on those).
 
 ## Next: carried from the viewcontroller wave
 
