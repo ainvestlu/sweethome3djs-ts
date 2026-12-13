@@ -610,7 +610,7 @@ namespace java.awt.geom {
         export class Double extends Path2D {
             public static readonly __class: string = "java.awt.geom.Path2D.Double";
 
-            /** The coordinates of the segments, as floats. Package-private in Java. */
+            /** The coordinates of the segments, as doubles. Package-private in Java. */
             public doubleCoords: Float64Array;
 
             /**
@@ -803,7 +803,7 @@ namespace java.awt.geom {
             }
 
             /**
-             * Appends the segments of a shape's outline or of an iterator. The coordinates are read as floats (the iterator's float version), and the first
+             * Appends the segments of a shape's outline or of an iterator. The coordinates are read as doubles (the iterator's double version), and the first
              * move to of the iterator is dropped when <code>connect</code> is true and it is where the path ends (a close does not count): it becomes a line to
              * otherwise.
              */

@@ -1,5 +1,4 @@
 # // Reference: stroke.min.js (the JSweet conversion of OpenJDK 8's BasicStroke and Pisces stroker that the page runs today; ruling L2-C), run in a
-# // NOTE (Task 6): stroke.min.js, geom.js and loadOldGeom were deleted at the switch; regenerate this file only from a checkout of 52deb7c.
 # // vm context with src/core.js and lib/vendor/geom.js (loadOldGeom of tests/unit/support/geom.mjs). The files it runs and their sha256:
 # //   5613061d7622d80325d7f6f9a8a393c698bd01ff81faaadde2624e6a9c9f1642  sh3djs/lib/stroke.min.js
 # //   bb01f68b4dadab0ac71ad3d54ecd26a8250a12adf888998ffd77c70587aea54b  sh3djs/lib/vendor/geom.js
@@ -592,6 +591,7 @@
 #   java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.JOIN_ROUND, java.awt.BasicStroke.JOIN_BEVEL].join(' ')}`);
 #
 # console.log(out.join('\n'));
+# // Regeneration (Task 6, L2-T6-4): the program above loads the scripts and test support deleted at the switch. Run it in a checkout of 52deb7c (`git worktree add <dir> 52deb7c`, `npm ci`), reading the "#" lines of this file, and copy the result back; nothing in the current tree can print it.
 == shape-joins-caps
 polyline.c0j0 | M 0 0 L 4 0 L 4 3 L 1 5 | w=2 cap=0 join=0 => M 00000000 bf800000 | L 00000000 bf800000 | L 40800000 bf800000 | L 40a00000 bf800000 | L 40a00000 00000000 | L 40a00000 40400000 | L 40a00000 40624073 | L 4091c01b 40754050 | L 3fc7006b 40baa028 | L 3ee3fe56 40855fd8 | L 405c7fcb 400abfb0 | L 40800000 40400000 | L 40400000 40400000 | L 40400000 00000000 | L 40800000 00000000 | L 40800000 3f800000 | L 00000000 3f800000 | Z
 polyline.c0j1 | M 0 0 L 4 0 L 4 3 L 1 5 | w=2 cap=0 join=1 => 18 edceb837c1e20780

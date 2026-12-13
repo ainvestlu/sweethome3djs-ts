@@ -384,13 +384,7 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`- **L2-T6-1 (defect 594), the stroked outline is a `Path2D.Double`.** Task 5's port stored it in a `Path2D.Float`. JDK 21's `DMarlinRenderingEngine.createStrokedShape` and the old script both keep doubles, and a hit test at an edge showed it (1 042 of 60 000 adversarial cases). Cost: `Path2D.Double` is a second copy of `Path2D.Float`'s body (about 200 lines) with `Float64Array` storage.
-- **L2-T6-2 (defects 595, 596), the reached L2-E causes.** The tight bounds of curves and the float storage of the `Float` shapes; the other L2-E causes are unreached and listed with their evidence in docs/FORK.md. Cost: none beyond the tests.
-- **L2-T6-3, the `Path2DFloat` bridge stays.** Our `Path2D.Float.createTransformedShape` now rounds to floats as Java's, so the bridge's `createTransformedShape` is redundant, but removing it means rewriting its call sites in `Wall`, `Room`, `Compass`, `Polyline` and `PlanController` and its Java-derived tests; left for the page-code wave. Cost: a redundant bridge.
-- **L2-T6-4, `strokes.txt` can no longer be regenerated in the repo.** Its "#" lines name `stroke.min.js` and `geom.js`, deleted at the switch; regenerate it from a checkout of 52deb7c. Cost: a fixture whose generator is in history.
-- **L2-X10/X12/X13 as the brief set them:** `SvgPathParser` uses our `Arc2D`, the mangled call is renamed, and `dist` is regenerated and committed.
-
-## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,

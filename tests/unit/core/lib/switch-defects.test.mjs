@@ -1,12 +1,13 @@
-// Defects 594-596 of the libraries wave, plan 2, Task 6 (the switch from geom.js and stroke.min.js to our classes): what the core and the page
+// Defects 594-596 of the libraries wave, plan 2, Task 6 (the switch from geom.js and the old stroke script to our classes): what the core and the page
 // reach and the old scripts got wrong. Expected values: OpenJDK 21, printed by it (java P2.java: a GeneralPath(moveTo(10, 20),
 // curveTo(80, -30, -20, 90, 60, 40)) and its Area, an Ellipse2D.Float(1.1f, 2.2f, 3.3f, 4.4f)). Defect 594 (the stroked outline is a
 // Path2D.Double) is in stroke.test.mjs, next to the stroker.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../../support/core.mjs';
+import { loadCore, pageArray } from '../../support/core.mjs';
 
-const { java } = loadCore();
+const page = loadCore();
+const { java } = page;
 const { GeneralPath, Area, Ellipse2D, Rectangle2D } = java.awt.geom;
 const F = Math.fround;
 
@@ -140,4 +141,97 @@ test('Path2D.Double: a move to after a move to replaces it, open subpaths are ju
   const d = new Path2D.Double();
   d.append(src, false);
   assert.equal(dumped(d), '0,0.1,0.2 2,1.1,2.2,3.3,4.4 3,5.5,6.6,7.7,8.8,9.9,10.1');
+});
+
+// Defects 597 to 599 (fix round 1 of Task 6). Expected values: OpenJDK 21's own output (the bits of each double, `Double.doubleToRawLongBits` of
+// the segments of the path iterator; programs Cam.java and Q.java), never from our code.
+const HEX = new DataView(new ArrayBuffer(8));
+function hexSegments(shape) {
+  const out = [];
+  const c = [0, 0, 0, 0, 0, 0];
+  for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) {
+    const type = it.currentSegment(c);
+    out.push([type, ...c.slice(0, [2, 2, 4, 6, 0][type]).map((v) => { HEX.setFloat64(0, v); return HEX.getBigUint64(0).toString(16).padStart(16, '0'); })].join(' '));
+  }
+  return out;
+}
+
+// Curve.fairlyClose is 1E-8 in JDK 21 (Curve.java:1045-1065, used by Curve.compareTo when two curves are not lines); the old library had 1E-10.
+// The page builds PlanComponent.CAMERA_HUMAN_BODY (PlanComponent.js:304-308) as the Area of three overlapping Ellipse2D.Float: the sweep compares
+// their curves, so the outline moves with the tolerance (12 of its 22 segments in the old library).
+const CAMERA_BODY = [
+  '0 0000000000000000 bfdb333340000000',
+  '3 bfc20ceb45dc4515 bfdb333340000000 bfd12d84838fb91a bfd8062e030ce0f5 bfd6fecd25bc652a bfd2ea5b20f81b14',
+  '1 bfd6fecd25b14c4c bfd2ea5b20f81b14',
+  '3 bfd76cf732ea2a24 bfd31a3d58ead672 bfd7de46dc8541bf bfd3333340000000 bfd851eb80000000 bfd3333340000000',
+  '3 bfdc8fc180000000 bfd3333340000000 bfe0000000000000 bfc5352e20000000 bfe0000000000000 0000000000000000',
+  '3 bfe0000000000000 3efd7f81eb6f5219 bfdffffffc8c1daf 3f0d7f6bfc355c08 bfdffffff5a46dd7 3f161f8088a1dec8',
+  '1 bfdffffffb02d18f 3f161f8088a1dec8',
+  '3 bfdfffb379f69f7f 3fc536acb3ea2f45 bfdc8f924d798cb2 3fd3333340000000 bfd851eb80000000 3fd3333340000000',
+  '3 bfd7de46dd6f0571 3fd3333340000000 bfd76cf734b4440c 3fd31a3d594fbfed bfd6fecd284d5db3 3fd2ea5b221a7c75',
+  '1 bfd6fecd2471b981 3fd2ea5b221a7c75',
+  '3 bfd12d84825acacb 3fd8062e0385394b bfc20ceb44864546 3fdb333340000000 0000000000000000 3fdb333340000000',
+  '3 3fc20ceb44864546 3fdb333340000000 3fd12d84825acacb 3fd8062e0385394b 3fd6fecd2471b981 3fd2ea5b221a7c75',
+  '1 3fd6fecd284d5db3 3fd2ea5b221a7c75',
+  '3 3fd76cf734b4440c 3fd31a3d594fbfed 3fd7de46dd6f0571 3fd3333340000000 3fd851eb80000000 3fd3333340000000',
+  '3 3fdc8f924d798cb2 3fd3333340000000 3fdfffb379f69f7f 3fc536acb3ea2f45 3fdffffffb02d18f 3f161f8088a1dec8',
+  '1 3fdffffff5a46dd7 3f161f8088a1dec8',
+  '3 3fdffffffc8c1daf 3f0d7f6bfc355c08 3fe0000000000000 3efd7f81eb6f5219 3fe0000000000000 0000000000000000',
+  '3 3fe0000000000000 bfc5352e20000000 3fdc8fc180000000 bfd3333340000000 3fd851eb80000000 bfd3333340000000',
+  '3 3fd7de46dc8541bf bfd3333340000000 3fd76cf732ea2a24 bfd31a3d58ead672 3fd6fecd25b14c4c bfd2ea5b20f81b14',
+  '1 3fd6fecd25bc652a bfd2ea5b20f81b14',
+  '3 3fd12d84838fb91a bfd8062e030ce0f5 3fc20ceb45dc4515 bfdb333340000000 0000000000000000 bfdb333340000000',
+  '4',
+];
+
+test('defect 597: the Area of the camera body (three overlapping ellipses) is JDK 21\'s outline to the bit (fairlyClose 1E-8)', () => {
+  const body = new GeneralPath();
+  body.append(new Ellipse2D.Float(-0.5, -0.425, 1.0, 0.85), false);
+  body.append(new Ellipse2D.Float(-0.5, -0.3, 0.24, 0.6), false);
+  body.append(new Ellipse2D.Float(0.26, -0.3, 0.24, 0.6), false);
+  assert.deepEqual(hexSegments(new Area(body)), CAMERA_BODY);
+});
+
+test('defect 598: the Area of a room with a NaN point is empty, as in JDK 21 (the old library threw a TypeError)', () => {
+  // A home file can hold NaN in a room point (Float.parseFloat reads it) and Room.getShape feeds new Area(...) (Room.ts, Room3D, Ground3D).
+  // JDK 21: new Area(path of (0,0) (4,NaN) (4,4)).isEmpty() is true and its iterator has no segment (AreaOp.pruneEdges returns an empty list).
+  const points = pageArray(page, [pageArray(page, [0, 0]), pageArray(page, [4, NaN]), pageArray(page, [4, 4])]);
+  const area = new Area(new page.Room(points).getShape());
+  assert.equal(area.isEmpty(), true);
+  assert.deepEqual(hexSegments(area), []);
+});
+
+test('defect 599: an Arc2D takes its angles to radians as JDK 21 does (angle * DEGREES_TO_RADIANS), not as the old library (angle * PI / 180)', () => {
+  // PlanComponent.js:5710 draws an Arc2D.Double with angles computed in radians and converted to degrees, so any angle comes in.
+  assert.deepEqual(hexSegments(new java.awt.geom.Arc2D.Double(-1.7, -1.7, 3.4, 3.4, 37.3, 211.9, java.awt.geom.Arc2D.OPEN)), [
+  '0 3ff5a30a7b2ae97b bff07b9e5158631c',
+  '3 3fed48062b152422 bff9aaae0ee864d9 3fc4df52f7546025 bffd6ef09671b7ba bfe0c01491695270 bff9e0e55b29e7ad',
+  '3 bff35bfef053de75 bff652da1fe2179f bffae71780094e00 bfe8719a16fef6ac bffb3105714f70f5 bfa5c5a1384eccc6',
+  '3 bffb7af3629593ea 3fe5b8e5eff51d13 bff4739ac9b619b8 3ff553d782bc17bf bfe3515c91e6cab3 3ff96d60ce6e3ab7',
+  ]);
+});
+
+// AreaOp.MAX_LINK_COUNT (1 024 pending links, AreaOp.java:410-416 in JDK 21) is reached when many shapes are added to one Area, as
+// PlanController.getWallsArea and Ground3D do with the walls and pieces of a big home: the sweep consumes its subcurves mid-way and the outline
+// is cut into 5 377 segments where the old library (JDK 8, no limit) gives 5 459 (the same region). Printed by OpenJDK 21 (M.java): the count
+// and the bits of the sum of all coordinates in iterator order, of the Area of 1 100 pairs of overlapping rectangles added one by one.
+test('defect 600: a large union follows JDK 21\'s link limit: its outline has JDK 21\'s segments (MAX_LINK_COUNT 1024)', () => {
+  const area = new Area();
+  for (let i = 0; i < 1100; i++) {
+    const x = (i % 45) * 100;
+    const y = Math.floor(i / 45) * 100;
+    area.add(new Area(new Rectangle2D.Float(x, y, 105, 12)));
+    area.add(new Area(new Rectangle2D.Float(x, y, 12, 105)));
+  }
+  const c = [0, 0, 0, 0, 0, 0];
+  let count = 0;
+  let sum = 0;
+  for (const it = area.getPathIterator(null); !it.isDone(); it.next()) {
+    const type = it.currentSegment(c);
+    count++;
+    for (let k = 0; k < [2, 2, 4, 6, 0][type]; k++) sum += c[k];
+  }
+  HEX.setFloat64(0, sum);
+  assert.equal(count, 5377);
+  assert.equal(HEX.getBigUint64(0).toString(16), '416d201240000000');
 });

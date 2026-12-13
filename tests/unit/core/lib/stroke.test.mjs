@@ -1,10 +1,10 @@
 // Unit tests of BasicStroke and the Pisces stroker (Stroker, Dasher, Curve, Helpers) in our own TypeScript, sh3djs/src/core/lib/stroke/ (libraries
-// wave, plan 2, Task 5). The expected values are what stroke.min.js prints (ruling L2-C: OpenJDK 21 strokes with Marlin, so the reference of the
+// wave, plan 2, Task 5). The expected values are what the old stroke script (the page's, before the switch) prints (ruling L2-C: OpenJDK 21 strokes with Marlin, so the reference of the
 // stroke is the Pisces conversion the page runs today): tests/unit/fixtures/stroke/strokes.txt, whose "#" lines are the Node program that ran
 // the old scripts in a vm context (docs/TESTING.md). Each data line is `<id> | <shape> | <stroke> => <result>`: this file reads the shape and the
 // stroke back from the line, plays them on our TypeScript classes (loadCore(): the compiled core) and
-// compares the result, which is the raw bits of each number (Float.floatToRawIntBits for the segments of createStrokedShape, which a Path2D.Float
-// stores as floats; Double.doubleToRawLongBits for what the Stroker and the Dasher hand to their consumer). A NaN is printed as NaN. The notation
+// compares the result, which is the raw bits of each number (Float.floatToRawIntBits for the segments of createStrokedShape: the fixture prints the outline rounded to floats, which
+// is why it could not tell a float container from a double one (defect 594); the hit tests at the end pin the precision; Double.doubleToRawLongBits for what the Stroker and the Dasher hand to their consumer). A NaN is printed as NaN. The notation
 // of the shapes, the strokes and the results is described at the top of the program in the fixture.
 //
 // Not played, because nothing reaches them (ruling L2-T5-1): BasicStroke.equals and hashCode, RenderingEngine and PiscesRenderingEngine (their
@@ -335,7 +335,7 @@ test('the phase guard resets at exactly 16 000 000 turns even where the product 
 
 // Defect 594: the outline BasicStroke.createStrokedShape returns is a Path2D.Double, as OpenJDK 21's DMarlinRenderingEngine builds it
 // (RenderingEngine.createStrokedShape -> DMarlinRenderingEngine.createStrokedShape: `new Path2D.Double(Path2D.WIND_NON_ZERO)`). The old
-// stroke.min.js kept doubles; our first port stored floats, which moved the edge up to an ulp and flipped a hit test whose rectangle corner
+// stroke script kept doubles; our first port stored floats, which moved the edge up to an ulp and flipped a hit test whose rectangle corner
 // lies within that of the edge. Each row is [point count, [the points, thickness, then the rectangle's x0, y0, x1, y1, all as float bits],
 // intersects], printed by OpenJDK 21 running `new BasicStroke(thickness).createStrokedShape(path).intersects(rectangle)` on a path of
 // lines (a Rectangle2D.Float from the first corner grown to the second).
