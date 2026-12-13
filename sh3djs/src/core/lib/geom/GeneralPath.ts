@@ -27,8 +27,6 @@
  * The <code>GeneralPath</code> class represents a geometric path constructed from straight lines, and quadratic and cubic Bézier curves. It is
  * <code>Path2D.Float</code> under the name the page and the core use: its constructors are those of <code>Path2D.Float</code>.
  */
-namespace java.awt.geom {
-    export class GeneralPath extends Path2D.Float {
-        public static readonly __class: string = "java.awt.geom.GeneralPath";
-    }
+class GeneralPath extends GeomPath2D.Float {
+    public static readonly __class: string = "java.awt.geom.GeneralPath";
 }

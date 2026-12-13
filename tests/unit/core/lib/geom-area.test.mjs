@@ -132,7 +132,7 @@ function num(token) {
  * throw while computing it becomes the line `threw <class>: <message>`, so that one failing member costs one line, not a section.
  */
 function playAll(lib) {
-  const { Area, AffineTransform, Line2D, PathIterator, Point2D, Rectangle2D } = lib.java.awt.geom;
+  const { Area, AffineTransform, Line2D, PathIterator, Point2D, Rectangle2D } = lib;
   // a Java float[]: a Float32Array of the page
   const Float32 = vm.runInContext('Float32Array', lib);
   const floats = () => new Float32(6);
@@ -575,7 +575,7 @@ function playAll(lib) {
       records.push([rnd(9) * 0.5, rnd(9) * 0.5]);
     }
     p(() => {
-      const c = new lib.sun.awt.geom.Crossings.EvenOdd(0, 0, 1, 1);
+      const c = new lib.Crossings.EvenOdd(0, 0, 1, 1);
       let s = `${i} `;
       for (const [y0, y1] of records) {
         c.record(y0, y1, 1);

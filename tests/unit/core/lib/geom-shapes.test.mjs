@@ -1,4 +1,4 @@
-// Unit tests of Path2D (Path2D.Float and GeneralPath), FlatteningPathIterator, Ellipse2D.Float, Arc2D (Float and Double), CubicCurve2D.Float and the
+// Unit tests of GeomPath2D (GeomPath2D.Float and GeneralPath), FlatteningPathIterator, Ellipse2D.Float, Arc2D (Float and Double), CubicCurve2D.Float and the
 // array statics of QuadCurve2D and CubicCurve2D in our own TypeScript, sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 3). The expected values
 // are what OpenJDK 21 prints: tests/unit/fixtures/geom/shapes.txt, whose "#" lines are the Java program (docs/TESTING.md, "The OpenJDK 21
 // harness"). playAll() below plays the same program on our TypeScript classes (loadCore(): the compiled core), section by section, and each test compares one section with the fixture's. The Java program is the reference, line by line: where this
@@ -6,11 +6,11 @@
 // NaN is printed as NaN. A Java float[] is a Float32Array and a double[] a number[]. Every printed line is a function: a throw while computing it
 // becomes the line `threw <class>: <message>` (the numbers of the message as #).
 //
-// Not played, because nothing reaches them (ruling L2-T3-1): Path2D.Double and its iterators, AffineTransform.createTransformedShape, trimToSize,
+// Not played, because nothing reaches them (ruling L2-T3-1): GeomPath2D.Double and its iterators, AffineTransform.createTransformedShape, trimToSize,
 // the static contains and intersects over a PathIterator, getBounds, the serialisation, Ellipse2D.Double, the unused constructors and setters of
 // Ellipse2D and Arc2D, setArcByCenter, setArcByTangent, setAngleStart(Point2D), setAngles, hashCode and equals of Ellipse2D and Arc2D, the point
 // getters, clone, the Point2D and CubicCurve2D forms of setCurve, solveCubic and the CubicCurve2D.Double and QuadCurve2D classes themselves
-// (QuadCurve2D holds only its array statics and solveQuadratic), RoundRectangle2D and QuadIterator. A Path2D iterator read past its end is not
+// (QuadCurve2D holds only its array statics and solveQuadratic), RoundRectangle2D and QuadIterator. A GeomPath2D iterator read past its end is not
 // specified (Java reads a stale cell): it is not played.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -81,7 +81,7 @@ const RECTS = [
  * double[].
  */
 function playAll(lib, arrays) {
-  const { AffineTransform, Arc2D, CubicCurve2D, Ellipse2D, FlatteningPathIterator, GeneralPath, Line2D, Path2D, PathIterator, Point2D, QuadCurve2D, Rectangle2D } = lib.java.awt.geom;
+  const { AffineTransform, Arc2D, CubicCurve2D, Ellipse2D, FlatteningPathIterator, GeneralPath, Line2D, GeomPath2D, PathIterator, Point2D, QuadCurve2D, Rectangle2D } = lib;
   const { f32, zeros } = arrays;
   const out = new Map();
   let cur = [];
@@ -129,7 +129,7 @@ function playAll(lib, arrays) {
   };
 
   const path = (spec, rule, general) => {
-    const pa = general ? new GeneralPath(rule) : new Path2D.Float(rule);
+    const pa = general ? new GeneralPath(rule) : new GeomPath2D.Float(rule);
     const tok = spec.trim() === '' ? [] : spec.trim().split(/ +/);
     let k = 0;
     while (k < tok.length) {
@@ -237,14 +237,14 @@ function playAll(lib, arrays) {
   ];
 
   section('constants');
-  p(() => `WIND_EVEN_ODD=${Path2D.WIND_EVEN_ODD} WIND_NON_ZERO=${Path2D.WIND_NON_ZERO}`);
+  p(() => `WIND_EVEN_ODD=${GeomPath2D.WIND_EVEN_ODD} WIND_NON_ZERO=${GeomPath2D.WIND_NON_ZERO}`);
   p(() => `OPEN=${Arc2D.OPEN} CHORD=${Arc2D.CHORD} PIE=${Arc2D.PIE}`);
 
   section('class-names');
-  p(() => `${kind(new Path2D.Float())} ${kind(new GeneralPath())} ${kind(ell(0, 0, 1, 1))} ${kind(arc(true, 0, 0, 1, 1, 0, 90, 0))} `
+  p(() => `${kind(new GeomPath2D.Float())} ${kind(new GeneralPath())} ${kind(ell(0, 0, 1, 1))} ${kind(arc(true, 0, 0, 1, 1, 0, 90, 0))} `
     + `${kind(arc(false, 0, 0, 1, 1, 0, 90, 0))} ${kind(new CubicCurve2D.Float())}`);
-  p(() => `${new GeneralPath() instanceof Path2D.Float} ${new GeneralPath() instanceof Path2D} ${new Path2D.Float() instanceof GeneralPath} `
-    + `${ell(0, 0, 1, 1) instanceof lib.java.awt.geom.RectangularShape} ${arc(true, 0, 0, 1, 1, 0, 90, 0) instanceof lib.java.awt.geom.RectangularShape}`);
+  p(() => `${new GeneralPath() instanceof GeomPath2D.Float} ${new GeneralPath() instanceof GeomPath2D} ${new GeomPath2D.Float() instanceof GeneralPath} `
+    + `${ell(0, 0, 1, 1) instanceof lib.RectangularShape} ${arc(true, 0, 0, 1, 1, 0, 90, 0) instanceof lib.RectangularShape}`);
 
   section('path-iterator');
   const TRS = TR();
@@ -269,23 +269,23 @@ function playAll(lib, arrays) {
   }
 
   section('path-errors');
-  p(() => { const pa = new Path2D.Float(); pa.lineTo(1, 1); return 'x'; });
-  p(() => { const pa = new Path2D.Float(); pa.quadTo(1, 1, 2, 2); return 'x'; });
-  p(() => { const pa = new Path2D.Float(); pa.curveTo(1, 1, 2, 2, 3, 3); return 'x'; });
-  p(() => { const pa = new Path2D.Float(); pa.closePath(); return 'x'; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.lineTo(1, 1); return 'x'; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.quadTo(1, 1, 2, 2); return 'x'; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.curveTo(1, 1, 2, 2, 3, 3); return 'x'; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.closePath(); return 'x'; });
   p(() => { const pa = new GeneralPath(); pa.lineTo(1, 1); return 'x'; });
-  p(() => { new Path2D.Float(2); return 'x'; });
-  p(() => { new Path2D.Float(-1, 5); return 'x'; });
+  p(() => { new GeomPath2D.Float(2); return 'x'; });
+  p(() => { new GeomPath2D.Float(-1, 5); return 'x'; });
   p(() => { new GeneralPath(7); return 'x'; });
   p(() => { const pa = new GeneralPath(1, 3); pa.setWindingRule(2); return 'x'; });
   p(() => { const pa = new GeneralPath(); pa.setWindingRule(0); const a = pa.getWindingRule(); pa.setWindingRule(1); return `${a} ${pa.getWindingRule()}`; });
-  p(() => { const pa = new Path2D.Float(); pa.moveTo(1, 1); pa.lineTo(2, 2); pa.reset(); pa.lineTo(1, 1); return 'x'; });
-  p(() => { const pa = new Path2D.Float(); pa.closePath(); return 'x'; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.moveTo(1, 1); pa.lineTo(2, 2); pa.reset(); pa.lineTo(1, 1); return 'x'; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.closePath(); return 'x'; });
 
   section('path-growth');
   for (const cap of [0, 1, 3, 20, 600]) {
     p(() => {
-      const pa = new Path2D.Float(1, cap);
+      const pa = new GeomPath2D.Float(1, cap);
       pa.moveTo(0, 0);
       for (let i = 1; i <= 1500; i++) {
         switch (i % 4) {
@@ -314,9 +314,9 @@ function playAll(lib, arrays) {
   });
 
   section('path-moveto');
-  p(() => { const pa = new Path2D.Float(); pa.moveTo(1, 2); pa.moveTo(3.3, 4.4); return `${it(pa.getPathIterator(null))} | ${P(pa.getCurrentPoint())}`; });
-  p(() => { const pa = new Path2D.Float(); pa.moveTo(1, 2); pa.lineTo(3, 4); pa.moveTo(5, 6); pa.moveTo(7, 8); pa.lineTo(9, 9); return it(pa.getPathIterator(null)); });
-  p(() => { const pa = new Path2D.Float(); pa.moveTo(1, 2); pa.lineTo(3, 4); pa.closePath(); pa.closePath(); pa.moveTo(5, 6); pa.closePath(); return it(pa.getPathIterator(null)); });
+  p(() => { const pa = new GeomPath2D.Float(); pa.moveTo(1, 2); pa.moveTo(3.3, 4.4); return `${it(pa.getPathIterator(null))} | ${P(pa.getCurrentPoint())}`; });
+  p(() => { const pa = new GeomPath2D.Float(); pa.moveTo(1, 2); pa.lineTo(3, 4); pa.moveTo(5, 6); pa.moveTo(7, 8); pa.lineTo(9, 9); return it(pa.getPathIterator(null)); });
+  p(() => { const pa = new GeomPath2D.Float(); pa.moveTo(1, 2); pa.lineTo(3, 4); pa.closePath(); pa.closePath(); pa.moveTo(5, 6); pa.closePath(); return it(pa.getPathIterator(null)); });
   p(() => { const pa = path('M 0 0 L 4 0 L 4 4 Z', 1, true); pa.reset(); return `${it(pa.getPathIterator(null))} | ${P(pa.getCurrentPoint())} | ${R(pa.getBounds2D())}`; });
   p(() => { const pa = path('M 0 0 L 4 0 L 4 4 Z', 1, true); pa.reset(); pa.moveTo(7, 7); pa.lineTo(8, 9); return it(pa.getPathIterator(null)); });
   p(() => { const pa = path('M 0 0 L 4 0 L 4 4 Z', 1, true); pa.reset(); pa.lineTo(1, 1); return 'x'; });
@@ -361,12 +361,12 @@ function playAll(lib, arrays) {
   section('path-copy');
   for (const sh of shapes()) {
     p(() => `${sh[0]} ${kind(new GeneralPath(sh[1]))} ${it(new GeneralPath(sh[1]).getPathIterator(null))}`);
-    p(() => `${sh[0]} ${kind(new Path2D.Float(sh[1]))} ${it(new Path2D.Float(sh[1]).getPathIterator(null))}`);
+    p(() => `${sh[0]} ${kind(new GeomPath2D.Float(sh[1]))} ${it(new GeomPath2D.Float(sh[1]).getPathIterator(null))}`);
   }
   p(() => {
     const a = new GeneralPath(path('M 0 0 L 4 0 L 4 4 Z', 0, false));
     const b = a.clone();
-    const c = new Path2D.Float(a);
+    const c = new GeomPath2D.Float(a);
     const e = path('M 1 2 L 3 4', 1, false).clone();
     b.lineTo(9, 9);
     c.moveTo(8, 8);
@@ -658,3 +658,31 @@ for (const [name, lines] of fixture) {
     }
   });
 }
+
+test('the geometry classes are plain globals: Area, GeomPath2D, AreaCurve and GeomInternalError exist, java.awt.geom and sun.awt.geom do not', () => {
+  for (const name of ['Area', 'GeomPath2D', 'AreaCurve', 'GeomInternalError', 'Rectangle2D', 'GeneralPath']) {
+    assert.equal(typeof page[name], 'function', name);
+  }
+  // read by name: the namespaces are not code that the scanner (bin/lib/java-names.mjs) should find in a test of their absence
+  const member = (object, ...names) => names.reduce((x, n) => (x === undefined ? x : Reflect.get(x, n)), object);
+  assert.equal(member(page, 'java', 'awt', 'geom'), undefined);
+  assert.equal(member(page, 'sun', 'awt', 'geom'), undefined);
+  assert.equal(member(page, 'java', 'lang', 'InternalError'), undefined);
+});
+
+test('new GeneralPath(WIND_NON_ZERO, 4) is an empty single-precision path with that winding rule, as before the rename', () => {
+  const { GeneralPath, GeomPath2D, PathIterator } = page;
+  const path = new GeneralPath(GeomPath2D.WIND_NON_ZERO, 4);
+  assert.equal(path.getWindingRule(), PathIterator.WIND_NON_ZERO);
+  assert.equal(path.getPathIterator(null).isDone(), true);
+  path.moveTo(1, 2);
+  path.lineTo(3, 4);
+  const it = path.getPathIterator(null);
+  const coords = new Float32Array(6);
+  assert.equal(it.currentSegment(coords), PathIterator.SEG_MOVETO);
+  assert.deepEqual([coords[0], coords[1]], [1, 2]);
+  it.next();
+  assert.equal(it.currentSegment(coords), PathIterator.SEG_LINETO);
+  assert.deepEqual([coords[0], coords[1]], [3, 4]);
+  assert.equal(path instanceof GeomPath2D.Float, true);
+});

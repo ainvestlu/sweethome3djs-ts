@@ -26,270 +26,268 @@
 /**
  * A rectangle given by its upper-left corner, its width and its height. Its two concrete forms store them as floats or as doubles.
  */
-namespace java.awt.geom {
-    export abstract class Rectangle2D extends RectangularShape {
-        public static readonly __class: string = "java.awt.geom.Rectangle2D";
+abstract class Rectangle2D extends RectangularShape {
+    public static readonly __class: string = "java.awt.geom.Rectangle2D";
 
-        /** The bitmask of outcode: the point is to the left of the rectangle. */
-        public static readonly OUT_LEFT: number = 1;
+    /** The bitmask of outcode: the point is to the left of the rectangle. */
+    public static readonly OUT_LEFT: number = 1;
 
-        /** The bitmask of outcode: the point is above the rectangle. */
-        public static readonly OUT_TOP: number = 2;
+    /** The bitmask of outcode: the point is above the rectangle. */
+    public static readonly OUT_TOP: number = 2;
 
-        /** The bitmask of outcode: the point is to the right of the rectangle. */
-        public static readonly OUT_RIGHT: number = 4;
+    /** The bitmask of outcode: the point is to the right of the rectangle. */
+    public static readonly OUT_RIGHT: number = 4;
 
-        /** The bitmask of outcode: the point is below the rectangle. */
-        public static readonly OUT_BOTTOM: number = 8;
+    /** The bitmask of outcode: the point is below the rectangle. */
+    public static readonly OUT_BOTTOM: number = 8;
 
-        /** Sets the location and size of this rectangle, from its coordinates or from another rectangle. */
-        public abstract setRect(...args: [number, number, number, number] | [Rectangle2D]): void;
+    /** Sets the location and size of this rectangle, from its coordinates or from another rectangle. */
+    public abstract setRect(...args: [number, number, number, number] | [Rectangle2D]): void;
 
-        /** Tells whether the line from (x1, y1) to (x2, y2) meets the interior of this rectangle or its border. */
-        public intersectsLine(x1: number, y1: number, x2: number, y2: number): boolean {
-            let out1: number;
-            const out2 = this.outcode(x2, y2);
-            if (out2 === 0) {
-                return true;
-            }
-            while ((out1 = this.outcode(x1, y1)) !== 0) {
-                if ((out1 & out2) !== 0) {
-                    return false;
-                }
-                if ((out1 & (Rectangle2D.OUT_LEFT | Rectangle2D.OUT_RIGHT)) !== 0) {
-                    let x = this.getX();
-                    if ((out1 & Rectangle2D.OUT_RIGHT) !== 0) {
-                        x += this.getWidth();
-                    }
-                    y1 = y1 + (x - x1) * (y2 - y1) / (x2 - x1);
-                    x1 = x;
-                } else {
-                    let y = this.getY();
-                    if ((out1 & Rectangle2D.OUT_BOTTOM) !== 0) {
-                        y += this.getHeight();
-                    }
-                    x1 = x1 + (y - y1) * (x2 - x1) / (y2 - y1);
-                    y1 = y;
-                }
-            }
+    /** Tells whether the line from (x1, y1) to (x2, y2) meets the interior of this rectangle or its border. */
+    public intersectsLine(x1: number, y1: number, x2: number, y2: number): boolean {
+        let out1: number;
+        const out2 = this.outcode(x2, y2);
+        if (out2 === 0) {
             return true;
         }
-
-        /**
-         * Returns the combination of OUT_ bits that tells where the point lies relative to this rectangle. Java's two forms, one for each
-         * way the rectangle stores its coordinates, give the same answers: a float is a double.
-         */
-        public outcode(...args: [number, number] | [Point2D]): number {
-            let x: number;
-            let y: number;
-            if (args.length === 2) {
-                [x, y] = args;
-            } else {
-                x = args[0].getX();
-                y = args[0].getY();
-            }
-            let out = 0;
-            if (this.getWidth() <= 0) {
-                out |= Rectangle2D.OUT_LEFT | Rectangle2D.OUT_RIGHT;
-            } else if (x < this.getX()) {
-                out |= Rectangle2D.OUT_LEFT;
-            } else if (x > this.getX() + this.getWidth()) {
-                out |= Rectangle2D.OUT_RIGHT;
-            }
-            if (this.getHeight() <= 0) {
-                out |= Rectangle2D.OUT_TOP | Rectangle2D.OUT_BOTTOM;
-            } else if (y < this.getY()) {
-                out |= Rectangle2D.OUT_TOP;
-            } else if (y > this.getY() + this.getHeight()) {
-                out |= Rectangle2D.OUT_BOTTOM;
-            }
-            return out;
-        }
-
-        /** Sets the location and size of this rectangle. */
-        public setFrame(x: number, y: number, w: number, h: number): void {
-            this.setRect(x, y, w, h);
-        }
-
-        protected containsPoint(x: number, y: number): boolean {
-            const x0 = this.getX();
-            const y0 = this.getY();
-            return x >= x0 && y >= y0 && x < x0 + this.getWidth() && y < y0 + this.getHeight();
-        }
-
-        protected intersectsRectangle(x: number, y: number, w: number, h: number): boolean {
-            if (this.isEmpty() || w <= 0 || h <= 0) {
+        while ((out1 = this.outcode(x1, y1)) !== 0) {
+            if ((out1 & out2) !== 0) {
                 return false;
             }
-            const x0 = this.getX();
-            const y0 = this.getY();
-            return x + w > x0 && y + h > y0 && x < x0 + this.getWidth() && y < y0 + this.getHeight();
-        }
-
-        protected containsRectangle(x: number, y: number, w: number, h: number): boolean {
-            if (this.isEmpty() || w <= 0 || h <= 0) {
-                return false;
-            }
-            const x0 = this.getX();
-            const y0 = this.getY();
-            return x >= x0 && y >= y0 && x + w <= x0 + this.getWidth() && y + h <= y0 + this.getHeight();
-        }
-
-        /** Adds a point, or a rectangle, to this rectangle: it becomes the smallest rectangle that holds both. */
-        public add(...args: [number, number] | [Point2D] | [Rectangle2D]): void {
-            if (args.length === 2) {
-                const x1 = Math.min(this.getMinX(), args[0]);
-                const x2 = Math.max(this.getMaxX(), args[0]);
-                const y1 = Math.min(this.getMinY(), args[1]);
-                const y2 = Math.max(this.getMaxY(), args[1]);
-                this.setRect(x1, y1, x2 - x1, y2 - y1);
-            } else if (args[0] instanceof Point2D) {
-                this.add(args[0].getX(), args[0].getY());
+            if ((out1 & (Rectangle2D.OUT_LEFT | Rectangle2D.OUT_RIGHT)) !== 0) {
+                let x = this.getX();
+                if ((out1 & Rectangle2D.OUT_RIGHT) !== 0) {
+                    x += this.getWidth();
+                }
+                y1 = y1 + (x - x1) * (y2 - y1) / (x2 - x1);
+                x1 = x;
             } else {
-                const r = args[0];
-                const x1 = Math.min(this.getMinX(), r.getMinX());
-                const x2 = Math.max(this.getMaxX(), r.getMaxX());
-                const y1 = Math.min(this.getMinY(), r.getMinY());
-                const y2 = Math.max(this.getMaxY(), r.getMaxY());
-                this.setRect(x1, y1, x2 - x1, y2 - y1);
+                let y = this.getY();
+                if ((out1 & Rectangle2D.OUT_BOTTOM) !== 0) {
+                    y += this.getHeight();
+                }
+                x1 = x1 + (y - y1) * (x2 - x1) / (y2 - y1);
+                y1 = y;
             }
         }
+        return true;
+    }
 
-        /** Returns an iterator over the outline of this rectangle: a move to, three lines to, a close. */
-        public getPathIterator(at: AffineTransform | null, flatness?: number): PathIterator {
-            return new RectIterator(this, at);
+    /**
+     * Returns the combination of OUT_ bits that tells where the point lies relative to this rectangle. Java's two forms, one for each
+     * way the rectangle stores its coordinates, give the same answers: a float is a double.
+     */
+    public outcode(...args: [number, number] | [Point2D]): number {
+        let x: number;
+        let y: number;
+        if (args.length === 2) {
+            [x, y] = args;
+        } else {
+            x = args[0].getX();
+            y = args[0].getY();
         }
+        let out = 0;
+        if (this.getWidth() <= 0) {
+            out |= Rectangle2D.OUT_LEFT | Rectangle2D.OUT_RIGHT;
+        } else if (x < this.getX()) {
+            out |= Rectangle2D.OUT_LEFT;
+        } else if (x > this.getX() + this.getWidth()) {
+            out |= Rectangle2D.OUT_RIGHT;
+        }
+        if (this.getHeight() <= 0) {
+            out |= Rectangle2D.OUT_TOP | Rectangle2D.OUT_BOTTOM;
+        } else if (y < this.getY()) {
+            out |= Rectangle2D.OUT_TOP;
+        } else if (y > this.getY() + this.getHeight()) {
+            out |= Rectangle2D.OUT_BOTTOM;
+        }
+        return out;
+    }
 
-        /** Tells whether the object is a rectangle with the same location and size (as <code>==</code> compares doubles). */
-        public equals(obj: unknown): boolean {
-            return obj === this || (obj instanceof Rectangle2D && this.getX() === obj.getX() && this.getY() === obj.getY()
-                && this.getWidth() === obj.getWidth() && this.getHeight() === obj.getHeight());
+    /** Sets the location and size of this rectangle. */
+    public setFrame(x: number, y: number, w: number, h: number): void {
+        this.setRect(x, y, w, h);
+    }
+
+    protected containsPoint(x: number, y: number): boolean {
+        const x0 = this.getX();
+        const y0 = this.getY();
+        return x >= x0 && y >= y0 && x < x0 + this.getWidth() && y < y0 + this.getHeight();
+    }
+
+    protected intersectsRectangle(x: number, y: number, w: number, h: number): boolean {
+        if (this.isEmpty() || w <= 0 || h <= 0) {
+            return false;
+        }
+        const x0 = this.getX();
+        const y0 = this.getY();
+        return x + w > x0 && y + h > y0 && x < x0 + this.getWidth() && y < y0 + this.getHeight();
+    }
+
+    protected containsRectangle(x: number, y: number, w: number, h: number): boolean {
+        if (this.isEmpty() || w <= 0 || h <= 0) {
+            return false;
+        }
+        const x0 = this.getX();
+        const y0 = this.getY();
+        return x >= x0 && y >= y0 && x + w <= x0 + this.getWidth() && y + h <= y0 + this.getHeight();
+    }
+
+    /** Adds a point, or a rectangle, to this rectangle: it becomes the smallest rectangle that holds both. */
+    public add(...args: [number, number] | [Point2D] | [Rectangle2D]): void {
+        if (args.length === 2) {
+            const x1 = Math.min(this.getMinX(), args[0]);
+            const x2 = Math.max(this.getMaxX(), args[0]);
+            const y1 = Math.min(this.getMinY(), args[1]);
+            const y2 = Math.max(this.getMaxY(), args[1]);
+            this.setRect(x1, y1, x2 - x1, y2 - y1);
+        } else if (args[0] instanceof Point2D) {
+            this.add(args[0].getX(), args[0].getY());
+        } else {
+            const r = args[0];
+            const x1 = Math.min(this.getMinX(), r.getMinX());
+            const x2 = Math.max(this.getMaxX(), r.getMaxX());
+            const y1 = Math.min(this.getMinY(), r.getMinY());
+            const y2 = Math.max(this.getMaxY(), r.getMaxY());
+            this.setRect(x1, y1, x2 - x1, y2 - y1);
         }
     }
 
-    export namespace Rectangle2D {
-        /** A rectangle whose location and size are floats. */
-        export class Float extends Rectangle2D {
-            public static readonly __class: string = "java.awt.geom.Rectangle2D.Float";
+    /** Returns an iterator over the outline of this rectangle: a move to, three lines to, a close. */
+    public getPathIterator(at: AffineTransform | null, flatness?: number): PathIterator {
+        return new RectIterator(this, at);
+    }
 
-            public x: number;
+    /** Tells whether the object is a rectangle with the same location and size (as <code>==</code> compares doubles). */
+    public equals(obj: unknown): boolean {
+        return obj === this || (obj instanceof Rectangle2D && this.getX() === obj.getX() && this.getY() === obj.getY()
+            && this.getWidth() === obj.getWidth() && this.getHeight() === obj.getHeight());
+    }
+}
 
-            public y: number;
+namespace Rectangle2D {
+    /** A rectangle whose location and size are floats. */
+    export class Float extends Rectangle2D {
+        public static readonly __class: string = "java.awt.geom.Rectangle2D.Float";
 
-            public width: number;
+        public x: number;
 
-            public height: number;
+        public y: number;
 
-            public constructor(x: number = 0, y: number = 0, w: number = 0, h: number = 0) {
-                super();
-                this.x = Math.fround(x);
-                this.y = Math.fround(y);
-                this.width = Math.fround(w);
-                this.height = Math.fround(h);
-            }
+        public width: number;
 
-            public getX(): number {
-                return this.x;
-            }
+        public height: number;
 
-            public getY(): number {
-                return this.y;
-            }
-
-            public getWidth(): number {
-                return this.width;
-            }
-
-            public getHeight(): number {
-                return this.height;
-            }
-
-            public isEmpty(): boolean {
-                return this.width <= 0.0 || this.height <= 0.0;
-            }
-
-            /** Sets the location and size, each rounded to a float. */
-            public setRect(...args: [number, number, number, number] | [Rectangle2D]): void {
-                if (args.length === 4) {
-                    this.x = Math.fround(args[0]);
-                    this.y = Math.fround(args[1]);
-                    this.width = Math.fround(args[2]);
-                    this.height = Math.fround(args[3]);
-                } else {
-                    this.x = Math.fround(args[0].getX());
-                    this.y = Math.fround(args[0].getY());
-                    this.width = Math.fround(args[0].getWidth());
-                    this.height = Math.fround(args[0].getHeight());
-                }
-            }
-
-            public getBounds2D(): Rectangle2D {
-                return new Rectangle2D.Float(this.x, this.y, this.width, this.height);
-            }
-
-
+        public constructor(x: number = 0, y: number = 0, w: number = 0, h: number = 0) {
+            super();
+            this.x = Math.fround(x);
+            this.y = Math.fround(y);
+            this.width = Math.fround(w);
+            this.height = Math.fround(h);
         }
 
-        /** A rectangle whose location and size are doubles. */
-        export class Double extends Rectangle2D {
-            public static readonly __class: string = "java.awt.geom.Rectangle2D.Double";
-
-            public x: number;
-
-            public y: number;
-
-            public width: number;
-
-            public height: number;
-
-            public constructor(x: number = 0, y: number = 0, w: number = 0, h: number = 0) {
-                super();
-                this.x = x;
-                this.y = y;
-                this.width = w;
-                this.height = h;
-            }
-
-            public getX(): number {
-                return this.x;
-            }
-
-            public getY(): number {
-                return this.y;
-            }
-
-            public getWidth(): number {
-                return this.width;
-            }
-
-            public getHeight(): number {
-                return this.height;
-            }
-
-            public isEmpty(): boolean {
-                return this.width <= 0.0 || this.height <= 0.0;
-            }
-
-            /** Sets the location and size. */
-            public setRect(...args: [number, number, number, number] | [Rectangle2D]): void {
-                if (args.length === 4) {
-                    this.x = args[0];
-                    this.y = args[1];
-                    this.width = args[2];
-                    this.height = args[3];
-                } else {
-                    this.x = args[0].getX();
-                    this.y = args[0].getY();
-                    this.width = args[0].getWidth();
-                    this.height = args[0].getHeight();
-                }
-            }
-
-            public getBounds2D(): Rectangle2D {
-                return new Rectangle2D.Double(this.x, this.y, this.width, this.height);
-            }
-
-
+        public getX(): number {
+            return this.x;
         }
+
+        public getY(): number {
+            return this.y;
+        }
+
+        public getWidth(): number {
+            return this.width;
+        }
+
+        public getHeight(): number {
+            return this.height;
+        }
+
+        public isEmpty(): boolean {
+            return this.width <= 0.0 || this.height <= 0.0;
+        }
+
+        /** Sets the location and size, each rounded to a float. */
+        public setRect(...args: [number, number, number, number] | [Rectangle2D]): void {
+            if (args.length === 4) {
+                this.x = Math.fround(args[0]);
+                this.y = Math.fround(args[1]);
+                this.width = Math.fround(args[2]);
+                this.height = Math.fround(args[3]);
+            } else {
+                this.x = Math.fround(args[0].getX());
+                this.y = Math.fround(args[0].getY());
+                this.width = Math.fround(args[0].getWidth());
+                this.height = Math.fround(args[0].getHeight());
+            }
+        }
+
+        public getBounds2D(): Rectangle2D {
+            return new Rectangle2D.Float(this.x, this.y, this.width, this.height);
+        }
+
+
+    }
+
+    /** A rectangle whose location and size are doubles. */
+    export class Double extends Rectangle2D {
+        public static readonly __class: string = "java.awt.geom.Rectangle2D.Double";
+
+        public x: number;
+
+        public y: number;
+
+        public width: number;
+
+        public height: number;
+
+        public constructor(x: number = 0, y: number = 0, w: number = 0, h: number = 0) {
+            super();
+            this.x = x;
+            this.y = y;
+            this.width = w;
+            this.height = h;
+        }
+
+        public getX(): number {
+            return this.x;
+        }
+
+        public getY(): number {
+            return this.y;
+        }
+
+        public getWidth(): number {
+            return this.width;
+        }
+
+        public getHeight(): number {
+            return this.height;
+        }
+
+        public isEmpty(): boolean {
+            return this.width <= 0.0 || this.height <= 0.0;
+        }
+
+        /** Sets the location and size. */
+        public setRect(...args: [number, number, number, number] | [Rectangle2D]): void {
+            if (args.length === 4) {
+                this.x = args[0];
+                this.y = args[1];
+                this.width = args[2];
+                this.height = args[3];
+            } else {
+                this.x = args[0].getX();
+                this.y = args[0].getY();
+                this.width = args[0].getWidth();
+                this.height = args[0].getHeight();
+            }
+        }
+
+        public getBounds2D(): Rectangle2D {
+            return new Rectangle2D.Double(this.x, this.y, this.width, this.height);
+        }
+
+
     }
 }

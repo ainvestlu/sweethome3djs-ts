@@ -26,114 +26,112 @@
 /**
  * A point in (x, y) coordinate space. Its two concrete forms store the coordinates as floats or as doubles.
  */
-namespace java.awt.geom {
-    export abstract class Point2D {
-        public static readonly __class: string = "java.awt.geom.Point2D";
+abstract class Point2D {
+    public static readonly __class: string = "java.awt.geom.Point2D";
 
-        public static readonly __interfaces: string[] = ["java.lang.Cloneable"];
+    public static readonly __interfaces: string[] = ["java.lang.Cloneable"];
 
-        /** Returns the squared distance between two points. */
-        public static distanceSq(x1: number, y1: number, x2: number, y2: number): number {
-            x1 -= x2;
-            y1 -= y2;
-            return x1 * x1 + y1 * y1;
+    /** Returns the squared distance between two points. */
+    public static distanceSq(x1: number, y1: number, x2: number, y2: number): number {
+        x1 -= x2;
+        y1 -= y2;
+        return x1 * x1 + y1 * y1;
+    }
+
+    /** Returns the distance between two points. */
+    public static distance(x1: number, y1: number, x2: number, y2: number): number {
+        x1 -= x2;
+        y1 -= y2;
+        return Math.sqrt(x1 * x1 + y1 * y1);
+    }
+
+    /** Returns the X coordinate of this point. */
+    public abstract getX(): number;
+
+    /** Returns the Y coordinate of this point. */
+    public abstract getY(): number;
+
+    /** Sets the location of this point to the given coordinates, or to those of another point. */
+    public abstract setLocation(...args: [number, number] | [Point2D]): void;
+
+    /** Returns a copy of this point, of the same class. */
+    public clone(): Point2D {
+        const clone: Point2D = Object.create(Object.getPrototypeOf(this));
+        Object.assign(clone, this);
+        return clone;
+    }
+
+    /** Tells whether the object is a point with the same coordinates (as <code>==</code> compares doubles). */
+    public equals(obj: unknown): boolean {
+        return obj instanceof Point2D && this.getX() === obj.getX() && this.getY() === obj.getY();
+    }
+}
+
+namespace Point2D {
+    /** A point whose coordinates are floats. */
+    export class Float extends Point2D {
+        public static readonly __class: string = "java.awt.geom.Point2D.Float";
+
+        public x: number;
+
+        public y: number;
+
+        public constructor(x: number = 0, y: number = 0) {
+            super();
+            this.x = Math.fround(x);
+            this.y = Math.fround(y);
         }
 
-        /** Returns the distance between two points. */
-        public static distance(x1: number, y1: number, x2: number, y2: number): number {
-            x1 -= x2;
-            y1 -= y2;
-            return Math.sqrt(x1 * x1 + y1 * y1);
+        public getX(): number {
+            return this.x;
         }
 
-        /** Returns the X coordinate of this point. */
-        public abstract getX(): number;
-
-        /** Returns the Y coordinate of this point. */
-        public abstract getY(): number;
-
-        /** Sets the location of this point to the given coordinates, or to those of another point. */
-        public abstract setLocation(...args: [number, number] | [Point2D]): void;
-
-        /** Returns a copy of this point, of the same class. */
-        public clone(): Point2D {
-            const clone: Point2D = Object.create(Object.getPrototypeOf(this));
-            Object.assign(clone, this);
-            return clone;
+        public getY(): number {
+            return this.y;
         }
 
-        /** Tells whether the object is a point with the same coordinates (as <code>==</code> compares doubles). */
-        public equals(obj: unknown): boolean {
-            return obj instanceof Point2D && this.getX() === obj.getX() && this.getY() === obj.getY();
+        /** Sets the location of this point, each coordinate rounded to a float. */
+        public setLocation(...args: [number, number] | [Point2D]): void {
+            if (args.length === 2) {
+                this.x = Math.fround(args[0]);
+                this.y = Math.fround(args[1]);
+            } else {
+                this.x = Math.fround(args[0].getX());
+                this.y = Math.fround(args[0].getY());
+            }
         }
     }
 
-    export namespace Point2D {
-        /** A point whose coordinates are floats. */
-        export class Float extends Point2D {
-            public static readonly __class: string = "java.awt.geom.Point2D.Float";
+    /** A point whose coordinates are doubles. */
+    export class Double extends Point2D {
+        public static readonly __class: string = "java.awt.geom.Point2D.Double";
 
-            public x: number;
+        public x: number;
 
-            public y: number;
+        public y: number;
 
-            public constructor(x: number = 0, y: number = 0) {
-                super();
-                this.x = Math.fround(x);
-                this.y = Math.fround(y);
-            }
-
-            public getX(): number {
-                return this.x;
-            }
-
-            public getY(): number {
-                return this.y;
-            }
-
-            /** Sets the location of this point, each coordinate rounded to a float. */
-            public setLocation(...args: [number, number] | [Point2D]): void {
-                if (args.length === 2) {
-                    this.x = Math.fround(args[0]);
-                    this.y = Math.fround(args[1]);
-                } else {
-                    this.x = Math.fround(args[0].getX());
-                    this.y = Math.fround(args[0].getY());
-                }
-            }
+        public constructor(x: number = 0, y: number = 0) {
+            super();
+            this.x = x;
+            this.y = y;
         }
 
-        /** A point whose coordinates are doubles. */
-        export class Double extends Point2D {
-            public static readonly __class: string = "java.awt.geom.Point2D.Double";
+        public getX(): number {
+            return this.x;
+        }
 
-            public x: number;
+        public getY(): number {
+            return this.y;
+        }
 
-            public y: number;
-
-            public constructor(x: number = 0, y: number = 0) {
-                super();
-                this.x = x;
-                this.y = y;
-            }
-
-            public getX(): number {
-                return this.x;
-            }
-
-            public getY(): number {
-                return this.y;
-            }
-
-            /** Sets the location of this point. */
-            public setLocation(...args: [number, number] | [Point2D]): void {
-                if (args.length === 2) {
-                    this.x = args[0];
-                    this.y = args[1];
-                } else {
-                    this.x = args[0].getX();
-                    this.y = args[0].getY();
-                }
+        /** Sets the location of this point. */
+        public setLocation(...args: [number, number] | [Point2D]): void {
+            if (args.length === 2) {
+                this.x = args[0];
+                this.y = args[1];
+            } else {
+                this.x = args[0].getX();
+                this.y = args[0].getY();
             }
         }
     }

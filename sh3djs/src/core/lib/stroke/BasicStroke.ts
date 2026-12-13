@@ -31,9 +31,9 @@
 namespace java.awt {
     /** Gives what the stroker emits to a <code>Path2D.Double</code>, which keeps each coordinate a double. */
     class Path2DConsumer implements sun.awt.geom.PathConsumer2D {
-        private readonly p2d: geom.Path2D.Double;
+        private readonly p2d: GeomPath2D.Double;
 
-        public constructor(p2d: geom.Path2D.Double) {
+        public constructor(p2d: GeomPath2D.Double) {
             this.p2d = p2d;
         }
 
@@ -154,7 +154,7 @@ namespace java.awt {
          * a dash pattern) fed with the segments of <code>s</code> as doubles.
          */
         public createStrokedShape(s: Shape): Shape {
-            const p2d = new geom.Path2D.Double();
+            const p2d = new GeomPath2D.Double();
             let pc2d: sun.awt.geom.PathConsumer2D = new sun.java2d.pisces.Stroker(new Path2DConsumer(p2d), this.width, this.cap, this.join, this.miterlimit);
             if (this.dash != null) {
                 pc2d = new sun.java2d.pisces.Dasher(pc2d, this.dash, this.dashPhase);
@@ -162,16 +162,16 @@ namespace java.awt {
             const coords: number[] = [0, 0, 0, 0, 0, 0];
             for (const pi = s.getPathIterator(null); !pi.isDone(); pi.next()) {
                 switch (pi.currentSegment(coords)) {
-                case geom.PathIterator.SEG_MOVETO:
+                case PathIterator.SEG_MOVETO:
                     pc2d.moveTo(coords[0], coords[1]);
                     break;
-                case geom.PathIterator.SEG_LINETO:
+                case PathIterator.SEG_LINETO:
                     pc2d.lineTo(coords[0], coords[1]);
                     break;
-                case geom.PathIterator.SEG_QUADTO:
+                case PathIterator.SEG_QUADTO:
                     pc2d.quadTo(coords[0], coords[1], coords[2], coords[3]);
                     break;
-                case geom.PathIterator.SEG_CUBICTO:
+                case PathIterator.SEG_CUBICTO:
                     pc2d.curveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);
                     break;
                 default:

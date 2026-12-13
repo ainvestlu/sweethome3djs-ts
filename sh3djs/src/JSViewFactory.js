@@ -313,7 +313,7 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
             fixedPoint   = scaleDistancePoints [0];
           }
           // Accept new points only if distance is greater that 2 pixels
-          if (java.awt.geom.Point2D.distanceSq(fixedPoint [0] * scale, fixedPoint [1] * scale,
+          if (Point2D.distanceSq(fixedPoint [0] * scale, fixedPoint [1] * scale,
                   newX * scale, newY * scale) >= 4) {
             // If shift is down constrain keep the line vertical or horizontal
             if (ev.shiftKey) {
@@ -389,7 +389,7 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
       g2D.setStroke(new java.awt.BasicStroke(5 / scale,
           java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
       var scaleDistancePoints = this.controller.getScaleDistancePoints();
-      g2D.draw(new java.awt.geom.Line2D.Float(scaleDistancePoints [0][0], scaleDistancePoints [0][1],
+      g2D.draw(new Line2D.Float(scaleDistancePoints [0][0], scaleDistancePoints [0][1],
                                               scaleDistancePoints [1][0], scaleDistancePoints [1][1]));
       // Draw start point line
       g2D.setStroke(new java.awt.BasicStroke(1 / scale,
@@ -399,7 +399,7 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
       var oldTransform2 = g2D.getTransform();
       g2D.translate(scaleDistancePoints [0][0], scaleDistancePoints [0][1]);
       g2D.rotate(angle);
-      var endLine = new java.awt.geom.Line2D.Double(0, 5 / scale, 0, -5 / scale);
+      var endLine = new Line2D.Double(0, 5 / scale, 0, -5 / scale);
       g2D.draw(endLine);
       g2D.setTransform(oldTransform2);
 
@@ -533,14 +533,14 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
       g2D.translate(this.controller.getXOrigin(), this.controller.getYOrigin());
       
       var originRadius = 4 / scale;
-      g2D.fill(new java.awt.geom.Ellipse2D.Float(-originRadius, -originRadius,
+      g2D.fill(new Ellipse2D.Float(-originRadius, -originRadius,
           originRadius * 2, originRadius * 2));
 
       // Draw a cross
       g2D.setStroke(new java.awt.BasicStroke(1 / scale,
           java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
-      g2D.draw(new java.awt.geom.Line2D.Double(8 / scale, 0, -8 / scale, 0));
-      g2D.draw(new java.awt.geom.Line2D.Double(0, 8 / scale, 0, -8 / scale));
+      g2D.draw(new Line2D.Double(8 / scale, 0, -8 / scale, 0));
+      g2D.draw(new Line2D.Double(0, 8 / scale, 0, -8 / scale));
       g2D.setTransform(oldTransform);
     }
   }
@@ -3641,21 +3641,21 @@ JSViewFactory.prototype.createPolylineView = function(preferences, controller) {
         }
       }
  
-      var openStyleAtStart = new java.awt.geom.GeneralPath();
+      var openStyleAtStart = new GeneralPath();
       openStyleAtStart.moveTo(15, 4);
       openStyleAtStart.lineTo(5, 8);
       openStyleAtStart.lineTo(15, 12);
-      var deltaStyleAtStart = new java.awt.geom.GeneralPath();
+      var deltaStyleAtStart = new GeneralPath();
       deltaStyleAtStart.moveTo(3, 8);
       deltaStyleAtStart.lineTo(15, 3);
       deltaStyleAtStart.lineTo(15, 13);
       deltaStyleAtStart.closePath();
       var iconWidth = 64;
-      var openStyleAtEnd = new java.awt.geom.GeneralPath();
+      var openStyleAtEnd = new GeneralPath();
       openStyleAtEnd.moveTo(iconWidth - 14, 4);
       openStyleAtEnd.lineTo(iconWidth - 4, 8);
       openStyleAtEnd.lineTo(iconWidth - 14, 12);
-      var deltaStyleAtEnd = new java.awt.geom.GeneralPath();
+      var deltaStyleAtEnd = new GeneralPath();
       deltaStyleAtEnd.moveTo(iconWidth - 2, 8);
       deltaStyleAtEnd.lineTo(iconWidth - 14, 3);
       deltaStyleAtEnd.lineTo(iconWidth - 14, 13);
@@ -3679,10 +3679,10 @@ JSViewFactory.prototype.createPolylineView = function(preferences, controller) {
                 var g2D = new Graphics2D(canvas);
                 g2D.scale(canvas.width / iconWidth, canvas.width / iconWidth);
                 g2D.setStroke(new java.awt.BasicStroke(2));
-                g2D.draw(new java.awt.geom.Line2D.Float(6, 8, iconWidth - 6, 8));
+                g2D.draw(new Line2D.Float(6, 8, iconWidth - 6, 8));
                 switch (arrowStyle.startStyle) {
                   case Polyline.ArrowStyle.DISC :
-                    g2D.fill(new java.awt.geom.Ellipse2D.Float(4, 4, 9, 9));
+                    g2D.fill(new Ellipse2D.Float(4, 4, 9, 9));
                     break;
                   case Polyline.ArrowStyle.OPEN :
                     g2D.draw(openStyleAtStart);
@@ -3693,7 +3693,7 @@ JSViewFactory.prototype.createPolylineView = function(preferences, controller) {
                 }
                 switch (arrowStyle.endStyle) {
                   case Polyline.ArrowStyle.DISC :
-                    g2D.fill(new java.awt.geom.Ellipse2D.Float(iconWidth - 12, 4, 9, 9));
+                    g2D.fill(new Ellipse2D.Float(iconWidth - 12, 4, 9, 9));
                     break;
                   case Polyline.ArrowStyle.OPEN :
                     g2D.draw(openStyleAtEnd);
@@ -3737,11 +3737,11 @@ JSViewFactory.prototype.createPolylineView = function(preferences, controller) {
         }
       }
 
-      var joinPath = new java.awt.geom.GeneralPath();
+      var joinPath = new GeneralPath();
       joinPath.moveTo(10, 10);
       joinPath.lineTo(80, 10);
       joinPath.lineTo(50, 35);
-      var curvedPath = new java.awt.geom.Arc2D.Float(10, 20, 80, 20, 0, 180, java.awt.geom.Arc2D.OPEN);
+      var curvedPath = new Arc2D.Float(10, 20, 80, 20, 0, 180, Arc2D.OPEN);
       var comboBox = new JSComboBox(this.preferences, dialog.getElement("join-style-select"), 
           {
             nullable: controller.getJoinStyle() == null,
@@ -3814,7 +3814,7 @@ JSViewFactory.prototype.createPolylineView = function(preferences, controller) {
                 var dashOffset = controller.getDashOffset() != null ? controller.getDashOffset() : 0;
                 g2D.setStroke(ShapeTools.getStroke(12, Polyline.CapStyle.BUTT, Polyline.JoinStyle.MITER,
                     dashPattern, dashOffset));
-                g2D.draw(new java.awt.geom.Line2D.Float(20, canvas.height / 2, canvas.width - 60, canvas.height / 2));
+                g2D.draw(new Line2D.Float(20, canvas.height / 2, canvas.width - 60, canvas.height / 2));
               }
       
               itemElement.appendChild(canvas);

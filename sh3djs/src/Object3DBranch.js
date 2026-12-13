@@ -201,18 +201,18 @@ Object3DBranch.prototype.getAreaPoints = function (area, areaPoints, areaHoles, 
   for (var it = area.getPathIterator(null, flatness); !it.isDone(); it.next()) {
     var point = [0, 0];
     switch ((it.currentSegment(point))) {
-      case java.awt.geom.PathIterator.SEG_MOVETO :
+      case PathIterator.SEG_MOVETO :
         currentPathPoints = [];
         currentPathPoints.push(point);
         previousPoint = point;
         break;
-      case java.awt.geom.PathIterator.SEG_LINETO :
+      case PathIterator.SEG_LINETO :
         if (point[0] !== previousPoint[0] || point[1] !== previousPoint[1]) {
           currentPathPoints.push(point);
         }
         previousPoint = point;
         break;
-      case java.awt.geom.PathIterator.SEG_CLOSE :
+      case PathIterator.SEG_CLOSE :
         var firstPoint = currentPathPoints[0];
         if (firstPoint[0] === previousPoint[0]
             && firstPoint[1] === previousPoint[1]) {
@@ -275,7 +275,7 @@ Object3DBranch.prototype.getAreaPoints = function (area, areaPoints, areaHoles, 
               }
             }
             if (subArea == null) {
-              subArea = new java.awt.geom.Area(this.getShape(testedAreaPoints.slice(0)));
+              subArea = new Area(this.getShape(testedAreaPoints.slice(0)));
               subAreas.push({key : testedAreaPoints, value : subArea});
             }
             if (subArea.contains(testedArea[0][0], testedArea[0][1])) {
@@ -306,7 +306,7 @@ Object3DBranch.prototype.getAreaPoints = function (area, areaPoints, areaHoles, 
         }
       }
       if (subArea === null) {
-        subArea = new java.awt.geom.Area(this.getShape(enclosingAreaPartPoints.slice(0)));
+        subArea = new Area(this.getShape(enclosingAreaPartPoints.slice(0)));
       }
       var holesInArea = [];
       for (var k = 0; k < areaHolesLists.length; k++) {
@@ -327,7 +327,7 @@ Object3DBranch.prototype.getAreaPoints = function (area, areaPoints, areaHoles, 
           for (var k = 0; k < holePoints.length && minDistance > 0; k++) {
             for (var l = 0; l < enclosingAreaPartPoints.length && minDistance > 0; l++) {
               var enclosingAreaPartPoint = enclosingAreaPartPoints[l];
-              var distance = java.awt.geom.Point2D.distanceSq(holePoints[k][0], holePoints[k][1], 
+              var distance = Point2D.distanceSq(holePoints[k][0], holePoints[k][1], 
                   enclosingAreaPartPoint[0], enclosingAreaPartPoint[1]);
               if (distance < minDistance
                   && lastEnclosingAreaPointJoiningHoles !== enclosingAreaPartPoint) {

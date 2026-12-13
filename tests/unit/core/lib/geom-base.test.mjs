@@ -542,7 +542,7 @@ function play(ns, arrays) {
   return out;
 }
 
-const played = play(page.java.awt.geom, {
+const played = play(page, {
   f32: (n) => new Float32(n),
   zeros: (n) => new Array(n).fill(0),
   tf: (a) => Float32.from(a),

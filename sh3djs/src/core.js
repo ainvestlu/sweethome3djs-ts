@@ -1542,7 +1542,7 @@ var Path2DFloat = {}
  * is null), each rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> gives them. The array is
  * changed in place and returned.
  * @param {number[]} coordinates
- * @param {java.awt.geom.AffineTransform} transform  or null
+ * @param {AffineTransform} transform  or null
  * @return {number[]}
  */
 Path2DFloat.transformed = function(coordinates, transform) {
@@ -1562,22 +1562,22 @@ Path2DFloat.transformed = function(coordinates, transform) {
  * @param {number} y
  * @param {number} width
  * @param {number} height
- * @param {java.awt.geom.AffineTransform} transform  or null
- * @return {java.awt.geom.GeneralPath}
+ * @param {AffineTransform} transform  or null
+ * @return {GeneralPath}
  */
 Path2DFloat.rectangle = function(x, y, width, height, transform) {
   var w = Math.fround(width);
   var h = Math.fround(height);
   if (w < 0 || h < 0) {
     // RectIterator: index = 6, no segment
-    return new java.awt.geom.GeneralPath();
+    return new GeneralPath();
   }
   var left = Math.fround(x);
   var top = Math.fround(y);
   var right = Math.fround(left + w);
   var bottom = Math.fround(top + h);
   var points = Path2DFloat.transformed([left, top, right, top, right, bottom, left, bottom, left, top], transform);
-  var path = new java.awt.geom.GeneralPath();
+  var path = new GeneralPath();
   path.moveTo(points[0], points[1]);
   for (var i = 2; i < points.length; i += 2) {
     path.lineTo(points[i], points[i + 1]);
@@ -1596,7 +1596,7 @@ Path2DFloat.rectangle = function(x, y, width, height, transform) {
  * @param {number} y0
  * @param {number} x1
  * @param {number} y1
- * @return {java.awt.geom.Rectangle2D.Float}
+ * @return {Rectangle2D.Float}
  */
 Path2DFloat.spanningRectangle = function(x0, y0, x1, y1) {
   // Java's parameters are floats; Math.min and Math.max treat -0 and NaN as Java's do (getMaxX() of the empty rectangle is x0 + 0)
@@ -1608,7 +1608,7 @@ Path2DFloat.spanningRectangle = function(x0, y0, x1, y1) {
   var minY = Math.min(top, bottom);
   var maxX = Math.max(left + 0, right);
   var maxY = Math.max(top + 0, bottom);
-  return new java.awt.geom.Rectangle2D.Float(Math.fround(minX), Math.fround(minY), Math.fround(maxX - minX), Math.fround(maxY - minY));
+  return new Rectangle2D.Float(Math.fround(minX), Math.fround(minY), Math.fround(maxX - minX), Math.fround(maxY - minY));
 }
 
 /**
@@ -1630,15 +1630,15 @@ Path2DFloat.ELLIPSE_CONTROL_POINTS = (function() {
  * @param {number} y
  * @param {number} width
  * @param {number} height
- * @param {java.awt.geom.AffineTransform} transform  or null
- * @return {java.awt.geom.GeneralPath}
+ * @param {AffineTransform} transform  or null
+ * @return {GeneralPath}
  */
 Path2DFloat.ellipse = function(x, y, width, height, transform) {
   var w = Math.fround(width);
   var h = Math.fround(height);
   if (w < 0 || h < 0) {
     // EllipseIterator: index = 6, no segment
-    return new java.awt.geom.GeneralPath();
+    return new GeneralPath();
   }
   var left = Math.fround(x);
   var top = Math.fround(y);
@@ -1650,7 +1650,7 @@ Path2DFloat.ellipse = function(x, y, width, height, transform) {
     return Path2DFloat.transformed(coordinates, transform);
   };
   var controlPoints = Path2DFloat.ELLIPSE_CONTROL_POINTS;
-  var path = new java.awt.geom.GeneralPath();
+  var path = new GeneralPath();
   var start = curvePoints([controlPoints[3][4], controlPoints[3][5]]);
   path.moveTo(start[0], start[1]);
   for (var i = 0; i < controlPoints.length; i++) {
@@ -1667,24 +1667,24 @@ Path2DFloat.ellipse = function(x, y, width, height, transform) {
  * it is when it is null) rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> stores it.
  * the old geom.js's own <code>createTransformedShape</code> kept the doubles. <code>path</code> is unchanged.
  * Adapted from java.awt.geom.Path2D.createTransformedShape and Path2D.Float.transform (OpenJDK 21)
- * @param {java.awt.geom.GeneralPath} path
- * @param {java.awt.geom.AffineTransform} transform  or null
- * @return {java.awt.geom.GeneralPath}
+ * @param {GeneralPath} path
+ * @param {AffineTransform} transform  or null
+ * @return {GeneralPath}
  */
 Path2DFloat.createTransformedShape = function(path, transform) {
-  var result = new java.awt.geom.GeneralPath(path.getWindingRule());
+  var result = new GeneralPath(path.getWindingRule());
   var coordinates = [0, 0, 0, 0, 0, 0];
   for (var it = path.getPathIterator(null); !it.isDone(); it.next()) {
     var type = it.currentSegment(coordinates);
     // the point count of each segment type: SEG_MOVETO, SEG_LINETO, SEG_QUADTO, SEG_CUBICTO, SEG_CLOSE
     var points = Path2DFloat.transformed(coordinates.slice(0, 2 * [1, 1, 2, 3, 0][type]), transform);
-    if (type === java.awt.geom.PathIterator.SEG_MOVETO) {
+    if (type === PathIterator.SEG_MOVETO) {
       result.moveTo(points[0], points[1]);
-    } else if (type === java.awt.geom.PathIterator.SEG_LINETO) {
+    } else if (type === PathIterator.SEG_LINETO) {
       result.lineTo(points[0], points[1]);
-    } else if (type === java.awt.geom.PathIterator.SEG_QUADTO) {
+    } else if (type === PathIterator.SEG_QUADTO) {
       result.quadTo(points[0], points[1], points[2], points[3]);
-    } else if (type === java.awt.geom.PathIterator.SEG_CUBICTO) {
+    } else if (type === PathIterator.SEG_CUBICTO) {
       result.curveTo(points[0], points[1], points[2], points[3], points[4], points[5]);
     } else {
       result.closePath();

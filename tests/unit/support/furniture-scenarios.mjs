@@ -228,7 +228,7 @@ export function playScenario(page, commands, makePreferences) {
         home.addFurnitureListener((ev) => t.line(`M furniture ${ev.getType() === CollectionEvent.Type.ADD ? 'ADD' : 'DELETE'} ${id(ev.getItem())} ${ev.getIndex()}`));
         break;
       case 'alignsides': {
-        const { Line2D } = page.java.awt.geom;
+        const { Line2D } = page;
         const lead = items.get(tk[2]);
         const pts = lead.getPoints();
         const front = new Line2D.Float(pts[2][0], pts[2][1], pts[3][0], pts[3][1]);

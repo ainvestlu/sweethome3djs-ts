@@ -74,10 +74,10 @@ class Room extends HomeObject implements Selectable, Elevatable {
     private level: Level | null;
 
     /** The closed path of the points, built when first needed and dropped with each change of the points, as in Java. */
-    private shapeCache: java.awt.Shape | null;
+    private shapeCache: Shape | null;
 
     /** The bounds of the shape, built when first needed and dropped with it. */
-    private boundsCache: java.awt.geom.Rectangle2D | null;
+    private boundsCache: Rectangle2D | null;
 
     /** The area, computed when first needed and dropped with the shape. */
     private areaCache: number | null;
@@ -325,7 +325,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /** Returns the bounds of the shape of this room, computed when first needed. */
-    private getBounds(): java.awt.geom.Rectangle2D {
+    private getBounds(): Rectangle2D {
         if (this.boundsCache == null) {
             this.boundsCache = this.getShape().getBounds2D();
         }
@@ -595,7 +595,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     public getArea(): number {
         if (this.areaCache == null) {
-            const roomArea = new java.awt.geom.Area(this.getShape());
+            const roomArea = new Area(this.getShape());
             if (roomArea.isSingular()) {
                 this.areaCache = Math.abs(Room.getSignedArea(this.getPoints()));
             } else {
@@ -605,12 +605,12 @@ class Room extends HomeObject implements Selectable, Elevatable {
                 for (const it = roomArea.getPathIterator(null); !it.isDone(); it.next()) {
                     const roomPoint = [0, 0];
                     switch (it.currentSegment(roomPoint)) {
-                        case java.awt.geom.PathIterator.SEG_MOVETO:
-                        case java.awt.geom.PathIterator.SEG_LINETO:
+                        case PathIterator.SEG_MOVETO:
+                        case PathIterator.SEG_LINETO:
                             // Java reads each point with currentSegment(float[]), a float (defect 121)
                             currentPathPoints.push([Math.fround(roomPoint[0]), Math.fround(roomPoint[1])]);
                             break;
-                        case java.awt.geom.PathIterator.SEG_CLOSE:
+                        case PathIterator.SEG_CLOSE:
                             area = Math.fround(area + Room.getSignedArea(currentPathPoints));
                             currentPathPoints = [];
                             break;
@@ -648,7 +648,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Returns <code>true</code> if this room is comprised of only one polygon. */
     public isSingular(): boolean {
-        return new java.awt.geom.Area(this.getShape()).isSingular();
+        return new Area(this.getShape()).isSingular();
     }
 
     /**
@@ -747,10 +747,10 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * Returns the shape matching this room: the closed path of its points.
      * @throws Error (Java's ArrayIndexOutOfBoundsException) without points, or with a point of fewer than two coordinates (defect 84)
      */
-    private getShape(): java.awt.Shape {
+    private getShape(): Shape {
         if (this.shapeCache == null) {
             const firstPoint = Room.firstPoint(this.points);
-            const roomShape = new java.awt.geom.GeneralPath();
+            const roomShape = new GeneralPath();
             roomShape.moveTo(Room.coordinate(firstPoint, 0), Room.coordinate(firstPoint, 1));
             for (let i = 1; i < this.points.length; i++) {
                 roomShape.lineTo(Room.coordinate(this.points[i], 0), Room.coordinate(this.points[i], 1));

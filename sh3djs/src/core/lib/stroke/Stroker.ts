@@ -482,8 +482,8 @@ namespace sun.java2d.pisces {
             let dy4 = y4 - y3;
             let dx1 = x2 - x1;
             let dy1 = y2 - y1;
-            const p1eqp2 = Stroker.within(x1, y1, x2, y2, 6 * sun.awt.geom.Curve.ulp(y2));
-            const p3eqp4 = Stroker.within(x3, y3, x4, y4, 6 * sun.awt.geom.Curve.ulp(y4));
+            const p1eqp2 = Stroker.within(x1, y1, x2, y2, 6 * AreaCurve.ulp(y2));
+            const p3eqp4 = Stroker.within(x3, y3, x4, y4, 6 * AreaCurve.ulp(y4));
             if (p1eqp2 && p3eqp4) {
                 this.getLineOffsets(x1, y1, x4, y4, leftOff, rightOff);
                 return 4;
@@ -498,7 +498,7 @@ namespace sun.java2d.pisces {
             dotsq = dotsq * dotsq;
             const l1sq = dx1 * dx1 + dy1 * dy1;
             const l4sq = dx4 * dx4 + dy4 * dy4;
-            if (Helpers.within(dotsq, l1sq * l4sq, 4 * sun.awt.geom.Curve.ulp(dotsq))) {
+            if (Helpers.within(dotsq, l1sq * l4sq, 4 * AreaCurve.ulp(dotsq))) {
                 this.getLineOffsets(x1, y1, x4, y4, leftOff, rightOff);
                 return 4;
             }

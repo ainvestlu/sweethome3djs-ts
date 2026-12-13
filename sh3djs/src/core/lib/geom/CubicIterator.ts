@@ -27,58 +27,56 @@
  * The iterator over the outline of a cubic curve: a move to its start and a cubic segment to its end. Java's class has no public name;
  * <code>CubicCurve2D.getPathIterator</code> makes it.
  */
-namespace java.awt.geom {
-    export class CubicIterator implements PathIterator {
-        public static readonly __class: string = "java.awt.geom.CubicIterator";
+class CubicIterator implements PathIterator {
+    public static readonly __class: string = "java.awt.geom.CubicIterator";
 
-        public static readonly __interfaces: string[] = ["java.awt.geom.PathIterator"];
+    public static readonly __interfaces: string[] = ["java.awt.geom.PathIterator"];
 
-        private readonly cubic: CubicCurve2D;
+    private readonly cubic: CubicCurve2D;
 
-        private readonly affine: AffineTransform | null;
+    private readonly affine: AffineTransform | null;
 
-        private index: number = 0;
+    private index: number = 0;
 
-        public constructor(q: CubicCurve2D, at: AffineTransform | null) {
-            this.cubic = q;
-            this.affine = at;
+    public constructor(q: CubicCurve2D, at: AffineTransform | null) {
+        this.cubic = q;
+        this.affine = at;
+    }
+
+    public getWindingRule(): number {
+        return PathIterator.WIND_NON_ZERO;
+    }
+
+    public isDone(): boolean {
+        return this.index > 1;
+    }
+
+    public next(): void {
+        this.index++;
+    }
+
+    /** Stores the current segment in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
+    public currentSegment(coords: PathCoordinates): number {
+        if (this.isDone()) {
+            throw new NoSuchElementException("cubic iterator iterator out of bounds");
         }
-
-        public getWindingRule(): number {
-            return PathIterator.WIND_NON_ZERO;
+        let type: number;
+        if (this.index === 0) {
+            coords[0] = this.cubic.getX1();
+            coords[1] = this.cubic.getY1();
+            type = PathIterator.SEG_MOVETO;
+        } else {
+            coords[0] = this.cubic.getCtrlX1();
+            coords[1] = this.cubic.getCtrlY1();
+            coords[2] = this.cubic.getCtrlX2();
+            coords[3] = this.cubic.getCtrlY2();
+            coords[4] = this.cubic.getX2();
+            coords[5] = this.cubic.getY2();
+            type = PathIterator.SEG_CUBICTO;
         }
-
-        public isDone(): boolean {
-            return this.index > 1;
+        if (this.affine != null) {
+            this.affine.transform(coords, 0, coords, 0, this.index === 0 ? 1 : 3);
         }
-
-        public next(): void {
-            this.index++;
-        }
-
-        /** Stores the current segment in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
-        public currentSegment(coords: PathCoordinates): number {
-            if (this.isDone()) {
-                throw new NoSuchElementException("cubic iterator iterator out of bounds");
-            }
-            let type: number;
-            if (this.index === 0) {
-                coords[0] = this.cubic.getX1();
-                coords[1] = this.cubic.getY1();
-                type = PathIterator.SEG_MOVETO;
-            } else {
-                coords[0] = this.cubic.getCtrlX1();
-                coords[1] = this.cubic.getCtrlY1();
-                coords[2] = this.cubic.getCtrlX2();
-                coords[3] = this.cubic.getCtrlY2();
-                coords[4] = this.cubic.getX2();
-                coords[5] = this.cubic.getY2();
-                type = PathIterator.SEG_CUBICTO;
-            }
-            if (this.affine != null) {
-                this.affine.transform(coords, 0, coords, 0, this.index === 0 ? 1 : 3);
-            }
-            return type;
-        }
+        return type;
     }
 }

@@ -523,7 +523,7 @@ class RoomController implements Controller {
     private getRoomsWallSides(rooms: Room[], defaultWallSides: RoomController.WallSide[] | null): RoomController.WallSide[] {
         const wallSides: RoomController.WallSide[] = [];
         for (const room of rooms) {
-            const roomArea = new java.awt.geom.Area(this.getPath(room.getPoints(), true));
+            const roomArea = new Area(this.getPath(room.getPoints(), true));
             if (defaultWallSides != null) {
                 for (const wallSide of defaultWallSides) {
                     if (this.isRoomItersectingWallSide(wallSide.getWall().getPoints(), wallSide.getSide(), roomArea)) {
@@ -552,7 +552,7 @@ class RoomController implements Controller {
      * Returns <code>true</code> if the wall points on the given <code>wallSide</code>
      * intersects room area.
      */
-    private isRoomItersectingWallSide(wallPoints: number[][], wallSide: number, roomArea: java.awt.geom.Area): boolean {
+    private isRoomItersectingWallSide(wallPoints: number[][], wallSide: number, roomArea: Area): boolean {
         const wallSideTestArea = this.getWallSideArea(wallPoints, wallSide);
         const wallSideTestAreaSurface = this.getSurface(wallSideTestArea);
         wallSideTestArea.intersect(roomArea);
@@ -568,15 +568,15 @@ class RoomController implements Controller {
     }
 
     /** Returns the area of the side of the given <code>wall</code>. */
-    private getWallSideArea(wallPoints: number[][], wallSide: number): java.awt.geom.Area {
+    private getWallSideArea(wallPoints: number[][], wallSide: number): Area {
         const thickness = 2;
         // Build an area of the given thickness using walls instances
         if (wallPoints.length === 4) {
             if (wallSide === RoomController.WallSide.LEFT_SIDE) {
-                return new java.awt.geom.Area(this.getPath(new Wall(
+                return new Area(this.getPath(new Wall(
                     wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], thickness, 0).getPoints(), true));
             } else {
-                return new java.awt.geom.Area(this.getPath(new Wall(
+                return new Area(this.getPath(new Wall(
                     wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], thickness, 0).getPoints(), true));
             }
         } else {
@@ -601,13 +601,13 @@ class RoomController implements Controller {
             }
             wallSidePoints[wallSidePoints.length / 2 - 1] = wallSideWallPoints[1];
             wallSidePoints[wallSidePoints.length / 2] = wallSideWallPoints[2];
-            return new java.awt.geom.Area(this.getPath(wallSidePoints, true));
+            return new Area(this.getPath(wallSidePoints, true));
         }
     }
 
     /** Returns the shape matching the coordinates in <code>points</code> array. */
-    private getPath(points: number[][], closedPath: boolean): java.awt.geom.GeneralPath {
-        const path = new java.awt.geom.GeneralPath();
+    private getPath(points: number[][], closedPath: boolean): GeneralPath {
+        const path = new GeneralPath();
         path.moveTo(points[0][0], points[0][1]);
         for (let i = 1; i < points.length; i++) {
             path.lineTo(points[i][0], points[i][1]);
@@ -619,7 +619,7 @@ class RoomController implements Controller {
     }
 
     /** Returns the surface of the given <code>area</code>, in floats as Java does (defect 392). */
-    private getSurface(area: java.awt.geom.Area): number {
+    private getSurface(area: Area): number {
         // Add the surface of the different polygons of this room
         let surface = 0;
         const currentPathPoints: number[][] = [];
@@ -629,13 +629,13 @@ class RoomController implements Controller {
             roomPoint[0] = Math.fround(roomPoint[0]); // a float[] holds floats
             roomPoint[1] = Math.fround(roomPoint[1]);
             switch (segment) {
-                case java.awt.geom.PathIterator.SEG_MOVETO:
+                case PathIterator.SEG_MOVETO:
                     currentPathPoints.push(roomPoint);
                     break;
-                case java.awt.geom.PathIterator.SEG_LINETO:
+                case PathIterator.SEG_LINETO:
                     currentPathPoints.push(roomPoint);
                     break;
-                case java.awt.geom.PathIterator.SEG_CLOSE:
+                case PathIterator.SEG_CLOSE:
                     surface = Math.fround(surface + Math.abs(this.getSignedSurface(currentPathPoints)));
                     currentPathPoints.length = 0;
                     break;
@@ -1017,11 +1017,11 @@ class RoomController implements Controller {
                 const wall = wallSide.getWall();
                 const arcExtent = wall.getArcExtent();
                 if (arcExtent == null || arcExtent === 0) { // Ignore round walls
-                    const wallArea = new java.awt.geom.Area(this.getPath(wall.getPoints(), true));
+                    const wallArea = new Area(this.getPath(wall.getPoints(), true));
                     for (const intersectedWallSide of wallSides) {
                         const intersectedWall = intersectedWallSide.getWall();
                         if (wall !== intersectedWall) {
-                            const intersectedWallArea = new java.awt.geom.Area(this.getPath(intersectedWall.getPoints(), true));
+                            const intersectedWallArea = new Area(this.getPath(intersectedWall.getPoints(), true));
                             intersectedWallArea.intersect(wallArea);
                             if (!intersectedWallArea.isEmpty() && intersectedWallArea.isSingular()) {
                                 const intersection = this.computeIntersection(
@@ -1088,7 +1088,7 @@ class RoomController implements Controller {
                                             // float arithmetic, the height of the wall unboxed first (defects 391 and 393)
                                             const height = RoomController.heightOf(wall);
                                             const heightAtIntersecion = Math.fround(height + Math.fround(Math.fround(Math.fround(heightAtEnd - height)
-                                                * Math.fround(java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1])))
+                                                * Math.fround(Point2D.distance(wall.getXStart(), wall.getYStart(), intersection[0], intersection[1])))
                                                 / wall.getLength()));
                                             firstWall.setHeightAtEnd(heightAtIntersecion);
                                             secondWall.setHeight(heightAtIntersecion);
@@ -1186,7 +1186,7 @@ class RoomController implements Controller {
                                 xPoint3: number, yPoint3: number, xPoint4: number, yPoint4: number): number[] | null {
         const point = PlanController.computeIntersection(xPoint1, yPoint1, xPoint2, yPoint2,
             xPoint3, yPoint3, xPoint4, yPoint4);
-        if (java.awt.geom.Line2D.ptSegDistSq(xPoint1, yPoint1, xPoint2, yPoint2, point[0], point[1]) < 1E-7
+        if (Line2D.ptSegDistSq(xPoint1, yPoint1, xPoint2, yPoint2, point[0], point[1]) < 1E-7
             && (Math.abs(Math.fround(xPoint1 - point[0])) > 1E-4
                 || Math.abs(Math.fround(yPoint1 - point[1])) > 1E-4)
             && (Math.abs(Math.fround(xPoint2 - point[0])) > 1E-4

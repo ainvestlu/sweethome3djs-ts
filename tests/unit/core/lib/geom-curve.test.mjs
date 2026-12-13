@@ -6,7 +6,7 @@
 // the Java is right. Doubles are compared as their bits (Double.doubleToLongBits); a big grid compares a SHA-256 prefix of its full text.
 // Java reaches the orders by reflection (they are not public); here they are plain classes of the namespace.
 //
-// Not played, because nothing reaches them (ruling L2-T2-1): Curve.toString and controlPointString, round, signeddiffbits, diffbits, prev,
+// Not played, because nothing reaches them (ruling L2-T2-1): AreaCurve.toString and controlPointString, round, signeddiffbits, diffbits, prev,
 // next; dXforT everywhere and dYforT of the orders 0 to 2 and its derivatives other than the first; Order2.getCX0/getCY0 and
 // Order3.getCX0..getCY1; accumulateCrossings (Task 4, with Crossings); the unread parameters of refine, refineTforY and findIntersect; the
 // one-argument solveQuadratic. Ruling L2-T2-2: compareTo's try/catch, the "no s/t progress" errors, refine's `if (false && ...)` block and the
@@ -72,8 +72,8 @@ const R4 = [[1, 1, 3, 3], [2, 0, 5, 5], [0, 2, 2, 4], [1, 1, 1, 3]];
  * while computing it becomes the line `threw <name>: <message>`, so that one failing member costs one line, not a section.
  */
 function playAll(lib) {
-  const { Curve, Order0, Order1, Order2, Order3 } = lib.sun.awt.geom;
-  const { QuadCurve2D, PathIterator, Rectangle2D } = lib.java.awt.geom;
+  const { AreaCurve, Order0, Order1, Order2, Order3 } = lib;
+  const { QuadCurve2D, PathIterator, Rectangle2D } = lib;
   const out = new Map();
   let cur = [];
   const section = (name) => {
@@ -102,7 +102,7 @@ function playAll(lib) {
       + ` | ${type} ${hex(seg)}`;
   };
   const DL = (curves) => `${curves.length}${curves.map((c) => ` ; ${D(c)}`).join('')}`;
-  const ii = (v) => (v === Curve.RECT_INTERSECTS ? 'I' : String(v));
+  const ii = (v) => (v === AreaCurve.RECT_INTERSECTS ? 'I' : String(v));
 
   class TestPath {
     constructor(spec) {
@@ -146,11 +146,11 @@ function playAll(lib) {
   }
 
   section('constants');
-  p(() => `${Curve.INCREASING} ${Curve.DECREASING} ${d(Curve.TMIN)} ${Curve.RECT_INTERSECTS}`);
+  p(() => `${AreaCurve.INCREASING} ${AreaCurve.DECREASING} ${d(AreaCurve.TMIN)} ${AreaCurve.RECT_INTERSECTS}`);
 
   section('orderof');
   for (const a of ORDERV) {
-    p(() => `${d(a)} ${ORDERV.map((b) => `${Curve.orderof(a, b)}`).join(' ')}`);
+    p(() => `${d(a)} ${ORDERV.map((b) => `${AreaCurve.orderof(a, b)}`).join(' ')}`);
   }
 
   section('solveQuadratic');
@@ -191,7 +191,7 @@ function playAll(lib) {
               const bounds = bnd.slice();
               const coeff = [9, 9, 9, 9];
               const deriv = [8, 8, 8];
-              Curve.accumulateExtremaBoundsForQuad(bounds, 0, x1, c, x2, coeff, deriv);
+              AreaCurve.accumulateExtremaBoundsForQuad(bounds, 0, x1, c, x2, coeff, deriv);
               s += `${hex(bounds)} ; ${hex(coeff)} ; ${hex(deriv)} | `;
             }
             return `${n++} ${s}`;
@@ -201,7 +201,7 @@ function playAll(lib) {
     }
     p(() => {
       const off = [5, 0, 1, 9, 9];
-      Curve.accumulateExtremaBoundsForQuad(off, 1, 0, 10, 0, zeros(3), zeros(2));
+      AreaCurve.accumulateExtremaBoundsForQuad(off, 1, 0, 10, 0, zeros(3), zeros(2));
       return `offset ${hex(off)}`;
     });
   }
@@ -221,7 +221,7 @@ function playAll(lib) {
                 const bounds = bnd.slice();
                 const coeff = [9, 9, 9, 9];
                 const deriv = [8, 8, 8];
-                Curve.accumulateExtremaBoundsForCubic(bounds, 0, x1, c1, c2, x2, coeff, deriv);
+                AreaCurve.accumulateExtremaBoundsForCubic(bounds, 0, x1, c1, c2, x2, coeff, deriv);
                 s += `${hex(bounds)} ; ${hex(coeff)} ; ${hex(deriv)} | `;
               }
               return `${n++} ${sha(s)}`;
@@ -232,7 +232,7 @@ function playAll(lib) {
     }
     p(() => {
       const off = [5, 0, 1, 9, 9];
-      Curve.accumulateExtremaBoundsForCubic(off, 2, 0, 10, 10, 0, zeros(4), zeros(3));
+      AreaCurve.accumulateExtremaBoundsForCubic(off, 2, 0, 10, 10, 0, zeros(4), zeros(3));
       return `offset ${hex(off)}`;
     });
   }
@@ -254,9 +254,9 @@ function playAll(lib) {
     for (const c of cs) {
       p(() => {
         const bq = [Infinity, -Infinity];
-        Curve.accumulateExtremaBoundsForQuad(bq, 0, 0, c, 0, zeros(3), zeros(2));
+        AreaCurve.accumulateExtremaBoundsForQuad(bq, 0, 0, c, 0, zeros(3), zeros(2));
         const bc = [Infinity, -Infinity];
-        Curve.accumulateExtremaBoundsForCubic(bc, 0, 0, c, c, 0, zeros(4), zeros(3));
+        AreaCurve.accumulateExtremaBoundsForCubic(bc, 0, 0, c, c, 0, zeros(4), zeros(3));
         return `${d(c)} ${hex(bq)} | ${hex(bc)}`;
       });
     }
@@ -268,8 +268,8 @@ function playAll(lib) {
     for (const l of lines) {
       p(() => {
         const v = list();
-        Curve.insertMove(v, l[0], l[1]);
-        Curve.insertLine(v, l[0], l[1], l[2], l[3]);
+        AreaCurve.insertMove(v, l[0], l[1]);
+        AreaCurve.insertLine(v, l[0], l[1], l[2], l[3]);
         return `line ${hex(l)} : ${DL(v)}`;
       });
     }
@@ -283,7 +283,7 @@ function playAll(lib) {
         coords[1] = q[3];
         coords[2] = q[4];
         coords[3] = q[5];
-        Curve.insertQuad(v, q[0], q[1], coords);
+        AreaCurve.insertQuad(v, q[0], q[1], coords);
         return `quad ${hex(q)} : ${DL(v)} | ${hex(coords)}`;
       });
     }
@@ -302,7 +302,7 @@ function playAll(lib) {
               coords[3] = cy1;
               coords[4] = 3;
               coords[5] = y1;
-              Curve.insertCubic(v, 0, y0, coords);
+              AreaCurve.insertCubic(v, 0, y0, coords);
               return `cubic ${n++} ${d(y0)} ${d(cy0)} ${d(cy1)} ${d(y1)} : ${sha(`${DL(v)} | ${hex(coords)}`)} ${v.length}`;
             });
           }
@@ -318,7 +318,7 @@ function playAll(lib) {
         for (let j = 0; j < 6; j++) {
           coords[j] = c[2 + j];
         }
-        Curve.insertCubic(v, c[0], c[1], coords);
+        AreaCurve.insertCubic(v, c[0], c[1], coords);
         return `cubic* ${hex(c)} : ${DL(v)} | ${hex(coords)}`;
       });
     }
@@ -675,7 +675,7 @@ function playAll(lib) {
         let t = '';
         for (const y of PY) {
           for (const x of PX) {
-            t += `${Curve.pointCrossingsForPath(new TestPath(ps[1]), x, y)},`;
+            t += `${AreaCurve.pointCrossingsForPath(new TestPath(ps[1]), x, y)},`;
           }
         }
         return t;
@@ -686,10 +686,10 @@ function playAll(lib) {
       const s = illegal(() => {
         let t = '';
         for (const r of RECTS) {
-          t += `${ii(Curve.rectCrossingsForPath(new TestPath(ps[1]), r[0], r[1], r[2], r[3]))},`;
+          t += `${ii(AreaCurve.rectCrossingsForPath(new TestPath(ps[1]), r[0], r[1], r[2], r[3]))},`;
         }
-        t += `${ii(Curve.rectCrossingsForPath(new TestPath(ps[1]), 0, 0, NaN, 5))},`;
-        t += ii(Curve.rectCrossingsForPath(new TestPath(ps[1]), 0, NaN, 5, 5));
+        t += `${ii(AreaCurve.rectCrossingsForPath(new TestPath(ps[1]), 0, 0, NaN, 5))},`;
+        t += ii(AreaCurve.rectCrossingsForPath(new TestPath(ps[1]), 0, NaN, 5, 5));
         return t;
       });
       return `rect ${ps[0]} ${s}`;
@@ -707,12 +707,12 @@ function playAll(lib) {
             p(() => {
               let s = '';
               for (const pt of P6) {
-                s += `${Curve.pointCrossingsForLine(pt[0], pt[1], x0, y0, x1, y1)},`;
+                s += `${AreaCurve.pointCrossingsForLine(pt[0], pt[1], x0, y0, x1, y1)},`;
               }
               for (const r of R4) {
-                s += `${ii(Curve.rectCrossingsForLine(0, r[0], r[1], r[2], r[3], x0, y0, x1, y1))},`;
+                s += `${ii(AreaCurve.rectCrossingsForLine(0, r[0], r[1], r[2], r[3], x0, y0, x1, y1))},`;
               }
-              s += ii(Curve.rectCrossingsForLine(7, 1, 1, 3, 3, x0, y0, x1, y1));
+              s += ii(AreaCurve.rectCrossingsForLine(7, 1, 1, 3, 3, x0, y0, x1, y1));
               return `${n++} ${s}`;
             });
           }
@@ -734,12 +734,12 @@ function playAll(lib) {
                 p(() => {
                   let s = '';
                   for (const pt of P6) {
-                    s += `${Curve.pointCrossingsForQuad(pt[0], pt[1], x0, y0, xc, yc, x1, y1, 0)},`;
+                    s += `${AreaCurve.pointCrossingsForQuad(pt[0], pt[1], x0, y0, xc, yc, x1, y1, 0)},`;
                   }
                   for (const r of R4) {
-                    s += `${ii(Curve.rectCrossingsForQuad(0, r[0], r[1], r[2], r[3], x0, y0, xc, yc, x1, y1, 0))},`;
+                    s += `${ii(AreaCurve.rectCrossingsForQuad(0, r[0], r[1], r[2], r[3], x0, y0, xc, yc, x1, y1, 0))},`;
                   }
-                  s += ii(Curve.rectCrossingsForQuad(7, 1, 1, 3, 3, x0, y0, xc, yc, x1, y1, 0));
+                  s += ii(AreaCurve.rectCrossingsForQuad(7, 1, 1, 3, 3, x0, y0, xc, yc, x1, y1, 0));
                   return `${n++} ${s}`;
                 });
               }
@@ -764,12 +764,12 @@ function playAll(lib) {
                   p(() => {
                     let s = '';
                     for (const pt of P6) {
-                      s += `${Curve.pointCrossingsForCubic(pt[0], pt[1], st0[0], st0[1], xc0, yc0, xc1, yc1, x1, y1, 0)},`;
+                      s += `${AreaCurve.pointCrossingsForCubic(pt[0], pt[1], st0[0], st0[1], xc0, yc0, xc1, yc1, x1, y1, 0)},`;
                     }
                     for (const r of R4) {
-                      s += `${ii(Curve.rectCrossingsForCubic(0, r[0], r[1], r[2], r[3], st0[0], st0[1], xc0, yc0, xc1, yc1, x1, y1, 0))},`;
+                      s += `${ii(AreaCurve.rectCrossingsForCubic(0, r[0], r[1], r[2], r[3], st0[0], st0[1], xc0, yc0, xc1, yc1, x1, y1, 0))},`;
                     }
-                    s += ii(Curve.rectCrossingsForCubic(7, 1, 1, 3, 3, st0[0], st0[1], xc0, yc0, xc1, yc1, x1, y1, 0));
+                    s += ii(AreaCurve.rectCrossingsForCubic(7, 1, 1, 3, 3, st0[0], st0[1], xc0, yc0, xc1, yc1, x1, y1, 0));
                     return `${n++} ${s}`;
                   });
                 }
@@ -783,10 +783,10 @@ function playAll(lib) {
 
   section('crossings-levels');
   for (const level of [0, 1, 52, 53, 60]) {
-    p(() => `${level} ${Curve.pointCrossingsForQuad(2, 2, 0, 0, 2, 2, 4, 4, level)} ${Curve.pointCrossingsForQuad(2.5, 1, 0, 0, 5, 2, 0, 4, level)}`
-      + ` ${Curve.pointCrossingsForCubic(2, 2, 0, 0, 1, 1, 3, 3, 4, 4, level)} ${Curve.pointCrossingsForCubic(2.5, 1, 0, 0, 5, 2, 5, 3, 0, 4, level)}`
-      + ` ${ii(Curve.rectCrossingsForQuad(0, 1, 1, 3, 3, 0, 0, 2, 2, 4, 4, level))} ${ii(Curve.rectCrossingsForQuad(0, 2, 2, 4, 4, 0, 4, 2, 2, 4, 0, level))}`
-      + ` ${ii(Curve.rectCrossingsForCubic(0, 1, 1, 3, 3, 0, 0, 1, 1, 3, 3, 4, 4, level))} ${ii(Curve.rectCrossingsForCubic(0, 2, 2, 4, 4, 0, 4, 1, 3, 3, 1, 4, 0, level))}`);
+    p(() => `${level} ${AreaCurve.pointCrossingsForQuad(2, 2, 0, 0, 2, 2, 4, 4, level)} ${AreaCurve.pointCrossingsForQuad(2.5, 1, 0, 0, 5, 2, 0, 4, level)}`
+      + ` ${AreaCurve.pointCrossingsForCubic(2, 2, 0, 0, 1, 1, 3, 3, 4, 4, level)} ${AreaCurve.pointCrossingsForCubic(2.5, 1, 0, 0, 5, 2, 5, 3, 0, 4, level)}`
+      + ` ${ii(AreaCurve.rectCrossingsForQuad(0, 1, 1, 3, 3, 0, 0, 2, 2, 4, 4, level))} ${ii(AreaCurve.rectCrossingsForQuad(0, 2, 2, 4, 4, 0, 4, 2, 2, 4, 0, level))}`
+      + ` ${ii(AreaCurve.rectCrossingsForCubic(0, 1, 1, 3, 3, 0, 0, 1, 1, 3, 3, 4, 4, level))} ${ii(AreaCurve.rectCrossingsForCubic(0, 2, 2, 4, 4, 0, 4, 1, 3, 3, 1, 4, 0, level))}`);
   }
 
   return out;
@@ -828,21 +828,21 @@ for (const [name, lines] of fixture) {
 }
 
 test('java.lang.InternalError: a bridged exception that lists the Java class first, then Object and its superclasses', () => {
-  const error = new page.java.lang.InternalError('backstepping');
-  assert.ok(error instanceof page.java.lang.InternalError);
+  const error = new page.GeomInternalError('backstepping');
+  assert.ok(error instanceof page.GeomInternalError);
   assert.deepEqual(Array.from(error.__classes), ['java.lang.Throwable', 'java.lang.InternalError', 'java.lang.Object', 'java.lang.VirtualMachineError', 'java.lang.Error']);
   assert.equal(error.message, 'backstepping');
 });
 
-test('the orders carry their Java class names, and Curve is their superclass', () => {
-  const { Curve, Order0, Order1, Order2, Order3 } = page.sun.awt.geom;
-  assert.deepEqual([Curve, Order0, Order1, Order2, Order3].map((c) => c.__class),
+test('the orders carry their Java class names, and AreaCurve is their superclass', () => {
+  const { AreaCurve, Order0, Order1, Order2, Order3 } = page;
+  assert.deepEqual([AreaCurve, Order0, Order1, Order2, Order3].map((c) => c.__class),
     ['sun.awt.geom.Curve', 'sun.awt.geom.Order0', 'sun.awt.geom.Order1', 'sun.awt.geom.Order2', 'sun.awt.geom.Order3']);
-  assert.ok(new Order3(0, 0, 1, 1, 2, 2, 3, 3, 1) instanceof Curve);
+  assert.ok(new Order3(0, 0, 1, 1, 2, 2, 3, 3, 1) instanceof AreaCurve);
 });
 
 test('QuadCurve2D, the stand-in for the class of Task 3, is abstract in Java: it holds the solver, and a subclass can still be made', () => {
-  const { QuadCurve2D } = page.java.awt.geom;
+  const { QuadCurve2D } = page;
   class Sub extends QuadCurve2D {}
   assert.ok(new Sub() instanceof QuadCurve2D);
   assert.equal(QuadCurve2D.__class, 'java.awt.geom.QuadCurve2D');

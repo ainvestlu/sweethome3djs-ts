@@ -150,14 +150,16 @@ export const RULED_NAMES = { 'java.awt.geom.Path2D': 'GeomPath2D', 'sun.awt.geom
 /**
  * What the library files declare once their namespace wrappers are gone: `[{ file, qualified, name }]`, one per declaration directly in a
  * namespace block (a class, interface, enum, function or variable: the private ones too, which become global), and one per namespace
- * `TS_NAMES` lists (`sun.java2d.pisces.Helpers`, whose members stay inside it).
+ * `TS_NAMES` lists (`sun.java2d.pisces.Helpers`, whose members stay inside it). A top-level declaration that `names` maps to from a Java name takes that Java name.
  */
 export function libraryDeclarations(root, names) {
   const out = new Map();
+  // a family whose wrappers are gone declares its classes at the top level of its files: the qualified name is the Java one the table maps to
+  const javaOf = new Map(Object.entries(names).map(([java, name]) => [name, java]));
   for (const f of javaNameFiles(root)) {
     if (!FLATTENED_DIRS.some((d) => f.startsWith(d))) continue;
     const sf = ts.createSourceFile(f, readFileSync(join(root, f), 'utf8'), ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
-    const declare = (name, path) => { const q = [...path, name].join('.'); if (!out.has(q)) out.set(q, { file: f, qualified: q, name }); };
+    const declare = (name, path) => { const q = path.length === 0 && javaOf.has(name) && javaOf.get(name) !== name ? javaOf.get(name) : [...path, name].join('.'); if (!out.has(q)) out.set(q, { file: f, qualified: q, name }); };
     const walkBlock = (statements, path) => {
       for (const st of statements) {
         if (ts.isModuleDeclaration(st)) walkModule(st, path);
@@ -168,7 +170,7 @@ export function libraryDeclarations(root, names) {
     };
     const walkModule = (m, path) => {
       const q = [...path, m.name.text];
-      if (Object.hasOwn(names, q.join('.'))) { declare(m.name.text, path); return; }
+      if (Object.hasOwn(names, q.join('.')) || (path.length === 0 && !ROOTS.has(m.name.text))) { declare(m.name.text, path); return; } // a namespace that is not a wrapper keeps its members inside it
       if (m.body && ts.isModuleDeclaration(m.body)) walkModule(m.body, q);
       else if (m.body) walkBlock(m.body.statements, q);
     };

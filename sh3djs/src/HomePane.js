@@ -2253,7 +2253,7 @@ HomePane.prototype.createFurnitureCatalogMouseListener = function() {
         var pointOnFloor = view3D.getVirtualWorldPointAt(dropLocation [0], dropLocation [1], floorElevation);
         var intersectionWithPieceMiddle = this.computeIntersection(pointOnFloor [0], pointOnFloor [1], this.home.getCamera().getX(), this.home.getCamera().getY(),
             floorLocation [0], floorLocation [1], floorLocation [0] + Math.cos(closestItem.getAngle()), floorLocation [1] + Math.sin(closestItem.getAngle()));
-        if (java.awt.geom.Point2D.distance(intersectionWithPieceMiddle [0], intersectionWithPieceMiddle [1], closestItem.getX(), closestItem.getY()) < closestItem.getWidth() / 2) {
+        if (Point2D.distance(intersectionWithPieceMiddle [0], intersectionWithPieceMiddle [1], closestItem.getX(), closestItem.getY()) < closestItem.getWidth() / 2) {
           floorLocation = intersectionWithPieceMiddle;
         }
         var transferedPiece = transferedItems [0];
@@ -2262,8 +2262,8 @@ HomePane.prototype.createFurnitureCatalogMouseListener = function() {
         var elevation;
         if (closestItem instanceof HomeShelfUnit) {
           var camera = this.home.getCamera();
-          var distancePointOnFloorToCamera = java.awt.geom.Point2D.distance(pointOnFloor [0], pointOnFloor [1], camera.getX(), camera.getY());
-          var distancePointOnFloorToLocation = java.awt.geom.Point2D.distance(pointOnFloor [0], pointOnFloor [1], floorLocation [0], floorLocation [1]);
+          var distancePointOnFloorToCamera = Point2D.distance(pointOnFloor [0], pointOnFloor [1], camera.getX(), camera.getY());
+          var distancePointOnFloorToLocation = Point2D.distance(pointOnFloor [0], pointOnFloor [1], floorLocation [0], floorLocation [1]);
           var elevation = (camera.getZ() - (this.home.getSelectedLevel() !== null ? this.home.getSelectedLevel().getElevation() : 0))
               / distancePointOnFloorToCamera * distancePointOnFloorToLocation;
         } else if (closestItem.isHorizontallyRotated()) {
@@ -2286,8 +2286,8 @@ HomePane.prototype.createFurnitureCatalogMouseListener = function() {
           wallPoints [0][0], wallPoints [0][1], wallPoints [1][0], wallPoints [1][1]);
       var rightSideIntersection = this.computeIntersection(pointOnFloor [0], pointOnFloor [1], this.home.getCamera().getX(), this.home.getCamera().getY(),
           wallPoints [3][0], wallPoints [3][1], wallPoints [2][0], wallPoints [2][1]);
-      if (java.awt.geom.Point2D.distanceSq(this.home.getCamera().getX(), this.home.getCamera().getY(), leftSideIntersection [0], leftSideIntersection [1])
-           < java.awt.geom.Point2D.distanceSq(this.home.getCamera().getX(), this.home.getCamera().getY(), rightSideIntersection [0], rightSideIntersection [1])) {
+      if (Point2D.distanceSq(this.home.getCamera().getX(), this.home.getCamera().getY(), leftSideIntersection [0], leftSideIntersection [1])
+           < Point2D.distanceSq(this.home.getCamera().getX(), this.home.getCamera().getY(), rightSideIntersection [0], rightSideIntersection [1])) {
         floorLocation = leftSideIntersection;
       } else {
         floorLocation = rightSideIntersection;

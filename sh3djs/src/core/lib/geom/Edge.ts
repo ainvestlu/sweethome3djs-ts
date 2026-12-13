@@ -27,82 +27,80 @@
  * A curve of one of the two operands of an area operation, with the side it comes from, how the operation classified it in the current
  * band and, for the sort of the active edges, the result of its last comparison.
  */
-namespace sun.awt.geom {
-    export class Edge {
-        public static readonly __class: string = "sun.awt.geom.Edge";
+class Edge {
+    public static readonly __class: string = "sun.awt.geom.Edge";
 
-        private readonly curve: Curve;
+    private readonly curve: AreaCurve;
 
-        private readonly ctag: number;
+    private readonly ctag: number;
 
-        private etag: number = AreaOp.ETAG_IGNORE;
+    private etag: number = AreaOp.ETAG_IGNORE;
 
-        private activey: number = 0;
+    private activey: number = 0;
 
-        private equivalence: number = 0;
+    private equivalence: number = 0;
 
-        private lastEdge: Edge | null = null;
+    private lastEdge: Edge | null = null;
 
-        private lastResult: number = 0;
+    private lastResult: number = 0;
 
-        private lastLimit: number = 0;
+    private lastLimit: number = 0;
 
-        public constructor(c: Curve, ctag: number) {
-            this.curve = c;
-            this.ctag = ctag;
-        }
+    public constructor(c: AreaCurve, ctag: number) {
+        this.curve = c;
+        this.ctag = ctag;
+    }
 
-        public getCurve(): Curve {
-            return this.curve;
-        }
+    public getCurve(): AreaCurve {
+        return this.curve;
+    }
 
-        /** Returns the side of the operation this edge comes from: <code>AreaOp.CTAG_LEFT</code> or <code>AreaOp.CTAG_RIGHT</code>. */
-        public getCurveTag(): number {
-            return this.ctag;
-        }
+    /** Returns the side of the operation this edge comes from: <code>AreaOp.CTAG_LEFT</code> or <code>AreaOp.CTAG_RIGHT</code>. */
+    public getCurveTag(): number {
+        return this.ctag;
+    }
 
-        /** Returns the number that groups the edges of a band that are equal (0: this one is alone). */
-        public getEquivalence(): number {
-            return this.equivalence;
-        }
+    /** Returns the number that groups the edges of a band that are equal (0: this one is alone). */
+    public getEquivalence(): number {
+        return this.equivalence;
+    }
 
-        public setEquivalence(eq: number): void {
-            this.equivalence = eq;
-        }
+    public setEquivalence(eq: number): void {
+        this.equivalence = eq;
+    }
 
-        /**
-         * Compares this edge to another over the Y range, shrinking the range to where the answer holds; the answer of the last comparison
-         * of the two edges is kept as long as the range starts before its limit.
-         */
-        public compareTo(other: Edge, yrange: number[]): number {
-            if (other === this.lastEdge && yrange[0] < this.lastLimit) {
-                if (yrange[1] > this.lastLimit) {
-                    yrange[1] = this.lastLimit;
-                }
-                return this.lastResult;
+    /**
+     * Compares this edge to another over the Y range, shrinking the range to where the answer holds; the answer of the last comparison
+     * of the two edges is kept as long as the range starts before its limit.
+     */
+    public compareTo(other: Edge, yrange: number[]): number {
+        if (other === this.lastEdge && yrange[0] < this.lastLimit) {
+            if (yrange[1] > this.lastLimit) {
+                yrange[1] = this.lastLimit;
             }
-            if (this === other.lastEdge && yrange[0] < other.lastLimit) {
-                if (yrange[1] > other.lastLimit) {
-                    yrange[1] = other.lastLimit;
-                }
-                return 0 - other.lastResult;
+            return this.lastResult;
+        }
+        if (this === other.lastEdge && yrange[0] < other.lastLimit) {
+            if (yrange[1] > other.lastLimit) {
+                yrange[1] = other.lastLimit;
             }
-            const ret = this.curve.compareTo(other.curve, yrange);
-            this.lastEdge = other;
-            this.lastLimit = yrange[1];
-            this.lastResult = ret;
-            return ret;
+            return 0 - other.lastResult;
         }
+        const ret = this.curve.compareTo(other.curve, yrange);
+        this.lastEdge = other;
+        this.lastLimit = yrange[1];
+        this.lastResult = ret;
+        return ret;
+    }
 
-        /** Records how far down the band the edge was classified, and with which tag. */
-        public record(yend: number, etag: number): void {
-            this.activey = yend;
-            this.etag = etag;
-        }
+    /** Records how far down the band the edge was classified, and with which tag. */
+    public record(yend: number, etag: number): void {
+        this.activey = yend;
+        this.etag = etag;
+    }
 
-        /** Tells whether the edge was classified with that tag and is active down to at least <code>y</code>. */
-        public isActiveFor(y: number, etag: number): boolean {
-            return this.etag === etag && this.activey >= y;
-        }
+    /** Tells whether the edge was classified with that tag and is active down to at least <code>y</code>. */
+    public isActiveFor(y: number, etag: number): boolean {
+        return this.etag === etag && this.activey >= y;
     }
 }

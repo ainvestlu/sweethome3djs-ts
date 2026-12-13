@@ -27,124 +27,122 @@
  * An ellipse inscribed in a rectangular frame. Only the <code>Float</code> form is written (the page makes no other), with the frame's
  * getters, <code>setFrame</code>, the bounds, the containment tests and the path iterator; <code>hashCode</code> and <code>equals</code> are not.
  */
-namespace java.awt.geom {
-    export abstract class Ellipse2D extends RectangularShape {
-        public static readonly __class: string = "java.awt.geom.Ellipse2D";
+abstract class Ellipse2D extends RectangularShape {
+    public static readonly __class: string = "java.awt.geom.Ellipse2D";
 
-        protected containsPoint(x: number, y: number): boolean {
-            // Normalize the coordinates compared to the ellipse having a diameter of 1.0 and being centered at 0,0.
-            const ellw = this.getWidth();
-            if (ellw <= 0.0) {
-                return false;
-            }
-            const normx = (x - this.getX()) / ellw - 0.5;
-            const ellh = this.getHeight();
-            if (ellh <= 0.0) {
-                return false;
-            }
-            const normy = (y - this.getY()) / ellh - 0.5;
-            return (normx * normx + normy * normy) < 0.25;
+    protected containsPoint(x: number, y: number): boolean {
+        // Normalize the coordinates compared to the ellipse having a diameter of 1.0 and being centered at 0,0.
+        const ellw = this.getWidth();
+        if (ellw <= 0.0) {
+            return false;
         }
-
-        protected intersectsRectangle(x: number, y: number, w: number, h: number): boolean {
-            if (w <= 0.0 || h <= 0.0) {
-                return false;
-            }
-            // Normalize the rectangular coordinates compared to the ellipse having a diameter of 1.0 and being centered at 0,0.
-            const ellw = this.getWidth();
-            if (ellw <= 0.0) {
-                return false;
-            }
-            const normx0 = (x - this.getX()) / ellw - 0.5;
-            const normx1 = normx0 + w / ellw;
-            const ellh = this.getHeight();
-            if (ellh <= 0.0) {
-                return false;
-            }
-            const normy0 = (y - this.getY()) / ellh - 0.5;
-            const normy1 = normy0 + h / ellh;
-            // find nearest x (left edge, right edge, 0.0)
-            // find nearest y (top edge, bottom edge, 0.0)
-            // if nearest x,y is inside circle of radius 0.5, then the ellipse intersects the rectangle
-            let nearx: number;
-            let neary: number;
-            if (normx0 > 0.0) {
-                nearx = normx0;
-            } else if (normx1 < 0.0) {
-                nearx = normx1;
-            } else {
-                nearx = 0.0;
-            }
-            if (normy0 > 0.0) {
-                neary = normy0;
-            } else if (normy1 < 0.0) {
-                neary = normy1;
-            } else {
-                neary = 0.0;
-            }
-            return (nearx * nearx + neary * neary) < 0.25;
+        const normx = (x - this.getX()) / ellw - 0.5;
+        const ellh = this.getHeight();
+        if (ellh <= 0.0) {
+            return false;
         }
-
-        protected containsRectangle(x: number, y: number, w: number, h: number): boolean {
-            return this.containsPoint(x, y) && this.containsPoint(x + w, y) && this.containsPoint(x, y + h) && this.containsPoint(x + w, y + h);
-        }
-
-        /** Returns an iterator over the outline of this ellipse, flattened to <code>flatness</code> when it is given. */
-        public getPathIterator(at: AffineTransform | null, flatness?: number): PathIterator {
-            const iterator = new EllipseIterator(this, at);
-            return flatness === undefined ? iterator : new FlatteningPathIterator(iterator, flatness);
-        }
+        const normy = (y - this.getY()) / ellh - 0.5;
+        return (normx * normx + normy * normy) < 0.25;
     }
 
-    export namespace Ellipse2D {
-        /** An ellipse whose frame is held in floats. */
-        export class Float extends Ellipse2D {
-            public static readonly __class: string = "java.awt.geom.Ellipse2D.Float";
+    protected intersectsRectangle(x: number, y: number, w: number, h: number): boolean {
+        if (w <= 0.0 || h <= 0.0) {
+            return false;
+        }
+        // Normalize the rectangular coordinates compared to the ellipse having a diameter of 1.0 and being centered at 0,0.
+        const ellw = this.getWidth();
+        if (ellw <= 0.0) {
+            return false;
+        }
+        const normx0 = (x - this.getX()) / ellw - 0.5;
+        const normx1 = normx0 + w / ellw;
+        const ellh = this.getHeight();
+        if (ellh <= 0.0) {
+            return false;
+        }
+        const normy0 = (y - this.getY()) / ellh - 0.5;
+        const normy1 = normy0 + h / ellh;
+        // find nearest x (left edge, right edge, 0.0)
+        // find nearest y (top edge, bottom edge, 0.0)
+        // if nearest x,y is inside circle of radius 0.5, then the ellipse intersects the rectangle
+        let nearx: number;
+        let neary: number;
+        if (normx0 > 0.0) {
+            nearx = normx0;
+        } else if (normx1 < 0.0) {
+            nearx = normx1;
+        } else {
+            nearx = 0.0;
+        }
+        if (normy0 > 0.0) {
+            neary = normy0;
+        } else if (normy1 < 0.0) {
+            neary = normy1;
+        } else {
+            neary = 0.0;
+        }
+        return (nearx * nearx + neary * neary) < 0.25;
+    }
 
-            public x: number = 0;
+    protected containsRectangle(x: number, y: number, w: number, h: number): boolean {
+        return this.containsPoint(x, y) && this.containsPoint(x + w, y) && this.containsPoint(x, y + h) && this.containsPoint(x + w, y + h);
+    }
 
-            public y: number = 0;
+    /** Returns an iterator over the outline of this ellipse, flattened to <code>flatness</code> when it is given. */
+    public getPathIterator(at: AffineTransform | null, flatness?: number): PathIterator {
+        const iterator = new EllipseIterator(this, at);
+        return flatness === undefined ? iterator : new FlatteningPathIterator(iterator, flatness);
+    }
+}
 
-            public width: number = 0;
+namespace Ellipse2D {
+    /** An ellipse whose frame is held in floats. */
+    export class Float extends Ellipse2D {
+        public static readonly __class: string = "java.awt.geom.Ellipse2D.Float";
 
-            public height: number = 0;
+        public x: number = 0;
 
-            public constructor(x: number, y: number, w: number, h: number) {
-                super();
-                this.setFrame(x, y, w, h);
-            }
+        public y: number = 0;
 
-            public getX(): number {
-                return this.x;
-            }
+        public width: number = 0;
 
-            public getY(): number {
-                return this.y;
-            }
+        public height: number = 0;
 
-            public getWidth(): number {
-                return this.width;
-            }
+        public constructor(x: number, y: number, w: number, h: number) {
+            super();
+            this.setFrame(x, y, w, h);
+        }
 
-            public getHeight(): number {
-                return this.height;
-            }
+        public getX(): number {
+            return this.x;
+        }
 
-            public isEmpty(): boolean {
-                return this.width <= 0.0 || this.height <= 0.0;
-            }
+        public getY(): number {
+            return this.y;
+        }
 
-            /** Sets the frame of this ellipse, each value rounded to a float. */
-            public setFrame(x: number, y: number, w: number, h: number): void {
-                this.x = Math.fround(x);
-                this.y = Math.fround(y);
-                this.width = Math.fround(w);
-                this.height = Math.fround(h);
-            }
+        public getWidth(): number {
+            return this.width;
+        }
 
-            public getBounds2D(): Rectangle2D {
-                return new Rectangle2D.Float(this.x, this.y, this.width, this.height);
-            }
+        public getHeight(): number {
+            return this.height;
+        }
+
+        public isEmpty(): boolean {
+            return this.width <= 0.0 || this.height <= 0.0;
+        }
+
+        /** Sets the frame of this ellipse, each value rounded to a float. */
+        public setFrame(x: number, y: number, w: number, h: number): void {
+            this.x = Math.fround(x);
+            this.y = Math.fround(y);
+            this.width = Math.fround(w);
+            this.height = Math.fround(h);
+        }
+
+        public getBounds2D(): Rectangle2D {
+            return new Rectangle2D.Float(this.x, this.y, this.width, this.height);
         }
     }
 }

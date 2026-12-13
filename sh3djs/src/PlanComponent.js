@@ -180,33 +180,33 @@ PlanComponent.initStatics = function() {
   // TODO Generic resolution support (see https://stackoverflow.com/questions/15661339/how-do-i-fix-blurry-text-in-my-html5-canvas)
   PlanComponent.HIDPI_SCALE_FACTOR = 2;
 
-  PlanComponent.POINT_INDICATOR = new java.awt.geom.Ellipse2D.Float(-1.5, -1.5, 3, 3);
+  PlanComponent.POINT_INDICATOR = new Ellipse2D.Float(-1.5, -1.5, 3, 3);
   
-  PlanComponent.FURNITURE_ROTATION_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.FURNITURE_ROTATION_INDICATOR = new GeneralPath();
   PlanComponent.FURNITURE_ROTATION_INDICATOR.append(PlanComponent.POINT_INDICATOR, false);
-  PlanComponent.FURNITURE_ROTATION_INDICATOR.append(new java.awt.geom.Arc2D.Float(-8, -8, 16, 16, 45, 180, java.awt.geom.Arc2D.OPEN), false);
+  PlanComponent.FURNITURE_ROTATION_INDICATOR.append(new Arc2D.Float(-8, -8, 16, 16, 45, 180, Arc2D.OPEN), false);
   PlanComponent.FURNITURE_ROTATION_INDICATOR.moveTo(2.66, -5.66);
   PlanComponent.FURNITURE_ROTATION_INDICATOR.lineTo(5.66, -5.66);
   PlanComponent.FURNITURE_ROTATION_INDICATOR.lineTo(4.0, -8.3);
   
-  PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR = new GeneralPath();
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.append(PlanComponent.POINT_INDICATOR, false);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.moveTo(-4.5, 0);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.lineTo(-5.2, 0);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.moveTo(-9.0, 0);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.lineTo(-10, 0);
-  PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.append(new java.awt.geom.Arc2D.Float(-12, -8, 5, 16, 200, 320, java.awt.geom.Arc2D.OPEN), false);
+  PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.append(new Arc2D.Float(-12, -8, 5, 16, 200, 320, Arc2D.OPEN), false);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.moveTo(-10.0, -4.5);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.lineTo(-12.3, -2.0);
   PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.lineTo(-12.8, -5.8);
   
-  var transform = java.awt.geom.AffineTransform.getRotateInstance(-Math.PI / 2);
-  transform.concatenate(java.awt.geom.AffineTransform.getScaleInstance(1, -1));
+  var transform = AffineTransform.getRotateInstance(-Math.PI / 2);
+  transform.concatenate(AffineTransform.getScaleInstance(1, -1));
   PlanComponent.FURNITURE_ROLL_ROTATION_INDICATOR = PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.createTransformedShape(transform);
   
-  PlanComponent.ELEVATION_POINT_INDICATOR = new java.awt.geom.Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0);
+  PlanComponent.ELEVATION_POINT_INDICATOR = new Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0);
   
-  PlanComponent.ELEVATION_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.ELEVATION_INDICATOR = new GeneralPath();
   PlanComponent.ELEVATION_INDICATOR.moveTo(0, -5);
   PlanComponent.ELEVATION_INDICATOR.lineTo(0, 5);
   PlanComponent.ELEVATION_INDICATOR.moveTo(-2.5, 5);
@@ -215,9 +215,9 @@ PlanComponent.initStatics = function() {
   PlanComponent.ELEVATION_INDICATOR.lineTo(0, 4.5);
   PlanComponent.ELEVATION_INDICATOR.lineTo(1.2, 1.5);
   
-  PlanComponent.HEIGHT_POINT_INDICATOR = new java.awt.geom.Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0);
+  PlanComponent.HEIGHT_POINT_INDICATOR = new Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0);
   
-  PlanComponent.FURNITURE_HEIGHT_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.FURNITURE_HEIGHT_INDICATOR = new GeneralPath();
   PlanComponent.FURNITURE_HEIGHT_INDICATOR.moveTo(0, -6);
   PlanComponent.FURNITURE_HEIGHT_INDICATOR.lineTo(0, 6);
   PlanComponent.FURNITURE_HEIGHT_INDICATOR.moveTo(-2.5, -6);
@@ -231,9 +231,9 @@ PlanComponent.initStatics = function() {
   PlanComponent.FURNITURE_HEIGHT_INDICATOR.lineTo(0.0, 5.5);
   PlanComponent.FURNITURE_HEIGHT_INDICATOR.lineTo(1.2, 2.5);
   
-  PlanComponent.LIGHT_POWER_POINT_INDICATOR = new java.awt.geom.Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0);
+  PlanComponent.LIGHT_POWER_POINT_INDICATOR = new Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0);
   
-  PlanComponent.LIGHT_POWER_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.LIGHT_POWER_INDICATOR = new GeneralPath();
   PlanComponent.LIGHT_POWER_INDICATOR.moveTo(-8, 0);
   PlanComponent.LIGHT_POWER_INDICATOR.lineTo(-6.0, 0);
   PlanComponent.LIGHT_POWER_INDICATOR.lineTo(-6.0, -1);
@@ -249,8 +249,8 @@ PlanComponent.initStatics = function() {
   PlanComponent.LIGHT_POWER_INDICATOR.lineTo(2.0, -2.8);
   PlanComponent.LIGHT_POWER_INDICATOR.closePath();
   
-  PlanComponent.FURNITURE_RESIZE_INDICATOR = new java.awt.geom.GeneralPath();
-  PlanComponent.FURNITURE_RESIZE_INDICATOR.append(new java.awt.geom.Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0), false);
+  PlanComponent.FURNITURE_RESIZE_INDICATOR = new GeneralPath();
+  PlanComponent.FURNITURE_RESIZE_INDICATOR.append(new Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0), false);
   PlanComponent.FURNITURE_RESIZE_INDICATOR.moveTo(5, -4);
   PlanComponent.FURNITURE_RESIZE_INDICATOR.lineTo(7, -4);
   PlanComponent.FURNITURE_RESIZE_INDICATOR.lineTo(7, 7);
@@ -262,22 +262,22 @@ PlanComponent.initStatics = function() {
   PlanComponent.FURNITURE_RESIZE_INDICATOR.lineTo(10, 10);
   PlanComponent.FURNITURE_RESIZE_INDICATOR.lineTo(9.5, 7);
   
-  PlanComponent.WALL_ORIENTATION_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.WALL_ORIENTATION_INDICATOR = new GeneralPath();
   PlanComponent.WALL_ORIENTATION_INDICATOR.moveTo(-4, -4);
   PlanComponent.WALL_ORIENTATION_INDICATOR.lineTo(4, 0);
   PlanComponent.WALL_ORIENTATION_INDICATOR.lineTo(-4, 4);
   
-  PlanComponent.WALL_POINT = new java.awt.geom.Ellipse2D.Float(-3, -3, 6, 6);
+  PlanComponent.WALL_POINT = new Ellipse2D.Float(-3, -3, 6, 6);
   
-  PlanComponent.WALL_ARC_EXTENT_INDICATOR = new java.awt.geom.GeneralPath();
-  PlanComponent.WALL_ARC_EXTENT_INDICATOR.append(new java.awt.geom.Arc2D.Float(-4, 1, 8, 5, 210, 120, java.awt.geom.Arc2D.OPEN), false);
+  PlanComponent.WALL_ARC_EXTENT_INDICATOR = new GeneralPath();
+  PlanComponent.WALL_ARC_EXTENT_INDICATOR.append(new Arc2D.Float(-4, 1, 8, 5, 210, 120, Arc2D.OPEN), false);
   PlanComponent.WALL_ARC_EXTENT_INDICATOR.moveTo(0, 6);
   PlanComponent.WALL_ARC_EXTENT_INDICATOR.lineTo(0, 11);
   PlanComponent.WALL_ARC_EXTENT_INDICATOR.moveTo(-1.8, 8.7);
   PlanComponent.WALL_ARC_EXTENT_INDICATOR.lineTo(0, 12);
   PlanComponent.WALL_ARC_EXTENT_INDICATOR.lineTo(1.8, 8.7);
   
-  PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR = new GeneralPath();
   PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR.moveTo(5, -2);
   PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR.lineTo(5, 2);
   PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR.moveTo(6, 0);
@@ -286,13 +286,13 @@ PlanComponent.initStatics = function() {
   PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR.lineTo(12, 0);
   PlanComponent.WALL_AND_LINE_RESIZE_INDICATOR.lineTo(8.7, 1.8);
   
-  transform = java.awt.geom.AffineTransform.getRotateInstance(-Math.PI / 4);
+  transform = AffineTransform.getRotateInstance(-Math.PI / 4);
   PlanComponent.CAMERA_YAW_ROTATION_INDICATOR = PlanComponent.FURNITURE_ROTATION_INDICATOR.createTransformedShape(transform);
   
-  transform = java.awt.geom.AffineTransform.getRotateInstance(Math.PI);
+  transform = AffineTransform.getRotateInstance(Math.PI);
   PlanComponent.CAMERA_PITCH_ROTATION_INDICATOR = PlanComponent.FURNITURE_PITCH_ROTATION_INDICATOR.createTransformedShape(transform);
   
-  PlanComponent.CAMERA_ELEVATION_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.CAMERA_ELEVATION_INDICATOR = new GeneralPath();
   PlanComponent.CAMERA_ELEVATION_INDICATOR.moveTo(0, -4);
   PlanComponent.CAMERA_ELEVATION_INDICATOR.lineTo(0, 4);
   PlanComponent.CAMERA_ELEVATION_INDICATOR.moveTo(-2.5, 4);
@@ -301,21 +301,21 @@ PlanComponent.initStatics = function() {
   PlanComponent.CAMERA_ELEVATION_INDICATOR.lineTo(0, 3.5);
   PlanComponent.CAMERA_ELEVATION_INDICATOR.lineTo(1.2, 0.5);
   
-  var cameraHumanBodyAreaPath = new java.awt.geom.GeneralPath();
-  cameraHumanBodyAreaPath.append(new java.awt.geom.Ellipse2D.Float(-0.5, -0.425, 1.0, 0.85), false);
-  cameraHumanBodyAreaPath.append(new java.awt.geom.Ellipse2D.Float(-0.5, -0.3, 0.24, 0.6), false);
-  cameraHumanBodyAreaPath.append(new java.awt.geom.Ellipse2D.Float(0.26, -0.3, 0.24, 0.6), false);
-  PlanComponent.CAMERA_HUMAN_BODY = new java.awt.geom.Area(cameraHumanBodyAreaPath);
+  var cameraHumanBodyAreaPath = new GeneralPath();
+  cameraHumanBodyAreaPath.append(new Ellipse2D.Float(-0.5, -0.425, 1.0, 0.85), false);
+  cameraHumanBodyAreaPath.append(new Ellipse2D.Float(-0.5, -0.3, 0.24, 0.6), false);
+  cameraHumanBodyAreaPath.append(new Ellipse2D.Float(0.26, -0.3, 0.24, 0.6), false);
+  PlanComponent.CAMERA_HUMAN_BODY = new Area(cameraHumanBodyAreaPath);
   
-  var cameraHumanHeadAreaPath = new java.awt.geom.GeneralPath();
-  cameraHumanHeadAreaPath.append(new java.awt.geom.Ellipse2D.Float(-0.18, -0.45, 0.36, 1.0), false);
+  var cameraHumanHeadAreaPath = new GeneralPath();
+  cameraHumanHeadAreaPath.append(new Ellipse2D.Float(-0.18, -0.45, 0.36, 1.0), false);
   cameraHumanHeadAreaPath.moveTo(-0.04, 0.55);
   cameraHumanHeadAreaPath.lineTo(0, 0.65);
   cameraHumanHeadAreaPath.lineTo(0.04, 0.55);
   cameraHumanHeadAreaPath.closePath();
-  PlanComponent.CAMERA_HUMAN_HEAD = new java.awt.geom.Area(cameraHumanHeadAreaPath);
+  PlanComponent.CAMERA_HUMAN_HEAD = new Area(cameraHumanHeadAreaPath);
   
-  var cameraBodyAreaPath = new java.awt.geom.GeneralPath();
+  var cameraBodyAreaPath = new GeneralPath();
   cameraBodyAreaPath.moveTo(0.5, 0.3); 
   cameraBodyAreaPath.lineTo(0.45, 0.35);
   cameraBodyAreaPath.lineTo(0.2, 0.35);
@@ -330,24 +330,24 @@ PlanComponent.initStatics = function() {
   cameraBodyAreaPath.lineTo(0.45, -0.5);
   cameraBodyAreaPath.lineTo(0.5, -0.45);
   cameraBodyAreaPath.closePath();
-  PlanComponent.CAMERA_BODY = new java.awt.geom.Area(cameraBodyAreaPath);
+  PlanComponent.CAMERA_BODY = new Area(cameraBodyAreaPath);
 
-  PlanComponent.CAMERA_BUTTON = new java.awt.geom.Ellipse2D.Float(-0.37, -0.2, 0.15, 0.32);
+  PlanComponent.CAMERA_BUTTON = new Ellipse2D.Float(-0.37, -0.2, 0.15, 0.32);
 
-  PlanComponent.DIMENSION_LINE_MARK_END = new java.awt.geom.GeneralPath();
+  PlanComponent.DIMENSION_LINE_MARK_END = new GeneralPath();
   PlanComponent.DIMENSION_LINE_MARK_END.moveTo(-5, 5);
   PlanComponent.DIMENSION_LINE_MARK_END.lineTo(5, -5);
   PlanComponent.DIMENSION_LINE_MARK_END.moveTo(0, 5);
   PlanComponent.DIMENSION_LINE_MARK_END.lineTo(0, -5);
   
-  PlanComponent.VERTICAL_DIMENSION_LINE_DISC = new java.awt.geom.Ellipse2D.Float(-1.5, -1.5, 3, 3);
-  PlanComponent.VERTICAL_DIMENSION_LINE = new java.awt.geom.GeneralPath();
-  PlanComponent.VERTICAL_DIMENSION_LINE.append(new java.awt.geom.Ellipse2D.Float(-5, -5, 10, 10), false);
+  PlanComponent.VERTICAL_DIMENSION_LINE_DISC = new Ellipse2D.Float(-1.5, -1.5, 3, 3);
+  PlanComponent.VERTICAL_DIMENSION_LINE = new GeneralPath();
+  PlanComponent.VERTICAL_DIMENSION_LINE.append(new Ellipse2D.Float(-5, -5, 10, 10), false);
 
   PlanComponent.DIMENSION_LINE_HEIGHT_INDICATOR = PlanComponent.FURNITURE_HEIGHT_INDICATOR;
 
-  PlanComponent.TEXT_LOCATION_INDICATOR = new java.awt.geom.GeneralPath();
-  PlanComponent.TEXT_LOCATION_INDICATOR.append(new java.awt.geom.Arc2D.Float(-2, 0, 4, 4, 190, 160, java.awt.geom.Arc2D.CHORD), false);
+  PlanComponent.TEXT_LOCATION_INDICATOR = new GeneralPath();
+  PlanComponent.TEXT_LOCATION_INDICATOR.append(new Arc2D.Float(-2, 0, 4, 4, 190, 160, Arc2D.CHORD), false);
   PlanComponent.TEXT_LOCATION_INDICATOR.moveTo(0, 4);
   PlanComponent.TEXT_LOCATION_INDICATOR.lineTo(0, 12);
   PlanComponent.TEXT_LOCATION_INDICATOR.moveTo(-1.2, 8.5);
@@ -364,24 +364,24 @@ PlanComponent.initStatics = function() {
   PlanComponent.TEXT_LOCATION_INDICATOR.lineTo(-10, 7);
   PlanComponent.TEXT_LOCATION_INDICATOR.lineTo(-7.5, 3.5);
   
-  PlanComponent.TEXT_ANGLE_INDICATOR = new java.awt.geom.GeneralPath();
-  PlanComponent.TEXT_ANGLE_INDICATOR.append(new java.awt.geom.Arc2D.Float(-1.25, -1.25, 2.5, 2.5, 10, 160, java.awt.geom.Arc2D.CHORD), false);
-  PlanComponent.TEXT_ANGLE_INDICATOR.append(new java.awt.geom.Arc2D.Float(-8, -8, 16, 16, 30, 120, java.awt.geom.Arc2D.OPEN), false);
+  PlanComponent.TEXT_ANGLE_INDICATOR = new GeneralPath();
+  PlanComponent.TEXT_ANGLE_INDICATOR.append(new Arc2D.Float(-1.25, -1.25, 2.5, 2.5, 10, 160, Arc2D.CHORD), false);
+  PlanComponent.TEXT_ANGLE_INDICATOR.append(new Arc2D.Float(-8, -8, 16, 16, 30, 120, Arc2D.OPEN), false);
   PlanComponent.TEXT_ANGLE_INDICATOR.moveTo(4.0, -5.2);
   PlanComponent.TEXT_ANGLE_INDICATOR.lineTo(6.9, -4.0);
   PlanComponent.TEXT_ANGLE_INDICATOR.lineTo(5.8, -7.0);
   
-  PlanComponent.LABEL_CENTER_INDICATOR = new java.awt.geom.Ellipse2D.Float(-1.0, -1.0, 2, 2);
+  PlanComponent.LABEL_CENTER_INDICATOR = new Ellipse2D.Float(-1.0, -1.0, 2, 2);
   
-  PlanComponent.COMPASS_DISC = new java.awt.geom.Ellipse2D.Float(-0.5, -0.5, 1, 1);
+  PlanComponent.COMPASS_DISC = new Ellipse2D.Float(-0.5, -0.5, 1, 1);
   var stroke = new java.awt.BasicStroke(0.01);
-  PlanComponent.COMPASS = new java.awt.geom.GeneralPath(stroke.createStrokedShape(PlanComponent.COMPASS_DISC));
-  PlanComponent.COMPASS.append(stroke.createStrokedShape(new java.awt.geom.Line2D.Float(-0.6, 0, -0.5, 0)), false);
-  PlanComponent.COMPASS.append(stroke.createStrokedShape(new java.awt.geom.Line2D.Float(0.6, 0, 0.5, 0)), false);
-  PlanComponent.COMPASS.append(stroke.createStrokedShape(new java.awt.geom.Line2D.Float(0, 0.6, 0, 0.5)), false);
+  PlanComponent.COMPASS = new GeneralPath(stroke.createStrokedShape(PlanComponent.COMPASS_DISC));
+  PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(-0.6, 0, -0.5, 0)), false);
+  PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(0.6, 0, 0.5, 0)), false);
+  PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(0, 0.6, 0, 0.5)), false);
   stroke = new java.awt.BasicStroke(0.04, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND);
-  PlanComponent.COMPASS.append(stroke.createStrokedShape(new java.awt.geom.Line2D.Float(0, 0, 0, 0)), false);
-  var compassNeedle = new java.awt.geom.GeneralPath();
+  PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(0, 0, 0, 0)), false);
+  var compassNeedle = new GeneralPath();
   compassNeedle.moveTo(0, -0.47);
   compassNeedle.lineTo(0.15, 0.46);
   compassNeedle.lineTo(0, 0.32);
@@ -389,26 +389,26 @@ PlanComponent.initStatics = function() {
   compassNeedle.closePath();
   stroke = new java.awt.BasicStroke(0.03);
   PlanComponent.COMPASS.append(stroke.createStrokedShape(compassNeedle), false);
-  var compassNorthDirection = new java.awt.geom.GeneralPath();
+  var compassNorthDirection = new GeneralPath();
   compassNorthDirection.moveTo(-0.07, -0.55);
   compassNorthDirection.lineTo(-0.07, -0.69);
   compassNorthDirection.lineTo(0.07, -0.56);
   compassNorthDirection.lineTo(0.07, -0.7);
   PlanComponent.COMPASS.append(stroke.createStrokedShape(compassNorthDirection), false);
   
-  PlanComponent.COMPASS_ROTATION_INDICATOR = new java.awt.geom.GeneralPath();
+  PlanComponent.COMPASS_ROTATION_INDICATOR = new GeneralPath();
   PlanComponent.COMPASS_ROTATION_INDICATOR.append(PlanComponent.POINT_INDICATOR, false);
-  PlanComponent.COMPASS_ROTATION_INDICATOR.append(new java.awt.geom.Arc2D.Float(-8, -7, 16, 16, 210, 120, java.awt.geom.Arc2D.OPEN), false);
+  PlanComponent.COMPASS_ROTATION_INDICATOR.append(new Arc2D.Float(-8, -7, 16, 16, 210, 120, Arc2D.OPEN), false);
   PlanComponent.COMPASS_ROTATION_INDICATOR.moveTo(4.0, 5.66);
   PlanComponent.COMPASS_ROTATION_INDICATOR.lineTo(7.0, 5.66);
   PlanComponent.COMPASS_ROTATION_INDICATOR.lineTo(5.6, 8.3);
   
-  transform = java.awt.geom.AffineTransform.getRotateInstance(Math.PI / 2);
+  transform = AffineTransform.getRotateInstance(Math.PI / 2);
   PlanComponent.DIMENSION_LINE_HEIGHT_ROTATION_INDICATOR = PlanComponent.COMPASS_ROTATION_INDICATOR.createTransformedShape(transform);
 
   
-  PlanComponent.COMPASS_RESIZE_INDICATOR = new java.awt.geom.GeneralPath();
-  PlanComponent.COMPASS_RESIZE_INDICATOR.append(new java.awt.geom.Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0), false);
+  PlanComponent.COMPASS_RESIZE_INDICATOR = new GeneralPath();
+  PlanComponent.COMPASS_RESIZE_INDICATOR.append(new Rectangle2D.Float(-1.5, -1.5, 3.0, 3.0), false);
   PlanComponent.COMPASS_RESIZE_INDICATOR.moveTo(4, -6);
   PlanComponent.COMPASS_RESIZE_INDICATOR.lineTo(6, -6);
   PlanComponent.COMPASS_RESIZE_INDICATOR.lineTo(6, 6);
@@ -419,7 +419,7 @@ PlanComponent.initStatics = function() {
   PlanComponent.COMPASS_RESIZE_INDICATOR.lineTo(12, 0);
   PlanComponent.COMPASS_RESIZE_INDICATOR.lineTo(9, 1.5);
   
-  PlanComponent.ARROW = new java.awt.geom.GeneralPath();
+  PlanComponent.ARROW = new GeneralPath();
   PlanComponent.ARROW.moveTo(-5, -2);
   PlanComponent.ARROW.lineTo(0, 0);
   PlanComponent.ARROW.lineTo(-5, 2);
@@ -1987,7 +1987,7 @@ PlanComponent.createCustomCursor = function(name, defaultCursor) {
 
 /**
  * Returns the preferred size of this component in actual screen pixels size.
- * @return {java.awt.Dimension}
+ * @return {Dimension}
  */
 PlanComponent.prototype.getPreferredSize = function() {
   var insets = this.getInsets();
@@ -2019,14 +2019,14 @@ PlanComponent.prototype.getHeight = function() {
 
 /**
  * Returns the bounds of the plan displayed by this component.
- * @return {java.awt.geom.Rectangle2D}
+ * @return {Rectangle2D}
  * @private
  */
 PlanComponent.prototype.getPlanBounds = function() {
   var plan = this;
   if (!this.planBoundsCacheValid) {
     if (this.planBoundsCache == null) {
-      this.planBoundsCache = new java.awt.geom.Rectangle2D.Float(0, 0, 1000, 1000);
+      this.planBoundsCache = new Rectangle2D.Float(0, 0, 1000, 1000);
     }
     if (this.backgroundImageCache != null) {
       var backgroundImage = this.home.getBackgroundImage();
@@ -2073,7 +2073,7 @@ PlanComponent.prototype.getPaintedItems = function() {
  * Returns the bounds of the given collection of <code>items</code>.
  * @param {Graphics2D} g
  * @param {Bound[]} items
- * @return {java.awt.geom.Rectangle2D}
+ * @return {Rectangle2D}
  * @private
  */
 PlanComponent.prototype.getItemsBounds = function(g, items) {
@@ -2094,12 +2094,12 @@ PlanComponent.prototype.getItemsBounds = function(g, items) {
  * Returns the bounds of the given <code>item</code>.
  * @param {Graphics2D} g
  * @param {Object} item
- * @return {java.awt.geom.Rectangle2D}
+ * @return {Rectangle2D}
  */
 PlanComponent.prototype.getItemBounds = function(g, item) {
   var plan = this;
   var points = item.getPoints();
-  var itemBounds = new java.awt.geom.Rectangle2D.Float(points[0][0], points[0][1], 0, 0);
+  var itemBounds = new Rectangle2D.Float(points[0][0], points[0][1], 0, 0);
   for (var i = 1; i < points.length; i++) {
     itemBounds.add(points[i][0], points[i][1]);
   }
@@ -2161,7 +2161,7 @@ PlanComponent.prototype.getItemBounds = function(g, item) {
     if (lengthStyle == null) {
       lengthStyle = this.preferences.getDefaultTextStyle(dimensionLine.constructor);
     }
-    var transform = java.awt.geom.AffineTransform.getTranslateInstance(
+    var transform = AffineTransform.getTranslateInstance(
         dimensionLine.getXStart(), dimensionLine.getYStart());
     var angle = dimensionLine.isElevationDimensionLine()
         ? (dimensionLine.getPitch() + 2 * Math.PI) % (2 * Math.PI)
@@ -2175,10 +2175,10 @@ PlanComponent.prototype.getItemBounds = function(g, item) {
           dimensionLine.getOffset() <= 0 
               ? -lengthFontMetrics.getDescent() - 1 
               : lengthFontMetrics.getAscent() + 1);
-      var lengthTextBoundsPath = new java.awt.geom.GeneralPath(lengthTextBounds);
+      var lengthTextBoundsPath = new GeneralPath(lengthTextBounds);
       for (var it = lengthTextBoundsPath.getPathIterator(transform); !it.isDone(); it.next()) {
         var pathPoint = [0, 0];
-        if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE) {
+        if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
           itemBounds.add(pathPoint[0], pathPoint[1]);
         }
       }
@@ -2188,14 +2188,14 @@ PlanComponent.prototype.getItemBounds = function(g, item) {
     transform.translate(0, dimensionLine.getOffset());
     for (var it = PlanComponent.DIMENSION_LINE_MARK_END.getPathIterator(transform); !it.isDone(); it.next()) {
       var pathPoint = [0, 0];
-      if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE) {
+      if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
         itemBounds.add(pathPoint[0], pathPoint[1]);
       }
     }
     transform.translate(dimensionLineLength, 0);
     for (var it = PlanComponent.DIMENSION_LINE_MARK_END.getPathIterator(transform); !it.isDone(); it.next()) {
       var pathPoint = [0, 0];
-      if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE) {
+      if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
         itemBounds.add(pathPoint[0], pathPoint[1]);
       }
     }
@@ -2205,7 +2205,7 @@ PlanComponent.prototype.getItemBounds = function(g, item) {
         label.getText(), label.getStyle(), label.getX(), label.getY(), label.getAngle(), itemBounds);
   } else if (item instanceof Compass) {
     var compass = item;
-    var transform = java.awt.geom.AffineTransform.getTranslateInstance(compass.getX(), compass.getY());
+    var transform = AffineTransform.getTranslateInstance(compass.getX(), compass.getY());
     transform.scale(compass.getDiameter(), compass.getDiameter());
     transform.rotate(compass.getNorthDirection());
     return PlanComponent.COMPASS.createTransformedShape(transform).getBounds2D();
@@ -2221,7 +2221,7 @@ PlanComponent.prototype.getItemBounds = function(g, item) {
  * @param {number} x
  * @param {number} y
  * @param {number} angle
- * @param {java.awt.geom.Rectangle2D} bounds
+ * @param {Rectangle2D} bounds
  * @private
  */
 PlanComponent.prototype.addTextBounds = function(selectableClass, text, style, x, y, angle, bounds) {
@@ -2279,15 +2279,15 @@ PlanComponent.prototype.getTextBounds = function(text, style, x, y, angle) {
         [x + shiftX, maxY]];
   } else {
     textBounds.add(textBounds.getX(), textBounds.getY() - textBounds.getHeight() * (lines.length - 1));
-    var transform = new java.awt.geom.AffineTransform();
+    var transform = new AffineTransform();
     transform.translate(x, y);
     transform.rotate(angle);
     transform.translate(shiftX, 0);
-    var textBoundsPath = new java.awt.geom.GeneralPath(textBounds);
+    var textBoundsPath = new GeneralPath(textBounds);
     var textPoints = [];
     for (var it = textBoundsPath.getPathIterator(transform); !it.isDone(); it.next()) {
       var pathPoint = [0, 0];
-      if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE) {
+      if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
         textPoints.push(pathPoint);
       }
     }
@@ -2445,7 +2445,7 @@ PlanComponent.prototype.getGraphics = function() {
  * @param {Graphics2D} g
  */
 PlanComponent.prototype.paintComponent = function(g2D) {
-  g2D.setTransform(new java.awt.geom.AffineTransform());
+  g2D.setTransform(new AffineTransform());
   g2D.clear();
   if (this.backgroundPainted) {
     this.paintBackground(g2D, this.getBackgroundColor(PlanComponent.PaintMode.PAINT));
@@ -2474,7 +2474,7 @@ PlanComponent.prototype.paintComponent = function(g2D) {
  * Returns the print preferred scale of the plan drawn in this component
  * to make it fill <code>pageFormat</code> imageable size.
  * @param {Graphics2D} g
- * @param {java.awt.print.PageFormat} pageFormat
+ * @param {print.PageFormat} pageFormat
  * @return {number}
  */
 PlanComponent.prototype.getPrintPreferredScale = function(g, pageFormat) {
@@ -2854,19 +2854,19 @@ PlanComponent.prototype.paintGridLines = function(g2D, gridScale, xMin, xMax, yM
   g2D.setColor(this.getGridColor());
   g2D.setStroke(new java.awt.BasicStroke(0.5 / gridScale));
   for (var x = ((xMin / gridSize) | 0) * gridSize; x < xMax; x += gridSize) {
-    g2D.draw(new java.awt.geom.Line2D.Double(x, yMin, x, yMax));
+    g2D.draw(new Line2D.Double(x, yMin, x, yMax));
   }
   for (var y = ((yMin / gridSize) | 0) * gridSize; y < yMax; y += gridSize) {
-    g2D.draw(new java.awt.geom.Line2D.Double(xMin, y, xMax, y));
+    g2D.draw(new Line2D.Double(xMin, y, xMax, y));
   }
   if (mainGridSize !== gridSize) {
     g2D.setStroke(new java.awt.BasicStroke(1.5 / gridScale, 
         java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
     for (var x = ((xMin / mainGridSize) | 0) * mainGridSize; x < xMax; x += mainGridSize) {
-      g2D.draw(new java.awt.geom.Line2D.Double(x, yMin, x, yMax));
+      g2D.draw(new Line2D.Double(x, yMin, x, yMax));
     }
     for (var y = ((yMin / mainGridSize) | 0) * mainGridSize; y < yMax; y += mainGridSize) {
-      g2D.draw(new java.awt.geom.Line2D.Double(xMin, y, xMax, y));
+      g2D.draw(new Line2D.Double(xMin, y, xMax, y));
     }
   }
 }
@@ -3265,7 +3265,7 @@ PlanComponent.prototype.paintRooms = function(g2D, selectedItems, level, planSca
         g2D.scale(textureScaleX, textureScaleY);
         g2D.rotate(textureAngle, 0, 0);
         g2D.translate(textureOffsetX, textureOffsetY);
-        transform = java.awt.geom.AffineTransform.getTranslateInstance(-textureOffsetX, -textureOffsetY);
+        transform = AffineTransform.getTranslateInstance(-textureOffsetX, -textureOffsetY);
         transform.rotate(-textureAngle, 0, 0);
         transform.scale(1 / textureScaleX, 1 / textureScaleY);
       }
@@ -3423,7 +3423,7 @@ PlanComponent.prototype.paintText = function(g2D, selectableClass, text, style, 
  * @param {Object[]} items
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -3507,11 +3507,11 @@ PlanComponent.prototype.paintPointsResizeIndicators = function(g2D, item, indica
           : points[i + 1];
       var angle = void 0;
       if (closedPath || (i > 0 && i < points.length - 1)) {
-        var distance1 = java.awt.geom.Point2D.distance(
+        var distance1 = Point2D.distance(
             previousPoint[0], previousPoint[1], point[0], point[1]);
         var xNormal1 = (point[1] - previousPoint[1]) / distance1;
         var yNormal1 = (previousPoint[0] - point[0]) / distance1;
-        var distance2 = java.awt.geom.Point2D.distance(
+        var distance2 = Point2D.distance(
             nextPoint[0], nextPoint[1], point[0], point[1]);
         var xNormal2 = (nextPoint[1] - point[1]) / distance2;
         var yNormal2 = (point[0] - nextPoint[0]) / distance2;
@@ -3745,7 +3745,7 @@ PlanComponent.prototype.paintWalls = function(g2D, selectedItems, level, planSca
 /**
  * Fills and paints the given area.
  * @param {Graphics2D} g2D
- * @param {java.awt.geom.Area} area
+ * @param {Area} area
  * @param {number} planScale
  * @param {string|CanvasPattern} fillPaint
  * @param {string|CanvasPattern} drawPaint
@@ -3757,7 +3757,7 @@ PlanComponent.prototype.fillAndDrawWallsArea = function(g2D, area, planScale, fi
   var patternScale = 1 / planScale;
   g2D.scale(patternScale, patternScale);
   var filledArea = area.clone();
-  filledArea.transform(java.awt.geom.AffineTransform.getScaleInstance(1 / patternScale, 1 / patternScale));
+  filledArea.transform(AffineTransform.getScaleInstance(1 / patternScale, 1 / patternScale));
   this.fillShape(g2D, filledArea, paintMode);
   g2D.scale(1 / patternScale, 1 / patternScale);
   g2D.setPaint(drawPaint);
@@ -3772,7 +3772,7 @@ PlanComponent.prototype.fillAndDrawWallsArea = function(g2D, area, planScale, fi
  * @param {Object[]} items
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -3808,7 +3808,7 @@ PlanComponent.prototype.paintWallsOutline = function(g2D, items, level, selectio
         if (arcExtent != null && arcExtent !== 0) {
           xArcCircleCenter = wall.getXArcCircleCenter();
           yArcCircleCenter = wall.getYArcCircleCenter();
-          arcCircleRadius = java.awt.geom.Point2D.distance(wall.getXStart(), wall.getYStart(), 
+          arcCircleRadius = Point2D.distance(wall.getXStart(), wall.getYStart(), 
               xArcCircleCenter, yArcCircleCenter);
           distanceAtScale = arcCircleRadius * Math.abs(arcExtent) * planScale;
           indicatorAngle = Math.atan2(yArcCircleCenter - wall.getYStart(), 
@@ -4031,13 +4031,13 @@ PlanComponent.prototype.getWallAreas = function(walls) {
 /**
  * Returns an area matching the union of all <code>items</code> shapes.
  * @param {Bound[]} items
- * @return {java.awt.geom.Area}
+ * @return {Area}
  * @private
  */
 PlanComponent.prototype.getItemsArea = function(items) {
-  var itemsArea = new java.awt.geom.Area();
+  var itemsArea = new Area();
   items.forEach(function(item) { 
-      itemsArea.add(new java.awt.geom.Area(ShapeTools.getShape(item.getPoints(), true, null))); 
+      itemsArea.add(new Area(ShapeTools.getShape(item.getPoints(), true, null))); 
     });
   return itemsArea;
 }
@@ -4223,10 +4223,10 @@ PlanComponent.prototype.paintFurniture = function(g2D, furniture, selectedItems,
  */
 PlanComponent.prototype.getDoorOrWindowWallPartShape = function(doorOrWindow) {
   var doorOrWindowWallPartRectangle = this.getDoorOrWindowRectangle(doorOrWindow, true);
-  var rotation = java.awt.geom.AffineTransform.getRotateInstance(
+  var rotation = AffineTransform.getRotateInstance(
       doorOrWindow.getAngle(), doorOrWindow.getX(), doorOrWindow.getY());
   var it = doorOrWindowWallPartRectangle.getPathIterator(rotation);
-  var doorOrWindowWallPartShape = new java.awt.geom.GeneralPath();
+  var doorOrWindowWallPartShape = new GeneralPath();
   doorOrWindowWallPartShape.append(it, false);
   return doorOrWindowWallPartShape;
 }
@@ -4235,7 +4235,7 @@ PlanComponent.prototype.getDoorOrWindowWallPartShape = function(doorOrWindow) {
  * Returns the rectangle of a door or a window.
  * @param {HomeDoorOrWindow} doorOrWindow
  * @param {boolean} onlyWallPart
- * @return {java.awt.geom.Rectangle2D}
+ * @return {Rectangle2D}
  * @private
  */
 PlanComponent.prototype.getDoorOrWindowRectangle = function(doorOrWindow, onlyWallPart) {
@@ -4259,7 +4259,7 @@ PlanComponent.prototype.getDoorOrWindowRectangle = function(doorOrWindow, onlyWa
     }
     wallWidth *= bounds.getWidth();
   }
-  var doorOrWindowWallPartRectangle = new java.awt.geom.Rectangle2D.Float(
+  var doorOrWindowWallPartRectangle = new Rectangle2D.Float(
       x, doorOrWindow.getY() - doorOrWindow.getDepth() / 2 + wallDistance, 
       wallWidth, wallThickness);
   return doorOrWindowWallPartRectangle;
@@ -4284,33 +4284,33 @@ PlanComponent.prototype.paintDoorOrWindowWallThicknessArea = function(g2D, doorO
     
     if (doorOrWindowWallArea == null) {
       var doorOrWindowRectangle = this.getDoorOrWindowRectangle(doorOrWindow, false);
-      var rotation = java.awt.geom.AffineTransform.getRotateInstance(
+      var rotation = AffineTransform.getRotateInstance(
           doorOrWindow.getAngle(), doorOrWindow.getX(), doorOrWindow.getY());
       var it = doorOrWindowRectangle.getPathIterator(rotation);
-      var doorOrWindowWallPartShape = new java.awt.geom.GeneralPath();
+      var doorOrWindowWallPartShape = new GeneralPath();
       doorOrWindowWallPartShape.append(it, false);
-      var doorOrWindowWallPartArea = new java.awt.geom.Area(doorOrWindowWallPartShape);
+      var doorOrWindowWallPartArea = new Area(doorOrWindowWallPartShape);
       
-      doorOrWindowWallArea = new java.awt.geom.Area();
+      doorOrWindowWallArea = new Area();
       var walls = this.home.getWalls();
       for (var i = 0; i < walls.length; i++) {
         var wall = walls[i];
         if (wall.isAtLevel(doorOrWindow.getLevel()) 
             && doorOrWindow.isParallelToWall(wall)) {
           var wallShape = ShapeTools.getShape(wall.getPoints(), true, null);
-          var wallArea = new java.awt.geom.Area(wallShape);
+          var wallArea = new Area(wallShape);
           wallArea.intersect(doorOrWindowWallPartArea);
           if (!wallArea.isEmpty()) {
-            var doorOrWindowExtendedRectangle = new java.awt.geom.Rectangle2D.Float(
+            var doorOrWindowExtendedRectangle = new Rectangle2D.Float(
                 doorOrWindowRectangle.getX(), 
                 doorOrWindowRectangle.getY() - 2 * wall.getThickness(), 
                 doorOrWindowRectangle.getWidth(), 
                 doorOrWindowRectangle.getWidth() + 4 * wall.getThickness());
             it = doorOrWindowExtendedRectangle.getPathIterator(rotation);
-            var path = new java.awt.geom.GeneralPath();
+            var path = new GeneralPath();
             path.append(it, false);
-            wallArea = new java.awt.geom.Area(wallShape);
-            wallArea.intersect(new java.awt.geom.Area(path));
+            wallArea = new Area(wallShape);
+            wallArea.intersect(new Area(path));
             doorOrWindowWallArea.add(wallArea);
           }
         }
@@ -4353,7 +4353,7 @@ PlanComponent.prototype.paintDoorOrWindowSashes = function(g2D, doorOrWindow, pl
  * Returns the shape of a sash of a door or a window.
  * @param {HomeDoorOrWindow} doorOrWindow
  * @param {Sash} sash
- * @return {java.awt.geom.GeneralPath}
+ * @return {GeneralPath}
  * @private
  */
 PlanComponent.prototype.getDoorOrWindowSashShape = function(doorOrWindow, sash) {
@@ -4367,14 +4367,14 @@ PlanComponent.prototype.getDoorOrWindowSashShape = function(doorOrWindow, sash) 
   }
   var extentAngle = modelMirroredSign * ((sash.getEndAngle() - sash.getStartAngle()) * 180 / Math.PI);
   
-  var arc = new java.awt.geom.Arc2D.Float(xAxis - sashWidth, yAxis - sashWidth, 
+  var arc = new Arc2D.Float(xAxis - sashWidth, yAxis - sashWidth, 
       2 * sashWidth, 2 * sashWidth, 
-      startAngle, extentAngle, java.awt.geom.Arc2D.PIE);
-  var transformation = java.awt.geom.AffineTransform.getTranslateInstance(doorOrWindow.getX(), doorOrWindow.getY());
+      startAngle, extentAngle, Arc2D.PIE);
+  var transformation = AffineTransform.getTranslateInstance(doorOrWindow.getX(), doorOrWindow.getY());
   transformation.rotate(doorOrWindow.getAngle());
   transformation.translate(modelMirroredSign * -doorOrWindow.getWidth() / 2, -doorOrWindow.getDepth() / 2);
   var it = arc.getPathIterator(transformation);
-  var sashShape = new java.awt.geom.GeneralPath();
+  var sashShape = new GeneralPath();
   sashShape.append(it, false);
   return sashShape;
 }
@@ -4428,7 +4428,7 @@ PlanComponent.prototype.paintFurnitureName = function(g2D, furniture, selectedIt
  * @param {Object[]} items
  * @param {Level} level 
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -4456,10 +4456,10 @@ PlanComponent.prototype.paintFurnitureOutline = function(g2D, items, level, sele
         var groupArea = null;
         if (lastGroup !== homePieceOfFurniture) {
           var groupShape = ShapeTools.getShape(homePieceOfFurniture.getPoints(), true, null);
-          groupArea = new java.awt.geom.Area(groupShape);
-          groupArea.add(new java.awt.geom.Area(furnitureGroupsStroke.createStrokedShape(groupShape)));
+          groupArea = new Area(groupShape);
+          groupArea.add(new Area(furnitureGroupsStroke.createStrokedShape(groupShape)));
         }
-        var pieceArea = new java.awt.geom.Area(ShapeTools.getShape(piece.getPoints(), true, null));
+        var pieceArea = new Area(ShapeTools.getShape(piece.getPoints(), true, null));
         if (furnitureGroupsArea == null) {
           furnitureGroupsArea = groupArea;
           furnitureInGroupsArea = pieceArea;
@@ -4495,7 +4495,7 @@ PlanComponent.prototype.paintFurnitureOutline = function(g2D, items, level, sele
       g2D.draw(pieceShape);
       
       g2D.setStroke(pieceFrontBorderStroke);
-      g2D.draw(new java.awt.geom.Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]));
+      g2D.draw(new Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]));
       
       if (items.length === 1 && indicatorPaint != null) {
         plan.paintPieceOfFurnitureIndicators(g2D, piece, indicatorPaint, planScale);
@@ -4591,7 +4591,7 @@ PlanComponent.prototype.paintPieceOfFurnitureIcon = function(g2D, piece, icon, p
  * @param {Graphics2D} g2D
  * @param {HomePieceOfFurniture} piece
  * @param {Object} pieceShape2D
- * @param {java.awt.BasicStroke} pieceBorderStroke
+ * @param {BasicStroke} pieceBorderStroke
  * @param {number} planScale
  * @param {string} backgroundColor
  * @param {string} foregroundColor
@@ -4776,7 +4776,7 @@ PlanComponent.prototype.paintPolylines = function(g2D, polylines, selectedItems,
         var lastPoint = null;
         for (var it = polylineShape.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
           var pathPoint = [0, 0];
-          if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE) {
+          if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
             if (firstPoint == null) {
               firstPoint = pathPoint;
             } else if (secondPoint == null) {
@@ -4838,7 +4838,7 @@ PlanComponent.prototype.paintArrow = function(g2D, point, angle, arrowStyle, thi
     g2D.scale(scale, scale);
     switch ((arrowStyle)) {
       case Polyline.ArrowStyle.DISC:
-        g2D.fill(new java.awt.geom.Ellipse2D.Float(-3.5, -2, 4, 4));
+        g2D.fill(new Ellipse2D.Float(-3.5, -2, 4, 4));
         break;
       case Polyline.ArrowStyle.OPEN:
         g2D.scale(0.9, 0.9);
@@ -4863,9 +4863,9 @@ PlanComponent.prototype.paintArrow = function(g2D, point, angle, arrowStyle, thi
  * @param {Object[]} selectedItems
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
- * @param {java.awt.BasicStroke} extensionLineStroke
+ * @param {BasicStroke} extensionLineStroke
  * @param {number} planScale
  * @param {string} backgroundColor
  * @param {string} foregroundColor
@@ -4912,21 +4912,21 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
         g2D.setPaint(selectionOutlinePaint);
         g2D.setStroke(selectionOutlineStroke);
         if (horizontalDimensionLine) {
-          g2D.draw(new java.awt.geom.Line2D.Float(0, 0, dimensionLineLength, 0));
+          g2D.draw(new Line2D.Float(0, 0, dimensionLineLength, 0));
           g2D.scale(markEndScale, markEndScale);
           g2D.draw(PlanComponent.DIMENSION_LINE_MARK_END);
           g2D.translate(dimensionLineLength / markEndScale, 0);
           g2D.draw(PlanComponent.DIMENSION_LINE_MARK_END);
           g2D.scale(1 / markEndScale, 1 / markEndScale);
           g2D.translate(-dimensionLineLength, 0);
-          g2D.draw(new java.awt.geom.Line2D.Float(0, -dimensionLineOffset, 0, 0));
-          g2D.draw(new java.awt.geom.Line2D.Float(dimensionLineLength, -dimensionLineOffset, dimensionLineLength, 0));
+          g2D.draw(new Line2D.Float(0, -dimensionLineOffset, 0, 0));
+          g2D.draw(new Line2D.Float(dimensionLineLength, -dimensionLineOffset, dimensionLineLength, 0));
         } else {
           g2D.scale(markEndScale, markEndScale);
           g2D.draw(PlanComponent.VERTICAL_DIMENSION_LINE);
           g2D.scale(1 / markEndScale, 1 / markEndScale);
           if (Math.abs(dimensionLineOffset) > dimensionLine.getEndMarkSize() / 2) {
-            g2D.draw(new java.awt.geom.Line2D.Float(0, -dimensionLineOffset,
+            g2D.draw(new Line2D.Float(0, -dimensionLineOffset,
                 0, -dimensionLine.getEndMarkSize() / 2 * (dimensionLineOffset >= 0 ? (dimensionLineOffset == 0 ? 0 : 1) : -1)));
           }
         }
@@ -4935,7 +4935,7 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
         
       g2D.setStroke(dimensionLineStroke);
       if (horizontalDimensionLine) {
-        g2D.draw(new java.awt.geom.Line2D.Float(0, 0, dimensionLineLength, 0));
+        g2D.draw(new Line2D.Float(0, 0, dimensionLineLength, 0));
         g2D.scale(markEndScale, markEndScale);
         g2D.draw(PlanComponent.DIMENSION_LINE_MARK_END);
         g2D.translate(dimensionLineLength / markEndScale, 0);
@@ -4943,8 +4943,8 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
         g2D.scale(1 / markEndScale, 1 / markEndScale);
         g2D.translate(-dimensionLineLength, 0);
         g2D.setStroke(extensionLineStroke);
-        g2D.draw(new java.awt.geom.Line2D.Float(0, -dimensionLineOffset, 0, 0));
-        g2D.draw(new java.awt.geom.Line2D.Float(dimensionLineLength, -dimensionLineOffset, dimensionLineLength, 0));
+        g2D.draw(new Line2D.Float(0, -dimensionLineOffset, 0, 0));
+        g2D.draw(new Line2D.Float(dimensionLineLength, -dimensionLineOffset, dimensionLineLength, 0));
       } else {
         g2D.scale(markEndScale, markEndScale);
         g2D.fill(PlanComponent.VERTICAL_DIMENSION_LINE_DISC);
@@ -4952,7 +4952,7 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
         g2D.scale(1 / markEndScale, 1 / markEndScale);
         g2D.setStroke(extensionLineStroke);
         if (Math.abs(dimensionLineOffset) > dimensionLine.getEndMarkSize() / 2) {
-          g2D.draw(new java.awt.geom.Line2D.Float(0, -dimensionLineOffset,
+          g2D.draw(new Line2D.Float(0, -dimensionLineOffset,
               0, -dimensionLine.getEndMarkSize() / 2 * (dimensionLineOffset >= 0 ? (dimensionLineOffset == 0 ? 0 : 1) : -1)));
         }
       }
@@ -5110,7 +5110,7 @@ PlanComponent.prototype.paintDimensionLineResizeIndicators = function(g2D, dimen
  * @param {Object[]} selectedItems
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -5210,7 +5210,7 @@ PlanComponent.prototype.paintCompass = function(g2D, selectedItems, planScale, f
  * @param {Graphics2D} g2D
  * @param {Object[]} items
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -5274,13 +5274,13 @@ PlanComponent.prototype.paintCompassIndicators = function(g2D, compass, indicato
  * @param {Graphics2D} g2D
  * @param {Wall} alignedWall
  * @param {Level} level
- * @param {java.awt.geom.Point2D} locationFeedback
+ * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {java.awt.BasicStroke} feedbackStroke
+ * @param {BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintWallAlignmentFeedback = function(g2D, alignedWall, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5350,20 +5350,20 @@ PlanComponent.prototype.paintWallAlignmentFeedback = function(g2D, alignedWall, 
         : PlanComponent.ALIGNMENT_LINE_OFFSET;
     if (deltaXToClosestWall !== Infinity) {
       if (deltaXToClosestWall > 0) {
-        g2D.draw(new java.awt.geom.Line2D.Float(x + alignmentLineOffset / planScale, y, 
+        g2D.draw(new Line2D.Float(x + alignmentLineOffset / planScale, y, 
             x - deltaXToClosestWall - alignmentLineOffset / planScale, y));
       } else {
-        g2D.draw(new java.awt.geom.Line2D.Float(x - alignmentLineOffset / planScale, y, 
+        g2D.draw(new Line2D.Float(x - alignmentLineOffset / planScale, y, 
             x - deltaXToClosestWall + alignmentLineOffset / planScale, y));
       }
     }
     
     if (deltaYToClosestWall !== Infinity) {
       if (deltaYToClosestWall > 0) {
-        g2D.draw(new java.awt.geom.Line2D.Float(x, y + alignmentLineOffset / planScale, 
+        g2D.draw(new Line2D.Float(x, y + alignmentLineOffset / planScale, 
             x, y - deltaYToClosestWall - alignmentLineOffset / planScale));
       } else {
-        g2D.draw(new java.awt.geom.Line2D.Float(x, y - alignmentLineOffset / planScale, 
+        g2D.draw(new Line2D.Float(x, y - alignmentLineOffset / planScale, 
             x, y - deltaYToClosestWall + alignmentLineOffset / planScale));
       }
     }
@@ -5398,28 +5398,28 @@ PlanComponent.prototype.getViewedItems = function(homeItems, level, otherLevelIt
 /**
  * Paints point feedback.
  * @param {Graphics2D} g2D
- * @param {java.awt.geom.Point2D} locationFeedback
+ * @param {Point2D} locationFeedback
  * @param {string|CanvasPattern} feedbackPaint
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintPointFeedback = function(g2D, locationFeedback, feedbackPaint, planScale, pointPaint, pointStroke) {
   g2D.setPaint(pointPaint);
   g2D.setStroke(pointStroke);
   var radius = this.pointerType === View.PointerType.TOUCH ? 20 :  10;
-  var circle = new java.awt.geom.Ellipse2D.Float(locationFeedback.getX() - radius / planScale, 
+  var circle = new Ellipse2D.Float(locationFeedback.getX() - radius / planScale, 
       locationFeedback.getY() - radius / planScale, 2 * radius / planScale, 2 * radius / planScale);
   g2D.fill(circle);
   g2D.setPaint(feedbackPaint);
   g2D.setStroke(new java.awt.BasicStroke(1 / planScale));
   g2D.draw(circle);
-  g2D.draw(new java.awt.geom.Line2D.Float(locationFeedback.getX(), 
+  g2D.draw(new Line2D.Float(locationFeedback.getX(), 
       locationFeedback.getY() - radius / planScale, 
       locationFeedback.getX(), 
       locationFeedback.getY() + radius / planScale));
-  g2D.draw(new java.awt.geom.Line2D.Float(locationFeedback.getX() - radius / planScale, 
+  g2D.draw(new Line2D.Float(locationFeedback.getX() - radius / planScale, 
       locationFeedback.getY(), 
       locationFeedback.getX() + radius / planScale, 
       locationFeedback.getY()));
@@ -5444,13 +5444,13 @@ PlanComponent.prototype.equalsWallPoint = function(x, y, wall) {
  * @param {Graphics2D} g2D
  * @param {Room} alignedRoom
  * @param {Level} level
- * @param {java.awt.geom.Point2D} locationFeedback
+ * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {java.awt.BasicStroke} feedbackStroke
+ * @param {BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5508,19 +5508,19 @@ PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, 
         : PlanComponent.ALIGNMENT_LINE_OFFSET;
     if (deltaXToClosestObject !== Infinity) {
       if (deltaXToClosestObject > 0) {
-        g2D.draw(new java.awt.geom.Line2D.Float(x + alignmentLineOffset / planScale, y, 
+        g2D.draw(new Line2D.Float(x + alignmentLineOffset / planScale, y, 
             x - deltaXToClosestObject - alignmentLineOffset / planScale, y));
       } else {
-        g2D.draw(new java.awt.geom.Line2D.Float(x - alignmentLineOffset / planScale, y, 
+        g2D.draw(new Line2D.Float(x - alignmentLineOffset / planScale, y, 
             x - deltaXToClosestObject + alignmentLineOffset / planScale, y));
       }
     }
     if (deltaYToClosestObject !== Infinity) {
       if (deltaYToClosestObject > 0) {
-        g2D.draw(new java.awt.geom.Line2D.Float(x, y + alignmentLineOffset / planScale, 
+        g2D.draw(new Line2D.Float(x, y + alignmentLineOffset / planScale, 
             x, y - deltaYToClosestObject - alignmentLineOffset / planScale));
       } else {
-        g2D.draw(new java.awt.geom.Line2D.Float(x, y - alignmentLineOffset / planScale, 
+        g2D.draw(new Line2D.Float(x, y - alignmentLineOffset / planScale, 
             x, y - deltaYToClosestObject + alignmentLineOffset / planScale));
       }
     }
@@ -5535,13 +5535,13 @@ PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, 
  * @param {Graphics2D} g2D
  * @param {DimensionLine} alignedDimensionLine
  * @param {Level} level
- * @param {java.awt.geom.Point2D} locationFeedback
+ * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {java.awt.BasicStroke} feedbackStroke
+ * @param {BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintDimensionLineAlignmentFeedback = function(g2D, alignedDimensionLine, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5642,19 +5642,19 @@ PlanComponent.prototype.paintDimensionLineAlignmentFeedback = function(g2D, alig
         : PlanComponent.ALIGNMENT_LINE_OFFSET;
     if (deltaXToClosestObject !== Infinity) {
       if (deltaXToClosestObject > 0) {
-        g2D.draw(new java.awt.geom.Line2D.Float(x + alignmentLineOffset / planScale, y, 
+        g2D.draw(new Line2D.Float(x + alignmentLineOffset / planScale, y, 
             x - deltaXToClosestObject - alignmentLineOffset / planScale, y));
       } else {
-        g2D.draw(new java.awt.geom.Line2D.Float(x - alignmentLineOffset / planScale, y, 
+        g2D.draw(new Line2D.Float(x - alignmentLineOffset / planScale, y, 
             x - deltaXToClosestObject + alignmentLineOffset / planScale, y));
       }
     }
     if (deltaYToClosestObject !== Infinity) {
       if (deltaYToClosestObject > 0) {
-        g2D.draw(new java.awt.geom.Line2D.Float(x, y + alignmentLineOffset / planScale, 
+        g2D.draw(new Line2D.Float(x, y + alignmentLineOffset / planScale, 
             x, y - deltaYToClosestObject - alignmentLineOffset / planScale));
       } else {
-        g2D.draw(new java.awt.geom.Line2D.Float(x, y - alignmentLineOffset / planScale, 
+        g2D.draw(new Line2D.Float(x, y - alignmentLineOffset / planScale, 
             x, y - deltaYToClosestObject + alignmentLineOffset / planScale));
       }
     }
@@ -5681,9 +5681,9 @@ PlanComponent.prototype.equalsDimensionLinePoint = function(x, y, dimensionLine)
 /**
  * Paints an arc centered at <code>center</code> point that goes
  * @param {Graphics2D} g2D
- * @param {java.awt.geom.Point2D} center
- * @param {java.awt.geom.Point2D} point1
- * @param {java.awt.geom.Point2D} point2
+ * @param {Point2D} center
+ * @param {Point2D} point1
+ * @param {Point2D} point2
  * @param {number} planScale
  * @param {string} selectionColor
  * @private
@@ -5707,11 +5707,11 @@ PlanComponent.prototype.paintAngleFeedback = function(g2D, center, point1, point
     var previousTransform = g2D.getTransform();
     g2D.translate(center.getX(), center.getY());
     var radius = 20 / planScale;
-    g2D.draw(new java.awt.geom.Arc2D.Double(-radius, -radius, 
-        radius * 2, radius * 2, angle1 * 180 / Math.PI, extent * 180 / Math.PI, java.awt.geom.Arc2D.OPEN));
+    g2D.draw(new Arc2D.Double(-radius, -radius, 
+        radius * 2, radius * 2, angle1 * 180 / Math.PI, extent * 180 / Math.PI, Arc2D.OPEN));
     radius += 5 / planScale;
-    g2D.draw(new java.awt.geom.Line2D.Double(0, 0, radius * Math.cos(angle1), -radius * Math.sin(angle1)));
-    g2D.draw(new java.awt.geom.Line2D.Double(0, 0, radius * Math.cos(angle1 + extent), -radius * Math.sin(angle1 + extent)));
+    g2D.draw(new Line2D.Double(0, 0, radius * Math.cos(angle1), -radius * Math.sin(angle1)));
+    g2D.draw(new Line2D.Double(0, 0, radius * Math.cos(angle1 + extent), -radius * Math.sin(angle1 + extent)));
     g2D.setTransform(previousTransform);
   }
 }
@@ -5721,7 +5721,7 @@ PlanComponent.prototype.paintAngleFeedback = function(g2D, center, point1, point
  * @param {Graphics2D} g2D
  * @param {Object[]} selectedItems
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.Stroke} selectionOutlineStroke
+ * @param {Stroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} backgroundColor
@@ -5736,12 +5736,12 @@ PlanComponent.prototype.paintCamera = function(g2D, selectedItems, selectionOutl
     g2D.rotate(camera.getYaw());
     
     var points = camera.getPoints();
-    var yScale = java.awt.geom.Point2D.distance(points[0][0], points[0][1], points[3][0], points[3][1]);
-    var xScale = java.awt.geom.Point2D.distance(points[0][0], points[0][1], points[1][0], points[1][1]);
-    var cameraTransform = java.awt.geom.AffineTransform.getScaleInstance(xScale, yScale);
+    var yScale = Point2D.distance(points[0][0], points[0][1], points[3][0], points[3][1]);
+    var xScale = Point2D.distance(points[0][0], points[0][1], points[1][0], points[1][1]);
+    var cameraTransform = AffineTransform.getScaleInstance(xScale, yScale);
     var cameraScale = camera.getPlanScale();
-    var scaledCameraBody = new java.awt.geom.Area(cameraScale <= 1 ? PlanComponent.CAMERA_HUMAN_BODY : PlanComponent.CAMERA_BODY).createTransformedArea(cameraTransform);
-    var scaledCameraHead = new java.awt.geom.Area(cameraScale <= 1 ? PlanComponent.CAMERA_HUMAN_HEAD : PlanComponent.CAMERA_BUTTON).createTransformedArea(cameraTransform);
+    var scaledCameraBody = new Area(cameraScale <= 1 ? PlanComponent.CAMERA_HUMAN_BODY : PlanComponent.CAMERA_BODY).createTransformedArea(cameraTransform);
+    var scaledCameraHead = new Area(cameraScale <= 1 ? PlanComponent.CAMERA_HUMAN_HEAD : PlanComponent.CAMERA_BUTTON).createTransformedArea(cameraTransform);
     
     g2D.setPaint(backgroundColor);
     g2D.fill(scaledCameraBody);
@@ -5754,8 +5754,8 @@ PlanComponent.prototype.paintCamera = function(g2D, selectedItems, selectionOutl
         && this.selectedItemsOutlinePainted) {
       g2D.setPaint(selectionOutlinePaint);
       g2D.setStroke(selectionOutlineStroke);
-      var cameraOutline = new java.awt.geom.Area(scaledCameraBody);
-      cameraOutline.add(new java.awt.geom.Area(scaledCameraHead));
+      var cameraOutline = new Area(scaledCameraBody);
+      cameraOutline.add(new Area(scaledCameraHead));
       g2D.draw(cameraOutline);
     }
     
@@ -5770,7 +5770,7 @@ PlanComponent.prototype.paintCamera = function(g2D, selectedItems, selectionOutl
     var yStartAngle = (0.9 * yScale * cos);
     var xEndAngle = (2.2 * yScale * sin);
     var yEndAngle = (2.2 * yScale * cos);
-    var cameraFieldOfViewAngle = new java.awt.geom.GeneralPath();
+    var cameraFieldOfViewAngle = new GeneralPath();
     cameraFieldOfViewAngle.moveTo(xStartAngle, yStartAngle);
     cameraFieldOfViewAngle.lineTo(xEndAngle, yEndAngle);
     cameraFieldOfViewAngle.moveTo(-xStartAngle, yStartAngle);
@@ -5848,7 +5848,7 @@ PlanComponent.prototype.paintRectangleFeedback = function(g2D, selectionColor, p
  * @param {number} y1
  */
 PlanComponent.prototype.setRectangleFeedback = function(x0, y0, x1, y1) {
-  this.rectangleFeedback = new java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
+  this.rectangleFeedback = new Rectangle2D.Float(x0, y0, 0, 0);
   this.rectangleFeedback.add(x1, y1);
   this.repaint();
 }
@@ -5866,9 +5866,9 @@ PlanComponent.prototype.makeSelectionVisible = function() {
         var selectionBounds = plan.getSelectionBounds(true);
         if (selectionBounds != null) {
           var pixelBounds = plan.getShapePixelBounds(selectionBounds);
-          pixelBounds = new java.awt.geom.Rectangle2D.Float(pixelBounds.getX() - 5, pixelBounds.getY() - 5, 
+          pixelBounds = new Rectangle2D.Float(pixelBounds.getX() - 5, pixelBounds.getY() - 5, 
               pixelBounds.getWidth() + 10, pixelBounds.getHeight() + 10);
-          var visibleRectangle = new java.awt.geom.Rectangle2D.Float(0, 0, 
+          var visibleRectangle = new Rectangle2D.Float(0, 0, 
               plan.scrollPane.clientWidth, plan.scrollPane.clientHeight);
           if (!pixelBounds.intersects(visibleRectangle)) {
             plan.scrollRectToVisible(pixelBounds);
@@ -5902,7 +5902,7 @@ PlanComponent.prototype.scrollRectToVisible = function(rectangle) {
 /**
  * Returns the bounds of the selected items.
  * @param {boolean} includeCamera
- * @return {java.awt.geom.Rectangle2D}
+ * @return {Rectangle2D}
  * @private
  */
 PlanComponent.prototype.getSelectionBounds = function(includeCamera) {
@@ -5930,7 +5930,7 @@ PlanComponent.prototype.getSelectionBounds = function(includeCamera) {
  */
 PlanComponent.prototype.makePointVisible = function(x, y) {
   this.scrollRectToVisible(this.getShapePixelBounds(
-      new java.awt.geom.Rectangle2D.Float(x, y, this.getPixelLength(), this.getPixelLength())));
+      new Rectangle2D.Float(x, y, this.getPixelLength(), this.getPixelLength())));
 }
 
 /**
@@ -6084,12 +6084,12 @@ PlanComponent.prototype.getPixelLength = function() {
 /**
  * Returns the bounds of <code>shape</code> in pixels coordinates space.
  * @param {Object} shape
- * @return {java.awt.geom.Rectangle2D.Float}
+ * @return {Rectangle2D.Float}
  * @private
  */
 PlanComponent.prototype.getShapePixelBounds = function(shape) {
   var shapeBounds = shape.getBounds2D();
-  return new java.awt.geom.Rectangle2D.Float(
+  return new Rectangle2D.Float(
       this.convertXModelToPixel(shapeBounds.getMinX()), 
       this.convertYModelToPixel(shapeBounds.getMinY()), 
       this.convertLengthToPixel(shapeBounds.getWidth()), 
@@ -6229,7 +6229,7 @@ PlanComponent.prototype.setResizeIndicatorVisible = function(resizeIndicatorVisi
 PlanComponent.prototype.setAlignmentFeedback = function(alignedObjectClass, alignedObject, x, y, showPointFeedback) {
   this.alignedObjectClass = alignedObjectClass;
   this.alignedObjectFeedback = alignedObject;
-  this.locationFeeback = new java.awt.geom.Point2D.Float(x, y);
+  this.locationFeeback = new Point2D.Float(x, y);
   this.showPointFeedback = showPointFeedback;
   this.repaint();
 }
@@ -6244,9 +6244,9 @@ PlanComponent.prototype.setAlignmentFeedback = function(alignedObjectClass, alig
  * @param {number} y2
  */
 PlanComponent.prototype.setAngleFeedback = function(xCenter, yCenter, x1, y1, x2, y2) {
-  this.centerAngleFeedback = new java.awt.geom.Point2D.Float(xCenter, yCenter);
-  this.point1AngleFeedback = new java.awt.geom.Point2D.Float(x1, y1);
-  this.point2AngleFeedback = new java.awt.geom.Point2D.Float(x2, y2);
+  this.centerAngleFeedback = new Point2D.Float(xCenter, yCenter);
+  this.point1AngleFeedback = new Point2D.Float(x1, y1);
+  this.point2AngleFeedback = new Point2D.Float(x2, y2);
 }
 
 /**
@@ -6427,7 +6427,7 @@ PlanComponent.PieceOfFurnitureTopViewIcon.prototype.setIcon = function(image) {
 /**
  * Creates a plan icon proxy for a <code>piece</code> of furniture.
  * @param {HomePieceOfFurniture} piece an object containing a plan icon content
- * @param {java.awt.Component} waitingComponent a waiting component. If <code>null</code>, the returned icon will
+ * @param {Component} waitingComponent a waiting component. If <code>null</code>, the returned icon will
  * be read immediately in the current thread.
  * @constructor
  * @extends PlanComponent.PieceOfFurnitureTopViewIcon

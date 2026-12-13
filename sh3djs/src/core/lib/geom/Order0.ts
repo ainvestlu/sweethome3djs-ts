@@ -26,109 +26,107 @@
 /**
  * A curve of order 0: a single point, which Area makes from a move to.
  */
-namespace sun.awt.geom {
-    export class Order0 extends Curve {
-        public static readonly __class: string = "sun.awt.geom.Order0";
+class Order0 extends AreaCurve {
+    public static readonly __class: string = "sun.awt.geom.Order0";
 
-        private readonly x: number;
+    private readonly x: number;
 
-        private readonly y: number;
+    private readonly y: number;
 
-        public constructor(x: number, y: number) {
-            super(Curve.INCREASING);
-            this.x = x;
-            this.y = y;
-        }
+    public constructor(x: number, y: number) {
+        super(AreaCurve.INCREASING);
+        this.x = x;
+        this.y = y;
+    }
 
-        public getOrder(): number {
-            return 0;
-        }
+    public getOrder(): number {
+        return 0;
+    }
 
-        public getXTop(): number {
-            return this.x;
-        }
+    public getXTop(): number {
+        return this.x;
+    }
 
-        public getYTop(): number {
-            return this.y;
-        }
+    public getYTop(): number {
+        return this.y;
+    }
 
-        public getXBot(): number {
-            return this.x;
-        }
+    public getXBot(): number {
+        return this.x;
+    }
 
-        public getYBot(): number {
-            return this.y;
-        }
+    public getYBot(): number {
+        return this.y;
+    }
 
-        public getXMin(): number {
-            return this.x;
-        }
+    public getXMin(): number {
+        return this.x;
+    }
 
-        public getXMax(): number {
-            return this.x;
-        }
+    public getXMax(): number {
+        return this.x;
+    }
 
-        public getX0(): number {
-            return this.x;
-        }
+    public getX0(): number {
+        return this.x;
+    }
 
-        public getY0(): number {
-            return this.y;
-        }
+    public getY0(): number {
+        return this.y;
+    }
 
-        public getX1(): number {
-            return this.x;
-        }
+    public getX1(): number {
+        return this.x;
+    }
 
-        public getY1(): number {
-            return this.y;
-        }
+    public getY1(): number {
+        return this.y;
+    }
 
-        public XforY(y: number): number {
-            return y;
-        }
+    public XforY(y: number): number {
+        return y;
+    }
 
-        public TforY(): number {
-            return 0;
-        }
+    public TforY(): number {
+        return 0;
+    }
 
-        public XforT(): number {
-            return this.x;
-        }
+    public XforT(): number {
+        return this.x;
+    }
 
-        public YforT(): number {
-            return this.y;
-        }
+    public YforT(): number {
+        return this.y;
+    }
 
-        public nextVertical(t0: number, t1: number): number {
-            return t1;
-        }
+    public nextVertical(t0: number, t1: number): number {
+        return t1;
+    }
 
-        public crossingsFor(): number {
-            return 0;
-        }
+    public crossingsFor(): number {
+        return 0;
+    }
 
-        /** Tells whether the point is strictly inside the rectangle <code>c</code> stands for: then the curve enters it. */
-        public accumulateCrossings(c: Crossings): boolean {
-            return this.x > c.getXLo() && this.x < c.getXHi() && this.y > c.getYLo() && this.y < c.getYHi();
-        }
+    /** Tells whether the point is strictly inside the rectangle <code>c</code> stands for: then the curve enters it. */
+    public accumulateCrossings(c: Crossings): boolean {
+        return this.x > c.getXLo() && this.x < c.getXHi() && this.y > c.getYLo() && this.y < c.getYHi();
+    }
 
-        public enlarge(r: java.awt.geom.Rectangle2D): void {
-            r.add(this.x, this.y);
-        }
+    public enlarge(r: Rectangle2D): void {
+        r.add(this.x, this.y);
+    }
 
-        public getSubCurve(): Curve {
-            return this;
-        }
+    public getSubCurve(): AreaCurve {
+        return this;
+    }
 
-        public getReversedCurve(): Curve {
-            return this;
-        }
+    public getReversedCurve(): AreaCurve {
+        return this;
+    }
 
-        public getSegment(coords: number[]): number {
-            coords[0] = this.x;
-            coords[1] = this.y;
-            return java.awt.geom.PathIterator.SEG_MOVETO;
-        }
+    public getSegment(coords: number[]): number {
+        coords[0] = this.x;
+        coords[1] = this.y;
+        return PathIterator.SEG_MOVETO;
     }
 }

@@ -22,8 +22,7 @@ import { javaClassOf, loadCore } from '../../support/core.mjs';
 
 const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', 'stroke', 'strokes.txt');
 const page = loadCore();
-const { java, sun } = page;
-const geom = java.awt.geom;
+const { java, sun, GeneralPath, Ellipse2D, Line2D } = page;
 
 const bits = new DataView(new ArrayBuffer(8));
 
@@ -76,12 +75,12 @@ function readFixture() {
 function shapeOf(spec) {
   const tok = spec.split(' ');
   if (tok[0] === 'ELLIPSE') {
-    return new geom.Ellipse2D.Float(...tok.slice(1).map(Number));
+    return new Ellipse2D.Float(...tok.slice(1).map(Number));
   }
   if (tok[0] === 'LINE') {
-    return new geom.Line2D.Float(...tok.slice(1).map(Number));
+    return new Line2D.Float(...tok.slice(1).map(Number));
   }
-  const p = new geom.GeneralPath();
+  const p = new GeneralPath();
   for (let k = 0; k < tok.length; ) {
     const op = tok[k++];
     const n = { M: 2, L: 2, Q: 4, C: 6, Z: 0 }[op];
@@ -261,8 +260,8 @@ const TERMINATION_CASES = [
 test('a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)', () => {
   for (const [what, setup] of TERMINATION_CASES) {
     const script = `import { loadCore } from ${JSON.stringify(CORE_MJS)};
-      const { java } = loadCore();
-      const p = new java.awt.geom.GeneralPath(); p.moveTo(0, 0); let s;
+      const { java, GeneralPath } = loadCore();
+      const p = new GeneralPath(); p.moveTo(0, 0); let s;
       ${setup}
       const shape = s.createStrokedShape(p);
       let n = 0; for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) n++;
@@ -276,7 +275,7 @@ test('a dashed stroke returns on a NaN or infinite length, a NaN, infinite or hu
 
 test('a dashed curve with a NaN or infinite control point throws a TypeError, as the script does (ruling L2-T5-11)', () => {
   for (const bad of ['NaN', 'Infinity']) {
-    const p = new geom.GeneralPath();
+    const p = new GeneralPath();
     p.moveTo(0, 0);
     p.curveTo(Number(bad), 1, 2, 3, 4, 5);
     const stroke = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);
@@ -286,7 +285,7 @@ test('a dashed curve with a NaN or infinite control point throws a TypeError, as
 
 /** The segments createStrokedShape gives for a straight line of the given length (our own output, compared with itself: no old library can print these). */
 function dashedLine(length, dash, phase) {
-  const p = new geom.GeneralPath();
+  const p = new GeneralPath();
   p.moveTo(0, 0);
   p.lineTo(length, 0);
   return segments(new java.awt.BasicStroke(1, 0, 0, 10, dash, phase).createStrokedShape(p)).join('\n');
@@ -315,8 +314,8 @@ test('the limit of the phase is Marlin\'s 16 000 000 turns: a phase of 16 000 00
 test('a segment or a curve of exactly 16 000 000 turns of the pattern is given as one piece; the limit is exclusive (defect 593)', () => {
   for (const setup of ['p.lineTo(32000000, 0);', 'p.quadTo(16000000, 0, 32000000, 0);']) {
     const script = `import { loadCore } from ${JSON.stringify(CORE_MJS)};
-      const { java } = loadCore();
-      const p = new java.awt.geom.GeneralPath(); p.moveTo(0, 0); ${setup}
+      const { java, GeneralPath } = loadCore();
+      const p = new GeneralPath(); p.moveTo(0, 0); ${setup}
       const shape = new java.awt.BasicStroke(1, 0, 0, 10, [1, 1], 0).createStrokedShape(p);
       let n = 0; for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) n++;
       console.log('segments ' + n);`;
@@ -354,7 +353,7 @@ test('defect 594: a stroked outline keeps doubles, so a rectangle at its edge hi
   const view = new DataView(new ArrayBuffer(4));
   const float = (bits) => { view.setInt32(0, bits); return view.getFloat32(0); };
   for (const [n, bits, expected] of OUTLINE_HITS) {
-    const path = new page.java.awt.geom.GeneralPath();
+    const path = new page.GeneralPath();
     for (let k = 0; k < n; k++) {
       const x = float(bits[2 * k]);
       const y = float(bits[2 * k + 1]);
@@ -362,8 +361,8 @@ test('defect 594: a stroked outline keeps doubles, so a rectangle at its edge hi
     }
     const [thickness, x0, y0, x1, y1] = bits.slice(2 * n).map(float);
     const outline = new page.java.awt.BasicStroke(thickness).createStrokedShape(path);
-    assert.ok(outline instanceof page.java.awt.geom.Path2D.Double);
-    const rectangle = new page.java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
+    assert.ok(outline instanceof page.GeomPath2D.Double);
+    const rectangle = new page.Rectangle2D.Float(x0, y0, 0, 0);
     rectangle.add(x1, y1);
     assert.equal(outline.intersects(rectangle), expected === 1);
   }

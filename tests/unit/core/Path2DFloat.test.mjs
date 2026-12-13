@@ -12,7 +12,7 @@ import { loadCore, pageArray, plain } from '../support/core.mjs';
 
 const page = loadCore();
 const { Path2DFloat } = page;
-const { AffineTransform } = page.java.awt.geom;
+const { AffineTransform } = page;
 const F = Math.fround;
 
 /** The segments of <code>path</code>: [type, coordinates...] as its path iterator's currentSegment gives them. */
@@ -96,7 +96,7 @@ test('Path2DFloat.spanningRectangle is Java\'s Rectangle2D.Float(x0, y0, 0, 0) a
 
 /** The path HomeFurnitureGroup.updateLocationAndSize builds of a piece's points (HG:220-226): a move, lines and a close. */
 function outline(points) {
-  const path = new page.java.awt.geom.GeneralPath();
+  const path = new page.GeneralPath();
   path.moveTo(points[0][0], points[0][1]);
   for (let i = 1; i < points.length; i++) path.lineTo(points[i][0], points[i][1]);
   path.closePath();
@@ -141,7 +141,7 @@ test('Path2DFloat.createTransformedShape keeps the winding rule, every segment t
   // printed by OpenJDK 21: a GeneralPath(Path2D.WIND_EVEN_ODD) moveTo(1.1f, 2.2f), quadTo(3.3f, 4.4f, 5.5f, 6.6f), lineTo(7.7f, -8.8f),
   // closePath(), moveTo(10, 10), lineTo(20, 10), through new AffineTransform(1.1, 0.3, -0.7, 0.9, 12.345, -6.789) (every term),
   // through null (a copy) and through new AffineTransform(0.1, 0, 0, 0.3, 0.7, 1.9) (a scale and a translation): winding rule 0
-  const path = new page.java.awt.geom.GeneralPath(0);
+  const path = new page.GeneralPath(0);
   path.moveTo(F(1.1), F(2.2));
   path.quadTo(F(3.3), F(4.4), F(5.5), F(6.6));
   path.lineTo(F(7.7), F(-8.8));

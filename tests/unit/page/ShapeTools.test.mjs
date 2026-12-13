@@ -10,7 +10,7 @@ import { loadCore, pageArray, plain } from '../support/core.mjs';
 
 const page = loadCore();
 const { ShapeTools, Polyline } = page;
-const AffineTransform = page.java.awt.geom.AffineTransform;
+const AffineTransform = page.AffineTransform;
 
 const view = new DataView(new ArrayBuffer(8));
 /** A float as Float.floatToRawIntBits prints it in the fixture (8 hex digits). */
@@ -114,7 +114,7 @@ test('getShape of an SVG path text gives Batik\'s shape, and the default square 
   for (const [input, java] of FIXTURE.svg) {
     const text = JSON.parse(input);
     const shape = ShapeTools.getShape(text);
-    assert.equal(segments(shape), java.startsWith('ERR ') ? segments(new page.java.awt.geom.Rectangle2D.Float(0, 0, 1, 1)) : java, input);
+    assert.equal(segments(shape), java.startsWith('ERR ') ? segments(new page.Rectangle2D.Float(0, 0, 1, 1)) : java, input);
     assert.equal(ShapeTools.getShape(text), shape, `${input} is cached`);
   }
 });

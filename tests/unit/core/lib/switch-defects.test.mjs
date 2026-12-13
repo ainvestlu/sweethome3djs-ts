@@ -1,14 +1,13 @@
 // Defects 595-600 of the libraries wave, plan 2, Task 6 (the switch from geom.js and the old stroke script to our classes): what the core and the page
 // reach and the old scripts got wrong. Expected values: OpenJDK 21, printed by it (java P2.java: a GeneralPath(moveTo(10, 20),
 // curveTo(80, -30, -20, 90, 60, 40)) and its Area, an Ellipse2D.Float(1.1f, 2.2f, 3.3f, 4.4f)). Defect 594 (the stroked outline is a
-// Path2D.Double) is in stroke.test.mjs, next to the stroker.
+// GeomPath2D.Double) is in stroke.test.mjs, next to the stroker.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore();
-const { java } = page;
-const { GeneralPath, Area, Ellipse2D, Rectangle2D } = java.awt.geom;
+const { GeneralPath, Area, Ellipse2D, Rectangle2D, Arc2D } = page;
 const F = Math.fround;
 
 function curve() {
@@ -38,10 +37,10 @@ test('defect 596: an Ellipse2D.Float holds floats: its parts read as the rounded
   assert.deepEqual([bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight()], [F(1.1), F(2.2), F(3.3), F(4.4)]);
 });
 
-// Path2D.Double (added at the switch for defect 594): a path of doubles. Expected values printed by OpenJDK 21 (java P3.java: one Path2D.Double
+// GeomPath2D.Double (added at the switch for defect 594): a path of doubles. Expected values printed by OpenJDK 21 (java P3.java: one GeomPath2D.Double
 // of a move, line, quad, cubic, close and a second subpath, read back with currentSegment(double[]), turned, cloned, copied, built from a shape,
 // hit-tested and appended to).
-const { Path2D, AffineTransform, Line2D, Point2D } = java.awt.geom;
+const { GeomPath2D, AffineTransform, Line2D, Point2D } = page;
 
 function dumped(shape, at = null) {
   const out = [];
@@ -54,7 +53,7 @@ function dumped(shape, at = null) {
 }
 
 function sample() {
-  const p = new Path2D.Double(Path2D.WIND_EVEN_ODD, 1); // one segment of room: the arrays grow
+  const p = new GeomPath2D.Double(GeomPath2D.WIND_EVEN_ODD, 1); // one segment of room: the arrays grow
   p.moveTo(0.1, 0.2);
   p.lineTo(10.3, 0.7);
   p.quadTo(12.1, 5.2, 8.8, 9.9);
@@ -67,10 +66,10 @@ function sample() {
 }
 const SAMPLE = '0,0.1,0.2 1,10.3,0.7 2,12.1,5.2,8.8,9.9 3,7.7,12.2,1.1,13.3,0.4,6.6 4 0,20.5,20.5 1,30.25,20.5 1,30.25,30.75';
 
-test('Path2D.Double keeps its coordinates as doubles through the iterator, the winding rule and the current point', () => {
+test('GeomPath2D.Double keeps its coordinates as doubles through the iterator, the winding rule and the current point', () => {
   const p = sample();
   assert.equal(dumped(p), SAMPLE);
-  assert.equal(p.getWindingRule(), Path2D.WIND_EVEN_ODD);
+  assert.equal(p.getWindingRule(), GeomPath2D.WIND_EVEN_ODD);
   assert.deepEqual([p.getCurrentPoint().getX(), p.getCurrentPoint().getY()], [30.25, 30.75]);
   assert.equal(dumped(p, AffineTransform.getRotateInstance(0.3, 1.5, 2.5)),
     '0,0.8422253905452326,-0.11100221431476906 1,10.438897476295747,3.3809721381936972 2,10.828662226745807,8.211922711249336,6.287106841323012,11.726787528157264 '
@@ -80,49 +79,49 @@ test('Path2D.Double keeps its coordinates as doubles through the iterator, the w
   assert.deepEqual([bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight()], [0.1, 0.2, 30.15, 30.55]);
 });
 
-test('Path2D.Double clones, copies, is built from a shape and is turned as Java does', () => {
+test('GeomPath2D.Double clones, copies, is built from a shape and is turned as Java does', () => {
   const p = sample();
   const clone = p.clone();
-  assert.ok(clone instanceof Path2D.Double);
+  assert.ok(clone instanceof GeomPath2D.Double);
   clone.moveTo(5.5, 5.5);
   assert.equal(dumped(clone), SAMPLE + ' 0,5.5,5.5');
   assert.equal(dumped(p), SAMPLE);
-  assert.equal(dumped(new Path2D.Double(p)), SAMPLE);
-  assert.equal(dumped(new Path2D.Double(new java.awt.geom.Rectangle2D.Double(0.1, 0.2, 3.3, 4.4))),
+  assert.equal(dumped(new GeomPath2D.Double(p)), SAMPLE);
+  assert.equal(dumped(new GeomPath2D.Double(new Rectangle2D.Double(0.1, 0.2, 3.3, 4.4))),
     '0,0.1,0.2 1,3.4,0.2 1,3.4,4.6000000000000005 1,0.1,4.6000000000000005 1,0.1,0.2 4');
   assert.equal(dumped(p.createTransformedShape(AffineTransform.getTranslateInstance(0.1, 0.3))),
     '0,0.2,0.5 1,10.4,1 2,12.2,5.5,8.9,10.200000000000001 3,7.8,12.5,1.2000000000000002,13.600000000000001,0.5,6.8999999999999995 4 0,20.6,20.8 1,30.35,20.8 1,30.35,31.05');
 });
 
-test('Path2D.Double contains and intersects as Java does', () => {
+test('GeomPath2D.Double contains and intersects as Java does', () => {
   const p = sample();
   assert.deepEqual([p.contains(5.0, 5.0), p.contains(0.05, 0.05), p.contains(2.0, 2.0, 1.5, 1.5), p.intersects(9.0, 9.0, 1.0, 1.0),
     p.intersects(-5.0, -5.0, 1.0, 1.0), p.contains(new Point2D.Double(5, 5))], [true, false, true, true, false, true]);
 });
 
-test('Path2D.Double appends shapes, joining the first move to; resets; and refuses a line with no move to before it', () => {
-  const u = new Path2D.Double();
+test('GeomPath2D.Double appends shapes, joining the first move to; resets; and refuses a line with no move to before it', () => {
+  const u = new GeomPath2D.Double();
   u.moveTo(1.1, 1.1);
   u.append(new Line2D.Double(1.1, 1.1, 2.2, 3.3), true);
   u.append(new Line2D.Double(5.5, 5.5, 6.6, 7.7), true);
   u.closePath();
-  u.append(new java.awt.geom.Rectangle2D.Double(0.5, 0.5, 1.5, 2.5), true);
+  u.append(new Rectangle2D.Double(0.5, 0.5, 1.5, 2.5), true);
   assert.equal(dumped(u), '0,1.1,1.1 1,2.2,3.3 1,5.5,5.5 1,6.6,7.7 4 1,0.5,0.5 1,2,0.5 1,2,3 1,0.5,3 1,0.5,0.5 4');
   u.reset();
   assert.equal(u.getCurrentPoint(), null);
-  assert.throws(() => new Path2D.Double().lineTo(1, 1), (e) => e.message === 'missing initial moveto in path definition');
-  const grown = new Path2D.Double(Path2D.WIND_NON_ZERO, 1);
+  assert.throws(() => new GeomPath2D.Double().lineTo(1, 1), (e) => e.message === 'missing initial moveto in path definition');
+  const grown = new GeomPath2D.Double(GeomPath2D.WIND_NON_ZERO, 1);
   for (let i = 0; i < 6; i++) { if (i === 0) grown.moveTo(0.1, 0.1); else grown.lineTo(i * 1.1, i * 0.7); }
   assert.equal(dumped(grown), '0,0.1,0.1 1,1.1,0.7 1,2.2,1.4 1,3.3000000000000003,2.0999999999999996 1,4.4,2.8 1,5.5,3.5');
 });
 
-test('Path2D.Double: a move to after a move to replaces it, open subpaths are judged as Java does, an empty path holds nothing, quads and cubics append', () => {
+test('GeomPath2D.Double: a move to after a move to replaces it, open subpaths are judged as Java does, an empty path holds nothing, quads and cubics append', () => {
   // printed by OpenJDK 21 (java P5.java)
-  const m = new Path2D.Double();
+  const m = new GeomPath2D.Double();
   m.moveTo(1.5, 1.5);
   m.moveTo(2.5, 3.5);
   assert.equal(dumped(m), '0,2.5,3.5');
-  const o = new Path2D.Double();
+  const o = new GeomPath2D.Double();
   o.moveTo(0, 0);
   o.lineTo(10, 0);
   o.lineTo(10, 10);
@@ -132,13 +131,13 @@ test('Path2D.Double: a move to after a move to replaces it, open subpaths are ju
   assert.deepEqual([o.contains(9.0, 1.0), o.contains(1.0, 9.0), o.contains(29.0, 21.0), o.contains(21.0, 29.0), o.contains(9.0, 0.5, 0.5, 0.25),
     o.contains(21.0, 28.0, 0.5, 0.5), o.intersects(4.0, 0.5, 1.0, 1.0), o.intersects(1.0, 8.0, 1.0, 1.0), o.intersects(24.0, 19.0, 1.0, 3.0),
     o.intersects(22.0, 28.0, 1.0, 1.0)], [true, false, true, false, true, false, true, false, true, false]);
-  const e = new Path2D.Double();
+  const e = new GeomPath2D.Double();
   assert.deepEqual([e.contains(0.0, 0.0), e.contains(0.0, 0.0, 1.0, 1.0), e.intersects(0.0, 0.0, 1.0, 1.0)], [false, false, false]);
-  const src = new Path2D.Double();
+  const src = new GeomPath2D.Double();
   src.moveTo(0.1, 0.2);
   src.quadTo(1.1, 2.2, 3.3, 4.4);
   src.curveTo(5.5, 6.6, 7.7, 8.8, 9.9, 10.1);
-  const d = new Path2D.Double();
+  const d = new GeomPath2D.Double();
   d.append(src, false);
   assert.equal(dumped(d), '0,0.1,0.2 2,1.1,2.2,3.3,4.4 3,5.5,6.6,7.7,8.8,9.9,10.1');
 });
@@ -203,7 +202,7 @@ test('defect 598: the Area of a room with a NaN point is empty, as in JDK 21 (th
 
 test('defect 599: an Arc2D takes its angles to radians as JDK 21 does (angle * DEGREES_TO_RADIANS), not as the old library (angle * PI / 180)', () => {
   // PlanComponent.js:5710 draws an Arc2D.Double with angles computed in radians and converted to degrees, so any angle comes in.
-  assert.deepEqual(hexSegments(new java.awt.geom.Arc2D.Double(-1.7, -1.7, 3.4, 3.4, 37.3, 211.9, java.awt.geom.Arc2D.OPEN)), [
+  assert.deepEqual(hexSegments(new Arc2D.Double(-1.7, -1.7, 3.4, 3.4, 37.3, 211.9, Arc2D.OPEN)), [
   '0 3ff5a30a7b2ae97b bff07b9e5158631c',
   '3 3fed48062b152422 bff9aaae0ee864d9 3fc4df52f7546025 bffd6ef09671b7ba bfe0c01491695270 bff9e0e55b29e7ad',
   '3 bff35bfef053de75 bff652da1fe2179f bffae71780094e00 bfe8719a16fef6ac bffb3105714f70f5 bfa5c5a1384eccc6',

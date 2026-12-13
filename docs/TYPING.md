@@ -69,7 +69,7 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   Before item 57 four of them were plain functions (`function IllegalArgumentException(message) { this.message = message; }`: no `stack`,
   not an `Error`, `String(e)` was `[object Object]`), and `NullPointerException`, which nothing threw (a Java
   NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `java.lang.InternalError` is made by `javaException` as well,
-  in `sh3djs/src/core/lib/geom/InternalError.ts` (the Java class `java.awt.geom` throws).
+  in `sh3djs/src/core/lib/geom/GeomInternalError.ts` (the Java class `java.awt.geom` throws).
 - **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.logic.json` targets ES5 with the ES5 library, so
   the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions
   that no bridge supplies. Two ES2015 ones are reached when the script loads: `Map` (the model's static caches, such as
@@ -82,7 +82,7 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
     ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Map` (the caches and the property maps) and `WeakMap` (the three side
     tables above); the file declares only what the core's TypeScript reads (AP-T5-17), so `Object.is`, which the bridge
     `Float.equals` of `core.js` uses for Java's `Float.equals` and `Double.equals` (AP-T5-2), is not declared any more;
-  - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/core/lib/geom/Path2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
+  - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
   - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `Object.is` (`Float.equals`), `WeakMap`
     (`System.identityHashCode`), `Object.setPrototypeOf` (`IndexOutOfBoundsException`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and

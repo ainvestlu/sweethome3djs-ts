@@ -27,54 +27,52 @@
  * The iterator over the outline of a line: a move to its start and a line to its end. Java's class has no public name;
  * <code>Line2D.getPathIterator</code> makes it.
  */
-namespace java.awt.geom {
-    export class LineIterator implements PathIterator {
-        public static readonly __class: string = "java.awt.geom.LineIterator";
+class LineIterator implements PathIterator {
+    public static readonly __class: string = "java.awt.geom.LineIterator";
 
-        public static readonly __interfaces: string[] = ["java.awt.geom.PathIterator"];
+    public static readonly __interfaces: string[] = ["java.awt.geom.PathIterator"];
 
-        private readonly line: Line2D;
+    private readonly line: Line2D;
 
-        private readonly affine: AffineTransform | null;
+    private readonly affine: AffineTransform | null;
 
-        private index: number = 0;
+    private index: number = 0;
 
-        public constructor(l: Line2D, at: AffineTransform | null) {
-            this.line = l;
-            this.affine = at;
+    public constructor(l: Line2D, at: AffineTransform | null) {
+        this.line = l;
+        this.affine = at;
+    }
+
+    public getWindingRule(): number {
+        return PathIterator.WIND_NON_ZERO;
+    }
+
+    public isDone(): boolean {
+        return this.index > 1;
+    }
+
+    public next(): void {
+        this.index++;
+    }
+
+    /** Stores the current end point in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
+    public currentSegment(coords: PathCoordinates): number {
+        if (this.isDone()) {
+            throw new NoSuchElementException("line iterator out of bounds");
         }
-
-        public getWindingRule(): number {
-            return PathIterator.WIND_NON_ZERO;
+        let type: number;
+        if (this.index === 0) {
+            coords[0] = this.line.getX1();
+            coords[1] = this.line.getY1();
+            type = PathIterator.SEG_MOVETO;
+        } else {
+            coords[0] = this.line.getX2();
+            coords[1] = this.line.getY2();
+            type = PathIterator.SEG_LINETO;
         }
-
-        public isDone(): boolean {
-            return this.index > 1;
+        if (this.affine != null) {
+            this.affine.transform(coords, 0, coords, 0, 1);
         }
-
-        public next(): void {
-            this.index++;
-        }
-
-        /** Stores the current end point in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
-        public currentSegment(coords: PathCoordinates): number {
-            if (this.isDone()) {
-                throw new NoSuchElementException("line iterator out of bounds");
-            }
-            let type: number;
-            if (this.index === 0) {
-                coords[0] = this.line.getX1();
-                coords[1] = this.line.getY1();
-                type = PathIterator.SEG_MOVETO;
-            } else {
-                coords[0] = this.line.getX2();
-                coords[1] = this.line.getY2();
-                type = PathIterator.SEG_LINETO;
-            }
-            if (this.affine != null) {
-                this.affine.transform(coords, 0, coords, 0, 1);
-            }
-            return type;
-        }
+        return type;
     }
 }

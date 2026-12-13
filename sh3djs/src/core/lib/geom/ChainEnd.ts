@@ -27,82 +27,80 @@
  * One end of a chain of curve links under construction: the chain's first link and last link, the end at its other side and whether this
  * end is where the outline enters or leaves.
  */
-namespace sun.awt.geom {
-    export class ChainEnd {
-        public static readonly __class: string = "sun.awt.geom.ChainEnd";
+class ChainEnd {
+    public static readonly __class: string = "sun.awt.geom.ChainEnd";
 
-        private head: CurveLink;
+    private head: CurveLink;
 
-        private tail: CurveLink;
+    private tail: CurveLink;
 
-        private partner: ChainEnd | null;
+    private partner: ChainEnd | null;
 
-        private etag: number;
+    private etag: number;
 
-        public constructor(first: CurveLink, partner: ChainEnd | null) {
-            this.head = first;
-            this.tail = first;
-            this.partner = partner;
-            this.etag = first.getEdgeTag();
+    public constructor(first: CurveLink, partner: ChainEnd | null) {
+        this.head = first;
+        this.tail = first;
+        this.partner = partner;
+        this.etag = first.getEdgeTag();
+    }
+
+    public setOtherEnd(partner: ChainEnd): void {
+        this.partner = partner;
+    }
+
+    /** Joins this end to another one, and returns the closed chain when that closes a curve, else null. */
+    public linkTo(that: ChainEnd): CurveLink | null {
+        let enter: ChainEnd;
+        let exit: ChainEnd;
+        if (this.etag === AreaOp.ETAG_ENTER) {
+            enter = this;
+            exit = that;
+        } else {
+            enter = that;
+            exit = this;
         }
-
-        public setOtherEnd(partner: ChainEnd): void {
-            this.partner = partner;
+        // Now make sure these ChainEnds are not linked to any others...
+        this.etag = AreaOp.ETAG_IGNORE;
+        that.etag = AreaOp.ETAG_IGNORE;
+        // Now link everything up...
+        enter.tail.setNext(exit.head);
+        enter.tail = exit.tail;
+        if (this.partner === that) {
+            // Curve has closed on itself...
+            return enter.head;
         }
-
-        /** Joins this end to another one, and returns the closed chain when that closes a curve, else null. */
-        public linkTo(that: ChainEnd): CurveLink | null {
-            let enter: ChainEnd;
-            let exit: ChainEnd;
-            if (this.etag === AreaOp.ETAG_ENTER) {
-                enter = this;
-                exit = that;
-            } else {
-                enter = that;
-                exit = this;
-            }
-            // Now make sure these ChainEnds are not linked to any others...
-            this.etag = AreaOp.ETAG_IGNORE;
-            that.etag = AreaOp.ETAG_IGNORE;
-            // Now link everything up...
-            enter.tail.setNext(exit.head);
-            enter.tail = exit.tail;
-            if (this.partner === that) {
-                // Curve has closed on itself...
-                return enter.head;
-            }
-            // Link this chain into one end of the chain formed by the partners
-            const otherenter = exit.partner!;
-            const otherexit = enter.partner!;
-            otherenter.partner = otherexit;
-            otherexit.partner = otherenter;
-            if (enter.head.getYTop() < otherenter.head.getYTop()) {
-                enter.tail.setNext(otherenter.head);
-                otherenter.head = enter.head;
-            } else {
-                otherexit.tail.setNext(enter.head);
-                otherexit.tail = enter.tail;
-            }
-            return null;
+        // Link this chain into one end of the chain formed by the partners
+        const otherenter = exit.partner!;
+        const otherexit = enter.partner!;
+        otherenter.partner = otherexit;
+        otherexit.partner = otherenter;
+        if (enter.head.getYTop() < otherenter.head.getYTop()) {
+            enter.tail.setNext(otherenter.head);
+            otherenter.head = enter.head;
+        } else {
+            otherexit.tail.setNext(enter.head);
+            otherexit.tail = enter.tail;
         }
+        return null;
+    }
 
-        /** Adds a link at the end of the chain this end is the end of: after the tail where the outline enters, before the head where it leaves. */
-        public addLink(newlink: CurveLink): void {
-            if (this.etag === AreaOp.ETAG_ENTER) {
-                this.tail.setNext(newlink);
-                this.tail = newlink;
-            } else {
-                newlink.setNext(this.head);
-                this.head = newlink;
-            }
+    /** Adds a link at the end of the chain this end is the end of: after the tail where the outline enters, before the head where it leaves. */
+    public addLink(newlink: CurveLink): void {
+        if (this.etag === AreaOp.ETAG_ENTER) {
+            this.tail.setNext(newlink);
+            this.tail = newlink;
+        } else {
+            newlink.setNext(this.head);
+            this.head = newlink;
         }
+    }
 
-        public getX(): number {
-            if (this.etag === AreaOp.ETAG_ENTER) {
-                return this.tail.getXBot();
-            } else {
-                return this.head.getXBot();
-            }
+    public getX(): number {
+        if (this.etag === AreaOp.ETAG_ENTER) {
+            return this.tail.getXBot();
+        } else {
+            return this.head.getXBot();
         }
     }
 }
