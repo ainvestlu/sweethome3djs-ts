@@ -17,6 +17,13 @@
     "src/core/lib/geom/Rectangle2D.ts",
     "src/core/lib/geom/RectIterator.ts",
     "src/core/lib/geom/Line2D.ts",
-    "src/core/lib/geom/LineIterator.ts"
+    "src/core/lib/geom/LineIterator.ts",
+    "src/core/lib/geom/InternalError.ts",
+    "src/core/lib/geom/QuadCurve2D.ts",
+    "src/core/lib/geom/Curve.ts",
+    "src/core/lib/geom/Order0.ts",
+    "src/core/lib/geom/Order1.ts",
+    "src/core/lib/geom/Order2.ts",
+    "src/core/lib/geom/Order3.ts"
   ]
 }
