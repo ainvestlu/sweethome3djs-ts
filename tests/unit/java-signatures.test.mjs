@@ -1019,6 +1019,49 @@ public class Edit extends AbstractUndoableEdit {
   assert.deepEqual(run(TS_NAMES), [['javax.swing.undo.AbstractUndoableEdit', 'AbstractUndoableEdit']]);
 });
 
+test('TS_NAMES, call site 2: an overload that declares a library class by its TS name takes the Java shape that names the Java class', () => {
+  // GeomPath2D is the TS name of java.awt.geom.Path2D here: only the table says so
+  const java = `package com.eteks.sweethome3d.model;
+
+public class Shaper {
+  public Shaper() {
+  }
+
+  public void add(java.awt.geom.Path2D path) {
+  }
+
+  public void add(String name) {
+  }
+}
+`;
+  const text = `class Shaper {
+    public constructor() {
+    }
+
+    public add(path: GeomPath2D): void;
+    public add(name: string): void;
+    public add(arg: any): void {
+        if (arg instanceof GeomPath2D) {
+            return;
+        } else {
+            return;
+        }
+    }
+}
+`;
+  const inventory = buildInventory({ java: [{ path: MODEL + 'Shaper.java', text: java }], adapters: ADAPTERS });
+  const run = (tsNames) => auditTypeScript({ inventory, ts: [{ path: 'sh3djs/src/core/model/Shaper.ts', text },
+    { path: 'sh3djs/src/core/model/GeomPath2D.d.ts', text: 'declare class GeomPath2D { x: number; }\n' }], js: [], tsNames });
+  const shaper = (a) => a.inventory.classes.find((c) => c.java.endsWith(".Shaper")).members.map((m) => [m.id, m.ts]);
+  const renamed = run({ 'java.awt.geom.Path2D': 'GeomPath2D' });
+  assert.deepEqual(shaper(renamed), [['Shaper()', 'method'], ['add(java.awt.geom.Path2D)', 'overload 1'], ['add(java.lang.String)', 'overload 2']]);
+  assert.deepEqual(renamed.defects, []);
+  // the table that still says the TS name is the Java one: GeomPath2D is a class the Java shape does not take
+  const unmapped = run({ 'java.awt.geom.Path2D': 'java.awt.geom.Path2D' });
+  assert.equal(shaper(unmapped)[1][1], 'missing');
+  assert.deepEqual(unmapped.defects.map((d) => d.kind).sort(), ['kept-without-branch', 'overload-without-shape']);
+});
+
 test('auditTypeScript maps java.lang.IllegalArgumentException to the IllegalArgumentException bridge of src/core.js', () => {
   // the core throws `new IllegalArgumentException(...)` (core.js) where the Java throws java.lang.IllegalArgumentException
   const java = `package com.eteks.sweethome3d.model;

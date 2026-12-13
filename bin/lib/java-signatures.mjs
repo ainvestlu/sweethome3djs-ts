@@ -122,6 +122,7 @@ export const TS_NAMES = {
   'javax.swing.undo.UndoableEditSupport': 'javax.swing.undo.UndoableEditSupport',
   'javax.swing.event.UndoableEditEvent': 'javax.swing.event.UndoableEditEvent',
   'javax.swing.event.UndoableEditListener': 'javax.swing.event.UndoableEditListener',
+  'sun.java2d.pisces.Helpers': 'sun.java2d.pisces.Helpers',
   'sun.awt.geom.PathConsumer2D': 'sun.awt.geom.PathConsumer2D',
 };
 
@@ -129,7 +130,11 @@ export const TS_NAMES = {
 export const tsNameOf = (java, names = TS_NAMES) => (Object.hasOwn(names, java) ? names[java] : java);
 
 /** The Java qualified name of a TS name the table lists (the checker's name of a library class), else the name itself. */
-export const javaNameOf = (ts, names = TS_NAMES) => Object.keys(names).find((j) => names[j] === ts) ?? ts;
+const inverses = new WeakMap();
+export const javaNameOf = (ts, names = TS_NAMES) => {
+  if (!inverses.has(names)) inverses.set(names, new Map(Object.entries(names).map(([java, name]) => [name, java])));
+  return inverses.get(names).get(ts) ?? ts;
+};
 
 export const SOURCE_COMMIT = 'bb90e71';
 export const INVENTORY_PATH = 'tests/unit/core/java-signatures.json';
@@ -1235,7 +1240,8 @@ function instanceOfIs(v, target, world) {
     return MAYBE;
   }
   if (!v.cls || v.cls === 'java.lang.Object') return MAYBE;
-  if (!q) return v.cls === target || v.cls.endsWith('.' + target) ? YES : MAYBE;
+  // a library class is named by its TS name in the guard (`instanceof GeomPath2D`) and by its Java name in a Java argument (TS_NAMES)
+  if (!q) { const named = world.javaName(target); return [target, named].some((n) => v.cls === n || v.cls.endsWith('.' + n)) ? YES : MAYBE; }
   if (!world.isCoreClass(v.cls) || !world.isCoreClass(q)) {
     if (v.cls === q) return YES;
     // a class the TS does not define (UserPreferences, written in JS): the Java hierarchy decides when it knows both
@@ -1625,6 +1631,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     }
   }
   const world = {
+    javaName: (name) => javaNameOf(name, tsNames),
     isCoreClass: (q) => tsClasses.has(q) && tsClasses.get(q).kind === 'class',
     isCoreEnum: (q) => tsClasses.has(q) && tsClasses.get(q).kind === 'enum',
     isSubclass: (a, b) => { for (let c = a; c; c = superOf.get(c)) if (c === b) return true; return false; },
@@ -2400,7 +2407,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       }
       if (symbol && symbol.name === 'Object') return { k: 'object', cls: 'java.lang.Object' };
       // a class declared for the core in a declaration file (UserPreferences, written in JS): its Java name when it has one
-      if (symbol && symbol.name && symbol.name !== '__type' && symbol.name !== '__object') return { k: 'object', cls: world.resolveClass(symbol.name) || javaNameOf(checker.getFullyQualifiedName(symbol), tsNames) };
+      if (symbol && symbol.name && symbol.name !== '__type' && symbol.name !== '__object') return { k: 'object', cls: world.resolveClass(symbol.name) || checker.getFullyQualifiedName(symbol) };
       return V.nonnull;
     }
     return V.unknown;
@@ -2659,10 +2666,12 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (d.cls === 'java.lang.Object') return j.k === 'object' && j.cls === 'java.lang.Object' ? 2 : 1;
         if (j.k !== 'object') return -1;
         if (d.cls && j.cls) {
-          if (d.cls === j.cls) return 2;
-          if (world.isCoreClass(d.cls) && world.isCoreClass(j.cls)) return world.isSubclass(j.cls, d.cls) ? 1 : -1;
-          if (world.javaClass(d.cls) && world.javaClass(j.cls)) return world.javaSubtype(j.cls, d.cls) ? 1 : -1;
-          return d.cls.endsWith('.' + j.cls) || j.cls.endsWith('.' + d.cls) ? 2 : -1;
+          // a library class is declared by its TS name (TS_NAMES), the Java argument by its Java one
+          const dc = javaNameOf(d.cls, tsNames);
+          if (dc === j.cls) return 2;
+          if (world.isCoreClass(dc) && world.isCoreClass(j.cls)) return world.isSubclass(j.cls, dc) ? 1 : -1;
+          if (world.javaClass(dc) && world.javaClass(j.cls)) return world.javaSubtype(j.cls, dc) ? 1 : -1;
+          return dc.endsWith('.' + j.cls) || j.cls.endsWith('.' + dc) ? 2 : -1;
         }
         if (d.iface && j.iface) return j.iface === d.iface ? 2 : world.ifaceExtends(j.iface, d.iface) ? 1 : -1;
         if (d.iface && j.cls) return (world.isCoreClass(j.cls) ? world.implementsIface(j.cls, d.iface) : world.javaSubtype(j.cls, d.iface)) ? 1 : -1;
