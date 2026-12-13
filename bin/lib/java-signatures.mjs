@@ -3012,6 +3012,8 @@ export function scriptSources({ tree = ROOT, at = null, repo = gitDir } = {}) {
     const name = p.slice('sh3djs/src/'.length);
     return buildDist.includes(`'${name}'`) || buildDist.includes(`src/${name}`) || buildDist.includes(`"${name}"`);
   }));
+  // a converted page file listed in the logic project is compiled into the bundle first: its calls are live like the core's (P1-T2)
+  for (const f of tsFiles) if (f.path.startsWith('sh3djs/src/') && !f.path.startsWith('sh3djs/src/core/') && !f.path.endsWith('.d.ts')) shipped.add(f.path);
   return { ts: tsFiles, js, shipped };
 }
 

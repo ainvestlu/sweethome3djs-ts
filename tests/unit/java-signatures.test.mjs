@@ -790,6 +790,16 @@ test('auditTypeScript reads a dispatcher test `E[p] !== undefined` as "p is a va
   assert.equal(memberOf(audit.inventory, S, `derive(${S}.Kind)`).calls, 1);
 });
 
+test('auditTypeScript matches a typed call in a page .ts file like a core call, and a page .ts file is live (P1-T2)', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const page = { path: 'sh3djs/src/PageTool.ts', text: 'function page(base: Base): void {\n  new Base("x");\n  new Base(1);\n  base.move(1, 2);\n}\n' };
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, page], js: [], shipped: new Set([page.path]) });
+  const pageDefects = audit.defects.filter((d) => d.kind === 'call' && d.at.startsWith(page.path));
+  assert.deepEqual(pageDefects.map((d) => [d.at, d.live]), [[`${page.path}:3`, undefined]]);
+  assert.equal(audit.unverified.some((u) => u.at.startsWith(page.path)), false);
+  assert.ok(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base', 'Base(java.lang.String)').calls >= 3);
+});
+
 test('auditTypeScript marks the calls of a JS file the build does not ship, and keeps the tests already listed', () => {
   const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
   const js = [{ path: 'sh3djs/src/Viewer.js', text: 'function viewer() {\n  new Base(1);\n}\n' },
@@ -2173,7 +2183,7 @@ test('scriptSources reads the logic project\'s config under the name it had at t
     const after = git('rev-parse', 'HEAD');
     for (const at of [before, after]) {
       const { ts, js, shipped } = scriptSources({ at, repo: dir });
-      assert.deepEqual([ts.map((f) => f.path), js.map((f) => f.path), [...shipped]], [['sh3djs/src/a.ts'], ['sh3djs/src/b.js'], ['sh3djs/src/b.js']], at);
+      assert.deepEqual([ts.map((f) => f.path), js.map((f) => f.path), [...shipped]], [['sh3djs/src/a.ts'], ['sh3djs/src/b.js'], ['sh3djs/src/b.js', 'sh3djs/src/a.ts']], at);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

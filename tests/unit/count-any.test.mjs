@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { countAny, countDirectives, ratchetProblems } from '../../bin/lib/count-any.mjs';
+import { countAny, countDirectives, ratchetProblems, measure } from '../../bin/lib/count-any.mjs';
 
 test('countAny counts each way of writing the any type once', () => {
   assert.equal(countAny('const a: any = 1;'), 1);
@@ -126,4 +126,19 @@ test('--check exits 0 at the record and non-zero otherwise', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('measure counts the page .ts files the logic project lists, and not one it does not (P1-T2)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'count-any-page-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/Wall.ts'), 'var a: any = 1;\n');
+    writeFileSync(join(root, 'sh3djs/src/Page.ts'), 'var b: any = 1;\nvar c: any = 2;\n// @ts-ignore\nvar d = 1;\n');
+    writeFileSync(join(root, 'sh3djs/src/Unlisted.ts'), 'var e: any = 1;\n');
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/core/model/Wall.ts', 'src/Page.ts'] }));
+    const { total, where } = measure(root);
+    assert.equal(total.any, 3);
+    assert.equal(total.tsIgnore, 1);
+    assert.deepEqual(where, ['sh3djs/src/Page.ts']);
+  } finally { rmSync(root, { recursive: true }); }
 });

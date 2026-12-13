@@ -9,10 +9,12 @@
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
 //                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags, a class registration that is not `public static readonly` written in the class body; V3-T7-F3, V4-T9-F3, AP-T4, AP-T5)
+//                                                     and, for the page .ts files (sh3djs/src/*.ts, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
+//                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style"), alert, confirm, prompt, eval, new Function
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -37,6 +39,80 @@ export function listProblems(list, core) {
   });
   const sorted = [...list].sort();
   if (list.some((e, i) => e !== sorted[i])) out.push(`${LIST_PATH}: entries must be sorted`);
+  return out;
+}
+
+const PROJECT_CONFIG = /^tsconfig(\.[\w-]+)?\.json$/;
+
+/**
+ * The page .ts files (`sh3djs/src/*.ts` outside src/core/) and the projects: a page file on disk that no project lists is in no
+ * project, so no gate would read it; one listed twice (in a list, or in two projects) would be compiled twice. A project is every
+ * `sh3djs/tsconfig*.json` with a `files` list (the recorder worker's lists core files only).
+ */
+export function projectProblems(root) {
+  const dir = join(root, 'sh3djs');
+  const count = new Map();
+  for (const name of readdirSync(dir).filter((n) => PROJECT_CONFIG.test(n)).sort()) {
+    const config = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    for (const f of config.files ?? []) {
+      if (!f.endsWith('.ts') || f.endsWith('.d.ts') || f.startsWith('src/core/')) continue;
+      const path = `sh3djs/${f}`;
+      count.set(path, [...(count.get(path) ?? []), name]);
+    }
+  }
+  const out = [];
+  for (const f of pageFilesOnDisk(root)) {
+    if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)`);
+  }
+  for (const [f, names] of count) {
+    if (names.length > 1) out.push(`${f}: listed ${names.length} times (${names.join(', ')}): a page file is in one project, once`);
+  }
+  return out;
+}
+
+/** The page .ts files of the logic project that are not on the strict list: a converted page file is strict from its birth (docs/TYPING.md). */
+export function pageListProblems(list, files) {
+  const listed = new Set(list);
+  return files.filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/') && !listed.has(f))
+    .map((f) => `${f}: a page .ts file of the logic project that is not on ${LIST_PATH} (it is strict from its birth)`);
+}
+
+/** The page's bans (P1-T2), as `path:line: <label>`, over the page .ts files of `files` (repo-relative; the core has its own idiom table). */
+export function pageBanProblems(root, files) {
+  const out = [];
+  const HTML_SETTERS = new Set(['innerHTML', 'outerHTML', 'insertAdjacentHTML']);
+  const DIALOGS = new Set(['alert', 'confirm', 'prompt']);
+  for (const f of files) {
+    if (!f.startsWith('sh3djs/src/') || f.startsWith('sh3djs/src/core/')) continue;
+    const sf = ts.createSourceFile(f, readFileSync(join(root, f), 'utf8'), ts.ScriptTarget.ES5, true, ts.ScriptKind.TS);
+    const add = (node, label) => out.push(`${f}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}: ${label}`);
+    // a call `name(...)` or `window.name(...)`
+    const calledAs = (n, names) => {
+      const callee = n.expression;
+      if (ts.isIdentifier(callee)) return names.has(callee.text) ? callee.text : null;
+      if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && ['window', 'globalThis', 'self'].includes(callee.expression.text)) return names.has(callee.name.text) ? callee.name.text : null;
+      return null;
+    };
+    const visit = (n) => {
+      if (n.kind === ts.SyntaxKind.AnyKeyword) add(n, 'any (a page file has none from its birth: type it, or declare unknown and narrow)');
+      if (ts.isPropertyAccessExpression(n) && HTML_SETTERS.has(n.name.text)) add(n, `${n.name.text} (build nodes with createElement and textContent)`);
+      if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) && HTML_SETTERS.has(n.argumentExpression.text)) add(n, `${n.argumentExpression.text} (build nodes with createElement and textContent)`);
+      if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) {
+        if (/\bstyle\s*=/i.test(n.text)) add(n, 'style= in a string (a style attribute breaks the page\'s Content-Security-Policy: use a CSS class)');
+      }
+      if (ts.isCallExpression(n)) {
+        const dialog = calledAs(n, DIALOGS);
+        if (dialog !== null) add(n, `${dialog}() (the page has its own dialogs)`);
+        if (calledAs(n, new Set(['eval'])) !== null) add(n, 'eval()');
+        const callee = n.expression;
+        if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'setAttribute' && n.arguments.length > 0
+            && ts.isStringLiteralLike(n.arguments[0]) && n.arguments[0].text.toLowerCase() === 'style') add(n, 'setAttribute("style") (use a CSS class)');
+      }
+      if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'Function') add(n, 'new Function()');
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
   return out;
 }
 
@@ -286,7 +362,8 @@ function main(argv) {
   }
   let problems;
   if (mode === '--check') {
-    problems = listProblems(list, core);
+    const page = [...core, ...pageFilesOnDisk(root)].filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/'));
+    problems = [...projectProblems(root), ...pageBanProblems(root, [...new Set(page)].sort()), ...pageListProblems(list, core), ...listProblems(list, core)];
     if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
