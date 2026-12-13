@@ -55,30 +55,6 @@ namespace java.awt.geom {
         /** Sets the location of this point to the given coordinates, or to those of another point. */
         public abstract setLocation(...args: [number, number] | [Point2D]): void;
 
-        /** Returns the squared distance from this point to the given coordinates or point. */
-        public distanceSq(...args: [number, number] | [Point2D]): number {
-            if (args.length === 2) {
-                const px = args[0] - this.getX();
-                const py = args[1] - this.getY();
-                return px * px + py * py;
-            }
-            const px = args[0].getX() - this.getX();
-            const py = args[0].getY() - this.getY();
-            return px * px + py * py;
-        }
-
-        /** Returns the distance from this point to the given coordinates or point. */
-        public distance(...args: [number, number] | [Point2D]): number {
-            if (args.length === 2) {
-                const px = args[0] - this.getX();
-                const py = args[1] - this.getY();
-                return Math.sqrt(px * px + py * py);
-            }
-            const px = args[0].getX() - this.getX();
-            const py = args[0].getY() - this.getY();
-            return Math.sqrt(px * px + py * py);
-        }
-
         /** Returns a copy of this point, of the same class. */
         public clone(): Point2D {
             const clone: Point2D = Object.create(Object.getPrototypeOf(this));

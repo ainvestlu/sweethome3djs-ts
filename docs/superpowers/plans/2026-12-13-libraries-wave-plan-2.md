@@ -81,7 +81,7 @@ expected values only; `docs/TESTING.md`, "The OpenJDK 21 harness").
   test file in a separate `describe` that only *records* (into the task report, not into an assertion) where the old library differs
   from the reference. Task 6 turns each difference the core or the page reaches into a numbered defect with its failing core-level test.
 - **L2-F, exceptions.** Our iterators throw the core's `NoSuchElementException` (`src/core.js`, `javaException`), closing item 66; the
-  geom exceptions (`IllegalPathStateException`, `NoninvertibleTransformException`) and `InternalError` are made by `javaException` with
+  geom exception (`IllegalPathStateException`; `NoninvertibleTransformException` is not ported, L2-X4) and `InternalError` are made by `javaException` with
   Java's class names, so `instanceof` and the class-name checks the core uses agree.
 - **L2-G, licences.** `THIRDPARTY-LICENSE-OPEN-JDK.TXT` covers the port and stays; `docs/FORK.md` records that `geom.js` and
   `stroke.min.js` no longer ship and that `lib/geom/` and `lib/stroke/` are ports of OpenJDK 21 and 8 under GPLv2 with the Classpath
@@ -98,16 +98,17 @@ expected values only; `docs/TESTING.md`, "The OpenJDK 21 harness").
    them, and Task 6 makes `SvgPathParser` call our `Arc2D`.
 4. **Thick and dashed polylines** with very short or zero-length segments, sharp angles past the miter limit, closed paths and
    a dash phase beyond the pattern must stroke to `stroke.min.js`'s segments. Task 5 pins each.
-5. **A non-invertible transform** (a scale of 0) must throw `NoninvertibleTransformException` with Java's message, and the core's
-   callers must react as before. Task 1 pins the throw, Task 6 the callers.
+5. **A non-invertible transform**: nothing in the core, the page or the ported sources inverts a transform (`createInverse`, `invert`,
+   `inverseTransform`), so `NoninvertibleTransformException` is not ported (L2-X4, `docs/REFACTOR.md`, L2-T1-6). Task 6 greps the page's
+   member calls against the classes and lists any that is missing.
 
 ---
 
 ### Task 1: The staging, the plan's place in the docs, and the base classes
 
 **Files:**
-- Create in `sh3djs/src/core/lib/geom/`: `Shape.ts` (`java.awt.Shape`), `PathIterator.ts`, `Point2D.ts`, `Dimension2D.ts`,
-  `IllegalPathStateException.ts`, `NoninvertibleTransformException.ts`, `AffineTransform.ts` (without `createTransformedShape`, which
+- Create in `sh3djs/src/core/lib/geom/`: `Shape.ts` (`java.awt.Shape`), `PathIterator.ts`, `Point2D.ts`,
+  `IllegalPathStateException.ts`, `AffineTransform.ts` (without `createTransformedShape`, which
   Task 3 adds), `RectangularShape.ts`, `Rectangle2D.ts`, `RectIterator.ts`, `Line2D.ts`, `LineIterator.ts`
 - Create: `sh3djs/tsconfig.geom.json`, `tests/unit/support/geom.mjs`, `tests/unit/core/lib/geom-base.test.mjs`,
   `tests/unit/fixtures/geom/base.txt`
@@ -120,14 +121,15 @@ expected values only; `docs/TESTING.md`, "The OpenJDK 21 harness").
 **Interfaces:**
 - Produces: `loadGeom(): object` in `tests/unit/support/geom.mjs`, a fresh global object with `src/core.js` and the staged build
   loaded (and `loadOldGeom(): object`, with `src/core.js`, `lib/vendor/geom.js` and `lib/stroke.min.js`, for L2-E's records); the
-  classes above with Java's public members that are reached; `PathIterator.SEG_*` and `WIND_*`; `AffineTransform.TYPE_*` if reached.
+  classes above with Java's public members that are reached; `PathIterator.SEG_*` and `WIND_*`.
 
 - [ ] **Step 1: The staging.** Write `tsconfig.geom.json` and `loadGeom`; prove with a one-class test that c8 reports the staged file,
   that `npm run coverage:record` records it, and that `strict-check --check` sees it.
 - [ ] **Step 2: Fixture** `base.txt` from OpenJDK 21: for each class, its reached members on ordinary, boundary and degenerate inputs
   (a point on a rectangle's edge and corner, an empty rectangle, `outcode`, `intersectsLine` through a corner, `Line2D.relativeCCW` and
-  `ptSegDist` at the ends, `AffineTransform` compositions, `inverseTransform` and `createInverse` of a scale of 0 (Java's message),
-  `getType`, `equals`/`hashCode`, `Float` values that round).
+  `ptSegDist` at the ends, `AffineTransform` compositions, `Float` values that round). Members nothing reaches are not ported (L2-X4: no `getType`, `isIdentity`, `createInverse`, `invert`,
+  `inverseTransform`, `equals` on `AffineTransform`; no `Rectangle2D.intersect`/`union`/`createIntersection`/`createUnion`/`intersectsLine(Line2D)`;
+  no `setFrameFromDiagonal`; no `Line2D.linesIntersect`/`intersectsLine`/`getP1`/`getP2`; no instance `Point2D.distance`/`distanceSq`).
 - [ ] **Step 3: Failing tests** in `geom-base.test.mjs`, one per fixture section, bit-exact, plus L2-E's recording `describe`.
 - [ ] **Step 4: Run** `node --test tests/unit/core/lib/geom-base.test.mjs`. Expected: FAIL.
 - [ ] **Step 5: Implement** the classes from the OpenJDK 21 sources.

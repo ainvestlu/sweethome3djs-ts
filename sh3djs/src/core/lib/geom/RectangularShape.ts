@@ -96,21 +96,6 @@ namespace java.awt.geom {
             return this.getY() + this.getHeight() / 2.0;
         }
 
-        /** Sets the frame to the rectangle with the given opposite corners, in any order. */
-        public setFrameFromDiagonal(x1: number, y1: number, x2: number, y2: number): void {
-            if (x2 < x1) {
-                const t = x1;
-                x1 = x2;
-                x2 = t;
-            }
-            if (y2 < y1) {
-                const t = y1;
-                y1 = y2;
-                y2 = t;
-            }
-            this.setFrame(x1, y1, x2 - x1, y2 - y1);
-        }
-
         /** Tells whether the point is inside the shape. */
         public contains(...args: [number, number] | [Point2D] | [number, number, number, number] | [Rectangle2D]): boolean {
             if (args.length === 2) {

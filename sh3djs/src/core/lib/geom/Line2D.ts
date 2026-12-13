@@ -58,12 +58,6 @@ namespace java.awt.geom {
             return ccw < 0.0 ? -1 : ccw > 0.0 ? 1 : 0;
         }
 
-        /** Tells whether the segment from (x1, y1) to (x2, y2) meets the segment from (x3, y3) to (x4, y4). */
-        public static linesIntersect(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, x4: number, y4: number): boolean {
-            return Line2D.relativeCCW(x1, y1, x2, y2, x3, y3) * Line2D.relativeCCW(x1, y1, x2, y2, x4, y4) <= 0
-                && Line2D.relativeCCW(x3, y3, x4, y4, x1, y1) * Line2D.relativeCCW(x3, y3, x4, y4, x2, y2) <= 0;
-        }
-
         /** Returns the squared distance from the point (px, py) to the segment from (x1, y1) to (x2, y2). */
         public static ptSegDistSq(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
             x2 -= x1;
@@ -122,17 +116,11 @@ namespace java.awt.geom {
         /** Returns the Y coordinate of the start point. */
         public abstract getY1(): number;
 
-        /** Returns the start point. */
-        public abstract getP1(): Point2D;
-
         /** Returns the X coordinate of the end point. */
         public abstract getX2(): number;
 
         /** Returns the Y coordinate of the end point. */
         public abstract getY2(): number;
-
-        /** Returns the end point. */
-        public abstract getP2(): Point2D;
 
         /** Returns the bounding box of this line. */
         public abstract getBounds2D(): Rectangle2D;
@@ -141,14 +129,6 @@ namespace java.awt.geom {
         public relativeCCW(...args: [number, number] | [Point2D]): number {
             return args.length === 2 ? Line2D.relativeCCW(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
                 : Line2D.relativeCCW(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
-        }
-
-        /** Tells whether the segment from (x1, y1) to (x2, y2), or a line, meets this line. */
-        public intersectsLine(...args: [number, number, number, number] | [Line2D]): boolean {
-            return args.length === 4
-                ? Line2D.linesIntersect(args[0], args[1], args[2], args[3], this.getX1(), this.getY1(), this.getX2(), this.getY2())
-                : Line2D.linesIntersect(args[0].getX1(), args[0].getY1(), args[0].getX2(), args[0].getY2(),
-                    this.getX1(), this.getY1(), this.getX2(), this.getY2());
         }
 
         /** Returns the squared distance from the point to this line segment. */
@@ -238,9 +218,6 @@ namespace java.awt.geom {
                 return this.y1;
             }
 
-            public getP1(): Point2D {
-                return new Point2D.Float(this.x1, this.y1);
-            }
 
             public getX2(): number {
                 return this.x2;
@@ -250,9 +227,6 @@ namespace java.awt.geom {
                 return this.y2;
             }
 
-            public getP2(): Point2D {
-                return new Point2D.Float(this.x2, this.y2);
-            }
 
             public getBounds2D(): Rectangle2D {
                 const x = this.x1 < this.x2 ? this.x1 : this.x2;
@@ -301,9 +275,6 @@ namespace java.awt.geom {
                 return this.y1;
             }
 
-            public getP1(): Point2D {
-                return new Point2D.Double(this.x1, this.y1);
-            }
 
             public getX2(): number {
                 return this.x2;
@@ -313,9 +284,6 @@ namespace java.awt.geom {
                 return this.y2;
             }
 
-            public getP2(): Point2D {
-                return new Point2D.Double(this.x2, this.y2);
-            }
 
             public getBounds2D(): Rectangle2D {
                 const x = this.x1 < this.x2 ? this.x1 : this.x2;
