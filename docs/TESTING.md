@@ -197,6 +197,17 @@ Libraries wave, plan 1 (2026-12-12 to 2026-12-13) did six: `undo/` (`javax.swing
 members the core and the page code reach, nothing more (no dead code), and no code of the original: it is written from the documented
 behaviour and checked against the reference.
 
+**Staged libraries (`geom/` and `stroke/`, libraries wave plan 2, until its Task 6).** The new `java.awt.geom` classes carry the global names
+of the vendored `sh3djs/lib/vendor/geom.js`, so they cannot join the core's compile yet. `sh3djs/tsconfig.geom.json` compiles
+`sh3djs/src/core/lib/geom/` alone (with `sh3djs/staging/geom-globals.d.ts`, the declarations of `core.js`'s bridges), and
+`tests/unit/support/geom.mjs` compiles it into `.test-build/geom.js` (`npm test` does it, after the core) and loads it in a fresh vm
+context: `loadGeom()` runs `src/core.js` then the staged build, `loadOldGeom()` runs `core.js`, `geom.js` and `stroke.min.js` as the
+page does today (the old library, for the records of ruling L2-E). The gates treat staged files as core files: `.c8rc.json` includes the
+staged build, `bin/lib/strict-check.mjs` checks the files of both configs (and refuses a file listed in both), they are on
+`sh3djs/strict-files.json` and recorded at 100 % in `tests/unit/core/coverage.json`. Task 6 moves the files into `tsconfig.core.json`,
+deletes the vendored scripts, `tsconfig.geom.json`, `geom.mjs` and the staging. Fixture and test of the base classes:
+`tests/unit/fixtures/geom/base.txt` and `tests/unit/core/lib/geom-base.test.mjs`.
+
 Adding a library:
 
 1. The files go in `sh3djs/src/core/lib/<library>/`, each starting with the licence header of the existing ones, and are listed at the

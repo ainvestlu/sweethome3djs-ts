@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES5",
+    "outFile": ".tsc-out/geom.js",
+    "types": [],
+    "newLine": "LF"
+  },
+  "files": [
+    "staging/geom-globals.d.ts",
+    "src/core/lib/geom/Shape.ts",
+    "src/core/lib/geom/PathIterator.ts",
+    "src/core/lib/geom/IllegalPathStateException.ts",
+    "src/core/lib/geom/NoninvertibleTransformException.ts",
+    "src/core/lib/geom/Point2D.ts",
+    "src/core/lib/geom/AffineTransform.ts",
+    "src/core/lib/geom/RectangularShape.ts",
+    "src/core/lib/geom/Rectangle2D.ts",
+    "src/core/lib/geom/RectIterator.ts",
+    "src/core/lib/geom/Line2D.ts",
+    "src/core/lib/geom/LineIterator.ts"
+  ]
+}
