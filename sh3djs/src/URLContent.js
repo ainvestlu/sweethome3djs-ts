@@ -465,7 +465,7 @@ LocalURLContent.convertBlobToBase64 = function(blob, observer) {
  * @author Emmanuel Puybaret
  */
 function BlobURLContent(blob) {
-  LocalURLContent.call(this, URL.createObjectURL(blob));
+  LocalURLContent.call(this, BlobURLContent.createURL(blob));
   this.blob = blob;
 }
 BlobURLContent.prototype = Object.create(LocalURLContent.prototype);
@@ -475,6 +475,28 @@ BlobURLContent["__class"] = "com.eteks.sweethome3d.tools.BlobURLContent";
 BlobURLContent["__interfaces"] = ["com.eteks.sweethome3d.model.Content"];
 
 BlobURLContent.BLOB_PREFIX = "blob:";
+
+/**
+ * The blobs of the URLs made by <code>BlobURLContent.createURL</code>, by URL: the page's Content-Security-Policy does not
+ * let a worker request a <code>blob:</code> URL (<code>connect-src</code>), so the bytes of such a URL are read from its blob
+ * (the recorder posts this map to its worker).
+ * @type {Object}
+ * @private
+ */
+BlobURLContent.blobs = {};
+
+/**
+ * Returns a new URL for the given <code>blob</code> and remembers the blob under that URL.
+ * @param {Blob} blob
+ * @return {string}
+ * @package
+ * @ignore
+ */
+BlobURLContent.createURL = function(blob) {
+  var url = URL.createObjectURL(blob);
+  BlobURLContent.blobs [url] = blob;
+  return url;
+}
 
 /**
  * Returns an instance of <code>BlobURLContent</code> for the given <code>blob</code>.
@@ -894,6 +916,25 @@ ZIPTools.getZIP = function(url, synchronous, zipObserver) {
     urlContent.getStreamURL({
         urlReady: function(streamUrl) {
           try {
+            var blob = synchronous ? undefined : BlobURLContent.blobs [streamUrl];
+            if (blob !== undefined) {
+              // The page's Content-Security-Policy refuses a request to a blob: URL from a worker: read the blob itself
+              var reader = new FileReader();
+              reader.onload = function() {
+                  try {
+                    var zip = ZipArchive.read(reader.result);
+                    ZIPTools.openedZips [url] = zip;
+                    zipObserver.zipReady(zip);
+                  } catch (ex) {
+                    zipObserver.zipError(ex);
+                  }
+                };
+              reader.onerror = function() {
+                  zipObserver.zipError(reader.error);
+                };
+              reader.readAsArrayBuffer(blob);
+              return;
+            }
             var request = new XMLHttpRequest();
             request.open('GET', streamUrl, !synchronous);
             request.responseType = "arraybuffer";

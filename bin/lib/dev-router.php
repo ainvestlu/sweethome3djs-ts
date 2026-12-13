@@ -25,4 +25,19 @@ if ($deny) {
     echo "403 dev-serve: cross-site or foreign-host request refused\n";
     return true;
 }
+
+// Every HTML answer carries the page's Content-Security-Policy (the e2e suite runs under it and fails on any violation).
+// php -S sends a static file without the headers the router set, so the router serves the HTML pages itself.
+// worker-src blob: and img-src blob: are temporary (the recorder's worker is a blob until it is its own file).
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (is_string($path) && ($path === '/' || substr($path, -5) === '.html')) {
+    $file = realpath($_SERVER['DOCUMENT_ROOT'] . ($path === '/' ? '/index.html' : $path));
+    if ($file !== false && strpos($file, $_SERVER['DOCUMENT_ROOT'] . '/') === 0 && is_file($file)) {
+        header('Content-Type: text/html; charset=UTF-8');
+        header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+            . "worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+        readfile($file);
+        return true;
+    }
+}
 return false;

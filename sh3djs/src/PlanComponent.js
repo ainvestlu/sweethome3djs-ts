@@ -1591,9 +1591,9 @@ PlanComponent.prototype.addMouseListeners = function(controller) {
 PlanComponent.prototype.startLongTouchAnimation = function(x, y, character, animationPostTask) {
   this.touchOverlay.style.visibility = "visible";
   if (character == '&#x21EA;') {
-    document.getElementById("plan-touch-overlay-timer-content").innerHTML = "<span style='font-weight: bold; font-family: sans-serif; font-size: 140%; line-height: 90%'>&#x21EA;</span>";
+    document.getElementById("plan-touch-overlay-timer-content").innerHTML = "<span class='touch-overlay-timer-glyph'>&#x21EA;</span>";
   } else {
-    document.getElementById("plan-touch-overlay-timer-content").innerHTML = "<span style='font-weight: bold; font-family: sans-serif'>" + character + "</span>";
+    document.getElementById("plan-touch-overlay-timer-content").innerHTML = "<span class='touch-overlay-timer-character'>" + character + "</span>";
   }
   this.touchOverlay.style.left = (this.canvas.getBoundingClientRect().left + x - this.touchOverlay.clientWidth / 2) + "px";
   this.touchOverlay.style.top = (this.canvas.getBoundingClientRect().top + y - this.touchOverlay.clientHeight - 40) + "px";

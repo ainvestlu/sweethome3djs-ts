@@ -19,8 +19,22 @@ export interface Guards {
   readonly notFound: string[];
   /** Filled by the caller's dialog handler with every dialog nobody expected. */
   readonly dialogs: string[];
+  /** Every Content-Security-Policy violation the page reported: directive, blocked URI and source file:line. */
+  readonly cspViolations: string[];
   expectClean(): void;
 }
+
+const CSP_REPORTER = '__reportCspViolation';
+
+/** Runs in every page before its own scripts: hands each `securitypolicyviolation` to the test (it survives reloads). */
+const CSP_LISTENER = (reporter: string): void => {
+  document.addEventListener('securitypolicyviolation', (event) => {
+    const report: unknown = Reflect.get(window, reporter);
+    if (typeof report === 'function') {
+      report(`${event.effectiveDirective} blocked ${event.blockedURI || '(inline)'} at ${event.sourceFile}:${event.lineNumber}`);
+    }
+  });
+};
 
 export function attachGuards(page: Page, allowed404: readonly string[]): Guards {
   const allowed = new Set(allowed404);
@@ -28,6 +42,9 @@ export function attachGuards(page: Page, allowed404: readonly string[]): Guards 
   const consoleErrors: string[] = [];
   const notFound: string[] = [];
   const dialogs: string[] = [];
+  const cspViolations: string[] = [];
+  void page.exposeFunction(CSP_REPORTER, (text: string) => cspViolations.push(text));
+  void page.addInitScript(CSP_LISTENER, CSP_REPORTER);
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') {
@@ -40,8 +57,9 @@ export function attachGuards(page: Page, allowed404: readonly string[]): Guards 
     }
   });
   return {
-    pageErrors, consoleErrors, notFound, dialogs,
+    pageErrors, consoleErrors, notFound, dialogs, cspViolations,
     expectClean(): void {
+      expect(cspViolations, 'Content-Security-Policy violations').toEqual([]);
       expect(pageErrors, 'page errors').toEqual([]);
       expect(dialogs, 'unexpected browser dialogs').toEqual([]);
       expect(notFound.filter((p) => !allowed.has(p)), 'unexpected 404 responses').toEqual([]);

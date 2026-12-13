@@ -2492,6 +2492,29 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
 - **P1-T2-6, fix round 1 (review minors).** Page bans also cover `Function(` without `new`, object-literal `innerHTML:` keys, `globalThis["alert"]` and casts on the receiver, string timeouts, `document.write` and `on*` attributes; the spawned
   `--check` test runs four bans, not one; the build-dist test runs on a scratch copy of the script with the sources linked, so the real `sh3djs/dist` is never at stake; page files in subfolders are found by `pageFilesOnDisk`. 021600e alone failed `bin/check-build` (its test called `git`);
   169897a fixed it, and history is not rewritten. Cost: none.
+- **P1-T3-1, the dev page has no inline style and no inline script.** `dev/index.html`'s 420-line `<style>` is `dev/editor.css` (the colours of the plan and 3D panes merged into their
+  existing rules, `.whole-line.centered` for the three `style="text-align: center"`), and the inline bootstrap is `dev/main.js` (plain JavaScript until P8), which reads its
+  configuration from `<script type="application/json" id="editor-config">` (`{"mode": "server"}` or `{"mode": "local-file"}`). Measured before the change, the guard reported on the unchanged page,
+  under the P1-E policy: `style-src-elem` inline (index.html:36), `style-src-attr` inline (:472, :474, :636, :962, :1000) and `script-src-elem` inline (:1607); the inline script
+  being refused, the editor did not start and 4 e2e tests failed. Cost: none.
+- **P1-T3-2, the router serves the HTML itself.** `php -S` sends a static file without the headers a router set, so `bin/lib/dev-router.php` reads `/` and `*.html` from the document root and
+  sends the P1-E policy (verbatim) with them; the e2e harness already starts `bin/dev-serve`, so it runs under the same router. Cost: an HTML file outside the document root is refused (404 from the static path).
+- **P1-T3-3, the guard.** `attachGuards` exposes a function to the page and adds an init script that hands every `securitypolicyviolation` (directive, blocked URI, source file:line) to the test,
+  which fails in `expectClean`; `tests/e2e/csp-guard.spec.ts` proves it with an inline style and an inline script injected into the page. Cost: one e2e test more (12).
+- **P1-T3-4, the export test switches mode through the JSON.** The test fetches the router's answer for `/`, replaces the JSON configuration with `{"mode": "local-file"}` and fulfils the same
+  response (headers included, so the policy applies); nothing rewrites a script. Cost: none.
+- **P1-T3-5, violations measured after the page was fixed, and what was done** (each a call-site change in a file a later plan converts; the policy was not widened):
+  (a) `HomeComponent3D.js:193` (`createNavigationPanel`'s fallback markup, `style="width: 56px; ..."` on the picture): class `navigation-panel-image` in `dev/editor.css` (P7 converts the file);
+  (b) `JSViewFactory.js:104` and `:763` (`<input type='file' style='display: none'>` of two wizards): the `hidden` attribute; (c) `JSViewFactory.js:122` and `:143` (`z-index:5`): the rule is `dev/editor.css`'s `.background-image-wizard .preview-controls` (P8 converts the file);
+  (d) `SweetHome3DJSApplication.js:79` and `:167` (`setAttribute("style", "display: none")`, refused like an attribute in markup): `hidden = true` (P8);
+  (e) the touch overlay's glyph spans (`PlanComponent.js:1594` and `:1596`, `HomeComponent3D.js:1474`): classes `touch-overlay-timer-glyph` and `touch-overlay-timer-character` (P7). (b) to (e) are on paths no e2e test reaches (a wizard, a touch device); they were fixed with (a) so that no dialog shows unstyled.
+  Cost if wrong: none; the rules live in `dev/editor.css`, so another host page must carry them.
+- **P1-T3-6, a blob: URL is read from its blob, not requested (the third and fourth finding).** `connect-src 'self'` refuses a request to a `blob:` URL from a worker, and an imported texture's
+  transparency probe: `TextureManager.js:202`'s request (measured: `connect-src` blocked blob, `sweethome3d.min.js`) left the texture never loaded, and the recorder worker's `ZIPTools.getZIP` request
+  (`recorderworker.min.js`) made "Export .sh3x" of a home opened from a file fail with `0 while requesting blob:...`. Fix: `BlobURLContent.createURL(blob)` remembers each blob by URL (`BlobURLContent.blobs`);
+  `TextureManager.load` and `ZIPTools.getZIP` read a remembered blob with a `FileReader` (the synchronous paths keep the request); `HomeRecorder` posts the map to its worker, which fills its own. The file chosen in
+  "Open" goes through `createURL` too. P1-E's two allowances were not enough for a request, and are not widened (`connect-src blob:` is not added). P5 (the recorder's worker as its own file, with no inherited
+  policy) may drop the worker half. Cost if wrong: the map keeps every blob the page made alive for the page's life (the URLs were never revoked either).
 
 ## Next: carried from the viewcontroller wave
 
