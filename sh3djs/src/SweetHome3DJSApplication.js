@@ -76,7 +76,7 @@ LocalFileHomeController.prototype.open = function() {
       openingTaskDialog.findElement(".dialog-cancel-button").style = "display: none";
 
       var fileInput = document.createElement("input");
-      fileInput.setAttribute("style", "display: none");
+      fileInput.hidden = true;
       fileInput.setAttribute("type", "file");
       document.body.appendChild(fileInput);  
       fileInput.addEventListener("change", function(ev) {
@@ -164,7 +164,7 @@ LocalFileHomeController.prototype.save = function(postSaveTask) {
                 navigator.msSaveOrOpenBlob(blob, homeName);
               } else {
                 var downloadLink = document.createElement('a');
-                downloadLink.setAttribute("style", "display: none");
+                downloadLink.hidden = true;
                 downloadLink.setAttribute("href", URL.createObjectURL(blob));
                 downloadLink.setAttribute("download", homeName);
                 document.body.appendChild(downloadLink);

@@ -25,4 +25,54 @@ if ($deny) {
     echo "403 dev-serve: cross-site or foreign-host request refused\n";
     return true;
 }
+
+// Dev-only Content-Security-Policy report collector (the policy's report-uri): a POST appends one small report to a bounded
+// file in the temp dir, a GET returns what was collected and clears it. The e2e guard reads it: a violation inside a worker
+// reaches neither the document's listener nor the console, and the browser sends this report for it at once.
+$reports = sys_get_temp_dir() . "/render-dev-csp-reports-$port.jsonl";
+if (($_SERVER['REQUEST_URI'] ?? '') === '/__csp-report') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $body = (string) file_get_contents('php://input', false, null, 0, 4096);
+        if ($body !== '' && (!is_file($reports) || filesize($reports) < 65536)) {
+            file_put_contents($reports, str_replace(["\r", "\n"], ' ', $body) . "\n", FILE_APPEND | LOCK_EX);
+        }
+        http_response_code(204);
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        header('Content-Type: text/plain; charset=UTF-8');
+        header('Cache-Control: no-store');
+        if (is_file($reports)) {
+            readfile($reports);
+            unlink($reports);
+        }
+    } else {
+        http_response_code(405);
+    }
+    return true;
+}
+
+// Every HTML answer carries the page's Content-Security-Policy (the e2e suite runs under it and fails on any violation).
+// php -S sends a static file without the headers the router set, so the router serves the HTML pages itself.
+// worker-src blob:, img-src blob: and connect-src blob: are temporary (P1-E1; P5 reviews them with the recorder).
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$root = realpath($_SERVER['DOCUMENT_ROOT']);
+if (is_string($path) && $root !== false) {
+    $path = rawurldecode($path);
+    if (preg_match('/[\x00-\x1f\x7f]/', $path) === 1) {
+        http_response_code(400);
+        header('Content-Type: text/plain');
+        echo "400 dev-serve: control character in the path\n";
+        return true;
+    }
+    if ($path === '/' || strtolower(substr($path, -5)) === '.html') {
+        $file = realpath($root . ($path === '/' ? '/index.html' : $path));
+        if ($file !== false && strpos($file, $root . DIRECTORY_SEPARATOR) === 0 && is_file($file)) {
+            header('Content-Type: text/html; charset=UTF-8');
+            header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+                . "worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+                . "report-uri /__csp-report");
+            readfile($file);
+            return true;
+        }
+    }
+}
 return false;

@@ -190,7 +190,7 @@ HomeComponent3D.prototype.createNavigationPanel = function(home, preferences, co
   } catch (ex) {
     innerHtml = 
           '<img src="' + ZIPTools.getScriptFolder() + 'navigationPanel.png"'
-        + '     style="width: 56px; height:59px; margin:5px; user-drag: none; user-select: none; -moz-user-select: none; -webkit-user-drag: none; -webkit-user-select: none; -ms-user-select: none;"' 
+        + '     class="navigation-panel-image"'
         + '     usemap="#navigationPanelMap"/>'
         + '<map name="navigationPanelMap" id="navigationPanelMap">'
         + '  <area shape="poly" coords="28,4,33,8,33,19,22,19,22,8,29,4" data-simulated-key="UP" />'
@@ -1471,7 +1471,7 @@ HomeComponent3D.prototype.startLongTouchAnimation = function(x, y, animationPost
       }
       if (item.classList.contains("touch-overlay-timer-content")) {
         item.style.color = "#000000";
-        item.innerHTML = "<span style='font-weight: bold; font-family: sans-serif; font-size: 140%; line-height: 90%'>&#x21EA;</span>";
+        item.innerHTML = "<span class='touch-overlay-timer-glyph'>&#x21EA;</span>";
       }
       item.style.animationDuration = (PlanComponent.LONG_TOUCH_DURATION_AFTER_DELAY) + "ms";
     }

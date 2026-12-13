@@ -61,7 +61,7 @@ const texturesLoaded: { url: string; status: number }[] = [];
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
   page = await context.newPage();
-  guards = attachGuards(page, EN_404_PATHS);
+  guards = await attachGuards(page, EN_404_PATHS);
   page.on('response', (response) => {
     const url = new URL(response.url());
     if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.png')) {
@@ -84,8 +84,8 @@ test.afterAll(async () => {
   await page.context().close();
 });
 
-test.afterEach(() => {
-  guards.expectClean();
+test.afterEach(async () => {
+  await guards.expectClean();
   expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
 
@@ -467,23 +467,16 @@ test('save as, list, delete', async () => {
 test('export', async () => {
   // The harness page saves to the server (DirectRecordingHomeController): it has no download or export action (HomePane's
   // EXPORT_TO_* are no-ops in the JS version). The downloadLink path of SweetHome3DJSApplication.js belongs to upstream's
-  // local-file mode (LocalFileHomeController), used when the configuration names no server URL. So this test serves the
-  // same dev/index.html with that configuration (only the `new SweetHome3DJSApplication({...})` argument differs),
-  // opens the home saved above from a file with its Open button, and exports it with Save as.
-  const harnessPage = fs.readFileSync(path.join(__dirname, '..', '..', 'dev', 'index.html'), 'utf8');
-  const configuration = /new SweetHome3DJSApplication\(\s*\{[^}]*\}\);/g;
-  expect(harnessPage.match(configuration)).toHaveLength(1);
-  const localFilePage = harnessPage.replace(configuration, `new SweetHome3DJSApplication(
-    {furnitureCatalogURLs:      [urlBase + "lib/resources/DefaultFurnitureCatalog.json"],
-     furnitureResourcesURLBase: urlBase,
-     texturesCatalogURLs:       [urlBase + "lib/resources/DefaultTexturesCatalog.json"],
-     texturesResourcesURLBase:  urlBase,
-     includeAllContent: true,
-     writeHomeWithWorker: true,
-     compressionLevel: 5
-    });`);
-  await page.route('/local-file-mode.html', (route) =>
-    route.fulfill({ contentType: 'text/html; charset=utf-8', body: localFilePage }));
+  // local-file mode (LocalFileHomeController), used when the configuration names no server URL. dev/main.js picks that mode
+  // from the "mode" of the page's JSON configuration: this test serves the same page (with the router's headers) with
+  // "local-file" there, opens the home saved above from a file with its Open button, and exports it with Save as.
+  await page.route('/local-file-mode.html', async (route) => {
+    const response = await route.fetch({ url: new URL('/', route.request().url()).href });
+    const configuration = /(<script type="application\/json" id="editor-config">\s*)\{[^}]*\}/;
+    const body = await response.text();
+    expect(body.match(configuration)).not.toBeNull();
+    await route.fulfill({ response, body: body.replace(configuration, '$1{"mode": "local-file"}') });
+  });
   await openEditor('/local-file-mode.html');
 
   const [fileChooser] = await Promise.all([
