@@ -1,23 +1,53 @@
 // bin/lib/load-order.mjs: the load-order check of the application bundle (P1-T2). bin/lib/build-dist.mjs concatenates the compiled
-// logic project and then the page JavaScript files into one classic script: a global that a part uses while the script loads must
-// be defined by an earlier part. What is used at load is read from the code, never from a list: the argument of a function called
-// at once (tsc's ES5 output of `class A extends B` ends `}(B))`), and `Object.create(X.prototype)` (the JavaScript files' way to
-// extend) outside any function body that is not itself called at once. A name defined in no part (core.js, the browser) is not
-// checked; a name defined by a later part, and by none earlier, fails.
+// logic project and then the page JavaScript files into one classic script: a global that a part reads while the script loads must
+// be defined by an earlier part. What is read at load is taken from the code, never from a list: every identifier read in the code
+// that runs when the script loads, that is the top level and the body of a function called at once (tsc's ES5 class and namespace
+// wrappers, whose static fields and `extends` run there), and not the bodies of other functions. So an `extends`
+// (`}(Base))`), `Object.create(X.prototype)`, a top-level `new X()`, a static read (`Node3D.READING_MODEL`) and an alias (`var B = Base`)
+// all count. Not counted: property names, declaration names, and the parameters and locals of a function called at once. A name
+// defined in no part (core.js, the browser) is not judged; one defined by a later part and by none up to its own fails.
 import { createRequire } from 'node:module';
 
 const ts = createRequire(import.meta.url)('typescript');
 
-/** The root identifier of `a`, `a.b` or `a.b.c` (null for any other expression). */
-function rootName(e) {
+const unparen = (e) => {
   let x = e;
-  while (ts.isPropertyAccessExpression(x)) x = x.expression;
-  return ts.isIdentifier(x) ? x.text : null;
+  while (ts.isParenthesizedExpression(x)) x = x.expression;
+  return x;
+};
+const isFunctionValue = (n) => ts.isFunctionExpression(n) || ts.isArrowFunction(n);
+
+/** Every name a function called at once declares for itself: its parameters, and the variables and functions of its body (not those of functions inside it). */
+function localsOf(fn) {
+  const names = new Set();
+  const declare = (n) => {
+    if (ts.isIdentifier(n)) names.add(n.text);
+    else for (const e of n.elements) if (ts.isBindingElement(e)) declare(e.name);
+  };
+  fn.parameters.forEach((p) => declare(p.name));
+  const walk = (n) => {
+    if (ts.isVariableDeclaration(n)) declare(n.name);
+    if (ts.isFunctionDeclaration(n)) {
+      if (n.name) names.add(n.name.text);
+      return;
+    }
+    if (ts.isFunctionLike(n)) return;
+    ts.forEachChild(n, walk);
+  };
+  ts.forEachChild(fn.body, walk);
+  return names;
 }
 
-const isFunction = (n) => ts.isFunctionExpression(n) || ts.isArrowFunction(n);
+/** True when the identifier is a name being declared or the name of a property, not a read of a variable. */
+function isNameOnly(n) {
+  const p = n.parent;
+  if (ts.isPropertyAccessExpression(p) && p.name === n) return true;
+  if ((ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isEnumMember(p)) && p.name === n) return true;
+  if ((ts.isVariableDeclaration(p) || ts.isFunctionDeclaration(p) || ts.isFunctionExpression(p) || ts.isClassDeclaration(p) || ts.isParameter(p) || ts.isBindingElement(p)) && p.name === n) return true;
+  return (ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p)) && p.label === n;
+}
 
-/** The names a part defines at its top level (function, class and variable declarations) and the names it uses while it loads, each with its line. */
+/** The names a part defines at its top level (function, class and variable declarations) and the globals it reads while loading, each with its line. */
 export function loadFacts(name, text) {
   const sf = ts.createSourceFile(name, text, ts.ScriptTarget.ES5, true, ts.ScriptKind.JS);
   const defined = new Set();
@@ -26,29 +56,23 @@ export function loadFacts(name, text) {
     else if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (ts.isIdentifier(d.name)) defined.add(d.name.text);
   }
   const used = [];
-  const use = (e, node) => {
-    const root = rootName(e);
-    if (root !== null) used.push({ name: root, line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1 });
-  };
-  const unparen = (e) => {
-    let x = e;
-    while (ts.isParenthesizedExpression(x)) x = x.expression;
-    return x;
-  };
+  const scopes = [];
   const visit = (n) => {
+    if (ts.isIdentifier(n)) {
+      if (!isNameOnly(n) && !scopes.some((sc) => sc.has(n.text))) used.push({ name: n.text, line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1 });
+      return;
+    }
     if (ts.isCallExpression(n)) {
       const callee = unparen(n.expression);
-      if (isFunction(callee)) {
-        for (const a of n.arguments) use(a, a);
-        ts.forEachChild(callee.body, visit);
+      if (isFunctionValue(callee)) {
+        // the wrapper runs at load: its body is load-time code with its own locals; the arguments are read in the enclosing scope
+        scopes.push(localsOf(callee));
+        visit(callee.body);
+        scopes.pop();
         n.arguments.forEach(visit);
         return;
       }
-      if (ts.isPropertyAccessExpression(callee) && callee.expression.getText(sf) === 'Object' && callee.name.text === 'create' && n.arguments.length > 0) {
-        const arg = unparen(n.arguments[0]);
-        if (ts.isPropertyAccessExpression(arg) && arg.name.text === 'prototype') use(arg.expression, n);
-      }
-    } else if (ts.isFunctionDeclaration(n) || isFunction(n) || ts.isMethodDeclaration(n)) {
+    } else if (ts.isFunctionLike(n)) {
       return;
     }
     ts.forEachChild(n, visit);
@@ -58,7 +82,7 @@ export function loadFacts(name, text) {
 }
 
 /**
- * The problems of a bundle made of `parts` (`[{ name, text }]`, in load order): a global used at load by a part, defined by a later
+ * The problems of a bundle made of `parts` (`[{ name, text }]`, in load order): a global read at load by a part, defined by a later
  * part and by none up to its own, as `<name>:<line>: <used> is used while loading but <part> defines it later`.
  */
 export function loadOrderProblems(parts) {

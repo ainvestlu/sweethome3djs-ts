@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, copyFileSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,8 +35,21 @@ test('a name defined in the same part, in no part, or used only inside a functio
   assert.deepEqual(loadOrderProblems([{ name: 'a', text: 'function f() { return Object.create(Base.prototype); }\nvar g = () => Object.create(Base.prototype);\n' }, { name: 'b', text: BASE }]), []);
   assert.deepEqual(loadOrderProblems([{ name: 'a', text: '(function () { Sub.prototype = Object.create(Base.prototype); })();\n' }, { name: 'b', text: BASE }]),
     ['a:1: Base is used while loading but b defines it later in the bundle']);
-  // arguments that are not a name (a namespace's `X || (X = {})`) and an Object.create of something else are not uses
-  assert.deepEqual(loadOrderProblems([{ name: 'a', text: '(function (N) { N.x = 1; })(N || (N = {}));\nvar o = Object.create(null);\nvar p = Object.create(Base);\n' }, { name: 'b', text: 'var N; function Base() {}\n' }]), []);
+  // a namespace's wrapper, a property name, a declaration name, the parameters and locals of a wrapper are not reads of a global
+  assert.deepEqual(loadOrderProblems([{ name: 'a', text: 'var N;\n(function (N) { var Base = 1; N.x = Base; N.Later = 2; })(N || (N = {}));\nvar o = { Later: 1, f: function () { return Later; } };\nvar p = Object.create(null); p.Later = 1;\n' }, { name: 'b', text: 'function Base() {}\nvar Later;\n' }]), []);
+});
+
+test('every identifier read at load counts: a static field `new X()`, a static read, an alias and a top-level new, as tsc and the page files write them (review I1)', () => {
+  const statics = 'var Early = /** @class */ (function () {\n    function Early() {}\n    Early.DEFAULT = new Appearance3D();\n    Early.MODEL = Node3D.READING_MODEL;\n    return Early;\n}());\n';
+  const later = 'function Appearance3D() {}\nvar Node3D = {};\n';
+  assert.deepEqual(loadOrderProblems([{ name: 'compiled', text: statics }, { name: 'later.js', text: later }]), [
+    'compiled:3: Appearance3D is used while loading but later.js defines it later in the bundle',
+    'compiled:4: Node3D is used while loading but later.js defines it later in the bundle']);
+  assert.deepEqual(loadOrderProblems([{ name: 'later.js', text: later }, { name: 'compiled', text: statics }]), []);
+  assert.deepEqual(loadOrderProblems([{ name: 'a', text: 'var B = Base;\n' }, { name: 'b', text: BASE }]), ['a:1: Base is used while loading but b defines it later in the bundle']);
+  assert.deepEqual(loadOrderProblems([{ name: 'a', text: 'var canvas = new Appearance3D();\nfunction late() { return new Appearance3D(); }\n' }, { name: 'b', text: later }]),
+    ['a:1: Appearance3D is used while loading but b defines it later in the bundle']);
+  assert.deepEqual(loadOrderProblems([{ name: 'a', text: 'var x = (() => Base)();\n' }, { name: 'b', text: BASE }]), ['a:1: Base is used while loading but b defines it later in the bundle']);
 });
 
 test('loadFacts reads the top-level declarations: functions, classes and variables', () => {
@@ -44,18 +57,32 @@ test('loadFacts reads the top-level declarations: functions, classes and variabl
   assert.deepEqual([...defined].sort(), ['C', 'a', 'b', 'f']);
 });
 
-test('bin/lib/build-dist.mjs refuses the build with a converted file that extends a class a later file defines, naming both, and leaves sh3djs/dist alone', () => {
+test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class a later file defines, naming both; it runs in a scratch copy, so the real sh3djs/dist is never at stake', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
   const tmp = mkdtempSync(join(tmpdir(), 'load-order-'));
   try {
+    // the script's ROOT is two folders above it: a copy of the script and of the check, with the sources and tools linked
+    mkdirSync(join(tmp, 'bin/lib'), { recursive: true });
+    mkdirSync(join(tmp, 'sh3djs'));
     mkdirSync(join(tmp, 'out'));
-    writeFileSync(join(tmp, 'core.js'), 'var Early = (function (_super) {\n    return _super;\n}(CoreTools));\n');
+    for (const f of ['build-dist.mjs', 'load-order.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
+    for (const l of ['node_modules', 'licenses']) symlinkSync(join(root, l), join(tmp, l));
+    for (const l of ['src', 'lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
+    const script = join(tmp, 'bin/lib/build-dist.mjs');
     writeFileSync(join(tmp, 'zip.js'), 'var z = 1;\n');
-    const stamp = () => statSync(join(root, 'sh3djs/dist/lib/sweethome3d.min.js')).mtimeMs;
-    const before = stamp();
-    const r = spawnSync(process.execPath, [join(root, 'bin/lib/build-dist.mjs'), join(tmp, 'core.js'), join(tmp, 'zip.js'), join(tmp, 'out')], { encoding: 'utf8' });
+    const run = (core) => {
+      writeFileSync(join(tmp, 'core.js'), core);
+      rmSync(join(tmp, 'out'), { recursive: true });
+      mkdirSync(join(tmp, 'out'));
+      return spawnSync(process.execPath, [script, join(tmp, 'core.js'), join(tmp, 'zip.js'), join(tmp, 'out')], { encoding: 'utf8' });
+    };
+    let r = run('var Early = (function (_super) {\n    return _super;\n}(CoreTools));\n');
     assert.equal(r.status, 1);
     assert.match(r.stderr, /the compiled logic project:3: CoreTools is used while loading but src\/CoreTools\.js defines it later in the bundle/);
-    assert.equal(stamp(), before);
+    assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
+    r = run('var Early = (function () {\n    function Early() {}\n    Early.CACHE = new CoreTools();\n    return Early;\n}());\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the compiled logic project:3: CoreTools is used while loading/);
+    assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
   } finally { rmSync(tmp, { recursive: true }); }
 });

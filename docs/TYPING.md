@@ -49,14 +49,14 @@ diagnostics of listed files (`node bin/lib/strict-check.mjs --check`). `bin/chec
 longer exists in the core. `--check` also fails a listed file that holds an `any` (the keyword count of `bin/lib/count-any.mjs`, the one the ratchet makes; V3-T7-F1): `tsc --strict` accepts an explicit `any`, and a JSweet idiom (V3-T7-F3: a `/* word */` method marker such as `/* contains */` or `/* floatValue */`, a numbered `for(let index1` loop, a `$java_` name; `<any>` and `getSubList<any>` are `any`s; V4-T9-F3 added doubled loop braces, `let array<n> = ` wrappers, `push.apply`, `new Number(`, and a null test before `instanceof` on the same expression, a dead one on a zero-argument call included; AP-T4 added the typed JSDoc tags of JSweet's output, `@param {` and `@return {` (a type in the tag, `{@link X}` excepted), and `@private`: the types live in the signature and `private` is the keyword; AP-T5 added the typed tags in every spelling, the tags `@class`, `@extends`, `@enum`, `@property` and `@type`, a keyword glued to its parenthesis, trailing whitespace, the class registrations that are not `public static readonly` in the class body, and, by the checker (`styleProblems`), a method without a return type, `Array<T>`, a local annotation its initializer already has, a negated equality, a strict null test, a truthiness test of a value that can be null, a function called at once, a one-return block lambda, a single-quoted string that holds no double quote and a TypeScript parameter property; all 111 files are judged alike, PlanController.ts included, since batch 3 of the audit pass's fix wave). A shallow clone is refused (its cut history would let a file that left the list before the cut pass):
 `git fetch --unshallow` first. The list starts empty and begins its history at the commit that created it.
 
-**Page `.ts` files** (`sh3djs/src/*.ts`, the converted page code; P1-T2). `--check` also refuses: a page file on disk that no
+**Page `.ts` files** (under `sh3djs/src/`, subfolders included, `core/` apart; the converted page code; P1-T2). `--check` also refuses: a page file on disk that no
 `sh3djs/tsconfig*.json` lists, or one listed twice (in a list or in two projects); a page file of the logic project that is not on the
 strict list (it is strict from its birth); and, in every page file, an `any`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
-`style=` inside a string or template literal, `setAttribute("style", ...)`, `alert(`, `confirm(`, `prompt(`, `eval(` and
-`new Function(`, each as `path:line: <ban>` (the page runs under a Content-Security-Policy without inline style or script). The core
+`style=` inside a string or template literal, `setAttribute("style", ...)` or an `on*` attribute, an object key `innerHTML:`, `alert(`, `confirm(`, `prompt(`, `eval(`, `Function(`, a string
+timeout and `document.write`, each as `path:line: <ban>` (the page runs under a Content-Security-Policy without inline style or script). The core
 keeps its own idiom table; these bans are for page files only. `bin/lib/build-dist.mjs` also refuses a bundle in which a part
-uses at load a global that a later part defines (`bin/lib/load-order.mjs`: the argument of a function called at once, which is tsc's
-`extends`, and `Object.create(X.prototype)`, read from the code).
+reads at load a global that a later part defines (`bin/lib/load-order.mjs`: every identifier read at the top level and in a wrapper called at once, which
+covers `extends`, `Object.create(X.prototype)`, static `new X()` and static reads, and aliases).
 
 ## Known limits of the declarations
 

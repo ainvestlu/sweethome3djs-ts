@@ -461,6 +461,15 @@ test('pageBanProblems: each ban of a page .ts file is one problem with its file 
     'prompt("x");': /:2: prompt\(\)/,
     'eval("1");': /:2: eval\(\)/,
     'new Function("return 1");': /:2: new Function\(\)/,
+    'Function("return 1")();': /:2: Function\(\)/,
+    'Object.assign(el, { innerHTML: html });': /:2: innerHTML as an object key/,
+    'Object.assign(el, { "outerHTML": html });': /:2: outerHTML as an object key/,
+    'Object.assign(el, { insertAdjacentHTML });': /:2: insertAdjacentHTML as an object key/,
+    'globalThis["alert"]("x");': /:2: alert\(\)/,
+    '(window as Window).confirm("x");': /:2: confirm\(\)/,
+    'setTimeout("go()", 10);': /:2: setTimeout\(\) of a string/,
+    'document.write("x");': /:2: document\.write\(\)/,
+    'el.setAttribute("onclick", "go()");': /:2: setAttribute\("onclick"\)/,
   };
   for (const [code, expected] of Object.entries(bans)) {
     const { root } = tree({ [PAGE]: `var ok = 1;\n${code}\n` });
@@ -470,7 +479,7 @@ test('pageBanProblems: each ban of a page .ts file is one problem with its file 
       assert.match(problems[0], expected, code);
     } finally { rmSync(root, { recursive: true }); }
   }
-  const clean = 'var s = "style is a word";\nvar t = `a ${1} style`;\nelement.setAttribute("class", "x");\nelement.textContent = "x";\nvar c = new Date();\nfoo.alert(1);\nvar u: unknown = 1;\n';
+  const clean = 'var s = "style is a word";\nvar t = `a ${1} style`;\nelement.setAttribute("class", "x");\nelement.textContent = "x";\nvar c = new Date();\nfoo.alert(1);\nsetTimeout(() => 1, 1);\nel.setAttribute(name, \'y\');\nvar o = { innerText: 1 };\nvar u: unknown = 1;\n';
   const { root } = tree({ [PAGE]: clean, [GOOD]: 'var a: any = 1;\nelement.innerHTML = "";\n' });
   try {
     assert.deepEqual(pageBanProblems(root, [PAGE]), []);
@@ -478,17 +487,22 @@ test('pageBanProblems: each ban of a page .ts file is one problem with its file 
   } finally { rmSync(root, { recursive: true }); }
 });
 
-test('--check fails on a page .ts file with an innerHTML, an any or a style string, naming the file and the line, and on one not on the strict list (P1-T2)', () => {
-  const { root, put } = tree({ [PAGE]: 'var a = 1;\nvar el = document.body;\nel.innerHTML = "";\n', [GOOD]: 'var g = 1;\n' });
+test('--check, spawned, fails on a page .ts file with an any, an innerHTML, a style string and an alert, naming the file and the line, and on one not on the strict list (P1-T2)', () => {
+  const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var g = 1;\n' });
   try {
     put(LIST_PATH, JSON.stringify([PAGE]));
     const run = () => spawnSync(process.execPath, [SCRIPT, '--check', root], { encoding: 'utf8' });
-    let r = run();
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /^sh3djs\/src\/Page\.ts:3: innerHTML /m);
+    for (const [code, expected] of [['var x: any = 1;', /:3: any /], ['document.body.innerHTML = "";', /:3: innerHTML /],
+      ['var s = "<b style=\'x\'>";', /:3: style= in a string/], ['alert("x");', /:3: alert\(\)/]]) {
+      put(PAGE, `var a = 1;\nvar el = document.body;\n${code}\n`);
+      const r = run();
+      assert.equal(r.status, 1, code);
+      assert.match(r.stderr, expected, code);
+      assert.match(r.stderr, /^sh3djs\/src\/Page\.ts:3: /m, code);
+    }
     put(PAGE, 'var a = 1;\n');
     put(LIST_PATH, '[]');
-    r = run();
+    const r = run();
     assert.equal(r.status, 1);
     assert.match(r.stderr, /Page\.ts: a page \.ts file of the logic project that is not on sh3djs\/strict-files\.json/);
     put(LIST_PATH, JSON.stringify([PAGE]));
@@ -508,7 +522,10 @@ test('projectProblems: a page .ts file in no project and one listed twice (in a 
     assert.deepEqual(projectProblems(root), []);
     put('sh3djs/src/Lonely.ts', 'var c = 1;\n');
     put('sh3djs/src/page.d.ts', 'declare var d: number;\n');
-    assert.deepEqual(projectProblems(root), ['sh3djs/src/Lonely.ts: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)']);
+    put('sh3djs/src/view/Deep.ts', 'var e = 1;\n');
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Lonely.ts: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)',
+      'sh3djs/src/view/Deep.ts: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)']);
+    rmSync(join(root, 'sh3djs/src/view'), { recursive: true });
     put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/core/model/Good.ts', 'src/Page.ts', 'src/Lonely.ts', 'src/Page.ts', 'src/page.d.ts'] }));
     assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.logic.json): a page file is in one project, once']);
     put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/core/model/Good.ts', 'src/Page.ts', 'src/Lonely.ts'] }));
