@@ -693,6 +693,70 @@ namespace sun.awt.geom {
             return 0;
         }
 
+        /**
+         * Records in <code>c</code> the part of this curve that lies to the left of the right side of the rectangle <code>c</code> stands for,
+         * and tells whether the curve enters the rectangle itself.
+         */
+        public accumulateCrossings(c: Crossings): boolean {
+            const xhi = c.getXHi();
+            if (this.getXMin() >= xhi) {
+                return false;
+            }
+            const xlo = c.getXLo();
+            const ylo = c.getYLo();
+            const yhi = c.getYHi();
+            const y0 = this.getYTop();
+            const y1 = this.getYBot();
+            let tstart: number;
+            let ystart: number;
+            let tend: number;
+            let yend: number;
+            if (y0 < ylo) {
+                if (y1 <= ylo) {
+                    return false;
+                }
+                ystart = ylo;
+                tstart = this.TforY(ylo);
+            } else {
+                if (y0 >= yhi) {
+                    return false;
+                }
+                ystart = y0;
+                tstart = 0;
+            }
+            if (y1 > yhi) {
+                yend = yhi;
+                tend = this.TforY(yhi);
+            } else {
+                yend = y1;
+                tend = 1;
+            }
+            let hitLo = false;
+            let hitHi = false;
+            while (true) {
+                const x = this.XforT(tstart);
+                if (x < xhi) {
+                    if (hitHi || x > xlo) {
+                        return true;
+                    }
+                    hitLo = true;
+                } else {
+                    if (hitLo) {
+                        return true;
+                    }
+                    hitHi = true;
+                }
+                if (tstart >= tend) {
+                    break;
+                }
+                tstart = this.nextVertical(tstart, tend);
+            }
+            if (hitLo) {
+                c.record(ystart, yend, this.direction);
+            }
+            return false;
+        }
+
         /** Enlarges the rectangle to hold this curve. */
         public abstract enlarge(r: Rectangle2D): void;
 

@@ -14,7 +14,7 @@
 
 - Repo `<repo>`, branch `main`, no remote: never push.
 - Commit identity: `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`, message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- npm versions exact (`--save-exact`): `esbuild` 0.25.12, `@playwright/test` 1.63.0, `typescript` 3.7.4 (Tasks 2–4), then 5.9.3 (Task 5 on; the host application pins 5.9.3).
+- npm versions exact (`--save-exact`): `esbuild` 0.25.12, `@playwright/test` 1.63.0, `typescript` 3.7.4 (Tasks 2–4), then 5.9.3 (Task 5 on).
 - Never run `npx playwright install`. No Docker. No network downloads in the build.
 - Gates after every task: `npm ci`, `bin/build`, `bin/check-build`, `npm run e2e` (all tests pass, no retries/skips/sleeps).
 - `sh3djs/dist/` stays committed and is what `bin/check-build` compares; commit sources and output together.

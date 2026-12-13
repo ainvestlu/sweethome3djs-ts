@@ -39,6 +39,13 @@
     "src/core/lib/stroke/Curve.ts",
     "src/core/lib/stroke/Stroker.ts",
     "src/core/lib/stroke/Dasher.ts",
-    "src/core/lib/stroke/BasicStroke.ts"
+    "src/core/lib/stroke/BasicStroke.ts",
+    "src/core/lib/geom/Edge.ts",
+    "src/core/lib/geom/CurveLink.ts",
+    "src/core/lib/geom/ChainEnd.ts",
+    "src/core/lib/geom/Crossings.ts",
+    "src/core/lib/geom/AreaOp.ts",
+    "src/core/lib/geom/AreaIterator.ts",
+    "src/core/lib/geom/Area.ts"
   ]
 }

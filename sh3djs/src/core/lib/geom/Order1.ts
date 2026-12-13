@@ -133,6 +133,49 @@ namespace sun.awt.geom {
             return t1;
         }
 
+        /** As <code>Curve.accumulateCrossings</code>, for a line, which needs no search for verticals. */
+        public accumulateCrossings(c: Crossings): boolean {
+            const xlo = c.getXLo();
+            const ylo = c.getYLo();
+            const xhi = c.getXHi();
+            const yhi = c.getYHi();
+            if (this.xmin >= xhi) {
+                return false;
+            }
+            let xstart: number;
+            let ystart: number;
+            let xend: number;
+            let yend: number;
+            if (this.y0 < ylo) {
+                if (this.y1 <= ylo) {
+                    return false;
+                }
+                ystart = ylo;
+                xstart = this.XforY(ylo);
+            } else {
+                if (this.y0 >= yhi) {
+                    return false;
+                }
+                ystart = this.y0;
+                xstart = this.x0;
+            }
+            if (this.y1 > yhi) {
+                yend = yhi;
+                xend = this.XforY(yhi);
+            } else {
+                yend = this.y1;
+                xend = this.x1;
+            }
+            if (xstart >= xhi && xend >= xhi) {
+                return false;
+            }
+            if (xstart > xlo || xend > xlo) {
+                return true;
+            }
+            c.record(ystart, yend, this.direction);
+            return false;
+        }
+
         public enlarge(r: java.awt.geom.Rectangle2D): void {
             r.add(this.x0, this.y0);
             r.add(this.x1, this.y1);

@@ -2240,6 +2240,71 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   `Arc2D.Double` lines, where no float rounding takes part (arc lines 405, 415, 416, 417, 429 and so on: `getBounds2D` and the end points). A few hit-test
   lines differ where the unrounded coordinates flip a crossing. No line differs by a thrown exception; `quad-statics` agrees (0 of 14). Task 6
   turns these into numbered defects. Cost: none, a record.
+- **L2-T4-1 (L2-X4), a member of `java.awt.geom.Area` and its helpers that nothing reaches is not ported.** Ported: the constructor (a shape, and the
+  copy of an `Area`), `add`, `subtract`, `intersect`, `exclusiveOr`, `isEmpty`, `isSingular`, `getBounds2D`, `clone`, `transform`,
+  `createTransformedArea`, the four `contains` and the two `intersects` overloads (one method each, L2-T1-2), `getPathIterator(at)` and
+  `getPathIterator(at, flatness)` (the flattened one is the core's main read of an area: `PlanController`, `Object3DBranch`, `Ground3D`,
+  `ModelManager`). The core and the page call `new Area`, `add`, `subtract`, `intersect`, `exclusiveOr`, `isEmpty`, `isSingular`, `getBounds2D`,
+  `transform`, `createTransformedArea`, `contains(x, y)` and the two `getPathIterator`s on an `Area`. **No call site has an `Area` receiver for
+  `contains(x, y, w, h)`, `contains(Point2D)`, `contains(Rectangle2D)` or either `intersects`** (the core's `intersects` receivers are
+  `GeneralPath`, `Path2D.Float`, ellipses and stroked shapes): they, `Crossings`, `findCrossings(curves)` and the three `accumulateCrossings` exist
+  because `java.awt.Shape` (Task 1) requires the members, and are reached only through that contract. Left out, each searched for in
+  `sh3djs/src/core/**/*.ts` (minus `types/` and `lib/`) and `sh3djs/src/*.js` and not found: `Area.reset`, `isRectangular`, `isPolygonal`,
+  `getBounds`, `equals(Area)`; `Edge`'s `getEdgeTag`, `setEdgeTag`, its three-argument constructor and `toString`; `CurveLink`'s `absorb(curve, …)`,
+  `isEmpty`, `getCurve`, `getYBot`; `ChainEnd`'s `getChain`, `getPartner`; `AreaOp`'s `EmptyLinkList` and `EmptyChainList` (the two undefined
+  paddings of `resolveLinks` take their place) and its debugging prints (`Still inside at end of active edge list!`, `Odd number of chains!`, the
+  `if (false)` dumps); `Crossings`' `NonZero`, `findCrossings(PathIterator)`, the `accumulate*` path scanners and `print`. Cost if wrong: add the
+  member, each is a few lines.
+- **L2-T4-2, `Area.getPathIterator(at, flatness)` uses Task 3's `FlatteningPathIterator`** (the ambient declaration of the staged build and the
+  stand-in test went with the merge of main, 2026-12-13); the flattened outlines of 18 shapes under two transforms and three flatness values are
+  pinned in the fixture section `iterator-flat`, printed by OpenJDK 21. Cost if wrong: none, a test.
+- **L2-T4-3, `AreaOp`'s `InternalError("backstepping to … from …")` is not ported, as it cannot run (L2-T2-2).** Java throws it when a comparison
+  leaves `yrange[1] <= yrange[0]` (AreaOp.java:303-306). At the start of a band `yrange[1] > yrange[0]`: the band's first edge has `yBot > y`, the
+  next top is greater than `y` (AreaOp.java:263-270) and the new edges start at `y`. Every later write keeps it above `yrange[0]` or throws first:
+  `Curve.compareTo` (the throw at :997-1001, the assignment at :1003, the guarded assignments at :1073-1076, :1113-1127 and :1293),
+  `Order1.compareTo` (:224-230, :280-289; a NaN intersection fails both tests and writes nothing) and `Edge`'s cache (it lowers `yrange[1]` to
+  `lastLimit` only when `yrange[0] < lastLimit`). Cost if wrong: a comparison that leaves an empty range goes on, where Java throws; found
+  nowhere in 150 000 random operations, 140 000 of which threw other exceptions.
+- **L2-T4-4, one dead Java branch is not ported:** `Crossings.EvenOdd.record`'s swap `if (ylh > yhl)`. After the leading ranges are skipped,
+  `ystart <= yrhi` holds at every step (the ranges are sorted and disjoint and `ystart` only takes the later of two values), so `ylh <= yhl`. 600 random
+  runs of `record` against Java (section `crossings-record`) and 20 000 random areas never reach it. Cost if wrong: a wrong range list for a record
+  that overlaps no range, which Java would swap.
+- **L2-T4-5, `Crossings.EvenOdd.record` is also tested on its own** (section `crossings-record`, 600 runs of 1 to 7 ranges, the `limit` and the
+  `yranges` read back by reflection: the regeneration command opens `sun.awt.geom`), because the area operations reach few of its branches.
+  Cost if wrong: none, a test.
+- **L2-T4-6, the fixture is printed with the fdlibm `Math.cos`** (`-XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_dcos`): HotSpot's x86
+  `Math.cos` intrinsic differs from StrictMath's (V8's `Math.cos`) in the last bit for about 3 % of the arguments, and `Order3.TforY`'s cubic solver
+  calls it (a cubic control point of the `chain` section differed by 3 ulp). `Math.pow` stays HotSpot's: V8's `pow` agrees with it where fdlibm's does
+  not (18 of 20 000 random arguments against 11 %). The same flags as item 49. Cost if wrong: a fixture printed by another CPU's intrinsic
+  fails the area tests in the last bit; regenerate with the flags.
+- **L2-T4-7, `Curve.accumulateCrossings`, `Order0.accumulateCrossings` and `Order1.accumulateCrossings` are added** to Task 2's files (the
+  Crossings of `Area.contains`/`intersects` call them; Task 2 left them out under L2-X4 because nothing reached them then). The merge with Task 2's
+  files touches only those three methods. Cost if wrong: a conflict at the merge, resolved by keeping both.
+- **L2-T4-8, the `InternalError("Odd number of new curves!")` is ported; the other throws and prints of the sweep are not.** An even-odd or
+  non-zero path with two or more contours broken by a NaN `y` leaves one stray edge per contour, the band ends "still inside" and has an odd
+  number of links: Java throws `Odd number of new curves!` (AreaOp.java:470) where an unported port fails with a `TypeError` (3 330 of 4 000 random
+  NaN-`y` operations). The fixture has five such shapes (`nan2n`, `nan2e`, `nan3n`, `nan3e`, `nanstray`), alone and in every operation (104 lines
+  of the fixture are the throw). Not ported, as nothing reaches them (L2-T2-2): `Odd number of chains!` (AreaOp.java:442, :481; the links of a band
+  are even, each pairing of links or chains changes the chain count by 0 or 2, so it stays even; 0 in 150 000 random NaN operations, where "new
+  curves" threw 139 741 times); `CurveLink`'s two `bad curvelink` throws (`yend` is at most every active edge's `yBot`, because `yrange[1]`
+  starts at an edge's `yBot` or the next top and each comparison lowers it to at most both `yBot`s); `ChainEnd.linkTo`'s two throws (the links of a
+  band alternate ENTER and EXIT under every classifier); and `Area.transform`'s `NullPointerException("transform must not be null")` (the
+  parameter's type excludes null; nothing passes one). Cost if wrong: a `TypeError` where Java throws `InternalError` or `NullPointerException`
+  for an input none of the fixture, the fuzz or the page produces.
+- **L2-T4-9 (the controller's), the edge sort is `Array.prototype.sort`, not a port of `java.util.TimSort`.** Java's `Arrays.sort` (TimSort, from 32
+  elements on) and V8's sort agree on every finite outline (0 of 20 000 random integer-polygon operations differ: a consistent comparator makes any
+  stable sort give one order; the fixture's `zig` and `zag`, of more than 32 edges, pin it, and a test checks their size). They differ only with a NaN
+  `x`: the comparator is then inconsistent and the two sorts order the edges differently (155 of about 3 000 random NaN-`x` operations, from 32 edges
+  on; one case in 4 000 makes Java throw `IllegalArgumentException: Comparison method violates its general contract!`, which ours never does).
+  Cost if wrong: such outlines (a NaN coordinate in a plan) differ from Java's, and porting TimSort with its own Java-pinned tests is the fix.
+- **L2-T4-10, what the L2-E record of Task 4 shows** (`L2E_OUT=<file> node --test --test-name-pattern=L2-E tests/unit/core/lib/geom-area.test.mjs`:
+  584 of 6584 lines differ, the list and the causes in the task's workspace, `task-4-l2e-differences.txt`): 531 lines come from `fairlyClose` (`1.0E-10`
+  in geom.js, `1E-8` in JDK 21, the same finding as L2-T2-6: with it patched the record drops to 53 lines); 26 from `AreaOp.pruneEdges`, which
+  returns its list of `Edge`s where Java returns an empty list when fewer than 2 edges remain (an area built on a NaN coordinate then holds an
+  `Edge` and the next call fails with `... is not a function`); **27 from `MAX_LINK_COUNT`**: JDK 21 consumes the subcurves mid-sweep once 1 024
+  links have built up (AreaOp.java:410-416), which geom.js, converted from JDK 8, lacks (setting `AreaOp.MAX_LINK_COUNT = Infinity` on ours makes
+  exactly those 27 lines differ from the fixture, and all 27 are among the 53 left with `fairlyClose` patched). Task 6 turns them into numbered
+  defects. Cost: none, a record.
 
 - **L2-T5-1 (L2-X4), what of Java's stroking is not ported.** Searched in the core, the page (`sh3djs/src/*.js`: `graphics2d.js`, `PlanComponent.js`, `ShapeTools.js`,
   `Polyline3D.js`, `JSViewFactory.js`) and `Polyline.ts`: the page calls `BasicStroke` with 1, 3 or 6 arguments, the six constants, `createStrokedShape`, `getLineWidth`,
