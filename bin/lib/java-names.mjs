@@ -63,11 +63,16 @@ export function familyOf(name) {
   return 'other';
 }
 
+/** The family of the `lib/` folder that holds a file (`decimal` belongs to the undo family's task), or null for a file outside `lib/`. */
+const folderFamily = (path) => {
+  const folder = /^sh3djs\/src\/core\/lib\/(\w+)\//.exec(path);
+  return folder ? ({ geom: 'geom', stroke: 'stroke', undo: 'undo', decimal: 'undo' }[folder[1]] ?? null) : null;
+};
+
 /** The family of a reference: by its name, except a namespace declaration, which belongs to the family of the `lib/` folder that holds the file (`namespace sun.awt.geom` is in both geom and stroke). */
 export function refFamily(r) {
   if (r.kind !== 'namespace') return familyOf(r.name);
-  const folder = /^sh3djs\/src\/core\/lib\/(\w+)\//.exec(r.path);
-  return folder ? ({ geom: 'geom', stroke: 'stroke', undo: 'undo', decimal: 'undo' }[folder[1]] ?? familyOf(r.name)) : familyOf(r.name);
+  return folderFamily(r.path) ?? familyOf(r.name);
 }
 
 /** The chain cut at the declaration: after the first segment that starts with a capital (`java.awt.geom.Area`, not `.Area.SEG_CLOSE`). */
@@ -159,7 +164,7 @@ export function libraryDeclarations(root, names) {
   const javaOfFamily = (family) => new Map(Object.entries(names).filter(([java]) => familyOf(java) === family).map(([java, name]) => [name, java]));
   for (const f of javaNameFiles(root)) {
     if (!FLATTENED_DIRS.some((d) => f.startsWith(d))) continue;
-    const javaOf = javaOfFamily(/lib\/(\w+)\//.exec(f)[1] === 'decimal' ? 'undo' : /lib\/(\w+)\//.exec(f)[1]);
+    const javaOf = javaOfFamily(folderFamily(f));
     const seen = new Set(); // one file declares a name once (a class and its merged namespace); two files declaring it are two declarations
     const sf = ts.createSourceFile(f, readFileSync(join(root, f), 'utf8'), ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
     const declare = (name, path) => { const q = path.length === 0 && javaOf.has(name) && javaOf.get(name) !== name ? javaOf.get(name) : [...path, name].join('.'); if (!seen.has(q)) { seen.add(q); out.set(f + ' ' + q, { file: f, qualified: q, name }); } };

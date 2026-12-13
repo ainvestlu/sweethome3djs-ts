@@ -29,11 +29,11 @@
  * and count how many times a path crosses a point's ray or a rectangle's shadow.
  */
 
-/** The eight bytes <code>Curve.ulp</code> reads the exponent of a double from. */
-const ULP_BITS = new DataView(new ArrayBuffer(8));
-
 abstract class AreaCurve {
     public static readonly __class: string = "sun.awt.geom.Curve";
+
+    /** The eight bytes <code>AreaCurve.ulp</code> reads the exponent of a double from. */
+    private static readonly ULP_BITS: DataView = new DataView(new ArrayBuffer(8));
 
     /** The direction of a curve the outline runs down (its Y grows from its start to its end). */
     public static readonly INCREASING: number = 1;
@@ -538,8 +538,8 @@ abstract class AreaCurve {
         if (v < 2.2250738585072014E-308) {
             return 4.9E-324;
         }
-        ULP_BITS.setFloat64(0, v);
-        return Math.pow(2, ((ULP_BITS.getUint32(0) >>> 20) & 0x7ff) - 1023 - 52);
+        AreaCurve.ULP_BITS.setFloat64(0, v);
+        return Math.pow(2, ((AreaCurve.ULP_BITS.getUint32(0) >>> 20) & 0x7ff) - 1023 - 52);
     }
 
     /**

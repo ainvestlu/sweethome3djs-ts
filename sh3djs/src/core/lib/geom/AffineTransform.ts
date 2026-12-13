@@ -27,29 +27,29 @@
  * A 2D affine transform: the matrix [m00 m01 m02; m10 m11 m12] with a state, which of its terms are not the identity's, that picks the
  * shortest arithmetic for each operation. The arithmetic is Java's, term by term, so that every double agrees bit for bit.
  */
-/** The state of a transform: which of translation, scale and shear the matrix applies. */
-const APPLY_IDENTITY = 0;
-const APPLY_TRANSLATE = 1;
-const APPLY_SCALE = 2;
-const APPLY_SHEAR = 4;
-const HI_SHIFT = 3;
-
-/** The state a quarter turn gives, by the state before it. */
-const ROT90_CONVERSION: number[] = [
-    APPLY_SHEAR,
-    APPLY_SHEAR | APPLY_TRANSLATE,
-    APPLY_SHEAR,
-    APPLY_SHEAR | APPLY_TRANSLATE,
-    APPLY_SCALE,
-    APPLY_SCALE | APPLY_TRANSLATE,
-    APPLY_SHEAR | APPLY_SCALE,
-    APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE
-];
-
 class AffineTransform {
     public static readonly __class: string = "java.awt.geom.AffineTransform";
 
     public static readonly __interfaces: string[] = ["java.lang.Cloneable", "java.io.Serializable"];
+
+    /** The state of a transform: which of translation, scale and shear the matrix applies. */
+    private static readonly APPLY_IDENTITY: number = 0;
+    private static readonly APPLY_TRANSLATE: number = 1;
+    private static readonly APPLY_SCALE: number = 2;
+    private static readonly APPLY_SHEAR: number = 4;
+    private static readonly HI_SHIFT: number = 3;
+
+    /** The state a quarter turn gives, by the state before it. */
+    private static readonly ROT90_CONVERSION: number[] = [
+        AffineTransform.APPLY_SHEAR,
+        AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE,
+        AffineTransform.APPLY_SHEAR,
+        AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE,
+        AffineTransform.APPLY_SCALE,
+        AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE,
+        AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE,
+        AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE
+    ];
 
     private m00: number;
 
@@ -70,7 +70,7 @@ class AffineTransform {
         if (args.length === 0) {
             this.m00 = this.m11 = 1.0;
             this.m10 = this.m01 = this.m02 = this.m12 = 0.0;
-            this.state = APPLY_IDENTITY;
+            this.state = AffineTransform.APPLY_IDENTITY;
         } else if (args.length === 1) {
             const transform = args[0];
             this.m00 = transform.m00;
@@ -87,7 +87,7 @@ class AffineTransform {
             this.m11 = args[3];
             this.m02 = args[4];
             this.m12 = args[5];
-            this.state = APPLY_IDENTITY;
+            this.state = AffineTransform.APPLY_IDENTITY;
             this.updateState();
         }
     }
@@ -118,18 +118,18 @@ class AffineTransform {
         if (this.m01 === 0.0 && this.m10 === 0.0) {
             if (this.m00 === 1.0 && this.m11 === 1.0) {
                 if (this.m02 === 0.0 && this.m12 === 0.0) {
-                    this.state = APPLY_IDENTITY;
+                    this.state = AffineTransform.APPLY_IDENTITY;
                 } else {
-                    this.state = APPLY_TRANSLATE;
+                    this.state = AffineTransform.APPLY_TRANSLATE;
                 }
             } else {
-                this.state = this.m02 === 0.0 && this.m12 === 0.0 ? APPLY_SCALE : APPLY_SCALE | APPLY_TRANSLATE;
+                this.state = this.m02 === 0.0 && this.m12 === 0.0 ? AffineTransform.APPLY_SCALE : AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE;
             }
         } else {
             if (this.m00 === 0.0 && this.m11 === 0.0) {
-                this.state = this.m02 === 0.0 && this.m12 === 0.0 ? APPLY_SHEAR : APPLY_SHEAR | APPLY_TRANSLATE;
+                this.state = this.m02 === 0.0 && this.m12 === 0.0 ? AffineTransform.APPLY_SHEAR : AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE;
             } else {
-                this.state = this.m02 === 0.0 && this.m12 === 0.0 ? APPLY_SHEAR | APPLY_SCALE : APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE;
+                this.state = this.m02 === 0.0 && this.m12 === 0.0 ? AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE : AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE;
             }
         }
     }
@@ -167,60 +167,60 @@ class AffineTransform {
     /** Concatenates a translation by (tx, ty) to this transform. */
     public translate(tx: number, ty: number): void {
         switch (this.state) {
-        case APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             this.m02 = tx * this.m00 + ty * this.m01 + this.m02;
             this.m12 = tx * this.m10 + ty * this.m11 + this.m12;
             if (this.m02 === 0.0 && this.m12 === 0.0) {
-                this.state = APPLY_SHEAR | APPLY_SCALE;
+                this.state = AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE;
             }
             return;
-        case APPLY_SHEAR | APPLY_SCALE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
             this.m02 = tx * this.m00 + ty * this.m01;
             this.m12 = tx * this.m10 + ty * this.m11;
             if (this.m02 !== 0.0 || this.m12 !== 0.0) {
-                this.state = APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE;
+                this.state = AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE;
             }
             return;
-        case APPLY_SHEAR | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
             this.m02 = ty * this.m01 + this.m02;
             this.m12 = tx * this.m10 + this.m12;
             if (this.m02 === 0.0 && this.m12 === 0.0) {
-                this.state = APPLY_SHEAR;
+                this.state = AffineTransform.APPLY_SHEAR;
             }
             return;
-        case APPLY_SHEAR:
+        case AffineTransform.APPLY_SHEAR:
             this.m02 = ty * this.m01;
             this.m12 = tx * this.m10;
             if (this.m02 !== 0.0 || this.m12 !== 0.0) {
-                this.state = APPLY_SHEAR | APPLY_TRANSLATE;
+                this.state = AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE;
             }
             return;
-        case APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             this.m02 = tx * this.m00 + this.m02;
             this.m12 = ty * this.m11 + this.m12;
             if (this.m02 === 0.0 && this.m12 === 0.0) {
-                this.state = APPLY_SCALE;
+                this.state = AffineTransform.APPLY_SCALE;
             }
             return;
-        case APPLY_SCALE:
+        case AffineTransform.APPLY_SCALE:
             this.m02 = tx * this.m00;
             this.m12 = ty * this.m11;
             if (this.m02 !== 0.0 || this.m12 !== 0.0) {
-                this.state = APPLY_SCALE | APPLY_TRANSLATE;
+                this.state = AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE;
             }
             return;
-        case APPLY_TRANSLATE:
+        case AffineTransform.APPLY_TRANSLATE:
             this.m02 = tx + this.m02;
             this.m12 = ty + this.m12;
             if (this.m02 === 0.0 && this.m12 === 0.0) {
-                this.state = APPLY_IDENTITY;
+                this.state = AffineTransform.APPLY_IDENTITY;
             }
             return;
-        case APPLY_IDENTITY:
+        case AffineTransform.APPLY_IDENTITY:
             this.m02 = tx;
             this.m12 = ty;
             if (tx !== 0.0 || ty !== 0.0) {
-                this.state = APPLY_TRANSLATE;
+                this.state = AffineTransform.APPLY_TRANSLATE;
             }
             return;
         }
@@ -233,9 +233,9 @@ class AffineTransform {
         m0 = this.m10;
         this.m10 = this.m11;
         this.m11 = -m0;
-        let state = ROT90_CONVERSION[this.state];
-        if ((state & (APPLY_SHEAR | APPLY_SCALE)) === APPLY_SCALE && this.m00 === 1.0 && this.m11 === 1.0) {
-            state -= APPLY_SCALE;
+        let state = AffineTransform.ROT90_CONVERSION[this.state];
+        if ((state & (AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE)) === AffineTransform.APPLY_SCALE && this.m00 === 1.0 && this.m11 === 1.0) {
+            state -= AffineTransform.APPLY_SCALE;
         }
         this.state = state;
     }
@@ -244,13 +244,13 @@ class AffineTransform {
         this.m00 = -this.m00;
         this.m11 = -this.m11;
         const state = this.state;
-        if ((state & APPLY_SHEAR) !== 0) {
+        if ((state & AffineTransform.APPLY_SHEAR) !== 0) {
             this.m01 = -this.m01;
             this.m10 = -this.m10;
         } else if (this.m00 === 1.0 && this.m11 === 1.0) {
-            this.state = state & ~APPLY_SCALE;
+            this.state = state & ~AffineTransform.APPLY_SCALE;
         } else {
-            this.state = state | APPLY_SCALE;
+            this.state = state | AffineTransform.APPLY_SCALE;
         }
     }
 
@@ -261,9 +261,9 @@ class AffineTransform {
         m0 = this.m10;
         this.m10 = -this.m11;
         this.m11 = m0;
-        let state = ROT90_CONVERSION[this.state];
-        if ((state & (APPLY_SHEAR | APPLY_SCALE)) === APPLY_SCALE && this.m00 === 1.0 && this.m11 === 1.0) {
-            state -= APPLY_SCALE;
+        let state = AffineTransform.ROT90_CONVERSION[this.state];
+        if ((state & (AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE)) === AffineTransform.APPLY_SCALE && this.m00 === 1.0 && this.m11 === 1.0) {
+            state -= AffineTransform.APPLY_SCALE;
         }
         this.state = state;
     }
@@ -304,39 +304,39 @@ class AffineTransform {
     public scale(sx: number, sy: number): void {
         let state = this.state;
         switch (state) {
-        case APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
-        case APPLY_SHEAR | APPLY_SCALE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
             this.m00 *= sx;
             this.m11 *= sy;
             // falls through
-        case APPLY_SHEAR | APPLY_TRANSLATE:
-        case APPLY_SHEAR:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR:
             this.m01 *= sy;
             this.m10 *= sx;
             if (this.m01 === 0 && this.m10 === 0) {
-                state &= APPLY_TRANSLATE;
+                state &= AffineTransform.APPLY_TRANSLATE;
                 if (this.m00 === 1.0 && this.m11 === 1.0) {
                 } else {
-                    state |= APPLY_SCALE;
+                    state |= AffineTransform.APPLY_SCALE;
                 }
                 this.state = state;
             }
             return;
-        case APPLY_SCALE | APPLY_TRANSLATE:
-        case APPLY_SCALE:
+        case AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SCALE:
             this.m00 *= sx;
             this.m11 *= sy;
             if (this.m00 === 1.0 && this.m11 === 1.0) {
-                this.state = state &= APPLY_TRANSLATE;
+                this.state = state &= AffineTransform.APPLY_TRANSLATE;
             } else {
             }
             return;
-        case APPLY_TRANSLATE:
-        case APPLY_IDENTITY:
+        case AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_IDENTITY:
             this.m00 = sx;
             this.m11 = sy;
             if (sx !== 1.0 || sy !== 1.0) {
-                this.state = state | APPLY_SCALE;
+                this.state = state | AffineTransform.APPLY_SCALE;
             }
             return;
         }
@@ -346,8 +346,8 @@ class AffineTransform {
     public shear(shx: number, shy: number): void {
         const state = this.state;
         switch (state) {
-        case APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
-        case APPLY_SHEAR | APPLY_SCALE: {
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE: {
             let m0 = this.m00;
             let m1 = this.m01;
             this.m00 = m0 + m1 * shy;
@@ -359,28 +359,28 @@ class AffineTransform {
             this.updateState();
             return;
         }
-        case APPLY_SHEAR | APPLY_TRANSLATE:
-        case APPLY_SHEAR:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR:
             this.m00 = this.m01 * shy;
             this.m11 = this.m10 * shx;
             if (this.m00 !== 0.0 || this.m11 !== 0.0) {
-                this.state = state | APPLY_SCALE;
+                this.state = state | AffineTransform.APPLY_SCALE;
             }
             return;
-        case APPLY_SCALE | APPLY_TRANSLATE:
-        case APPLY_SCALE:
+        case AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SCALE:
             this.m01 = this.m00 * shx;
             this.m10 = this.m11 * shy;
             if (this.m01 !== 0.0 || this.m10 !== 0.0) {
-                this.state = state | APPLY_SHEAR;
+                this.state = state | AffineTransform.APPLY_SHEAR;
             }
             return;
-        case APPLY_TRANSLATE:
-        case APPLY_IDENTITY:
+        case AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_IDENTITY:
             this.m01 = shx;
             this.m10 = shy;
             if (this.m01 !== 0.0 || this.m10 !== 0.0) {
-                this.state = state | APPLY_SCALE | APPLY_SHEAR;
+                this.state = state | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_SHEAR;
             }
             return;
         }
@@ -395,9 +395,9 @@ class AffineTransform {
         this.m02 = tx;
         this.m12 = ty;
         if (tx !== 0.0 || ty !== 0.0) {
-            this.state = APPLY_TRANSLATE;
+            this.state = AffineTransform.APPLY_TRANSLATE;
         } else {
-            this.state = APPLY_IDENTITY;
+            this.state = AffineTransform.APPLY_IDENTITY;
         }
     }
 
@@ -408,17 +408,17 @@ class AffineTransform {
         let cos: number;
         if (sin === 1.0 || sin === -1.0) {
             cos = 0.0;
-            this.state = APPLY_SHEAR;
+            this.state = AffineTransform.APPLY_SHEAR;
         } else {
             cos = Math.cos(theta);
             if (cos === -1.0) {
                 sin = 0.0;
-                this.state = APPLY_SCALE;
+                this.state = AffineTransform.APPLY_SCALE;
             } else if (cos === 1.0) {
                 sin = 0.0;
-                this.state = APPLY_IDENTITY;
+                this.state = AffineTransform.APPLY_IDENTITY;
             } else {
-                this.state = APPLY_SHEAR | APPLY_SCALE;
+                this.state = AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE;
             }
         }
         this.m00 = cos;
@@ -432,7 +432,7 @@ class AffineTransform {
             this.m02 = args[1] * oneMinusCos + args[2] * sin;
             this.m12 = args[2] * oneMinusCos - args[1] * sin;
             if (this.m02 !== 0.0 || this.m12 !== 0.0) {
-                this.state |= APPLY_TRANSLATE;
+                this.state |= AffineTransform.APPLY_TRANSLATE;
             }
         }
     }
@@ -446,9 +446,9 @@ class AffineTransform {
         this.m02 = 0.0;
         this.m12 = 0.0;
         if (sx !== 1.0 || sy !== 1.0) {
-            this.state = APPLY_SCALE;
+            this.state = AffineTransform.APPLY_SCALE;
         } else {
-            this.state = APPLY_IDENTITY;
+            this.state = AffineTransform.APPLY_IDENTITY;
         }
     }
 
@@ -480,73 +480,73 @@ class AffineTransform {
         let m1: number;
         const mystate = this.state;
         const txstate = transform.state;
-        switch ((txstate << HI_SHIFT) | mystate) {
+        switch ((txstate << AffineTransform.HI_SHIFT) | mystate) {
         // the transform is the identity
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_IDENTITY:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_TRANSLATE:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_SCALE:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_SHEAR:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_SHEAR | APPLY_TRANSLATE:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE:
-        case (APPLY_IDENTITY << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
+        case (AffineTransform.APPLY_IDENTITY << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             return;
         // this transform is the identity
-        case ((APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE) << HI_SHIFT) | APPLY_IDENTITY:
+        case ((AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE) << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m01 = transform.m01;
             this.m10 = transform.m10;
             // falls through
-        case ((APPLY_SCALE | APPLY_TRANSLATE) << HI_SHIFT) | APPLY_IDENTITY:
+        case ((AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE) << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m00 = transform.m00;
             this.m11 = transform.m11;
             // falls through
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_IDENTITY:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m02 = transform.m02;
             this.m12 = transform.m12;
             this.state = txstate;
             return;
-        case ((APPLY_SHEAR | APPLY_SCALE) << HI_SHIFT) | APPLY_IDENTITY:
+        case ((AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE) << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m01 = transform.m01;
             this.m10 = transform.m10;
             // falls through
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_IDENTITY:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m00 = transform.m00;
             this.m11 = transform.m11;
             this.state = txstate;
             return;
-        case ((APPLY_SHEAR | APPLY_TRANSLATE) << HI_SHIFT) | APPLY_IDENTITY:
+        case ((AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE) << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m02 = transform.m02;
             this.m12 = transform.m12;
             // falls through
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_IDENTITY:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_IDENTITY:
             this.m01 = transform.m01;
             this.m10 = transform.m10;
             this.m00 = this.m11 = 0.0;
             this.state = txstate;
             return;
         // the transform is a translation
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE:
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_SHEAR | APPLY_TRANSLATE:
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_SHEAR:
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_SCALE:
-        case (APPLY_TRANSLATE << HI_SHIFT) | APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE:
+        case (AffineTransform.APPLY_TRANSLATE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_TRANSLATE:
             this.translate(transform.m02, transform.m12);
             return;
         // the transform is a scale
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE:
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_SHEAR | APPLY_TRANSLATE:
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_SHEAR:
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_SCALE:
-        case (APPLY_SCALE << HI_SHIFT) | APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE:
+        case (AffineTransform.APPLY_SCALE << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_TRANSLATE:
             this.scale(transform.m00, transform.m11);
             return;
         // the transform is a shear
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_SHEAR | APPLY_SCALE: {
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE: {
             const t01 = transform.m01;
             const t10 = transform.m10;
             m0 = this.m00;
@@ -557,28 +557,28 @@ class AffineTransform {
             this.m11 = m0 * t01;
             return;
         }
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_SHEAR | APPLY_TRANSLATE:
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_SHEAR:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SHEAR:
             this.m00 = this.m01 * transform.m10;
             this.m01 = 0.0;
             this.m11 = this.m10 * transform.m01;
             this.m10 = 0.0;
-            this.state = mystate ^ (APPLY_SHEAR | APPLY_SCALE);
+            this.state = mystate ^ (AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE);
             return;
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_SCALE | APPLY_TRANSLATE:
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_SCALE:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_SCALE:
             this.m01 = this.m00 * transform.m01;
             this.m00 = 0.0;
             this.m10 = this.m11 * transform.m10;
             this.m11 = 0.0;
-            this.state = mystate ^ (APPLY_SHEAR | APPLY_SCALE);
+            this.state = mystate ^ (AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE);
             return;
-        case (APPLY_SHEAR << HI_SHIFT) | APPLY_TRANSLATE:
+        case (AffineTransform.APPLY_SHEAR << AffineTransform.HI_SHIFT) | AffineTransform.APPLY_TRANSLATE:
             this.m00 = 0.0;
             this.m01 = transform.m01;
             this.m10 = transform.m10;
             this.m11 = 0.0;
-            this.state = APPLY_TRANSLATE | APPLY_SHEAR;
+            this.state = AffineTransform.APPLY_TRANSLATE | AffineTransform.APPLY_SHEAR;
             return;
         }
         // the general case
@@ -589,10 +589,10 @@ class AffineTransform {
         const t11 = transform.m11;
         const t12 = transform.m12;
         switch (mystate) {
-        case APPLY_SHEAR | APPLY_SCALE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
             this.state = mystate | txstate;
             // falls through
-        case APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             m0 = this.m00;
             m1 = this.m01;
             this.m00 = t00 * m0 + t10 * m1;
@@ -604,8 +604,8 @@ class AffineTransform {
             this.m11 = t01 * m0 + t11 * m1;
             this.m12 += t02 * m0 + t12 * m1;
             return;
-        case APPLY_SHEAR | APPLY_TRANSLATE:
-        case APPLY_SHEAR:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR:
             m0 = this.m01;
             this.m00 = t10 * m0;
             this.m01 = t11 * m0;
@@ -615,8 +615,8 @@ class AffineTransform {
             this.m11 = t01 * m0;
             this.m12 += t02 * m0;
             break;
-        case APPLY_SCALE | APPLY_TRANSLATE:
-        case APPLY_SCALE:
+        case AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SCALE:
             m0 = this.m00;
             this.m00 = t00 * m0;
             this.m01 = t01 * m0;
@@ -626,14 +626,14 @@ class AffineTransform {
             this.m11 = t11 * m0;
             this.m12 += t12 * m0;
             break;
-        case APPLY_TRANSLATE:
+        case AffineTransform.APPLY_TRANSLATE:
             this.m00 = t00;
             this.m01 = t01;
             this.m02 += t02;
             this.m10 = t10;
             this.m11 = t11;
             this.m12 += t12;
-            this.state = txstate | APPLY_TRANSLATE;
+            this.state = txstate | AffineTransform.APPLY_TRANSLATE;
             return;
         }
         this.updateState();
@@ -661,7 +661,7 @@ class AffineTransform {
             srcOff = dstOff;
         }
         switch (this.state) {
-        case APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             while (--numPts >= 0) {
                 const x = srcPts[srcOff++];
                 const y = srcPts[srcOff++];
@@ -669,7 +669,7 @@ class AffineTransform {
                 dstPts[dstOff++] = this.m10 * x + this.m11 * y + this.m12;
             }
             return;
-        case APPLY_SHEAR | APPLY_SCALE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
             while (--numPts >= 0) {
                 const x = srcPts[srcOff++];
                 const y = srcPts[srcOff++];
@@ -677,39 +677,39 @@ class AffineTransform {
                 dstPts[dstOff++] = this.m10 * x + this.m11 * y;
             }
             return;
-        case APPLY_SHEAR | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
             while (--numPts >= 0) {
                 const x = srcPts[srcOff++];
                 dstPts[dstOff++] = this.m01 * srcPts[srcOff++] + this.m02;
                 dstPts[dstOff++] = this.m10 * x + this.m12;
             }
             return;
-        case APPLY_SHEAR:
+        case AffineTransform.APPLY_SHEAR:
             while (--numPts >= 0) {
                 const x = srcPts[srcOff++];
                 dstPts[dstOff++] = this.m01 * srcPts[srcOff++];
                 dstPts[dstOff++] = this.m10 * x;
             }
             return;
-        case APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             while (--numPts >= 0) {
                 dstPts[dstOff++] = this.m00 * srcPts[srcOff++] + this.m02;
                 dstPts[dstOff++] = this.m11 * srcPts[srcOff++] + this.m12;
             }
             return;
-        case APPLY_SCALE:
+        case AffineTransform.APPLY_SCALE:
             while (--numPts >= 0) {
                 dstPts[dstOff++] = this.m00 * srcPts[srcOff++];
                 dstPts[dstOff++] = this.m11 * srcPts[srcOff++];
             }
             return;
-        case APPLY_TRANSLATE:
+        case AffineTransform.APPLY_TRANSLATE:
             while (--numPts >= 0) {
                 dstPts[dstOff++] = srcPts[srcOff++] + this.m02;
                 dstPts[dstOff++] = srcPts[srcOff++] + this.m12;
             }
             return;
-        case APPLY_IDENTITY:
+        case AffineTransform.APPLY_IDENTITY:
             if (srcPts !== dstPts || srcOff !== dstOff) {
                 System.arraycopy(srcPts, srcOff, dstPts, dstOff, numPts * 2);
             }
@@ -722,28 +722,28 @@ class AffineTransform {
         const x = source.getX();
         const y = source.getY();
         switch (this.state) {
-        case APPLY_SHEAR | APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             dst.setLocation(x * this.m00 + y * this.m01 + this.m02, x * this.m10 + y * this.m11 + this.m12);
             break;
-        case APPLY_SHEAR | APPLY_SCALE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_SCALE:
             dst.setLocation(x * this.m00 + y * this.m01, x * this.m10 + y * this.m11);
             break;
-        case APPLY_SHEAR | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SHEAR | AffineTransform.APPLY_TRANSLATE:
             dst.setLocation(y * this.m01 + this.m02, x * this.m10 + this.m12);
             break;
-        case APPLY_SHEAR:
+        case AffineTransform.APPLY_SHEAR:
             dst.setLocation(y * this.m01, x * this.m10);
             break;
-        case APPLY_SCALE | APPLY_TRANSLATE:
+        case AffineTransform.APPLY_SCALE | AffineTransform.APPLY_TRANSLATE:
             dst.setLocation(x * this.m00 + this.m02, y * this.m11 + this.m12);
             break;
-        case APPLY_SCALE:
+        case AffineTransform.APPLY_SCALE:
             dst.setLocation(x * this.m00, y * this.m11);
             break;
-        case APPLY_TRANSLATE:
+        case AffineTransform.APPLY_TRANSLATE:
             dst.setLocation(x + this.m02, y + this.m12);
             break;
-        case APPLY_IDENTITY:
+        case AffineTransform.APPLY_IDENTITY:
             dst.setLocation(x, y);
             break;
         }

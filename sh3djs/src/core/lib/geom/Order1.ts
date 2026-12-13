@@ -132,7 +132,7 @@ class Order1 extends AreaCurve {
         return t1;
     }
 
-    /** As <code>Curve.accumulateCrossings</code>, for a line, which needs no search for verticals. */
+    /** As <code>AreaCurve.accumulateCrossings</code>, for a line, which needs no search for verticals. */
     public accumulateCrossings(c: Crossings): boolean {
         const xlo = c.getXLo();
         const ylo = c.getYLo();
