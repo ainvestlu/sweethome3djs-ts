@@ -50,27 +50,18 @@ test('a request to a blob: URL is allowed, in the page and in a worker', async (
   await guards.expectClean();
 });
 
-test('the guard reports a violation inside a worker', async ({ page }) => {
+test('the guard reports a violation inside a worker that works as soon as it starts', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await page.goto('/');
-  // The worker waits for a message, so the guard's listener is registered in it before it breaks the policy
-  const workerStarted = page.waitForEvent('worker');
+  // As the recorder does: the worker is created and messaged in the same task, so nothing of the test can be in it first
   await page.evaluate(() => {
     const code = "onmessage = () => { fetch('http://example.invalid/').catch(() => postMessage('refused')); };";
     const worker = new Worker(URL.createObjectURL(new Blob([code])));
-    Reflect.set(window, 'testWorker', worker);
     worker.onmessage = (): void => Reflect.set(window, 'testWorkerAnswered', true);
-  });
-  const worker = await workerStarted;
-  await worker.evaluate(() => undefined); // after the guard's own evaluate: its listener is in place
-  await page.evaluate(() => {
-    const testWorker: unknown = Reflect.get(window, 'testWorker');
-    if (testWorker instanceof Worker) {
-      testWorker.postMessage('go');
-    }
+    worker.postMessage('go');
   });
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'testWorkerAnswered'))).toBe(true);
-  // The violation event may come after the request's error event: poll until the guard has it
+  // The report may come after the request's error event: poll until the guard has it
   await expect.poll(async () => {
     try {
       await guards.expectClean();
@@ -78,5 +69,11 @@ test('the guard reports a violation inside a worker', async ({ page }) => {
     } catch (error) {
       return String(error);
     }
-  }).toMatch(/worker connect-src blocked http:\/\/example\.invalid\//);
+  }).toMatch(/connect-src blocked http:\/\/example\.invalid\//);
+});
+
+test('the router refuses a control character in the path', async ({ request }) => {
+  for (const path of ['/%00.html', '/%0a.html', '/index%00.html']) {
+    expect((await request.get(path)).status(), path).toBe(400);
+  }
 });

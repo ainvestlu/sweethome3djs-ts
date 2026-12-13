@@ -1,6 +1,6 @@
 // Guards shared by the e2e specs: a page must raise no page error, no browser dialog nobody expected, no 404 other than the
 // ones upstream causes by design, and no console error other than the matching 404 line.
-import { expect, type Page, type Worker } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /** 404s upstream causes by design in the en-US editor: the locale variants it probes before falling back to the base file
  * (none of these variants is shipped), and the user preferences file before anything wrote it. */
@@ -21,7 +21,7 @@ export interface Guards {
   readonly dialogs: string[];
   /** Every Content-Security-Policy violation the page reported: directive, blocked URI and source file:line. */
   readonly cspViolations: string[];
-  /** Collects what the workers saw, then fails on anything this guard recorded. */
+  /** Collects the browser's violation reports, then fails on anything this guard recorded. */
   expectClean(): Promise<void>;
 }
 
@@ -37,20 +37,23 @@ const CSP_LISTENER = (reporter: string): void => {
   });
 };
 
-/** Runs in a worker as soon as the test sees it: a worker's violations reach neither the document's listener nor the console. */
-const WORKER_LISTENER = (): void => {
-  const store: string[] = [];
-  Reflect.set(self, '__cspViolations', store);
-  self.addEventListener('securitypolicyviolation', (event) => {
-    const violation = event as SecurityPolicyViolationEvent;
-    store.push(`worker ${violation.effectiveDirective} blocked ${violation.blockedURI || '(inline)'} at ${violation.sourceFile}:${violation.lineNumber}`);
-  });
-};
+const REPORT_URL = 'http://127.0.0.1:8295/__csp-report';
 
-const WORKER_READER = (): string[] => {
-  const store: unknown = Reflect.get(self, '__cspViolations');
-  return Array.isArray(store) ? store.splice(0).map(String) : [];
-};
+/** Reads (and so clears) the reports the dev router collected from the browser: the only way to see a violation inside a
+ * worker that works as soon as it starts, as the recorder's does. Each line is one `report-uri` body. */
+async function takeCspReports(): Promise<string[]> {
+  const response = await fetch(REPORT_URL);
+  const text = await response.text();
+  return text.split('\n').filter((line) => line !== '').map((line) => {
+    const parsed: unknown = JSON.parse(line);
+    const report = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'csp-report') : undefined;
+    const field = (name: string): string => {
+      const value: unknown = typeof report === 'object' && report !== null ? Reflect.get(report, name) : undefined;
+      return String(value ?? '');
+    };
+    return `report ${field('effective-directive')} blocked ${field('blocked-uri') || '(inline)'} in ${field('document-uri')} at ${field('source-file')}:${field('line-number')}`;
+  });
+}
 
 export async function attachGuards(page: Page, allowed404: readonly string[]): Promise<Guards> {
   const allowed = new Set(allowed404);
@@ -59,13 +62,9 @@ export async function attachGuards(page: Page, allowed404: readonly string[]): P
   const notFound: string[] = [];
   const dialogs: string[] = [];
   const cspViolations: string[] = [];
-  const workers: Worker[] = [];
   await page.exposeFunction(CSP_REPORTER, (text: string) => cspViolations.push(text));
   await page.addInitScript(CSP_LISTENER, CSP_REPORTER);
-  page.on('worker', (worker) => {
-    workers.push(worker);
-    worker.evaluate(WORKER_LISTENER).catch((error: unknown) => pageErrors.push(`worker guard: ${String(error)}`));
-  });
+  await takeCspReports();
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') {
@@ -80,13 +79,7 @@ export async function attachGuards(page: Page, allowed404: readonly string[]): P
   return {
     pageErrors, consoleErrors, notFound, dialogs, cspViolations,
     async expectClean(): Promise<void> {
-      for (const worker of workers) {
-        try {
-          cspViolations.push(...await worker.evaluate(WORKER_READER));
-        } catch {
-          // The worker ended (a terminated recorder worker): what it saw before is lost with it
-        }
-      }
+      cspViolations.push(...await takeCspReports());
       expect(cspViolations, 'Content-Security-Policy violations').toEqual([]);
       expect(pageErrors, 'page errors').toEqual([]);
       expect(dialogs, 'unexpected browser dialogs').toEqual([]);

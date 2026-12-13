@@ -2451,7 +2451,7 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
   P8 turns `alwaysStrict` on once the last JavaScript file is gone. Cost: none until then.
 - **P1-D, deletions.** `viewHome.js` and `viewModel.js` (in no bundle) go in this plan, closing carry item 65; `IncrementalHomeRecorder.js` goes in P5 with the
   section-5 contract; only "Export .sh3x" stays (P8). Cost if wrong: the upstream embeds come back from git history.
-- **P1-E, the page's CSP.** The dev router serves every HTML page under a strict policy (`default-src 'self'; script-src 'self'; style-src 'self'; ...`), with
+- **P1-E, the page's CSP (amended by P1-E1: a third `blob:` allowance, `connect-src`, and a dev-only `report-uri`).** The dev router serves every HTML page under a strict policy (`default-src 'self'; script-src 'self'; style-src 'self'; ...`), with
   `worker-src blob:` and `img-src blob:` only until P5 makes the recorder's worker its own file. Cost: a dialog that builds `style='...'` strings shows unstyled until its file is converted.
 - **P1-X1, the gates walk the page files of the logic project.** `logicFiles(root)` (`bin/lib/core-files.mjs`) is the core's files and the page `.ts` files that
   `tsconfig.logic.json` lists outside `src/core/` (declaration files excluded); the coverage record, the strict list, `count-any` and `strict-check --check` and `--history`
@@ -2514,11 +2514,15 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
   `SweetHome3DJSApplication.js` are as at 1cd8f4d. P1-E1 replaces it.
 - **P1-E1, controller amendment, Task 3 review.** P1-E's policy gets a third temporary allowance, `connect-src 'self' blob:` (served by `bin/lib/dev-router.php`; the other directives as P1-E): a `blob:` URL can only be
   minted by script of the same origin and reading one moves nothing off the origin, so refusing it protects nothing and breaks an imported texture's transparency probe and "Export .sh3x" (the recorder worker reads the
-  blob URL of a home opened from a file). The three `blob:` allowances (`img-src`, `worker-src`, `connect-src`) are reviewed in P5 with the recorder. Cost if wrong: a script of the page can read its own blobs, which it already could.
-- **P1-T3-7, the guard sees workers** (review I-2). A violation inside a worker reaches neither the document's listener nor the console, so `attachGuards` (now async, and awaited by its callers: the registrations of
-  its init script and exposed function are awaited, review M-4) registers on `page.on('worker')` a `securitypolicyviolation` listener in the worker's scope, and `expectClean` (async) collects each worker's store first
-  (a worker already terminated loses its store). `csp-guard.spec.ts` has the case that fails when a blob worker breaks the policy, and one that reads a `blob:` URL in the page and in a worker (the paths of
-  P1-E1) and expects no violation; the texture import of "furniture and texture" and the export of a home opened from a file (with its texture) are the editor's own paths.
+  blob URL of a home opened from a file). The three `blob:` allowances (`img-src`, `worker-src`, `connect-src`) are reviewed in P5 with the recorder. The policy also carries `report-uri /__csp-report` (dev only: the dev router collects the reports, P1-T3-7). Cost if wrong: a script of the page can read its own blobs, which it already could.
+- **P1-T3-7, the guard sees workers through the browser's reports** (reviews I-2, I-3). A violation inside a worker reaches neither the document's listener nor the console, and a listener put into the worker by the
+  test lands after a worker that works as soon as it starts (the recorder creates its worker and messages it in the same task, so every export of the suite was outside a listener-based guard: measured, 0 of 10 seen).
+  So the policy carries `report-uri /__csp-report` (dev only); `bin/lib/dev-router.php` appends each report (at most 4 KB each, 64 KB in all) to a file in the temp dir, and a GET returns and clears it;
+  `attachGuards` clears it at the start and `expectClean` (async, awaited by its callers; the registrations of its init script and exposed function are awaited too, review M-4) reads it and fails on any report. The document listener stays
+  for the instant, source-located report of a page violation (the same violation then also arrives as a report: only the failing case lists both). `csp-guard.spec.ts` proves it with a worker created and messaged in one task, and
+  reads a `blob:` URL in the page and in a worker (P1-E1's paths); the texture import and the export of a home opened from a file are the editor's own paths. Cost: a report that arrives after the last `expectClean` of a test is read by
+  the next one.
+- **P1-T3-9, the router refuses a control character in the decoded path** (re-review M-8): 400 (`/%00.html` made `realpath` throw), tested in `csp-guard.spec.ts`.
 - **P1-T3-8, the minors of the review.** M-1: the router decodes the path, compares the extension case-insensitively and checks against `realpath` of the document root. M-2: the script-built markup's classes
   (`navigation-panel-image`, the touch glyphs, the wizard's `z-index`) are in `sh3djs/lib/sweethome3djs.css`, the component stylesheet, not in `dev/editor.css`, so P1-T3-5's cost line (another host page must carry them) no longer applies.
   M-3: `dev/editor.css` and `dev/main.js` carry the Sweet Home 3D copyright line and a pointer to `index.html`'s GPL header. M-5: `dev/main.js` throws on a missing configuration element or an unknown mode.
