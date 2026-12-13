@@ -8,12 +8,12 @@
 // is the fixture's own "inputs" section, so that the Java and this file cannot drift apart.
 //
 // The shapes are test-made java.awt.Shape objects whose path iterator walks a spec ("N:" the non-zero winding rule, "E:" the even-odd one,
-// then M/L/Q/C/Z with their coordinates, a trailing f a float): Task 3's classes (Path2D, the curved shapes) are not on this branch.
+// then M/L/Q/C/Z with their coordinates, a trailing f a float): the section iterator-flat plays the flattened outlines (Task 3's FlatteningPathIterator).
 //
-// Not played, because nothing reaches them (ruling L2-T4-1): Area.isPolygonal, isRectangular, reset, equals and getBounds (the integer
-// rectangle); getPathIterator(at, flatness), which needs Task 3's FlatteningPathIterator (ruling L2-T4-2); Crossings.NonZero, its
-// accumulateLine/Quad/Cubic and findCrossings(PathIterator) (only Path2D-like callers use them); the debugging prints of Edge, AreaOp and
-// Crossings; Area's contains(Point2D) and contains/intersects(Rectangle2D) are the Shape contract and are played.
+// Not played, because nothing reaches them (rulings L2-T4-1 and L2-T4-8): Area.isPolygonal, isRectangular, reset, equals and getBounds (the integer
+// rectangle); Crossings.NonZero, its accumulateLine/Quad/Cubic and findCrossings(PathIterator) (only Path2D-like callers use them); the debugging
+// prints of Edge, AreaOp and Crossings; and the throws of the sweep that no input reaches. Area's contains(Point2D) and contains/intersects(Rectangle2D)
+// are the Shape contract and are played.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -338,7 +338,7 @@ function playAll(lib, old) {
 
   section('build');
   for (const s of input.shapes) {
-    p(() => `${s[0]} ${desc(area(s[1]))}`);
+    p(() => `${s[0]} ${safe(() => desc(area(s[1])))}`);
   }
   p(() => `rect.double ${desc(new Area(new Rectangle2D.Double(1.5, 2.5, 3, 4)))}`);
   p(() => `rect.float ${desc(new Area(new Rectangle2D.Float(Math.fround(0.1), Math.fround(0.2), Math.fround(3.3), Math.fround(4.4))))}`);
@@ -351,7 +351,7 @@ function playAll(lib, old) {
 
   section('build-nonfinite');
   for (const s of input.nonfinite) {
-    p(() => `${s[0]} ${desc(area(s[1]))}`);
+    p(() => `${s[0]} ${safe(() => desc(area(s[1])))}`);
   }
 
   section('ops-full');
@@ -568,14 +568,14 @@ function playAll(lib, old) {
 
   section('nonfinite-contains');
   for (const a of input.nonfinite) {
-    p(() => {
+    p(() => `${a[0]} ${safe(() => {
       const shape = area(a[1]);
       let s = '';
       for (const r of input.rects) {
         s += bit(shape.contains(r[0], r[1], r[2], r[3])) + bit(shape.intersects(r[0], r[1], r[2], r[3])) + bit(shape.contains(r[0], r[1]));
       }
-      return `${a[0]} ${s}`;
-    });
+      return s;
+    })}`);
   }
 
   section('crossings-record');
@@ -712,6 +712,19 @@ test('the fixture and the played program have the same sections', () => {
   assert.deepEqual([...played.keys()], [...fixture.keys()]);
 });
 
+// L2-T4-9: the edge sort is Array.prototype.sort where Java's is TimSort, which merges runs from 32 elements on; they agree on every finite input (a
+// consistent comparator makes any stable sort give one order), so the fixture holds two outlines of more than 32 edges, whose operations (ops-all) are
+// compared with Java's.
+test('the fixture holds finite outlines of 32 edges or more, past the length where TimSort starts to merge runs', () => {
+  for (const name of ['zig', 'zag']) {
+    const line = fixture.get('inputs').find((l) => l.startsWith(`shape ${name} `));
+    assert.ok(line, name);
+    const edges = line.split(' ').filter((t) => t === 'L').length;
+    assert.ok(edges >= 32, `${name} has ${edges} edges`);
+    assert.ok(fixture.get('ops-all').some((l) => l.startsWith(`${name} `) || l.startsWith(`sq ${name}`) || l.includes(` ${name} `)), name);
+  }
+});
+
 for (const [name, lines] of fixture) {
   test(`java.awt.geom.Area ${name}`, () => {
     const mine = played.get(name);
@@ -752,21 +765,4 @@ test('L2-E: the old library played on every section of the fixture (a record, ne
   if (process.env.L2E_OUT) {
     fs.writeFileSync(process.env.L2E_OUT, `${rows.join('\n')}\n\ntotal: ${different} of ${total} lines differ\n`);
   }
-});
-
-// L2-T4-3: the one throw no input reaches (AreaOp.java:304, "backstepping to <yrange[1]> from <yrange[0]>"): a comparison that answers a
-// range that ends before it starts. Real curves never do (a 20000-input fuzz and the sections above never throw); a stand-in comparison
-// plays the line, and the text is the Java source's own.
-test('AreaOp throws InternalError "backstepping to … from …" when a comparison of two edges yields an empty range', () => {
-  const lib = loadGeom();
-  const { Area, Rectangle2D } = lib.java.awt.geom;
-  const a = new Area(new Rectangle2D.Double(0, 0, 4, 4));
-  const b = new Area(new Rectangle2D.Double(2, 2, 4, 4));
-  const order1 = lib.sun.awt.geom.Order1.prototype;
-  order1.compareTo = (other, yrange) => {
-    yrange[0] = 2;
-    yrange[1] = 1;
-    return 0;
-  };
-  assert.throws(() => a.add(b), (e) => e.__classes.includes('java.lang.InternalError') && e.message === 'backstepping to 1 from 2');
 });

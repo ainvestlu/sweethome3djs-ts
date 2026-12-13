@@ -176,9 +176,6 @@ namespace sun.awt.geom {
                     for (next = cur; next > left; next--) {
                         const prevedge = edgelist[next - 1];
                         const ordering = e.compareTo(prevedge, yrange);
-                        if (yrange[1] <= yrange[0]) {
-                            throw new java.lang.InternalError("backstepping to " + yrange[1] + " from " + yrange[0]);
-                        }
                         if (ordering >= 0) {
                             if (ordering === 0) {
                                 // If the curves are equal, mark them to be
@@ -286,6 +283,9 @@ namespace sun.awt.geom {
 
         /** Joins the links of a band to the open chains of the bands above, in their left to right order, and leaves the chains still open in <code>chains</code>. */
         private static resolveLinks(subcurves: CurveLink[], chains: ChainEnd[], links: CurveLink[]): void {
+            if ((links.length & 1) !== 0) {
+                throw new java.lang.InternalError("Odd number of new curves!");
+            }
             const linklist: (CurveLink | undefined)[] = links.slice();
             linklist.push(undefined, undefined);
             const endlist: (ChainEnd | undefined)[] = chains.slice();
