@@ -325,3 +325,10 @@ test('a segment or a curve of exactly 16 000 000 turns of the pattern is given a
     assert.ok(Number(/segments (\d+)/.exec(run.stdout)[1]) < 100, setup);
   }
 });
+
+test('the phase guard resets at exactly 16 000 000 turns even where the product of the turns and the cycle is not the phase (defect 593)', () => {
+  // 519042606.6960208 / 32.4401629185013 is exactly 16e6 in doubles, but 16e6 * 32.4401629185013 is not that phase: a `<=` in the guard would take
+  // the 16e6 turns off and leave a phase of -5.96e-8, which the Stroker would be handed as a first dash of a different length
+  const stroke = (phase) => directResult('M 0 0 L 100 0', `w=1 cap=0 join=0 miter=10 dash=32.4401629185013 phase=${phase}`);
+  assert.equal(stroke('519042606.6960208'), stroke('0'));
+});

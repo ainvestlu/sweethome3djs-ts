@@ -2361,25 +2361,29 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   to the bit, and all agree. The differences between OpenJDK 8's Java and the script (L2-T5-2 to L2-T5-6) are not differences between the new library and the old one: ours
   reproduces the script, and each is pinned by a fixture case that a mutation back to Java's behaviour fails. The one difference Task 6 will show against the old library is the
   float rounding of the stroked shape's coordinates (the old `Path2D.Float` keeps doubles: L2-T3-6). The one other departure from the old library is L2-T5-11: where the
-  script never returns, ours does.
+  script never returns, ours does, and a phase at or beyond 16 000 000 turns of the pattern starts it at 0 (the script walks it).
 - **L2-T5-11 (defect 593), the Dasher terminates where the script and OpenJDK 8's Pisces never do.** The script's `Dasher` (and Java's: `Dasher.java`, the constructor's phase loop and
   `lineTo`'s `while (true)`) loops for ever on a NaN or infinite segment length and on a NaN, infinite or huge phase (1e17: `phase -= d` no longer changes it), and walks a phase one
   dash at a time. A home file can hold all of them (`Float.parseFloat` reads `NaN` and `Infinity`, for a point and for `dashOffset`; a `dashPattern` has any number of entries;
   `Polyline3D` strokes every dashed polyline), and the page froze. What is Marlin's and what is ours (OpenJDK 21, tag jdk-21.0.13.1-ga):
   - **Marlin's:** the limit `MAX_CYCLES = 16000000` (`Dasher.java:52-56`) and the phase handling of the constructor (`Dasher.java:157-186`): a phase of `MAX_CYCLES` turns of the
     pattern or more starts it at 0; below that, the whole turns are taken off at once (`floor(phase / cycle) * cycle`, the dash on or off by the parity of the turns and the pattern length),
-    so the walk that follows is one turn at most. Ours does both (a phase that is NaN or infinite also starts at 0; Marlin keeps a NaN).
+    so the walk that follows is one turn at most. Ours does the reset (a phase that is NaN or infinite also starts at 0; Marlin keeps a NaN) and takes off one whole turn **less** than Marlin
+    (ruling L2-X13, fix round 3): the old script is the reference (L2-C), and its dash-by-dash walk can stop just short of the last turn, leaving a dash of about 7e-15 at the line's
+    start (a dot, with a round or square cap): the page reaches it at a dash offset of 100 % (the spinner's top, `JSViewFactory.js:3827-3833`: the phase is exactly one turn, in the same doubles
+    and order) with a custom pattern of floats times a float thickness (measured in the re-review: 320 of 102 225 random UI cases; `M 0 0 L 400 0` at thickness 13.27 with the pattern 9.65, 0.03, 2.99:
+    24 segments with a butt cap in the script, 18 with Marlin's subtraction). Taking all the turns off would hide that dash; taking `fullcycles - 1` off keeps the walk at two turns at most
+    and every phase the UI can give (offsets 0 to 100 %) bit-exact (the `shapetools-custom-*` cases, printed by the script; the all-turns variant dies on them).
   - **Ours:** the limit on a segment or a curve. Marlin has none: OpenJDK 21 returns on a NaN or infinite point because `DMarlinRenderingEngine.pathToLoop` drops every point outside
     `±Float.MAX_VALUE / 2`, NaN and the infinities included, before the stroker sees it (measured in the review: NaN line 12 segments, infinite line 0, huge phase 6). Ours gives a
     segment whose `length / cycleLength` is not below `MAX_CYCLES` (NaN, infinite, or too long) as one piece and leaves the pattern where it was; `somethingTo` does the same for a finite
     curve whose control polygon spans that many turns. The output for a non-finite point therefore holds NaN where Java 21's drops the point; a solid polyline with a NaN point gives NaN
     geometry too, and the old page hung.
-  Every finite case below the limit is untouched (the whole-turn subtraction changes nothing in the fixture, whose phases are at most 100), so the fixture stays bit-exact. A finite
+  Every finite phase below the limit that the page can produce (offsets up to 100 %) is bit-exact with the script, and so is the whole fixture. Phases above 100 % of a pattern (a home file only) differ from the script at the ulp level, where the subtraction of whole turns rounds differently from the walk (the re-review measured 34 730 of 97 775 random cases for the all-turns form; the `fullcycles - 1` form was not measured beyond its fixture): nothing in the page produces one. The inputs that differ in kind are the ones at or beyond the limit (a phase of 16 000 000 turns or more starts the pattern at 0; the script walks it, in minutes or for ever), and the non-finite ones. A finite
   segment below the limit still emits up to `MAX_CYCLES * dash.length / 2` dashes (3.1e7 long with `[1, 1]`: 9.3e7 segments, 7 s), as Java 21 does: the limit counts turns, not dashes.
   Not changed: a dashed curve with a NaN or infinite control point still throws a `TypeError` (`LengthIterator.goLeft` writes past its stack: the script throws too, with "reading" for
   "setting", Java an `ArrayIndexOutOfBoundsException`); it is a throw, not a hang, and a test pins it. The value and its boundaries are pinned by tests (a phase of 16 000 001.33 and
-  one of 15 999 998.67 turns; a line and a quadratic of exactly 16 000 000 turns; the mutants 1e6, 1e8, the line guard `<=` and the curve guard `>` die). The phase guard's `<=` is an equivalent
-  mutant: at exactly `MAX_CYCLES` turns (an even count) the walk and the reset both end at a phase of 0 with the same parity. Cost if wrong: a pattern that restarts at 0 for a phase
+  one of 15 999 998.67 turns; a line and a quadratic of exactly 16 000 000 turns; the mutants 1e6, 1e8, the line guard `<=` and the curve guard `>` die). The phase guard's `<=` mutant dies too: `phase / cycleLen` is exactly 16e6 for `dash=[32.4401629185013]`, `phase=519042606.6960208`, whose product is not the phase, so the mutant leaves a phase of -5.96e-8 (a test compares it with phase 0). Cost if wrong: a pattern that restarts at 0 for a phase
   beyond 16 million turns (nobody draws one), and a dash pattern ignored on a segment that long (it was never drawn).
 - **L2-T5-12, the stubbed `break` and the boundary mutants** (fix round 1). The `break` of `Curve.falsePositionROCsqMinusX` (`else { break; }`) is not dead: it runs when
   `ROCsq(r) - x` is exactly 0 or NaN (a root hit exactly, or `r` landing on a cusp where `ROCsq` is 0/0); both have measure zero, so 3 000 000 random cubics and quadratics found none.

@@ -1354,8 +1354,8 @@
   },
   "sh3djs/src/core/lib/stroke/Dasher.ts": {
     "lines": {
-      "covered": 550,
-      "total": 550
+      "covered": 551,
+      "total": 551
     },
     "branches": {
       "covered": 110,

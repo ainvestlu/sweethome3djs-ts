@@ -310,8 +310,9 @@ namespace sun.java2d.pisces {
             let idx = 0;
             let dashOn = true;
             if (phase > 0) {
-                // the whole turns of the pattern first, as Marlin's Dasher.java:176-186 does, so that the walk below is one turn at most (ruling L2-T5-11)
-                const fullcycles = Math.floor(phase / cycleLen);
+                // the whole turns but the first one, off at once, so that the walk below is two turns at most (ruling L2-T5-11): Marlin's Dasher.java:176-186
+                // takes all of them, which stops where the script's walk may stop just short of the last turn (a dash of 7e-15 at a dash offset of 100 %)
+                const fullcycles = Math.max(0, Math.floor(phase / cycleLen) - 1);
                 if ((fullcycles & dash.length & 1) !== 0) {
                     dashOn = !dashOn;
                 }
