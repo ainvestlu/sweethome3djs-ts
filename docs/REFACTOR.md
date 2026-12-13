@@ -2552,6 +2552,24 @@ policy (with the guard that reads every report), the two unshipped embeds delete
 `sh3djs/dist` 507 files and 8 771 381 bytes, 42 page `.js` files (55 574 lines) and one converted file left to convert in the wave's 43. Next: plan 2, the rename of the `java.*` namespaces (carry list, "Next: carried from the viewcontroller wave").
 
 
+## The page-code wave, plan 2
+
+The second plan of the wave removes the `java`, `javax` and `sun` namespaces from the code: the 59 files of `sh3djs/src/core/lib/` declare their classes as plain globals, and
+every reference in the core, its declaration file, `core.js`, the page JavaScript, the tests and the tools uses those names (plan
+`docs/superpowers/plans/2026-12-14-page-code-wave-plan-2.md`). Task 1 (2026-12-14): the scanner `bin/lib/java-names.mjs` (`npm run names:java`), the explicit Java → TS name table `TS_NAMES` of `bin/lib/java-signatures.mjs`, and the measurements below.
+
+- **P2-A, the names.** Each declaration keeps its Java simple name as a global, except the three that collide: `java.awt.geom.Path2D` → `GeomPath2D` (the DOM's canvas `Path2D`),
+  `sun.awt.geom.Curve` → `AreaCurve` and `sun.java2d.pisces.Curve` → `StrokeCurve` (one simple name twice), `java.lang.InternalError` → `GeomInternalError` (Firefox's global); their files are renamed to match. `sun.java2d.pisces`'s free functions become `namespace StrokeHelpers`. Nested classes stay nested. Cost if wrong: a second rename of one name, typed.
+- **P2-B, Java identities stay.** The `__class`, `__interfaces` and `__classes` strings, the Java side of `java-signatures` and its JSON, and the one wire tag `"java.math.BigDecimal"` keep their Java text: they name the Java class. `java-signatures` maps the two with `TS_NAMES`. Cost: none.
+- **P2-C, one family per task** (geom, stroke, undo), the gate last; the `java.awt` object has fewer members between Tasks 2 and 3 and `java` disappears with the last family. Cost: none.
+- **P2-D, the rename comes before any page file is converted**, so every later file is written once with the final names. Cost if wrong: none found.
+
+- **P2-T1-1, the measured references** (`node bin/lib/java-names.mjs`; the tree at the plan's base; comments, strings and templates are not code, so they are not counted; a `namespace java.awt {` declaration is not a reference).
+  Total 1022. Per family and area: geom: core TS 418, d.ts 9, core.js 10, page JS 324, tests 7; stroke: core TS 3, page JS 84, tests 11; undo: core TS 143, d.ts 2, page JS 10; other: tests 1 (a bare `java.awt` destructured by `stroke.test.mjs`, which Task 3 must find by hand; the scanner calls it `other`).
+  By area: core TS 564, d.ts 11, core.js 10, page JS 418, tests 19, tools 0. Against the survey (564, 11, 10, 410, about 70): core TS, d.ts and core.js agree; the page has 8 more (the survey counted `.js` files at an earlier commit and the scanner also reads `ShapeTools.ts`, which holds 19); the tests have 19 because the survey counted variables named `java` (a Java type in the audit tests: `java.map`, `java.width`) and `java.*` text in strings. The scanner keeps only a chain whose second segment is a Java package (`java.awt`, `javax.swing`, `sun.java2d`, ...), so a variable named `java` is not a reference. Cost if wrong: a namespace reached through a computed key (`java["awt"]`) is not seen; none exists.
+  `--collisions` finds exactly `Path2D` (the DOM's, in `lib.dom.d.ts` and `lib.webworker.d.ts`), `Curve` (two flattened classes) and `InternalError` (Firefox's); no other flattened name collides with the core, the page or the TypeScript browser libs.
+- **P2-T1-2, the signatures record under a rename** (measured on a scratch copy, deleted): `java.math.BigDecimal` and `RoundingMode` renamed to plain globals in the library files and in every code reference, `TS_NAMES` updated, and the `@java` tags left as they are (the tag text is a Java signature: renaming the type inside it makes 20 tags name no Java shape, 2 live defects, so a rename leaves every `@java` line alone). Result: `tsc` clean, `npm run audit:signatures` writes a `tests/unit/core/java-signatures.json` identical to the committed one (0 defects, 61 unverified calls), and `--check` and `--check-record --git` accept the scratch commit (476 of 476 wave-1 entries tested). No change to the check was needed. Cost if wrong: a later family that a call site reaches by TS name (`instanceof`) could move a resolution; `javaNameOf` maps the checker's name back to the Java one for that case, and each task runs the audit.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
