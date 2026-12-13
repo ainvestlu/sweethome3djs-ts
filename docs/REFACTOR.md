@@ -2194,14 +2194,15 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   nobody parses.
 - **L2-T2-5, `Curve.ulp` is a `DataView` implementation** on one module-level buffer (`Math.ulp` does not exist in JavaScript), checked against Java
   for 0, subnormals, powers of two and the largest double. Cost: none known.
-- **L2-T2-6, what the L2-E record of Task 2 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-curve.test.mjs`: 567 of 5162 lines
-  differ, the list in the task's workspace): geom.js has no `accumulateExtremaBounds*` (495 lines); it throws a plain `Error` where Java throws
-  `IllegalPathStateException`, and `VirtualMachineError` for `InternalError`; its `fairlyClose` tolerance is `1.0E-10` where JDK 21 has `1E-8`
-  (the 38 `compareTo` and 22 `curve-refine-close` lines) and it has no `isFinite(y1)` return in `compareTo`, so it never leaves its search for a
-  curve ending at Infinity (those two lines are not run on it). Its solver and its path crossings agree with Java (0 of 137 and 0 of 44 lines) once
-  the harness gives it arrays it recognises (`Symbol.hasInstance` of its realm's `Array`) and `currentSegment$double_A`. Task 6 turns the
-  differences above into numbered defects. Cost: none, a record.
-
+- **L2-T2-6, what the L2-E record of Task 2 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-curve.test.mjs`: 558 of 5162 lines
+  differ, the list in the task's workspace): geom.js has no `accumulateExtremaBounds*` (495 lines); its `fairlyClose` tolerance is `1.0E-10`
+  where JDK 21 has `1E-8` (the 38 `compareTo` and 22 `curve-refine-close` lines); it has no `isFinite(y1)` return in `compareTo`, so it never
+  leaves its search for a curve ending at Infinity (compareTo-errors lines 12 and 13 and 14 are not run on it; line 12's value differs too: 3 of
+  13 lines). Its solver (0 of 137 lines), its path crossings (0 of 46) and its exceptions (`InternalError` and `IllegalPathStateException`, same
+  classes and messages) agree with Java once the harness gives it arrays it recognises (`Symbol.hasInstance` of its realm's `Array`),
+  `currentSegment$double_A`, and reads the exception class with `javaClassOf` (tests/unit/support/geom.mjs: the first `__classes` entry that is
+  not a generic base, because geom.js's lists order the classes differently from ours). Task 6 turns the differences above into numbered
+  defects. Cost: none, a record.
 
 ## Next: carried from the viewcontroller wave
 

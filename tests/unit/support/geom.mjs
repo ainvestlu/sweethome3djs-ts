@@ -90,6 +90,21 @@ export function loadOldGeom() {
   return context;
 }
 
+const GENERIC_BASES = ['java.lang.Throwable', 'java.lang.Object', 'java.lang.Exception', 'java.lang.RuntimeException', 'java.lang.Error',
+  'java.lang.VirtualMachineError'];
+
+/**
+ * The Java class name of a thrown exception made by core.js's javaException, whichever library made it: the `__classes` list names the class
+ * and its superclasses, and the library's own order differs (ours puts the class second; geom.js's JSweet lists put it elsewhere), so the
+ * class is the first entry that is not one of the generic bases. A plain JavaScript error gives its own name.
+ */
+export function javaClassOf(ex) {
+  if (!ex.__classes) {
+    return ex.constructor.name;
+  }
+  return Array.from(ex.__classes).find((c) => !GENERIC_BASES.includes(c)) ?? ex.__classes[0];
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   compileGeom();
   console.log(`geom harness: the staged build compiled into ${path.relative(ROOT, COMPILED_GEOM)} (with its source map)`);

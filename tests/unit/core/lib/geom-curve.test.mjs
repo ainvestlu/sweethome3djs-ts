@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { loadGeom, loadOldGeom } from '../../support/geom.mjs';
+import { javaClassOf, loadGeom, loadOldGeom } from '../../support/geom.mjs';
 
 const page = loadGeom();
 
@@ -41,8 +41,7 @@ function thrown(run) {
     run();
     return 'nothing';
   } catch (ex) {
-    const cls = ex.__classes ? ex.__classes[1] : ex.name;
-    return `${cls}: ${String(ex.message).replace(/-?[0-9]+(\.[0-9]+)?(E-?[0-9]+)?/g, '#')}`;
+    return `${javaClassOf(ex)}: ${String(ex.message).replace(/-?[0-9]+(\.[0-9]+)?(E-?[0-9]+)?/g, '#')}`;
   }
 }
 
@@ -678,7 +677,7 @@ function playAll(lib, old) {
     try {
       return run();
     } catch (ex) {
-      if (ex.__classes && ex.__classes[1] === 'java.awt.geom.IllegalPathStateException') {
+      if (javaClassOf(ex) === 'java.awt.geom.IllegalPathStateException') {
         return `IllegalPathStateException: ${ex.message}`;
       }
       throw ex;
