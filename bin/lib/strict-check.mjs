@@ -63,9 +63,9 @@ export function workerProblems(root) {
  */
 export function strictProblems(root, files) {
   if (files.length === 0) return [];
+  const program = strictProgram(root);
   const listed = new Set(files.map((f) => resolve(root, f)));
   const out = [];
-  const program = strictProgram(root, CONFIG);
   for (const sf of program.getSourceFiles()) {
     if (!listed.has(resolve(sf.fileName))) continue;
     for (const d of [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)]) {
@@ -77,9 +77,9 @@ export function strictProblems(root, files) {
   return out;
 }
 
-/** The program of the files of <root>/<config>, strict, no emit, `types: []`. */
-function strictProgram(root, config) {
-  const configPath = join(root, config);
+/** The program of <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`. */
+function strictProgram(root) {
+  const configPath = join(root, CONFIG);
   const read = ts.readConfigFile(configPath, ts.sys.readFile);
   if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
   const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
@@ -98,11 +98,7 @@ function strictProgram(root, config) {
  */
 export function styleProblems(root, files) {
   if (files.length === 0) return [];
-  return [...new Set(programStyleProblems(root, strictProgram(root, CONFIG), files))];
-}
-
-/** The style problems of the listed files that <program> compiles, as styleProblems reports them. */
-function programStyleProblems(root, program, files) {
+  const program = strictProgram(root);
   const checker = program.getTypeChecker();
   const listed = new Set(files.map((f) => resolve(root, f)));
   const out = [];
@@ -173,7 +169,7 @@ function programStyleProblems(root, program, files) {
     };
     visit(sf);
   }
-  return out;
+  return [...new Set(out)];
 }
 
 /**
