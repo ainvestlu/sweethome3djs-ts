@@ -107,7 +107,7 @@ test('pageScripts lists the src of every script of a page in its order, and skip
   assert.deepEqual(pageScripts('<p>no scripts</p>'), []);
 });
 
-test('the real page loads only scripts the build knows, in the order its check judges, and the whole chain has no problem', () => {
+test('the real page loads the five bundles and main.js, in that order (the chain itself is judged by the build)', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
   assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
     'lib/core.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/sweethome3d.min.js', 'main.js']);

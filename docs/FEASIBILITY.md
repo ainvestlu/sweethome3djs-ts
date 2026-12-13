@@ -31,7 +31,7 @@ logic is a TypeScript edit, still followed by `bin/build` (a few seconds); a cha
 |---|---|---|
 | Hand-written JS, `sh3djs/src/*.js` | 42 files, 55 574 lines | `ls sh3djs/src/*.js \| wc -l; wc -l sh3djs/src/*.js \| tail -1` |
 | Largest: PlanComponent, JSViewFactory, core.js, HomeComponent3D, HomePane, toolkit, UserPreferences, Triangulator | 6766, 5097, 3966, 2956, 2881, 2455, 2167, 2054 | `wc -l sh3djs/src/*.js \| sort -rn \| head` |
-| TypeScript core `sh3djs/src/core/**/*.ts` (186 core files, 76 of them our own libraries in `lib/`, + 1 declaration file in `types/`; measured 2026-12-13) | 72 345 lines; compiled by tsc into one build intermediate that is not kept (minified `dist/lib/sweethome3d.min.js`: 2 103 862 bytes) | `find sh3djs/src/core -name '*.ts' \| xargs wc -l \| tail -1` |
+| TypeScript core `sh3djs/src/core/**/*.ts` (187 core files, 76 of them our own libraries in `lib/`, + 1 declaration file in `types/`; measured 2026-12-13) | 72 345 lines; compiled by tsc into one build intermediate that is not kept (minified `dist/lib/sweethome3d.min.js`: 2 103 862 bytes) | `find sh3djs/src/core -name '*.ts' \| xargs wc -l \| tail -1` |
 | `innerHTML` in `sh3djs/src` | 67 uses in 11 files (measured 2026-12-13; `viewHome.js` and `viewModel.js` are deleted); 0 in the compiled core | `grep -F -o innerHTML sh3djs/src/*.js \| wc -l`; `grep -c innerHTML sh3djs/src/*.js` |
 | `outerHTML`, `insertAdjacentHTML`, `document.write` | 0 in src, 0 in the compiled core | same with `grep -F -o` |
 | `eval(`, `new Function` | 0 in src, 0 in the compiled core | same |

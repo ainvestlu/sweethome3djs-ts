@@ -277,6 +277,10 @@ with `localStorage` and schedules with `setTimeout`: `loadCore({ stubs: ['XMLHtt
 the minimal stubs of `browser-stubs.mjs` (the XHR answers from `sh3djs/resources/` under the folder `ZIPTools.getScriptFolder()` gives
 without a document, and records the URLs; the timers are recorded and never run).
 
+## The e2e suite
+
+`npm run e2e` runs the Playwright suite against `bin/dev-serve` on port 8295 (`tests/e2e/support/constants.ts`): 17 tests in 3 files (`smoke.spec.ts` 8, `baseline.spec.ts` 3, `csp-guard.spec.ts` 6). Every page runs under the dev router's Content-Security-Policy, and `attachGuards` (`tests/e2e/support/guards.ts`) fails a test on a page error, an unexpected dialog or 404, a console error or any policy violation, read from the page's listener and from the router's report collector (`/__csp-report`, `support/reports.ts`); a report left by an earlier test fails the test that finds it, and `tests/e2e/global-teardown.ts` reads the collector once more after the last test. `csp-guard.spec.ts` proves the guard sees an inline style, an inline script and a violation inside a worker, and pins the served policy and the router's 404 and 400 answers.
+
 ## The coverage record
 
 `tests/unit/core/coverage.json` holds, for every `.ts` file of the logic project, the core and the converted page files (`types/` excluded; keys are repo-relative paths, sorted), the

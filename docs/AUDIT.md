@@ -184,7 +184,7 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-(Measured 2026-12-08, 61 on 2026-12-13: 62 unverified calls, none in the core, 20 in `HomeComponent3D.js`, 9 in `SweetHome3DJSApplication.js`, 8 in `DimensionLine3D.js`, 6 in `JSViewFactory.js`, 5 in `HomePane.js` and 14 in eight other page files; the text below is the count of the end of Step 1d plan 3.) All 103 are in shipped code: 39 classified calls, 38 of the 58 (52 at the end of Step 1d plan 1, its Task 10; the refactored
+(Measured 2026-12-08: 62 unverified calls (61 since 2026-12-13: the one in the deleted `viewHome.js`, among the "other page files"), none in the core, 20 in `HomeComponent3D.js`, 9 in `SweetHome3DJSApplication.js`, 8 in `DimensionLine3D.js`, 6 in `JSViewFactory.js`, 5 in `HomePane.js` and 14 in eight other page files; the text below is the count of the end of Step 1d plan 3.) All 103 are in shipped code: 39 classified calls, 38 of the 58 (52 at the end of Step 1d plan 1, its Task 10; the refactored
 families of plan 2, Tasks 5-8, placed nine more, listed below, and plan 3 five: in Task 4 `new ObjectProperty(propertyName,type)` of
 `DefaultFurnitureCatalog.js`, whose type comes from the `Enum.valueOf` bridge since defect 57, a number or null, in Task 9 the
 three `new Room(points)` of `Ground3D.js` (one argument: `Room(float[][])`), in Task 10 `item.containsPoint(...)` of
