@@ -158,7 +158,7 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 const pct = (covered, total) => (total === 0 ? '-' : `${Math.round((100 * covered) / total)} %`);
 
 function run(command, args, options = {}) {
-  const result = spawnSync(command, args, { stdio: ['ignore', 'inherit', 'inherit'], ...options });
+  const result = spawnSync(command, args, { stdio: ['ignore', process.stderr, 'inherit'], ...options });
   if (result.error !== undefined || result.status !== 0) {
     throw new Error(`${command} ${args.join(' ')} failed (${result.error?.message ?? `exit ${result.status}`})`);
   }
