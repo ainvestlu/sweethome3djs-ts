@@ -3,7 +3,7 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, placeShape, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { scriptSources, extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, placeShape, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
 import { testFileDigests } from '../../bin/lib/test-files.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -2153,4 +2153,29 @@ test('placeShape keeps a slot whose ambiguous is \'all\' at \'all\' when a later
   assert.deepEqual([...other.ambiguous], [1]);
   assert.deepEqual(Object.fromEntries(other.candidates), { 1: [['float']] });
   assert.equal(other.unplaced, true);
+});
+
+test('scriptSources reads the logic project\'s config under the name it had at the commit: tsconfig.core.json before the page-code wave, tsconfig.logic.json after', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'script-sources-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' }).trim();
+  try {
+    git('init', '-q');
+    mkdirSync(join(dir, 'sh3djs/src'), { recursive: true });
+    mkdirSync(join(dir, 'bin/lib'), { recursive: true });
+    writeFileSync(join(dir, 'bin/lib/build-dist.mjs'), "const APPLICATION_SOURCES = ['b.js'];");
+    writeFileSync(join(dir, 'sh3djs/src/a.ts'), 'class A {}');
+    writeFileSync(join(dir, 'sh3djs/src/b.js'), 'var b;');
+    writeFileSync(join(dir, 'sh3djs/tsconfig.core.json'), JSON.stringify({ files: ['src/a.ts'] }));
+    git('add', '.'); git('commit', '-q', '-m', 'old name');
+    const before = git('rev-parse', 'HEAD');
+    git('mv', 'sh3djs/tsconfig.core.json', 'sh3djs/tsconfig.logic.json');
+    git('commit', '-q', '-m', 'renamed');
+    const after = git('rev-parse', 'HEAD');
+    for (const at of [before, after]) {
+      const { ts, js, shipped } = scriptSources({ at, repo: dir });
+      assert.deepEqual([ts.map((f) => f.path), js.map((f) => f.path), [...shipped]], [['sh3djs/src/a.ts'], ['sh3djs/src/b.js'], ['sh3djs/src/b.js']], at);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

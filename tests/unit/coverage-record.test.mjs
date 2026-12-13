@@ -6,6 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pageFilesOnDisk } from '../../bin/lib/core-files.mjs';
 import { fileURLToPath } from 'node:url';
 import { coreFiles, logicFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
 
@@ -452,6 +453,17 @@ test('logicFiles adds the page .ts files that sh3djs/tsconfig.logic.json lists, 
     assert.deepEqual(logicFiles(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts', 'sh3djs/src/core/model/Wall.ts']);
     writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), '{');
     assert.throws(() => logicFiles(root), SyntaxError);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('pageFilesOnDisk lists the .ts files directly in sh3djs/src, listed in a project or not, without declaration files, scripts or the core', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core'), { recursive: true });
+    for (const f of ['Zed.ts', 'Alpha.ts', 'page.d.ts', 'core.js', 'core/Wall.ts']) writeFileSync(join(root, 'sh3djs/src', f), '');
+    assert.deepEqual(pageFilesOnDisk(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

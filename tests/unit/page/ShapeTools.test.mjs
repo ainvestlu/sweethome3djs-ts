@@ -83,7 +83,7 @@ test('getStroke gives the cap, the join, the dashes scaled by the thickness and 
   }
 });
 
-test('getStroke leaves the dash pattern it is given as it was (ShapeTools.java:86 clones it)', () => {
+test('getStroke leaves the dash pattern it is given as it was (ShapeTools.java:87 clones it)', () => {
   const pattern = pageArray(page, [1, 3]);
   ShapeTools.getStroke(2, Polyline.CapStyle.BUTT, Polyline.JoinStyle.MITER, pattern, 0.5);
   assert.deepEqual(plain(pattern), [1, 3]);
@@ -96,7 +96,7 @@ test('getPolylineShape draws a straight polyline through the points and a curved
   }
 });
 
-test('getShape of points makes a path of floats, closed or not, with the transform applied (ShapeTools.java:129-143)', () => {
+test('getShape of points makes a path of floats, closed or not, with the transform applied (ShapeTools.java:132-145)', () => {
   for (const [input, java] of FIXTURE.shape) {
     const [closed, transform, list] = input.split(' ');
     const matrix = transform === '-' ? null : transform.split(';').map(double);
@@ -110,7 +110,7 @@ test('getShape of points without a transform argument is the same as with a null
   assert.equal(segments(ShapeTools.getShape(list, true)), segments(ShapeTools.getShape(list, true, null)));
 });
 
-test('getShape of an SVG path text gives Batik\'s shape, and the default square for a text Batik cannot parse (ShapeTools.java:148-180)', () => {
+test('getShape of an SVG path text gives Batik\'s shape, and the default square for a text Batik cannot parse (ShapeTools.java:148-180); the square also stands for the texts where Java lets Batik\'s exception out (ruling P1-T1-2)', () => {
   for (const [input, java] of FIXTURE.svg) {
     const text = JSON.parse(input);
     const shape = ShapeTools.getShape(text);

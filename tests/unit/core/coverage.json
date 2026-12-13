@@ -1,8 +1,8 @@
 {
   "sh3djs/src/ShapeTools.ts": {
     "lines": {
-      "covered": 138,
-      "total": 138
+      "covered": 140,
+      "total": 140
     },
     "branches": {
       "covered": 45,

@@ -1,5 +1,7 @@
 /*
- * ShapeTools.ts
+ * Converted from Sweet Home 3D JS 7.5.2's ShapeTools.js on 2026-12-13, modified for sweethome3djs-ts (docs/FORK.md); upstream's header follows.
+ *
+ * ShapeTools.js
  *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  *

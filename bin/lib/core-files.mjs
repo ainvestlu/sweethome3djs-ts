@@ -23,6 +23,14 @@ export function coreFiles(root) {
   return out.sort();
 }
 
+/** The page .ts files directly in sh3djs/src/ on disk, repo-relative, sorted, whether or not a project lists them (declaration files excluded). */
+export function pageFilesOnDisk(root) {
+  return readdirSync(join(root, 'sh3djs/src'), { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts'))
+    .map((e) => `sh3djs/src/${e.name}`)
+    .sort();
+}
+
 /**
  * The logic project's .ts files under <root>, repo-relative with '/', sorted: the core's (coreFiles) and the page files that
  * sh3djs/tsconfig.logic.json lists outside src/core/ (a declaration file is not code). A page file the config does not list is

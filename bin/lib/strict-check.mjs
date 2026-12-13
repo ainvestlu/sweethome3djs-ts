@@ -16,7 +16,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { logicFiles, readList, LIST_PATH } from './core-files.mjs';
+import { logicFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 
 export { readList, LIST_PATH };
@@ -290,7 +290,8 @@ function main(argv) {
     if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
-    problems = historyProblems(root, list, core);
+    // a page file that leaves the config but stays on disk is still known: it may not leave the strict list unseen
+    problems = historyProblems(root, list, [...core, ...pageFilesOnDisk(root)]);
   }
   for (const p of problems) console.error(p);
   return problems.length === 0 ? 0 : 1;
