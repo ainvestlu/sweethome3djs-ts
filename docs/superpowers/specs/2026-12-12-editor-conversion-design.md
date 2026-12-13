@@ -20,6 +20,8 @@ backend (which is built privately, outside this repository).
    routes. Everything about accounts, rights and storage belongs to the host.
 4. The fork stays GPL v2+: every upstream licence file ships with the editor build.
 
+> **USER DECISION 2026-12-13:** the page-code wave renames the Java names, the `java.*` namespaces and the Java-style names the page calls, to plain TypeScript names; the Java-pinned tests keep naming the Java class they are checked against.
+
 ## Goals
 
 - The editor's code is held to the same bar as the core (strict types, no `any`, no `innerHTML`, no inline code).

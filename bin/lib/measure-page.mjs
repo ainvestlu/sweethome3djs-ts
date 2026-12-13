@@ -387,7 +387,19 @@ async function e2eSection(scratch, port, withNames) {
   for (const spec of ['smoke.spec.ts', 'baseline.spec.ts']) {
     fs.writeFileSync(path.join(pw, 'tests', spec), swap(read(path.join(e2e, spec))).replace("from '@playwright/test'", "from './measure'"));
   }
-  fs.writeFileSync(path.join(pw, 'tests', 'support', 'guards.ts'), swap(read(path.join(e2e, 'support', 'guards.ts'))));
+  // every file of the support folder goes along (a support file added later is copied too), the port swapped in each
+  for (const file of fs.readdirSync(path.join(e2e, 'support'))) {
+    fs.writeFileSync(path.join(pw, 'tests', 'support', file), swap(read(path.join(e2e, 'support', file))));
+  }
+  // a relative import that resolves to nothing in the copy (a helper outside the folders copied here) stops the run before Playwright says "No tests found"
+  for (const [folder, files] of [['', ['smoke.spec.ts', 'baseline.spec.ts']], ['support', fs.readdirSync(path.join(e2e, 'support'))]]) {
+    for (const file of files) {
+      const text = read(path.join(pw, 'tests', folder, file));
+      for (const [, target] of text.matchAll(/from '(\.\.?\/[^']+)'/g)) {
+        if (target !== './measure' && !fs.existsSync(path.join(pw, 'tests', folder, `${target}.ts`))) throw new Error(`measure-page: ${path.join('tests/e2e', folder, file)} imports ${target}, which the e2e copy does not hold: copy it in e2eSection`);
+      }
+    }
+  }
   fs.cpSync(path.join(e2e, 'fixtures'), path.join(pw, 'tests', 'fixtures'), { recursive: true });
   fs.writeFileSync(path.join(pw, 'tests', 'measure.ts'), MEASURE_FIXTURE);
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(pw, 'node_modules'));
@@ -401,9 +413,11 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { browserName: 'chromium', launchOptions: { env: { ...process.env, LC_ALL: 'C.UTF-8' } } } }],
 });
 `);
-  // 3. the dev router on the copy, then the specs
+  // 3. the dev router on the copy (its report collector in a private directory of the scratch), then the specs
+  const reports = path.join(dir, 'reports');
+  fs.mkdirSync(reports, { mode: 0o700 });
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', runDir, path.join(ROOT, 'bin', 'lib', 'dev-router.php')],
-    { cwd: runDir, env: { ...process.env, RENDER_DEV_PORT: String(port) }, stdio: 'ignore' });
+    { cwd: runDir, env: { ...process.env, RENDER_DEV_PORT: String(port), RENDER_DEV_REPORTS: reports }, stdio: 'ignore' });
   let tests = '';
   try {
     await waitFor(`http://127.0.0.1:${port}/`, 15000);

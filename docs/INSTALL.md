@@ -1,6 +1,6 @@
 # Install and build
 
-`npm run build` (`bin/build`) builds the editor from source: `tsc` compiles the TypeScript core (`sh3djs/src/core/`) into one script, a
+`npm run build` (`bin/build`) builds the editor from source: `tsc` compiles the logic project (the TypeScript core, `sh3djs/src/core/`, then the converted page `.ts` files) into one script, a
 build intermediate in a scratch folder, and `bin/lib/build-dist.mjs` concatenates it with the hand-written sources, minifies with
 esbuild and fills `sh3djs/dist/lib/` with the minified scripts and the resources they need, and `sh3djs/dist/licenses/`.
 `sh3djs/dist/` is committed. Run the build after any change in `sh3djs/src`, then commit sources and output together.
@@ -27,11 +27,11 @@ Time on this machine: about 4 s. If a build fails half way, restore the committe
 
 What it does:
 
-1. `node_modules/.bin/tsc -p sh3djs/tsconfig.logic.json --outFile <scratch>/SweetHome3D.js`: the core, in the order the config lists
+1. `node_modules/.bin/tsc -p sh3djs/tsconfig.logic.json --outFile <scratch>/SweetHome3D.js`: the core, then the converted page files, in the order the config lists
    its files (global scripts, no modules). The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
-2. `bin/lib/build-dist.mjs`: concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
+2. `bin/lib/build-dist.mjs`: first checks the load order of every script `dev/index.html` loads, in the page's order (a global read while a script loads must be defined by an earlier part, `bin/lib/load-order.mjs`; a script the page loads that the build does not know stops it), then concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
    `dist/lib/`; copies the files at the top of `sh3djs/lib/` (`sweethome3djs.css`, images; no third-party script is left; a
    folder there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
@@ -54,6 +54,6 @@ listing the differing files. It runs the typing ratchet on the copy (`docs/TYPIN
 `bin/dev-serve [--port N] [--keep]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
 (wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
-deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts; still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.
+deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts. The router serves every HTML page itself, under a strict Content-Security-Policy (`default-src 'self'`, no inline script or style; the e2e guard fails on any violation), answers 404 for a path that is no file and 400 for a control character in the path, serves `dev/main.js` and `dev/editor.css` (the editor starts from the JSON configuration in `index.html`) and collects the policy's `/__csp-report` reports in a private directory (`RENDER_DEV_REPORTS`, made by `bin/dev-serve`); still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.
 
 `bin/dev-serve` copies `dist/` and `dev/` only when it starts. After `npm run build` (or an edit of `dev/`) restart it, or it keeps serving the old code; `--keep` keeps the saved homes across the restart.

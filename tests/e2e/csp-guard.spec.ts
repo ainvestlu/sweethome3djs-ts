@@ -2,9 +2,10 @@
 // script of ours does what the policy forbids (an inline style, an inline script); the guard must report both.
 import { expect, test } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
+import { takeCspReports } from './support/reports';
 
 test('the guard reports an inline style and an inline script', async ({ page }) => {
-  const guards = await attachGuards(page, []);
+  const guards = await attachGuards(page, EN_404_PATHS);
   await page.goto('/');
   await page.evaluate(() => {
     document.body.setAttribute('style', 'color: red');
@@ -16,7 +17,28 @@ test('the guard reports an inline style and an inline script', async ({ page }) 
   expect(guards.cspViolations[0]).toMatch(/^style-src-attr blocked inline at .*:\d+$/);
   expect(guards.cspViolations[1]).toMatch(/^script-src-elem blocked inline at .*:\d+$/);
   expect(await page.evaluate(() => Reflect.get(window, 'inlineScriptRan'))).toBeUndefined();
-  await expect(guards.expectClean()).rejects.toThrow();
+  // The browser also posts both violations to the collector: read them here, so they do not reach the next test
+  const reports: string[] = [];
+  await expect.poll(async () => {
+    reports.push(...await takeCspReports());
+    return reports.length;
+  }).toBe(2);
+  expect(reports.join('\n')).toMatch(/style-src-attr/);
+  expect(reports.join('\n')).toMatch(/script-src-elem/);
+  await expect(guards.expectClean()).rejects.toThrow(/Content-Security-Policy violations/);
+});
+
+test('the dev page is served under the exact policy', async ({ request }) => {
+  const response = await request.get('/');
+  expect(response.headers()['content-security-policy']).toBe(
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; "
+    + "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; report-uri /__csp-report");
+});
+
+test('a path that is no file answers 404 from the router, never the editor page without its policy', async ({ request }) => {
+  for (const path of ['/foo', '/zzz.js', '/a/b/c.json', '/INDEX.html', '/index.htm', '/index.html/x']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
 });
 
 /** Reads a blob: URL with a request, as the editor does for an imported texture and for a home opened from a file. */

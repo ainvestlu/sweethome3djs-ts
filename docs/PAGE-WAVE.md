@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit bb19d31dead9 on 2026-12-13. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit f6a30ab6e7a5 on 2026-12-13 (the closing paragraph of the R3 section is written by hand). Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -9,7 +9,7 @@ Chromium JS coverage (`page.coverage`, every page of the 11 tests of `smoke.spec
 | file | script | functions | reached by e2e | % |
 | --- | --- | --- | --- | --- |
 | `ColorButton.js` | `sweethome3d.min.js` | 25 | 0 | 0 % |
-| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5266 | 1968 | 37 % |
+| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5266 | 1971 | 37 % |
 | `ContentDigestManager.js` | `sweethome3d.min.js` | 22 | 14 | 64 % |
 | `core.js` | `core.min.js` | 206 | 117 | 57 % |
 | `CoreTools.js` | `sweethome3d.min.js` | 33 | 19 | 58 % |
@@ -50,7 +50,7 @@ Chromium JS coverage (`page.coverage`, every page of the 11 tests of `smoke.spec
 | `UserPreferences.js` | `sweethome3d.min.js` | 156 | 85 | 54 % |
 | `Wall3D.js` | `sweethome3d.min.js` | 35 | 20 | 57 % |
 
-Page files (every row but the compiled project): 1075 of 2934 functions reached (37 %). With the compiled project: 3043 of 8200 (37 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 1075 of 2934 functions reached (37 %). With the compiled project: 3046 of 8200 (37 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)
@@ -234,3 +234,5 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 | `sh3djs/src/toolkit.js` | 5 | 4 | 0 | 0 |
 
 Total: 243 placeholders, 241 distinct keys, 8 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `HomePane.confirmDeleteCameras.message`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
+
+**Under the dev page's policy (plan 1, final review M-6).** `HomePane.about.message` holds `style="font-size:x-large; font-weight:bold"` in all 22 files, and `HomePane.js` puts it into a dialog template: the toolbar's About raises a `style-src-attr` violation and shows its title unstyled. The three `<style>` elements of the `CREATE_*.tipMessage` keys are unreachable (`showActionTipMessage` returns false). Upstream text is never edited: the renderer of localized HTML (plan 6) or `HomePane` (plan 7) fixes it (`docs/REFACTOR.md`, ruling P1-FR-3 and carry item 80).

@@ -11,7 +11,7 @@ Step 1d, all 62 model files rewritten strict, no `any` left in the model; 2026-1
 
 | What | Recorded | Rule |
 |---|---|---|
-| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave, 1536 at the end of viewcontroller plan 1, 1387 at the end of plan 2, 727 at the end of plan 3, 0 at the end of plan 4 and of the audit pass: 0 in `model/`, `io/` and the 45 files of `viewcontroller/`, all at stage 3) | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded, and the page `.ts` files of the logic project (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave, 1536 at the end of viewcontroller plan 1, 1387 at the end of plan 2, 727 at the end of plan 3, 0 at the end of plan 4 and of the audit pass: 0 in `model/`, `io/` and the 45 files of `viewcontroller/`, all at stage 3) | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-expect-error` comments (the 12 of `model/CatalogDoorOrWindow.ts`, `docs/FORK.md` "TypeScript 5.9.3", went with the fix of its constructors, "Defects fixed after the conversion") | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
 | `tsc --strict --noEmit -p sh3djs/tsconfig.logic.json` errors (2026-12-08, measured at the close of the audit pass, 62e3103, and since batch 4 of its fix wave: none, the declaration file `sh3djs/src/core/types/sweethome3djs.d.ts` having lost its 3D block, its unread classes and members and gained the `: void` of its setters (AP-T5-17); 84 on 2026-12-07, at the end of viewcontroller plan 4: all in that file, TS7010 declarations without a return type, which the 1466 of the end of plan 3 (2026-12-04; 1382 of them in `PlanController.ts`) held too, and none is in a `.ts` file of the core; 2606 at the end of viewcontroller plan 2; 3890 at the end of viewcontroller plan 1; 5113 at the end of the io wave; 5288 at the end of Step 1d plan 4; 7398 at the end of Step 1d plan 3; 8432 at the end of Step 1d plan 2; 8885 on 2026-11-25, at the end of Step 1d plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 0 | recorded, not ratcheted (the core is compiled non-strict; `bin/lib/strict-check.mjs --check` holds every file of the core to it, and the d.ts is clean too) |
@@ -38,7 +38,7 @@ which number to write), so a removed `any` can never be silently replaced by a n
 
 ## The strict list
 
-`sh3djs/strict-files.json` is the sorted list of the core files that are finished: each compiles with no `tsc --strict` error.
+`sh3djs/strict-files.json` is the sorted list of the core and page files that are finished: each compiles with no `tsc --strict` error.
 A file joins the list in its stage 3 commit (the last stage of a class refactoring, `docs/TESTING.md`), which also shows it as
 stage 3 in `npm run refactor:status`. It never leaves: a file stays strict-clean for good.
 

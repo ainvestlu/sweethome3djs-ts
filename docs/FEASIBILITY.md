@@ -31,21 +31,20 @@ logic is a TypeScript edit, still followed by `bin/build` (a few seconds); a cha
 |---|---|---|
 | Hand-written JS, `sh3djs/src/*.js` | 42 files, 55 574 lines | `ls sh3djs/src/*.js \| wc -l; wc -l sh3djs/src/*.js \| tail -1` |
 | Largest: PlanComponent, JSViewFactory, core.js, HomeComponent3D, HomePane, toolkit, UserPreferences, Triangulator | 6766, 5097, 3966, 2956, 2881, 2455, 2167, 2054 | `wc -l sh3djs/src/*.js \| sort -rn \| head` |
-| TypeScript core `sh3djs/src/core/**/*.ts` (147 core files, 36 of them our own libraries in `lib/`, + 2 declaration files in `types/`) | 70 510 lines; compiled by tsc into one build intermediate that is not kept (minified `dist/lib/sweethome3d.min.js`: 1 976 652 bytes) | `find sh3djs/src/core -name '*.ts' \| xargs wc -l \| tail -1` |
-| `innerHTML` in `sh3djs/src` | 74 uses in 13 files (toolkit.js 14, JSViewFactory.js 15, SweetHome3DJSApplication.js 11, HomePane.js 6, PlanComponent.js 5, ...); 0 in the compiled core | `grep -F -o innerHTML sh3djs/src/*.js \| wc -l`; `grep -c innerHTML sh3djs/src/*.js` |
+| TypeScript core `sh3djs/src/core/**/*.ts` (187 core files, 76 of them our own libraries in `lib/`, + 1 declaration file in `types/`; measured 2026-12-13) | 72 345 lines; compiled by tsc into one build intermediate that is not kept (minified `dist/lib/sweethome3d.min.js`: 2 103 862 bytes) | `find sh3djs/src/core -name '*.ts' \| xargs wc -l \| tail -1` |
+| `innerHTML` in `sh3djs/src` | 67 uses in 11 files (measured 2026-12-13; `viewHome.js` and `viewModel.js` are deleted); 0 in the compiled core | `grep -F -o innerHTML sh3djs/src/*.js \| wc -l`; `grep -c innerHTML sh3djs/src/*.js` |
 | `outerHTML`, `insertAdjacentHTML`, `document.write` | 0 in src, 0 in the compiled core | same with `grep -F -o` |
 | `eval(`, `new Function` | 0 in src, 0 in the compiled core | same |
-| Inline scripts in `dev/index.html` | 1 (lines 1609-1633: builds `urlBase`, creates the application with its URLs, `setTimeout` to add a home); 7 external `<script src>` | `grep -n "<script" dev/index.html` |
+| Inline scripts in `dev/index.html` | 0 (the bootstrap is `dev/main.js`, which reads the JSON configuration of `index.html`); 7 `<script>` elements: the 5 bundles, the JSON configuration and `main.js` | `grep -n "<script" dev/index.html` |
 | Inline event handlers (`onclick=` ...) in `dev/index.html` | 0 | `grep -n -i -E ' on[a-z]+=' dev/index.html` |
-| Inline `style="..."` attributes in `dev/index.html` | 5 (matters for a strict CSP) | `grep -c 'style="' dev/index.html` |
+| Inline `style="..."` attributes in `dev/index.html` | 0 (`dev/editor.css` holds the rules; matters for a strict CSP) | `grep -c 'style="' dev/index.html` |
 | `.onxxx = ` property handlers in src | a handful (JSViewFactory 2, URLContent, UserPreferences 1 each): not inline, but listed for the typing pass | `grep -c -E "\.on(click\|load\|change\|mouse[a-z]*\|key[a-z]*)\s*=" sh3djs/src/*.js` |
 
 Reading for Step 2:
-- The typing and CSP rules (no `innerHTML`, no inline script) need work on 74 uses plus the one inline script; the inline script is easy to
-  move to a file. The `innerHTML` uses are the real cost; the compiled core has none.
+- The typing and CSP rules (no `innerHTML`, no inline script) need work on 67 uses (the inline script is gone). The `innerHTML` uses are the real cost; the compiled core has none.
 - The core is now TypeScript source (`sh3djs/src/core/`, non-strict, target ES5). JSweet wrote it for TypeScript 3.7; since 2026-11-22
   it builds with TypeScript 5.9.3 (`docs/FORK.md`, "TypeScript 5.9.3"). `tsc --strict --noEmit` on it reports 9 409 errors (5.9.3, 2026-11-22).
-- `tsc` strict plus JSDoc on 56 799 hand-written lines is a large step; start with the files we will change (`HomePane`, `JSViewFactory`,
+- `tsc` strict plus JSDoc on 55 574 hand-written lines in 42 files (plus one converted file) is a large step; start with the files we will change (`HomePane`, `JSViewFactory`,
   `SweetHome3DJSApplication`, the recorders).
 
 ## Questions for a workflow demo

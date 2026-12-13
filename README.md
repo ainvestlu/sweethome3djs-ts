@@ -8,7 +8,7 @@ the Sweet Home 3D 7.5 core, which was converted once from Java to TypeScript (`s
 
 Status: the fork builds with Node only; the whole core is strict TypeScript (no `any`, every model, io and viewcontroller file
 tested against the Java it came from); no vendored library is left: every library is our own strict TypeScript (XML, zip, decimal,
-vecmath, undo, SVG paths, `java.awt.geom` and the stroke). Next: the page code (still upstream's JavaScript), whose wave renames the `java.*` names to plain TypeScript names.
+vecmath, undo, SVG paths, `java.awt.geom` and the stroke). The page-code wave has begun: its plan 1 is done (a logic project for the page files that hold logic, the first one, `ShapeTools.ts`, strict and at 100 %, and a dev page with no inline style or script under a strict Content-Security-Policy that the e2e guard enforces); the rest of the page code is still upstream's JavaScript, and the next plan renames the `java.*` names to plain TypeScript names.
 Standalone, with no logins, and nothing is deployed. Design:
 `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
 
@@ -19,15 +19,15 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
 
 ## Layout
 
-    sh3djs/    forked Sweet Home 3D JS: src/ (hand-written JS, and core/: the editor core in TypeScript), lib/ (CSS and images), resources/; dist/ is committed build output
+    sh3djs/    forked Sweet Home 3D JS: src/ (the page code: hand-written JS and the converted page `.ts` files, and core/: the editor core in TypeScript), lib/ (CSS and images), resources/; dist/ is committed build output
     licenses/  the upstream licence files, copied into sh3djs/dist/licenses/
     dev/       localhost-only harness with upstream's PHP scripts: never deployed
     bin/       build, check-build, dev-serve
-    tests/e2e/ Playwright e2e tests (smoke, baseline)
-    tests/unit/ node:test unit tests (the core's suites, the harness, the typing-debt counter, the coverage record)
+    tests/e2e/ Playwright e2e tests (smoke, baseline, csp-guard)
+    tests/unit/ node:test unit tests (the core's suites, the page suites in `tests/unit/page/`, the harness, the gate tools)
     docs/      FORK.md, INSTALL.md, TYPING.md, TESTING.md, AUDIT.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
 
-Steps 1, 1b and 1c (fork, build, Java removal, core unit tests) are done; Steps 2 and 3 (integration into a host application, kept private; a custom interface) are pending (`CLAUDE.md`).
+Steps 1, 1b and 1c (fork, build, Java removal, core unit tests), the model, io and viewcontroller waves, the audit pass and the libraries waves are done; Steps 2 and 3 (integration into a host application, kept private; a custom interface) are pending (`CLAUDE.md`).
 
 ## Commands
 

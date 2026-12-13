@@ -28,13 +28,13 @@ function fail(message) {
   process.exit(2);
 }
 
-/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model; V1-C: viewcontroller; P1-X1: the page files directly in sh3djs/src/). */
+/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model; V1-C: viewcontroller; P1-X1: the page files of sh3djs/src/ and its subfolders, core/ apart). */
 export const STAGED_DIRECTORIES = [['sh3djs/src/core/model/', 'model'], ['sh3djs/src/core/io/', 'io'],
   ['sh3djs/src/core/viewcontroller/', 'viewcontroller'], ['sh3djs/src/', 'page']];
 
 /**
  * The lines the stage table prints for <record> (the coverage record) and <strictPaths> (the paths of sh3djs/strict-files.json):
- * for each directory of STAGED_DIRECTORIES, a header, one line per file of the directory itself (in the record's order) and a
+ * for each directory of STAGED_DIRECTORIES, a header, one line per file of the directory itself, or for `page` also of its subfolders (in the record's order) and a
  * summary line with the count of each stage, the set-aside branches, the emitted branches and the leftovers; an empty line
  * between two directories.
  */
@@ -43,7 +43,7 @@ export function statusLines(record, strictPaths) {
   const cell = 18;
   const lines = [];
   for (const [directory, name] of STAGED_DIRECTORIES) {
-    const files = Object.keys(record).filter((f) => f.startsWith(directory) && f.endsWith('.ts') && !f.slice(directory.length).includes('/'));
+    const files = Object.keys(record).filter((f) => f.startsWith(directory) && f.endsWith('.ts') && (name === 'page' ? !f.startsWith('sh3djs/src/core/') : !f.slice(directory.length).includes('/')));
     const stages = [0, 0, 0, 0];
     const width = Math.max(...files.map((f) => f.length - directory.length));
     if (lines.length > 0) lines.push('');

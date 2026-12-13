@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, copyFileSync, symlinkSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadFacts, loadOrderProblems } from '../../bin/lib/load-order.mjs';
+import { loadFacts, loadOrderProblems, pageScripts } from '../../bin/lib/load-order.mjs';
 
 const BASE = 'function Base() {}\nBase.prototype.go = function() {};\n';
 const SUB = 'function Sub() {}\nSub.prototype = Object.create(Base.prototype);\n';
@@ -68,6 +68,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     for (const f of ['build-dist.mjs', 'load-order.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
     for (const l of ['node_modules', 'licenses']) symlinkSync(join(root, l), join(tmp, l));
     for (const l of ['src', 'lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
+    mkdirSync(join(tmp, 'dev'));
+    const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
+    writeFileSync(join(tmp, 'dev/index.html'), page);
+    copyFileSync(join(root, 'dev/main.js'), join(tmp, 'dev/main.js'));
     const script = join(tmp, 'bin/lib/build-dist.mjs');
     writeFileSync(join(tmp, 'zip.js'), 'var z = 1;\n');
     const run = (core) => {
@@ -84,5 +88,27 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.equal(r.status, 1);
     assert.match(r.stderr, /the compiled logic project:3: CoreTools is used while loading/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
+    // a script the page loads that the check does not know stops the build
+    writeFileSync(join(tmp, 'dev/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /dev\/index\.html loads lib\/other\.min\.js, which the load-order check does not know/);
+    // a bundle that needs another's global, loaded before it, is found across bundles: the page's order is the judge
+    writeFileSync(join(tmp, 'dev/index.html'), page.replace(/(<script[^>]*core\.min\.js[^>]*><\/script>)\s*/, '').replace('</head>', '<script src="lib/core.min.js"></script></head>'));
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the page loads a global before its definition:[^]*defines it later in the bundle/);
   } finally { rmSync(tmp, { recursive: true }); }
+});
+
+test('pageScripts lists the src of every script of a page in its order, and skips a script without one', () => {
+  const html = '<script type="text/javascript" src="lib/a.js"></script>\n<script>var x = 1;</script>\n<SCRIPT id="w" SRC=\'lib/b.js\'></SCRIPT><script src = "c.js" defer></script>';
+  assert.deepEqual(pageScripts(html), ['lib/a.js', 'lib/b.js', 'c.js']);
+  assert.deepEqual(pageScripts('<p>no scripts</p>'), []);
+});
+
+test('the real page loads the five bundles and main.js, in that order (the chain itself is judged by the build)', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
+    'lib/core.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/sweethome3d.min.js', 'main.js']);
 });
