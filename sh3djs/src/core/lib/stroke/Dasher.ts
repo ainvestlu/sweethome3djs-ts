@@ -279,6 +279,16 @@ namespace sun.java2d.pisces {
 
         private li: LengthIterator | null = null;
 
+        /** The length of one turn of the pattern. */
+        private readonly cycleLen: number;
+
+        /**
+         * The most turns of the pattern a phase or a segment may span before the dasher stops walking the pattern (ruling L2-T5-11): a NaN or an
+         * infinite length, or a phase that no longer changes when a dash is taken off it, would loop for ever in the script (and did, in the page).
+         * The value is Marlin's <code>MAX_CYCLES</code> as I remember it, not from a source of OpenJDK 21's; both Pisces references have no limit.
+         */
+        private static readonly MAX_CYCLES: number = 16000000;
+
         /**
          * Creates a dasher that gives the dashes to <code>out</code>.
          * @param dash the lengths of the dashes and the gaps, in turn, starting with a dash; at least one is above 0 (BasicStroke checks)
@@ -286,6 +296,15 @@ namespace sun.java2d.pisces {
          */
         public constructor(out: sun.awt.geom.PathConsumer2D, dash: number[], phase: number) {
             this.out = out;
+            let cycleLen = 0;
+            for (let i = 0; i < dash.length; i++) {
+                cycleLen += dash[i];
+            }
+            this.cycleLen = cycleLen;
+            if (!(phase / cycleLen < Dasher.MAX_CYCLES)) {
+                // NaN, infinite, or more cycles than the walk below can take: the pattern starts at its beginning (ruling L2-T5-11)
+                phase = 0;
+            }
             let idx = 0;
             let dashOn = true;
             let d: number;
@@ -372,6 +391,13 @@ namespace sun.java2d.pisces {
             if (len === 0) {
                 return;
             }
+            if (!(len / this.cycleLen < Dasher.MAX_CYCLES)) {
+                // NaN, infinite or too many turns of the pattern to walk (ruling L2-T5-11): the segment as one piece, the pattern where it was
+                this.curCurvepts[0] = x1;
+                this.curCurvepts[1] = y1;
+                this.goTo(this.curCurvepts, 0, 4);
+                return;
+            }
             const cx = dx / len;
             const cy = dy / len;
             while (true) {
@@ -411,6 +437,11 @@ namespace sun.java2d.pisces {
             if (Dasher.pointCurve(this.curCurvepts, type)) {
                 return;
             }
+            if (this.tooManyTurns(type)) {
+                // a finite curve far longer than the pattern can be walked (ruling L2-T5-11): the curve as one piece, the pattern where it was
+                this.goTo(this.curCurvepts, 2, type);
+                return;
+            }
             if (this.li == null) {
                 this.li = new LengthIterator(4, 0.01);
             }
@@ -440,6 +471,19 @@ namespace sun.java2d.pisces {
                 this.idx = (this.idx + 1) % this.dash.length;
                 this.dashOn = !this.dashOn;
             }
+        }
+
+        /**
+         * Tells whether the control polygon of the curve in <code>curCurvepts</code> (never shorter than the curve) is finite and spans more turns of
+         * the pattern than <code>MAX_CYCLES</code>. A curve with a NaN or infinite point is not told here: it throws in <code>LengthIterator</code>
+         * as the script's does (ruling L2-T5-11).
+         */
+        private tooManyTurns(type: number): boolean {
+            let polyLen = 0;
+            for (let i = 2; i < type; i += 2) {
+                polyLen += Helpers.linelen(this.curCurvepts[i - 2], this.curCurvepts[i - 1], this.curCurvepts[i], this.curCurvepts[i + 1]);
+            }
+            return isFinite(polyLen) && polyLen / this.cycleLen >= Dasher.MAX_CYCLES;
         }
 
         /** Tells whether all the points of the curve are the same. */

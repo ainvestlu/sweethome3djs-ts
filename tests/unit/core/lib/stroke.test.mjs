@@ -14,6 +14,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -214,7 +215,7 @@ function playCases(name, play) {
   });
 }
 
-for (const name of ['joins-caps', 'widths', 'shapes', 'miter', 'dashes', 'editor', 'rare', 'random', 'random2']) {
+for (const name of ['joins-caps', 'widths', 'shapes', 'miter', 'dashes', 'editor', 'boundary', 'rare', 'random', 'random2']) {
   playCases(`shape-${name}`, shapeResult);
   playCases(`pipeline-${name}`, pipelineResult);
 }
@@ -238,4 +239,47 @@ test('constants: the cap and join values', () => {
   const { BasicStroke } = java.awt;
   assert.equal(`CAP_BUTT, CAP_ROUND, CAP_SQUARE, JOIN_MITER, JOIN_ROUND, JOIN_BEVEL => ${[BasicStroke.CAP_BUTT, BasicStroke.CAP_ROUND, BasicStroke.CAP_SQUARE,
     BasicStroke.JOIN_MITER, BasicStroke.JOIN_ROUND, BasicStroke.JOIN_BEVEL].join(' ')}`, line);
+});
+
+// Defect 593 (ruling L2-T5-11): the script and OpenJDK 8's Pisces never return from a dashed line with a NaN or infinite length, or from a NaN, infinite
+// or huge phase; a home file can hold all three (Float.parseFloat reads NaN and Infinity; Polyline3D strokes every dashed polyline). Ours returns.
+// Each case runs in a child process under a timeout, so a regression fails the test instead of freezing the suite; what is asserted is that it
+// terminates with a path of a sane size (the bits are not asserted: no old library can print them).
+const GEOM_MJS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'support', 'geom.mjs');
+const TERMINATION_CASES = [
+  ['a NaN point of a dashed line', "p.lineTo(NaN, 3); p.lineTo(4, 4); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
+  ['an infinite point of a dashed line', "p.lineTo(Infinity, 3); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
+  ['a phase of 1e17', "p.lineTo(4, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 1e17);"],
+  ['an infinite phase', "p.lineTo(4, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], Infinity);"],
+  ['a NaN phase', "p.lineTo(4, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], NaN);"],
+  ['a huge finite line with a tiny dash', "p.lineTo(1e30, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
+  ['a huge finite quadratic with a tiny dash', "p.quadTo(1e30, 0, 2e30, 1); s = new java.awt.BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
+  ['a huge finite cubic with a tiny dash', "p.curveTo(1e30, 0, 2e30, 1, 3e30, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
+  ['the dashes of a polyline as ShapeTools builds them, on an infinite phase', "p.lineTo(40, 0); const k = Math.fround(0.3); const dash = [Math.fround(1) * k, Math.fround(3) * k]; s = new java.awt.BasicStroke(k, 2, 1, 10, dash, Infinity * (dash[0] + dash[1]));"]
+];
+
+test('a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)', () => {
+  for (const [what, setup] of TERMINATION_CASES) {
+    const script = `import { loadGeom } from ${JSON.stringify(GEOM_MJS)};
+      const { java } = loadGeom();
+      const p = new java.awt.geom.GeneralPath(); p.moveTo(0, 0); let s;
+      ${setup}
+      const shape = s.createStrokedShape(p);
+      let n = 0; for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) n++;
+      console.log('segments ' + n);`;
+    const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { timeout: 30000, encoding: 'utf8' });
+    assert.equal(run.status, 0, `${what}: ${run.error ? run.error.message : run.stderr}`);
+    const n = Number(/segments (\d+)/.exec(run.stdout)[1]);
+    assert.ok(n > 0 && n < 1000, `${what}: ${n} segments`);
+  }
+});
+
+test('a dashed curve with a NaN or infinite control point throws a TypeError, as the script does (ruling L2-T5-11)', () => {
+  for (const bad of ['NaN', 'Infinity']) {
+    const p = new geom.GeneralPath();
+    p.moveTo(0, 0);
+    p.curveTo(Number(bad), 1, 2, 3, 4, 5);
+    const stroke = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);
+    assert.throws(() => stroke.createStrokedShape(p), (ex) => javaClassOf(ex) === "TypeError" || ex.name === "TypeError", bad);
+  }
 });

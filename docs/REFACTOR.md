@@ -2333,7 +2333,7 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   `infinite-roc-1` to `-4`); the two give different last digits there. Ours follows the script; a mutation with Java's values fails those cases. Cost if wrong: a cut parameter
   that differs in the last digits on a cubic with three collinear control points and a sharp end.
 - **L2-T5-5 (L2-C), the round-cap constant is `0.5522848`** (the script's), where Java's literal is `0.5522847498307933f`; the two differ in the 8th digit, so every round cap
-  and round join of the old page differs from Java's at the micrometre. Ours follows the script (a mutation with Java's literal fails 10 of the 19 tests). Cost if wrong:
+  and round join of the old page differs from Java's at the micrometre. Ours follows the script (a mutation with Java's literal fails 13 of the 27 tests). Cost if wrong:
   a round cap that is 3e-9 relative off its circle.
 - **L2-T5-6 (L2-C), the arithmetic is double, not float.** The script has no floats: `(float)` casts and the float literals (`2.0f`, `0.125f`, `1000/65536f`) are plain
   doubles, `Math.ulp` is the double one, and `BasicStroke` keeps its width, miter limit, dash and phase as given. Ours does the same and uses `Math.fround` nowhere in the
@@ -2351,15 +2351,37 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   (checked against Java for 0, subnormals, powers of two and the largest double; the script's own is the same function). Cost: one word; a merge with Task 4 touches that
   file elsewhere.
 - **L2-T5-9, `new BasicStroke(w, cap, join, miter, undefined, undefined)`** (what `ShapeTools.getStroke` passes for a pattern that is not an array) makes a solid stroke
-  whose `getDashPhase()` is 0; the script's is `undefined` (it takes the four-argument constructor, and keeps its argument). Nothing reads the phase of a solid stroke
-  (`Graphics2D.setStroke` reads it with a dash array only). The constructor's messages are Java's, thrown as `IllegalArgumentException` of `core.js`.
+  whose `getDashArray()` is null and `getDashPhase()` is 0. The script gives the same (measured in the review: its overload dispatch takes the four-argument branch, which
+  sets a null dash and a phase of 0, and keeps the miter passed), so nothing changes at the switch (Task 6). Nothing reads the phase of a solid stroke either (`graphics2d.js:397-399`
+  reads it only with a dash array). The constructor's messages are Java's, thrown as `IllegalArgumentException` of `core.js`. (Fix round 1 corrected this ruling, which first
+  said the script's phase was `undefined`.)
 - **L2-T5-10, what the L2-E record of Task 5 is.** The fixture is the old library's own output, so there is nothing to record in a separate `describe`: every case of the
-  fixture (2 600 lines: 19 sections, the page's strokes, the degenerate cases, the sweeps of caps, joins, widths, miter limits and dashes, 300 seeded random paths with a pipeline
-  line for each) is played on ours and compared to the bit, and all agree. The differences between OpenJDK 8's Java and the script (L2-T5-2 to L2-T5-6) are not differences
-  between the new library and the old one: ours reproduces the script, and each is pinned by a fixture case that a mutation back to Java's behaviour fails. The one difference
-  Task 6 will show against the old library is the float rounding of the stroked shape's coordinates (the old `Path2D.Float` keeps doubles: L2-T3-6). A hang or a stack overflow
-  the old script had would be ours too (the loops are the same: the Dasher's pattern walk loops for ever on a NaN or infinite segment length with a dash, as the script does;
-  the fixture does not play dashes on those).
+  fixture (3 896 data lines in 25 sections: the page's strokes, the dashes as `ShapeTools.getStroke` computes them, the degenerate cases, the sweeps of caps, joins, widths,
+  miter limits and dashes, the boundary cases, 300 + 700 seeded random paths, each with a shape line and a pipeline line, and the written cases) is played on ours and compared
+  to the bit, and all agree. The differences between OpenJDK 8's Java and the script (L2-T5-2 to L2-T5-6) are not differences between the new library and the old one: ours
+  reproduces the script, and each is pinned by a fixture case that a mutation back to Java's behaviour fails. The one difference Task 6 will show against the old library is the
+  float rounding of the stroked shape's coordinates (the old `Path2D.Float` keeps doubles: L2-T3-6). The one other departure from the old library is L2-T5-11: where the
+  script never returns, ours does.
+- **L2-T5-11 (defect 593), the Dasher terminates where the script and OpenJDK 8's Pisces never do.** The script's `Dasher` (and Java's: `Dasher.java`, the constructor's phase loop and
+  `lineTo`'s `while (true)`) loops for ever on a NaN or infinite segment length and on a NaN, infinite or huge phase (1e17: `phase -= d` no longer changes it). A home file can hold
+  all of them (`Float.parseFloat` reads `NaN` and `Infinity`, for a point and for `dashOffset`; `Polyline3D` strokes every dashed polyline), and the page froze; OpenJDK 21's Marlin
+  returns at once (measured in the review: huge phase 6 segments, NaN line 12, infinite line 0). Ours has a limit modelled on Marlin's `MAX_CYCLES` (16 000 000 turns of the
+  pattern; the value is the reviewer's memory of Marlin, no OpenJDK 21 source was at hand, only its behaviour was measured): the constructor starts the pattern at 0 when
+  `phase / cycleLength` is not below it (NaN, infinite or too many turns); `lineTo` gives a segment whose `length / cycleLength` is not below it (NaN, infinite or too long) as one piece and
+  leaves the pattern where it was; `somethingTo` gives a finite curve whose control polygon spans that many turns as one piece. Every finite case below the limit is untouched, so the
+  fixture stays bit-exact. Not changed: a dashed curve with a NaN or infinite control point still throws a `TypeError` (`LengthIterator.goLeft` writes past its stack: the script throws
+  too, with "reading" for "setting", Java an `ArrayIndexOutOfBoundsException`); it is a throw, not a hang, and a test pins it. Cost if wrong: a pattern that restarts at 0 for a phase beyond
+  16 million turns (nobody draws one), a dash pattern ignored on a segment that long (it was never drawn), and the limit's value being Marlin's only to the best of memory.
+- **L2-T5-12, the stubbed `break` and the boundary mutants** (fix round 1). The `break` of `Curve.falsePositionROCsqMinusX` (`else { break; }`) is not dead: it runs when
+  `ROCsq(r) - x` is exactly 0 or NaN (a root hit exactly, or `r` landing on a cusp where `ROCsq` is 0/0); both have measure zero, so 3 000 000 random cubics and quadratics found none.
+  Dropping it would change nothing in the output (the loop would recompute the same `r` up to `iterLimit`) and would not remove the branch from the coverage count, so it stays and is
+  covered by the `curve-false-position` section: it sets the private `ROCsq` of a `Curve` on both libraries to a stub and calls the private `falsePositionROCsqMinusX`, the expected values
+  being the old script's with the same stub. Boundary mutants killed by fixture cases in fix round 1: the miter test `lenSq < miterLimitSq` changed to `<=` (`shape-boundary`: a turn
+  whose miter ratio is exactly 5/4 or 5/3, with a limit of that value), the dash phase at a curve's end `>=` changed to `>` (`flat-quad-dash-then-line`). One survives, with its reason: the
+  round-join threshold `<` changed to `<=` (`Stroker.drawRoundJoin`) needs the two offsets exactly 1000/65536 apart in squared length, which needs a rotation whose cosine is 16259/16384
+  with an irrational sine, so no direction built from float coordinates reaches it; the `round-threshold-*` cases sit on either side of it. Cost if wrong: one round join of a turn too small to
+  see, drawn or not. The fixture also carries the dashes and phases as `ShapeTools.getStroke` computes them (`shapetools-*`: pattern times thickness, their sum times the offset, doubles that
+  are not floats), so a `Math.fround` on the stored dash or phase fails `shape-editor` (both mutants were run and die); one on the miter survives because the page's miter is always 10, a float.
 
 ## Next: carried from the viewcontroller wave
 

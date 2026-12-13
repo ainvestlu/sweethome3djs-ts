@@ -8191,6 +8191,14 @@ Defect 592 (ruling F-B4):
 
 Ruling F-A4 (no defect number; a speed regression of this wave, not a fork defect): `ZipWriter` stores an entry whose data starts with a JPEG (`FF D8 FF`), PNG, GIF, zip or gzip signature whatever the level: those do not shrink, and the writer deflated them to find out (4.4 times slower than JSZip's deflate on such data, the final review's measurement). Measured: 20 MiB of JPEG-like random bytes, level 1, 4493 ms before, 64 ms after (the CRC-32 is what is left); the archive is the same bytes (the entry was stored then too). Proof: `zip-write.test.mjs`, "an entry that starts with the signature of a JPEG, PNG, GIF, zip or gzip file is stored ...". Cost if wrong: a few bytes larger archives for such files that deflate would have shrunk.
 
+### The dasher never returned on a NaN or infinite length or phase (2026-12-13, libraries wave plan 2, Task 5, fix round 1; defect 593)
+
+Defect 593 (ruling L2-T5-11):
+- Java: `sun.java2d.pisces.Dasher` (OpenJDK 8: the constructor's `while (phase >= (d = dash[idx]))` and `lineTo`'s `while (true)`) has no limit and loops for ever on a NaN or infinite segment length and on a NaN, infinite or huge (1e17) phase; OpenJDK 21's Marlin `Dasher` limits the turns of the pattern (`MAX_CYCLES`) and returns: huge phase 6 segments, NaN line 12, infinite line 0 (printed by OpenJDK 21 in the review, `Probe.java`).
+- Before: `stroke.min.js` hung the same way, and so did the first port of this task: `Float.parseFloat` reads `NaN` and `Infinity`, so a home file with a NaN point or `dashOffset` in a dashed polyline froze the page in `Polyline3D` (a NaN point also grew the path until `RangeError: Invalid array length`).
+- After: `Dasher` starts the pattern at 0 when the phase spans no fewer than 16 000 000 turns (or is NaN or infinite) and gives a segment, or a finite curve, that long (or NaN or infinite) as one piece; every finite case below the limit is untouched (the fixture stays bit-exact). A dashed curve with a NaN or infinite control point still throws a `TypeError`, as the script's does.
+- Proof: `stroke.test.mjs`, "a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)" (each case in a child process under a 30 s timeout; red before: the first case ran past 7 s and the test failed), and "a dashed curve with a NaN or infinite control point throws a TypeError".
+
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 
 The user's rule (2026-12-12): every library is ours, no new dependency. Each library below replaces a vendored one, lives in `sh3djs/src/core/lib/<library>/` as strict TypeScript compiled with the core (ruling L1-B: on the strict list at 100/100/100, in `sh3djs/tsconfig.core.json`, no Java source at bb90e71 so `java-signatures` skips them), and is tested against its reference (ruling L1-C) in `tests/unit/core/lib/` and at the call sites.

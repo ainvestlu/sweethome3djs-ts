@@ -1292,8 +1292,8 @@
       "total": 215
     },
     "branches": {
-      "covered": 57,
-      "total": 59
+      "covered": 58,
+      "total": 60
     },
     "functions": {
       "covered": 15,
@@ -1354,16 +1354,16 @@
   },
   "sh3djs/src/core/lib/stroke/Dasher.ts": {
     "lines": {
-      "covered": 496,
-      "total": 496
+      "covered": 540,
+      "total": 540
     },
     "branches": {
-      "covered": 95,
-      "total": 98
+      "covered": 108,
+      "total": 111
     },
     "functions": {
-      "covered": 20,
-      "total": 20
+      "covered": 21,
+      "total": 21
     },
     "setAside": {
       "branches": {
@@ -1391,8 +1391,8 @@
       "total": 297
     },
     "branches": {
-      "covered": 43,
-      "total": 44
+      "covered": 44,
+      "total": 45
     },
     "functions": {
       "covered": 12,
@@ -1490,8 +1490,8 @@
       "total": 787
     },
     "branches": {
-      "covered": 152,
-      "total": 155
+      "covered": 154,
+      "total": 157
     },
     "functions": {
       "covered": 33,
