@@ -201,7 +201,7 @@ behaviour and checked against the reference.
 our TypeScript in `sh3djs/src/core/lib/geom/` and `lib/stroke/`, compiled with the core (`tsconfig.core.json`) and tested through `loadCore()`;
 `geom.js` and `stroke.min.js` are deleted, and with them the staging (`tsconfig.geom.json`, `geom-globals.d.ts`, `support/geom.mjs`, `loadOldGeom`).
 Fixtures: `tests/unit/fixtures/geom/*.txt` (OpenJDK 21's output; their "#" lines hold the program) and `tests/unit/fixtures/stroke/strokes.txt`
-(the old script's output; it can be regenerated only from a checkout of 52deb7c, before the switch). Defects 594 to 596 of the switch:
+(the old script's output; it can be regenerated only in a checkout of 52deb7c, `git worktree add <dir> 52deb7c` and `npm ci`, by running its "#" program there and copying the result back). Defects 594 to 596 of the switch:
 `tests/unit/core/lib/stroke.test.mjs` (594) and `tests/unit/core/lib/switch-defects.test.mjs` (595, 596). Base classes:
 `tests/unit/fixtures/geom/base.txt` and `tests/unit/core/lib/geom-base.test.mjs`.
 
