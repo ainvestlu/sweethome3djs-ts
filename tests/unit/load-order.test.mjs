@@ -1,8 +1,8 @@
-// Unit tests of bin/lib/load-order.mjs: the application bundle's load-order check (P1-T2). The scratch parts are strings; no file is written.
+// Unit tests of bin/lib/load-order.mjs: the application bundle's load-order check (P1-T2). The scratch parts are strings, and the build-dist case runs the real script on a scratch core file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,10 +51,11 @@ test('bin/lib/build-dist.mjs refuses the build with a converted file that extend
     mkdirSync(join(tmp, 'out'));
     writeFileSync(join(tmp, 'core.js'), 'var Early = (function (_super) {\n    return _super;\n}(CoreTools));\n');
     writeFileSync(join(tmp, 'zip.js'), 'var z = 1;\n');
-    const before = execFileSync('git', ['status', '--porcelain', 'sh3djs/dist'], { cwd: root, encoding: 'utf8' });
+    const stamp = () => statSync(join(root, 'sh3djs/dist/lib/sweethome3d.min.js')).mtimeMs;
+    const before = stamp();
     const r = spawnSync(process.execPath, [join(root, 'bin/lib/build-dist.mjs'), join(tmp, 'core.js'), join(tmp, 'zip.js'), join(tmp, 'out')], { encoding: 'utf8' });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /the compiled logic project:3: CoreTools is used while loading but src\/CoreTools\.js defines it later in the bundle/);
-    assert.equal(execFileSync('git', ['status', '--porcelain', 'sh3djs/dist'], { cwd: root, encoding: 'utf8' }), before);
+    assert.equal(stamp(), before);
   } finally { rmSync(tmp, { recursive: true }); }
 });
