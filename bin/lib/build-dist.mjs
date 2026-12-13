@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadOrderProblems } from './load-order.mjs';
 
 const VERSION = '7.5.2';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -167,6 +168,12 @@ write('zip.min.js',
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
   minify(Buffer.concat(RECORDER_WORKER_SOURCES.map(src)), 'recorderworker.js (URLContent.js + HomeRecorder.js)'));
+// The bundle's order: what a part uses while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2)
+const loadOrder = loadOrderProblems([
+  { name: 'the compiled logic project', text: read(corePath).toString('utf8') },
+  ...APPLICATION_SOURCES.map((name) => ({ name: `src/${name}`, text: src(name).toString('utf8') })),
+]);
+if (loadOrder.length > 0) fail(`the application bundle loads a global before its definition:\n${loadOrder.join('\n')}`);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
   minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),

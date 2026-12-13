@@ -2455,8 +2455,8 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
   `worker-src blob:` and `img-src blob:` only until P5 makes the recorder's worker its own file. Cost: a dialog that builds `style='...'` strings shows unstyled until its file is converted.
 - **P1-X1, the gates walk the page files of the logic project.** `logicFiles(root)` (`bin/lib/core-files.mjs`) is the core's files and the page `.ts` files that
   `tsconfig.logic.json` lists outside `src/core/` (declaration files excluded); the coverage record, the strict list, `count-any` and `strict-check --check` and `--history`
-  use it, and `refactor-status` prints a fourth table, `page`, for the files directly in `sh3djs/src/`. A page `.ts` file the config does not list is seen by no gate. The page bans, the
-  load-order check, `java-signatures`' typed page calls and the tool tests of the page rules are Task 2's. Cost: none.
+  use it, and `refactor-status` prints a fourth table, `page`, for the files directly in `sh3djs/src/`. A page `.ts` file the config does not list is refused by `strict-check --check` (P1-T2-2). The page bans, the
+  load-order check, `java-signatures`' typed page calls and the tool tests of the page rules are Task 2's (P1-T2-1 to 5). Cost: none.
 - **P1-X2, `java-signatures`' hand resolutions of `ShapeTools.js`.** The committed inventory held none by the time of this task (`grep ShapeTools` finds nothing), so `npm run audit:signatures`
   rewrote it unchanged; nothing was dropped by hand. Cost: none.
 - **P1-T1-1, `ShapeTools` is a `namespace`, not a class.** Java's class has a private constructor and only static members; the core's static-only utilities (`Crc32`, `Utf8`) are namespaces, and
@@ -2476,6 +2476,22 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
 - **P1-T1-8, the history check knows the page files on disk** (review M5): `strict-check --history` takes the core, the config's page files and every `sh3djs/src/*.ts` on disk
   (`pageFilesOnDisk`) as known, so a page file that leaves `tsconfig.logic.json` but stays on disk may not leave the strict list unseen. The refusal of a page `.ts` that is in no project or in two is Task 2's.
 - **P1-T1-9, the `@ shape` section of the fixture stays at 1500 rows** (review, optional cut): it catches nothing on the old JavaScript but pins the transform and the closed path against Java; cost: 319 KB.
+- **P1-T2-1, the page bans are read from the syntax tree, not by pattern.** `pageBanProblems` parses each page `.ts` and flags a property or string-subscript access named
+  `innerHTML`/`outerHTML`/`insertAdjacentHTML`, a string or template fragment holding `style=` (any case, spaces allowed), a `setAttribute("style", ...)` call, a call of `alert`/`confirm`/`prompt`/`eval`
+  (bare, on `window`/`globalThis`/`self`, by subscript or through a cast), `Function(` with or without `new`, an object-literal key `innerHTML:` (also `outerHTML`, `insertAdjacentHTML`), `setTimeout`/`setInterval` of a string, `document.write`, an `on*` attribute set with `setAttribute`, and the `any` keyword (with its line: the strict list's own `any` count gives none). A comment or a word `style` in a string is none. Cost if wrong: a ban spelt another way
+  (`window["al"+"ert"]`) passes; the CSP and the e2e guard still catch it at run time.
+- **P1-T2-2, a page file is strict from its birth, and in exactly one project.** `--check` refuses a page `.ts` that is in a project but not on the strict list, one on disk that no `sh3djs/tsconfig*.json` lists, and one listed twice; page files are looked for in `sh3djs/src` and its subfolders, `core/` apart (a project is any
+  `tsconfig*.json` with a `files` list; the worker config lists core files only). Cost: a file under conversion cannot be committed half-finished; the plan converts whole files.
+- **P1-T2-3, the load order is read from the code (review I1).** `bin/lib/load-order.mjs` takes each bundle part (the compiled logic project, then `APPLICATION_SOURCES`): the globals it defines at top level (function, class, variable) and every identifier
+  it reads while loading, that is at the top level and in the body of a function called at once (tsc's ES5 class and namespace wrappers, where `extends`, static fields and `new X()` initialisers run), not in other function bodies. So an `extends`,
+  `Object.create(X.prototype)`, a top-level or static `new X()`, a static read (`Node3D.READING_MODEL`) and an alias (`var B = Base`) all count; property names, declaration names and the parameters and locals of the wrapper do not. A global defined in
+  no part (core.js, the browser) is not judged; one defined only by a later part fails the build with both names. Cost if wrong: a read inside a function that runs at load through a call (`init()` at the top level that reads a later global) is not followed; e2e still starts the editor.
+- **P1-T2-4, the page .ts files' calls are live in the inventory.** `scriptSources` adds the page `.ts` files of the logic project to `shipped`, so their calls into core constructors and overloaded methods are audited like the core's and are not
+  marked `live: false`; a typed call (`site` in a `.ts` file) already resolves by the checker's overload. The committed inventory did not change (`ShapeTools.ts` calls no overloaded core member), so nothing was dropped or hand-resolved.
+- **P1-T2-5, `--history` is tested as `main` runs it** (Task 1 review N2): a scratch repository, the CLI spawned, a page file that leaves the list fails, one that leaves the project but stays on disk still fails, one deleted from both passes.
+- **P1-T2-6, fix round 1 (review minors).** Page bans also cover `Function(` without `new`, object-literal `innerHTML:` keys, `globalThis["alert"]` and casts on the receiver, string timeouts, `document.write` and `on*` attributes; the spawned
+  `--check` test runs four bans, not one; the build-dist test runs on a scratch copy of the script with the sources linked, so the real `sh3djs/dist` is never at stake; page files in subfolders are found by `pageFilesOnDisk`. 021600e alone failed `bin/check-build` (its test called `git`);
+  169897a fixed it, and history is not rewritten. Cost: none.
 
 ## Next: carried from the viewcontroller wave
 

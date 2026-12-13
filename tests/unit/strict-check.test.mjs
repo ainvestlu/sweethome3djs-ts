@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, anyProblems, idiomProblems, styleProblems, listProblems, historyProblems, workerProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, pageBanProblems, pageListProblems, projectProblems, idiomProblems, styleProblems, listProblems, historyProblems, workerProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -438,4 +438,136 @@ test('workerProblems: the worker config lists the core\'s zip files, the same on
   } finally { rmSync(root, { recursive: true }); }
   // the repository's own two lists agree
   assert.deepEqual(workerProblems(join(dirname(fileURLToPath(import.meta.url)), '../..')), []);
+});
+
+// --- the page .ts files (P1-T2) ---
+
+const PAGE = 'sh3djs/src/Page.ts';
+const SCRIPT = fileURLToPath(new URL('../../bin/lib/strict-check.mjs', import.meta.url));
+
+test('pageBanProblems: each ban of a page .ts file is one problem with its file and line; a clean page file, a core file and a string without style= are none (P1-T2)', () => {
+  const bans = {
+    'var a: any = 1;': /^sh3djs\/src\/Page\.ts:2: any /,
+    'document.body.innerHTML = "";': /:2: innerHTML /,
+    'var h = document.body.outerHTML;': /:2: outerHTML /,
+    'document.body.insertAdjacentHTML("beforeend", "");': /:2: insertAdjacentHTML /,
+    'document.body["innerHTML"] = "";': /:2: innerHTML /,
+    'var s = "<td style=\'x\'>";': /:2: style= in a string/,
+    'var s = `<td STYLE = "x">${1}`;': /:2: style= in a string/,
+    'var s = `${1}<td style="x"></td>`;': /:2: style= in a string/,
+    'document.body.setAttribute("style", "x");': /:2: setAttribute\("style"\)/,
+    'alert("x");': /:2: alert\(\)/,
+    'window.confirm("x");': /:2: confirm\(\)/,
+    'prompt("x");': /:2: prompt\(\)/,
+    'eval("1");': /:2: eval\(\)/,
+    'new Function("return 1");': /:2: new Function\(\)/,
+    'Function("return 1")();': /:2: Function\(\)/,
+    'Object.assign(el, { innerHTML: html });': /:2: innerHTML as an object key/,
+    'Object.assign(el, { "outerHTML": html });': /:2: outerHTML as an object key/,
+    'Object.assign(el, { insertAdjacentHTML });': /:2: insertAdjacentHTML as an object key/,
+    'globalThis["alert"]("x");': /:2: alert\(\)/,
+    '(window as Window).confirm("x");': /:2: confirm\(\)/,
+    'setTimeout("go()", 10);': /:2: setTimeout\(\) of a string/,
+    'document.write("x");': /:2: document\.write\(\)/,
+    'el.setAttribute("onclick", "go()");': /:2: setAttribute\("onclick"\)/,
+  };
+  for (const [code, expected] of Object.entries(bans)) {
+    const { root } = tree({ [PAGE]: `var ok = 1;\n${code}\n` });
+    try {
+      const problems = pageBanProblems(root, [PAGE]);
+      assert.equal(problems.length, 1, code);
+      assert.match(problems[0], expected, code);
+    } finally { rmSync(root, { recursive: true }); }
+  }
+  const clean = 'var s = "style is a word";\nvar t = `a ${1} style`;\nelement.setAttribute("class", "x");\nelement.textContent = "x";\nvar c = new Date();\nfoo.alert(1);\nsetTimeout(() => 1, 1);\nel.setAttribute(name, \'y\');\nvar o = { innerText: 1 };\nvar u: unknown = 1;\n';
+  const { root } = tree({ [PAGE]: clean, [GOOD]: 'var a: any = 1;\nelement.innerHTML = "";\n' });
+  try {
+    assert.deepEqual(pageBanProblems(root, [PAGE]), []);
+    assert.deepEqual(pageBanProblems(root, [GOOD]), []); // the core has its own idiom table
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--check, spawned, fails on a page .ts file with an any, an innerHTML, a style string and an alert, naming the file and the line, and on one not on the strict list (P1-T2)', () => {
+  const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var g = 1;\n' });
+  try {
+    put(LIST_PATH, JSON.stringify([PAGE]));
+    const run = () => spawnSync(process.execPath, [SCRIPT, '--check', root], { encoding: 'utf8' });
+    for (const [code, expected] of [['var x: any = 1;', /:3: any /], ['document.body.innerHTML = "";', /:3: innerHTML /],
+      ['var s = "<b style=\'x\'>";', /:3: style= in a string/], ['alert("x");', /:3: alert\(\)/]]) {
+      put(PAGE, `var a = 1;\nvar el = document.body;\n${code}\n`);
+      const r = run();
+      assert.equal(r.status, 1, code);
+      assert.match(r.stderr, expected, code);
+      assert.match(r.stderr, /^sh3djs\/src\/Page\.ts:3: /m, code);
+    }
+    put(PAGE, 'var a = 1;\n');
+    put(LIST_PATH, '[]');
+    const r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Page\.ts: a page \.ts file of the logic project that is not on sh3djs\/strict-files\.json/);
+    put(LIST_PATH, JSON.stringify([PAGE]));
+    assert.equal(run().status, 0);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('pageListProblems: a page file of the project off the strict list is one problem; core files are not its business', () => {
+  assert.deepEqual(pageListProblems([PAGE], [PAGE, GOOD]), []);
+  assert.deepEqual(pageListProblems([], [GOOD]), []);
+  assert.deepEqual(pageListProblems([], [PAGE]), [`${PAGE}: a page .ts file of the logic project that is not on ${LIST_PATH} (it is strict from its birth)`]);
+});
+
+test('projectProblems: a page .ts file in no project and one listed twice (in a list or in two projects) are problems; declaration files, core files and one listing are none (P1-T2)', () => {
+  const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var b = 1;\n' });
+  try {
+    assert.deepEqual(projectProblems(root), []);
+    put('sh3djs/src/Lonely.ts', 'var c = 1;\n');
+    put('sh3djs/src/page.d.ts', 'declare var d: number;\n');
+    put('sh3djs/src/view/Deep.ts', 'var e = 1;\n');
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Lonely.ts: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)',
+      'sh3djs/src/view/Deep.ts: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)']);
+    rmSync(join(root, 'sh3djs/src/view'), { recursive: true });
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/core/model/Good.ts', 'src/Page.ts', 'src/Lonely.ts', 'src/Page.ts', 'src/page.d.ts'] }));
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.logic.json): a page file is in one project, once']);
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/core/model/Good.ts', 'src/Page.ts', 'src/Lonely.ts'] }));
+    put('sh3djs/tsconfig.view.json', JSON.stringify({ files: ['src/Page.ts', 'src/core/model/Good.ts'] }));
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.view.json): a page file is in one project, once']);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--check refuses a page .ts file that no project lists, the way main wires projectProblems (P1-T2)', () => {
+  const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var g = 1;\n' });
+  try {
+    put(LIST_PATH, JSON.stringify([PAGE]));
+    put('sh3djs/src/Lonely.ts', 'var c = 1;\n');
+    const r = spawnSync(process.execPath, [SCRIPT, '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Lonely\.ts: a page \.ts file that is in no project/);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--history, run as main runs it, knows the page files of the logic project and every sh3djs/src/*.ts on disk: a page file that left the strict list fails, one deleted does not (P1-T2, review N2)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'strict-history-main-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim();
+  const run = () => spawnSync(process.execPath, [SCRIPT, '--history', dir], { encoding: 'utf8' });
+  try {
+    git('init', '-q');
+    mkdirSync(join(dir, 'sh3djs/src/core'), { recursive: true });
+    writeFileSync(join(dir, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/Page.ts'] }));
+    writeFileSync(join(dir, 'sh3djs/src/Page.ts'), 'var a = 1;\n');
+    const commit = (list) => { writeFileSync(join(dir, LIST_PATH), JSON.stringify(list)); git('add', '.'); git('commit', '-q', '-m', 'list'); };
+    commit([PAGE]);
+    assert.equal(run().status, 0);
+    commit([]);
+    let r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/Page\.ts was on the list and is missing now/);
+    // the file leaves the project but stays on disk: still known, still refused
+    writeFileSync(join(dir, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: [] }));
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/Page\.ts was on the list and is missing now/);
+    // deleted from disk and from the project: it may leave
+    rmSync(join(dir, 'sh3djs/src/Page.ts'));
+    assert.equal(run().status, 0);
+  } finally { rmSync(dir, { recursive: true }); }
 });

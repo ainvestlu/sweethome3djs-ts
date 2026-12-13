@@ -458,12 +458,13 @@ test('logicFiles adds the page .ts files that sh3djs/tsconfig.logic.json lists, 
   }
 });
 
-test('pageFilesOnDisk lists the .ts files directly in sh3djs/src, listed in a project or not, without declaration files, scripts or the core', () => {
+test('pageFilesOnDisk lists the .ts files in sh3djs/src and its subfolders, listed in a project or not, without declaration files, scripts or the core', () => {
   const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
   try {
     mkdirSync(join(root, 'sh3djs/src/core'), { recursive: true });
-    for (const f of ['Zed.ts', 'Alpha.ts', 'page.d.ts', 'core.js', 'core/Wall.ts']) writeFileSync(join(root, 'sh3djs/src', f), '');
-    assert.deepEqual(pageFilesOnDisk(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts']);
+    mkdirSync(join(root, 'sh3djs/src/view'));
+    for (const f of ['Zed.ts', 'Alpha.ts', 'page.d.ts', 'core.js', 'core/Wall.ts', 'view/Pane.ts', 'view/pane.d.ts']) writeFileSync(join(root, 'sh3djs/src', f), '');
+    assert.deepEqual(pageFilesOnDisk(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts', 'sh3djs/src/view/Pane.ts']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

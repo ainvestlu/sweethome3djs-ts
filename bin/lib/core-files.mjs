@@ -23,12 +23,24 @@ export function coreFiles(root) {
   return out.sort();
 }
 
-/** The page .ts files directly in sh3djs/src/ on disk, repo-relative, sorted, whether or not a project lists them (declaration files excluded). */
+/**
+ * The page .ts files under sh3djs/src/ on disk (a subfolder included, src/core/ excluded), repo-relative, sorted, whether or not a
+ * project lists them (declaration files excluded).
+ */
 export function pageFilesOnDisk(root) {
-  return readdirSync(join(root, 'sh3djs/src'), { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts'))
-    .map((e) => `sh3djs/src/${e.name}`)
-    .sort();
+  const out = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(join(root, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) {
+        if (rel !== 'sh3djs/src/core') walk(rel);
+      } else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) {
+        out.push(rel);
+      }
+    }
+  };
+  walk('sh3djs/src');
+  return out.sort();
 }
 
 /**

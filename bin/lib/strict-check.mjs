@@ -9,10 +9,12 @@
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
 //                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags, a class registration that is not `public static readonly` written in the class body; V3-T7-F3, V4-T9-F3, AP-T4, AP-T5)
+//                                                     and, for the page .ts files (sh3djs/src/*.ts, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
+//                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -37,6 +39,97 @@ export function listProblems(list, core) {
   });
   const sorted = [...list].sort();
   if (list.some((e, i) => e !== sorted[i])) out.push(`${LIST_PATH}: entries must be sorted`);
+  return out;
+}
+
+const PROJECT_CONFIG = /^tsconfig(\.[\w-]+)?\.json$/;
+
+/**
+ * The page .ts files (`.ts` under `sh3djs/src`, subfolders included outside src/core/) and the projects: a page file on disk that no project lists is in no
+ * project, so no gate would read it; one listed twice (in a list, or in two projects) would be compiled twice. A project is every
+ * `sh3djs/tsconfig*.json` with a `files` list (the recorder worker's lists core files only).
+ */
+export function projectProblems(root) {
+  const dir = join(root, 'sh3djs');
+  const count = new Map();
+  for (const name of readdirSync(dir).filter((n) => PROJECT_CONFIG.test(n)).sort()) {
+    const config = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    for (const f of config.files ?? []) {
+      if (!f.endsWith('.ts') || f.endsWith('.d.ts') || f.startsWith('src/core/')) continue;
+      const path = `sh3djs/${f}`;
+      count.set(path, [...(count.get(path) ?? []), name]);
+    }
+  }
+  const out = [];
+  for (const f of pageFilesOnDisk(root)) {
+    if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)`);
+  }
+  for (const [f, names] of count) {
+    if (names.length > 1) out.push(`${f}: listed ${names.length} times (${names.join(', ')}): a page file is in one project, once`);
+  }
+  return out;
+}
+
+/** The page .ts files of the logic project that are not on the strict list: a converted page file is strict from its birth (docs/TYPING.md). */
+export function pageListProblems(list, files) {
+  const listed = new Set(list);
+  return files.filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/') && !listed.has(f))
+    .map((f) => `${f}: a page .ts file of the logic project that is not on ${LIST_PATH} (it is strict from its birth)`);
+}
+
+/** The page's bans (P1-T2), as `path:line: <label>`, over the page .ts files of `files` (repo-relative; the core has its own idiom table). */
+export function pageBanProblems(root, files) {
+  const out = [];
+  const HTML_SETTERS = new Set(['innerHTML', 'outerHTML', 'insertAdjacentHTML']);
+  const DIALOGS = new Set(['alert', 'confirm', 'prompt']);
+  for (const f of files) {
+    if (!f.startsWith('sh3djs/src/') || f.startsWith('sh3djs/src/core/')) continue;
+    const sf = ts.createSourceFile(f, readFileSync(join(root, f), 'utf8'), ts.ScriptTarget.ES5, true, ts.ScriptKind.TS);
+    const add = (node, label) => out.push(`${f}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}: ${label}`);
+    const strip = (e) => {
+      let x = e;
+      while (ts.isParenthesizedExpression(x) || ts.isAsExpression(x) || ts.isNonNullExpression(x) || ts.isTypeAssertionExpression(x)) x = x.expression;
+      return x;
+    };
+    const GLOBALS = ['window', 'globalThis', 'self'];
+    // the name a call is made to: `name(...)`, `window.name(...)`, `window["name"](...)`, `(window as Window).name(...)`
+    const calleeName = (n) => {
+      const callee = strip(n.expression);
+      if (ts.isIdentifier(callee)) return callee.text;
+      const recv = ts.isPropertyAccessExpression(callee) || ts.isElementAccessExpression(callee) ? strip(callee.expression) : null;
+      if (recv === null || !ts.isIdentifier(recv) || !GLOBALS.includes(recv.text)) return null;
+      if (ts.isPropertyAccessExpression(callee)) return callee.name.text;
+      return ts.isStringLiteralLike(callee.argumentExpression) ? callee.argumentExpression.text : null;
+    };
+    const keyName = (name) => (ts.isIdentifier(name) || ts.isStringLiteralLike(name) ? name.text : null);
+    const visit = (n) => {
+      if (n.kind === ts.SyntaxKind.AnyKeyword) add(n, 'any (a page file has none from its birth: type it, or declare unknown and narrow)');
+      if (ts.isPropertyAccessExpression(n) && HTML_SETTERS.has(n.name.text)) add(n, `${n.name.text} (build nodes with createElement and textContent)`);
+      if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) && HTML_SETTERS.has(n.argumentExpression.text)) add(n, `${n.argumentExpression.text} (build nodes with createElement and textContent)`);
+      // an object literal key or shorthand: Object.assign(element, { innerHTML: html })
+      if ((ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n)) && HTML_SETTERS.has(keyName(n.name))) add(n, `${keyName(n.name)} as an object key (build nodes with createElement and textContent)`);
+      if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) {
+        if (/\bstyle\s*=/i.test(n.text)) add(n, 'style= in a string (a style attribute breaks the page\'s Content-Security-Policy: use a CSS class)');
+      }
+      if (ts.isCallExpression(n)) {
+        const called = calleeName(n);
+        if (called !== null && DIALOGS.has(called)) add(n, `${called}() (the page has its own dialogs)`);
+        if (called === 'eval') add(n, 'eval()');
+        if (called === 'Function') add(n, 'Function()');
+        if ((called === 'setTimeout' || called === 'setInterval') && n.arguments.length > 0 && ts.isStringLiteralLike(strip(n.arguments[0]))) add(n, `${called}() of a string (it is eval)`);
+        const callee = strip(n.expression);
+        if (ts.isPropertyAccessExpression(callee) && callee.expression.getText(sf) === 'document' && (callee.name.text === 'write' || callee.name.text === 'writeln')) add(n, `document.${callee.name.text}()`);
+        if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'setAttribute' && n.arguments.length > 0 && ts.isStringLiteralLike(n.arguments[0])) {
+          const attribute = n.arguments[0].text.toLowerCase();
+          if (attribute === 'style') add(n, 'setAttribute("style") (use a CSS class)');
+          else if (attribute.startsWith('on')) add(n, `setAttribute("${attribute}") (an inline handler: use addEventListener)`);
+        }
+      }
+      if (ts.isNewExpression(n) && ts.isIdentifier(strip(n.expression)) && strip(n.expression).text === 'Function') add(n, 'new Function()');
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
   return out;
 }
 
@@ -286,7 +379,8 @@ function main(argv) {
   }
   let problems;
   if (mode === '--check') {
-    problems = listProblems(list, core);
+    const page = [...core, ...pageFilesOnDisk(root)].filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/'));
+    problems = [...projectProblems(root), ...pageBanProblems(root, [...new Set(page)].sort()), ...pageListProblems(list, core), ...listProblems(list, core)];
     if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
