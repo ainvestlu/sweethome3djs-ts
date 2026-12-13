@@ -446,7 +446,7 @@ test('save as, list, delete', async () => {
   await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
   await expectNoDialog();
 
-  // Delete "Casa 2" from the Open dialog, confirming in the editor's own dialog
+  // Delete "Casa Ñu 2" from the Open dialog, confirming in the editor's own dialog
   await page.locator('#toolbar-button-OPEN').click();
   await expect(items).toHaveCount(2);
   await items.filter({ hasText: SECOND_HOME_NAME }).click();
