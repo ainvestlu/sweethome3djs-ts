@@ -1,5 +1,5 @@
 {
-  "//": "Only for the Playwright specs in tests/e2e: Playwright reads the nearest tsconfig.json, so this one stops a tsconfig above the checkout from changing how they compile. The build uses sh3djs/tsconfig.core.json, never this file.",
+  "//": "Only for the Playwright specs in tests/e2e: Playwright reads the nearest tsconfig.json, so this one stops a tsconfig above the checkout from changing how they compile. The build uses sh3djs/tsconfig.logic.json, never this file.",
   "compilerOptions": {
     "target": "ES2022",
     "module": "commonjs",

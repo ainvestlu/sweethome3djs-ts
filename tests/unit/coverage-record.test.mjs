@@ -6,8 +6,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pageFilesOnDisk } from '../../bin/lib/core-files.mjs';
 import { fileURLToPath } from 'node:url';
-import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
+import { coreFiles, logicFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
 
 const count = (covered, total) => ({ covered, total });
 const aside = (branches = {}, lines = 0, functions = 0) => ({
@@ -32,7 +33,7 @@ test('a file missing from the record, or an extra key, is refused', () => {
   delete r[B];
   assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: missing ${B}`]);
   const extra = { ...record(), 'sh3djs/src/core/model/C.ts': entry() };
-  assert.deepEqual(recordProblems(extra, files), ['tests/unit/core/coverage.json: sh3djs/src/core/model/C.ts is not a core file']);
+  assert.deepEqual(recordProblems(extra, files), ['tests/unit/core/coverage.json: sh3djs/src/core/model/C.ts is not a file of the logic project']);
 });
 
 test('unsorted keys are refused', () => {
@@ -438,4 +439,32 @@ test('recordFromSummary records the leftovers still in the source: a covered laz
   assert.deepEqual(out[A].setAside, aside());
   assert.deepEqual(out[A].leftovers, left({ lazyStatic: 1 }));
   assert.equal(stageOf(out[A]), 1);
+});
+
+test('logicFiles adds the page .ts files that sh3djs/tsconfig.logic.json lists, and only those, to the core files; without a config it is coreFiles', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/Wall.ts'), '');
+    for (const f of ['Zed.ts', 'Alpha.ts', 'Unlisted.ts', 'core.js']) writeFileSync(join(root, 'sh3djs/src', f), '');
+    assert.deepEqual(logicFiles(root), ['sh3djs/src/core/model/Wall.ts']);
+    const files = ['src/core/types/x.d.ts', 'src/core/model/Wall.ts', 'src/Zed.ts', 'src/Alpha.ts', 'src/page.d.ts'];
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files }));
+    assert.deepEqual(logicFiles(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts', 'sh3djs/src/core/model/Wall.ts']);
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), '{');
+    assert.throws(() => logicFiles(root), SyntaxError);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('pageFilesOnDisk lists the .ts files directly in sh3djs/src, listed in a project or not, without declaration files, scripts or the core', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core'), { recursive: true });
+    for (const f of ['Zed.ts', 'Alpha.ts', 'page.d.ts', 'core.js', 'core/Wall.ts']) writeFileSync(join(root, 'sh3djs/src', f), '');
+    assert.deepEqual(pageFilesOnDisk(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

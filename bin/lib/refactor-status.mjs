@@ -2,7 +2,7 @@
 // coverage record (docs/TESTING.md, "Refactoring a class: the three stages").
 //
 // Usage (npm run refactor:status [-- --file <path>]):
-//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts, then each io/*.ts, then each viewcontroller/*.ts, of
+//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts, then each io/*.ts, then each viewcontroller/*.ts, then each page file sh3djs/src/*.ts (the converted page logic of the page-code wave), of
 //                                                    tests/unit/core/coverage.json, its stage (stageOf) and, per metric,
 //                                                    covered/total and the set-aside count, then the emitted branches (tsc's ES5
 //                                                    output no call runs, recorded apart) and the leftovers still in the source
@@ -28,9 +28,9 @@ function fail(message) {
   process.exit(2);
 }
 
-/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model; V1-C: viewcontroller). */
+/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model; V1-C: viewcontroller; P1-X1: the page files directly in sh3djs/src/). */
 export const STAGED_DIRECTORIES = [['sh3djs/src/core/model/', 'model'], ['sh3djs/src/core/io/', 'io'],
-  ['sh3djs/src/core/viewcontroller/', 'viewcontroller']];
+  ['sh3djs/src/core/viewcontroller/', 'viewcontroller'], ['sh3djs/src/', 'page']];
 
 /**
  * The lines the stage table prints for <record> (the coverage record) and <strictPaths> (the paths of sh3djs/strict-files.json):
@@ -43,7 +43,7 @@ export function statusLines(record, strictPaths) {
   const cell = 18;
   const lines = [];
   for (const [directory, name] of STAGED_DIRECTORIES) {
-    const files = Object.keys(record).filter((f) => f.startsWith(directory) && !f.slice(directory.length).includes('/'));
+    const files = Object.keys(record).filter((f) => f.startsWith(directory) && f.endsWith('.ts') && !f.slice(directory.length).includes('/'));
     const stages = [0, 0, 0, 0];
     const width = Math.max(...files.map((f) => f.length - directory.length));
     if (lines.length > 0) lines.push('');

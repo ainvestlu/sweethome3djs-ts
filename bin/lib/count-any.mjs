@@ -4,7 +4,8 @@
 // `company` or `anyway`, `as any`, `<any>`, `any[]` and `any` as a type argument are handled exactly):
 //   - `any` type keywords, and
 //   - the suppression directives `@ts-expect-error`, `@ts-ignore` and `@ts-nocheck` written in comments,
-// over sh3djs/src/core/**/*.ts, excluding sh3djs/src/core/types/ (declaration files).
+// over sh3djs/src/core/**/*.ts, excluding sh3djs/src/core/types/ (declaration files), and the page .ts files that
+// sh3djs/tsconfig.logic.json lists (logicFiles of core-files.mjs).
 //
 // Usage:
 //   node bin/lib/count-any.mjs [<root>]            print the measured counts as JSON ({any, tsExpectError, tsIgnore, tsNoCheck})
@@ -12,9 +13,10 @@
 //                                                  @ts-expect-error differs from its recorded number (above or below), or any @ts-ignore / @ts-nocheck exists
 // <root> defaults to the repo root.
 import { createRequire } from 'node:module';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { logicFiles } from './core-files.mjs';
 
 const ts = createRequire(import.meta.url)('typescript');
 
@@ -58,22 +60,12 @@ export function countDirectives(text) {
   return counts;
 }
 
-function coreFiles(dir) {
-  const out = [];
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) {
-      if (e.name !== 'types') out.push(...coreFiles(p));
-    } else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) out.push(p);
-  }
-  return out.sort();
-}
-
-/** Measure the core under <root>: totals and the per-file lines naming the directives. */
+/** Measure the logic project under <root>: totals and the per-file lines naming the directives. */
 export function measure(root) {
   const total = { any: 0, tsExpectError: 0, tsIgnore: 0, tsNoCheck: 0 };
   const where = [];
-  for (const f of coreFiles(join(root, 'sh3djs/src/core'))) {
+  for (const rel of logicFiles(root)) {
+    const f = join(root, rel);
     const text = readFileSync(f, 'latin1');
     const d = countDirectives(text);
     total.any += countAny(text);

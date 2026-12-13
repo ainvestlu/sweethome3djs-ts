@@ -2,7 +2,7 @@
 //
 // sh3djs/strict-files.json lists, sorted, the core files that a stage 3 commit finished: each must compile with no
 // `tsc --strict` error, and never leaves the list. The build itself stays non-strict (`alwaysStrict` would add "use strict" to
-// the single concatenated output): the strict pass is a separate --noEmit program over sh3djs/tsconfig.core.json's files with
+// the single concatenated output): the strict pass is a separate --noEmit program over sh3djs/tsconfig.logic.json's files with
 // `types: []`, keeping only the diagnostics whose file is listed.
 //
 // Usage:
@@ -16,23 +16,23 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { coreFiles, readList, LIST_PATH } from './core-files.mjs';
+import { logicFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 
 export { readList, LIST_PATH };
 
 const ts = createRequire(import.meta.url)('typescript');
 
-const CONFIG = 'sh3djs/tsconfig.core.json';
+const CONFIG = 'sh3djs/tsconfig.logic.json';
 
-/** The list's own problems: an array of strings, sorted, unique, each an existing core .ts file (<coreFiles>, repo-relative). */
+/** The list's own problems: an array of strings, sorted, unique, each an existing .ts file of the logic project (<logicFiles>, repo-relative). */
 export function listProblems(list, core) {
   if (!Array.isArray(list)) return [`${LIST_PATH}: must be an array of paths`];
   if (list.some((e) => typeof e !== 'string')) return [`${LIST_PATH}: entries must be strings`];
   const out = [];
   const known = new Set(core);
   list.forEach((e, i) => {
-    if (!known.has(e)) out.push(`${LIST_PATH}: ${e} is not a core file`);
+    if (!known.has(e)) out.push(`${LIST_PATH}: ${e} is not a file of the logic project`);
     if (i > 0 && list[i - 1] === e) out.push(`${LIST_PATH}: duplicate entry ${e}`);
   });
   const sorted = [...list].sort();
@@ -45,7 +45,7 @@ const ZIP_DIR = 'src/core/lib/zip/';
 
 /**
  * The problems of the recorder worker's zip build: <root>/sh3djs/tsconfig.worker.json compiles the zip library alone into
- * dist/lib/zip.min.js, so its file list must be the core's own zip files (tsconfig.core.json, `src/core/lib/zip/`), the same ones in
+ * dist/lib/zip.min.js, so its file list must be the core's own zip files (tsconfig.logic.json, `src/core/lib/zip/`), the same ones in
  * the same order; a file added to one list and not to the other would leave the worker without it. None without a worker config.
  */
 export function workerProblems(root) {
@@ -59,7 +59,7 @@ export function workerProblems(root) {
 
 /**
  * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of
- * <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`; diagnostics of unlisted files are dropped.
+ * <root>/sh3djs/tsconfig.logic.json's files, strict, no emit, `types: []`; diagnostics of unlisted files are dropped.
  */
 export function strictProblems(root, files) {
   if (files.length === 0) return [];
@@ -77,7 +77,7 @@ export function strictProblems(root, files) {
   return out;
 }
 
-/** The program of <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`. */
+/** The program of <root>/sh3djs/tsconfig.logic.json's files, strict, no emit, `types: []`. */
 function strictProgram(root) {
   const configPath = join(root, CONFIG);
   const read = ts.readConfigFile(configPath, ts.sys.readFile);
@@ -278,7 +278,7 @@ function main(argv) {
     return 2;
   }
   const root = resolve(argv[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..'));
-  const core = coreFiles(root);
+  const core = logicFiles(root);
   let list;
   try { list = readList(root); } catch (e) {
     console.error(e.message);
@@ -290,7 +290,8 @@ function main(argv) {
     if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
-    problems = historyProblems(root, list, core);
+    // a page file that leaves the config but stays on disk is still known: it may not leave the strict list unseen
+    problems = historyProblems(root, list, [...core, ...pageFilesOnDisk(root)]);
   }
   for (const p of problems) console.error(p);
   return problems.length === 0 ? 0 : 1;

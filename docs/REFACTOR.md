@@ -2437,6 +2437,46 @@ ledger's of the same number.
 - **L2-T6-8, the mangled call is renamed:** `transform$double_A$int$double_A$int$int` in `Path2DFloat.transformed` is `transform`.
 - **L2-T6-9, `dist` is regenerated and committed** with the switch.
 
+## The page-code wave, plan 1
+
+The first plan of the wave that turns the 45 upstream page files (`sh3djs/src/*.js`) into strict TypeScript, leaves first (plan
+`docs/superpowers/plans/2026-12-13-page-code-wave-plan-1.md`, spec `docs/superpowers/specs/2026-12-12-editor-conversion-design.md`, section 8). Task 1
+(2026-12-13): `sh3djs/tsconfig.core.json` is `sh3djs/tsconfig.logic.json`, which compiles the core and then every converted page file that holds
+logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/FORK.md`), on the strict list and at 100/100/100 in the record.
+
+- **P1-A, global scripts.** Classic scripts, ES5, `outFile`, the existing bundle names. Cost if wrong: a later move to modules redoes the build and the harness.
+- **P1-B, the logic project is `tsconfig.core.json` widened** (renamed `tsconfig.logic.json`), not a second project, until a DOM file is converted:
+  TypeScript refuses a project with no inputs (TS18003), so the view project is created by the plan that converts its first file. Cost: none; the split is a rename plus a reference.
+- **P1-C, "use strict" stays a check, not an emit,** while JavaScript files remain in the bundle (implicit globals in `HomePane.js` and `scene3d.js` would throw).
+  P8 turns `alwaysStrict` on once the last JavaScript file is gone. Cost: none until then.
+- **P1-D, deletions.** `viewHome.js` and `viewModel.js` (in no bundle) go in this plan, closing carry item 65; `IncrementalHomeRecorder.js` goes in P5 with the
+  section-5 contract; only "Export .sh3x" stays (P8). Cost if wrong: the upstream embeds come back from git history.
+- **P1-E, the page's CSP.** The dev router serves every HTML page under a strict policy (`default-src 'self'; script-src 'self'; style-src 'self'; ...`), with
+  `worker-src blob:` and `img-src blob:` only until P5 makes the recorder's worker its own file. Cost: a dialog that builds `style='...'` strings shows unstyled until its file is converted.
+- **P1-X1, the gates walk the page files of the logic project.** `logicFiles(root)` (`bin/lib/core-files.mjs`) is the core's files and the page `.ts` files that
+  `tsconfig.logic.json` lists outside `src/core/` (declaration files excluded); the coverage record, the strict list, `count-any` and `strict-check --check` and `--history`
+  use it, and `refactor-status` prints a fourth table, `page`, for the files directly in `sh3djs/src/`. A page `.ts` file the config does not list is seen by no gate. The page bans, the
+  load-order check, `java-signatures`' typed page calls and the tool tests of the page rules are Task 2's. Cost: none.
+- **P1-X2, `java-signatures`' hand resolutions of `ShapeTools.js`.** The committed inventory held none by the time of this task (`grep ShapeTools` finds nothing), so `npm run audit:signatures`
+  rewrote it unchanged; nothing was dropped by hand. Cost: none.
+- **P1-T1-1, `ShapeTools` is a `namespace`, not a class.** Java's class has a private constructor and only static members; the core's static-only utilities (`Crc32`, `Utf8`) are namespaces, and
+  a class would leave a constructor function no call runs (a function below 100 % in the record). The page's `ShapeTools.getShape(...)` calls are the same text. Cost: none.
+- **P1-T1-2, an SVG path text Batik cannot finish gives the default square, whatever Batik threw.** Java catches only `ParseException`: `getShape("L 5 5")` lets Batik's
+  `IllegalPathStateException` out (the fixture prints it as `ERR IllegalPathStateException`). `SvgPathParser` throws one type for every such text, `ShapeTools` keeps upstream's JavaScript
+  catch (a page that draws a door must not stop on a catalogue text), and the test expects the square there. Cost if wrong: a text Java refuses (a command before the first move) shows as the unit square instead of failing as in Java; only such texts differ.
+- **P1-T1-3, `parsedShapes` is a `Map` that is never cleared** (Java's is a `WeakHashMap`: the texts are literals of the catalogue, so nothing is lost); unchanged from defect 592.
+- **P1-T1-4, the parameters are typed as the page passes them.** `capStyle` and `joinStyle` accept `null` (what `Polyline.getCapStyle()` is typed as; Java's `switch` on a null throws, the JavaScript
+  took the default branch and still does); `dashPattern` is `number[] | null`: the JavaScript's `!Array.isArray(...)` branch, for a value no caller passes, is gone with the types. The points are floats by contract
+  (`getShape` rounds them as before; the curved path does not, as Java's `float [][]`). Cost if wrong: a caller that passes a non-array dash pattern.
+- **P1-T1-5, Java members not pinned: none.** `ShapeTools.java` needs no Java3D: its AWT, Batik and model classes ran, so every member the page calls (`getStroke`, `getPolylineShape`, both `getShape`) is pinned; the private constructor and
+  `SVGPathSupport` have no JavaScript counterpart. The fixture's Batik is the jar of bb90e71, as the SVG fixture's.
+- **P1-T1-6, the `tsconfig.core.json` name stays in the history sections** of `docs/FORK.md` and `docs/REFACTOR.md` (they record what each step did under its name then); the living documents say `tsconfig.logic.json`.
+- **P1-T1-7, the header of a converted page file.** The upstream header stays verbatim, under one added line in the core's form: `Converted from Sweet Home 3D JS 7.5.2's <File>.js on <date>,
+  modified for sweethome3djs-ts (docs/FORK.md); upstream's header follows.` (GPL v2 section 2(a)); the 44 files to come copy it. Cost: none.
+- **P1-T1-8, the history check knows the page files on disk** (review M5): `strict-check --history` takes the core, the config's page files and every `sh3djs/src/*.ts` on disk
+  (`pageFilesOnDisk`) as known, so a page file that leaves `tsconfig.logic.json` but stays on disk may not leave the strict list unseen. The refusal of a page `.ts` that is in no project or in two is Task 2's.
+- **P1-T1-9, the `@ shape` section of the fixture stays at 1500 rows** (review, optional cut): it catches nothing on the old JavaScript but pins the transform and the closed path against Java; cost: 319 KB.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

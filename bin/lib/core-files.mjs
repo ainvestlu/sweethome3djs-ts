@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 export const LIST_PATH = 'sh3djs/strict-files.json';
+const LOGIC_CONFIG = 'sh3djs/tsconfig.logic.json';
 
 /** The core's .ts files under <root>, repo-relative with '/', sorted; the declaration files of types/ are not core code. */
 export function coreFiles(root) {
@@ -20,6 +21,33 @@ export function coreFiles(root) {
   };
   walk(join(root, 'sh3djs/src/core'));
   return out.sort();
+}
+
+/** The page .ts files directly in sh3djs/src/ on disk, repo-relative, sorted, whether or not a project lists them (declaration files excluded). */
+export function pageFilesOnDisk(root) {
+  return readdirSync(join(root, 'sh3djs/src'), { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts'))
+    .map((e) => `sh3djs/src/${e.name}`)
+    .sort();
+}
+
+/**
+ * The logic project's .ts files under <root>, repo-relative with '/', sorted: the core's (coreFiles) and the page files that
+ * sh3djs/tsconfig.logic.json lists outside src/core/ (a declaration file is not code). A page file the config does not list is
+ * not part of the logic project, so no gate sees it (the view project, when it exists, has its own list).
+ */
+export function logicFiles(root) {
+  let config;
+  try {
+    config = JSON.parse(readFileSync(join(root, LOGIC_CONFIG), 'utf8'));
+  } catch (e) {
+    if (e.code === 'ENOENT') return coreFiles(root);
+    throw e;
+  }
+  const page = config.files
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.startsWith('src/core/'))
+    .map((f) => `sh3djs/${f}`);
+  return [...coreFiles(root), ...page].sort();
 }
 
 /**

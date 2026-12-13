@@ -193,6 +193,7 @@
     "src/core/model/HomeFurnitureGroup.ts",
     "src/core/model/HomeLight.ts",
     "src/core/model/HomeShelfUnit.ts",
-    "src/core/viewcontroller/PlanController.ts"
+    "src/core/viewcontroller/PlanController.ts",
+    "src/ShapeTools.ts"
   ]
 }

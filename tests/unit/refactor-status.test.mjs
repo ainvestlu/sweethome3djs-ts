@@ -18,7 +18,7 @@ function entry({ lines = [10, 10], branches = [4, 4], functions = [2, 2], dispat
   };
 }
 
-test('refactor-status stages the model, io and viewcontroller files, each directory in its own table and summary line (P5-B)', () => {
+test('refactor-status stages the model, io, viewcontroller and page files, each directory in its own table and summary line (P5-B)', () => {
   const record = {
     'sh3djs/src/core/model/Wall.ts': entry({ branches: [3, 4], superReturn: 1 }), // 100 % apart from emitted
     'sh3djs/src/core/model/Room.ts': entry({ branches: [3, 4], dispatch: 1 }), // stage 1: one branch set aside
@@ -29,11 +29,13 @@ test('refactor-status stages the model, io and viewcontroller files, each direct
     'sh3djs/src/core/viewcontroller/PlanController.ts': entry({ lines: [1, 10] }), // stage 0, on the strict list: stage 0 stays 0
     'sh3djs/src/core/viewcontroller/Controller.ts': entry({ branches: [2, 4], dispatch: 2 }), // stage 1
     'sh3djs/src/core/viewcontroller/sub/Deep.ts': entry(), // not a file of the directory itself
-    'sh3djs/src/core.js': entry(),
+    'sh3djs/src/core.js': entry(), // a script, not a .ts file
+    'sh3djs/src/ShapeTools.ts': entry({ branches: [2, 4], dispatch: 2 }), // a page file: stage 1
+    'sh3djs/src/Other.ts': entry(), // a page file: stage 2, on the strict list: stage 3
   };
-  const strict = ['sh3djs/src/core/model/Wall.ts', 'sh3djs/src/core/viewcontroller/PlanController.ts'];
+  const strict = ['sh3djs/src/core/model/Wall.ts', 'sh3djs/src/core/viewcontroller/PlanController.ts', 'sh3djs/src/Other.ts'];
   assert.deepEqual(STAGED_DIRECTORIES, [['sh3djs/src/core/model/', 'model'], ['sh3djs/src/core/io/', 'io'],
-    ['sh3djs/src/core/viewcontroller/', 'viewcontroller']]);
+    ['sh3djs/src/core/viewcontroller/', 'viewcontroller'], ['sh3djs/src/', 'page']]);
   const header = (width) => `${'file'.padEnd(width)}  stage  ${'lines'.padEnd(18)}${'branches'.padEnd(18)}${'functions'.padEnd(18)}`
     + 'emitted  leftovers  (covered/total +set aside)';
   assert.deepEqual(statusLines(record, strict), [
@@ -58,12 +60,19 @@ test('refactor-status stages the model, io and viewcontroller files, each direct
     '2 viewcontroller files: stage 0 1, stage 1 1, stage 2 0, stage 3 0; set-aside branches: fieldDefault 0, dispatch 2, lazyStatic 0, '
       + 'overloadThrow 0; emitted branches: superReturn 0, namespaceMerge 0; leftovers in the source: dispatchChain 0, lazyStatic 0, '
       + 'fieldDefault 0',
+    '',
+    header(13),
+    'ShapeTools.ts  1      10/10 +0          2/4 +2            2/2 +0            0        0',
+    'Other.ts       3      10/10 +0          4/4 +0            2/2 +0            0        0',
+    '2 page files: stage 0 0, stage 1 1, stage 2 0, stage 3 1; set-aside branches: fieldDefault 0, dispatch 2, lazyStatic 0, '
+      + 'overloadThrow 0; emitted branches: superReturn 0, namespaceMerge 0; leftovers in the source: dispatchChain 0, lazyStatic 0, '
+      + 'fieldDefault 0',
   ]);
 });
 
 test('refactor-status prints a directory without a file in the record as an empty table with its summary line', () => {
   const lines = statusLines({ 'sh3djs/src/core/model/A.ts': entry() }, []);
-  assert.deepEqual(lines.slice(-5, -3), ['file  stage  lines             branches          functions         emitted  leftovers  (covered/total +set aside)',
+  assert.deepEqual(lines.slice(-8, -6), ['file  stage  lines             branches          functions         emitted  leftovers  (covered/total +set aside)',
     '0 io files: stage 0 0, stage 1 0, stage 2 0, stage 3 0; set-aside branches: fieldDefault 0, dispatch 0, lazyStatic 0, '
       + 'overloadThrow 0; emitted branches: superReturn 0, namespaceMerge 0; leftovers in the source: dispatchChain 0, lazyStatic 0, '
       + 'fieldDefault 0']);

@@ -831,6 +831,15 @@ the 15 counted are, in order:
 | 591 | libraries wave plan 1, final review (F-B3): the VAT spinner showed `getValueAddedTaxPercentage() * 100` in doubles (7 % showed 7.000000000000001, one 0.5 step stored 0.07500000000000001); it is Java's `multiply(new BigDecimal("100"))` then `doubleValue()` | `git log --grep "defect 591"` |
 | 592 | libraries wave plan 1, final review (F-B4): `ShapeTools.parsedShapes` was a plain object, so a cut-out shape text such as `constructor` or `__proto__` gave the piece a function (a `TypeError` at its cut-out) where Java's `WeakHashMap` gives the unit-square fallback; it is a `Map` | `git log --grep "defect 592"` |
 | 593 | libraries wave plan 2, Task 5 (L2-T5-11): the Dasher never returned on a NaN or infinite segment length or phase or a huge phase, and walked a long pattern's phase one dash at a time (14.5 s for 240 entries), so a dashed polyline from a home file froze the page; it now takes the whole turns off first and stops at Marlin's 16 000 000 turns | `git log --grep "defect 593"` |
+| 594 | libraries wave plan 2, Task 6 (L2-T6-1): the stroked outline of `BasicStroke.createStrokedShape` was written into a `Path2D.Float`; JDK 21's `DMarlinRenderingEngine` keeps doubles (1 042 of 60 000 adversarial hit tests differed) | `git log --grep "defects 594-596"` (b09e1bc) |
+| 595 | libraries wave plan 2, Task 6 (L2-T6-2): `geom.js` took the box of the control points for the bounds of a path with curves; JDK 21's `Path2D.getBounds2D` is tight and a `Rectangle2D.Double` | `git log --grep "defects 594-596"` (b09e1bc) |
+| 596 | libraries wave plan 2, Task 6 (L2-T6-2): `geom.js` kept the coordinates of the `Float` shapes as doubles where Java rounds to floats | `git log --grep "defects 594-596"` (b09e1bc) |
+| 597 | libraries wave plan 2, Task 6 fix round 1 (L2-T6-5): `Curve.fairlyClose` was `1.0E-10` in `geom.js` and is `1E-8` in JDK 21 (12 of the 22 segments of the plan's camera body differed) | `git log --grep "defects 597-600"` (2f2e136) |
+| 598 | libraries wave plan 2, Task 6 fix round 1: `AreaOp.pruneEdges` returns an empty list below 2 edges in JDK 21; `geom.js` returned the edges, and an Area built from a NaN coordinate threw when iterated | `git log --grep "defects 597-600"` (2f2e136) |
+| 599 | libraries wave plan 2, Task 6 fix round 1: `geom.js` converted degrees with `x * Math.PI / 180` where JDK 21's `Math.toRadians` multiplies by `DEGREES_TO_RADIANS` (the last bits of an arc differ) | `git log --grep "defects 597-600"` (2f2e136) |
+| 600 | libraries wave plan 2, Task 6 fix round 1: `AreaOp.MAX_LINK_COUNT` (1 024 pending links) was absent from `geom.js`, so a union of many shapes cut into more segments | `git log --grep "defects 597-600"` (2f2e136) |
+| 601 | page-code wave plan 1, Task 1 (P1-T1): `ShapeTools.getStroke` scaled the dash pattern and summed the dash phase in doubles where Java's `float` arithmetic rounds each step; the phase of a dashed polyline differed in the last bit | `git log --grep "P1-T1, defect 601"` (the fix commit of e1afd30's review; the change itself is e1afd30) |
+| 602 | page-code wave plan 1, Task 1 (P1-T1): `ShapeTools.getPolylineShape` computed the control points of a curved polyline in doubles (the bisector vectors, the division by 3.625, the sums) where Java rounds each of them to a float; a control point differed in the last bit | `git log --grep "P1-T1, defect 602"` (the fix commit of e1afd30's review; the change itself is e1afd30) |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8223,6 +8232,24 @@ Defect 600: `AreaOp.MAX_LINK_COUNT` (1 024 pending links, `AreaOp.java:410-416` 
 Unreached causes (code path, not fuzz): Task 1's `Point2D.equals` recursion (nothing in `sh3djs/src` compares two geom points with `equals`; `Rectangle2D.equals` is kept and used by `Ground3D.js:287`), `compareTo` returning on an infinite curve end (no infinite coordinate reaches a curve: curves come from ellipses, arcs and the stroker), and the members the page does not call: `Area.reset/isPolygonal/isRectangular`, `AffineTransform.getType/createInverse/invert/isIdentity/getMatrix` (the page's `.invert`, `.getMatrix`, `.isIdentity` calls are on `Transform3D`, `mat4`), `Rectangle2D.intersect/union`, `Line2D.linesIntersect`, `RoundRectangle2D`, `Dimension2D`.
 
 Page members called on geom and stroke objects, all present on our classes: `Area` (`add`, `subtract`, `intersect`, `transform`, `getBounds2D`, `getPathIterator`), `GeneralPath` (`reset`, `append`, `createTransformedShape`, `moveTo`, `lineTo`, `quadTo`, `curveTo`, `closePath`, `transform`), `CubicCurve2D.Float.setCurve`, `Arc2D.Float/Double`, `Ellipse2D.Float`, `Rectangle2D.Float/Double` (`add`, `getMinX`, `getCenterX`, `equals`), `Line2D.Float/Double` and the statics `ptLineDist`, `ptLineDistSq`, `relativeCCW`, `Point2D.Float`, the `GeneralPath(rule, capacity)` and `GeneralPath(Shape)` constructors, `AffineTransform` (statics, the copy and six-argument constructors, `setTransform`, `rotate`, `scale`, `shear`, `concatenate`, `transform`), the path iterators with `currentSegment`, `Point2D.distance/distanceSq`, `BasicStroke` (the three- and six-argument constructors, `createStrokedShape`, the getters, `CAP_*`, `JOIN_*`), `Path2D.WIND_NON_ZERO`. The one mangled name, `transform$double_A$int$double_A$int$int` in `Path2DFloat.transformed`, is renamed to `transform`. `SvgPathParser` calls our `Arc2D.Double` (Batik's arcTo computes in doubles and rounds on append).
+
+### The page's first TypeScript file, ShapeTools (2026-12-13, page-code wave plan 1, Task 1; defects 601 and 602)
+
+`ShapeTools.js` became `sh3djs/src/ShapeTools.ts` (strict, in `tsconfig.logic.json`, 100 % in the record). Its members were first pinned against the real
+`ShapeTools.java` of bb90e71 run on OpenJDK 21 (`tests/unit/fixtures/page/shapetools.txt`, 3026 strokes, 1500 polylines, 1500 shapes and 11 SVG
+paths, as raw float bits); the old JavaScript failed two groups, the two defects below.
+
+Defect 601:
+- Java: `ShapeTools.java:86-92` keeps `dashPattern [i] *= thickness`, `dashPhase += dashPattern [i]` and `dashPhase *= dashOffset` in `float`: each step rounds to a float.
+- Before: the JavaScript did them in doubles, so the dash phase differed in the last bit (for example `422260dc` against Java's `422260dd`).
+- After: each step is `Math.fround(...)`.
+- Proof: `tests/unit/page/ShapeTools.test.mjs`, "getStroke gives ... in floats (... defect 601)".
+
+Defect 602:
+- Java: `ShapeTools.java:106-118` holds the bisector vectors, their division by `3.625f` and the sums with the point in `float`.
+- Before: the JavaScript computed them in doubles and rounded once at `setCurve`, which differs from three roundings on some inputs.
+- After: each operation is `Math.fround(...)`.
+- Proof: "getPolylineShape ... with the control points in floats (... defect 602)".
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 
