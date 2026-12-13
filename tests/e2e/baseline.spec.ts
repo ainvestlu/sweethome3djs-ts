@@ -4,6 +4,7 @@
 import { test, expect, type Page, type Browser, type BrowserContext } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEV_PORT } from './support/constants';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 
 interface UpstreamWall { getXStart(): number; getYStart(): number; getXEnd(): number; getYEnd(): number }
@@ -40,7 +41,7 @@ test.afterEach(async () => {
 });
 
 async function openGuardedEditor(browser: Browser, locale: string, allowed404: readonly string[]): Promise<{ page: Page; guards: Guards }> {
-  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8295', locale, viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ baseURL: `http://127.0.0.1:${DEV_PORT}`, locale, viewport: { width: 1280, height: 800 } });
   contexts.push(context);
   const page = await context.newPage();
   const guards = await attachGuards(page, allowed404);

@@ -27,10 +27,18 @@ if ($deny) {
 }
 
 // Dev-only Content-Security-Policy report collector (the policy's report-uri): a POST appends one small report to a bounded
-// file in the temp dir, a GET returns what was collected and clears it. The e2e guard reads it: a violation inside a worker
+// file in a private directory, a GET returns what was collected and clears it. The e2e guard reads it: a violation inside a worker
 // reaches neither the document's listener nor the console, and the browser sends this report for it at once.
-$reports = sys_get_temp_dir() . "/render-dev-csp-reports-$port.jsonl";
 if (($_SERVER['REQUEST_URI'] ?? '') === '/__csp-report') {
+    // RENDER_DEV_REPORTS is a private directory made by bin/dev-serve (never a shared temp dir, where another user could pre-create the file)
+    $dir = getenv('RENDER_DEV_REPORTS');
+    if ($dir === false || $dir === '' || !is_dir($dir) || is_link($dir)) {
+        http_response_code(500);
+        header('Content-Type: text/plain');
+        echo "500 dev-router: RENDER_DEV_REPORTS is not a directory (start it with bin/dev-serve)\n";
+        return true;
+    }
+    $reports = $dir . '/csp-reports.jsonl';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $body = (string) file_get_contents('php://input', false, null, 0, 4096);
         if ($body !== '' && (!is_file($reports) || filesize($reports) < 65536)) {
@@ -63,16 +71,24 @@ if (is_string($path) && $root !== false) {
         echo "400 dev-serve: control character in the path\n";
         return true;
     }
-    if ($path === '/' || strtolower(substr($path, -5)) === '.html') {
-        $file = realpath($root . ($path === '/' ? '/index.html' : $path));
-        if ($file !== false && strpos($file, $root . DIRECTORY_SEPARATOR) === 0 && is_file($file)) {
-            header('Content-Type: text/html; charset=UTF-8');
-            header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
-                . "worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
-                . "report-uri /__csp-report");
-            readfile($file);
-            return true;
-        }
+    $real = realpath($root . $path);
+    if ($real !== false && is_dir($real) && is_file($real . '/index.html')) {
+        $real = realpath($real . '/index.html');
+    }
+    if ($real === false || strpos($real, $root . DIRECTORY_SEPARATOR) !== 0 || !is_file($real)) {
+        // not a file under the root: php -S would fall back to the nearest index.html, the editor page without its policy
+        http_response_code(404);
+        header('Content-Type: text/plain');
+        echo "404 dev-serve: not found\n";
+        return true;
+    }
+    if (strtolower(substr($real, -5)) === '.html') {
+        header('Content-Type: text/html; charset=UTF-8');
+        header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+            . "worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+            . "report-uri /__csp-report");
+        readfile($real);
+        return true;
     }
 }
 return false;

@@ -3,8 +3,9 @@
 import { defineConfig } from '@playwright/test';
 import os from 'node:os';
 import path from 'node:path';
+import { DEV_PORT } from './tests/e2e/support/constants';
 
-const PORT = 8295;
+const PORT = DEV_PORT;
 // The harness's run dir, wiped by bin/dev-serve at start (so every run begins with an empty data/); its name must start with
 // "render-dev". Its own name, so a developer's RENDER_DEV_DIR is never touched. The spec reads it to check data/.
 const RUN_DIR = path.join(os.tmpdir(), 'render-dev-e2e');
@@ -14,6 +15,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'tests/e2e/.artifacts/results',
   reporter: [['list'], ['html', { outputFolder: 'tests/e2e/.artifacts/report', open: 'never' }]],
+  globalTeardown: './tests/e2e/global-teardown.ts',
   retries: 0,
   workers: 1,
   fullyParallel: false,

@@ -10,7 +10,7 @@
 // The core is compiled by tsc from sh3djs/tsconfig.logic.json, exactly as bin/build compiles it, plus --sourceMap, into
 // .test-build/ (git-ignored): the JavaScript is the same, with a sourceMappingURL comment at its end, and the file is run
 // under its absolute path so that c8 maps its coverage back to each .ts file. .c8rc.json includes only that compiled file:
-// c8 then reports every .ts file of its source map (sh3djs/src/core/**/*.ts) and nothing else. (Including the .ts files
+// c8 then reports every .ts file of its source map (the core, sh3djs/src/core/**/*.ts, and the page .ts files of the logic project) and nothing else. (Including the .ts files
 // with --exclude-after-remap instead reports every one at 100 %: c8 12.0.0 tests the source map's relative paths,
 // "../sh3djs/...", against the include list, finds them outside the repo and drops all their counts.) The report goes to
 // .coverage/ (git-ignored): the text table and coverage-summary.json.

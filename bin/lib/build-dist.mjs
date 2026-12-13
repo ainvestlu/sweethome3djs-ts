@@ -19,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadOrderProblems } from './load-order.mjs';
+import { loadOrderProblems, pageScripts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -168,12 +168,29 @@ write('zip.min.js',
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
   minify(Buffer.concat(RECORDER_WORKER_SOURCES.map(src)), 'recorderworker.js (URLContent.js + HomeRecorder.js)'));
-// The bundle's order: what a part uses while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2)
-const loadOrder = loadOrderProblems([
-  { name: 'the compiled logic project', text: read(corePath).toString('utf8') },
-  ...APPLICATION_SOURCES.map((name) => ({ name: `src/${name}`, text: src(name).toString('utf8') })),
-]);
-if (loadOrder.length > 0) fail(`the application bundle loads a global before its definition:\n${loadOrder.join('\n')}`);
+// The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
+// while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
+// that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
+const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
+const BUNDLE_PARTS = {
+  'lib/core.min.js': () => [sourcePart('core.js')],
+  'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
+  'lib/graphics2d.min.js': () => [sourcePart('graphics2d.js')],
+  'lib/recorderworker.min.js': () => RECORDER_WORKER_SOURCES.map(sourcePart),
+  'lib/sweethome3d.min.js': () => [
+    { name: 'the compiled logic project', text: read(corePath).toString('utf8') },
+    ...APPLICATION_SOURCES.map(sourcePart),
+  ],
+  'main.js': () => [{ name: 'dev/main.js', text: read(path.join(ROOT, 'dev', 'main.js')).toString('utf8') }],
+};
+const pageParts = [];
+for (const script of pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))) {
+  const parts = BUNDLE_PARTS[script];
+  if (!parts) fail(`dev/index.html loads ${script}, which the load-order check does not know: add its sources to BUNDLE_PARTS in bin/lib/build-dist.mjs`);
+  pageParts.push(...parts());
+}
+const loadOrder = loadOrderProblems(pageParts);
+if (loadOrder.length > 0) fail(`the page loads a global before its definition:\n${loadOrder.join('\n')}`);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
   minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),

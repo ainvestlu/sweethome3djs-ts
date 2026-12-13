@@ -1,6 +1,7 @@
 // Guards shared by the e2e specs: a page must raise no page error, no browser dialog nobody expected, no 404 other than the
 // ones upstream causes by design, and no console error other than the matching 404 line.
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { takeCspReports } from './reports';
 
 /** 404s upstream causes by design in the en-US editor: the locale variants it probes before falling back to the base file
  * (none of these variants is shipped), and the user preferences file before anything wrote it. */
@@ -37,23 +38,8 @@ const CSP_LISTENER = (reporter: string): void => {
   });
 };
 
-const REPORT_URL = 'http://127.0.0.1:8295/__csp-report';
-
-/** Reads (and so clears) the reports the dev router collected from the browser: the only way to see a violation inside a
- * worker that works as soon as it starts, as the recorder's does. Each line is one `report-uri` body. */
-async function takeCspReports(): Promise<string[]> {
-  const response = await fetch(REPORT_URL);
-  const text = await response.text();
-  return text.split('\n').filter((line) => line !== '').map((line) => {
-    const parsed: unknown = JSON.parse(line);
-    const report = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'csp-report') : undefined;
-    const field = (name: string): string => {
-      const value: unknown = typeof report === 'object' && report !== null ? Reflect.get(report, name) : undefined;
-      return String(value ?? '');
-    };
-    return `report ${field('effective-directive')} blocked ${field('blocked-uri') || '(inline)'} in ${field('document-uri')} at ${field('source-file')}:${field('line-number')}`;
-  });
-}
+/** The title of the test whose guard read last, to name the test a leftover report came from. */
+let previousTitle = 'the start of the run';
 
 export async function attachGuards(page: Page, allowed404: readonly string[]): Promise<Guards> {
   const allowed = new Set(allowed404);
@@ -64,7 +50,11 @@ export async function attachGuards(page: Page, allowed404: readonly string[]): P
   const cspViolations: string[] = [];
   await page.exposeFunction(CSP_REPORTER, (text: string) => cspViolations.push(text));
   await page.addInitScript(CSP_LISTENER, CSP_REPORTER);
-  await takeCspReports();
+  // A report left by an earlier test (it came after that test's last read) is a violation of that test: it fails this one, named
+  for (const leftover of await takeCspReports()) {
+    cspViolations.push(`from ${previousTitle}: ${leftover}`);
+  }
+  previousTitle = test.info().title;
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') {

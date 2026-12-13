@@ -1,6 +1,6 @@
-// bin/lib/strict-check.mjs: the strict list of finished core files (docs/TYPING.md, "The strict list").
+// bin/lib/strict-check.mjs: the strict list of finished core and page files (docs/TYPING.md, "The strict list").
 //
-// sh3djs/strict-files.json lists, sorted, the core files that a stage 3 commit finished: each must compile with no
+// sh3djs/strict-files.json lists, sorted, the core and page files that a stage 3 commit finished: each must compile with no
 // `tsc --strict` error, and never leaves the list. The build itself stays non-strict (`alwaysStrict` would add "use strict" to
 // the single concatenated output): the strict pass is a separate --noEmit program over sh3djs/tsconfig.logic.json's files with
 // `types: []`, keeping only the diagnostics whose file is listed.
@@ -9,7 +9,7 @@
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
 //                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags, a class registration that is not `public static readonly` written in the class body; V3-T7-F3, V4-T9-F3, AP-T4, AP-T5)
-//                                                     and, for the page .ts files (sh3djs/src/*.ts, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
+//                                                     and, for the page .ts files (sh3djs/src/**/*.ts outside core/, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
 //                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.

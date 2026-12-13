@@ -279,13 +279,13 @@ without a document, and records the URLs; the timers are recorded and never run)
 
 ## The coverage record
 
-`tests/unit/core/coverage.json` holds, for every core `.ts` file (`types/` excluded; keys are repo-relative paths, sorted), the
+`tests/unit/core/coverage.json` holds, for every `.ts` file of the logic project, the core and the converted page files (`types/` excluded; keys are repo-relative paths, sorted), the
 covered/total counts of **lines, branches and functions** that `npm test` measures, and `setAside`: how many of the uncovered items
 are conversion leftovers, `emitted`: how many are branches of tsc's ES5 output no call can run, and `leftovers`: how many JSweet
 leftovers are still in the source, covered or not (below, "Refactoring a class: the three stages"). It is exact, like the typing ratchet
 (`docs/TYPING.md`): `npm test` fails when any count differs from the record, above or below, naming the file, the metric and found
 against recorded, and when any set-aside, emitted or leftover count differs. Lower coverage is a lost test; higher coverage is a gain that must be written
-down, in the same commit, so the record never drifts. The file is validated too (every core file present, no extra key, non-negative
+down, in the same commit, so the record never drifts. The file is validated too (every logic-project file present, no extra key, non-negative
 integers, covered not above total, `setAside` with exactly its keys and covered + set aside not above total for each metric,
 `emitted` with exactly its keys and branches covered + set aside + emitted not above total, `leftovers` with exactly its keys,
 non-negative integers).

@@ -97,3 +97,13 @@ export function loadOrderProblems(parts) {
   });
   return out;
 }
+
+/** The `src` of every `<script src="...">` of a page, in the order the page loads them (a script without a `src` is not listed). */
+export function pageScripts(html) {
+  const out = [];
+  for (const m of html.matchAll(/<script\b[^>]*>/gi)) {
+    const src = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(m[0]);
+    if (src) out.push(src[1] ?? src[2]);
+  }
+  return out;
+}

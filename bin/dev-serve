@@ -61,4 +61,9 @@ echo "dev-serve: http://127.0.0.1:$PORT/  (serving $RUN, localhost only; Ctrl-C 
 cd "$RUN"
 # The router refuses foreign Host headers and cross-site requests (the PHP scripts here have no authentication)
 export RENDER_DEV_PORT="$PORT"
+# The Content-Security-Policy report collector's directory: private, beside $RUN (never inside the docroot), emptied at each start
+REPORTS="$RUN.reports"
+rm -rf "$REPORTS"
+mkdir -m 700 "$REPORTS"
+export RENDER_DEV_REPORTS="$REPORTS"
 exec php -S "127.0.0.1:$PORT" -t "$RUN" "$ROOT/bin/lib/dev-router.php"

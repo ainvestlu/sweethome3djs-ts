@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit bb19d31dead9 on 2026-12-13. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit bb19d31dead9 on 2026-12-13 (the script as of 34e9368; the closing paragraph of the R3 section is written by hand). Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -234,3 +234,5 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 | `sh3djs/src/toolkit.js` | 5 | 4 | 0 | 0 |
 
 Total: 243 placeholders, 241 distinct keys, 8 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `HomePane.confirmDeleteCameras.message`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
+
+**Under the dev page's policy (plan 1, final review M-6).** `HomePane.about.message` holds `style="font-size:x-large; font-weight:bold"` in all 22 files, and `HomePane.js` puts it into a dialog template: the toolbar's About raises a `style-src-attr` violation and shows its title unstyled. The three `<style>` elements of the `CREATE_*.tipMessage` keys are unreachable (`showActionTipMessage` returns false). Upstream text is never edited: the renderer of localized HTML (plan 6) or `HomePane` (plan 7) fixes it (`docs/REFACTOR.md`, ruling P1-FR-3 and carry item 80).
