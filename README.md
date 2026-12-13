@@ -1,9 +1,15 @@
 # sweethome3djs-ts
 
+> **Work in progress.** This is an unofficial community fork of Sweet Home 3D JS, published as is while its conversion is under
+> way: it is not released, things may break between commits, and it comes with no promise of support or follow-up.
+
 A browser home-design editor, free to change features, catalogues and workflows. It is forked once (no upstream tracking) from Sweet Home 3D JS 7.5.2 and
 the Sweet Home 3D 7.5 core, which was converted once from Java to TypeScript (`sh3djs/src/core/`).
 
-Status: Step 1 (fork and build), Step 1b (Java removed, the core builds with TypeScript 5.9.3, the `any` ratchet in place) and Step 1c (core unit tests, first wave) are done. Standalone, with no logins, and nothing is deployed. Design:
+Status: the fork builds with Node only; the whole core is strict TypeScript (no `any`, every model, io and viewcontroller file
+tested against the Java it came from); the vendored libraries are being replaced by our own strict TypeScript (XML, zip, decimal,
+vecmath, undo and SVG paths done; `java.awt.geom` and the stroke in progress). Next: the page code (still upstream's JavaScript).
+Standalone, with no logins, and nothing is deployed. Design:
 `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
 
 ## Licence
