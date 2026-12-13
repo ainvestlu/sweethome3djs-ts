@@ -129,7 +129,7 @@ Ground3D.prototype.update = function(waitTextureLoadingEnd) {
           backgroundImageAppearance.setTextureImage(texture);
           backgroundImageGroup.setTransform(backgroundImageTransform);
           ground3d.updateGround(waitTextureLoadingEnd,
-              new java.awt.geom.Rectangle2D.Float(-backgroundImage.getXOrigin(), -backgroundImage.getYOrigin(), imageWidth, imageHeight));
+              new Rectangle2D.Float(-backgroundImage.getXOrigin(), -backgroundImage.getYOrigin(), imageWidth, imageHeight));
         },
         textureError : function(error) {
           return this.textureUpdated(TextureManager.getInstance().getErrorImage());
@@ -146,7 +146,7 @@ Ground3D.prototype.update = function(waitTextureLoadingEnd) {
 
 /**
  * @param {boolean} waitTextureLoadingEnd
- * @param {java.awt.geom.Rectangle2D} backgroundImageRectangle
+ * @param {Rectangle2D} backgroundImageRectangle
  * @private 
  */
 Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImageRectangle) {
@@ -172,9 +172,9 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
       });
   }
   
-  var areaRemovedFromGround = new java.awt.geom.Area();
+  var areaRemovedFromGround = new Area();
   if (backgroundImageRectangle !== null) {
-    areaRemovedFromGround.add(new java.awt.geom.Area(backgroundImageRectangle));
+    areaRemovedFromGround.add(new Area(backgroundImageRectangle));
   }
   var undergroundLevelAreas = [];
   var rooms = home.getRooms();
@@ -185,7 +185,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
         && room.isFloorVisible()) {
       var roomPoints = room.getPoints();
       if (roomPoints.length > 2) {
-        var roomArea = new java.awt.geom.Area(this.getShape(roomPoints));
+        var roomArea = new Area(this.getShape(roomPoints));
         var levelAreas = roomLevel !== null && roomLevel.getElevation() < 0 
             ? this.getUndergroundAreas(undergroundLevelAreas, roomLevel) 
             : null;
@@ -214,7 +214,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
         && wallLevel.isViewable() 
         && wallLevel.getElevation() < 0) {
       var levelAreas = this.getUndergroundAreas(undergroundLevelAreas, wallLevel);
-      levelAreas.wallArea.add(new java.awt.geom.Area(this.getShape(wall.getPoints())));
+      levelAreas.wallArea.add(new Area(this.getShape(wall.getPoints())));
     }
   }
   var undergroundAreas = undergroundLevelAreas;
@@ -224,7 +224,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
     for (var j = 0; j < areaPoints.length; j++) {
       var points = areaPoints[j];
       if (!new Room(points).isClockwise()) {
-        levelAreas.undergroundArea.add(new java.awt.geom.Area(this.getShape(points)));
+        levelAreas.undergroundArea.add(new Area(this.getShape(points)));
       }
     }
   }
@@ -250,7 +250,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
         for (var k = 0; k < areaPoints.length; k++) {
           var points = areaPoints[k];
           if (!new Room(points).isClockwise()) {
-            var pointsArea = new java.awt.geom.Area(this.getShape(points));
+            var pointsArea = new Area(this.getShape(points));
             area.subtract(pointsArea);
             levelAreas.undergroundSideArea.add(pointsArea);
           }
@@ -261,12 +261,12 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
     for (var j = 0; j < areaPoints.length; j++) {
       var points = areaPoints[j];
       if (new Room(points).isClockwise()) {
-        var coveredHole = new java.awt.geom.Area(this.getShape(points));
+        var coveredHole = new Area(this.getShape(points));
         coveredHole.exclusiveOr(areaAtStart);
         coveredHole.subtract(areaAtStart);
         levelAreas.upperLevelArea.add(coveredHole);
       } else {
-        areaRemovedFromGround.add(new java.awt.geom.Area(this.getShape(points)));
+        areaRemovedFromGround.add(new Area(this.getShape(points)));
       }
     }
   }
@@ -278,7 +278,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
     }
   }
   
-  var groundArea = new java.awt.geom.Area(this.getShape(
+  var groundArea = new Area(this.getShape(
       [[this.originX, this.originY], 
        [this.originX, this.originY + this.depth], 
        [this.originX + this.width, this.originY + this.depth], 
@@ -287,7 +287,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
   if (!groundArea.getBounds2D().equals(removedAreaBounds)) {
     var outsideGroundArea = groundArea;
     if (areaRemovedFromGround.isEmpty()) {
-      removedAreaBounds = new java.awt.geom.Rectangle2D.Float(Math.max(-5000.0, this.originX), Math.max(-5000.0, this.originY), 0, 0);
+      removedAreaBounds = new Rectangle2D.Float(Math.max(-5000.0, this.originX), Math.max(-5000.0, this.originY), 0, 0);
       removedAreaBounds.add(Math.min(5000.0, this.originX + this.width), 
           Math.min(5000.0, this.originY + this.depth));
     } else {
@@ -296,7 +296,7 @@ Ground3D.prototype.updateGround = function(waitTextureLoadingEnd, backgroundImag
       removedAreaBounds.add(Math.min(removedAreaBounds.getMaxX() + 5000.0, this.originX + this.width), 
           Math.min(removedAreaBounds.getMaxY() + 5000.0, this.originY + this.depth));
     }
-    groundArea = new java.awt.geom.Area(removedAreaBounds);
+    groundArea = new Area(removedAreaBounds);
     outsideGroundArea.subtract(groundArea);
     this.addAreaGeometry(groundShape, groundTexture, outsideGroundArea, 0);
   }
@@ -336,7 +336,7 @@ Ground3D.prototype.getPoints = function(area) {
   var previousRoomPoint = null;
   for (var it = area.getPathIterator(null, 1); !it.isDone(); it.next()) {
     var roomPoint = [0, 0];
-    if (it.currentSegment(roomPoint) === java.awt.geom.PathIterator.SEG_CLOSE) {
+    if (it.currentSegment(roomPoint) === PathIterator.SEG_CLOSE) {
       if (areaPartPoints[0][0] === previousRoomPoint[0] 
           && areaPartPoints[0][1] === previousRoomPoint[1]) {
         areaPartPoints.splice(areaPartPoints.length - 1, 1);
@@ -401,7 +401,7 @@ Ground3D.prototype.updateUndergroundAreasDugByFurniture = function(undergroundLe
       } else {
         var levelAreas = this.getUndergroundAreas(undergroundLevelAreas, pieceLevel);
         if (piece.getStaircaseCutOutShape() === null) {
-          levelAreas.undergroundArea.add(new java.awt.geom.Area(this.getShape(piece.getPoints())));
+          levelAreas.undergroundArea.add(new Area(this.getShape(piece.getPoints())));
         } else {
           levelAreas.undergroundArea.add(ModelManager.getInstance().getAreaOnFloor(piece));
         }
@@ -478,7 +478,7 @@ Ground3D.prototype.addAreaSidesGeometry = function(groundShape, groundTexture, a
     geometryCoords[j++] = vec3.fromValues(nextPoint[0], elevation + sideHeight, nextPoint[1]);
     geometryCoords[j++] = vec3.fromValues(nextPoint[0], elevation, nextPoint[1]);
     if (groundTexture !== null) {
-      var distance = java.awt.geom.Point2D.distance(point[0], point[1], nextPoint[0], nextPoint[1]);
+      var distance = Point2D.distance(point[0], point[1], nextPoint[0], nextPoint[1]);
       geometryTextureCoords[j - 4] = vec2.fromValues(point[0], elevation);
       geometryTextureCoords[j - 3] = vec2.fromValues(point[0], elevation + sideHeight);
       geometryTextureCoords[j - 2] = vec2.fromValues(point[0] - distance, elevation + sideHeight);
@@ -503,12 +503,12 @@ Ground3D.prototype.addAreaSidesGeometry = function(groundShape, groundTexture, a
  */
 Ground3D.LevelAreas = function(level, undergroundArea) {
   if (undergroundArea === undefined) {
-    undergroundArea = new java.awt.geom.Area();
+    undergroundArea = new Area();
   }
   this.level = level;
   this.undergroundArea = undergroundArea;
-  this.roomArea = new java.awt.geom.Area();
-  this.wallArea = new java.awt.geom.Area();
-  this.undergroundSideArea = new java.awt.geom.Area();
-  this.upperLevelArea = new java.awt.geom.Area();
+  this.roomArea = new Area();
+  this.wallArea = new Area();
+  this.undergroundSideArea = new Area();
+  this.upperLevelArea = new Area();
 }

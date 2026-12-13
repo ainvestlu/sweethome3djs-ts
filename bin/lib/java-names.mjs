@@ -63,11 +63,16 @@ export function familyOf(name) {
   return 'other';
 }
 
+/** The family of the `lib/` folder that holds a file (`decimal` belongs to the undo family's task), or null for a file outside `lib/`. */
+const folderFamily = (path) => {
+  const folder = /^sh3djs\/src\/core\/lib\/(\w+)\//.exec(path);
+  return folder ? ({ geom: 'geom', stroke: 'stroke', undo: 'undo', decimal: 'undo' }[folder[1]] ?? null) : null;
+};
+
 /** The family of a reference: by its name, except a namespace declaration, which belongs to the family of the `lib/` folder that holds the file (`namespace sun.awt.geom` is in both geom and stroke). */
 export function refFamily(r) {
   if (r.kind !== 'namespace') return familyOf(r.name);
-  const folder = /^sh3djs\/src\/core\/lib\/(\w+)\//.exec(r.path);
-  return folder ? ({ geom: 'geom', stroke: 'stroke', undo: 'undo', decimal: 'undo' }[folder[1]] ?? familyOf(r.name)) : familyOf(r.name);
+  return folderFamily(r.path) ?? familyOf(r.name);
 }
 
 /** The chain cut at the declaration: after the first segment that starts with a capital (`java.awt.geom.Area`, not `.Area.SEG_CLOSE`). */
@@ -150,14 +155,19 @@ export const RULED_NAMES = { 'java.awt.geom.Path2D': 'GeomPath2D', 'sun.awt.geom
 /**
  * What the library files declare once their namespace wrappers are gone: `[{ file, qualified, name }]`, one per declaration directly in a
  * namespace block (a class, interface, enum, function or variable: the private ones too, which become global), and one per namespace
- * `TS_NAMES` lists (`sun.java2d.pisces.Helpers`, whose members stay inside it).
+ * `TS_NAMES` lists (`sun.java2d.pisces.Helpers`, whose members stay inside it). A top-level declaration that `names` maps to from a Java name takes that Java name.
  */
 export function libraryDeclarations(root, names) {
   const out = new Map();
+  // a family whose wrappers are gone declares its classes at the top level of its files: the qualified name is the Java one the table maps to,
+  // looked up among the entries of the file's own family (two families may map to one TS name: that is a collision, not one declaration)
+  const javaOfFamily = (family) => new Map(Object.entries(names).filter(([java]) => familyOf(java) === family).map(([java, name]) => [name, java]));
   for (const f of javaNameFiles(root)) {
     if (!FLATTENED_DIRS.some((d) => f.startsWith(d))) continue;
+    const javaOf = javaOfFamily(folderFamily(f));
+    const seen = new Set(); // one file declares a name once (a class and its merged namespace); two files declaring it are two declarations
     const sf = ts.createSourceFile(f, readFileSync(join(root, f), 'utf8'), ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
-    const declare = (name, path) => { const q = [...path, name].join('.'); if (!out.has(q)) out.set(q, { file: f, qualified: q, name }); };
+    const declare = (name, path) => { const q = path.length === 0 && javaOf.has(name) && javaOf.get(name) !== name ? javaOf.get(name) : [...path, name].join('.'); if (!seen.has(q)) { seen.add(q); out.set(f + ' ' + q, { file: f, qualified: q, name }); } };
     const walkBlock = (statements, path) => {
       for (const st of statements) {
         if (ts.isModuleDeclaration(st)) walkModule(st, path);
@@ -168,7 +178,7 @@ export function libraryDeclarations(root, names) {
     };
     const walkModule = (m, path) => {
       const q = [...path, m.name.text];
-      if (Object.hasOwn(names, q.join('.'))) { declare(m.name.text, path); return; }
+      if (Object.hasOwn(names, q.join('.')) || (path.length === 0 && !ROOTS.has(m.name.text))) { declare(m.name.text, path); return; } // a namespace that is not a wrapper keeps its members inside it
       if (m.body && ts.isModuleDeclaration(m.body)) walkModule(m.body, q);
       else if (m.body) walkBlock(m.body.statements, q);
     };

@@ -716,7 +716,7 @@ namespace HomeController3D {
                 if (this.rotationActivated) {
                     const newAngle = Math.fround((this.angleMousePress as number)
                         - Math.fround(Math.fround(Math.fround(point[0] - lastPoint[0]) * this.distancesRatio) / 50));
-                    const indicatorCenterDistance = Math.fround(java.awt.geom.Point2D.distance(movedItems[0].getX(), movedItems[0].getY(), start[0], start[1]));
+                    const indicatorCenterDistance = Math.fround(Point2D.distance(movedItems[0].getX(), movedItems[0].getY(), start[0], start[1]));
                     this.movedItemsDeltaX = Math.fround(Math.fround(movedItems[0].getX() + Math.fround(indicatorCenterDistance * Math.fround(Math.cos(newAngle)))) - start[0]);
                     this.movedItemsDeltaY = Math.fround(Math.fround(movedItems[0].getY() + Math.fround(indicatorCenterDistance * Math.fround(Math.sin(newAngle)))) - start[1]);
                 } else if (this.elevationActivated) {

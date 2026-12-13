@@ -38,7 +38,7 @@ function Graphics2D(canvas) {
   this.context.setTransform(1, 0, 0, 1, 0, 0);
   // Need to store also the current transform in Graphics2D 
   // because context.currentTransform isn't supported under all browsers
-  this.currentTransform = new java.awt.geom.AffineTransform(1., 0., 0., 1., 0., 0.);
+  this.currentTransform = new AffineTransform(1., 0., 0., 1., 0., 0.);
   
   var computedStyle = window.getComputedStyle(canvas);
   this.context.font = computedStyle.font;
@@ -63,7 +63,7 @@ Graphics2D.prototype.getContext = function() {
 
 /**
  * Draws a shape on the canvas using the current stroke.
- * @param {java.awt.Shape} shape the shape to be drawn
+ * @param {Shape} shape the shape to be drawn
  */
 Graphics2D.prototype.draw = function(shape) {
   this.createPathFromShape(shape);
@@ -71,28 +71,28 @@ Graphics2D.prototype.draw = function(shape) {
 }
 
 /**
- * @param {java.awt.Shape} shape the shape to create a path from
+ * @param {Shape} shape the shape to create a path from
  * @private
  */
 Graphics2D.prototype.createPathFromShape = function(s) {
   this.context.beginPath();
-  var it = s.getPathIterator(java.awt.geom.AffineTransform.getTranslateInstance(0, 0));
+  var it = s.getPathIterator(AffineTransform.getTranslateInstance(0, 0));
   var coords = new Array(6);
   while (!it.isDone()) {
     switch (it.currentSegment(coords)) {
-      case java.awt.geom.PathIterator.SEG_MOVETO:
+      case PathIterator.SEG_MOVETO:
         this.context.moveTo(coords[0], coords[1]);
         break;
-      case java.awt.geom.PathIterator.SEG_LINETO:
+      case PathIterator.SEG_LINETO:
         this.context.lineTo(coords[0], coords[1]);
         break;
-      case java.awt.geom.PathIterator.SEG_QUADTO:
+      case PathIterator.SEG_QUADTO:
         this.context.lineTo(coords[0], coords[1]);
         break;
-      case java.awt.geom.PathIterator.SEG_CUBICTO:
+      case PathIterator.SEG_CUBICTO:
         this.context.bezierCurveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);
         break;
-      case java.awt.geom.PathIterator.SEG_CLOSE:
+      case PathIterator.SEG_CLOSE:
         this.context.closePath();
         break;
       default:
@@ -104,7 +104,7 @@ Graphics2D.prototype.createPathFromShape = function(s) {
 
 /**
  * Fills a shape on the canvas using the current paint.
- * @param {java.awt.Shape} shape the shape to be filled
+ * @param {Shape} shape the shape to be filled
  */
 Graphics2D.prototype.fill = function(s) {
   this.createPathFromShape(s);
@@ -137,7 +137,7 @@ Graphics2D.prototype.drawImageWithSize = function(img, x, y, width, height, bgco
 
 /**
  * Gets the current clip.
- * @return {java.awt.Shape} the clip as a shape
+ * @return {Shape} the clip as a shape
  */
 Graphics2D.prototype.getClip = function() {
   return this.clipZone !== undefined ? this.clipZone : null;
@@ -145,7 +145,7 @@ Graphics2D.prototype.getClip = function() {
 
 /**
  * Sets the current clip.
- * @param {java.awt.Shape} clip the clip as a shape
+ * @param {Shape} clip the clip as a shape
  */
 Graphics2D.prototype.setClip = function(clip) {
   if (this.clipZone !== undefined) {
@@ -159,7 +159,7 @@ Graphics2D.prototype.setClip = function(clip) {
 
 /**
  * Adds the given clip to the current clip.
- * @param {java.awt.Shape} clip the added clip as a shape
+ * @param {Shape} clip the added clip as a shape
  */
 Graphics2D.prototype.clip = function(clip) {
   if (this.clipZone === undefined) {
@@ -181,7 +181,7 @@ Graphics2D.prototype.clip = function(clip) {
  * @param {number} height
  */
 Graphics2D.prototype.clipRect = function(x, y, width, height) {
-  this.setClip(new java.awt.geom.Rectangle2D.Double(x, y, width, height));
+  this.setClip(new Rectangle2D.Double(x, y, width, height));
 }
 
 /**
@@ -341,7 +341,7 @@ Graphics2D.prototype.getBackground = function() {
 
 /**
  * Sets (overrides) the current transform matrix.
- * @param {java.awt.geom.AffineTransform} transform the new transform matrix
+ * @param {AffineTransform} transform the new transform matrix
  */
 Graphics2D.prototype.setTransform = function(transform) {
   this.currentTransform.setTransform(transform);
@@ -350,15 +350,15 @@ Graphics2D.prototype.setTransform = function(transform) {
 
 /**
  * Gets the current transform matrix.
- * @return {java.awt.geom.AffineTransform} the current transform matrix
+ * @return {AffineTransform} the current transform matrix
  */
 Graphics2D.prototype.getTransform = function() {
-  return new java.awt.geom.AffineTransform(this.currentTransform);
+  return new AffineTransform(this.currentTransform);
 }
 
 /**
  * Applies the given transform matrix to the current transform matrix.
- * @param {java.awt.geom.AffineTransform} transform the transform matrix to be applied
+ * @param {AffineTransform} transform the transform matrix to be applied
  */
 Graphics2D.prototype.transform = function(transform) {
   this.currentTransform.concatenate(transform);
@@ -454,12 +454,12 @@ FontMetrics.prototype.constructor = FontMetrics;
 /**
  * Gets the bounds of the given string for this font metrics.
  * @param {string} aString the string to get the bounds of
- * @return {java.awt.geom.Rectangle2D} the bounds as an instance of java.awt.geom.Rectangle2D
+ * @return {Rectangle2D} the bounds as an instance of Rectangle2D
  */
 FontMetrics.prototype.getStringBounds = function(aString) {
   this.compute(aString);
   this.cached = false;
-  return new java.awt.geom.Rectangle2D.Double(0, -this.ascent, this.width, this.height);
+  return new Rectangle2D.Double(0, -this.ascent, this.width, this.height);
 }
 
 /**

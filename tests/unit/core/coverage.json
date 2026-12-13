@@ -232,12 +232,12 @@
   },
   "sh3djs/src/core/lib/geom/AffineTransform.ts": {
     "lines": {
-      "covered": 761,
-      "total": 761
+      "covered": 759,
+      "total": 759
     },
     "branches": {
-      "covered": 231,
-      "total": 234
+      "covered": 228,
+      "total": 228
     },
     "functions": {
       "covered": 26,
@@ -255,7 +255,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -265,12 +265,12 @@
   },
   "sh3djs/src/core/lib/geom/Arc2D.ts": {
     "lines": {
-      "covered": 476,
-      "total": 476
+      "covered": 474,
+      "total": 474
     },
     "branches": {
-      "covered": 155,
-      "total": 161
+      "covered": 152,
+      "total": 155
     },
     "functions": {
       "covered": 34,
@@ -288,7 +288,7 @@
     },
     "emitted": {
       "superReturn": 2,
-      "namespaceMerge": 4
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -298,12 +298,12 @@
   },
   "sh3djs/src/core/lib/geom/ArcIterator.ts": {
     "lines": {
-      "covered": 163,
-      "total": 163
+      "covered": 161,
+      "total": 161
     },
     "branches": {
-      "covered": 34,
-      "total": 37
+      "covered": 31,
+      "total": 31
     },
     "functions": {
       "covered": 6,
@@ -321,7 +321,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -331,12 +331,12 @@
   },
   "sh3djs/src/core/lib/geom/Area.ts": {
     "lines": {
-      "covered": 276,
-      "total": 276
+      "covered": 271,
+      "total": 271
     },
     "branches": {
-      "covered": 74,
-      "total": 77
+      "covered": 71,
+      "total": 71
     },
     "functions": {
       "covered": 20,
@@ -354,7 +354,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -362,212 +362,14 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/AreaIterator.ts": {
+  "sh3djs/src/core/lib/geom/AreaCurve.ts": {
     "lines": {
-      "covered": 122,
-      "total": 122
+      "covered": 1000,
+      "total": 1000
     },
     "branches": {
-      "covered": 40,
-      "total": 43
-    },
-    "functions": {
-      "covered": 5,
-      "total": 5
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/AreaOp.ts": {
-    "lines": {
-      "covered": 476,
-      "total": 476
-    },
-    "branches": {
-      "covered": 145,
-      "total": 149
-    },
-    "functions": {
-      "covered": 29,
-      "total": 29
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 4
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/ChainEnd.ts": {
-    "lines": {
-      "covered": 108,
-      "total": 108
-    },
-    "branches": {
-      "covered": 21,
-      "total": 24
-    },
-    "functions": {
-      "covered": 5,
-      "total": 5
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Crossings.ts": {
-    "lines": {
-      "covered": 171,
-      "total": 171
-    },
-    "branches": {
-      "covered": 47,
-      "total": 51
-    },
-    "functions": {
-      "covered": 10,
-      "total": 10
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 4
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/CubicCurve2D.ts": {
-    "lines": {
-      "covered": 260,
-      "total": 260
-    },
-    "branches": {
-      "covered": 49,
-      "total": 53
-    },
-    "functions": {
-      "covered": 21,
-      "total": 21
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 4
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/CubicIterator.ts": {
-    "lines": {
-      "covered": 84,
-      "total": 84
-    },
-    "branches": {
-      "covered": 19,
-      "total": 22
-    },
-    "functions": {
-      "covered": 5,
-      "total": 5
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Curve.ts": {
-    "lines": {
-      "covered": 1004,
-      "total": 1004
-    },
-    "branches": {
-      "covered": 494,
-      "total": 494
+      "covered": 491,
+      "total": 491
     },
     "functions": {
       "covered": 25,
@@ -593,113 +395,14 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/CurveLink.ts": {
+  "sh3djs/src/core/lib/geom/AreaIterator.ts": {
     "lines": {
-      "covered": 102,
-      "total": 102
+      "covered": 120,
+      "total": 120
     },
     "branches": {
-      "covered": 23,
-      "total": 26
-    },
-    "functions": {
-      "covered": 11,
-      "total": 11
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Edge.ts": {
-    "lines": {
-      "covered": 108,
-      "total": 108
-    },
-    "branches": {
-      "covered": 21,
-      "total": 24
-    },
-    "functions": {
-      "covered": 8,
-      "total": 8
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Ellipse2D.ts": {
-    "lines": {
-      "covered": 150,
-      "total": 150
-    },
-    "branches": {
-      "covered": 46,
-      "total": 51
-    },
-    "functions": {
-      "covered": 13,
-      "total": 13
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 1,
-      "namespaceMerge": 4
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/EllipseIterator.ts": {
-    "lines": {
-      "covered": 115,
-      "total": 115
-    },
-    "branches": {
-      "covered": 20,
-      "total": 23
+      "covered": 37,
+      "total": 37
     },
     "functions": {
       "covered": 5,
@@ -717,7 +420,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -725,117 +428,18 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/FlatteningPathIterator.ts": {
+  "sh3djs/src/core/lib/geom/AreaOp.ts": {
     "lines": {
-      "covered": 236,
-      "total": 236
+      "covered": 474,
+      "total": 474
     },
     "branches": {
-      "covered": 41,
-      "total": 44
+      "covered": 142,
+      "total": 143
     },
     "functions": {
-      "covered": 8,
-      "total": 8
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/GeneralPath.ts": {
-    "lines": {
-      "covered": 34,
-      "total": 34
-    },
-    "branches": {
-      "covered": 5,
-      "total": 8
-    },
-    "functions": {
-      "covered": 1,
-      "total": 1
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/IllegalPathStateException.ts": {
-    "lines": {
-      "covered": 39,
-      "total": 39
-    },
-    "branches": {
-      "covered": 3,
-      "total": 6
-    },
-    "functions": {
-      "covered": 0,
-      "total": 0
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/InternalError.ts": {
-    "lines": {
-      "covered": 14,
-      "total": 14
-    },
-    "branches": {
-      "covered": 2,
-      "total": 3
-    },
-    "functions": {
-      "covered": 0,
-      "total": 0
+      "covered": 29,
+      "total": 29
     },
     "setAside": {
       "branches": {
@@ -857,46 +461,13 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/Line2D.ts": {
+  "sh3djs/src/core/lib/geom/ChainEnd.ts": {
     "lines": {
-      "covered": 297,
-      "total": 297
+      "covered": 106,
+      "total": 106
     },
     "branches": {
-      "covered": 83,
-      "total": 87
-    },
-    "functions": {
-      "covered": 27,
-      "total": 27
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 4
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/LineIterator.ts": {
-    "lines": {
-      "covered": 80,
-      "total": 80
-    },
-    "branches": {
-      "covered": 15,
+      "covered": 18,
       "total": 18
     },
     "functions": {
@@ -915,7 +486,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -923,183 +494,18 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/Order0.ts": {
+  "sh3djs/src/core/lib/geom/Crossings.ts": {
     "lines": {
-      "covered": 134,
-      "total": 134
+      "covered": 169,
+      "total": 169
     },
     "branches": {
-      "covered": 30,
-      "total": 33
+      "covered": 44,
+      "total": 45
     },
     "functions": {
-      "covered": 23,
-      "total": 23
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Order1.ts": {
-    "lines": {
-      "covered": 255,
-      "total": 255
-    },
-    "branches": {
-      "covered": 96,
-      "total": 99
-    },
-    "functions": {
-      "covered": 23,
-      "total": 23
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Order2.ts": {
-    "lines": {
-      "covered": 344,
-      "total": 344
-    },
-    "branches": {
-      "covered": 100,
-      "total": 103
-    },
-    "functions": {
-      "covered": 26,
-      "total": 26
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Order3.ts": {
-    "lines": {
-      "covered": 511,
-      "total": 511
-    },
-    "branches": {
-      "covered": 148,
-      "total": 151
-    },
-    "functions": {
-      "covered": 27,
-      "total": 27
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 3
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/Path2D.ts": {
-    "lines": {
-      "covered": 858,
-      "total": 858
-    },
-    "branches": {
-      "covered": 258,
-      "total": 262
-    },
-    "functions": {
-      "covered": 49,
-      "total": 49
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 4
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/core/lib/geom/PathIterator.ts": {
-    "lines": {
-      "covered": 74,
-      "total": 74
-    },
-    "branches": {
-      "covered": 4,
-      "total": 5
-    },
-    "functions": {
-      "covered": 0,
-      "total": 0
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {
@@ -1121,14 +527,608 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/geom/Point2D.ts": {
+  "sh3djs/src/core/lib/geom/CubicCurve2D.ts": {
     "lines": {
-      "covered": 140,
-      "total": 140
+      "covered": 258,
+      "total": 258
     },
     "branches": {
-      "covered": 30,
-      "total": 34
+      "covered": 46,
+      "total": 47
+    },
+    "functions": {
+      "covered": 21,
+      "total": 21
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/CubicIterator.ts": {
+    "lines": {
+      "covered": 82,
+      "total": 82
+    },
+    "branches": {
+      "covered": 16,
+      "total": 16
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/CurveLink.ts": {
+    "lines": {
+      "covered": 100,
+      "total": 100
+    },
+    "branches": {
+      "covered": 20,
+      "total": 20
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Edge.ts": {
+    "lines": {
+      "covered": 106,
+      "total": 106
+    },
+    "branches": {
+      "covered": 18,
+      "total": 18
+    },
+    "functions": {
+      "covered": 8,
+      "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Ellipse2D.ts": {
+    "lines": {
+      "covered": 148,
+      "total": 148
+    },
+    "branches": {
+      "covered": 43,
+      "total": 45
+    },
+    "functions": {
+      "covered": 13,
+      "total": 13
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/EllipseIterator.ts": {
+    "lines": {
+      "covered": 113,
+      "total": 113
+    },
+    "branches": {
+      "covered": 17,
+      "total": 17
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/FlatteningPathIterator.ts": {
+    "lines": {
+      "covered": 234,
+      "total": 234
+    },
+    "branches": {
+      "covered": 38,
+      "total": 38
+    },
+    "functions": {
+      "covered": 8,
+      "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/GeneralPath.ts": {
+    "lines": {
+      "covered": 32,
+      "total": 32
+    },
+    "branches": {
+      "covered": 2,
+      "total": 2
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/GeomInternalError.ts": {
+    "lines": {
+      "covered": 12,
+      "total": 12
+    },
+    "branches": {
+      "covered": 0,
+      "total": 0
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/GeomPath2D.ts": {
+    "lines": {
+      "covered": 856,
+      "total": 856
+    },
+    "branches": {
+      "covered": 255,
+      "total": 256
+    },
+    "functions": {
+      "covered": 49,
+      "total": 49
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/IllegalPathStateException.ts": {
+    "lines": {
+      "covered": 37,
+      "total": 37
+    },
+    "branches": {
+      "covered": 0,
+      "total": 0
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Line2D.ts": {
+    "lines": {
+      "covered": 295,
+      "total": 295
+    },
+    "branches": {
+      "covered": 80,
+      "total": 81
+    },
+    "functions": {
+      "covered": 27,
+      "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/LineIterator.ts": {
+    "lines": {
+      "covered": 78,
+      "total": 78
+    },
+    "branches": {
+      "covered": 12,
+      "total": 12
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Order0.ts": {
+    "lines": {
+      "covered": 132,
+      "total": 132
+    },
+    "branches": {
+      "covered": 27,
+      "total": 27
+    },
+    "functions": {
+      "covered": 23,
+      "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Order1.ts": {
+    "lines": {
+      "covered": 253,
+      "total": 253
+    },
+    "branches": {
+      "covered": 93,
+      "total": 93
+    },
+    "functions": {
+      "covered": 23,
+      "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Order2.ts": {
+    "lines": {
+      "covered": 342,
+      "total": 342
+    },
+    "branches": {
+      "covered": 97,
+      "total": 97
+    },
+    "functions": {
+      "covered": 26,
+      "total": 26
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Order3.ts": {
+    "lines": {
+      "covered": 509,
+      "total": 509
+    },
+    "branches": {
+      "covered": 145,
+      "total": 145
+    },
+    "functions": {
+      "covered": 27,
+      "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/PathIterator.ts": {
+    "lines": {
+      "covered": 72,
+      "total": 72
+    },
+    "branches": {
+      "covered": 1,
+      "total": 1
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/Point2D.ts": {
+    "lines": {
+      "covered": 138,
+      "total": 138
+    },
+    "branches": {
+      "covered": 27,
+      "total": 28
     },
     "functions": {
       "covered": 13,
@@ -1146,7 +1146,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 4
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1156,12 +1156,12 @@
   },
   "sh3djs/src/core/lib/geom/QuadCurve2D.ts": {
     "lines": {
-      "covered": 103,
-      "total": 103
+      "covered": 101,
+      "total": 101
     },
     "branches": {
-      "covered": 18,
-      "total": 21
+      "covered": 15,
+      "total": 15
     },
     "functions": {
       "covered": 4,
@@ -1179,7 +1179,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1189,12 +1189,12 @@
   },
   "sh3djs/src/core/lib/geom/RectIterator.ts": {
     "lines": {
-      "covered": 98,
-      "total": 98
+      "covered": 96,
+      "total": 96
     },
     "branches": {
-      "covered": 28,
-      "total": 31
+      "covered": 25,
+      "total": 25
     },
     "functions": {
       "covered": 6,
@@ -1212,7 +1212,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1222,12 +1222,12 @@
   },
   "sh3djs/src/core/lib/geom/Rectangle2D.ts": {
     "lines": {
-      "covered": 295,
-      "total": 295
+      "covered": 293,
+      "total": 293
     },
     "branches": {
-      "covered": 100,
-      "total": 106
+      "covered": 97,
+      "total": 100
     },
     "functions": {
       "covered": 26,
@@ -1245,7 +1245,7 @@
     },
     "emitted": {
       "superReturn": 2,
-      "namespaceMerge": 4
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1255,12 +1255,12 @@
   },
   "sh3djs/src/core/lib/geom/RectangularShape.ts": {
     "lines": {
-      "covered": 128,
-      "total": 128
+      "covered": 126,
+      "total": 126
     },
     "branches": {
-      "covered": 26,
-      "total": 29
+      "covered": 23,
+      "total": 23
     },
     "functions": {
       "covered": 10,
@@ -1278,7 +1278,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1288,8 +1288,8 @@
   },
   "sh3djs/src/core/lib/geom/Shape.ts": {
     "lines": {
-      "covered": 59,
-      "total": 59
+      "covered": 57,
+      "total": 57
     },
     "branches": {
       "covered": 0,
@@ -1326,7 +1326,7 @@
     },
     "branches": {
       "covered": 58,
-      "total": 60
+      "total": 59
     },
     "functions": {
       "covered": 15,
@@ -1344,7 +1344,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 2
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1425,7 +1425,7 @@
     },
     "branches": {
       "covered": 44,
-      "total": 45
+      "total": 44
     },
     "functions": {
       "covered": 12,
@@ -1443,7 +1443,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 1
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,

@@ -59,7 +59,7 @@ class SvgPathParser {
      * @return the path, in floats, with the even-odd winding rule Batik's producer starts from; an empty path for a text with no command
      * @throws SvgPathParseException when the text is not a path of Batik's grammar
      */
-    public static parse(text: string): java.awt.geom.GeneralPath {
+    public static parse(text: string): GeneralPath {
         const parser = new SvgPathParser(text);
         parser.readPath();
         return parser.builder.getPath();
@@ -360,7 +360,7 @@ namespace SvgPathParser {
 
         private static readonly CLOSE: number = 3;
 
-        private readonly path: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath(java.awt.geom.PathIterator.WIND_EVEN_ODD);
+        private readonly path: GeneralPath = new GeneralPath(PathIterator.WIND_EVEN_ODD);
 
         private lastKind: number = Builder.NONE;
 
@@ -385,7 +385,7 @@ namespace SvgPathParser {
 
         private controlY: number = 0;
 
-        public getPath(): java.awt.geom.GeneralPath {
+        public getPath(): GeneralPath {
             return this.path;
         }
 
@@ -518,12 +518,12 @@ namespace SvgPathParser {
          * to the path unless it ends there, then a cubic curve for each quarter of the arc at most, in floats.
          */
         private appendArc(arc: UnrotatedArc, theta: number): void {
-            const unrotated = new java.awt.geom.Arc2D.Double(arc.x, arc.y, arc.width, arc.height, arc.start, arc.extent, java.awt.geom.Arc2D.OPEN);
-            const rotation = java.awt.geom.AffineTransform.getRotateInstance(theta, arc.x + arc.width / 2.0, arc.y + arc.height / 2.0);
+            const unrotated = new Arc2D.Double(arc.x, arc.y, arc.width, arc.height, arc.start, arc.extent, Arc2D.OPEN);
+            const rotation = AffineTransform.getRotateInstance(theta, arc.x + arc.width / 2.0, arc.y + arc.height / 2.0);
             // Batik's arcTo appends the transformed arc of a Path2D.Double: the arc is computed and turned in doubles, a float only when stored
             const coords: number[] = [0, 0, 0, 0, 0, 0];
             for (const it = unrotated.getPathIterator(rotation); !it.isDone(); it.next()) {
-                if (it.currentSegment(coords) === java.awt.geom.PathIterator.SEG_MOVETO) {
+                if (it.currentSegment(coords) === PathIterator.SEG_MOVETO) {
                     this.connectTo(Math.fround(coords[0]), Math.fround(coords[1]));
                 } else {
                     this.path.curveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);

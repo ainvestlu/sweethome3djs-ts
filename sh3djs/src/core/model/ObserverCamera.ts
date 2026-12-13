@@ -33,9 +33,9 @@ class ObserverCamera extends Camera implements Selectable {
 
     private planScale: number;
 
-    private shapeCache: java.awt.Shape | null;
+    private shapeCache: Shape | null;
 
-    private rectangleShapeCache: java.awt.Shape | null;
+    private rectangleShapeCache: Shape | null;
 
     /**
      * Creates a camera at given location and angle.
@@ -215,7 +215,7 @@ class ObserverCamera extends Camera implements Selectable {
     }
 
     /** Returns the shape of this camera: the ellipse in its rectangle, or the rectangle itself above a plan scale of 1. */
-    private getShape(): java.awt.Shape {
+    private getShape(): Shape {
         if (this.shapeCache == null) {
             if (this.planScale <= 1) {
                 // Java's Ellipse2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:258-265): the float
@@ -229,7 +229,7 @@ class ObserverCamera extends Camera implements Selectable {
     }
 
     /** Returns the rectangle of this camera's width and depth, rotated by its yaw. */
-    private getRectangleShape(): java.awt.Shape {
+    private getRectangleShape(): Shape {
         if (this.rectangleShapeCache == null) {
             // Java's Rectangle2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:281-288): the float sums
             // of RectIterator and the float points of a Path2D.Float, which geom.js computed in doubles before the switch (defect 170)
@@ -250,8 +250,8 @@ class ObserverCamera extends Camera implements Selectable {
     }
 
     /** Returns the rotation by the yaw of this camera around its location. */
-    private getRotation(): java.awt.geom.AffineTransform {
-        return java.awt.geom.AffineTransform.getRotateInstance(this.getYaw(), this.getX(), this.getY());
+    private getRotation(): AffineTransform {
+        return AffineTransform.getRotateInstance(this.getYaw(), this.getX(), this.getY());
     }
 
     /** Moves this camera of (<code>dx</code>, <code>dy</code>) units, its location the float sums Java stores (ObserverCamera.java:298-301, defect 286). */

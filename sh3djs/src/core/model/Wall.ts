@@ -73,7 +73,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     private level: Level | null;
 
     /** The closed path of the points, built when first needed for either outline and dropped with the points, as in Java. */
-    private shapeCache: java.awt.Shape | null;
+    private shapeCache: Shape | null;
 
     /** The center of the arc of a round wall, computed when first needed and dropped with each change of an end or of the arc. */
     private arcCircleCenterCache: number[] | null;
@@ -258,17 +258,17 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     public getLength(): number {
         const arcExtent = this.arcExtent;
         if (arcExtent == null || arcExtent === 0) {
-            return Math.fround(java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd));
+            return Math.fround(Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd));
         } else {
             const arcCircleCenter = this.getArcCircleCenter(arcExtent);
-            const arcCircleRadius = Math.fround(java.awt.geom.Point2D.distance(this.xStart, this.yStart, arcCircleCenter[0], arcCircleCenter[1]));
+            const arcCircleRadius = Math.fround(Point2D.distance(this.xStart, this.yStart, arcCircleCenter[0], arcCircleCenter[1]));
             return Math.fround(Math.abs(arcExtent) * arcCircleRadius);
         }
     }
 
     /** Returns the distance from the start point of this wall to its end point, a float as Java's (defect 134). */
     public getStartPointToEndPointDistance(): number {
-        return Math.fround(java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd));
+        return Math.fround(Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd));
     }
 
     /** Sets the arc extent of a round wall, and fires an <code>ARC_EXTENT</code> change when it differs as a Float (defect 87). */
@@ -310,7 +310,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      */
     private getArcCircleCenter(arcExtent: number): number[] {
         if (this.arcCircleCenterCache == null) {
-            const startToEndPointsDistance = java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
+            const startToEndPointsDistance = Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
             const wallToStartPointArcCircleCenterAngle = Math.abs(arcExtent) > Math.PI
                 ? -(Math.PI + arcExtent) / 2
                 : (Math.PI - arcExtent) / 2;
@@ -781,12 +781,12 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         const arcExtent = this.arcExtent;
         if (arcExtent != null
             && arcExtent !== 0
-            && java.awt.geom.Point2D.distanceSq(this.xStart, this.yStart, this.xEnd, this.yEnd) > 1E-10) {
+            && Point2D.distanceSq(this.xStart, this.yStart, this.xEnd, this.yEnd) > 1E-10) {
             const arcCircleCenter = this.getArcCircleCenter(arcExtent);
             let startAngle = Math.fround(Math.atan2(Math.fround(arcCircleCenter[1] - this.yStart), Math.fround(arcCircleCenter[0] - this.xStart)));
             startAngle = Math.fround(startAngle
                 + Math.fround(2 * Math.fround(Math.atan2(Math.fround(this.yStart - this.yEnd), Math.fround(this.xEnd - this.xStart)))));
-            const arcCircleRadius = Math.fround(java.awt.geom.Point2D.distance(arcCircleCenter[0], arcCircleCenter[1], this.xStart, this.yStart));
+            const arcCircleRadius = Math.fround(Point2D.distance(arcCircleCenter[0], arcCircleCenter[1], this.xStart, this.yStart));
             let exteriorArcRadius = Math.fround(arcCircleRadius + Math.fround(this.thickness / 2));
             let interiorArcRadius = Math.max(0, Math.fround(arcCircleRadius - Math.fround(this.thickness / 2)));
             const exteriorArcLength = Math.fround(exteriorArcRadius * Math.abs(arcExtent));
@@ -911,7 +911,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             }
-            if (java.awt.geom.Point2D.distanceSq(x, y, point1[0], point1[1]) < Math.fround(limit * limit)) {
+            if (Point2D.distanceSq(x, y, point1[0], point1[1]) < Math.fround(limit * limit)) {
                 point1[0] = x;
                 point1[1] = y;
             }
@@ -961,12 +961,12 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         const leftSideMiddlePointIndex = Math.floor(wallPoints.length / 4);
         const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
         const middleLine = wallPoints.length % 4 === 0
-            ? new java.awt.geom.Line2D.Float(
+            ? new Line2D.Float(
                 Wall.floatHalfSum(Wall.at(wallPoints, leftSideMiddlePointIndex - 1)[0], Wall.at(wallPoints, leftSideMiddlePointIndex)[0]),
                 Wall.floatHalfSum(Wall.at(wallPoints, leftSideMiddlePointIndex - 1)[1], Wall.at(wallPoints, leftSideMiddlePointIndex)[1]),
                 Wall.floatHalfSum(Wall.at(wallPoints, rightSideMiddlePointIndex)[0], Wall.at(wallPoints, rightSideMiddlePointIndex + 1)[0]),
                 Wall.floatHalfSum(Wall.at(wallPoints, rightSideMiddlePointIndex)[1], Wall.at(wallPoints, rightSideMiddlePointIndex + 1)[1]))
-            : new java.awt.geom.Line2D.Float(Wall.at(wallPoints, leftSideMiddlePointIndex)[0], Wall.at(wallPoints, leftSideMiddlePointIndex)[1],
+            : new Line2D.Float(Wall.at(wallPoints, leftSideMiddlePointIndex)[0], Wall.at(wallPoints, leftSideMiddlePointIndex)[1],
                 Wall.at(wallPoints, rightSideMiddlePointIndex)[0], Wall.at(wallPoints, rightSideMiddlePointIndex)[1]);
         return Wall.containsShapeAtWithMargin(middleLine, x, y, margin);
     }
@@ -985,7 +985,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         y = Math.fround(y);
         margin = Math.fround(margin);
         const wallPoints = this.getPoints();
-        const startLine = new java.awt.geom.Line2D.Float(Wall.at(wallPoints, 0)[0], wallPoints[0][1],
+        const startLine = new Line2D.Float(Wall.at(wallPoints, 0)[0], wallPoints[0][1],
             wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
         return Wall.containsShapeAtWithMargin(startLine, x, y, margin);
     }
@@ -1000,7 +1000,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         margin = Math.fround(margin);
         const wallPoints = this.getPoints();
         const endPointIndex = Math.floor(wallPoints.length / 2);
-        const endLine = new java.awt.geom.Line2D.Float(Wall.at(wallPoints, endPointIndex - 1)[0], wallPoints[endPointIndex - 1][1],
+        const endLine = new Line2D.Float(Wall.at(wallPoints, endPointIndex - 1)[0], wallPoints[endPointIndex - 1][1],
             wallPoints[endPointIndex][0], wallPoints[endPointIndex][1]);
         return Wall.containsShapeAtWithMargin(endLine, x, y, margin);
     }
@@ -1009,7 +1009,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * Returns <code>true</code> if <code>shape</code> contains the point at (<code>x</code>, <code>y</code>), or intersects the square
      * of <code>margin</code> around it, computed in floats as Java's (defect 97).
      */
-    private static containsShapeAtWithMargin(shape: java.awt.Shape, x: number, y: number, margin: number): boolean {
+    private static containsShapeAtWithMargin(shape: Shape, x: number, y: number, margin: number): boolean {
         if (margin === 0) {
             return shape.contains(x, y);
         } else {
@@ -1022,10 +1022,10 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * Returns the shape of this wall: the closed path of its corners. One shape is kept whichever outline is asked first, as in Java
      * (an upstream behaviour, docs/FORK.md, "Findings left unfixed").
      */
-    private getShape(includeBaseboards: boolean): java.awt.Shape {
+    private getShape(includeBaseboards: boolean): Shape {
         if (this.shapeCache == null) {
             const wallPoints = this.getPoints(includeBaseboards);
-            const wallPath = new java.awt.geom.GeneralPath();
+            const wallPath = new GeneralPath();
             wallPath.moveTo(Wall.at(wallPoints, 0)[0], wallPoints[0][1]);
             for (let i = 1; i < wallPoints.length; i++) {
                 wallPath.lineTo(wallPoints[i][0], wallPoints[i][1]);

@@ -27,13 +27,11 @@
  * Thrown by an operation on a path that is in a state that does not allow it, as a line to without a move to. Java's is a
  * <code>RuntimeException</code>; it is made by <code>javaException</code> of src/core.js, as the other exceptions of the core.
  */
-namespace java.awt.geom {
-    export interface IllegalPathStateException extends Error {
-        /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
-        __classes: string[];
-    }
-
-    export const IllegalPathStateException: new (message?: string | null) => IllegalPathStateException =
-        javaException("IllegalPathStateException", "java.awt.geom.IllegalPathStateException",
-            ["java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"]);
+interface IllegalPathStateException extends Error {
+    /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
+    __classes: string[];
 }
+
+const IllegalPathStateException: new (message?: string | null) => IllegalPathStateException =
+    javaException("IllegalPathStateException", "java.awt.geom.IllegalPathStateException",
+        ["java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"]);

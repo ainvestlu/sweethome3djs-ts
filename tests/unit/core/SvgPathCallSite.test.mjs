@@ -100,7 +100,7 @@ test('a cut-out shape text named like a member of Object.prototype is a text lik
   // Rectangle2D.Float(0, 0, 1, 1) (the catch of ShapeTools.getShape).
   for (const text of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf']) {
     const shape = ShapeTools.getShape(text);
-    assert.ok(shape instanceof page.java.awt.geom.Rectangle2D.Float, text);
+    assert.ok(shape instanceof page.Rectangle2D.Float, text);
     assert.deepEqual(segments(text), ['M:00000000,00000000', 'L:3f800000,00000000', 'L:3f800000,3f800000', 'L:00000000,3f800000', 'L:00000000,00000000', 'Z:'], text);
     assert.equal(ShapeTools.getShape(text), shape, `${text} is cached`);
   }

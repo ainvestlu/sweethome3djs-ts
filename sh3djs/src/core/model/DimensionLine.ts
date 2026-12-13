@@ -55,7 +55,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     private level: Level | null;
 
-    private shapeCache: java.awt.Shape | null;
+    private shapeCache: Shape | null;
 
     /**
      * Creates a dimension line from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with a
@@ -474,7 +474,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     private containsExtensionLineAt(xEnd: number, yEnd: number, x: number, y: number, margin: number): boolean {
         if (this.elevationStart === this.elevationEnd) {
             const angle = this.getAngleInPlan();
-            const extensionLine = new java.awt.geom.Line2D.Float(xEnd, yEnd,
+            const extensionLine = new Line2D.Float(xEnd, yEnd,
                 Math.fround(xEnd + DimensionLine.offsetX(angle, this.offset)), Math.fround(yEnd + DimensionLine.offsetY(angle, this.offset)));
             return DimensionLine.containsShapeAtWithMargin(extensionLine, x, y, margin);
         } else {
@@ -564,7 +564,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Java's.
      */
     private isStartMovedByAt(dx: number, dy: number, x: number, y: number, margin: number): boolean {
-        return java.awt.geom.Point2D.distanceSq(x, y, Math.fround(this.xStart + dx), Math.fround(this.yStart + dy))
+        return Point2D.distanceSq(x, y, Math.fround(this.xStart + dx), Math.fround(this.yStart + dy))
             <= Math.fround(margin * margin);
     }
 
@@ -601,7 +601,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Returns <code>true</code> if <code>shape</code> contains the point at (<code>x</code>, <code>y</code>), or intersects the square
      * of <code>margin</code> around it, computed in floats as Java's (defect 98).
      */
-    private static containsShapeAtWithMargin(shape: java.awt.Shape, x: number, y: number, margin: number): boolean {
+    private static containsShapeAtWithMargin(shape: Shape, x: number, y: number, margin: number): boolean {
         if (margin === 0) {
             return shape.contains(x, y);
         } else {
@@ -613,7 +613,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * Returns the shape of this dimension line, built once until a change: the line and its end extension line, or the circle of
      * its end mark for a line between two elevations, then its start extension line.
      */
-    private getShape(): java.awt.Shape {
+    private getShape(): Shape {
         if (this.shapeCache == null) {
             const angle = this.getAngleInPlanOrPitch();
             const dx = DimensionLine.offsetX(angle, this.offset);
@@ -623,10 +623,10 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
             const yStartMoved = Math.fround(this.yStart + dy);
             const xEndMoved = Math.fround(this.xEnd + dx);
             const yEndMoved = Math.fround(this.yEnd + dy);
-            const dimensionLineShape = new java.awt.geom.GeneralPath();
+            const dimensionLineShape = new GeneralPath();
             if (this.elevationStart === this.elevationEnd) {
-                dimensionLineShape.append(new java.awt.geom.Line2D.Float(xStartMoved, yStartMoved, xEndMoved, yEndMoved), false);
-                dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xEnd, this.yEnd, xEndMoved, yEndMoved), false);
+                dimensionLineShape.append(new Line2D.Float(xStartMoved, yStartMoved, xEndMoved, yEndMoved), false);
+                dimensionLineShape.append(new Line2D.Float(this.xEnd, this.yEnd, xEndMoved, yEndMoved), false);
             } else {
                 const halfEndMarkSize = Math.fround(this.endMarkSize / 2);
                 // Java's Ellipse2D.Float appended through its path iterator: the float points of EllipseIterator and of a Path2D.Float,
@@ -634,7 +634,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
                 dimensionLineShape.append(Path2DFloat.ellipse(Math.fround(xStartMoved - halfEndMarkSize),
                     Math.fround(yStartMoved - halfEndMarkSize), this.endMarkSize, this.endMarkSize, null), false);
             }
-            dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xStart, this.yStart, xStartMoved, yStartMoved), false);
+            dimensionLineShape.append(new Line2D.Float(this.xStart, this.yStart, xStartMoved, yStartMoved), false);
             this.shapeCache = dimensionLineShape;
         }
         return this.shapeCache;

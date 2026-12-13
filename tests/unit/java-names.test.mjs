@@ -161,17 +161,22 @@ test('the scanned set includes dev/*.js', () => {
   } finally { rmSync(dir, { recursive: true }); }
 });
 
-test('before the plan 2 renames the flattened names that something declares are Path2D, Curve and InternalError; after the ruled names, none', () => {
-  const found = flattenedNameCollisions();
-  const names = found.map((c) => c.name);
-  // with the names the libraries have before plan 2 the three are found and nothing else
-  const before = { ...TS_NAMES, ...Object.fromEntries(Object.keys(RULED_NAMES).map((k) => [k, k])) };
-  assert.deepEqual(flattenedNameCollisions(undefined, before).map((c) => c.name), ['Curve', 'InternalError', 'Path2D']);
-  // with the table as it is, each task renames some: the list only shrinks, no other name joins it
-  for (const n of names) assert.ok(['Curve', 'InternalError', 'Path2D'].includes(n), `${n} collides and no ruling names it`);
+test('after the geometry family\'s rename no flattened name collides; the check still finds a browser name and a DOM class', () => {
+  const names = flattenedNameCollisions().map((c) => c.name);
+  // the geom classes are plain globals now (GeomPath2D, AreaCurve, GeomInternalError): nothing is left to find with the table as it is
+  assert.deepEqual(names, []);
   assert.deepEqual(flattenedNameCollisions(undefined, { ...TS_NAMES, ...RULED_NAMES }), []);
   assert.deepEqual(Object.values(RULED_NAMES).sort(), ['AreaCurve', 'GeomInternalError', 'GeomPath2D', 'StrokeCurve', 'StrokeHelpers']);
-  assert.deepEqual(flattenedNameCollisions(undefined, before).find((c) => c.name === 'Path2D').where, ['lib.dom.d.ts', 'lib.webworker.d.ts']);
+  // a stroke class given the DOM's name or a browser global's name is found
+  const clashes = flattenedNameCollisions(undefined, { ...TS_NAMES, 'sun.java2d.pisces.Curve': 'Path2D', 'sun.java2d.pisces.Dasher': 'InternalError' });
+  assert.deepEqual(clashes.map((c) => c.name), ['InternalError', 'Path2D']);
+  // two classes of two families that end with one name are two declarations, whichever family's name came last in the table
+  for (const name of ['Area', 'AreaCurve']) {
+    const twice = flattenedNameCollisions(undefined, { ...TS_NAMES, 'sun.java2d.pisces.Curve': name });
+    assert.deepEqual(twice.map((c) => [c.name, c.where]), [[name, ['another flattened name']]]);
+  }
+  assert.deepEqual(clashes.find((c) => c.name === 'Path2D').where, ['lib.dom.d.ts', 'lib.webworker.d.ts']);
+  assert.deepEqual(clashes.find((c) => c.name === 'InternalError').where, ['a browser global']);
   const cli = spawnSync(process.execPath, [SCRIPT, '--collisions'], { encoding: 'utf8' });
   assert.equal(cli.status, 0);
   assert.deepEqual(cli.stdout.trim().split('\n').filter(Boolean).map((l) => l.split(':')[0]), names);

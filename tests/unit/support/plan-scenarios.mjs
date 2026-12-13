@@ -361,13 +361,13 @@ export function playScenario(page, commands) {
     } else if (tk.startsWith('ia:')) {
       return pageArray(page, tk.slice(3).split(',').map(Number));
     } else if (tk.startsWith('area:')) {
-      const path = new page.java.awt.geom.GeneralPath();
+      const path = new page.GeneralPath();
       tk.slice(5).split(';').forEach((p, i) => {
         const [px, py] = p.split(',').map(floatOf);
         return i === 0 ? path.moveTo(px, py) : path.lineTo(px, py);
       });
       path.closePath();
-      return new page.java.awt.geom.Area(path);
+      return new page.Area(path);
     }
     return floatOf(tk);
   };

@@ -20,7 +20,6 @@
 
 // Requires scene3d.js
 //          Object3DBranch.js
-//          geom.js
 //          stroke.js
 
 
@@ -43,7 +42,7 @@ function Polyline3D(polyline, home, preferences, waitModelAndTextureLoadingEnd) 
   Object3DBranch.call(this, polyline, home, preferences);
   
   if (Polyline3D.ARROW === null) {
-    Polyline3D.ARROW = new java.awt.geom.GeneralPath();
+    Polyline3D.ARROW = new GeneralPath();
     Polyline3D.ARROW.moveTo(-5, -2);
     Polyline3D.ARROW.lineTo(0, 0);
     Polyline3D.ARROW.lineTo(-5, 2);
@@ -75,7 +74,7 @@ Polyline3D.prototype.update = function() {
     var lastPoint = null;
     for (var it = polylineShape.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
       var pathPoint = [0, 0];
-      if (it.currentSegment(pathPoint) !== java.awt.geom.PathIterator.SEG_CLOSE) {
+      if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
         if (firstPoint === null) {
           firstPoint = pathPoint;
         } else if (secondPoint === null) {
@@ -96,11 +95,11 @@ Polyline3D.prototype.update = function() {
     var polylineShapes = [this.getArrowShape(firstPoint, angleAtStart, polyline.getStartArrowStyle(), polyline.getThickness(), arrowDelta), 
                           this.getArrowShape(lastPoint, angleAtEnd, polyline.getEndArrowStyle(), polyline.getThickness(), arrowDelta), 
                           stroke.createStrokedShape(polylineShape)];
-    var polylineArea = new java.awt.geom.Area();
+    var polylineArea = new Area();
     for (var i = 0; i < polylineShapes.length; i++) {
       var shape = polylineShapes[i];
       if (shape != null) {
-          polylineArea.add(new java.awt.geom.Area(shape));
+          polylineArea.add(new Area(shape));
       }
     }
 
@@ -197,24 +196,24 @@ Polyline3D.prototype.update = function() {
 Polyline3D.prototype.getArrowShape = function (point, angle, arrowStyle, thickness, arrowDelta) {
   if (arrowStyle != null 
       && arrowStyle !== Polyline.ArrowStyle.NONE) {
-    var transform = java.awt.geom.AffineTransform.getTranslateInstance(point[0], point[1]);
+    var transform = AffineTransform.getTranslateInstance(point[0], point[1]);
     transform.rotate(angle);
     transform.translate(arrowDelta, 0);
     var scale = Math.pow(thickness, 0.66) * 2;
     transform.scale(scale, scale);
-    var arrowPath = new java.awt.geom.GeneralPath();
+    var arrowPath = new GeneralPath();
     switch (arrowStyle) {
       case Polyline.ArrowStyle.DISC:
-        arrowPath.append(new java.awt.geom.Ellipse2D.Float(-3.5, -2, 4, 4), false);
+        arrowPath.append(new Ellipse2D.Float(-3.5, -2, 4, 4), false);
         break;
       case Polyline.ArrowStyle.OPEN:
         var arrowStroke = new java.awt.BasicStroke((thickness / scale / 0.9), java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_MITER);
-        arrowPath.append(arrowStroke.createStrokedShape(Polyline3D.ARROW).getPathIterator(java.awt.geom.AffineTransform.getScaleInstance(0.9, 0.9), 0), false);
+        arrowPath.append(arrowStroke.createStrokedShape(Polyline3D.ARROW).getPathIterator(AffineTransform.getScaleInstance(0.9, 0.9), 0), false);
         break;
       case Polyline.ArrowStyle.DELTA:
-        var deltaPath = new java.awt.geom.GeneralPath(Polyline3D.ARROW);
+        var deltaPath = new GeneralPath(Polyline3D.ARROW);
         deltaPath.closePath();
-        arrowPath.append(deltaPath.getPathIterator(java.awt.geom.AffineTransform.getTranslateInstance(1.65, 0), 0), false);
+        arrowPath.append(deltaPath.getPathIterator(AffineTransform.getTranslateInstance(1.65, 0), 0), false);
         break;
       default:
         return null;

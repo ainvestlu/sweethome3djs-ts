@@ -81,10 +81,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * The path of the points, built when first needed and dropped when the points or the join style change, as in Java (not when
      * the closed path, the thickness or the cap style change: Java keeps the path and shape built before).
      */
-    private polylinePathCache: java.awt.Shape | null;
+    private polylinePathCache: Shape | null;
 
     /** The path stroked at the thickness, built when first needed and dropped with the path. */
-    private shapeCache: java.awt.Shape | null;
+    private shapeCache: Shape | null;
 
     /**
      * Creates a polyline from the given coordinates: 1 cm thick, butt caps, mitered joins, solid, no arrows, open and black.
@@ -606,15 +606,15 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             point[0] = Math.fround(point[0]);
             point[1] = Math.fround(point[1]);
             switch (segmentType) {
-                case java.awt.geom.PathIterator.SEG_CLOSE:
-                    length = Math.fround(length + java.awt.geom.Point2D.distance(firstPoint[0], firstPoint[1], previousPoint[0], previousPoint[1]));
+                case PathIterator.SEG_CLOSE:
+                    length = Math.fround(length + Point2D.distance(firstPoint[0], firstPoint[1], previousPoint[0], previousPoint[1]));
                     break;
-                case java.awt.geom.PathIterator.SEG_MOVETO:
+                case PathIterator.SEG_MOVETO:
                     firstPoint[0] = previousPoint[0] = point[0];
                     firstPoint[1] = previousPoint[1] = point[1];
                     break;
-                case java.awt.geom.PathIterator.SEG_LINETO:
-                    length = Math.fround(length + java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], point[0], point[1]));
+                case PathIterator.SEG_LINETO:
+                    length = Math.fround(length + Point2D.distance(previousPoint[0], previousPoint[1], point[0], point[1]));
                     previousPoint[0] = point[0];
                     previousPoint[1] = point[1];
                     break;
@@ -689,13 +689,13 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * @throws Error (Java's ArrayIndexOutOfBoundsException) for a polyline of straight segments without points (defect 72), or with
      *         a point of fewer than two coordinates (defect 76)
      */
-    private getPolylinePath(): java.awt.Shape {
+    private getPolylinePath(): Shape {
         if (this.polylinePathCache == null) {
             const points = this.points;
-            const polylinePath = new java.awt.geom.GeneralPath();
+            const polylinePath = new GeneralPath();
             if (this.joinStyle === Polyline.JoinStyle.CURVED) {
                 for (let i = 0, n = this.closedPath ? points.length : points.length - 1; i < n; i++) {
-                    const curve2D = new java.awt.geom.CubicCurve2D.Float();
+                    const curve2D = new CubicCurve2D.Float();
                     const previousPoint = points[i === 0 ? points.length - 1 : i - 1];
                     const point = points[i];
                     const nextPoint = points[i === points.length - 1 ? 0 : i + 1];
@@ -733,7 +733,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     }
 
     /** Returns the shape matching this polyline: its path stroked at its thickness. */
-    private getShape(): java.awt.Shape {
+    private getShape(): Shape {
         if (this.shapeCache == null) {
             this.shapeCache = new java.awt.BasicStroke(this.thickness).createStrokedShape(this.getPolylinePath());
         }

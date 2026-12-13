@@ -837,7 +837,7 @@ class FurnitureController implements Controller {
      * @java sortFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture,java.awt.geom.Line2D)
      */
     public static sortFurnitureWithFurniture(furniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null,
-                                             orthogonalAxis: java.awt.geom.Line2D): HomePieceOfFurniture[] {
+                                             orthogonalAxis: Line2D): HomePieceOfFurniture[] {
         const sortedFurniture: HomePieceOfFurniture[] = [];
         if (leadPiece != null) {
             sortedFurniture.push(leadPiece);
@@ -854,8 +854,8 @@ class FurnitureController implements Controller {
      * at a distance equal to <code>sideDistance</code>, and returns the width of the bounding box of
      * the <code>piece</code> along the back side axis. Public (Java's private static) because the side by side alignment calls it.
      */
-    public static alignPieceOfFurnitureAlongSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture, frontOrBackLine: java.awt.geom.Line2D,
-                                                  frontLine: boolean, centerLine: java.awt.geom.Line2D | null, sideDistance: number): number {
+    public static alignPieceOfFurnitureAlongSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture, frontOrBackLine: Line2D,
+                                                  frontLine: boolean, centerLine: Line2D | null, sideDistance: number): number {
         // Search the distance required to align piece on the front or back side
         let distance = frontOrBackLine.relativeCCW(piece.getX(), piece.getY()) * frontOrBackLine.ptLineDist(piece.getX(), piece.getY())
             + FurnitureController.getPieceBoundingRectangleHeight(piece, -leadPiece.getAngle()) / 2;
@@ -886,7 +886,7 @@ class FurnitureController implements Controller {
 
     /** Aligns the given <code>piece</code> along the left or right side of the lead piece; public (Java's private static) because the side alignment edits call it. */
     public static alignPieceOfFurnitureAlongLeftOrRightSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture,
-                                                              leftOrRightLine: java.awt.geom.Line2D, rightLine: boolean): void {
+                                                              leftOrRightLine: Line2D, rightLine: boolean): void {
         // Search the distance required to align piece on the side of the lead piece
         let distance = leftOrRightLine.relativeCCW(piece.getX(), piece.getY()) * leftOrRightLine.ptLineDist(piece.getX(), piece.getY())
             + FurnitureController.getPieceBoundingRectangleWidth(piece, -leadPiece.getAngle()) / 2;
@@ -1009,7 +1009,7 @@ class FurnitureController implements Controller {
 
     /** Distributes the pieces; public (Java's private static) because the undoable edit calls it. */
     public static doDistributeFurnitureAlongAxis(alignedFurniture: HomePieceOfFurniture[], horizontal: boolean): void {
-        const orthogonalAxis = horizontal ? new java.awt.geom.Line2D.Float(0, 0, 0, -1) : new java.awt.geom.Line2D.Float(0, 0, 1, 0);
+        const orthogonalAxis = horizontal ? new Line2D.Float(0, 0, 0, -1) : new Line2D.Float(0, 0, 1, 0);
         const furnitureHorizontallySorted = FurnitureController.sortFurnitureWithFurniture(alignedFurniture, null, orthogonalAxis);
         const axisAngle = Math.fround(horizontal ? 0 : Math.PI / 2); // a float (defect 422, FC:1756)
         const firstPiece = furnitureHorizontallySorted[0];
@@ -1734,7 +1734,7 @@ namespace FurnitureController {
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
             const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
             const points = lead.getPoints();
-            const frontLine = new java.awt.geom.Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]);
+            const frontLine = new Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]);
             for (const piece of alignedFurniture) {
                 FurnitureController.alignPieceOfFurnitureAlongSides(piece, lead, frontLine, true, null, 0);
             }
@@ -1755,7 +1755,7 @@ namespace FurnitureController {
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
             const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
             const points = lead.getPoints();
-            const backLine = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
+            const backLine = new Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
             for (const piece of alignedFurniture) {
                 FurnitureController.alignPieceOfFurnitureAlongSides(piece, lead, backLine, false, null, 0);
             }
@@ -1776,7 +1776,7 @@ namespace FurnitureController {
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
             const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
             const points = lead.getPoints();
-            const leftLine = new java.awt.geom.Line2D.Float(points[3][0], points[3][1], points[0][0], points[0][1]);
+            const leftLine = new Line2D.Float(points[3][0], points[3][1], points[0][0], points[0][1]);
             for (const piece of alignedFurniture) {
                 FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(piece, lead, leftLine, false);
             }
@@ -1797,7 +1797,7 @@ namespace FurnitureController {
         public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
             const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
             const points = lead.getPoints();
-            const rightLine = new java.awt.geom.Line2D.Float(points[1][0], points[1][1], points[2][0], points[2][1]);
+            const rightLine = new Line2D.Float(points[1][0], points[1][1], points[2][0], points[2][1]);
             for (const alignedPiece of alignedFurniture) {
                 FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(alignedPiece, lead, rightLine, true);
             }
@@ -1819,12 +1819,12 @@ namespace FurnitureController {
             const lead = FurnitureAlignmentUndoableEdit.nonNullLeadPiece(leadPiece, "leadPiece");
             const points = lead.getPoints();
             // the midpoint of the back line: a float sum, then halved (defect 421, FC:1433)
-            const centerLine = new java.awt.geom.Line2D.Float(lead.getX(), lead.getY(),
+            const centerLine = new Line2D.Float(lead.getX(), lead.getY(),
                 Math.fround(points[0][0] + points[1][0]) / 2, Math.fround(points[0][1] + points[1][1]) / 2);
             const furnitureSortedAlongBackLine = FurnitureController.sortFurnitureWithFurniture(alignedFurniture, lead, centerLine);
 
             const leadPieceIndex = furnitureSortedAlongBackLine.indexOf(lead);
-            const backLine = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
+            const backLine = new Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
             // a float that grows by each piece's double width, rounded at each step (defect 421, FC:1440, 1445)
             let sideDistance = lead.getWidthInPlan() / 2;
             for (let i = leadPieceIndex + 1; i < furnitureSortedAlongBackLine.length; i++) {

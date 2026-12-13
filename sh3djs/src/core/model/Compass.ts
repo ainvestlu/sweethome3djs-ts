@@ -257,7 +257,7 @@ class Compass extends HomeObject implements Selectable {
                 // Java reads its RectIterator, done at once for a negative size: currentSegment throws (defect 174)
                 throw new NoSuchElementException("rect iterator out of bounds");
             }
-            const rotation = java.awt.geom.AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
+            const rotation = AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
             const square = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.diameter, this.diameter, rotation);
             const points = [[0, 0], [0, 0], [0, 0], [0, 0]];
             const it = square.getPathIterator(null);
@@ -297,8 +297,8 @@ class Compass extends HomeObject implements Selectable {
     }
 
     /** Returns the disc of this compass, from its float corner (defect 114). */
-    private getDisc(): java.awt.geom.Ellipse2D {
-        return new java.awt.geom.Ellipse2D.Float(this.getXLeft(), this.getYTop(), this.diameter, this.diameter);
+    private getDisc(): Ellipse2D {
+        return new Ellipse2D.Float(this.getXLeft(), this.getYTop(), this.diameter, this.diameter);
     }
 
     /** Returns the abscissa of the left side of the disc, a float difference as Java's. */

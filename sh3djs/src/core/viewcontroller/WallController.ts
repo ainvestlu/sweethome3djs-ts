@@ -720,7 +720,7 @@ class WallController implements Controller {
         const xEnd = this.getXEnd();
         const yEnd = this.getYEnd();
         if (xStart != null && yStart != null && xEnd != null && yEnd != null) {
-            this.setDistanceToEndPoint(java.awt.geom.Point2D.distance(xStart, yStart, xEnd, yEnd), false);
+            this.setDistanceToEndPoint(Point2D.distance(xStart, yStart, xEnd, yEnd), false);
         } else {
             this.setDistanceToEndPoint(null, false);
         }

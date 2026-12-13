@@ -27,76 +27,74 @@
  * A part of a curve, between two heights, that belongs to the outline of the result of an area operation, linked to the next part of the
  * same chain.
  */
-namespace sun.awt.geom {
-    export class CurveLink {
-        public static readonly __class: string = "sun.awt.geom.CurveLink";
+class CurveLink {
+    public static readonly __class: string = "sun.awt.geom.CurveLink";
 
-        private readonly curve: Curve;
+    private readonly curve: AreaCurve;
 
-        private ytop: number;
+    private ytop: number;
 
-        private ybot: number;
+    private ybot: number;
 
-        private readonly etag: number;
+    private readonly etag: number;
 
-        private next: CurveLink | null = null;
+    private next: CurveLink | null = null;
 
-        public constructor(curve: Curve, ystart: number, yend: number, etag: number) {
-            this.curve = curve;
-            this.ytop = ystart;
-            this.ybot = yend;
-            this.etag = etag;
+    public constructor(curve: AreaCurve, ystart: number, yend: number, etag: number) {
+        this.curve = curve;
+        this.ytop = ystart;
+        this.ybot = yend;
+        this.etag = etag;
+    }
+
+    /** Absorbs the link when it continues this one on the same curve with the same tag, and tells whether it did. */
+    public absorb(link: CurveLink): boolean {
+        if (this.curve !== link.curve || this.etag !== link.etag || this.ybot < link.ytop || this.ytop > link.ybot) {
+            return false;
         }
+        this.ytop = Math.min(this.ytop, link.ytop);
+        this.ybot = Math.max(this.ybot, link.ybot);
+        return true;
+    }
 
-        /** Absorbs the link when it continues this one on the same curve with the same tag, and tells whether it did. */
-        public absorb(link: CurveLink): boolean {
-            if (this.curve !== link.curve || this.etag !== link.etag || this.ybot < link.ytop || this.ytop > link.ybot) {
-                return false;
-            }
-            this.ytop = Math.min(this.ytop, link.ytop);
-            this.ybot = Math.max(this.ybot, link.ybot);
-            return true;
+    /** Returns the part of the curve between the two heights, running in the direction of the link's tag. */
+    public getSubCurve(): AreaCurve {
+        if (this.ytop === this.curve.getYTop() && this.ybot === this.curve.getYBot()) {
+            return this.curve.getWithDirection(this.etag);
         }
+        return this.curve.getSubCurve(this.ytop, this.ybot, this.etag);
+    }
 
-        /** Returns the part of the curve between the two heights, running in the direction of the link's tag. */
-        public getSubCurve(): Curve {
-            if (this.ytop === this.curve.getYTop() && this.ybot === this.curve.getYBot()) {
-                return this.curve.getWithDirection(this.etag);
-            }
-            return this.curve.getSubCurve(this.ytop, this.ybot, this.etag);
-        }
+    /** Returns the move to that starts the part, as a curve of order 0. */
+    public getMoveto(): Order0 {
+        return new Order0(this.getXTop(), this.getYTop());
+    }
 
-        /** Returns the move to that starts the part, as a curve of order 0. */
-        public getMoveto(): Order0 {
-            return new Order0(this.getXTop(), this.getYTop());
-        }
+    public getXTop(): number {
+        return this.curve.XforY(this.ytop);
+    }
 
-        public getXTop(): number {
-            return this.curve.XforY(this.ytop);
-        }
+    public getYTop(): number {
+        return this.ytop;
+    }
 
-        public getYTop(): number {
-            return this.ytop;
-        }
+    public getXBot(): number {
+        return this.curve.XforY(this.ybot);
+    }
 
-        public getXBot(): number {
-            return this.curve.XforY(this.ybot);
-        }
+    public getX(): number {
+        return this.curve.XforY(this.ytop);
+    }
 
-        public getX(): number {
-            return this.curve.XforY(this.ytop);
-        }
+    public getEdgeTag(): number {
+        return this.etag;
+    }
 
-        public getEdgeTag(): number {
-            return this.etag;
-        }
+    public setNext(link: CurveLink | null): void {
+        this.next = link;
+    }
 
-        public setNext(link: CurveLink | null): void {
-            this.next = link;
-        }
-
-        public getNext(): CurveLink | null {
-            return this.next;
-        }
+    public getNext(): CurveLink | null {
+        return this.next;
     }
 }

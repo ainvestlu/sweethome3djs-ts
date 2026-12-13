@@ -28,47 +28,45 @@
  * it stores, and its <code>double[]</code> a <code>number[]</code>. The iterators and the transform give each the arithmetic Java's
  * overload for that array gives.
  */
-namespace java.awt.geom {
-    export type PathCoordinates = number[] | Float32Array;
+type PathCoordinates = number[] | Float32Array;
 
-    /** The iterator over the segments of a shape's outline. */
-    export interface PathIterator {
-        /** Returns the winding rule for the interior of the path: <code>WIND_EVEN_ODD</code> or <code>WIND_NON_ZERO</code>. */
-        getWindingRule(): number;
+/** The iterator over the segments of a shape's outline. */
+interface PathIterator {
+    /** Returns the winding rule for the interior of the path: <code>WIND_EVEN_ODD</code> or <code>WIND_NON_ZERO</code>. */
+    getWindingRule(): number;
 
-        /** Tells whether all the segments have been read. */
-        isDone(): boolean;
+    /** Tells whether all the segments have been read. */
+    isDone(): boolean;
 
-        /** Moves to the next segment. */
-        next(): void;
+    /** Moves to the next segment. */
+    next(): void;
 
-        /**
-         * Stores the coordinates of the current segment in <code>coords</code> and returns its type, <code>SEG_MOVETO</code> to
-         * <code>SEG_CLOSE</code>.
-         */
-        currentSegment(coords: PathCoordinates): number;
-    }
+    /**
+     * Stores the coordinates of the current segment in <code>coords</code> and returns its type, <code>SEG_MOVETO</code> to
+     * <code>SEG_CLOSE</code>.
+     */
+    currentSegment(coords: PathCoordinates): number;
+}
 
-    export namespace PathIterator {
-        /** The even-odd winding rule: a point is inside when a ray from it crosses the path an odd number of times. */
-        export const WIND_EVEN_ODD: number = 0;
+namespace PathIterator {
+    /** The even-odd winding rule: a point is inside when a ray from it crosses the path an odd number of times. */
+    export const WIND_EVEN_ODD: number = 0;
 
-        /** The non-zero winding rule: a point is inside when the crossings do not cancel. */
-        export const WIND_NON_ZERO: number = 1;
+    /** The non-zero winding rule: a point is inside when the crossings do not cancel. */
+    export const WIND_NON_ZERO: number = 1;
 
-        /** A segment that moves to a point. */
-        export const SEG_MOVETO: number = 0;
+    /** A segment that moves to a point. */
+    export const SEG_MOVETO: number = 0;
 
-        /** A segment that draws a line to a point. */
-        export const SEG_LINETO: number = 1;
+    /** A segment that draws a line to a point. */
+    export const SEG_LINETO: number = 1;
 
-        /** A segment that draws a quadratic curve. */
-        export const SEG_QUADTO: number = 2;
+    /** A segment that draws a quadratic curve. */
+    export const SEG_QUADTO: number = 2;
 
-        /** A segment that draws a cubic curve. */
-        export const SEG_CUBICTO: number = 3;
+    /** A segment that draws a cubic curve. */
+    export const SEG_CUBICTO: number = 3;
 
-        /** A segment that closes the subpath. */
-        export const SEG_CLOSE: number = 4;
-    }
+    /** A segment that closes the subpath. */
+    export const SEG_CLOSE: number = 4;
 }

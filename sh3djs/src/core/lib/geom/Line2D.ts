@@ -27,271 +27,269 @@
  * A line segment in (x, y) coordinate space. Its two concrete forms store the end points as floats or as doubles. A line encloses no
  * area: it contains no point and no rectangle.
  */
-namespace java.awt.geom {
-    export abstract class Line2D implements java.awt.Shape {
-        public static readonly __class: string = "java.awt.geom.Line2D";
+abstract class Line2D implements Shape {
+    public static readonly __class: string = "java.awt.geom.Line2D";
 
-        public static readonly __interfaces: string[] = ["java.awt.Shape", "java.lang.Cloneable"];
+    public static readonly __interfaces: string[] = ["java.awt.Shape", "java.lang.Cloneable"];
 
-        /**
-         * Returns whether the point (px, py) is on the left of, on the right of or on the segment from (x1, y1) to (x2, y2) (a
-         * collinear point beyond an end is counted on the side of the end it is nearer to): -1 when the segment must turn clockwise to
-         * reach it, 1 when counter-clockwise, 0 when it is on the segment.
-         */
-        public static relativeCCW(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
-            x2 -= x1;
-            y2 -= y1;
-            px -= x1;
-            py -= y1;
-            let ccw = px * y2 - py * x2;
-            if (ccw === 0.0) {
+    /**
+     * Returns whether the point (px, py) is on the left of, on the right of or on the segment from (x1, y1) to (x2, y2) (a
+     * collinear point beyond an end is counted on the side of the end it is nearer to): -1 when the segment must turn clockwise to
+     * reach it, 1 when counter-clockwise, 0 when it is on the segment.
+     */
+    public static relativeCCW(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
+        x2 -= x1;
+        y2 -= y1;
+        px -= x1;
+        py -= y1;
+        let ccw = px * y2 - py * x2;
+        if (ccw === 0.0) {
+            ccw = px * x2 + py * y2;
+            if (ccw > 0.0) {
+                px -= x2;
+                py -= y2;
                 ccw = px * x2 + py * y2;
-                if (ccw > 0.0) {
-                    px -= x2;
-                    py -= y2;
-                    ccw = px * x2 + py * y2;
-                    if (ccw < 0.0) {
-                        ccw = 0.0;
-                    }
+                if (ccw < 0.0) {
+                    ccw = 0.0;
                 }
             }
-            return ccw < 0.0 ? -1 : ccw > 0.0 ? 1 : 0;
         }
+        return ccw < 0.0 ? -1 : ccw > 0.0 ? 1 : 0;
+    }
 
-        /** Returns the squared distance from the point (px, py) to the segment from (x1, y1) to (x2, y2). */
-        public static ptSegDistSq(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
-            x2 -= x1;
-            y2 -= y1;
-            px -= x1;
-            py -= y1;
-            let dotprod = px * x2 + py * y2;
-            let projlenSq: number;
+    /** Returns the squared distance from the point (px, py) to the segment from (x1, y1) to (x2, y2). */
+    public static ptSegDistSq(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
+        x2 -= x1;
+        y2 -= y1;
+        px -= x1;
+        py -= y1;
+        let dotprod = px * x2 + py * y2;
+        let projlenSq: number;
+        if (dotprod <= 0.0) {
+            projlenSq = 0.0;
+        } else {
+            px = x2 - px;
+            py = y2 - py;
+            dotprod = px * x2 + py * y2;
             if (dotprod <= 0.0) {
                 projlenSq = 0.0;
             } else {
-                px = x2 - px;
-                py = y2 - py;
-                dotprod = px * x2 + py * y2;
-                if (dotprod <= 0.0) {
-                    projlenSq = 0.0;
-                } else {
-                    projlenSq = dotprod * dotprod / (x2 * x2 + y2 * y2);
-                }
+                projlenSq = dotprod * dotprod / (x2 * x2 + y2 * y2);
             }
-            let lenSq = px * px + py * py - projlenSq;
-            if (lenSq < 0) {
-                lenSq = 0;
+        }
+        let lenSq = px * px + py * py - projlenSq;
+        if (lenSq < 0) {
+            lenSq = 0;
+        }
+        return lenSq;
+    }
+
+    /** Returns the distance from the point (px, py) to the segment from (x1, y1) to (x2, y2). */
+    public static ptSegDist(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
+        return Math.sqrt(Line2D.ptSegDistSq(x1, y1, x2, y2, px, py));
+    }
+
+    /** Returns the squared distance from the point (px, py) to the infinite line through (x1, y1) and (x2, y2). */
+    public static ptLineDistSq(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
+        x2 -= x1;
+        y2 -= y1;
+        px -= x1;
+        py -= y1;
+        const dotprod = px * x2 + py * y2;
+        const projlenSq = dotprod * dotprod / (x2 * x2 + y2 * y2);
+        let lenSq = px * px + py * py - projlenSq;
+        if (lenSq < 0) {
+            lenSq = 0;
+        }
+        return lenSq;
+    }
+
+    /** Returns the distance from the point (px, py) to the infinite line through (x1, y1) and (x2, y2). */
+    public static ptLineDist(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
+        return Math.sqrt(Line2D.ptLineDistSq(x1, y1, x2, y2, px, py));
+    }
+
+    /** Returns the X coordinate of the start point. */
+    public abstract getX1(): number;
+
+    /** Returns the Y coordinate of the start point. */
+    public abstract getY1(): number;
+
+    /** Returns the X coordinate of the end point. */
+    public abstract getX2(): number;
+
+    /** Returns the Y coordinate of the end point. */
+    public abstract getY2(): number;
+
+    /** Returns the bounding box of this line. */
+    public abstract getBounds2D(): Rectangle2D;
+
+    /** Tells where the point lies relative to this line, as the static <code>relativeCCW</code> does. */
+    public relativeCCW(...args: [number, number] | [Point2D]): number {
+        return args.length === 2 ? Line2D.relativeCCW(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
+            : Line2D.relativeCCW(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
+    }
+
+    /** Returns the squared distance from the point to this line segment. */
+    public ptSegDistSq(...args: [number, number] | [Point2D]): number {
+        return args.length === 2 ? Line2D.ptSegDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
+            : Line2D.ptSegDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
+    }
+
+    /** Returns the distance from the point to this line segment. */
+    public ptSegDist(...args: [number, number] | [Point2D]): number {
+        return args.length === 2 ? Line2D.ptSegDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
+            : Line2D.ptSegDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
+    }
+
+    /** Returns the squared distance from the point to the infinite line through this segment. */
+    public ptLineDistSq(...args: [number, number] | [Point2D]): number {
+        return args.length === 2 ? Line2D.ptLineDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
+            : Line2D.ptLineDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
+    }
+
+    /** Returns the distance from the point to the infinite line through this segment. */
+    public ptLineDist(...args: [number, number] | [Point2D]): number {
+        return args.length === 2 ? Line2D.ptLineDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
+            : Line2D.ptLineDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
+    }
+
+    /** A line contains no point and no rectangle: always false. */
+    public contains(...args: [number, number] | [Point2D] | [number, number, number, number] | [Rectangle2D]): boolean {
+        return false;
+    }
+
+    /** Tells whether the rectangle meets this line. */
+    public intersects(...args: [number, number, number, number] | [Rectangle2D]): boolean {
+        const rectangle = args.length === 4 ? new Rectangle2D.Double(args[0], args[1], args[2], args[3]) : args[0];
+        return rectangle.intersectsLine(this.getX1(), this.getY1(), this.getX2(), this.getY2());
+    }
+
+    /** Returns an iterator over the outline of this line: a move to its start, a line to its end. */
+    public getPathIterator(at: AffineTransform | null, flatness?: number): PathIterator {
+        return new LineIterator(this, at);
+    }
+
+    /** Returns a copy of this line, of the same class. */
+    public clone(): Line2D {
+        const clone: Line2D = Object.create(Object.getPrototypeOf(this));
+        Object.assign(clone, this);
+        return clone;
+    }
+}
+
+namespace Line2D {
+    /** A line whose end points are floats. */
+    export class Float extends Line2D {
+        public static readonly __class: string = "java.awt.geom.Line2D.Float";
+
+        public x1: number;
+
+        public y1: number;
+
+        public x2: number;
+
+        public y2: number;
+
+        /** Creates a line from its end points, in coordinates or as points, each coordinate rounded to a float; with no argument, the line from (0, 0) to (0, 0). */
+        public constructor(...args: [] | [number, number, number, number] | [Point2D, Point2D]) {
+            super();
+            if (args.length === 0) {
+                this.x1 = this.y1 = this.x2 = this.y2 = 0;
+            } else if (args.length === 4) {
+                this.x1 = Math.fround(args[0]);
+                this.y1 = Math.fround(args[1]);
+                this.x2 = Math.fround(args[2]);
+                this.y2 = Math.fround(args[3]);
+            } else {
+                this.x1 = Math.fround(args[0].getX());
+                this.y1 = Math.fround(args[0].getY());
+                this.x2 = Math.fround(args[1].getX());
+                this.y2 = Math.fround(args[1].getY());
             }
-            return lenSq;
         }
 
-        /** Returns the distance from the point (px, py) to the segment from (x1, y1) to (x2, y2). */
-        public static ptSegDist(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
-            return Math.sqrt(Line2D.ptSegDistSq(x1, y1, x2, y2, px, py));
+        public getX1(): number {
+            return this.x1;
         }
 
-        /** Returns the squared distance from the point (px, py) to the infinite line through (x1, y1) and (x2, y2). */
-        public static ptLineDistSq(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
-            x2 -= x1;
-            y2 -= y1;
-            px -= x1;
-            py -= y1;
-            const dotprod = px * x2 + py * y2;
-            const projlenSq = dotprod * dotprod / (x2 * x2 + y2 * y2);
-            let lenSq = px * px + py * py - projlenSq;
-            if (lenSq < 0) {
-                lenSq = 0;
-            }
-            return lenSq;
+        public getY1(): number {
+            return this.y1;
         }
 
-        /** Returns the distance from the point (px, py) to the infinite line through (x1, y1) and (x2, y2). */
-        public static ptLineDist(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
-            return Math.sqrt(Line2D.ptLineDistSq(x1, y1, x2, y2, px, py));
+
+        public getX2(): number {
+            return this.x2;
         }
 
-        /** Returns the X coordinate of the start point. */
-        public abstract getX1(): number;
-
-        /** Returns the Y coordinate of the start point. */
-        public abstract getY1(): number;
-
-        /** Returns the X coordinate of the end point. */
-        public abstract getX2(): number;
-
-        /** Returns the Y coordinate of the end point. */
-        public abstract getY2(): number;
-
-        /** Returns the bounding box of this line. */
-        public abstract getBounds2D(): Rectangle2D;
-
-        /** Tells where the point lies relative to this line, as the static <code>relativeCCW</code> does. */
-        public relativeCCW(...args: [number, number] | [Point2D]): number {
-            return args.length === 2 ? Line2D.relativeCCW(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
-                : Line2D.relativeCCW(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
+        public getY2(): number {
+            return this.y2;
         }
 
-        /** Returns the squared distance from the point to this line segment. */
-        public ptSegDistSq(...args: [number, number] | [Point2D]): number {
-            return args.length === 2 ? Line2D.ptSegDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
-                : Line2D.ptSegDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
-        }
 
-        /** Returns the distance from the point to this line segment. */
-        public ptSegDist(...args: [number, number] | [Point2D]): number {
-            return args.length === 2 ? Line2D.ptSegDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
-                : Line2D.ptSegDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
-        }
-
-        /** Returns the squared distance from the point to the infinite line through this segment. */
-        public ptLineDistSq(...args: [number, number] | [Point2D]): number {
-            return args.length === 2 ? Line2D.ptLineDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
-                : Line2D.ptLineDistSq(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
-        }
-
-        /** Returns the distance from the point to the infinite line through this segment. */
-        public ptLineDist(...args: [number, number] | [Point2D]): number {
-            return args.length === 2 ? Line2D.ptLineDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0], args[1])
-                : Line2D.ptLineDist(this.getX1(), this.getY1(), this.getX2(), this.getY2(), args[0].getX(), args[0].getY());
-        }
-
-        /** A line contains no point and no rectangle: always false. */
-        public contains(...args: [number, number] | [Point2D] | [number, number, number, number] | [Rectangle2D]): boolean {
-            return false;
-        }
-
-        /** Tells whether the rectangle meets this line. */
-        public intersects(...args: [number, number, number, number] | [Rectangle2D]): boolean {
-            const rectangle = args.length === 4 ? new Rectangle2D.Double(args[0], args[1], args[2], args[3]) : args[0];
-            return rectangle.intersectsLine(this.getX1(), this.getY1(), this.getX2(), this.getY2());
-        }
-
-        /** Returns an iterator over the outline of this line: a move to its start, a line to its end. */
-        public getPathIterator(at: AffineTransform | null, flatness?: number): PathIterator {
-            return new LineIterator(this, at);
-        }
-
-        /** Returns a copy of this line, of the same class. */
-        public clone(): Line2D {
-            const clone: Line2D = Object.create(Object.getPrototypeOf(this));
-            Object.assign(clone, this);
-            return clone;
+        public getBounds2D(): Rectangle2D {
+            const x = this.x1 < this.x2 ? this.x1 : this.x2;
+            const y = this.y1 < this.y2 ? this.y1 : this.y2;
+            const w = this.x1 < this.x2 ? this.x2 - this.x1 : this.x1 - this.x2;
+            const h = this.y1 < this.y2 ? this.y2 - this.y1 : this.y1 - this.y2;
+            return new Rectangle2D.Float(x, y, w, h);
         }
     }
 
-    export namespace Line2D {
-        /** A line whose end points are floats. */
-        export class Float extends Line2D {
-            public static readonly __class: string = "java.awt.geom.Line2D.Float";
+    /** A line whose end points are doubles. */
+    export class Double extends Line2D {
+        public static readonly __class: string = "java.awt.geom.Line2D.Double";
 
-            public x1: number;
+        public x1: number;
 
-            public y1: number;
+        public y1: number;
 
-            public x2: number;
+        public x2: number;
 
-            public y2: number;
+        public y2: number;
 
-            /** Creates a line from its end points, in coordinates or as points, each coordinate rounded to a float; with no argument, the line from (0, 0) to (0, 0). */
-            public constructor(...args: [] | [number, number, number, number] | [Point2D, Point2D]) {
-                super();
-                if (args.length === 0) {
-                    this.x1 = this.y1 = this.x2 = this.y2 = 0;
-                } else if (args.length === 4) {
-                    this.x1 = Math.fround(args[0]);
-                    this.y1 = Math.fround(args[1]);
-                    this.x2 = Math.fround(args[2]);
-                    this.y2 = Math.fround(args[3]);
-                } else {
-                    this.x1 = Math.fround(args[0].getX());
-                    this.y1 = Math.fround(args[0].getY());
-                    this.x2 = Math.fround(args[1].getX());
-                    this.y2 = Math.fround(args[1].getY());
-                }
-            }
-
-            public getX1(): number {
-                return this.x1;
-            }
-
-            public getY1(): number {
-                return this.y1;
-            }
-
-
-            public getX2(): number {
-                return this.x2;
-            }
-
-            public getY2(): number {
-                return this.y2;
-            }
-
-
-            public getBounds2D(): Rectangle2D {
-                const x = this.x1 < this.x2 ? this.x1 : this.x2;
-                const y = this.y1 < this.y2 ? this.y1 : this.y2;
-                const w = this.x1 < this.x2 ? this.x2 - this.x1 : this.x1 - this.x2;
-                const h = this.y1 < this.y2 ? this.y2 - this.y1 : this.y1 - this.y2;
-                return new Rectangle2D.Float(x, y, w, h);
+        /** Creates a line from its end points, in coordinates or as points; with no argument, the line from (0, 0) to (0, 0). */
+        public constructor(...args: [] | [number, number, number, number] | [Point2D, Point2D]) {
+            super();
+            if (args.length === 0) {
+                this.x1 = this.y1 = this.x2 = this.y2 = 0;
+            } else if (args.length === 4) {
+                this.x1 = args[0];
+                this.y1 = args[1];
+                this.x2 = args[2];
+                this.y2 = args[3];
+            } else {
+                this.x1 = args[0].getX();
+                this.y1 = args[0].getY();
+                this.x2 = args[1].getX();
+                this.y2 = args[1].getY();
             }
         }
 
-        /** A line whose end points are doubles. */
-        export class Double extends Line2D {
-            public static readonly __class: string = "java.awt.geom.Line2D.Double";
+        public getX1(): number {
+            return this.x1;
+        }
 
-            public x1: number;
-
-            public y1: number;
-
-            public x2: number;
-
-            public y2: number;
-
-            /** Creates a line from its end points, in coordinates or as points; with no argument, the line from (0, 0) to (0, 0). */
-            public constructor(...args: [] | [number, number, number, number] | [Point2D, Point2D]) {
-                super();
-                if (args.length === 0) {
-                    this.x1 = this.y1 = this.x2 = this.y2 = 0;
-                } else if (args.length === 4) {
-                    this.x1 = args[0];
-                    this.y1 = args[1];
-                    this.x2 = args[2];
-                    this.y2 = args[3];
-                } else {
-                    this.x1 = args[0].getX();
-                    this.y1 = args[0].getY();
-                    this.x2 = args[1].getX();
-                    this.y2 = args[1].getY();
-                }
-            }
-
-            public getX1(): number {
-                return this.x1;
-            }
-
-            public getY1(): number {
-                return this.y1;
-            }
+        public getY1(): number {
+            return this.y1;
+        }
 
 
-            public getX2(): number {
-                return this.x2;
-            }
+        public getX2(): number {
+            return this.x2;
+        }
 
-            public getY2(): number {
-                return this.y2;
-            }
+        public getY2(): number {
+            return this.y2;
+        }
 
 
-            public getBounds2D(): Rectangle2D {
-                const x = this.x1 < this.x2 ? this.x1 : this.x2;
-                const y = this.y1 < this.y2 ? this.y1 : this.y2;
-                const w = this.x1 < this.x2 ? this.x2 - this.x1 : this.x1 - this.x2;
-                const h = this.y1 < this.y2 ? this.y2 - this.y1 : this.y1 - this.y2;
-                return new Rectangle2D.Double(x, y, w, h);
-            }
+        public getBounds2D(): Rectangle2D {
+            const x = this.x1 < this.x2 ? this.x1 : this.x2;
+            const y = this.y1 < this.y2 ? this.y1 : this.y2;
+            const w = this.x1 < this.x2 ? this.x2 - this.x1 : this.x1 - this.x2;
+            const h = this.y1 < this.y2 ? this.y2 - this.y1 : this.y1 - this.y2;
+            return new Rectangle2D.Double(x, y, w, h);
         }
     }
 }

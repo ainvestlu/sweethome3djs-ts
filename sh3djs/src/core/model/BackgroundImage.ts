@@ -108,7 +108,7 @@ class BackgroundImage {
     public static getScale(scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number,
                            scaleDistanceXEnd: number, scaleDistanceYEnd: number): number {
         return Math.fround(Math.fround(scaleDistance)
-            / java.awt.geom.Point2D.distance(Math.fround(scaleDistanceXStart), Math.fround(scaleDistanceYStart), Math.fround(scaleDistanceXEnd), Math.fround(scaleDistanceYEnd)));
+            / Point2D.distance(Math.fround(scaleDistanceXStart), Math.fround(scaleDistanceYStart), Math.fround(scaleDistanceXEnd), Math.fround(scaleDistanceYEnd)));
     }
 
     /** Returns the origin abscissa of this image. */

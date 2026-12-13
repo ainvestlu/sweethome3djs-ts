@@ -458,21 +458,21 @@ declare namespace Path2DFloat {
      * Returns the x, y pairs of the float array <code>coordinates</code> turned in place by <code>transform</code> (left as they are when it is
      * null), each rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> stores them; the array is returned.
      */
-    function transformed(coordinates: number[], transform: java.awt.geom.AffineTransform | null): number[];
+    function transformed(coordinates: number[], transform: AffineTransform | null): number[];
     /** Returns the path of <code>new Rectangle2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */
-    function rectangle(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+    function rectangle(x: number, y: number, width: number, height: number, transform: AffineTransform | null): GeneralPath;
     /** Returns the path of <code>new Ellipse2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */
-    function ellipse(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+    function ellipse(x: number, y: number, width: number, height: number, transform: AffineTransform | null): GeneralPath;
     /**
      * Returns the rectangle of <code>new Rectangle2D.Float(x0, y0, 0, 0)</code> after <code>add(x1, y1)</code>: its corner, width and
      * height floats, as Java stores them.
      */
-    function spanningRectangle(x0: number, y0: number, x1: number, y1: number): java.awt.geom.Rectangle2D.Float;
+    function spanningRectangle(x0: number, y0: number, x1: number, y1: number): Rectangle2D.Float;
     /**
      * Returns <code>path.createTransformedShape(transform)</code> as Java's Path2D.Float gives it (each turned point a float, the
      * segments and the winding rule kept); <code>path</code> is unchanged.
      */
-    function createTransformedShape(path: java.awt.geom.GeneralPath, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+    function createTransformedShape(path: GeneralPath, transform: AffineTransform | null): GeneralPath;
 }
 
 /**

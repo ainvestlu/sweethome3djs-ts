@@ -235,11 +235,11 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
         }
         height = Math.fround(height - elevation);
         dropOnTopElevation = Math.fround(dropOnTopElevation - elevation);
-        const rotation = java.awt.geom.AffineTransform.getRotateInstance(-angle);
-        let unrotatedBoundingRectangle: java.awt.geom.Rectangle2D | null = null;
+        const rotation = AffineTransform.getRotateInstance(-angle);
+        let unrotatedBoundingRectangle: Rectangle2D | null = null;
         const pieces = this.getFurnitureWithoutGroups(furniture);
         for (let index = 0; index < pieces.length; index++) {
-            const pieceShape = new java.awt.geom.GeneralPath();
+            const pieceShape = new GeneralPath();
             const points = pieces[index].getPoints();
             pieceShape.moveTo(points[0][0], points[0][1]);
             for (let i = 1; i < points.length; i++) {
@@ -260,7 +260,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             throw new TypeError('Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "unrotatedBoundingRectangle" is null');
         }
         // HG:236-238: a Point2D.Float, its coordinates floats when it is made and when the rotation sets them
-        const center = new java.awt.geom.Point2D.Float(Math.fround(unrotatedBoundingRectangle.getCenterX()),
+        const center = new Point2D.Float(Math.fround(unrotatedBoundingRectangle.getCenterX()),
             Math.fround(unrotatedBoundingRectangle.getCenterY()));
         rotation.setToRotation(angle);
         rotation.transform(center, center);

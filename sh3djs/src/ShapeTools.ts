@@ -25,7 +25,7 @@
  */
 namespace ShapeTools {
     /** The shapes of the SVG paths already parsed, by path (ShapeTools.java:44 keeps them in a weak map; ruling P1-T1-3). */
-    const parsedShapes = new Map<string, java.awt.Shape>();
+    const parsedShapes = new Map<string, Shape>();
 
     /**
      * Returns the line stroke matching the given line styles.
@@ -76,11 +76,11 @@ namespace ShapeTools {
     /**
      * Returns the shape of a polyline.
      */
-    export function getPolylineShape(points: number[][], curved: boolean, closedPath: boolean): java.awt.Shape {
+    export function getPolylineShape(points: number[][], curved: boolean, closedPath: boolean): Shape {
         if (curved) {
-            const polylineShape = new java.awt.geom.GeneralPath();
+            const polylineShape = new GeneralPath();
             for (let i = 0, n = closedPath ? points.length : points.length - 1; i < n; i++) {
-                const curve2D = new java.awt.geom.CubicCurve2D.Float();
+                const curve2D = new CubicCurve2D.Float();
                 const previousPoint = points[i === 0 ? points.length - 1 : i - 1];
                 const point = points[i];
                 const nextPoint = points[i === points.length - 1 ? 0 : i + 1];
@@ -104,17 +104,17 @@ namespace ShapeTools {
     /**
      * Returns the shape matching the coordinates in <code>points</code> array.
      */
-    export function getShape(points: number[][], closedPath?: boolean, transform?: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+    export function getShape(points: number[][], closedPath?: boolean, transform?: AffineTransform | null): GeneralPath;
     /**
      * Returns the shape matching the given <a href="http://www.w3.org/TR/SVG/paths.html">SVG path shape</a>: the default square when
      * the path is incorrect (Java's ShapeTools lets an exception of Batik other than a parse error out: ruling P1-T1-2).
      */
-    export function getShape(svgPathShape: string): java.awt.Shape;
-    export function getShape(points: number[][] | string, closedPath?: boolean, transform?: java.awt.geom.AffineTransform | null): java.awt.Shape {
+    export function getShape(svgPathShape: string): Shape;
+    export function getShape(points: number[][] | string, closedPath?: boolean, transform?: AffineTransform | null): Shape {
         if (typeof points === "string") {
             let shape2D = parsedShapes.get(points);
             if (shape2D === undefined) {
-                shape2D = new java.awt.geom.Rectangle2D.Float(0, 0, 1, 1);
+                shape2D = new Rectangle2D.Float(0, 0, 1, 1);
                 try {
                     shape2D = SvgPathParser.parse(points);
                 } catch (ex) {
@@ -124,7 +124,7 @@ namespace ShapeTools {
             }
             return shape2D;
         }
-        const path = new java.awt.geom.GeneralPath();
+        const path = new GeneralPath();
         path.moveTo(Math.fround(points[0][0]), Math.fround(points[0][1]));
         for (let i = 1; i < points.length; i++) {
             path.lineTo(Math.fround(points[i][0]), Math.fround(points[i][1]));
