@@ -1,4 +1,4 @@
-# // Reference: stroke.min.js (the JSweet conversion of OpenJDK 8's BasicStroke and Pisces stroker that the page runs today; ruling L2-C), run in a
+# // Reference: stroke.min.js (the JSweet conversion of OpenJDK 8's BasicStroke and Pisces stroker that the page ran before the switch; ruling L2-C), run in a
 # // vm context with src/core.js and lib/vendor/geom.js (loadOldGeom of tests/unit/support/geom.mjs). The files it runs and their sha256:
 # //   5613061d7622d80325d7f6f9a8a393c698bd01ff81faaadde2624e6a9c9f1642  sh3djs/lib/stroke.min.js
 # //   bb01f68b4dadab0ac71ad3d54ecd26a8250a12adf888998ffd77c70587aea54b  sh3djs/lib/vendor/geom.js
@@ -12,12 +12,13 @@
 # //   d415d244566b92b3b773ba164d9ed9976833da80d94ad8cc101997495f04209c  sun/java2d/pisces/Helpers.java
 # //   9a86164cb267d2709f9779a2fe1155a4528396aeb3a58966a6f75bb52fa98426  sun/java2d/pisces/PiscesRenderingEngine.java
 # //   b3b780cea5d50c266de43199eed1a2d1195c28c5f79f94e5564539dc3f0e2c4c  sun/java2d/pisces/Stroker.java
-# // Regenerated, never edited by hand, in the same bytes (the "#" lines are the program, `sed` takes them back out; run from the repo root):
+# // Regenerated, never edited by hand, in the same bytes (the "#" lines are the program, `sed` takes them back out). The program reads four files of commit 52deb7c, the last one that has them:
+# //   git archive 52deb7c sh3djs/src/core.js sh3djs/lib/stroke.min.js sh3djs/lib/vendor/geom.js tests/unit/support/geom.mjs | tar -x -C <dir>
 # //   f=tests/unit/fixtures/stroke/strokes; sed -n 's/^# \{0,1\}//p' $f.txt > /tmp/strokes-probe.mjs
-# //   (sed -n '/^#/p' $f.txt; node /tmp/strokes-probe.mjs .) > $f.new && mv $f.new $f.txt
+# //   (sed -n '/^#/p' $f.txt; node /tmp/strokes-probe.mjs <dir>) > $f.new && mv $f.new $f.txt
 # //
 # // tests/unit/fixtures/stroke/strokes.txt is printed by this program (libraries wave, plan 2, Task 5; ruling L2-C): the reference of the
-# // stroke is stroke.min.js, the JSweet conversion of OpenJDK 8's BasicStroke and Pisces stroker that the page runs today (OpenJDK 21 strokes
+# // stroke is stroke.min.js, the JSweet conversion of OpenJDK 8's BasicStroke and Pisces stroker that the page ran before the switch (OpenJDK 21 strokes
 # // with Marlin, whose outlines differ from Pisces). The program loads src/core.js, lib/vendor/geom.js and lib/stroke.min.js in a vm context
 # // (loadOldGeom of tests/unit/support/geom.mjs) and prints what the old library does. Nothing printed comes from our TypeScript.
 # //
@@ -591,7 +592,6 @@
 #   java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.JOIN_ROUND, java.awt.BasicStroke.JOIN_BEVEL].join(' ')}`);
 #
 # console.log(out.join('\n'));
-# // Regeneration (Task 6, L2-T6-4): the program above loads the scripts and test support deleted at the switch. Run it in a checkout of 52deb7c (`git worktree add <dir> 52deb7c`, `npm ci`), reading the "#" lines of this file, and copy the result back; nothing in the current tree can print it.
 == shape-joins-caps
 polyline.c0j0 | M 0 0 L 4 0 L 4 3 L 1 5 | w=2 cap=0 join=0 => M 00000000 bf800000 | L 00000000 bf800000 | L 40800000 bf800000 | L 40a00000 bf800000 | L 40a00000 00000000 | L 40a00000 40400000 | L 40a00000 40624073 | L 4091c01b 40754050 | L 3fc7006b 40baa028 | L 3ee3fe56 40855fd8 | L 405c7fcb 400abfb0 | L 40800000 40400000 | L 40400000 40400000 | L 40400000 00000000 | L 40800000 00000000 | L 40800000 3f800000 | L 00000000 3f800000 | Z
 polyline.c0j1 | M 0 0 L 4 0 L 4 3 L 1 5 | w=2 cap=0 join=1 => 18 edceb837c1e20780

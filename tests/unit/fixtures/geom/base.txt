@@ -1,14 +1,19 @@
-# Reference: OpenJDK 21, tag jdk-21.0.13.1-ga, run with the Debian build 21.0.13.1+2. The ported files and their sha256:
-#   efc0588649a9f0bc7b373bc45a2d7c9341572667bddca6c1329f96fdf043b6c9  java/awt/Shape.java
-#   24992ce96021f89b1b372be562771597ae8b56afd138dce9d88c8b96a1bf6813  java/awt/geom/PathIterator.java
-#   f1e665bc6dbb1e251ca41fb41e7243928aff21e6f33209d658c8358b3ab47fa0  java/awt/geom/Point2D.java
-#   8944a08d51888586d1204b0f8d00027e9de06fdec584bae5b6dc43182908dd89  java/awt/geom/AffineTransform.java
-#   cea8e5ca4c4dc889378f1fae5e6ea978f4aa871e592d4ddc25c735b44e1b741a  java/awt/geom/RectangularShape.java
-#   9efff49d8bbd1cf50cd3d789aee3a691f103dfbfc93ed873d12fd6c539885ab1  java/awt/geom/Rectangle2D.java
-#   d904323f35950017b68941bb87ffce2f7cffd9cf6b375b5d6163af571ef81840  java/awt/geom/RectIterator.java
-#   c0d87ffa7c3f6580241396e3de6760d3de053b09c99d4eb9ef902e79dccdc02c  java/awt/geom/Line2D.java
-#   3f92023d112e06c8bab11d49fa2f84037cbe6aceeef911f898d004b79abc6257  java/awt/geom/LineIterator.java
-#   c75292c3f34d93c26f6e453785fd27af1fcad0f93fa71a0f477fbbcaf5827f8b  java/awt/geom/IllegalPathStateException.java
+# // Reference: OpenJDK 21, tag jdk-21.0.13.1-ga, run with the Debian build 21.0.13.1+2. The ported files and their sha256:
+# //   efc0588649a9f0bc7b373bc45a2d7c9341572667bddca6c1329f96fdf043b6c9  java/awt/Shape.java
+# //   24992ce96021f89b1b372be562771597ae8b56afd138dce9d88c8b96a1bf6813  java/awt/geom/PathIterator.java
+# //   f1e665bc6dbb1e251ca41fb41e7243928aff21e6f33209d658c8358b3ab47fa0  java/awt/geom/Point2D.java
+# //   8944a08d51888586d1204b0f8d00027e9de06fdec584bae5b6dc43182908dd89  java/awt/geom/AffineTransform.java
+# //   cea8e5ca4c4dc889378f1fae5e6ea978f4aa871e592d4ddc25c735b44e1b741a  java/awt/geom/RectangularShape.java
+# //   9efff49d8bbd1cf50cd3d789aee3a691f103dfbfc93ed873d12fd6c539885ab1  java/awt/geom/Rectangle2D.java
+# //   d904323f35950017b68941bb87ffce2f7cffd9cf6b375b5d6163af571ef81840  java/awt/geom/RectIterator.java
+# //   c0d87ffa7c3f6580241396e3de6760d3de053b09c99d4eb9ef902e79dccdc02c  java/awt/geom/Line2D.java
+# //   3f92023d112e06c8bab11d49fa2f84037cbe6aceeef911f898d004b79abc6257  java/awt/geom/LineIterator.java
+# //   c75292c3f34d93c26f6e453785fd27af1fcad0f93fa71a0f477fbbcaf5827f8b  java/awt/geom/IllegalPathStateException.java
+# // Regenerated, never edited by hand, in the same bytes (the "#" lines are the program, `sed` takes them back out):
+# //   cd tests/unit/fixtures/geom && f=base
+# //   sed -n 's/^# \{0,1\}//p' $f.txt > /tmp/BaseProbe.java
+# //   (sed -n '/^#/p' $f.txt; TZ=UTC java -Djava.awt.headless=true /tmp/BaseProbe.java) > $f.new && mv $f.new $f.txt
+# //
 #
 # // Prints the data of tests/unit/fixtures/geom/base.txt, whose "#" lines are this program: what OpenJDK 21's java.awt.geom classes do
 # // (Point2D, Line2D, Rectangle2D with their iterators, AffineTransform and its exceptions), one section per behaviour (libraries wave,

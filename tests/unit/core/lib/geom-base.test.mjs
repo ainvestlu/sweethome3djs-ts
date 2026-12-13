@@ -1,5 +1,5 @@
 // Unit tests of the base classes of java.awt.geom in our own TypeScript, sh3djs/src/core/lib/geom/ (libraries wave, plan 2, Task 1):
-// Point2D, Line2D, Rectangle2D with their iterators and AffineTransform (without createTransformedShape, Task 2) and their exceptions.
+// Point2D, Line2D, Rectangle2D with their iterators and AffineTransform (without createTransformedShape, which nothing reaches) and their exceptions.
 // The expected values are what OpenJDK 21 prints: tests/unit/fixtures/geom/base.txt, whose "#" lines are the Java program
 // (docs/TESTING.md, "The OpenJDK 21 harness"). play() below plays the same program on our TypeScript classes (loadCore(): the compiled core), section by section, and each test compares one section with the fixture's. The Java
 // program is the reference, line by line: where this file and the Java disagree, the Java is right.
@@ -64,16 +64,16 @@ function play(ns, arrays) {
   const S = (t) => `${M(t)} | ${P(t.transform(new Point2D.Double(1.5, -2.5), null))}`;
   const f = (a) => Array.from(a, d).join(' ');
 
-  /** What the call returns, or `[X: message]` when it throws (L2-E records a throw as that call's result, the section goes on). */
-function callOrThrows(run) {
-  try {
-    return run();
-  } catch (ex) {
-    return `[${ex.constructor.name}: ${ex.message}]`;
+  /** What the call returns, or `[X: message]` when it throws. */
+  function callOrThrows(run) {
+    try {
+      return run();
+    } catch (ex) {
+      return `[${ex.constructor.name}: ${ex.message}]`;
+    }
   }
-}
 
-function thrown(run) {
+  function thrown(run) {
     try {
       run();
       return 'nothing';
@@ -104,66 +104,36 @@ function thrown(run) {
 
   const SEGMENTS = [[0, 0, 4, 2], [1, 1, 1, 1], [4, 2, 0, 0]];
   const POINTS = [[2, 1], [0, 0], [4, 2], [-2, -1], [6, 3], [2, 3], [2, -1], [1, 1], [1, 1.5], [5, 5], [0.1, 0.2]];
-  let tr;
-  try {
-    tr = AffineTransform.getTranslateInstance(1.5, -2);
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
-  let ro;
-  try {
-    ro = AffineTransform.getRotateInstance(0.5, 1, 1);
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
-  let iteratorRows;
-  try {
-    iteratorRows = (shapes, transforms) => {
-      for (const s of shapes) {
-        for (const at of transforms) {
-          const its = [s.getPathIterator(at), s.getPathIterator(at, 0.25)];
-          for (const it of its) {
-            let row = `${kind(s)} rule=${it.getWindingRule()}`;
-            while (!it.isDone()) {
-              const fc = f32(2);
-              const dc = zeros(2);
-              const t1 = it.currentSegment(fc);
-              const t2 = it.currentSegment(dc);
-              row += ` | ${t1}${t2} ${f(fc)} ${f(dc)}`;
-              it.next();
-            }
-            row += ` | ${thrown(() => its[0].currentSegment(f32(2)))} ${thrown(() => its[0].currentSegment(zeros(2)))}`;
-            p(row);
+  const tr = AffineTransform.getTranslateInstance(1.5, -2);
+  const ro = AffineTransform.getRotateInstance(0.5, 1, 1);
+  const iteratorRows = (shapes, transforms) => {
+    for (const s of shapes) {
+      for (const at of transforms) {
+        const its = [s.getPathIterator(at), s.getPathIterator(at, 0.25)];
+        for (const it of its) {
+          let row = `${kind(s)} rule=${it.getWindingRule()}`;
+          while (!it.isDone()) {
+            const fc = f32(2);
+            const dc = zeros(2);
+            const t1 = it.currentSegment(fc);
+            const t2 = it.currentSegment(dc);
+            row += ` | ${t1}${t2} ${f(fc)} ${f(dc)}`;
+            it.next();
           }
+          row += ` | ${thrown(() => its[0].currentSegment(f32(2)))} ${thrown(() => its[0].currentSegment(zeros(2)))}`;
+          p(row);
         }
       }
-    };
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
+    }
+  };
   const RECTS = [[0.1, 0.2, 0.3, 0.4], [1, 2, 3, 4], [-5.5, 7.25, 1e-3, 2e5], [0, 0, 0, 0], [1, 2, -1, 4], [1, 2, 3, -4], [1, 2, NaN, 4]];
-  let subjects;
-  try {
-    subjects = [new Rectangle2D.Float(1, 2, 3, 4), new Rectangle2D.Double(1, 2, 3, 4), new Rectangle2D.Double(1, 2, 0, 4), new Rectangle2D.Float(1, 2, 3, -4)];
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
-  let bases;
-  try {
-    bases = () => [new AffineTransform(), AffineTransform.getTranslateInstance(2.5, -3), AffineTransform.getScaleInstance(2, 3),
-      new AffineTransform(2.0, 0.0, 0.0, 4.0, 6.0, 8.0), new AffineTransform(0.0, 2.0, -3.0, 0.0, 0.0, 0.0), new AffineTransform(0.0, 2.0, -2.0, 0.0, 6.0, 8.0),
-      AffineTransform.getRotateInstance(0.5), new AffineTransform(1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
-      new AffineTransform(1e200, 1e-300, 1e-300, 1e200, 0.0, 0.0), new AffineTransform(1e200, 1e-300, 1e-300, 1e200, 1.0, 1.0),
-      new AffineTransform(0.0, 1.0, -1.0, 0.0, 0.0, 0.0), new AffineTransform(0.0, -1.0, 1.0, 0.0, 0.0, 0.0), AffineTransform.getScaleInstance(-1, -1)];
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
-  let fresh;
-  try {
-    fresh = (i) => bases()[i];
-  } catch (ex) {
-    // the sections that need it record their own failure
-  }
+  const subjects = [new Rectangle2D.Float(1, 2, 3, 4), new Rectangle2D.Double(1, 2, 3, 4), new Rectangle2D.Double(1, 2, 0, 4), new Rectangle2D.Float(1, 2, 3, -4)];
+  const bases = () => [new AffineTransform(), AffineTransform.getTranslateInstance(2.5, -3), AffineTransform.getScaleInstance(2, 3),
+    new AffineTransform(2.0, 0.0, 0.0, 4.0, 6.0, 8.0), new AffineTransform(0.0, 2.0, -3.0, 0.0, 0.0, 0.0), new AffineTransform(0.0, 2.0, -2.0, 0.0, 6.0, 8.0),
+    AffineTransform.getRotateInstance(0.5), new AffineTransform(1.0, 2.0, 3.0, 4.0, 5.0, 6.0),
+    new AffineTransform(1e200, 1e-300, 1e-300, 1e200, 0.0, 0.0), new AffineTransform(1e200, 1e-300, 1e-300, 1e200, 1.0, 1.0),
+    new AffineTransform(0.0, 1.0, -1.0, 0.0, 0.0, 0.0), new AffineTransform(0.0, -1.0, 1.0, 0.0, 0.0, 0.0), AffineTransform.getScaleInstance(-1, -1)];
+  const fresh = (i) => bases()[i];
 
   section('constants', () => {
     p(`WIND_EVEN_ODD=${PathIterator.WIND_EVEN_ODD} WIND_NON_ZERO=${PathIterator.WIND_NON_ZERO}`);
