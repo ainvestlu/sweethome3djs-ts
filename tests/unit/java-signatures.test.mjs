@@ -3,7 +3,7 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scriptSources, extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, placeShape, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { scriptSources, extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, TS_NAMES, tsNameOf, javaNameOf, dispatchShapesOf, editsOf, placeShape, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
 import { testFileDigests } from '../../bin/lib/test-files.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -985,6 +985,38 @@ public class Lost extends Base {
     ['com.eteks.sweethome3d.model.Lost', 'com.eteks.sweethome3d.model.Base', null],
   ]);
   assert.deepEqual(audit.defects.filter((d) => d.kind === 'superclass-lost').map((d) => d.member), ['com.eteks.sweethome3d.model.Lost']);
+});
+
+test('TS_NAMES maps each library type\'s Java name to its TS name, and the two call sites read it', () => {
+  assert.equal(TS_NAMES['java.math.BigDecimal'], 'java.math.BigDecimal');
+  assert.equal(TS_NAMES['javax.swing.undo.AbstractUndoableEdit'], 'javax.swing.undo.AbstractUndoableEdit');
+  assert.equal(tsNameOf('java.math.BigDecimal'), 'java.math.BigDecimal');
+  assert.equal(tsNameOf('java.math.BigDecimal', { 'java.math.BigDecimal': 'BigDecimal' }), 'BigDecimal');
+  assert.equal(tsNameOf('com.eteks.Unlisted'), 'com.eteks.Unlisted');
+  assert.equal(tsNameOf('toString'), 'toString');
+  assert.equal(javaNameOf('BigDecimal', { 'java.math.BigDecimal': 'BigDecimal' }), 'java.math.BigDecimal');
+  assert.equal(javaNameOf('Unlisted', {}), 'Unlisted');
+  // call site 1: the TS superclass a Java `extends javax.swing.undo.AbstractUndoableEdit` is expected to have
+  const java = `package com.eteks.sweethome3d.model;
+
+import javax.swing.undo.AbstractUndoableEdit;
+
+public class Edit extends AbstractUndoableEdit {
+  public Edit() {
+  }
+}
+`;
+  const text = `class Edit extends AbstractUndoableEdit {
+    public constructor() {
+        super();
+    }
+}
+`;
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Edit.java', text: java }], adapters: ADAPTERS });
+  const run = (tsNames) => auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Edit.ts', text }], js: [], tsNames })
+    .hierarchy.filter((h) => h.class === 'com.eteks.sweethome3d.model.Edit').map((h) => [h.java, h.ts]);
+  assert.deepEqual(run({ 'javax.swing.undo.AbstractUndoableEdit': 'AbstractUndoableEdit' }), []);
+  assert.deepEqual(run(TS_NAMES), [['javax.swing.undo.AbstractUndoableEdit', 'AbstractUndoableEdit']]);
 });
 
 test('auditTypeScript maps java.lang.IllegalArgumentException to the IllegalArgumentException bridge of src/core.js', () => {

@@ -68,6 +68,69 @@ const ts = createRequire(import.meta.url)('typescript');
 // how far the audit follows an argument (a local's initializer, a receiver's field, a call's result) before it gives up
 const MAX_DEPTH = 16;
 
+/**
+ * The TypeScript name of each library type of `sh3djs/src/core/lib/`, by the Java qualified name it is checked against (page-code wave, plan 2,
+ * P2-B). The Java side stays Java: this table is the one place that maps the two, so a rename of a library class is one entry here.
+ */
+export const TS_NAMES = {
+  'java.awt.Shape': 'java.awt.Shape',
+  'java.awt.Stroke': 'java.awt.Stroke',
+  'java.awt.BasicStroke': 'java.awt.BasicStroke',
+  'java.awt.geom.Arc2D': 'java.awt.geom.Arc2D',
+  'java.awt.geom.ArcIterator': 'java.awt.geom.ArcIterator',
+  'java.awt.geom.Area': 'java.awt.geom.Area',
+  'java.awt.geom.AreaIterator': 'java.awt.geom.AreaIterator',
+  'java.awt.geom.AffineTransform': 'java.awt.geom.AffineTransform',
+  'java.awt.geom.CubicCurve2D': 'java.awt.geom.CubicCurve2D',
+  'java.awt.geom.CubicIterator': 'java.awt.geom.CubicIterator',
+  'java.awt.geom.Ellipse2D': 'java.awt.geom.Ellipse2D',
+  'java.awt.geom.EllipseIterator': 'java.awt.geom.EllipseIterator',
+  'java.awt.geom.FlatteningPathIterator': 'java.awt.geom.FlatteningPathIterator',
+  'java.awt.geom.GeneralPath': 'java.awt.geom.GeneralPath',
+  'java.awt.geom.IllegalPathStateException': 'java.awt.geom.IllegalPathStateException',
+  'java.awt.geom.Line2D': 'java.awt.geom.Line2D',
+  'java.awt.geom.LineIterator': 'java.awt.geom.LineIterator',
+  'java.awt.geom.Path2D': 'java.awt.geom.Path2D',
+  'java.awt.geom.PathIterator': 'java.awt.geom.PathIterator',
+  'java.awt.geom.Point2D': 'java.awt.geom.Point2D',
+  'java.awt.geom.QuadCurve2D': 'java.awt.geom.QuadCurve2D',
+  'java.awt.geom.RectIterator': 'java.awt.geom.RectIterator',
+  'java.awt.geom.Rectangle2D': 'java.awt.geom.Rectangle2D',
+  'java.awt.geom.RectangularShape': 'java.awt.geom.RectangularShape',
+  'sun.awt.geom.AreaOp': 'sun.awt.geom.AreaOp',
+  'sun.awt.geom.ChainEnd': 'sun.awt.geom.ChainEnd',
+  'sun.awt.geom.Crossings': 'sun.awt.geom.Crossings',
+  'sun.awt.geom.Curve': 'sun.awt.geom.Curve',
+  'sun.awt.geom.CurveLink': 'sun.awt.geom.CurveLink',
+  'sun.awt.geom.Edge': 'sun.awt.geom.Edge',
+  'sun.awt.geom.Order0': 'sun.awt.geom.Order0',
+  'sun.awt.geom.Order1': 'sun.awt.geom.Order1',
+  'sun.awt.geom.Order2': 'sun.awt.geom.Order2',
+  'sun.awt.geom.Order3': 'sun.awt.geom.Order3',
+  'sun.java2d.pisces.Curve': 'sun.java2d.pisces.Curve',
+  'sun.java2d.pisces.Dasher': 'sun.java2d.pisces.Dasher',
+  'sun.java2d.pisces.Stroker': 'sun.java2d.pisces.Stroker',
+  'java.lang.InternalError': 'java.lang.InternalError',
+  'java.math.BigDecimal': 'java.math.BigDecimal',
+  'java.math.RoundingMode': 'java.math.RoundingMode',
+  'javax.swing.undo.AbstractUndoableEdit': 'javax.swing.undo.AbstractUndoableEdit',
+  'javax.swing.undo.CannotRedoException': 'javax.swing.undo.CannotRedoException',
+  'javax.swing.undo.CannotUndoException': 'javax.swing.undo.CannotUndoException',
+  'javax.swing.undo.CompoundEdit': 'javax.swing.undo.CompoundEdit',
+  'javax.swing.undo.UndoManager': 'javax.swing.undo.UndoManager',
+  'javax.swing.undo.UndoableEdit': 'javax.swing.undo.UndoableEdit',
+  'javax.swing.undo.UndoableEditSupport': 'javax.swing.undo.UndoableEditSupport',
+  'javax.swing.event.UndoableEditEvent': 'javax.swing.event.UndoableEditEvent',
+  'javax.swing.event.UndoableEditListener': 'javax.swing.event.UndoableEditListener',
+  'sun.awt.geom.PathConsumer2D': 'sun.awt.geom.PathConsumer2D',
+};
+
+/** The TS name of a Java qualified name: the table's entry, else the name itself (a class the table does not list). */
+export const tsNameOf = (java, names = TS_NAMES) => (Object.hasOwn(names, java) ? names[java] : java);
+
+/** The Java qualified name of a TS name the table lists (the checker's name of a library class), else the name itself. */
+export const javaNameOf = (ts, names = TS_NAMES) => Object.keys(names).find((j) => names[j] === ts) ?? ts;
+
 export const SOURCE_COMMIT = 'bb90e71';
 export const INVENTORY_PATH = 'tests/unit/core/java-signatures.json';
 const JAVA_ROOT = 'sh3d/src/';
@@ -1515,7 +1578,7 @@ function makeProgram(files) {
  * slots (`tests: []` for a kept or replaced shape, `exempt` for an erased one nothing calls); the defects; the unverified
  * calls; and counts.
  */
-export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), keepAwaiting = new Set(), shipped = null, shapes = null }) {
+export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), keepAwaiting = new Set(), shipped = null, shapes = null, tsNames = TS_NAMES }) {
   // a JS file the build does not ship (shipped: the set of its paths; null: all) holds no live call
   const live = (at) => shipped === null || !at.startsWith('sh3djs/src/') || at.startsWith('sh3djs/src/core/') || shipped.has(at.slice(0, at.lastIndexOf(':')));
   const all = [...tsFiles, ...js];
@@ -1603,7 +1666,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   const FOREIGN_SUPERCLASSES = {
     'java.lang.Exception': 'Error', 'java.lang.RuntimeException': 'Error', 'java.lang.Throwable': 'Error',
     'java.lang.IllegalArgumentException': 'IllegalArgumentException', // the bridge of src/core.js, which the core throws for it
-    'java.util.EventObject': 'EventObject', 'javax.swing.undo.AbstractUndoableEdit': 'javax.swing.undo.AbstractUndoableEdit',
+    'java.util.EventObject': 'EventObject', 'javax.swing.undo.AbstractUndoableEdit': tsNameOf('javax.swing.undo.AbstractUndoableEdit', tsNames),
     'org.xml.sax.helpers.DefaultHandler': 'DefaultHandler', // SAXParserJSweetAdapter's type mapping
   };
   // differences that are upstream's choice, with the reason
@@ -2337,7 +2400,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       }
       if (symbol && symbol.name === 'Object') return { k: 'object', cls: 'java.lang.Object' };
       // a class declared for the core in a declaration file (UserPreferences, written in JS): its Java name when it has one
-      if (symbol && symbol.name && symbol.name !== '__type' && symbol.name !== '__object') return { k: 'object', cls: world.resolveClass(symbol.name) || checker.getFullyQualifiedName(symbol) };
+      if (symbol && symbol.name && symbol.name !== '__type' && symbol.name !== '__object') return { k: 'object', cls: world.resolveClass(symbol.name) || javaNameOf(checker.getFullyQualifiedName(symbol), tsNames) };
       return V.nonnull;
     }
     return V.unknown;
