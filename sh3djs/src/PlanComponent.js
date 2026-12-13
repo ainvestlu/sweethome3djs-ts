@@ -167,8 +167,8 @@ PlanComponent["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.PlanView"
 PlanComponent.initStatics = function() {
   PlanComponent.MARGIN = 40;
   
-  PlanComponent.INDICATOR_STROKE = new java.awt.BasicStroke(1.5);
-  PlanComponent.POINT_STROKE = new java.awt.BasicStroke(2.0);
+  PlanComponent.INDICATOR_STROKE = new BasicStroke(1.5);
+  PlanComponent.POINT_STROKE = new BasicStroke(2.0);
   
   PlanComponent.WALL_STROKE_WIDTH = 1.5;
   PlanComponent.BORDER_STROKE_WIDTH = 1.0;
@@ -374,12 +374,12 @@ PlanComponent.initStatics = function() {
   PlanComponent.LABEL_CENTER_INDICATOR = new Ellipse2D.Float(-1.0, -1.0, 2, 2);
   
   PlanComponent.COMPASS_DISC = new Ellipse2D.Float(-0.5, -0.5, 1, 1);
-  var stroke = new java.awt.BasicStroke(0.01);
+  var stroke = new BasicStroke(0.01);
   PlanComponent.COMPASS = new GeneralPath(stroke.createStrokedShape(PlanComponent.COMPASS_DISC));
   PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(-0.6, 0, -0.5, 0)), false);
   PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(0.6, 0, 0.5, 0)), false);
   PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(0, 0.6, 0, 0.5)), false);
-  stroke = new java.awt.BasicStroke(0.04, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND);
+  stroke = new BasicStroke(0.04, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
   PlanComponent.COMPASS.append(stroke.createStrokedShape(new Line2D.Float(0, 0, 0, 0)), false);
   var compassNeedle = new GeneralPath();
   compassNeedle.moveTo(0, -0.47);
@@ -387,7 +387,7 @@ PlanComponent.initStatics = function() {
   compassNeedle.lineTo(0, 0.32);
   compassNeedle.lineTo(-0.15, 0.46);
   compassNeedle.closePath();
-  stroke = new java.awt.BasicStroke(0.03);
+  stroke = new BasicStroke(0.03);
   PlanComponent.COMPASS.append(stroke.createStrokedShape(compassNeedle), false);
   var compassNorthDirection = new GeneralPath();
   compassNorthDirection.moveTo(-0.07, -0.55);
@@ -2852,7 +2852,7 @@ PlanComponent.prototype.paintGrid = function(g2D, gridScale) {
  */
 PlanComponent.prototype.paintGridLines = function(g2D, gridScale, xMin, xMax, yMin, yMax, gridSize, mainGridSize) {
   g2D.setColor(this.getGridColor());
-  g2D.setStroke(new java.awt.BasicStroke(0.5 / gridScale));
+  g2D.setStroke(new BasicStroke(0.5 / gridScale));
   for (var x = ((xMin / gridSize) | 0) * gridSize; x < xMax; x += gridSize) {
     g2D.draw(new Line2D.Double(x, yMin, x, yMax));
   }
@@ -2860,8 +2860,8 @@ PlanComponent.prototype.paintGridLines = function(g2D, gridScale, xMin, xMax, yM
     g2D.draw(new Line2D.Double(xMin, y, xMax, y));
   }
   if (mainGridSize !== gridSize) {
-    g2D.setStroke(new java.awt.BasicStroke(1.5 / gridScale, 
-        java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
+    g2D.setStroke(new BasicStroke(1.5 / gridScale, 
+        BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
     for (var x = ((xMin / mainGridSize) | 0) * mainGridSize; x < xMax; x += mainGridSize) {
       g2D.draw(new Line2D.Double(x, yMin, x, yMax));
     }
@@ -2967,12 +2967,12 @@ PlanComponent.prototype.paintContent = function(g2D, level, planScale, paintMode
     var selectionColor = this.getSelectionColor();
     var furnitureOutlineColor = this.getFurnitureOutlineColor();
     var selectionOutlinePaint = ColorTools.toRGBAStyle(selectionColor, 0.5);
-    var selectionOutlineStroke = new java.awt.BasicStroke(6 / planScale, 
-        java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND);
-    var dimensionLinesSelectionOutlineStroke = new java.awt.BasicStroke(4 / planScale, 
-        java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND);
-    var locationFeedbackStroke = new java.awt.BasicStroke(
-        1 / planScale, java.awt.BasicStroke.CAP_SQUARE, java.awt.BasicStroke.JOIN_BEVEL, 0, 
+    var selectionOutlineStroke = new BasicStroke(6 / planScale, 
+        BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    var dimensionLinesSelectionOutlineStroke = new BasicStroke(4 / planScale, 
+        BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    var locationFeedbackStroke = new BasicStroke(
+        1 / planScale, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_BEVEL, 0, 
         [20 / planScale, 5 / planScale, 5 / planScale, 5 / planScale], 4 / planScale);
     
     this.paintCamera(g2D, selectedItems, selectionOutlinePaint, selectionOutlineStroke, selectionColor, 
@@ -3065,12 +3065,12 @@ PlanComponent.prototype.paintHomeItems = function(g2D, level, planScale, backgro
   }
   var selectionColor = this.getSelectionColor();
   var selectionOutlinePaint = ColorTools.toRGBAStyle(selectionColor, 0.5);
-  var selectionOutlineStroke = new java.awt.BasicStroke(6 / planScale, 
-      java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND);
-  var dimensionLinesSelectionOutlineStroke = new java.awt.BasicStroke(4 / planScale, 
-      java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND);
-  var locationFeedbackStroke = new java.awt.BasicStroke(
-      1 / planScale, java.awt.BasicStroke.CAP_SQUARE, java.awt.BasicStroke.JOIN_BEVEL, 0, 
+  var selectionOutlineStroke = new BasicStroke(6 / planScale, 
+      BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+  var dimensionLinesSelectionOutlineStroke = new BasicStroke(4 / planScale, 
+      BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+  var locationFeedbackStroke = new BasicStroke(
+      1 / planScale, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_BEVEL, 0, 
       [20 / planScale, 5 / planScale, 5 / planScale, 5 / planScale], 4 / planScale);
 
   this.paintCompass(g2D, selectedItems, planScale, foregroundColor, paintMode);
@@ -3190,7 +3190,7 @@ PlanComponent.prototype.paintRooms = function(g2D, selectedItems, level, planSca
   var defaultFillPaint = paintMode === PlanComponent.PaintMode.PRINT
       ? "#000000" 
       : "#808080";
-  g2D.setStroke(new java.awt.BasicStroke(this.getStrokeWidth(Room, paintMode) / planScale));
+  g2D.setStroke(new BasicStroke(this.getStrokeWidth(Room, paintMode) / planScale));
   for (var i = 0; i < this.sortedLevelRooms.length; i++) {
     var room = plan.sortedLevelRooms[i];
     var selectedRoom = selectedItems.indexOf(room) >= 0;
@@ -3379,7 +3379,7 @@ PlanComponent.prototype.paintText = function(g2D, selectableClass, text, style, 
   var stroke = null;
   var font;
   if (outlineColor != null) {
-    stroke = new java.awt.BasicStroke(style.getFontSize() * 0.05);
+    stroke = new BasicStroke(style.getFontSize() * 0.05);
     // Call deriveStyleWithFontSize, the deriveStyle method that takes a float parameter, 
     // to avoid confusion with the one that takes a TextStyle.Alignment parameter
     var outlineStyle = style.deriveStyleWithFontSize(style.getFontSize() - stroke.getLineWidth());
@@ -3423,7 +3423,7 @@ PlanComponent.prototype.paintText = function(g2D, selectableClass, text, style, 
  * @param {Object[]} items
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -3454,7 +3454,7 @@ PlanComponent.prototype.paintRoomsOutline = function(g2D, items, level, selectio
   }
   
   g2D.setPaint(foregroundColor);
-  g2D.setStroke(new java.awt.BasicStroke(this.getStrokeWidth(Room, PlanComponent.PaintMode.PAINT) / planScale));
+  g2D.setStroke(new BasicStroke(this.getStrokeWidth(Room, PlanComponent.PaintMode.PAINT) / planScale));
   for (var i = 0; i < rooms.length; i++) {
     var room = rooms[i];
     if (this.isViewableAtLevel(room, level)) {
@@ -3761,7 +3761,7 @@ PlanComponent.prototype.fillAndDrawWallsArea = function(g2D, area, planScale, fi
   this.fillShape(g2D, filledArea, paintMode);
   g2D.scale(1 / patternScale, 1 / patternScale);
   g2D.setPaint(drawPaint);
-  g2D.setStroke(new java.awt.BasicStroke(this.getStrokeWidth(Wall, paintMode) / planScale));
+  g2D.setStroke(new BasicStroke(this.getStrokeWidth(Wall, paintMode) / planScale));
   g2D.draw(area);
 }
 
@@ -3772,7 +3772,7 @@ PlanComponent.prototype.fillAndDrawWallsArea = function(g2D, area, planScale, fi
  * @param {Object[]} items
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -3853,7 +3853,7 @@ PlanComponent.prototype.paintWallsOutline = function(g2D, items, level, selectio
     }
   }
   g2D.setPaint(foregroundColor);
-  g2D.setStroke(new java.awt.BasicStroke(this.getStrokeWidth(Wall, PlanComponent.PaintMode.PAINT) / planScale));
+  g2D.setStroke(new BasicStroke(this.getStrokeWidth(Wall, PlanComponent.PaintMode.PAINT) / planScale));
   var areas = CoreTools.valuesFromMap(this.getWallAreas(this.getDrawableWallsAtLevel(walls, level)));
   for (var i = 0; i < areas.length; i++) {
     g2D.draw(areas[i]);
@@ -4137,7 +4137,7 @@ PlanComponent.prototype.getWallPaint = function(g2D, planScale, backgroundColor,
  */
 PlanComponent.prototype.paintFurniture = function(g2D, furniture, selectedItems, level, planScale, backgroundColor, foregroundColor, furnitureOutlineColor, paintMode, paintIcon) {
   if (!(furniture.length == 0)) {
-    var pieceBorderStroke = new java.awt.BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, paintMode) / planScale);
+    var pieceBorderStroke = new BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, paintMode) / planScale);
     var allFurnitureViewedFromTop = null;
     for (var i = 0; i < furniture.length; i++) {
       var piece = furniture[i];
@@ -4325,7 +4325,7 @@ PlanComponent.prototype.paintDoorOrWindowWallThicknessArea = function(g2D, doorO
     g2D.setPaint(backgroundColor);
     g2D.fill(doorOrWindowWallArea);
     g2D.setPaint(foregroundColor);
-    g2D.setStroke(new java.awt.BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, paintMode) / planScale));
+    g2D.setStroke(new BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, paintMode) / planScale));
     g2D.draw(doorOrWindowWallArea);
   }
 }
@@ -4340,7 +4340,7 @@ PlanComponent.prototype.paintDoorOrWindowWallThicknessArea = function(g2D, doorO
  * @private
  */
 PlanComponent.prototype.paintDoorOrWindowSashes = function(g2D, doorOrWindow, planScale, foregroundColor, paintMode) {
-  var sashBorderStroke = new java.awt.BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, paintMode) / planScale);
+  var sashBorderStroke = new BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, paintMode) / planScale);
   g2D.setPaint(foregroundColor);
   g2D.setStroke(sashBorderStroke);
   var sashes = doorOrWindow.getSashes();
@@ -4428,7 +4428,7 @@ PlanComponent.prototype.paintFurnitureName = function(g2D, furniture, selectedIt
  * @param {Object[]} items
  * @param {Level} level 
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -4436,14 +4436,14 @@ PlanComponent.prototype.paintFurnitureName = function(g2D, furniture, selectedIt
  */
 PlanComponent.prototype.paintFurnitureOutline = function(g2D, items, level, selectionOutlinePaint, selectionOutlineStroke, indicatorPaint, planScale, foregroundColor) {
   var plan = this;
-  var pieceBorderStroke = new java.awt.BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, PlanComponent.PaintMode.PAINT) / planScale);
-  var pieceFrontBorderStroke = new java.awt.BasicStroke(4 * this.getStrokeWidth(HomePieceOfFurniture, PlanComponent.PaintMode.PAINT) / planScale, 
-      java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_MITER);
+  var pieceBorderStroke = new BasicStroke(this.getStrokeWidth(HomePieceOfFurniture, PlanComponent.PaintMode.PAINT) / planScale);
+  var pieceFrontBorderStroke = new BasicStroke(4 * this.getStrokeWidth(HomePieceOfFurniture, PlanComponent.PaintMode.PAINT) / planScale, 
+      BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER);
   
   var furniture = Home.getFurnitureSubList(items);
   var paintedFurniture = [];
   var furnitureGroupsArea = null;
-  var furnitureGroupsStroke = new java.awt.BasicStroke(15 / planScale, java.awt.BasicStroke.CAP_SQUARE, java.awt.BasicStroke.JOIN_ROUND);
+  var furnitureGroupsStroke = new BasicStroke(15 / planScale, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_ROUND);
   var lastGroup = null;
   var furnitureInGroupsArea = null;
   var homeFurniture = this.home.getFurniture();
@@ -4591,7 +4591,7 @@ PlanComponent.prototype.paintPieceOfFurnitureIcon = function(g2D, piece, icon, p
  * @param {Graphics2D} g2D
  * @param {HomePieceOfFurniture} piece
  * @param {Object} pieceShape2D
- * @param {java.awt.BasicStroke} pieceBorderStroke
+ * @param {BasicStroke} pieceBorderStroke
  * @param {number} planScale
  * @param {string} backgroundColor
  * @param {string} foregroundColor
@@ -4842,7 +4842,7 @@ PlanComponent.prototype.paintArrow = function(g2D, point, angle, arrowStyle, thi
         break;
       case Polyline.ArrowStyle.OPEN:
         g2D.scale(0.9, 0.9);
-        g2D.setStroke(new java.awt.BasicStroke((thickness / scale / 0.9), java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_MITER));
+        g2D.setStroke(new BasicStroke((thickness / scale / 0.9), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
         g2D.draw(PlanComponent.ARROW);
         break;
       case Polyline.ArrowStyle.DELTA:
@@ -4863,9 +4863,9 @@ PlanComponent.prototype.paintArrow = function(g2D, point, angle, arrowStyle, thi
  * @param {Object[]} selectedItems
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
- * @param {java.awt.BasicStroke} extensionLineStroke
+ * @param {BasicStroke} extensionLineStroke
  * @param {number} planScale
  * @param {string} backgroundColor
  * @param {string} foregroundColor
@@ -4892,7 +4892,7 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
     if (plan.isViewableAtLevel(dimensionLine, level)) {
       var dimensionLineColor = dimensionLine.getColor();
       var markEndScale = dimensionLine.getEndMarkSize() / markEndWidth;
-      var dimensionLineStroke = new java.awt.BasicStroke(plan.getStrokeWidth(DimensionLine, paintMode) / markEndScale / planScale);
+      var dimensionLineStroke = new BasicStroke(plan.getStrokeWidth(DimensionLine, paintMode) / markEndScale / planScale);
       g2D.setPaint(dimensionLineColor != null ? ColorTools.integerToHexadecimalString(dimensionLineColor) : foregroundColor);
       var previousTransform = g2D.getTransform();
       var elevationDimensionLine = dimensionLine.isElevationDimensionLine();
@@ -4998,7 +4998,7 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
                 && dimensionLine === selectedDimensionLineWithIndicators) {
           g2D.setColor(backgroundColor);
           var oldComposite = plan.setTransparency(g2D, 0.7);
-          g2D.setStroke(new java.awt.BasicStroke(4 / planScale, java.awt.BasicStroke.CAP_SQUARE, java.awt.BasicStroke.CAP_ROUND));
+          g2D.setStroke(new BasicStroke(4 / planScale, BasicStroke.CAP_SQUARE, BasicStroke.CAP_ROUND));
           g2D.drawStringOutline(lengthText, 0, 0);
           g2D.setAlpha(oldComposite);
           g2D.setColor(foregroundColor);
@@ -5110,7 +5110,7 @@ PlanComponent.prototype.paintDimensionLineResizeIndicators = function(g2D, dimen
  * @param {Object[]} selectedItems
  * @param {Level} level
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -5210,7 +5210,7 @@ PlanComponent.prototype.paintCompass = function(g2D, selectedItems, planScale, f
  * @param {Graphics2D} g2D
  * @param {Object[]} items
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.BasicStroke} selectionOutlineStroke
+ * @param {BasicStroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} foregroundColor
@@ -5227,10 +5227,10 @@ PlanComponent.prototype.paintCompassOutline = function(g2D, items, selectionOutl
     g2D.scale(diameter, diameter);
     
     g2D.setPaint(selectionOutlinePaint);
-    g2D.setStroke(new java.awt.BasicStroke((5.5 + planScale) / diameter / planScale));
+    g2D.setStroke(new BasicStroke((5.5 + planScale) / diameter / planScale));
     g2D.draw(PlanComponent.COMPASS_DISC);
     g2D.setColor(foregroundColor);
-    g2D.setStroke(new java.awt.BasicStroke(1.0 / diameter / planScale));
+    g2D.setStroke(new BasicStroke(1.0 / diameter / planScale));
     g2D.draw(PlanComponent.COMPASS_DISC);
     g2D.setTransform(previousTransform);
     
@@ -5277,10 +5277,10 @@ PlanComponent.prototype.paintCompassIndicators = function(g2D, compass, indicato
  * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {java.awt.BasicStroke} feedbackStroke
+ * @param {BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintWallAlignmentFeedback = function(g2D, alignedWall, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5402,7 +5402,7 @@ PlanComponent.prototype.getViewedItems = function(homeItems, level, otherLevelIt
  * @param {string|CanvasPattern} feedbackPaint
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintPointFeedback = function(g2D, locationFeedback, feedbackPaint, planScale, pointPaint, pointStroke) {
@@ -5413,7 +5413,7 @@ PlanComponent.prototype.paintPointFeedback = function(g2D, locationFeedback, fee
       locationFeedback.getY() - radius / planScale, 2 * radius / planScale, 2 * radius / planScale);
   g2D.fill(circle);
   g2D.setPaint(feedbackPaint);
-  g2D.setStroke(new java.awt.BasicStroke(1 / planScale));
+  g2D.setStroke(new BasicStroke(1 / planScale));
   g2D.draw(circle);
   g2D.draw(new Line2D.Float(locationFeedback.getX(), 
       locationFeedback.getY() - radius / planScale, 
@@ -5447,10 +5447,10 @@ PlanComponent.prototype.equalsWallPoint = function(x, y, wall) {
  * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {java.awt.BasicStroke} feedbackStroke
+ * @param {BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5538,10 +5538,10 @@ PlanComponent.prototype.paintRoomAlignmentFeedback = function(g2D, alignedRoom, 
  * @param {Point2D} locationFeedback
  * @param {boolean} showPointFeedback
  * @param {string|CanvasPattern} feedbackPaint
- * @param {java.awt.BasicStroke} feedbackStroke
+ * @param {BasicStroke} feedbackStroke
  * @param {number} planScale
  * @param {string|CanvasPattern} pointPaint
- * @param {java.awt.BasicStroke} pointStroke
+ * @param {BasicStroke} pointStroke
  * @private
  */
 PlanComponent.prototype.paintDimensionLineAlignmentFeedback = function(g2D, alignedDimensionLine, level, locationFeedback, showPointFeedback, feedbackPaint, feedbackStroke, planScale, pointPaint, pointStroke) {
@@ -5691,7 +5691,7 @@ PlanComponent.prototype.equalsDimensionLinePoint = function(x, y, dimensionLine)
 PlanComponent.prototype.paintAngleFeedback = function(g2D, center, point1, point2, planScale, selectionColor) {
   if (!point1.equals(center) && !point2.equals(center)) {
     g2D.setColor(selectionColor);
-    g2D.setStroke(new java.awt.BasicStroke(1 / planScale));
+    g2D.setStroke(new BasicStroke(1 / planScale));
     var angle1 = Math.atan2(center.getY() - point1.getY(), point1.getX() - center.getX());
     if (angle1 < 0) {
       angle1 = 2 * Math.PI + angle1;
@@ -5721,7 +5721,7 @@ PlanComponent.prototype.paintAngleFeedback = function(g2D, center, point1, point
  * @param {Graphics2D} g2D
  * @param {Object[]} selectedItems
  * @param {string|CanvasPattern} selectionOutlinePaint
- * @param {java.awt.Stroke} selectionOutlineStroke
+ * @param {Stroke} selectionOutlineStroke
  * @param {string|CanvasPattern} indicatorPaint
  * @param {number} planScale
  * @param {string} backgroundColor
@@ -5746,7 +5746,7 @@ PlanComponent.prototype.paintCamera = function(g2D, selectedItems, selectionOutl
     g2D.setPaint(backgroundColor);
     g2D.fill(scaledCameraBody);
     g2D.setPaint(foregroundColor);
-    var stroke = new java.awt.BasicStroke(this.getStrokeWidth(ObserverCamera, PlanComponent.PaintMode.PAINT) / planScale);
+    var stroke = new BasicStroke(this.getStrokeWidth(ObserverCamera, PlanComponent.PaintMode.PAINT) / planScale);
     g2D.setStroke(stroke);
     g2D.draw(scaledCameraBody);
     
@@ -5835,7 +5835,7 @@ PlanComponent.prototype.paintRectangleFeedback = function(g2D, selectionColor, p
     g2D.setPaint(ColorTools.toRGBAStyle(selectionColor, 0.125));
     g2D.fill(this.rectangleFeedback);
     g2D.setPaint(selectionColor);
-    g2D.setStroke(new java.awt.BasicStroke(1 / planScale));
+    g2D.setStroke(new BasicStroke(1 / planScale));
     g2D.draw(this.rectangleFeedback);
   }
 }

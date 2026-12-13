@@ -401,24 +401,24 @@ Graphics2D.prototype.setStroke = function(s) {
     this.context.setLineDash([]);
   }
   switch (s.getLineJoin()) {
-    case java.awt.BasicStroke.JOIN_BEVEL:
+    case BasicStroke.JOIN_BEVEL:
       this.context.lineJoin = "bevel";
       break;
-    case java.awt.BasicStroke.JOIN_MITER:
+    case BasicStroke.JOIN_MITER:
       this.context.lineJoin = "miter";
       break;
-    case java.awt.BasicStroke.JOIN_ROUND:
+    case BasicStroke.JOIN_ROUND:
       this.context.lineJoin = "round";
       break;
   }
   switch (s.getEndCap()) {
-    case java.awt.BasicStroke.CAP_BUTT:
+    case BasicStroke.CAP_BUTT:
       this.context.lineCap = "butt";
       break;
-    case java.awt.BasicStroke.CAP_ROUND:
+    case BasicStroke.CAP_ROUND:
       this.context.lineCap = "round";
       break;
-    case java.awt.BasicStroke.CAP_SQUARE:
+    case BasicStroke.CAP_SQUARE:
       this.context.lineCap = "square";
       break;
   }

@@ -386,14 +386,14 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
       var scale = canvas.width / image.width;
       g2D.scale(scale, scale);
       // Draw a scale distance line
-      g2D.setStroke(new java.awt.BasicStroke(5 / scale,
-          java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
+      g2D.setStroke(new BasicStroke(5 / scale,
+          BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
       var scaleDistancePoints = this.controller.getScaleDistancePoints();
       g2D.draw(new Line2D.Float(scaleDistancePoints [0][0], scaleDistancePoints [0][1],
                                               scaleDistancePoints [1][0], scaleDistancePoints [1][1]));
       // Draw start point line
-      g2D.setStroke(new java.awt.BasicStroke(1 / scale,
-          java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
+      g2D.setStroke(new BasicStroke(1 / scale,
+          BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
       var angle = Math.atan2(scaleDistancePoints [1][1] - scaleDistancePoints [0][1],
                              scaleDistancePoints [1][0] - scaleDistancePoints [0][0]);
       var oldTransform2 = g2D.getTransform();
@@ -537,8 +537,8 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
           originRadius * 2, originRadius * 2));
 
       // Draw a cross
-      g2D.setStroke(new java.awt.BasicStroke(1 / scale,
-          java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL));
+      g2D.setStroke(new BasicStroke(1 / scale,
+          BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
       g2D.draw(new Line2D.Double(8 / scale, 0, -8 / scale, 0));
       g2D.draw(new Line2D.Double(0, 8 / scale, 0, -8 / scale));
       g2D.setTransform(oldTransform);
@@ -3678,7 +3678,7 @@ JSViewFactory.prototype.createPolylineView = function(preferences, controller) {
               if (arrowStyle != null) {
                 var g2D = new Graphics2D(canvas);
                 g2D.scale(canvas.width / iconWidth, canvas.width / iconWidth);
-                g2D.setStroke(new java.awt.BasicStroke(2));
+                g2D.setStroke(new BasicStroke(2));
                 g2D.draw(new Line2D.Float(6, 8, iconWidth - 6, 8));
                 switch (arrowStyle.startStyle) {
                   case Polyline.ArrowStyle.DISC :

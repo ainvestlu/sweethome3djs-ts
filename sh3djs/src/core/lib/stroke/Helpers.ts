@@ -27,7 +27,7 @@
  * The helpers of the Pisces stroker: the roots of quadratic and cubic polynomials, the subdivision of quadratic and cubic curves, and a few array
  * and length functions. The arithmetic is double, as stroke.min.js's (ruling L2-C), where Java's is float.
  */
-namespace sun.java2d.pisces.Helpers {
+namespace StrokeHelpers {
     /** Tells whether <code>y</code> is within <code>err</code> of <code>x</code>. */
     export function within(x: number, y: number, err: number): boolean {
         const d = y - x;

@@ -209,10 +209,11 @@ test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D i
       area: typeof read('Area'),
       curve: typeof read('AreaCurve'),
       internalError: typeof read('GeomInternalError'),
-      geomNamespace: typeof java === 'object' && java !== null && Reflect.has(java, 'geom'),
+      awtNamespace: typeof java === 'object' && java !== null && Reflect.has(java, 'awt'),
+      sunNamespace: typeof read('sun'),
     };
   });
-  expect(names).toEqual({ canvasPathWorks: true, different: true, oursIsFunction: true, area: 'function', curve: 'function', internalError: 'function', geomNamespace: false });
+  expect(names).toEqual({ canvasPathWorks: true, different: true, oursIsFunction: true, area: 'function', curve: 'function', internalError: 'function', awtNamespace: false, sunNamespace: 'undefined' });
 });
 
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at

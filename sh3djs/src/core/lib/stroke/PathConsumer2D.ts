@@ -27,24 +27,22 @@
  * The consumer of a path given as segments (Java's <code>sun.awt.geom.PathConsumer2D</code>, without <code>getNativeConsumer</code>, which
  * nothing here uses): the stroker and the dasher read and write one.
  */
-namespace sun.awt.geom {
-    export interface PathConsumer2D {
-        /** Starts a new subpath at (x0, y0). */
-        moveTo(x0: number, y0: number): void;
+interface PathConsumer2D {
+    /** Starts a new subpath at (x0, y0). */
+    moveTo(x0: number, y0: number): void;
 
-        /** Adds a line segment to (x1, y1). */
-        lineTo(x1: number, y1: number): void;
+    /** Adds a line segment to (x1, y1). */
+    lineTo(x1: number, y1: number): void;
 
-        /** Adds a quadratic curve to (x2, y2) with the control point (x1, y1). */
-        quadTo(x1: number, y1: number, x2: number, y2: number): void;
+    /** Adds a quadratic curve to (x2, y2) with the control point (x1, y1). */
+    quadTo(x1: number, y1: number, x2: number, y2: number): void;
 
-        /** Adds a cubic curve to (x3, y3) with the control points (x1, y1) and (x2, y2). */
-        curveTo(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
+    /** Adds a cubic curve to (x3, y3) with the control points (x1, y1) and (x2, y2). */
+    curveTo(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void;
 
-        /** Closes the current subpath. */
-        closePath(): void;
+    /** Closes the current subpath. */
+    closePath(): void;
 
-        /** Tells that the path is complete. */
-        pathDone(): void;
-    }
+    /** Tells that the path is complete. */
+    pathDone(): void;
 }

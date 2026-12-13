@@ -735,7 +735,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     /** Returns the shape matching this polyline: its path stroked at its thickness. */
     private getShape(): Shape {
         if (this.shapeCache == null) {
-            this.shapeCache = new java.awt.BasicStroke(this.thickness).createStrokedShape(this.getPolylinePath());
+            this.shapeCache = new BasicStroke(this.thickness).createStrokedShape(this.getPolylinePath());
         }
         return this.shapeCache;
     }

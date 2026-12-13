@@ -71,7 +71,7 @@
     "src/core/lib/stroke/PathConsumer2D.ts",
     "src/core/lib/stroke/Stroke.ts",
     "src/core/lib/stroke/Helpers.ts",
-    "src/core/lib/stroke/Curve.ts",
+    "src/core/lib/stroke/StrokeCurve.ts",
     "src/core/lib/stroke/Stroker.ts",
     "src/core/lib/stroke/Dasher.ts",
     "src/core/lib/stroke/BasicStroke.ts",

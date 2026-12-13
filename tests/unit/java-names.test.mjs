@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -167,16 +167,28 @@ test('after the geometry family\'s rename no flattened name collides; the check 
   assert.deepEqual(names, []);
   assert.deepEqual(flattenedNameCollisions(undefined, { ...TS_NAMES, ...RULED_NAMES }), []);
   assert.deepEqual(Object.values(RULED_NAMES).sort(), ['AreaCurve', 'GeomInternalError', 'GeomPath2D', 'StrokeCurve', 'StrokeHelpers']);
-  // a stroke class given the DOM's name or a browser global's name is found
-  const clashes = flattenedNameCollisions(undefined, { ...TS_NAMES, 'sun.java2d.pisces.Curve': 'Path2D', 'sun.java2d.pisces.Dasher': 'InternalError' });
-  assert.deepEqual(clashes.map((c) => c.name), ['InternalError', 'Path2D']);
-  // two classes of two families that end with one name are two declarations, whichever family's name came last in the table
+  // a stroke class given the DOM's name or a browser global's name is found (a scratch tree: the real classes have their own names)
+  const dir = scratch({ 'sh3djs/src/core/lib/stroke/X.ts': 'class Path2D {}\nclass InternalError {}\n' });
+  symlinkSync(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(dir, 'node_modules'));
+  let clashes;
+  try {
+    clashes = flattenedNameCollisions(dir);
+    assert.deepEqual(clashes.map((c) => c.name), ['InternalError', 'Path2D']);
+  // two classes of two families that end with one name are two declarations
   for (const name of ['Area', 'AreaCurve']) {
-    const twice = flattenedNameCollisions(undefined, { ...TS_NAMES, 'sun.java2d.pisces.Curve': name });
-    assert.deepEqual(twice.map((c) => [c.name, c.where]), [[name, ['another flattened name']]]);
+    const both = scratch({ 'sh3djs/src/core/lib/geom/A.ts': `class ${name} {}\n`, 'sh3djs/src/core/lib/stroke/B.ts': `class ${name} {}\n` });
+    try {
+      symlinkSync(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(both, 'node_modules'));
+      assert.deepEqual(flattenedNameCollisions(both).map((c) => [c.name, c.where]), [[name, ['another flattened name']]]);
+    } finally {
+      rmSync(both, { recursive: true });
+    }
   }
   assert.deepEqual(clashes.find((c) => c.name === 'Path2D').where, ['lib.dom.d.ts', 'lib.webworker.d.ts']);
   assert.deepEqual(clashes.find((c) => c.name === 'InternalError').where, ['a browser global']);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
   const cli = spawnSync(process.execPath, [SCRIPT, '--collisions'], { encoding: 'utf8' });
   assert.equal(cli.status, 0);
   assert.deepEqual(cli.stdout.trim().split('\n').filter(Boolean).map((l) => l.split(':')[0]), names);

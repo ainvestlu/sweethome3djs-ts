@@ -74,8 +74,8 @@ const MAX_DEPTH = 16;
  */
 export const TS_NAMES = {
   'java.awt.Shape': 'Shape',
-  'java.awt.Stroke': 'java.awt.Stroke',
-  'java.awt.BasicStroke': 'java.awt.BasicStroke',
+  'java.awt.Stroke': 'Stroke',
+  'java.awt.BasicStroke': 'BasicStroke',
   'java.awt.geom.Arc2D': 'Arc2D',
   'java.awt.geom.ArcIterator': 'ArcIterator',
   'java.awt.geom.Area': 'Area',
@@ -107,9 +107,9 @@ export const TS_NAMES = {
   'sun.awt.geom.Order1': 'Order1',
   'sun.awt.geom.Order2': 'Order2',
   'sun.awt.geom.Order3': 'Order3',
-  'sun.java2d.pisces.Curve': 'sun.java2d.pisces.Curve',
-  'sun.java2d.pisces.Dasher': 'sun.java2d.pisces.Dasher',
-  'sun.java2d.pisces.Stroker': 'sun.java2d.pisces.Stroker',
+  'sun.java2d.pisces.Curve': 'StrokeCurve',
+  'sun.java2d.pisces.Dasher': 'Dasher',
+  'sun.java2d.pisces.Stroker': 'Stroker',
   'java.lang.InternalError': 'GeomInternalError',
   'java.math.BigDecimal': 'java.math.BigDecimal',
   'java.math.RoundingMode': 'java.math.RoundingMode',
@@ -122,8 +122,8 @@ export const TS_NAMES = {
   'javax.swing.undo.UndoableEditSupport': 'javax.swing.undo.UndoableEditSupport',
   'javax.swing.event.UndoableEditEvent': 'javax.swing.event.UndoableEditEvent',
   'javax.swing.event.UndoableEditListener': 'javax.swing.event.UndoableEditListener',
-  'sun.java2d.pisces.Helpers': 'sun.java2d.pisces.Helpers',
-  'sun.awt.geom.PathConsumer2D': 'sun.awt.geom.PathConsumer2D',
+  'sun.java2d.pisces.Helpers': 'StrokeHelpers',
+  'sun.awt.geom.PathConsumer2D': 'PathConsumer2D',
 };
 
 /** The TS name of a Java qualified name: the table's entry, else the name itself (a class the table does not list). */
