@@ -152,12 +152,12 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2052,
-    "callsDefect": 1,
+    "callsMatched": 2050,
+    "callsDefect": 0,
     "callsUnverified": 61,
     "callsByName": 148,
     "defects": 0,
-    "defectsNotLive": 1,
+    "defectsNotLive": 0,
     "unverifiedLive": 61,
     "unverifiedResolved": 61
   },
@@ -165,9 +165,7 @@
     "keptWithoutTs": [],
     "tsWithoutKept": []
   },
-  "defects": [
-    {"kind":"call","file":"sh3djs/src/viewHome.js","function":"HomePreviewComponent","call":"new HomeController3D(home,previewComponent.preferences)","occurrence":1,"detail":"branch 2 stands for overload 1, which does not take these arguments; arguments: (?, ?)","live":false}
-  ],
+  "defects": [],
   "unverified": [
     {"file":"sh3djs/src/DefaultTexturesCatalog.js","function":"DefaultTexturesCatalog.prototype.readTexture","call":"new CatalogTexture(id,name,image,width,height,creator)","occurrence":1,"detail":"branches 1, 2 may take it; arguments: (string, ?, ?, number, number, string)","resolved":"name is CoreTools.getStringFromKey (a string, the call returns null first when it throws); image is getContent (DefaultTexturesCatalog.js:184-204), URLContent.fromURL, a Content: branch 2, CatalogTexture(String id, String name, Content image, float, float, String creator)"},
     {"file":"sh3djs/src/DimensionLine3D.js","function":"DimensionLine3D.prototype.update","call":"home.addPropertyChangeListener(\"CAMERA\",this.homeCameraListener)","occurrence":1,"detail":"the receiver has no known type; addPropertyChangeListener dispatches in model.HomeObject, viewcontroller.AbstractPhotoController, viewcontroller.BaseboardChoiceController, viewcontroller.HomeController3D.TopCameraState, viewcontroller.ModelMaterialsController, viewcontroller.ObserverCameraController, viewcontroller.TextureChoiceController, viewcontroller.UserPreferencesController, viewcontroller.VideoController, viewcontroller.WizardController, viewcontroller.WizardController.WizardControllerStepState, viewcontroller.CompassController, viewcontroller.DimensionLineController, viewcontroller.Home3DAttributesController, viewcontroller.HomeFurnitureController, viewcontroller.LabelController, viewcontroller.LevelController, viewcontroller.PageSetupController, viewcontroller.PolylineController, viewcontroller.RoomController, viewcontroller.WallController, model.Home, viewcontroller.PlanController: matched, matched, matched, defect, matched, matched, matched, matched, matched, matched, defect, matched, matched, matched, matched, matched, matched, matched, matched, matched, matched, matched, matched; arguments: (string, function)","resolved":"the receiver is a Home (home = this.getHome(), DimensionLine3D.js:181, Object3DBranch.js:52): Home.addPropertyChangeListener / removePropertyChangeListener(String, PropertyChangeListener) (Home.ts:2080, 2089)"},
@@ -1070,7 +1068,7 @@
       {"id":"getNumericProperty(java.lang.String)","kind":"method","access":"public","line":1852,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setProperty(java.lang.String,java.lang.String)","kind":"method","access":"public","line":1877,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getPropertyNames()","kind":"method","access":"public","line":1896,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"addPropertyChangeListener(java.lang.String,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":1908,"adapter":"kept","scope":"wave1","ts":"method","calls":28,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home.addPropertyChangeListener(String, listener) hears that property until removePropertyChangeListener(String, listener)"}]},
+      {"id":"addPropertyChangeListener(java.lang.String,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":1908,"adapter":"kept","scope":"wave1","ts":"method","calls":26,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home.addPropertyChangeListener(String, listener) hears that property until removePropertyChangeListener(String, listener)"}]},
       {"id":"removePropertyChangeListener(java.lang.String,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":1916,"adapter":"kept","scope":"wave1","ts":"method","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home.addPropertyChangeListener(String, listener) hears that property until removePropertyChangeListener(String, listener)"}]},
       {"id":"isBasePlanLocked()","kind":"method","access":"public","line":1925,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setBasePlanLocked(boolean)","kind":"method","access":"public","line":1934,"adapter":"kept","scope":"later","ts":"method","calls":0},
