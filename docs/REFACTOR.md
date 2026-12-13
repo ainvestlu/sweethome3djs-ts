@@ -2203,6 +2203,38 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   differences above into numbered defects. Cost: none, a record.
 
 
+- **L2-T3-1 (L2-X4), a member nothing reaches is not ported, nor a dead branch of a member that is.** Searched in the core, the page,
+  `SvgPathParser.ts` and the JDK sources later tasks port (Area, AreaOp, Crossings, Edge, CurveLink, ChainEnd, jdk8 `BasicStroke` and Pisces). Left
+  out: `Path2D.Double` and its iterators, `trimToSize`, the static `contains` and `intersects` over a `PathIterator`, `getBounds`, the
+  serialisation, `AffineTransform.createTransformedShape`; `Ellipse2D.Double`, the no-argument and `Rectangle2D` constructors of `Ellipse2D.Float`
+  and `Arc2D`, `setArcByCenter`, `setArcByTangent`, `setAngleStart/Extent` (every form), `setAngles`, the point getters and `hashCode`/`equals` of
+  both; `CubicCurve2D.Double`, `solveCubic`, the `Point2D` and array forms of `setCurve`, the `RectangularShape`-less accessors that call them;
+  `QuadCurve2D` itself (only its array statics and `solveQuadratic` stay), `RoundRectangle2D` and `QuadIterator`; `FlatteningPathIterator`'s
+  second constructor (a recursion limit) and its two accessors. In `Path2D.Float.pointCrossings` the `numTypes == 0` return is not written:
+  `contains` answers false below two segments before it calls. Cost if wrong: a later task that reaches one of them adds it with its fixture.
+- **L2-T3-2, `Path2D.Float` keeps its coordinates in a `Float32Array`,** so each store rounds to a float as Java's `(float)` does, and the iterators
+  copy or transform from it into the caller's array (a `Float32Array` for Java's `float[]`, a `number[]` for `double[]`). The constructor
+  capacities only size that array, and its growth policy (double, at least the need) is not Java's (an add of more than `Integer.MAX_VALUE`
+  cannot happen here): it cannot be seen, the 1500-segment and 5000-segment fixture lines grow every capacity from 0. `GeneralPath` is a subclass
+  with `Path2D.Float`'s constructors. Cost: none visible.
+- **L2-T3-3, the fixture is printed with the sin and cos intrinsics off** (`-XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_dsin,_dcos`, the
+  recipe of L1-T8-1; the command is in the fixture's header): Java's intrinsic `Math.sin` and `Math.cos` differ from V8's fdlibm in the last bit
+  on some inputs (one arc iterator line, extent 1e-5, showed it first). Cost: a browser's Java-less page uses V8's `Math`, which is what the
+  fixture now records.
+- **L2-T3-4, `Arc2D.normalizeDegrees` reduces with `%`** where Java uses `Math.IEEEremainder(angle, 360.0)` and then turns -180 into 180: the
+  remainder of `%` (exact, the sign of the dividend) is brought into [-180, 180] by one exact subtraction of 360, and -180 becomes 180. The two give the
+  same number for every input (the tie at 180 is the only place they could differ, and both end at 180); NaN and the infinities give NaN in both.
+  Played: 25 angles, among them 1e10, 1e300, 541, -541, 1260, 1620.5 and the ties. Cost: none known.
+- **L2-T3-5, `Arc2D`'s private `contains(x, y, w, h, origrect)`** passes the caller's `Rectangle2D` only to avoid building one; ours always builds
+  the `Rectangle2D.Double` of the four numbers (`intersectsLine` reads the same four values). Cost: one allocation.
+- **L2-T3-6, what the L2-E record of Task 3 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-shapes.test.mjs`: 478 of 2418 lines
+  differ, the list in the task's workspace; it never fails): geom.js keeps the coordinates of `Path2D.Float`, `Ellipse2D.Float`,
+  `Arc2D.Float` and `CubicCurve2D.Float` as doubles where Java rounds each to a float (the float reads agree, the double reads show the extra
+  digits: it is most of the iterator, append, copy, transform, flatten, ellipse, arc and cubic lines), its `getBounds2D` answers a
+  `Rectangle2D.Float` where JDK 21 answers a `Rectangle2D.Double` (all of `path-state` and `path-bounds`), and a few hit-test lines differ
+  where the unrounded coordinates flip a crossing. No line differs by a thrown exception. The `quad-statics` lines agree (0 of 14). Task 6 turns
+  these into numbered defects. Cost: none, a record.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

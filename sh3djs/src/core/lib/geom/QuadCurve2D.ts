@@ -24,8 +24,9 @@
  */
 // java.awt.geom.QuadCurve2D: our TypeScript port of OpenJDK 21's class for sweethome3djs-ts (libraries wave, plan 2; the reference is tests/unit/fixtures/geom/).
 /**
- * A quadratic curve segment. Only the quadratic solver that the curves of sun.awt.geom call is written here; the class itself, with the
- * curve's shape, belongs to the next task of the plan (Task 3) and replaces this file, keeping the solver as it is.
+ * A quadratic curve segment. Only the statics that the path iterators call are written: the quadratic solver of the curves of sun.awt.geom, and the
+ * flatness and the subdivision of a curve held in an array, which <code>FlatteningPathIterator</code> uses. The class itself, with its
+ * <code>Float</code> and <code>Double</code> forms, is not written: nothing makes a quadratic curve.
  */
 namespace java.awt.geom {
     export abstract class QuadCurve2D {
@@ -61,6 +62,42 @@ namespace java.awt.geom {
                 }
             }
             return roots;
+        }
+
+        /** Returns the square of the flatness of the curve whose points are at <code>offset</code> of <code>coords</code>: the end points, then the control point. */
+        public static getFlatnessSq(coords: number[], offset: number): number {
+            return Line2D.ptSegDistSq(coords[offset + 0], coords[offset + 1], coords[offset + 4], coords[offset + 5], coords[offset + 2], coords[offset + 3]);
+        }
+
+        /**
+         * Subdivides the curve at <code>srcoff</code> of <code>src</code> into the curves stored at <code>leftoff</code> of <code>left</code> and at
+         * <code>rightoff</code> of <code>right</code>; the arrays may be the same, the source being read before anything is written.
+         */
+        public static subdivide(src: number[], srcoff: number, left: number[], leftoff: number, right: number[], rightoff: number): void {
+            let x1 = src[srcoff + 0];
+            let y1 = src[srcoff + 1];
+            let ctrlx = src[srcoff + 2];
+            let ctrly = src[srcoff + 3];
+            let x2 = src[srcoff + 4];
+            let y2 = src[srcoff + 5];
+            left[leftoff + 0] = x1;
+            left[leftoff + 1] = y1;
+            right[rightoff + 4] = x2;
+            right[rightoff + 5] = y2;
+            x1 = (x1 + ctrlx) / 2.0;
+            y1 = (y1 + ctrly) / 2.0;
+            x2 = (x2 + ctrlx) / 2.0;
+            y2 = (y2 + ctrly) / 2.0;
+            ctrlx = (x1 + x2) / 2.0;
+            ctrly = (y1 + y2) / 2.0;
+            left[leftoff + 2] = x1;
+            left[leftoff + 3] = y1;
+            left[leftoff + 4] = ctrlx;
+            left[leftoff + 5] = ctrly;
+            right[rightoff + 0] = ctrlx;
+            right[rightoff + 1] = ctrly;
+            right[rightoff + 2] = x2;
+            right[rightoff + 3] = y2;
         }
     }
 }
