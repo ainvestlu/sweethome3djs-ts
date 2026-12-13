@@ -375,7 +375,7 @@ method stored in a variable or passed as a callback, the listeners the core call
 at run time other than the actions (none found in the shipped JS). Other limits: private members are not in the inventory (their
 calls are still checked against the TS); the viewer-only rules of the adapter are ignored (another build); types outside the core
 (Java 3D, the browser) are compared by name only; `java.awt.geom` and `java.awt.BasicStroke` are in the core (`lib/geom/`, `lib/stroke/`) but outside the Java
-signature inventory (they are checked against OpenJDK's output, docs/TESTING.md, "Libraries").
+signature inventory (the geom classes are checked against OpenJDK 21's output, the stroke against the old script's, ruling L2-C; docs/TESTING.md, "Libraries").
 
 ## Refactored overload families
 
