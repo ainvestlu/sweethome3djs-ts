@@ -374,7 +374,8 @@ Refactored functions (stage 2) are matched as "Refactored overload families" bel
 method stored in a variable or passed as a callback, the listeners the core calls back); calls whose method name is computed
 at run time other than the actions (none found in the shipped JS). Other limits: private members are not in the inventory (their
 calls are still checked against the TS); the viewer-only rules of the adapter are ignored (another build); types outside the core
-(Java 3D, `java.awt.geom`, the browser) are compared by name only.
+(Java 3D, the browser) are compared by name only; `java.awt.geom` and `java.awt.BasicStroke` are in the core (`lib/geom/`, `lib/stroke/`) but outside the Java
+signature inventory (they are checked against OpenJDK's output, docs/TESTING.md, "Libraries").
 
 ## Refactored overload families
 

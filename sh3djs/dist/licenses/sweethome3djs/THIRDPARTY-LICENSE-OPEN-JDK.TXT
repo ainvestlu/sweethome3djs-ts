@@ -1,5 +1,3 @@
-(Since libraries wave plan 2 the scripts named below as geom.js, stroke.min.js and swingundo.js no longer ship. Their replacements, our own TypeScript ports
-of the same OpenJDK packages in sh3djs/src/core/lib/geom/, lib/stroke/ and lib/undo/, ship inside sweethome3d.min.js: the provisions below apply to them.)
 The following additional provisions apply to src/core.js, src/graphics2d.js,
 lib/stroke.min.js, lib/generated/geom.js and lib/generated/swingundo.js 
 
