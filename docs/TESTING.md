@@ -193,16 +193,16 @@ for-each's array or index), by the `<localN>` printed.
 
 The libraries that used to be vendored (JSweet conversions of Java, JavaScript ports) are rewritten as our own TypeScript, one
 folder per library under `sh3djs/src/core/lib/<library>/`, one public class or interface per file in the namespace Java gives it.
-Libraries wave, plan 1 (2026-12-12 to 2026-12-13) did six: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`), `xml/`, `zip/`, `decimal/`, `vecmath/` and `svgpath/` (docs/FORK.md, "Our own libraries"); 36 files, each at 100 % in the coverage record. `npm test` ran 4272 tests at its close; `sh3djs/lib/vendor/geom.js` and `sh3djs/lib/stroke.min.js` are the vendored scripts left (plan 2). A library holds only the
-members the core and the page code reach, nothing more (no dead code), and no code of the original: it is written from the documented
-behaviour and checked against the reference.
+Libraries wave, plan 1 (2026-12-12 to 2026-12-13) did six: `undo/` (`javax.swing.undo` and `javax.swing.event.UndoableEdit*`, which replaced `swingundo.js`), `xml/`, `zip/`, `decimal/`, `vecmath/` and `svgpath/` (docs/FORK.md, "Our own libraries"); 36 files, each at 100 % in the coverage record. `npm test` ran 4272 tests at its close; plan 2 did `geom/` and `stroke/` (below), and no vendored script is left. A library holds only the
+members the core and the page code reach, nothing more (no dead code). The plan-1 libraries hold no code of the original: they are written from
+the documented behaviour and checked against the reference. `geom/` and `stroke/` are ports of OpenJDK's files and keep their licence headers.
 
 **`geom/` and `stroke/` (libraries wave plan 2, switched at Task 6, 2026-12-13).** `java.awt.geom` and `BasicStroke` with the Pisces stroker are
 our TypeScript in `sh3djs/src/core/lib/geom/` and `lib/stroke/`, compiled with the core (`tsconfig.core.json`) and tested through `loadCore()`;
 `geom.js` and `stroke.min.js` are deleted, and with them the staging (`tsconfig.geom.json`, `geom-globals.d.ts`, `support/geom.mjs`, `loadOldGeom`).
 Fixtures: `tests/unit/fixtures/geom/*.txt` (OpenJDK 21's output; their "#" lines hold the program) and `tests/unit/fixtures/stroke/strokes.txt`
-(the old script's output; it can be regenerated only in a checkout of 52deb7c, `git worktree add <dir> 52deb7c` and `npm ci`, by running its "#" program there and copying the result back). Defects 594 to 596 of the switch:
-`tests/unit/core/lib/stroke.test.mjs` (594) and `tests/unit/core/lib/switch-defects.test.mjs` (595, 596). Base classes:
+(the old script's output; its header gives the command: the four files it reads are taken from commit 52deb7c with `git archive`, no worktree and no `npm ci`). Defects of the switch:
+`tests/unit/core/lib/stroke.test.mjs` (593, 594) and `tests/unit/core/lib/switch-defects.test.mjs` (595 to 600). Base classes:
 `tests/unit/fixtures/geom/base.txt` and `tests/unit/core/lib/geom-base.test.mjs`.
 
 Adding a library:

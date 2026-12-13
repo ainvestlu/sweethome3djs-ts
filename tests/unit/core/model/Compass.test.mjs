@@ -4,7 +4,7 @@
 // and its superclass HomeObject.java at bb90e71, cited HO:<line>. The values marked "printed by OpenJDK 21" were checked by running
 // Compass.java and HomeObject.java of bb90e71 (Ruling L). Java computes the corner points in floats where the JS edition computes in
 // doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below). Since defects 114 and 115 (plan 4)
-// the corner and the points are floats too; geom.js's rectangle iterator still adds the side to the corner in doubles, where Java's adds
+// the corner and the points are floats too; before the switch geom.js's rectangle iterator added the side to the corner in doubles, where Java's adds
 // floats, which the 1E-5 covers. Since defect 172 (plan 4, Task 5's fix round) the points are Java's to the bit, and the 1E-5 is kept.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -288,7 +288,7 @@ test('Compass\'s disc starts at the float corner Java computes (defect 114)', ()
 test('Compass.getPoints starts at the float corner Java computes and rounds each point to a float (defect 115)', () => {
   // CO:259-277: Rectangle2D.Float(getX() - getDiameter() / 2, getY() - getDiameter() / 2, ...), float differences, and each point
   // read with currentSegment(float[]), a float. Printed by OpenJDK 21 (the 1E-5 of closeTo covers java.awt.geom.RectIterator's float
-  // sums x + w and y + h, which geom.js computes in doubles): the compass at (-310.21677f, 99.42419f), 147.54494f wide, north 4.240327f:
+  // sums x + w and y + h, which geom.js computed in doubles before the switch): the compass at (-310.21677f, 99.42419f), 147.54494f wide, north 4.240327f:
   // [[-342.37482, 198.67444], [-409.46704, 67.26612], [-278.05872, 0.17392308], [-210.9665, 131.58224]]; the compass at
   // (-408.98062f, -55.12949f), 133.33665f wide, north 1.429755f: [[-352.34613, -130.50766], [-333.60245, 1.5049604],
   // [-465.61508, 20.248655], [-484.3588, -111.76397]]

@@ -2072,7 +2072,7 @@ The rulings made writing the plan (each can be undone), copied from it, then the
   (defect 591) uses it too. Cost if wrong: one small member.
 - **L1-T8-2, the arc port stays in `lib/svgpath`.** `ArcIterator`, `AffineTransform.getRotateInstance` and `Path2D.Float.append` of
   OpenJDK 21 are ported inside `SvgPathParser`, because bit-exactness needs them today and the vendored `geom.js` is replaced by plan 2
-  anyway. Cost if wrong: one move in plan 2 (carried below).
+  anyway. Cost if wrong: one move in plan 2 (carried below). *Closed by plan 2, Task 6 (L2-T6-7): `SvgPathParser` calls our `Arc2D.Double`.*
 - **L1-T8-3, defect 586 re-based.** 586 is kept and re-based on its own cause, the vendored arc code's start-point noise (9 of the 64
   absolute-arc rows, no catalogue shape), tested through `getShape` on those fixture rows and described as exact in Node only (L1-T8-1);
   the catalogue's arc bits belong to 585. Why: a real, distinct cause, and the numbering stays contiguous. Cost if wrong: a defect number
@@ -2136,6 +2136,22 @@ by our own strict TypeScript (plan `docs/superpowers/plans/2026-12-13-libraries-
 `LineIterator`, `IllegalPathStateException`), 10 files in `sh3djs/src/core/lib/geom/`, at 100 % in the
 record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 sections, bit-exact; the fix round of 2026-12-13 removed the members nothing reaches, L2-T1-6). Task 5 (2026-12-13): `BasicStroke` and the Pisces stroker (`Stroke`, `PathConsumer2D`, `Helpers`, `Curve`, `Stroker`, `Dasher`, `BasicStroke`), 7 files in `sh3djs/src/core/lib/stroke/`, staged with the geom classes and at 100 % in the record, tested bit for bit against `stroke.min.js` (`tests/unit/fixtures/stroke/strokes.txt`, a Node program in its `#` lines that runs the old scripts in a vm context; ruling L2-C).
 
+**Closed (2026-12-13).** Plan 2 is done: `sh3djs/lib/vendor/` and `sh3djs/lib/stroke.min.js` are gone and no vendored script is left. Tasks 1 to 5 ported
+`java.awt.geom` (`Shape`, `PathIterator`, `Point2D`, `AffineTransform`, `Rectangle2D`, `Line2D`, the curves, `Path2D`, the ellipses and arcs, `Area`)
+and the stroke (`BasicStroke`, the Pisces stroker) into `sh3djs/src/core/lib/geom/` and `lib/stroke/` (40 files), each pinned bit for bit by a fixture
+(OpenJDK 21 for the geom classes; for the stroke the old script's output, ruling L2-C); Task 6 switched the core and the page to them and deleted
+`geom.js`, `stroke.min.js` and the staging (defects 594 to 600, `docs/FORK.md`); Task 7 is the final review (whole branch: 0 Critical, 1 Important,
+12 Minor) and its fix wave: the regeneration recipes of `geom/base.txt` and `stroke/strokes.txt` (each regenerated to the same bytes from the text of its header),
+the dead staging of `strict-check.mjs` and `geom-base.test.mjs`, the stale present tense in the core, tests and docs, the licence text back to verbatim
+(`docs/FORK.md` holds the note), the e2e fixture's README. No defect came out of the fix wave (defects 16 to 600 in all). Figures after the last fix: `npm test` 4 415 tests, 0 failing;
+coverage record 187 files (147 at plan 1's close, +40 geom and stroke files, each at 100 % lines and functions, `emitted` branches apart); `any` 0;
+`sh3djs/dist` 507 files and 8 771 067 bytes (509 and 9 037 089 at plan 1's close: `lib/geom.min.js` and `lib/stroke.min.js` are gone, the core grew);
+`npm run e2e` 11. Left on the record: (a) `npm test` was red at 2f2e136 and a163dee (the fix round's intermediate commits), so those two are not bisectable;
+(b) several plan commits carry the trailer "Claude Sonnet 5.5" (620dadf, cd23af1, c5e140b, d14e174, b09e1bc): history is not rewritten; (c) Task 6 Step 4's grep
+`grep -rl 'geom.min.js\|stroke.min.js' sh3djs/dist dev bin tests` is not empty and need not be: it prints the licence text, which names the old scripts and is kept
+verbatim, and `strokes.txt`, whose header names the script it was printed from. The `L2-X` numbers of this section (`L2-X1`, `L2-X2`, ...) are REFACTOR's own, not the
+ledger's of the same number.
+
 ### Rulings of the libraries wave, plan 2
 
 - **L2-A, staging.** Until Task 6 the new classes are compiled alone by `sh3djs/tsconfig.geom.json` and loaded by
@@ -2194,12 +2210,12 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   nobody parses.
 - **L2-T2-5, `Curve.ulp` is a `DataView` implementation** on one module-level buffer (`Math.ulp` does not exist in JavaScript), checked against Java
   for 0, subnormals, powers of two and the largest double. Cost: none known.
-- **L2-T2-6, what the L2-E record of Task 2 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-curve.test.mjs`: 558 of 5162 lines
+- **L2-T2-6, what the L2-E record of Task 2 shows** (recorded before the switch, with a harness since deleted: 558 of 5162 lines
   differ, the list in the task's workspace): geom.js has no `accumulateExtremaBounds*` (495 lines); its `fairlyClose` tolerance is `1.0E-10`
   where JDK 21 has `1E-8` (the 38 `compareTo` and 22 `curve-refine-close` lines); it has no `isFinite(y1)` return in `compareTo`, so it never
   leaves its search for a curve ending at Infinity (compareTo-errors lines 12 and 13, the two Infinity cases, are not run on it; line 11 runs and
   differs by the `fairlyClose` tolerance, 3 of 13 lines in all). Its solver (0 of 137 lines), its path crossings (0 of 46) and its exceptions (`InternalError` and `IllegalPathStateException`, same
-  classes and messages) agree with Java once the harness gives it arrays it recognises (`Symbol.hasInstance` of its realm's `Array`),
+  classes and messages) agreed with Java in that harness once it gave it arrays it recognises (`Symbol.hasInstance` of its realm's `Array`),
   `currentSegment$double_A`, and reads the exception class with `javaClassOf` (tests/unit/support/geom.mjs: the first `__classes` entry that is
   not a generic base, because geom.js's lists order the classes differently from ours). Task 6 turns the differences above into numbered
   defects. Cost: none, a record.
@@ -2229,7 +2245,7 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   Played: 25 angles, among them 1e10, 1e300, 541, -541, 1260, 1620.5 and the ties. Cost: none known.
 - **L2-T3-5, `Arc2D`'s private `contains(x, y, w, h, origrect)`** passes the caller's `Rectangle2D` only to avoid building one; ours always builds
   the `Rectangle2D.Double` of the four numbers (`intersectsLine` reads the same four values). Cost: one allocation.
-- **L2-T3-6, what the L2-E record of Task 3 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-shapes.test.mjs`: 478 of 2418 lines
+- **L2-T3-6, what the L2-E record of Task 3 shows** (recorded before the switch, with a harness since deleted, as `L2E_OUT=<file> node --test tests/unit/core/lib/geom-shapes.test.mjs`: 478 of 2418 lines
   differ, the list in the task's workspace; it never fails). Three causes: (1) geom.js keeps the coordinates of `Path2D.Float`, `Ellipse2D.Float`,
   `Arc2D.Float` and `CubicCurve2D.Float` as doubles where Java rounds each to a float (the float reads agree, the double reads show the extra
   digits: most of the iterator, append, copy, transform, flatten, ellipse and cubic lines); (2) its `getBounds2D` answers a `Rectangle2D.Float`
@@ -2256,7 +2272,7 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   `if (false)` dumps); `Crossings`' `NonZero`, `findCrossings(PathIterator)`, the `accumulate*` path scanners and `print`. Cost if wrong: add the
   member, each is a few lines.
 - **L2-T4-2, `Area.getPathIterator(at, flatness)` uses Task 3's `FlatteningPathIterator`** (the ambient declaration of the staged build and the
-  stand-in test went with the merge of main, 2026-12-13); the flattened outlines of 18 shapes under two transforms and three flatness values are
+  stand-in test went with the merge of main, 2026-12-13); the flattened outlines of 20 shapes under two transforms and three flatness values are
   pinned in the fixture section `iterator-flat`, printed by OpenJDK 21. Cost if wrong: none, a test.
 - **L2-T4-3, `AreaOp`'s `InternalError("backstepping to … from …")` is not ported, as it cannot run (L2-T2-2).** Java throws it when a comparison
   leaves `yrange[1] <= yrange[0]` (AreaOp.java:303-306). At the start of a band `yrange[1] > yrange[0]`: the band's first edge has `yBot > y`, the
@@ -2297,7 +2313,7 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   `x`: the comparator is then inconsistent and the two sorts order the edges differently (155 of about 3 000 random NaN-`x` operations, from 32 edges
   on; one case in 4 000 makes Java throw `IllegalArgumentException: Comparison method violates its general contract!`, which ours never does).
   Cost if wrong: such outlines (a NaN coordinate in a plan) differ from Java's, and porting TimSort with its own Java-pinned tests is the fix.
-- **L2-T4-10, what the L2-E record of Task 4 shows** (`L2E_OUT=<file> node --test --test-name-pattern=L2-E tests/unit/core/lib/geom-area.test.mjs`:
+- **L2-T4-10, what the L2-E record of Task 4 shows** (recorded before the switch, with a harness since deleted, as `L2E_OUT=<file> node --test --test-name-pattern=L2-E tests/unit/core/lib/geom-area.test.mjs`:
   584 of 6584 lines differ, the list and the causes in the task's workspace, `task-4-l2e-differences.txt`): 531 lines come from `fairlyClose` (`1.0E-10`
   in geom.js, `1E-8` in JDK 21, the same finding as L2-T2-6: with it patched the record drops to 53 lines); 26 from `AreaOp.pruneEdges`, which
   returns its list of `Edge`s where Java returns an empty list when fewer than 2 edges remain (an area built on a NaN coordinate then holds an
@@ -2414,10 +2430,12 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
 - **L2-T6-1 (defect 594), the stroked outline is a `Path2D.Double`.** Task 5's port stored it in a `Path2D.Float`. JDK 21's `DMarlinRenderingEngine.createStrokedShape` and the old script both keep doubles, and a hit test at an edge showed it (1 042 of 60 000 adversarial cases). Task 5's fixture could not catch it: it prints the outline as float bits, so a float container and a double one print alike; the JDK 21 hit tests and an `instanceof Path2D.Double` assertion pin it now. Cost: `Path2D.Double` is a second copy of `Path2D.Float`'s body (about 200 lines) with `Float64Array` storage.
 - **L2-T6-2 (defects 595, 596), the reached causes of the Float shapes and the bounds.** Tight curve bounds and the float storage of the `Float` shapes. Cost: none beyond the tests.
 - **L2-T6-3, the `Path2DFloat` bridge stays.** Our `Path2D.Float.createTransformedShape` now rounds to floats as Java's, so the bridge's `createTransformedShape` is redundant, but removing it means rewriting its call sites in `Wall`, `Room`, `Compass`, `Polyline` and `PlanController` and its Java-derived tests; left for the page-code wave. Cost: a redundant bridge.
-- **L2-T6-4, `strokes.txt` is regenerable only in a checkout of 52deb7c.** Its "#" program loads the scripts deleted at the switch: `git worktree add <dir> 52deb7c`, `npm ci`, run it there and copy the result back. Cost: a fixture whose generator is in history.
-- **L2-T6-5 (defects 597 to 600), the L2-E causes the first Task 6 report called unreached were reached.** `fairlyClose` (the page's camera-body Area), `pruneEdges` on NaN (a room point from a home file), `toRadians` (`Arc2D.Double` at `PlanComponent.js:5710`) and `MAX_LINK_COUNT` (a large union); each has a JDK 21 test red on the old library. A polygon-only fuzz is no evidence about curve causes: the rest is argued from the code path (docs/FORK.md). Cost: none beyond the tests.
+- **L2-T6-4, `strokes.txt` is regenerated from four files of commit 52deb7c.** Its "#" program loads the scripts deleted at the switch: `git archive 52deb7c sh3djs/src/core.js sh3djs/lib/stroke.min.js sh3djs/lib/vendor/geom.js tests/unit/support/geom.mjs | tar -x -C <dir>`, then the command of its header with `<dir>` as the argument (no worktree, no `npm ci`; run in the fix wave: the same bytes). Cost: a fixture whose generator is in history.
+- **L2-T6-5 (defects 597 to 600), the L2-E causes the first Task 6 report called unreached were reached.** `fairlyClose` (the page's camera-body Area), `pruneEdges` on NaN (a room point from a home file), the degrees-to-radians conversion of the arcs (JDK 21's `Math.toRadians`; `Arc2D.Double` at `PlanComponent.js:5710`) and `MAX_LINK_COUNT` (a large union); each has a JDK 21 test red on the old library. A polygon-only fuzz is no evidence about curve causes: the rest is argued from the code path (docs/FORK.md). Cost: none beyond the tests.
 - **L2-T6-6, the history is not rewritten.** The fix for 594 could have been its own commit before the switch (the staged files existed); it stays in the switch commit, and the fix round's commits are separate. Cost: a larger switch commit.
-- **L2-X10/X12/X13 as the brief set them:** `SvgPathParser` uses our `Arc2D`, the mangled call is renamed, and `dist` is regenerated and committed.
+- **L2-T6-7, `SvgPathParser` uses our `Arc2D`** (closing L1-T8-2).
+- **L2-T6-8, the mangled call is renamed:** `transform$double_A$int$double_A$int$int` in `Path2DFloat.transformed` is `transform`.
+- **L2-T6-9, `dist` is regenerated and committed** with the switch.
 
 ## Next: carried from the viewcontroller wave
 
@@ -2428,7 +2446,7 @@ controllers), 14, 20-24, 27, 30-32, 36-38, 41, 42, 44, 46-59, 62, 64, 68-71, 75 
 are kept, since the other documents cite them; the line numbers of an open item are those of the tree at the wave's close (2026-12-07) unless the item says otherwise, so
 search for the text; a closed item keeps the lines of the plan that closed it (items 10, 11, 41 and 46 cite plan 2's and plan 3's lines, which later waves moved). No file is left (`npm run refactor:status`: 111 of 111 at stage 3): plan 4 took `PlanController` (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24, 38,
 41's three namespaces, 46's `PlanController` lines, 48, 59, 62, 64, 69, 71 and 75, and narrowed 42. Every controller, with its model floats, is done, and the audit pass ("The audit pass" above) closed the core's own items. What stays carried: page code (items 12, 13, 15-19, 25, 26, 28, 29, 33, 34, 39, 40, 43, 45, 60, 61, 65, 72-74), which waits for the page-code wave and Steps 2 and 3, the vendored libraries
-(item 66, `geom.js` and `stroke.min.js`: plan 2 of the libraries wave; items 35 and 63 were closed by plan 1), and item 67 (a Java identity hash's order, which a JS edition cannot reproduce: AP-A). Steps 2 and 3 are not part of this list.
+(no vendored library is left: items 35 and 63 were closed by libraries wave plan 1, item 66 and L1-T8-2 by plan 2, 2026-12-13; the next wave is the page-code wave), and item 67 (a Java identity hash's order, which a JS edition cannot reproduce: AP-A). **USER DECISION (2026-12-13):** the page-code wave renames the Java names (the `java.*` namespaces, `java.awt.geom.*`, `java.awt.BasicStroke`, the `java.lang`-style helpers of `core.js`, and the Java-style names the page calls) to plain TypeScript names; the Java-pinned tests keep naming the Java class they are checked against. The upstream header comments that still name `geom.js` and `stroke.js` (`Polyline3D.js:23-24`, `Object3DBranch.js:23`) go with that wave. Steps 2 and 3 are not part of this list.
 Items 1, 2, 4, 6, 10, 11, 14, 15, 17 and 18 are also under `docs/FORK.md`, "Findings left unfixed"; the others are recorded here and
 in the earlier carry lists below. The batch-4 list further down is kept as history: each of its items is marked done in plan 4, closed
 by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rulings: clones copy their fields and share nothing
@@ -2809,6 +2827,7 @@ dialogs are stubs: item 15)
     `java.lang.RuntimeException`, `java.util.NoSuchElementException`, `java.lang.Exception`), where the core's bridge (`core.js`, `NoSuchElementException`) lists `java.lang.Throwable`, `java.util.NoSuchElementException`,
     `java.lang.Object`. A catch that tests `instanceof` the bridge or the second class name does not see geom.js's; nothing in the core catches one today (found in Task 6's third re-review). The audit pass left them (AP-A: vendored code stays carried, P4-E): geom.js's
     exceptions are not built by the bridge.
+    *Closed by libraries wave plan 2 (2026-12-13, ruling L2-F): `geom.js` is deleted, and our iterators throw the `NoSuchElementException` that `javaException` makes.*
 67. *(Order of a Java identity hash.)* `FurnitureController`'s group edits iterate two groups in the order they were met, where Java's `HashMap` orders them by identity hash, which a JS edition cannot reproduce (V3-T5-3: 13 of 1100
     random mixes differ in exactly that order). Kept by a ruling; listed so a plan that writes a recorder or a diff against Java's order knows where it differs.
 68. *Closed in the audit pass, Task 3 (AP-T3-5 to AP-T3-8): (a) the hash tests of `BoxBounds`, `Transformation`, `HomeTexture` and `HomeMaterial`, and the `BackgroundImage` scale tests, compare the values OpenJDK 21 printed (`tests/unit/fixtures/model-float/java-output.txt`); (b) the six `DLC fresh` scenarios are set up with public setters, and item 50's probe calls `HomeEnvironment.getVideoHeight`; (c) 80 more pairs (680 in `property-names.txt`) are decided by `putAll`'s doubling, and the unmeasured tree arms are listed; (d) `FurnitureController.test.mjs` compares every scenario exactly except nine, which are named with the reason.* (Test debts of plan 3's reviews, no behaviour.) (a) Task 3: the expected values of the model-float tests are `Math.fround` of their inputs (no arithmetic), the hash tests assert float-twin equality, not Java-printed hashes, and the

@@ -165,7 +165,7 @@ names the input in warnings.
   zip normalizer), committed as source. It was taken from a fresh build of a copy of 6746b08 (`git archive` + symlinked
   `node_modules` and `.tools`) and is byte-identical to bb90e71's `sh3djs/dist/lib/resources/` (same git tree,
   `d4fcd2259692739d9073db740fb2eddcd49dd4c2`). The `.properties` files are no longer read by any build.
-- **Vendored libraries.** (As of 2026-11-22; on 2026-12-12 the libraries wave replaced `batik-svgpathparser.js` and `swingundo.js` by our own TypeScript, so `geom.js` alone remains in `lib/vendor/`.) `sh3djs/lib/vendor/` held the JavaScript of three JSweet "candies", moved (git mv) from
+- **Vendored libraries.** (As of 2026-11-22; on 2026-12-12 the libraries wave replaced `batik-svgpathparser.js` and `swingundo.js` by our own TypeScript, so `geom.js` alone remained in `lib/vendor/`, and plan 2 replaced it: no vendored script is left.) `sh3djs/lib/vendor/` held the JavaScript of three JSweet "candies", moved (git mv) from
   `sh3djs/lib/generated/`, unchanged since bb90e71. Each is the `bundle.js` of a jar that upstream bundled in
   `sh3djs/tools/JSweet/lib/`, byte for byte (`unzip -p <jar> META-INF/resources/webjars/<artifact>/<version>/bundle.js`):
 
@@ -179,9 +179,9 @@ names the input in warnings.
   are the ones upstream states for these files (`THIRDPARTY-LICENSE-OPEN-JDK.TXT` and `THIRDPARTY-LICENSE-BATIK.TXT` name them
   by their old paths, `lib/generated/...`; the licence texts are kept verbatim). J4TS, the JSweet project these candies come
   from, is Apache 2.0 (`THIRDPARTY-LICENSE-JSWEET.TXT`). The files themselves carry no notice; `geom.min.js` and
-  `swingundo.min.js` get `core.js`'s GPL header and `batik-svgpathparser.min.js` the Apache header, as upstream's build did.
+  `swingundo.min.js` got `core.js`'s GPL header and `batik-svgpathparser.min.js` the Apache header, as upstream's build did (the build no longer has a vendored branch).
 - **`sh3djs/lib/generated/` is gone** from git: `SweetHome3D.js` is a build intermediate in the scratch directory (identical to
-  6746b08's committed one, `cmp`), the three libraries were in `lib/vendor/` (today `geom.js` only).
+  6746b08's committed one, `cmp`), the three libraries were in `lib/vendor/` (`geom.js` was the last, deleted by plan 2).
 - **Licences shipped.** `sh3djs/dist/licenses/{sweethome3d,sweethome3djs}/` is new build output, a copy of `licenses/`.
 
 **Proof** (after `bin/build`):
@@ -8200,7 +8200,7 @@ Defect 593 (ruling L2-T5-11):
 - After: `Dasher` takes the whole turns but the first off the phase first (Marlin takes all of them; one less keeps every phase the UI can give, up to a dash offset of 100 %, bit-exact with the old script, whose walk can leave a dash of 7e-15 at 100 %; a 240-entry pattern with a phase just below the limit took 14.5 s to walk in the first fix), starts the pattern at 0 when the phase spans no fewer than 16 000 000 turns (or is NaN or infinite), and gives a segment, or a finite curve, that long (or NaN or infinite) as one piece (the last is ours, not Marlin's); every phase below 2 turns of the pattern (dash offsets up to 200 %, so every offset the UI gives, 0 to 100 %) is as before (0 of 6 424 random cases from 100 % to 200 %) and the fixture stays bit-exact. From 2 turns up, which only a home file can hold, the start of the pattern differs: at non-whole offsets the start phase, by at most about 12 ulps of the phase; at whole-number offsets, in about 18 % of cases (5 553 of 30 647), a dash or gap of about 1e-12 at the line's start appears or disappears (a dot with a round or square cap: 18 segments in the script against 24 in ours with a butt cap, 30 against 40 with a round cap, in L2-T5-11's example). A phase of 16 000 000 turns or more starts the pattern at 0, where the script walked it, and a NaN or infinite one terminates. A dashed curve with a NaN or infinite control point still throws a `TypeError`, as the script's does.
 - Proof: `stroke.test.mjs`, "a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)" (each case in a child process under a 30 s timeout; red before: the first case ran past 7 s and the test failed), "a long pattern with a phase just below the limit returns at once ..." (240 entries, 3 s bound; 14.5 s before), the two tests that pin `MAX_CYCLES` and its exclusive boundary, and "a dashed curve with a NaN or infinite control point throws a TypeError".
 
-### The switch to our geom and stroke classes (2026-12-13, libraries wave plan 2, Task 6; defects 594 to 596)
+### The switch to our geom and stroke classes (2026-12-13, libraries wave plan 2, Task 6; defects 594 to 600)
 
 Defect 594 (ruling L2-T6-1):
 - Java: OpenJDK 21's `DMarlinRenderingEngine.createStrokedShape` builds a `Path2D.Double`: the outline of a stroke keeps doubles.
@@ -8214,11 +8214,11 @@ Defect 596: `geom.js` kept the coordinates of the `Float` shapes (`Ellipse2D.Flo
 
 Defect 597 (fix round 1; ruling L2-T6-5): `Curve.fairlyClose`, which `Curve.compareTo` uses for two curves that are not lines, is `1.0E-10` in `geom.js` and `1E-8` in JDK 21. A polygon-only Area never reaches it (`Order1.compareTo` handles two lines itself), so the Task 6 fuzz of polygons proved nothing here. The page does reach it: `PlanComponent.js:304-308` builds `CAMERA_HUMAN_BODY` as the Area of three overlapping `Ellipse2D.Float`, and 12 of the 22 segments of its outline differ with the old tolerance (the Wall3D cut-out by overlapping round shapes also differs). Proof: "defect 597" in `switch-defects.test.mjs`: the 22 segments as OpenJDK 21 prints their bits.
 
-Defect 598: `AreaOp.pruneEdges` returns an empty list in JDK 21 when fewer than 2 edges remain; `geom.js` returned its edges, and building an Area from a NaN coordinate threw `TypeError: ... is not a function`. Reached from a home file: `Float.parseFloat` reads `NaN` in a room point, and `Room.getShape` feeds `new Area(...)` (`Room.ts`, Room3D, Ground3D). Proof: "defect 598" (JDK 21: the Area is empty).
+Defect 598: `AreaOp.pruneEdges` returns an empty list in JDK 21 when fewer than 2 edges remain; `geom.js` returned its edges, and iterating an Area built from a NaN coordinate threw `TypeError: ... is not a function` (building it did not). Reached from a home file: `Float.parseFloat` reads `NaN` in a room point, `Room.getShape` feeds `new Area(...)` and Room3D and Ground3D iterate it. Proof: "defect 598" (JDK 21: the Area is empty).
 
 Defect 599: `geom.js` converts degrees with `x * Math.PI / 180` where JDK 21's `Math.toRadians` multiplies by `DEGREES_TO_RADIANS`: the last bits of an arc's curves differ for most angles. Reached: `PlanComponent.js:5710` draws an `Arc2D.Double` with any angle (and the `Arc2D.Float` indicators at lines 187-401; those angles happen to agree). Proof: "defect 599" (JDK 21's bits of `Arc2D.Double(-1.7, -1.7, 3.4, 3.4, 37.3, 211.9, OPEN)`).
 
-Defect 600: `AreaOp.MAX_LINK_COUNT` (1 024 pending links, `AreaOp.java:410-416` in JDK 21; absent from the JDK 8 `geom.js`) is reached when many shapes are added to one Area (`PlanController.getWallsArea`, the Ground3D wall areas of a big home); a union of 1 100 pairs of overlapping rectangles cut into 5 377 segments with it, 5 459 without (the same region). Proof: "defect 600" (the count and the bits of the coordinate sum printed by OpenJDK 21).
+Defect 600: `AreaOp.MAX_LINK_COUNT` (1 024 pending links, `AreaOp.java:410-416` in JDK 21; absent from the JDK 8 `geom.js`) is reached when many shapes are added to one Area (`ModelManager.computeBottomOrFrontGeometryArea`, the staircase cut-out: `Room3D.js:556`, `Ground3D.js:406`); a union of 1 100 pairs of overlapping rectangles cut into 5 377 segments with it, 5 459 without (the same region). Proof: "defect 600" (the count and the bits of the coordinate sum printed by OpenJDK 21).
 
 Unreached causes (code path, not fuzz): Task 1's `Point2D.equals` recursion (nothing in `sh3djs/src` compares two geom points with `equals`; `Rectangle2D.equals` is kept and used by `Ground3D.js:287`), `compareTo` returning on an infinite curve end (no infinite coordinate reaches a curve: curves come from ellipses, arcs and the stroker), and the members the page does not call: `Area.reset/isPolygonal/isRectangular`, `AffineTransform.getType/createInverse/invert/isIdentity/getMatrix` (the page's `.invert`, `.getMatrix`, `.isIdentity` calls are on `Transform3D`, `mat4`), `Rectangle2D.intersect/union`, `Line2D.linesIntersect`, `RoundRectangle2D`, `Dimension2D`.
 
@@ -8245,13 +8245,13 @@ The user's rule (2026-12-12): every library is ours, no new dependency. Each lib
 | `gl-matrix-min.js` | no | `lib/vecmath/` (no defect) |
 | `lib/vendor/swingundo.js` | no | `lib/undo/` (defects 566, 567) |
 | `lib/vendor/batik-svgpathparser.js` (the Batik conversion) | no | `lib/svgpath/` (defects 584 to 586) |
-| `lib/vendor/geom.js` | no (deleted at plan 2, Task 6) | `lib/geom/` (defects 594 to 596) |
-| `lib/stroke.min.js` | no (deleted at plan 2, Task 6) | `lib/stroke/` (defect 594) |
+| `lib/vendor/geom.js` | no (deleted at plan 2, Task 6) | `lib/geom/` (defects 595 to 600) |
+| `lib/stroke.min.js` | no (deleted at plan 2, Task 6) | `lib/stroke/` (defects 593 and 594) |
 
 Licences (ruling L1-G): no licence file was removed. `licenses/sweethome3djs/` still holds `THIRDPARTY-LICENSE-BIG-JS.TXT`,
 `THIRDPARTY-LICENSE-GLMATRIX.TXT`, `THIRDPARTY-LICENSE-JSXMLSAXPARSER.TXT`, `THIRDPARTY-LICENSE-JSZIP.TXT`, `THIRDPARTY-LICENSE-BATIK.TXT` and
 `THIRDPARTY-LICENSE-OPEN-JDK.TXT` (the last also covers `geom.js`), although the files they cover no longer ship: they record where the
-fork came from, and the build still copies `licenses/` to `dist/licenses/`.
+fork came from, and the build still copies `licenses/` to `dist/licenses/`. The licence texts are kept verbatim, so `THIRDPARTY-LICENSE-OPEN-JDK.TXT` still names `geom.js`, `stroke.min.js` and `swingundo.js` by their old paths. Since libraries wave plan 2 those scripts no longer ship: `lib/geom/` and `lib/stroke/` are our TypeScript ports of the same OpenJDK files (they keep Oracle's headers), and `lib/undo/`, written from the documented behaviour, replaced `swingundo.js`; all of them ship inside `sweethome3d.min.js`, and the provisions of that file apply to the ports.
 
 ## Sizes
 

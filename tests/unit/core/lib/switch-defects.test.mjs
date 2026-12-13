@@ -1,4 +1,4 @@
-// Defects 594-596 of the libraries wave, plan 2, Task 6 (the switch from geom.js and the old stroke script to our classes): what the core and the page
+// Defects 595-600 of the libraries wave, plan 2, Task 6 (the switch from geom.js and the old stroke script to our classes): what the core and the page
 // reach and the old scripts got wrong. Expected values: OpenJDK 21, printed by it (java P2.java: a GeneralPath(moveTo(10, 20),
 // curveTo(80, -30, -20, 90, 60, 40)) and its Area, an Ellipse2D.Float(1.1f, 2.2f, 3.3f, 4.4f)). Defect 594 (the stroked outline is a
 // Path2D.Double) is in stroke.test.mjs, next to the stroker.

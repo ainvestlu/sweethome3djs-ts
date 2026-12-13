@@ -33,7 +33,7 @@ What it does:
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
 2. `bin/lib/build-dist.mjs`: concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
    `dist/lib/`; copies the files at the top of `sh3djs/lib/` (`sweethome3djs.css`, images; no third-party script is left; a
-   folder other than `vendor/` there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
+   folder there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
 `sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`,
@@ -41,8 +41,8 @@ What it does:
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
 `licenses/`. No PHP and no HTML.
 
-`sh3djs/resources/` and `sh3djs/lib/vendor/` are committed sources (frozen catalogue and translation JSON, models, textures;
-the JavaScript of one library, `geom.js`; the others are our own TypeScript, `docs/FORK.md` "Our own libraries"): no build regenerates them.
+`sh3djs/resources/` holds committed sources (frozen catalogue and translation JSON, models, textures): no build regenerates them. No vendored
+library is left: every library is our own TypeScript (`docs/FORK.md` "Our own libraries").
 
 ## bin/check-build and bin/dev-serve
 

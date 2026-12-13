@@ -11,7 +11,7 @@
 // difference over the 112 coordinates below, against the printed decimals, is 8.0e-6 (measured 2026-11-25). 1E-5 accepts that one step
 // and nothing wider. Since defects 110-113 (plan 4) the sizes and the corner of the shapes are Java's floats; the comparisons above
 // are kept, and the points may still differ from Java's: java.awt.geom.RectIterator adds the width and the depth to the corner in
-// floats before the rotation, where geom.js's iterator adds in doubles (docs/FORK.md, "Findings left unfixed"; rounding each point to a
+// floats before the rotation, where geom.js's iterator added in doubles before the switch (docs/FORK.md, "Findings left unfixed"; rounding each point to a
 // float, Java's currentSegment(float[]), changes none of those differences). Since defects 170 and 171 (plan 4, Task 5's fix round) the
 // outlines are built from Java's float values: the points are Java's to the bit, and the delta above is kept.
 import test from 'node:test';
