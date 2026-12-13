@@ -28,39 +28,6 @@
  * and a dash pattern. <code>createStrokedShape</code> returns the outline of the area the pen covers, made by the Pisces stroker (the OpenJDK 8
  * one, as stroke.min.js converted it: ruling L2-C). Everything it holds is a double, as stroke.min.js's, where Java keeps floats.
  */
-/** Gives what the stroker emits to a <code>GeomPath2D.Double</code>, which keeps each coordinate a double. */
-class Path2DConsumer implements PathConsumer2D {
-    private readonly p2d: GeomPath2D.Double;
-
-    public constructor(p2d: GeomPath2D.Double) {
-        this.p2d = p2d;
-    }
-
-    public moveTo(x0: number, y0: number): void {
-        this.p2d.moveTo(x0, y0);
-    }
-
-    public lineTo(x1: number, y1: number): void {
-        this.p2d.lineTo(x1, y1);
-    }
-
-    public quadTo(x1: number, y1: number, x2: number, y2: number): void {
-        this.p2d.quadTo(x1, y1, x2, y2);
-    }
-
-    public curveTo(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void {
-        this.p2d.curveTo(x1, y1, x2, y2, x3, y3);
-    }
-
-    public closePath(): void {
-        this.p2d.closePath();
-    }
-
-    public pathDone(): void {
-        // nothing to finish: the path is complete as it stands
-    }
-}
-
 class BasicStroke implements Stroke {
     public static readonly __class: string = "java.awt.BasicStroke";
 
@@ -154,7 +121,7 @@ class BasicStroke implements Stroke {
      */
     public createStrokedShape(s: Shape): Shape {
         const p2d = new GeomPath2D.Double();
-        let pc2d: PathConsumer2D = new Stroker(new Path2DConsumer(p2d), this.width, this.cap, this.join, this.miterlimit);
+        let pc2d: PathConsumer2D = new Stroker(new BasicStroke.Path2DConsumer(p2d), this.width, this.cap, this.join, this.miterlimit);
         if (this.dash != null) {
             pc2d = new Dasher(pc2d, this.dash, this.dashPhase);
         }
@@ -209,5 +176,40 @@ class BasicStroke implements Stroke {
     /** Returns the dash phase. */
     public getDashPhase(): number {
         return this.dashPhase;
+    }
+}
+
+namespace BasicStroke {
+    /** Gives what the stroker emits to a <code>GeomPath2D.Double</code>, which keeps each coordinate a double. */
+    export class Path2DConsumer implements PathConsumer2D {
+        private readonly p2d: GeomPath2D.Double;
+
+        public constructor(p2d: GeomPath2D.Double) {
+            this.p2d = p2d;
+        }
+
+        public moveTo(x0: number, y0: number): void {
+            this.p2d.moveTo(x0, y0);
+        }
+
+        public lineTo(x1: number, y1: number): void {
+            this.p2d.lineTo(x1, y1);
+        }
+
+        public quadTo(x1: number, y1: number, x2: number, y2: number): void {
+            this.p2d.quadTo(x1, y1, x2, y2);
+        }
+
+        public curveTo(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void {
+            this.p2d.curveTo(x1, y1, x2, y2, x3, y3);
+        }
+
+        public closePath(): void {
+            this.p2d.closePath();
+        }
+
+        public pathDone(): void {
+            // nothing to finish: the path is complete as it stands
+        }
     }
 }

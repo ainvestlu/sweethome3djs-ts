@@ -1321,12 +1321,12 @@
   },
   "sh3djs/src/core/lib/stroke/BasicStroke.ts": {
     "lines": {
-      "covered": 213,
-      "total": 213
+      "covered": 215,
+      "total": 215
     },
     "branches": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 58
     },
     "functions": {
       "covered": 15,
@@ -1344,7 +1344,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 0
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1354,12 +1354,12 @@
   },
   "sh3djs/src/core/lib/stroke/Dasher.ts": {
     "lines": {
-      "covered": 549,
-      "total": 549
+      "covered": 551,
+      "total": 551
     },
     "branches": {
-      "covered": 107,
-      "total": 107
+      "covered": 108,
+      "total": 109
     },
     "functions": {
       "covered": 21,
@@ -1377,7 +1377,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 0
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1519,12 +1519,12 @@
   },
   "sh3djs/src/core/lib/stroke/Stroker.ts": {
     "lines": {
-      "covered": 785,
-      "total": 785
+      "covered": 787,
+      "total": 787
     },
     "branches": {
-      "covered": 151,
-      "total": 151
+      "covered": 152,
+      "total": 153
     },
     "functions": {
       "covered": 33,
@@ -1542,7 +1542,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 0
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,

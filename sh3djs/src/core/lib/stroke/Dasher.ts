@@ -28,218 +28,6 @@
  * (the lengths of the dashes and of the gaps, cycled, starting at a phase). The first dash of a closed subpath is held back until its end so that
  * it can be joined to the last one. The arithmetic is double, as stroke.min.js's (ruling L2-C), where Java's is float.
  */
-/**
- * Walks along a curve by length: its leaves are the pieces of the curve (found by cutting it in halves up to four times) that are flat enough to
- * measure as a polyline, and it tells at which parameter a given length is reached.
- */
-class LengthIterator {
-    /** The recursion depth of the subdivision. */
-    private readonly limit: number;
-
-    private readonly ERR: number;
-
-    private readonly minTincrement: number;
-
-    /** The curve and its left halves down to the current leaf, one row per level. */
-    private readonly recCurveStack: number[][];
-
-    /** Whether the right half of the level has been entered (else its left half). */
-    private readonly right: boolean[];
-
-    private curveType: number = 0;
-
-    private nextT: number = 0;
-
-    private lenAtNextT: number = 0;
-
-    private lastT: number = 0;
-
-    private lenAtLastT: number = 0;
-
-    private lenAtLastSplit: number = 0;
-
-    private lastSegLenValue: number = 0;
-
-    private recLevel: number = 0;
-
-    private done: boolean = true;
-
-    private readonly curLeafCtrlPolyLengths: number[] = [0, 0, 0];
-
-    private cachedHaveLowAcceleration: number = -1;
-
-    private readonly nextRoots: number[] = [0, 0, 0, 0];
-
-    private readonly flatLeafCoefCache: number[] = [0, 0, -1, 0];
-
-    public constructor(reclimit: number, err: number) {
-        this.limit = reclimit;
-        this.minTincrement = 1 / (1 << this.limit);
-        this.ERR = err;
-        this.recCurveStack = [];
-        for (let i = 0; i <= reclimit; i++) {
-            this.recCurveStack.push([0, 0, 0, 0, 0, 0, 0, 0]);
-        }
-        this.right = [];
-        for (let i = 0; i < reclimit; i++) {
-            this.right.push(false);
-        }
-    }
-
-    /** Starts the walk on the curve at the start of <code>pts</code> (a quadratic for <code>type</code> 6, a cubic for 8). */
-    public initializeIterationOnCurve(pts: number[], type: number): void {
-        for (let i = 0; i < type; i++) {
-            this.recCurveStack[0][i] = pts[i];
-        }
-        this.curveType = type;
-        this.recLevel = 0;
-        this.lastT = 0;
-        this.lenAtLastT = 0;
-        this.nextT = 0;
-        this.lenAtNextT = 0;
-        this.goLeft();
-        this.lenAtLastSplit = 0;
-        this.done = this.recLevel === 0;
-        this.right[0] = this.done;
-        this.lastSegLenValue = 0;
-    }
-
-    private haveLowAcceleration(err: number): boolean {
-        if (this.cachedHaveLowAcceleration === -1) {
-            const len1 = this.curLeafCtrlPolyLengths[0];
-            const len2 = this.curLeafCtrlPolyLengths[1];
-            if (!StrokeHelpers.within(len1, len2, err * len2)) {
-                this.cachedHaveLowAcceleration = 0;
-                return false;
-            }
-            if (this.curveType === 8) {
-                const len3 = this.curLeafCtrlPolyLengths[2];
-                if (!(StrokeHelpers.within(len2, len3, err * len3) && StrokeHelpers.within(len1, len3, err * len3))) {
-                    this.cachedHaveLowAcceleration = 0;
-                    return false;
-                }
-            }
-            this.cachedHaveLowAcceleration = 1;
-            return true;
-        }
-        return this.cachedHaveLowAcceleration === 1;
-    }
-
-    /**
-     * Returns the parameter of the curve at which <code>len</code> more of length has been walked since the last split, or 1 when the curve ends
-     * first (then <code>lastSegLen()</code> is the length that is left).
-     */
-    public next(len: number): number {
-        const targetLength = this.lenAtLastSplit + len;
-        while (this.lenAtNextT < targetLength) {
-            if (this.done) {
-                this.lastSegLenValue = this.lenAtNextT - this.lenAtLastSplit;
-                return 1;
-            }
-            this.goToNextLeaf();
-        }
-        this.lenAtLastSplit = targetLength;
-        const leaflen = this.lenAtNextT - this.lenAtLastT;
-        let t = (targetLength - this.lenAtLastT) / leaflen;
-        if (!this.haveLowAcceleration(0.05)) {
-            if (this.flatLeafCoefCache[2] < 0) {
-                const x = 0 + this.curLeafCtrlPolyLengths[0];
-                const y = x + this.curLeafCtrlPolyLengths[1];
-                if (this.curveType === 8) {
-                    const z = y + this.curLeafCtrlPolyLengths[2];
-                    this.flatLeafCoefCache[0] = 3 * (x - y) + z;
-                    this.flatLeafCoefCache[1] = 3 * (y - 2 * x);
-                    this.flatLeafCoefCache[2] = 3 * x;
-                    this.flatLeafCoefCache[3] = -z;
-                } else {
-                    this.flatLeafCoefCache[0] = 0;
-                    this.flatLeafCoefCache[1] = y - 2 * x;
-                    this.flatLeafCoefCache[2] = 2 * x;
-                    this.flatLeafCoefCache[3] = -y;
-                }
-            }
-            const a = this.flatLeafCoefCache[0];
-            const b = this.flatLeafCoefCache[1];
-            const c = this.flatLeafCoefCache[2];
-            const d = t * this.flatLeafCoefCache[3];
-            const n = StrokeHelpers.cubicRootsInAB(a, b, c, d, this.nextRoots, 0, 0, 1);
-            if (n === 1 && !isNaN(this.nextRoots[0])) {
-                t = this.nextRoots[0];
-            }
-        }
-        t = t * (this.nextT - this.lastT) + this.lastT;
-        if (t >= 1) {
-            t = 1;
-            this.done = true;
-        }
-        this.lastSegLenValue = len;
-        return t;
-    }
-
-    /** Returns the length walked after the last parameter <code>next</code> returned, when it returned 1; else the length asked for. */
-    public lastSegLen(): number {
-        return this.lastSegLenValue;
-    }
-
-    private goToNextLeaf(): void {
-        this.recLevel--;
-        while (this.right[this.recLevel]) {
-            if (this.recLevel === 0) {
-                this.done = true;
-                return;
-            }
-            this.recLevel--;
-        }
-        this.right[this.recLevel] = true;
-        for (let i = 0; i < this.curveType; i++) {
-            this.recCurveStack[this.recLevel + 1][i] = this.recCurveStack[this.recLevel][i];
-        }
-        this.recLevel++;
-        this.goLeft();
-    }
-
-    /** Goes down to the leftmost leaf below the current curve, cutting it in halves until one is flat enough to be measured. */
-    private goLeft(): void {
-        const len = this.onLeaf();
-        if (len >= 0) {
-            this.lastT = this.nextT;
-            this.lenAtLastT = this.lenAtNextT;
-            this.nextT += (1 << (this.limit - this.recLevel)) * this.minTincrement;
-            this.lenAtNextT += len;
-            this.flatLeafCoefCache[2] = -1;
-            this.cachedHaveLowAcceleration = -1;
-        } else {
-            StrokeHelpers.subdivide(this.recCurveStack[this.recLevel], 0, this.recCurveStack[this.recLevel + 1], 0, this.recCurveStack[this.recLevel], 0,
-                this.curveType);
-            this.right[this.recLevel] = false;
-            this.recLevel++;
-            this.goLeft();
-        }
-    }
-
-    /** Returns the length of the current curve if it is a leaf (flat enough, or at the deepest level), else -1. */
-    private onLeaf(): number {
-        const curve = this.recCurveStack[this.recLevel];
-        let polyLen = 0;
-        let x0 = curve[0];
-        let y0 = curve[1];
-        for (let i = 2; i < this.curveType; i += 2) {
-            const x1 = curve[i];
-            const y1 = curve[i + 1];
-            const len = StrokeHelpers.linelen(x0, y0, x1, y1);
-            polyLen += len;
-            this.curLeafCtrlPolyLengths[i / 2 - 1] = len;
-            x0 = x1;
-            y0 = y1;
-        }
-        const lineLen = StrokeHelpers.linelen(curve[0], curve[1], curve[this.curveType - 2], curve[this.curveType - 1]);
-        if (polyLen - lineLen < this.ERR || this.recLevel === this.limit) {
-            return (polyLen + lineLen) / 2;
-        }
-        return -1;
-    }
-}
-
 class Dasher implements PathConsumer2D {
     private readonly out: PathConsumer2D;
 
@@ -276,7 +64,7 @@ class Dasher implements PathConsumer2D {
 
     private firstSegidx: number = 0;
 
-    private li: LengthIterator | null = null;
+    private li: Dasher.LengthIterator | null = null;
 
     /** The length of one turn of the pattern. */
     private readonly cycleLen: number;
@@ -453,7 +241,7 @@ class Dasher implements PathConsumer2D {
             return;
         }
         if (this.li == null) {
-            this.li = new LengthIterator(4, 0.01);
+            this.li = new Dasher.LengthIterator(4, 0.01);
         }
         const li = this.li;
         li.initializeIterationOnCurve(this.curCurvepts, type);
@@ -545,5 +333,219 @@ class Dasher implements PathConsumer2D {
             this.emitFirstSegments();
         }
         this.out.pathDone();
+    }
+}
+
+namespace Dasher {
+    /**
+     * Walks along a curve by length: its leaves are the pieces of the curve (found by cutting it in halves up to four times) that are flat enough to
+     * measure as a polyline, and it tells at which parameter a given length is reached.
+     */
+    export class LengthIterator {
+        /** The recursion depth of the subdivision. */
+        private readonly limit: number;
+
+        private readonly ERR: number;
+
+        private readonly minTincrement: number;
+
+        /** The curve and its left halves down to the current leaf, one row per level. */
+        private readonly recCurveStack: number[][];
+
+        /** Whether the right half of the level has been entered (else its left half). */
+        private readonly right: boolean[];
+
+        private curveType: number = 0;
+
+        private nextT: number = 0;
+
+        private lenAtNextT: number = 0;
+
+        private lastT: number = 0;
+
+        private lenAtLastT: number = 0;
+
+        private lenAtLastSplit: number = 0;
+
+        private lastSegLenValue: number = 0;
+
+        private recLevel: number = 0;
+
+        private done: boolean = true;
+
+        private readonly curLeafCtrlPolyLengths: number[] = [0, 0, 0];
+
+        private cachedHaveLowAcceleration: number = -1;
+
+        private readonly nextRoots: number[] = [0, 0, 0, 0];
+
+        private readonly flatLeafCoefCache: number[] = [0, 0, -1, 0];
+
+        public constructor(reclimit: number, err: number) {
+            this.limit = reclimit;
+            this.minTincrement = 1 / (1 << this.limit);
+            this.ERR = err;
+            this.recCurveStack = [];
+            for (let i = 0; i <= reclimit; i++) {
+                this.recCurveStack.push([0, 0, 0, 0, 0, 0, 0, 0]);
+            }
+            this.right = [];
+            for (let i = 0; i < reclimit; i++) {
+                this.right.push(false);
+            }
+        }
+
+        /** Starts the walk on the curve at the start of <code>pts</code> (a quadratic for <code>type</code> 6, a cubic for 8). */
+        public initializeIterationOnCurve(pts: number[], type: number): void {
+            for (let i = 0; i < type; i++) {
+                this.recCurveStack[0][i] = pts[i];
+            }
+            this.curveType = type;
+            this.recLevel = 0;
+            this.lastT = 0;
+            this.lenAtLastT = 0;
+            this.nextT = 0;
+            this.lenAtNextT = 0;
+            this.goLeft();
+            this.lenAtLastSplit = 0;
+            this.done = this.recLevel === 0;
+            this.right[0] = this.done;
+            this.lastSegLenValue = 0;
+        }
+
+        private haveLowAcceleration(err: number): boolean {
+            if (this.cachedHaveLowAcceleration === -1) {
+                const len1 = this.curLeafCtrlPolyLengths[0];
+                const len2 = this.curLeafCtrlPolyLengths[1];
+                if (!StrokeHelpers.within(len1, len2, err * len2)) {
+                    this.cachedHaveLowAcceleration = 0;
+                    return false;
+                }
+                if (this.curveType === 8) {
+                    const len3 = this.curLeafCtrlPolyLengths[2];
+                    if (!(StrokeHelpers.within(len2, len3, err * len3) && StrokeHelpers.within(len1, len3, err * len3))) {
+                        this.cachedHaveLowAcceleration = 0;
+                        return false;
+                    }
+                }
+                this.cachedHaveLowAcceleration = 1;
+                return true;
+            }
+            return this.cachedHaveLowAcceleration === 1;
+        }
+
+        /**
+         * Returns the parameter of the curve at which <code>len</code> more of length has been walked since the last split, or 1 when the curve ends
+         * first (then <code>lastSegLen()</code> is the length that is left).
+         */
+        public next(len: number): number {
+            const targetLength = this.lenAtLastSplit + len;
+            while (this.lenAtNextT < targetLength) {
+                if (this.done) {
+                    this.lastSegLenValue = this.lenAtNextT - this.lenAtLastSplit;
+                    return 1;
+                }
+                this.goToNextLeaf();
+            }
+            this.lenAtLastSplit = targetLength;
+            const leaflen = this.lenAtNextT - this.lenAtLastT;
+            let t = (targetLength - this.lenAtLastT) / leaflen;
+            if (!this.haveLowAcceleration(0.05)) {
+                if (this.flatLeafCoefCache[2] < 0) {
+                    const x = 0 + this.curLeafCtrlPolyLengths[0];
+                    const y = x + this.curLeafCtrlPolyLengths[1];
+                    if (this.curveType === 8) {
+                        const z = y + this.curLeafCtrlPolyLengths[2];
+                        this.flatLeafCoefCache[0] = 3 * (x - y) + z;
+                        this.flatLeafCoefCache[1] = 3 * (y - 2 * x);
+                        this.flatLeafCoefCache[2] = 3 * x;
+                        this.flatLeafCoefCache[3] = -z;
+                    } else {
+                        this.flatLeafCoefCache[0] = 0;
+                        this.flatLeafCoefCache[1] = y - 2 * x;
+                        this.flatLeafCoefCache[2] = 2 * x;
+                        this.flatLeafCoefCache[3] = -y;
+                    }
+                }
+                const a = this.flatLeafCoefCache[0];
+                const b = this.flatLeafCoefCache[1];
+                const c = this.flatLeafCoefCache[2];
+                const d = t * this.flatLeafCoefCache[3];
+                const n = StrokeHelpers.cubicRootsInAB(a, b, c, d, this.nextRoots, 0, 0, 1);
+                if (n === 1 && !isNaN(this.nextRoots[0])) {
+                    t = this.nextRoots[0];
+                }
+            }
+            t = t * (this.nextT - this.lastT) + this.lastT;
+            if (t >= 1) {
+                t = 1;
+                this.done = true;
+            }
+            this.lastSegLenValue = len;
+            return t;
+        }
+
+        /** Returns the length walked after the last parameter <code>next</code> returned, when it returned 1; else the length asked for. */
+        public lastSegLen(): number {
+            return this.lastSegLenValue;
+        }
+
+        private goToNextLeaf(): void {
+            this.recLevel--;
+            while (this.right[this.recLevel]) {
+                if (this.recLevel === 0) {
+                    this.done = true;
+                    return;
+                }
+                this.recLevel--;
+            }
+            this.right[this.recLevel] = true;
+            for (let i = 0; i < this.curveType; i++) {
+                this.recCurveStack[this.recLevel + 1][i] = this.recCurveStack[this.recLevel][i];
+            }
+            this.recLevel++;
+            this.goLeft();
+        }
+
+        /** Goes down to the leftmost leaf below the current curve, cutting it in halves until one is flat enough to be measured. */
+        private goLeft(): void {
+            const len = this.onLeaf();
+            if (len >= 0) {
+                this.lastT = this.nextT;
+                this.lenAtLastT = this.lenAtNextT;
+                this.nextT += (1 << (this.limit - this.recLevel)) * this.minTincrement;
+                this.lenAtNextT += len;
+                this.flatLeafCoefCache[2] = -1;
+                this.cachedHaveLowAcceleration = -1;
+            } else {
+                StrokeHelpers.subdivide(this.recCurveStack[this.recLevel], 0, this.recCurveStack[this.recLevel + 1], 0, this.recCurveStack[this.recLevel], 0,
+                    this.curveType);
+                this.right[this.recLevel] = false;
+                this.recLevel++;
+                this.goLeft();
+            }
+        }
+
+        /** Returns the length of the current curve if it is a leaf (flat enough, or at the deepest level), else -1. */
+        private onLeaf(): number {
+            const curve = this.recCurveStack[this.recLevel];
+            let polyLen = 0;
+            let x0 = curve[0];
+            let y0 = curve[1];
+            for (let i = 2; i < this.curveType; i += 2) {
+                const x1 = curve[i];
+                const y1 = curve[i + 1];
+                const len = StrokeHelpers.linelen(x0, y0, x1, y1);
+                polyLen += len;
+                this.curLeafCtrlPolyLengths[i / 2 - 1] = len;
+                x0 = x1;
+                y0 = y1;
+            }
+            const lineLen = StrokeHelpers.linelen(curve[0], curve[1], curve[this.curveType - 2], curve[this.curveType - 1]);
+            if (polyLen - lineLen < this.ERR || this.recLevel === this.limit) {
+                return (polyLen + lineLen) / 2;
+            }
+            return -1;
+        }
     }
 }

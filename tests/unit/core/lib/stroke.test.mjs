@@ -372,6 +372,10 @@ test('the stroke library is plain globals: no java.awt, no sun.java2d (page-code
   assert.equal(typeof StrokeCurve, 'function');
   assert.equal(typeof page.Stroke, 'undefined', 'Stroke is an interface: nothing is emitted');
   assert.equal(typeof page.StrokeHelpers.subdivide, 'function');
+  // the private nested classes are not page globals: they are BasicStroke.Path2DConsumer, Dasher.LengthIterator and Stroker.PolyStack
+  for (const name of ['Path2DConsumer', 'LengthIterator', 'PolyStack']) {
+    assert.equal(typeof page[name], 'undefined');
+  }
   const member = (object, ...names) => names.reduce((x, n) => (x === undefined || x === null ? undefined : Reflect.get(x, n)), object);
   assert.equal(member(page, 'java', 'awt'), undefined);
   assert.equal(member(page, 'sun', 'java2d'), undefined);

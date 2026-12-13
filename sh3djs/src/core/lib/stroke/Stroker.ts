@@ -28,63 +28,6 @@
  * given width, cap and join (the offset curves of both sides, the joins and the caps). The arithmetic is double, as stroke.min.js's (ruling L2-C),
  * where Java's is float.
  */
-/** The curves of the reverse side of the outline, kept as they are made and replayed backwards. */
-class PolyStack {
-    private curves: number[] = [];
-
-    private end: number = 0;
-
-    private curveTypes: number[] = [];
-
-    private numCurves: number = 0;
-
-    public isEmpty(): boolean {
-        return this.numCurves === 0;
-    }
-
-    public pushCubic(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number): void {
-        this.curveTypes[this.numCurves++] = 8;
-        this.curves[this.end++] = x2;
-        this.curves[this.end++] = y2;
-        this.curves[this.end++] = x1;
-        this.curves[this.end++] = y1;
-        this.curves[this.end++] = x0;
-        this.curves[this.end++] = y0;
-    }
-
-    public pushQuad(x0: number, y0: number, x1: number, y1: number): void {
-        this.curveTypes[this.numCurves++] = 6;
-        this.curves[this.end++] = x1;
-        this.curves[this.end++] = y1;
-        this.curves[this.end++] = x0;
-        this.curves[this.end++] = y0;
-    }
-
-    public pushLine(x: number, y: number): void {
-        this.curveTypes[this.numCurves++] = 4;
-        this.curves[this.end++] = x;
-        this.curves[this.end++] = y;
-    }
-
-    /** Gives the last pushed curve to <code>io</code> and removes it. */
-    public pop(io: PathConsumer2D): void {
-        this.numCurves--;
-        const type = this.curveTypes[this.numCurves];
-        this.end -= type - 2;
-        const end = this.end;
-        switch (type) {
-        case 8:
-            io.curveTo(this.curves[end + 0], this.curves[end + 1], this.curves[end + 2], this.curves[end + 3], this.curves[end + 4], this.curves[end + 5]);
-            break;
-        case 6:
-            io.quadTo(this.curves[end + 0], this.curves[end + 1], this.curves[end + 2], this.curves[end + 3]);
-            break;
-        default:
-            io.lineTo(this.curves[end], this.curves[end + 1]);
-        }
-    }
-}
-
 class Stroker implements PathConsumer2D {
     /** Joins segments with the outer edges extended until they meet (up to the miter limit, else bevelled). */
     public static readonly JOIN_MITER: number = 0;
@@ -157,7 +100,7 @@ class Stroker implements PathConsumer2D {
 
     private cmy: number = 0;
 
-    private readonly reverse: PolyStack = new PolyStack();
+    private readonly reverse: Stroker.PolyStack = new Stroker.PolyStack();
 
     private readonly middle: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
@@ -781,5 +724,64 @@ class Stroker implements PathConsumer2D {
         this.cx0 = xf;
         this.cy0 = yf;
         this.prev = Stroker.DRAWING_OP_TO;
+    }
+}
+
+namespace Stroker {
+    /** The curves of the reverse side of the outline, kept as they are made and replayed backwards. */
+    export class PolyStack {
+        private curves: number[] = [];
+
+        private end: number = 0;
+
+        private curveTypes: number[] = [];
+
+        private numCurves: number = 0;
+
+        public isEmpty(): boolean {
+            return this.numCurves === 0;
+        }
+
+        public pushCubic(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number): void {
+            this.curveTypes[this.numCurves++] = 8;
+            this.curves[this.end++] = x2;
+            this.curves[this.end++] = y2;
+            this.curves[this.end++] = x1;
+            this.curves[this.end++] = y1;
+            this.curves[this.end++] = x0;
+            this.curves[this.end++] = y0;
+        }
+
+        public pushQuad(x0: number, y0: number, x1: number, y1: number): void {
+            this.curveTypes[this.numCurves++] = 6;
+            this.curves[this.end++] = x1;
+            this.curves[this.end++] = y1;
+            this.curves[this.end++] = x0;
+            this.curves[this.end++] = y0;
+        }
+
+        public pushLine(x: number, y: number): void {
+            this.curveTypes[this.numCurves++] = 4;
+            this.curves[this.end++] = x;
+            this.curves[this.end++] = y;
+        }
+
+        /** Gives the last pushed curve to <code>io</code> and removes it. */
+        public pop(io: PathConsumer2D): void {
+            this.numCurves--;
+            const type = this.curveTypes[this.numCurves];
+            this.end -= type - 2;
+            const end = this.end;
+            switch (type) {
+            case 8:
+                io.curveTo(this.curves[end + 0], this.curves[end + 1], this.curves[end + 2], this.curves[end + 3], this.curves[end + 4], this.curves[end + 5]);
+                break;
+            case 6:
+                io.quadTo(this.curves[end + 0], this.curves[end + 1], this.curves[end + 2], this.curves[end + 3]);
+                break;
+            default:
+                io.lineTo(this.curves[end], this.curves[end + 1]);
+            }
+        }
     }
 }
