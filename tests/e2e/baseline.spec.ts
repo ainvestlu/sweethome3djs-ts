@@ -43,7 +43,7 @@ async function openGuardedEditor(browser: Browser, locale: string, allowed404: r
   const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8295', locale, viewport: { width: 1280, height: 800 } });
   contexts.push(context);
   const page = await context.newPage();
-  const guards = attachGuards(page, allowed404);
+  const guards = await attachGuards(page, allowed404);
   page.on('dialog', async (dialog) => {
     guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
     await dialog.dismiss();
@@ -80,7 +80,7 @@ test('opens a home saved before the conversion', async ({ browser }) => {
         widths: home.getFurniture().map((piece) => piece.getWidth()),
       };
     })).toEqual({ walls: 4, rooms: 1, widths: [60] });
-    guards.expectClean();
+    await guards.expectClean();
   } finally {
     for (const file of copied) {
       fs.rmSync(path.join(DATA_DIR, file), { force: true });
@@ -111,7 +111,7 @@ test('undo and redo', async ({ browser }) => {
   await page.locator('#toolbar-button-REDO').click();
   await expect.poll(walls).toBe(1);
   expect(await coordinates()).toEqual(before);
-  guards.expectClean();
+  await guards.expectClean();
 });
 
 test('Spanish UI', async ({ browser }) => {
@@ -120,5 +120,5 @@ test('Spanish UI', async ({ browser }) => {
   // (English: localization.json): CREATE_WALLS "Crear Paredes" / "Create walls"
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toHaveAttribute('title', 'Crear Paredes');
   expect(await page.locator('[title="Create walls"]').count()).toBe(0);
-  guards.expectClean();
+  await guards.expectClean();
 });

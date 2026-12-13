@@ -2500,21 +2500,30 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
 - **P1-T3-2, the router serves the HTML itself.** `php -S` sends a static file without the headers a router set, so `bin/lib/dev-router.php` reads `/` and `*.html` from the document root and
   sends the P1-E policy (verbatim) with them; the e2e harness already starts `bin/dev-serve`, so it runs under the same router. Cost: an HTML file outside the document root is refused (404 from the static path).
 - **P1-T3-3, the guard.** `attachGuards` exposes a function to the page and adds an init script that hands every `securitypolicyviolation` (directive, blocked URI, source file:line) to the test,
-  which fails in `expectClean`; `tests/e2e/csp-guard.spec.ts` proves it with an inline style and an inline script injected into the page. Cost: one e2e test more (12).
+  which fails in `expectClean`; `tests/e2e/csp-guard.spec.ts` proves it with an inline style and an inline script injected into the page. Cost: e2e tests more.
 - **P1-T3-4, the export test switches mode through the JSON.** The test fetches the router's answer for `/`, replaces the JSON configuration with `{"mode": "local-file"}` and fulfils the same
   response (headers included, so the policy applies); nothing rewrites a script. Cost: none.
 - **P1-T3-5, violations measured after the page was fixed, and what was done** (each a call-site change in a file a later plan converts; the policy was not widened):
-  (a) `HomeComponent3D.js:193` (`createNavigationPanel`'s fallback markup, `style="width: 56px; ..."` on the picture): class `navigation-panel-image` in `dev/editor.css` (P7 converts the file);
-  (b) `JSViewFactory.js:104` and `:763` (`<input type='file' style='display: none'>` of two wizards): the `hidden` attribute; (c) `JSViewFactory.js:122` and `:143` (`z-index:5`): the rule is `dev/editor.css`'s `.background-image-wizard .preview-controls` (P8 converts the file);
+  (a) `HomeComponent3D.js:193` (`createNavigationPanel`'s fallback markup, `style="width: 56px; ..."` on the picture): class `navigation-panel-image` in `sh3djs/lib/sweethome3djs.css` (P7 converts the file);
+  (b) `JSViewFactory.js:104` and `:763` (`<input type='file' style='display: none'>` of two wizards): the `hidden` attribute; (c) `JSViewFactory.js:122` and `:143` (`z-index:5`): the rule is `sweethome3djs.css`'s `.background-image-wizard .preview-controls` (P8 converts the file);
   (d) `SweetHome3DJSApplication.js:79` and `:167` (`setAttribute("style", "display: none")`, refused like an attribute in markup): `hidden = true` (P8);
   (e) the touch overlay's glyph spans (`PlanComponent.js:1594` and `:1596`, `HomeComponent3D.js:1474`): classes `touch-overlay-timer-glyph` and `touch-overlay-timer-character` (P7). (b) to (e) are on paths no e2e test reaches (a wizard, a touch device); they were fixed with (a) so that no dialog shows unstyled.
-  Cost if wrong: none; the rules live in `dev/editor.css`, so another host page must carry them.
-- **P1-T3-6, a blob: URL is read from its blob, not requested (the third and fourth finding).** `connect-src 'self'` refuses a request to a `blob:` URL from a worker, and an imported texture's
-  transparency probe: `TextureManager.js:202`'s request (measured: `connect-src` blocked blob, `sweethome3d.min.js`) left the texture never loaded, and the recorder worker's `ZIPTools.getZIP` request
-  (`recorderworker.min.js`) made "Export .sh3x" of a home opened from a file fail with `0 while requesting blob:...`. Fix: `BlobURLContent.createURL(blob)` remembers each blob by URL (`BlobURLContent.blobs`);
-  `TextureManager.load` and `ZIPTools.getZIP` read a remembered blob with a `FileReader` (the synchronous paths keep the request); `HomeRecorder` posts the map to its worker, which fills its own. The file chosen in
-  "Open" goes through `createURL` too. P1-E's two allowances were not enough for a request, and are not widened (`connect-src blob:` is not added). P5 (the recorder's worker as its own file, with no inherited
-  policy) may drop the worker half. Cost if wrong: the map keeps every blob the page made alive for the page's life (the URLs were never revoked either).
+  Cost if wrong: none (the rules live in the component stylesheet, P1-T3-8).
+- **P1-T3-6, withdrawn** (review of Task 3, I-1): a `BlobURLContent.blobs` registry that read blob: URLs without a request was incomplete (`ContentDigestManager`, `writeZipEntry` and every synchronous path
+  still requested them), leaked the blobs the recorders revoke, and doubled each read. It is reverted: `TextureManager.js`, `URLContent.js`, `HomeRecorder.js` and the `readHome` call of
+  `SweetHome3DJSApplication.js` are as at 1cd8f4d. P1-E1 replaces it.
+- **P1-E1, controller amendment, Task 3 review.** P1-E's policy gets a third temporary allowance, `connect-src 'self' blob:` (served by `bin/lib/dev-router.php`; the other directives as P1-E): a `blob:` URL can only be
+  minted by script of the same origin and reading one moves nothing off the origin, so refusing it protects nothing and breaks an imported texture's transparency probe and "Export .sh3x" (the recorder worker reads the
+  blob URL of a home opened from a file). The three `blob:` allowances (`img-src`, `worker-src`, `connect-src`) are reviewed in P5 with the recorder. Cost if wrong: a script of the page can read its own blobs, which it already could.
+- **P1-T3-7, the guard sees workers** (review I-2). A violation inside a worker reaches neither the document's listener nor the console, so `attachGuards` (now async, and awaited by its callers: the registrations of
+  its init script and exposed function are awaited, review M-4) registers on `page.on('worker')` a `securitypolicyviolation` listener in the worker's scope, and `expectClean` (async) collects each worker's store first
+  (a worker already terminated loses its store). `csp-guard.spec.ts` has the case that fails when a blob worker breaks the policy, and one that reads a `blob:` URL in the page and in a worker (the paths of
+  P1-E1) and expects no violation; the texture import of "furniture and texture" and the export of a home opened from a file (with its texture) are the editor's own paths.
+- **P1-T3-8, the minors of the review.** M-1: the router decodes the path, compares the extension case-insensitively and checks against `realpath` of the document root. M-2: the script-built markup's classes
+  (`navigation-panel-image`, the touch glyphs, the wizard's `z-index`) are in `sh3djs/lib/sweethome3djs.css`, the component stylesheet, not in `dev/editor.css`, so P1-T3-5's cost line (another host page must carry them) no longer applies.
+  M-3: `dev/editor.css` and `dev/main.js` carry the Sweet Home 3D copyright line and a pointer to `index.html`'s GPL header. M-5: `dev/main.js` throws on a missing configuration element or an unknown mode.
+  M-6: the call-site fixes (b) to (e) of P1-T3-5 on paths no e2e reaches are kept (one-for-one equivalents: `hidden` is the old `display: none`, same values), kept, for the controller to accept. M-7: moot with P1-T3-6.
+
 
 ## Next: carried from the viewcontroller wave
 

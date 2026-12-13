@@ -86,7 +86,7 @@ LocalFileHomeController.prototype.open = function() {
             var file = this.files[0];
             setTimeout(function() {
                 var homeName = file.name.substring(file.name.indexOf("/") + 1);
-                controller.application.getHomeRecorder().readHome(BlobURLContent.createURL(file), {
+                controller.application.getHomeRecorder().readHome(URL.createObjectURL(file), {
                     homeLoaded: function(home) {
                       // Do not set home name because file name may have been altered automatically by browser when saved
                       controller.close();

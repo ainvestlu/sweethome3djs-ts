@@ -1,3 +1,8 @@
+/*
+   Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
+   Moved out of index.html (licence and terms as there): GPL v2 or later, see the header of index.html.
+*/
+
 
 html, body {
   overflow-x: hidden;
@@ -420,38 +425,6 @@ body {
   }
 }
 
-
 .whole-line.centered {
   text-align: center;
-}
-
-/* the navigation panel's picture (HomeComponent3D.createNavigationPanel: the markup carries this class, not a style attribute) */
-.navigation-panel-image {
-  width: 56px;
-  height: 59px;
-  margin: 5px;
-  user-drag: none;
-  user-select: none;
-  -moz-user-select: none;
-  -webkit-user-drag: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-}
-
-/* markup built by script carries classes, not style attributes (a style attribute in markup is refused by the page's CSP):
-   HomeComponent3D and PlanComponent's touch overlay timer glyphs, and JSViewFactory's background image wizard controls */
-.touch-overlay-timer-glyph {
-  font-weight: bold;
-  font-family: sans-serif;
-  font-size: 140%;
-  line-height: 90%;
-}
-
-.touch-overlay-timer-character {
-  font-weight: bold;
-  font-family: sans-serif;
-}
-
-.background-image-wizard .preview-controls {
-  z-index: 5;
 }

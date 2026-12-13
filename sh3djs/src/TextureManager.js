@@ -198,17 +198,7 @@ TextureManager.prototype.load = function(url, synchronous, loadingTextureObserve
       textureImage.removeEventListener("error", imageErrorListener);
       loadingTextureObserver.progression(TextureManager.READING_TEXTURE, url, 1);
       
-      var blob = synchronous ? undefined : BlobURLContent.blobs [url];
-      if (textureImage.transparent === undefined
-          && blob !== undefined) {
-        // The page's Content-Security-Policy refuses a request to a blob: URL: read the blob itself
-        var reader = new FileReader();
-        reader.onload = function() {
-            textureImage.transparent = ZIPTools.isTransparentImage(new Uint8Array(reader.result));
-            loadingTextureObserver.textureLoaded(textureImage);
-          };
-        reader.readAsArrayBuffer(blob);
-      } else if (textureImage.transparent === undefined) {
+      if (textureImage.transparent === undefined) {
         var request = new XMLHttpRequest();
         request.open("GET", url, synchronous || url.indexOf("app://") >= 0); // Always synchronized under Cordova / iOS
         request.addEventListener("load", function() {

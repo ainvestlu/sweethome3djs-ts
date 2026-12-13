@@ -649,9 +649,6 @@ HomeRecorder.prototype.writeHomeToZip = function(home, homeName, homeContents, s
               : ZIPTools.getScriptFolder("URLContent.js") + "URLContent.js', '" + ZIPTools.getScriptFolder("HomeRecorder.js") + "HomeRecorder.js") 
          + "');"
          + "onmessage = function(ev) {" 
-         + "  for (var url in ev.data.blobs) {"
-         + "    BlobURLContent.blobs [url] = ev.data.blobs [url];"
-         + "  }"
          + "  new HomeRecorder(ev.data.recorderConfiguration).generateHomeZip("
          + "      ev.data.homeXmlEntry, ev.data.homeContents, ev.data.homeContentTypes, ev.data.savedContentNames, ev.data.dataType, {"
          + "         homeSaved: function(homeXmlEntry, data) {"
@@ -707,7 +704,6 @@ HomeRecorder.prototype.writeHomeToZip = function(home, homeName, homeContents, s
         recorderConfiguration: this.configuration,
         homeXmlEntry: homeXmlEntry, 
         homeContents: homeContents, 
-        blobs: BlobURLContent.blobs,
         homeContentTypes: homeContentTypes,
         savedContentNames: savedContentNames,
         dataType: dataType

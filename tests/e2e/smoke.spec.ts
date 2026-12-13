@@ -61,7 +61,7 @@ const texturesLoaded: { url: string; status: number }[] = [];
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
   page = await context.newPage();
-  guards = attachGuards(page, EN_404_PATHS);
+  guards = await attachGuards(page, EN_404_PATHS);
   page.on('response', (response) => {
     const url = new URL(response.url());
     if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.png')) {
@@ -84,8 +84,8 @@ test.afterAll(async () => {
   await page.context().close();
 });
 
-test.afterEach(() => {
-  guards.expectClean();
+test.afterEach(async () => {
+  await guards.expectClean();
   expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
 
