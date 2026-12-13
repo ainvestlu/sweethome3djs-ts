@@ -20,7 +20,6 @@
 
 // Requires scene3d.js
 //          Object3DBranch.js
-//          stroke.js
 
 
 /**
@@ -207,7 +206,7 @@ Polyline3D.prototype.getArrowShape = function (point, angle, arrowStyle, thickne
         arrowPath.append(new Ellipse2D.Float(-3.5, -2, 4, 4), false);
         break;
       case Polyline.ArrowStyle.OPEN:
-        var arrowStroke = new java.awt.BasicStroke((thickness / scale / 0.9), java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_MITER);
+        var arrowStroke = new BasicStroke((thickness / scale / 0.9), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER);
         arrowPath.append(arrowStroke.createStrokedShape(Polyline3D.ARROW).getPathIterator(AffineTransform.getScaleInstance(0.9, 0.9), 0), false);
         break;
       case Polyline.ArrowStyle.DELTA:

@@ -32,17 +32,17 @@ namespace ShapeTools {
      * @param dashPattern the lengths of the dashes and the gaps in thicknesses, or null for a solid line
      */
     export function getStroke(thickness: number, capStyle: Polyline.CapStyle | null, joinStyle: Polyline.JoinStyle | null,
-                            dashPattern: number[] | null, dashOffset: number): java.awt.BasicStroke {
+                            dashPattern: number[] | null, dashOffset: number): BasicStroke {
         let strokeCapStyle: number;
         switch (capStyle) {
             case Polyline.CapStyle.ROUND:
-                strokeCapStyle = java.awt.BasicStroke.CAP_ROUND;
+                strokeCapStyle = BasicStroke.CAP_ROUND;
                 break;
             case Polyline.CapStyle.SQUARE:
-                strokeCapStyle = java.awt.BasicStroke.CAP_SQUARE;
+                strokeCapStyle = BasicStroke.CAP_SQUARE;
                 break;
             default:
-                strokeCapStyle = java.awt.BasicStroke.CAP_BUTT;
+                strokeCapStyle = BasicStroke.CAP_BUTT;
                 break;
         }
 
@@ -50,13 +50,13 @@ namespace ShapeTools {
         switch (joinStyle) {
             case Polyline.JoinStyle.ROUND:
             case Polyline.JoinStyle.CURVED:
-                strokeJoinStyle = java.awt.BasicStroke.JOIN_ROUND;
+                strokeJoinStyle = BasicStroke.JOIN_ROUND;
                 break;
             case Polyline.JoinStyle.BEVEL:
-                strokeJoinStyle = java.awt.BasicStroke.JOIN_BEVEL;
+                strokeJoinStyle = BasicStroke.JOIN_BEVEL;
                 break;
             default:
-                strokeJoinStyle = java.awt.BasicStroke.JOIN_MITER;
+                strokeJoinStyle = BasicStroke.JOIN_MITER;
                 break;
         }
 
@@ -70,7 +70,7 @@ namespace ShapeTools {
             }
             dashPhase = Math.fround(dashPhase * dashOffset);
         }
-        return new java.awt.BasicStroke(thickness, strokeCapStyle, strokeJoinStyle, 10, strokeDashPattern, dashPhase);
+        return new BasicStroke(thickness, strokeCapStyle, strokeJoinStyle, 10, strokeDashPattern, dashPhase);
     }
 
     /**

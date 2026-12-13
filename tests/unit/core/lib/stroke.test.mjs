@@ -22,7 +22,7 @@ import { javaClassOf, loadCore } from '../../support/core.mjs';
 
 const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', 'stroke', 'strokes.txt');
 const page = loadCore();
-const { java, sun, GeneralPath, Ellipse2D, Line2D } = page;
+const { BasicStroke, Stroker, Dasher, StrokeCurve, GeneralPath, Ellipse2D, Line2D } = page;
 
 const bits = new DataView(new ArrayBuffer(8));
 
@@ -120,7 +120,7 @@ const attempt = (compute) => {
 };
 
 function shapeResult(shape, stroke) {
-  return attempt(() => big(segments(new java.awt.BasicStroke(...argsOf(stroke)).createStrokedShape(shapeOf(shape)))));
+  return attempt(() => big(segments(new BasicStroke(...argsOf(stroke)).createStrokedShape(shapeOf(shape)))));
 }
 
 function pipelineResult(shape, stroke) {
@@ -131,9 +131,9 @@ function pipelineResult(shape, stroke) {
     moveTo: rec('M'), lineTo: rec('L'), quadTo: rec('Q'), curveTo: rec('C'), closePath: () => parts.push('Z'), pathDone: () => parts.push('done')
   };
   return attempt(() => {
-    let chain = new sun.java2d.pisces.Stroker(consumer, w, cap, join, miter);
+    let chain = new Stroker(consumer, w, cap, join, miter);
     if (dash !== null) {
-      chain = new sun.java2d.pisces.Dasher(chain, dash, phase);
+      chain = new Dasher(chain, dash, phase);
     }
     const it = shapeOf(shape).getPathIterator(null);
     const c = [0, 0, 0, 0, 0, 0];
@@ -157,9 +157,9 @@ function directResult(ops, stroke) {
     moveTo: rec('M'), lineTo: rec('L'), quadTo: rec('Q'), curveTo: rec('C'), closePath: () => parts.push('Z'), pathDone: () => parts.push('done')
   };
   return attempt(() => {
-    let chain = new sun.java2d.pisces.Stroker(consumer, w, cap, join, miter);
+    let chain = new Stroker(consumer, w, cap, join, miter);
     if (dash !== null) {
-      chain = new sun.java2d.pisces.Dasher(chain, dash, phase);
+      chain = new Dasher(chain, dash, phase);
     }
     const tok = ops.split(' ');
     for (let k = 0; k < tok.length; ) {
@@ -182,7 +182,7 @@ const ROC_STUBS = { 'exact-root': (t) => 2 * t, 'exact-root-later': (t) => 4 * t
 function curveResult(args, stroke, id) {
   const [x0, x1, x] = args.split(' ').map(Number);
   return attempt(() => {
-    const c = new sun.java2d.pisces.Curve();
+    const c = new StrokeCurve();
     c.ROCsq = ROC_STUBS[id];
     return d(c.falsePositionROCsqMinusX(x0, x1, x, 1e-4));
   });
@@ -190,7 +190,7 @@ function curveResult(args, stroke, id) {
 
 function ctorResult(spec) {
   return attempt(() => {
-    const s = new java.awt.BasicStroke(...argsOf(spec));
+    const s = new BasicStroke(...argsOf(spec));
     const dash = s.getDashArray();
     return `ok ${d(s.getLineWidth())} ${s.getEndCap()} ${s.getLineJoin()} ${d(s.getMiterLimit())} ${dash === null ? '-' : dash.map(d).join(',')} ${d(s.getDashPhase())}`;
   });
@@ -225,17 +225,16 @@ playCases('curve-false-position', curveResult);
 test('ctor-dash-copy: the constructor and getDashArray copy the dash array', () => {
   const lines = readFixture().get('ctor-dash-copy');
   const dash = [3, 1];
-  const s = new java.awt.BasicStroke(1, 0, 0, 10, dash, 0);
+  const s = new BasicStroke(1, 0, 0, 10, dash, 0);
   dash[0] = 99;
   const got = s.getDashArray();
   got[1] = 77;
   assert.equal(`constructor copies, getDashArray copies => ${s.getDashArray().map(d).join(',')} ${s.getDashArray() === s.getDashArray()}`, lines[0]);
-  assert.equal(`no dash => ${new java.awt.BasicStroke(2).getDashArray()}`, lines[1]);
+  assert.equal(`no dash => ${new BasicStroke(2).getDashArray()}`, lines[1]);
 });
 
 test('constants: the cap and join values', () => {
   const [line] = readFixture().get('constants');
-  const { BasicStroke } = java.awt;
   assert.equal(`CAP_BUTT, CAP_ROUND, CAP_SQUARE, JOIN_MITER, JOIN_ROUND, JOIN_BEVEL => ${[BasicStroke.CAP_BUTT, BasicStroke.CAP_ROUND, BasicStroke.CAP_SQUARE,
     BasicStroke.JOIN_MITER, BasicStroke.JOIN_ROUND, BasicStroke.JOIN_BEVEL].join(' ')}`, line);
 });
@@ -246,21 +245,21 @@ test('constants: the cap and join values', () => {
 // terminates with a path of a sane size (the bits are not asserted: no old library can print them).
 const CORE_MJS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'support', 'core.mjs');
 const TERMINATION_CASES = [
-  ['a NaN point of a dashed line', "p.lineTo(NaN, 3); p.lineTo(4, 4); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
-  ['an infinite point of a dashed line', "p.lineTo(Infinity, 3); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
-  ['a phase of 1e17', "p.lineTo(4, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 1e17);"],
-  ['an infinite phase', "p.lineTo(4, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], Infinity);"],
-  ['a NaN phase', "p.lineTo(4, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], NaN);"],
-  ['a huge finite line with a tiny dash', "p.lineTo(1e30, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
-  ['a huge finite quadratic with a tiny dash', "p.quadTo(1e30, 0, 2e30, 1); s = new java.awt.BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
-  ['a huge finite cubic with a tiny dash', "p.curveTo(1e30, 0, 2e30, 1, 3e30, 0); s = new java.awt.BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
-  ['the dashes of a polyline as ShapeTools builds them, on an infinite phase', "p.lineTo(40, 0); const k = Math.fround(0.3); const dash = [Math.fround(1) * k, Math.fround(3) * k]; s = new java.awt.BasicStroke(k, 2, 1, 10, dash, Infinity * (dash[0] + dash[1]));"]
+  ['a NaN point of a dashed line', "p.lineTo(NaN, 3); p.lineTo(4, 4); s = new BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
+  ['an infinite point of a dashed line', "p.lineTo(Infinity, 3); s = new BasicStroke(1, 0, 0, 10, [2, 2], 0);"],
+  ['a phase of 1e17', "p.lineTo(4, 0); s = new BasicStroke(1, 0, 0, 10, [2, 2], 1e17);"],
+  ['an infinite phase', "p.lineTo(4, 0); s = new BasicStroke(1, 0, 0, 10, [2, 2], Infinity);"],
+  ['a NaN phase', "p.lineTo(4, 0); s = new BasicStroke(1, 0, 0, 10, [2, 2], NaN);"],
+  ['a huge finite line with a tiny dash', "p.lineTo(1e30, 0); s = new BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
+  ['a huge finite quadratic with a tiny dash', "p.quadTo(1e30, 0, 2e30, 1); s = new BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
+  ['a huge finite cubic with a tiny dash', "p.curveTo(1e30, 0, 2e30, 1, 3e30, 0); s = new BasicStroke(1, 0, 0, 10, [1e-3, 1e-3], 0);"],
+  ['the dashes of a polyline as ShapeTools builds them, on an infinite phase', "p.lineTo(40, 0); const k = Math.fround(0.3); const dash = [Math.fround(1) * k, Math.fround(3) * k]; s = new BasicStroke(k, 2, 1, 10, dash, Infinity * (dash[0] + dash[1]));"]
 ];
 
 test('a dashed stroke returns on a NaN or infinite length, a NaN, infinite or huge phase and a huge curve (defect 593, L2-T5-11)', () => {
   for (const [what, setup] of TERMINATION_CASES) {
     const script = `import { loadCore } from ${JSON.stringify(CORE_MJS)};
-      const { java, GeneralPath } = loadCore();
+      const { BasicStroke, GeneralPath } = loadCore();
       const p = new GeneralPath(); p.moveTo(0, 0); let s;
       ${setup}
       const shape = s.createStrokedShape(p);
@@ -278,7 +277,7 @@ test('a dashed curve with a NaN or infinite control point throws a TypeError, as
     const p = new GeneralPath();
     p.moveTo(0, 0);
     p.curveTo(Number(bad), 1, 2, 3, 4, 5);
-    const stroke = new java.awt.BasicStroke(1, 0, 0, 10, [2, 2], 0);
+    const stroke = new BasicStroke(1, 0, 0, 10, [2, 2], 0);
     assert.throws(() => stroke.createStrokedShape(p), (ex) => javaClassOf(ex) === "TypeError" || ex.name === "TypeError", bad);
   }
 });
@@ -288,7 +287,7 @@ function dashedLine(length, dash, phase) {
   const p = new GeneralPath();
   p.moveTo(0, 0);
   p.lineTo(length, 0);
-  return segments(new java.awt.BasicStroke(1, 0, 0, 10, dash, phase).createStrokedShape(p)).join('\n');
+  return segments(new BasicStroke(1, 0, 0, 10, dash, phase).createStrokedShape(p)).join('\n');
 }
 
 test('a long pattern with a phase just below the limit returns at once: the whole turns are taken off first, as Marlin does (defect 593)', () => {
@@ -314,9 +313,9 @@ test('the limit of the phase is Marlin\'s 16 000 000 turns: a phase of 16 000 00
 test('a segment or a curve of exactly 16 000 000 turns of the pattern is given as one piece; the limit is exclusive (defect 593)', () => {
   for (const setup of ['p.lineTo(32000000, 0);', 'p.quadTo(16000000, 0, 32000000, 0);']) {
     const script = `import { loadCore } from ${JSON.stringify(CORE_MJS)};
-      const { java, GeneralPath } = loadCore();
+      const { BasicStroke, GeneralPath } = loadCore();
       const p = new GeneralPath(); p.moveTo(0, 0); ${setup}
-      const shape = new java.awt.BasicStroke(1, 0, 0, 10, [1, 1], 0).createStrokedShape(p);
+      const shape = new BasicStroke(1, 0, 0, 10, [1, 1], 0).createStrokedShape(p);
       let n = 0; for (const it = shape.getPathIterator(null); !it.isDone(); it.next()) n++;
       console.log('segments ' + n);`;
     const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { timeout: 30000, encoding: 'utf8' });
@@ -360,10 +359,22 @@ test('defect 594: a stroked outline keeps doubles, so a rectangle at its edge hi
       if (k === 0) path.moveTo(x, y); else path.lineTo(x, y);
     }
     const [thickness, x0, y0, x1, y1] = bits.slice(2 * n).map(float);
-    const outline = new page.java.awt.BasicStroke(thickness).createStrokedShape(path);
+    const outline = new page.BasicStroke(thickness).createStrokedShape(path);
     assert.ok(outline instanceof page.GeomPath2D.Double);
     const rectangle = new page.Rectangle2D.Float(x0, y0, 0, 0);
     rectangle.add(x1, y1);
     assert.equal(outline.intersects(rectangle), expected === 1);
   }
+});
+
+test('the stroke library is plain globals: no java.awt, no sun.java2d (page-code wave, plan 2, P2-A)', () => {
+  assert.equal(typeof BasicStroke, 'function');
+  assert.equal(typeof StrokeCurve, 'function');
+  assert.equal(typeof page.Stroke, 'undefined', 'Stroke is an interface: nothing is emitted');
+  assert.equal(typeof page.StrokeHelpers.subdivide, 'function');
+  const member = (object, ...names) => names.reduce((x, n) => (x === undefined || x === null ? undefined : Reflect.get(x, n)), object);
+  assert.equal(member(page, 'java', 'awt'), undefined);
+  assert.equal(member(page, 'sun', 'java2d'), undefined);
+  assert.equal(member(page, 'sun', 'awt'), undefined);
+  assert.equal(typeof Reflect.get(page, 'Curve'), 'undefined', 'the simple name Curve is neither the stroker\'s nor the area\'s');
 });

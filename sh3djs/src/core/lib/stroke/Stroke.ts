@@ -26,9 +26,7 @@
 /**
  * The interface of the objects that turn the outline of a shape into the shape of its stroke (Java's <code>Stroke</code>).
  */
-namespace java.awt {
-    export interface Stroke {
-        /** Returns the outline of the stroke of <code>p</code>, the area a pen of this stroke covers while it follows the outline of <code>p</code>. */
-        createStrokedShape(p: Shape): Shape;
-    }
+interface Stroke {
+    /** Returns the outline of the stroke of <code>p</code>, the area a pen of this stroke covers while it follows the outline of <code>p</code>. */
+    createStrokedShape(p: Shape): Shape;
 }
