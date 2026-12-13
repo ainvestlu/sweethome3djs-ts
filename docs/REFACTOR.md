@@ -2204,6 +2204,43 @@ record, tested against OpenJDK 21 (`tests/unit/fixtures/geom/base.txt`, 31 secti
   not a generic base, because geom.js's lists order the classes differently from ours). Task 6 turns the differences above into numbered
   defects. Cost: none, a record.
 
+- **L2-T3-1 (L2-X4), a member nothing reaches is not ported, nor a dead branch of a member that is.** Searched in the core, the page,
+  `SvgPathParser.ts` and the JDK sources later tasks port (Area, AreaOp, Crossings, Edge, CurveLink, ChainEnd, jdk8 `BasicStroke` and Pisces). Left
+  out: `Path2D.Double` and its iterators, `trimToSize`, the static `contains` and `intersects` over a `PathIterator`, `getBounds`, the
+  serialisation, `AffineTransform.createTransformedShape`; `Ellipse2D.Double`, the no-argument and `Rectangle2D` constructors of `Ellipse2D.Float`
+  and `Arc2D`, `setArcByCenter`, `setArcByTangent`, `setAngleStart/Extent` (every form), `setAngles`, the point getters and `hashCode`/`equals` of
+  both; `CubicCurve2D.Double`, `solveCubic`, the `Point2D` and array forms of `setCurve`, the `RectangularShape`-less accessors that call them;
+  `QuadCurve2D` itself (only its array statics and `solveQuadratic` stay), `RoundRectangle2D` and `QuadIterator` (so the brief's files `QuadIterator.ts`, `RoundRectangle2D.ts` and `RoundRectIterator.ts` are not created: no call site reaches them); the `Path2D.Float(Shape, AffineTransform)` constructor, `cloneCoordsFloat` and `cloneCoordsDouble`, and the package-private `append(x, y)`; `FlatteningPathIterator`'s
+  second constructor (a recursion limit) and its two accessors. In `Path2D.Float.pointCrossings` the `numTypes == 0` return is not written:
+  `contains` answers false below two segments before it calls. The static `Path2D.getBounds2D(pi)` reads the first segment before its loop as a move to and drops Java's `bounds == null` handling and `default: continue`: the same result for its two callers, `Path2D.getBounds2D()` (a `Path2D` always starts with a move to, which `needRoom` enforces) and `CubicCurve2D.getBounds2D()` (a `CubicIterator` starts with one); it differs from Java only for an iterator whose first segment is not a move to. Cost if wrong: a later task that reaches one of them adds it with its fixture.
+- **L2-T3-2, `Path2D.Float` keeps its coordinates in a `Float32Array`,** so each store rounds to a float as Java's `(float)` does, and the iterators
+  copy or transform from it into the caller's array (a `Float32Array` for Java's `float[]`, a `number[]` for `double[]`). The constructor
+  capacities only size that array, and its growth policy (double, at least the need) is not Java's (an add of more than `Integer.MAX_VALUE`
+  cannot happen here): it cannot be seen, the 1500-segment and 5000-segment fixture lines grow every capacity from 0. `GeneralPath` is a subclass
+  with `Path2D.Float`'s constructors. Cost: none visible.
+- **L2-T3-3, the fixture is printed with the sin and cos intrinsics off** (`-XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_dsin,_dcos`, the
+  recipe of L1-T8-1; the command is in the fixture's header): Java's intrinsic `Math.sin` and `Math.cos` differ from V8's fdlibm in the last bit
+  on some inputs: with the intrinsics on, 51 of the 2418 data lines differ (arc section; measured in the review). Cost: Node's V8 is what the fixture
+  now records; as L1-T8-1 measured, Chromium's V8 trigonometry differs from Node's in the last bit on about 3-8 % of inputs, so a browser can still show a
+  last-bit difference in an arc iterator that no Node test sees.
+- **L2-T3-4, `Arc2D.normalizeDegrees` reduces with `%`** where Java uses `Math.IEEEremainder(angle, 360.0)` and then turns -180 into 180: the
+  remainder of `%` (exact, the sign of the dividend) is brought into [-180, 180] by one exact subtraction of 360, and -180 becomes 180. The two give the
+  same number for every input (the tie at 180 is the only place they could differ, and both end at 180); NaN and the infinities give NaN in both.
+  Played: 25 angles, among them 1e10, 1e300, 541, -541, 1260, 1620.5 and the ties. Cost: none known.
+- **L2-T3-5, `Arc2D`'s private `contains(x, y, w, h, origrect)`** passes the caller's `Rectangle2D` only to avoid building one; ours always builds
+  the `Rectangle2D.Double` of the four numbers (`intersectsLine` reads the same four values). Cost: one allocation.
+- **L2-T3-6, what the L2-E record of Task 3 shows** (`L2E_OUT=<file> node --test tests/unit/core/lib/geom-shapes.test.mjs`: 478 of 2418 lines
+  differ, the list in the task's workspace; it never fails). Three causes: (1) geom.js keeps the coordinates of `Path2D.Float`, `Ellipse2D.Float`,
+  `Arc2D.Float` and `CubicCurve2D.Float` as doubles where Java rounds each to a float (the float reads agree, the double reads show the extra
+  digits: most of the iterator, append, copy, transform, flatten, ellipse and cubic lines); (2) its `getBounds2D` answers a `Rectangle2D.Float`
+  where JDK 21 answers a `Rectangle2D.Double`, **and** it takes the control-point box of a curve (OpenJDK 8) where JDK 21's is tight around the
+  curve (L2-B): path-bounds line 23 (`cubicbulge`: Java x 0..4, y -4.5..0, geom.js x -4..8, y -6..0), lines 13 (`quadblob`) and 39 (`ringcubic`), and
+  cubic line 1 (Java `0 0 5 5`, geom.js `0 -3 5 8`); the class name alone explains `path-state` and the empty bounds; (3) geom.js computes
+  `toRadians` inline as `x * Math.PI / 180` where JDK 21 has `x * DEGREES_TO_RADIANS`, which differs in the last bit and explains the
+  `Arc2D.Double` lines, where no float rounding takes part (arc lines 405, 415, 416, 417, 429 and so on: `getBounds2D` and the end points). A few hit-test
+  lines differ where the unrounded coordinates flip a crossing. No line differs by a thrown exception; `quad-statics` agrees (0 of 14). Task 6
+  turns these into numbered defects. Cost: none, a record.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

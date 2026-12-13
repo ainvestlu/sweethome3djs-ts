@@ -10,8 +10,14 @@ declare namespace System {
     function arraycopy(src: number[] | Float32Array, srcOff: number, dst: number[] | Float32Array, dstOff: number, size: number): void;
 }
 
+declare class IllegalArgumentException extends Error {
+    public constructor(message?: string);
+}
+
 interface Math {
     fround(x: number): number;
+    toRadians(angdeg: number): number;
+    toDegrees(angrad: number): number;
 }
 
 interface ObjectConstructor {
