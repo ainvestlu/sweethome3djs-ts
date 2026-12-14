@@ -28,7 +28,9 @@
 # check-build runs it once more with the repository's history (--git), which the copy cannot read: the allowlist must be
 # within the allowlist of every committed version of the inventory since it began, so it can only shrink (docs/AUDIT.md,
 # "The record check").
-# It then checks that the built sh3djs/dist/lib/core.min.js (the bridges of src/core.js) holds only ASCII bytes.
+# It then refuses any old Java-style bridge name in code (bin/lib/bridge-names.mjs --check --family all on the copy: `Float`, `JavaString`, `IllegalArgumentException`, ... are
+# `Floats`, `Strings`, `IllegalArgumentError`, ..., page-code wave plan 3).
+# It then checks that the built sh3djs/dist/lib/core.min.js (the compiled bridges project) holds only ASCII bytes.
 # The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
 #
 # Usage: bin/check-build
@@ -118,6 +120,13 @@ if ! node "$COPY/bin/lib/java-names.mjs" --root "$COPY" --check --family all >&2
   exit 1
 fi
 
+# No old bridge name in the code (page-code wave, plan 3): a renamed global no longer exists, so a reference to the old name in a path no test
+# runs is a ReferenceError waiting; comments, strings and a property such as `GeomPath2D.Float` are not code references to it
+if ! node "$COPY/bin/lib/bridge-names.mjs" --root "$COPY" --check --family all >&2; then
+  echo "check-build: the code names an old bridge name (node bin/lib/bridge-names.mjs lists them; each has a plain name now: bin/lib/bridge-names.mjs, BRIDGE_NAMES)" >&2
+  exit 1
+fi
+
 # The Java signature inventory and call-site audit (docs/AUDIT.md), on the copy: regenerated from the copy's TypeScript and
 # JavaScript and from the Java in the repository's history (the copy has no .git), it must equal the copy's
 # tests/unit/core/java-signatures.json
@@ -174,7 +183,7 @@ rc=0
 node "$COPY/bin/lib/ascii-check.mjs" "$COPY/sh3djs/dist/lib/core.min.js" || rc=$?
 if [ "$rc" -ge 2 ]; then echo "check-build: ascii-check failed (exit $rc) while looking for non-ASCII bytes in core.min.js" >&2; exit 1; fi
 if [ "$rc" -eq 1 ]; then
-  echo "check-build: sh3djs/dist/lib/core.min.js holds a non-ASCII byte (lines above): write it as a \\u escape in sh3djs/src/core.js" >&2
+  echo "check-build: sh3djs/dist/lib/core.min.js holds a non-ASCII byte (lines above): write it as a \\u escape in sh3djs/src/bridges/" >&2
   exit 1
 fi
 echo "check-build: sh3djs/dist matches a fresh build"

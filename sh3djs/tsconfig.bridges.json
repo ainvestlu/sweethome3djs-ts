@@ -38,6 +38,12 @@
     "src/bridges/HashMapKeySet.ts",
     "src/bridges/PropertyChangeSupport.ts",
     "src/bridges/TimeZone.ts",
-    "src/bridges/Collator.ts"
+    "src/bridges/Collator.ts",
+    "src/bridges/Format.ts",
+    "src/bridges/ParsePosition.ts",
+    "src/bridges/NumberFormat.ts",
+    "src/bridges/DecimalFormat.ts",
+    "src/bridges/IntegerFormat.ts",
+    "src/bridges/CurrencyFormat.ts"
   ]
 }

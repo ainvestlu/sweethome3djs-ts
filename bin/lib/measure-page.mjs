@@ -366,12 +366,12 @@ async function e2eSection(scratch, port, withNames) {
   const pw = path.join(dir, 'pw');
   const coverageDir = path.join(dir, 'coverage');
   for (const d of [runDir, path.join(runDir, 'data'), path.join(pw, 'tests', 'support'), coverageDir]) fs.mkdirSync(d, { recursive: true });
-  // 1. the unminified bundle, in a copy of the editor: the compiled bridges project then core.js, the compiled logic project then the application sources
+  // 1. the unminified bundle, in a copy of the editor: the compiled bridges project, the compiled logic project then the application sources
   const { bridges, logic: compiled } = compileProjects(dir);
   fs.cpSync(path.join(ROOT, 'dev'), runDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'sh3djs', 'dist'), runDir, { recursive: true });
   const scripts = {
-    'lib/core.min.js': [{ name: COMPILED_BRIDGES_LABEL, text: read(bridges) }, { name: 'core.js', text: read(path.join(SRC, 'core.js')) }],
+    'lib/core.min.js': [{ name: COMPILED_BRIDGES_LABEL, text: read(bridges) }],
     'lib/triangulator.min.js': [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }],
     'lib/graphics2d.min.js': [{ name: 'graphics2d.js', text: read(path.join(SRC, 'graphics2d.js')) }],
     'lib/sweethome3d.min.js': [{ name: COMPILED_LABEL, text: read(compiled) },

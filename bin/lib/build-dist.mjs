@@ -2,7 +2,7 @@
 //
 // Usage: node bin/lib/build-dist.mjs <Bridges.js> <SweetHome3D.js> <zip.js> <scratch dir>
 //   <Bridges.js>      the bridges compiled by tsc (sh3djs/tsconfig.bridges.json), a build intermediate outside the repo: dist/lib/core.min.js
-//                     is these, then what is left of src/core.js, minified
+//                     is these, minified
 //   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.logic.json, which references the bridges project), likewise
 //   <zip.js>          the zip library alone compiled by tsc (sh3djs/tsconfig.worker.json), likewise: dist/lib/zip.min.js
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
@@ -165,7 +165,7 @@ fs.mkdirSync(stageLib, { recursive: true });
 const write = (name, ...parts) => fs.writeFileSync(path.join(stageLib, name), Buffer.concat(parts));
 
 // commonLibrariesDistribution
-write('core.min.js', bridgesLicenceHeader(), minify(Buffer.concat([read(bridgesPath), src('core.js')]), 'core.js (the compiled bridges + src/core.js)'));
+write('core.min.js', bridgesLicenceHeader(), minify(read(bridgesPath), 'Bridges.js (the compiled bridges project)'));
 write('triangulator.min.js',
   licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
   minify(src('Triangulator.js'), 'src/Triangulator.js'));
@@ -187,8 +187,8 @@ write('recorderworker.min.js',
 const bridgeFiles = programFiles(ROOT, 'bridges').filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const BUNDLE_PARTS = {
-  // each file of the bridges project is a part (carry item 78), then what is left of core.js
-  'lib/core.min.js': () => [...transpiledParts(ROOT, bridgeFiles), sourcePart('core.js')],
+  // each file of the bridges project is a part (carry item 78)
+  'lib/core.min.js': () => transpiledParts(ROOT, bridgeFiles),
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
   'lib/graphics2d.min.js': () => [sourcePart('graphics2d.js')],
   'lib/recorderworker.min.js': () => RECORDER_WORKER_SOURCES.map(sourcePart),

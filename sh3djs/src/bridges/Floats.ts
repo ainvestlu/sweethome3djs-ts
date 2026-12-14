@@ -184,6 +184,29 @@ namespace Floats {
     }
 
     /**
+     * Returns -1, 0 or 1 as the decimal <code>digits</code> times 10 to the power <code>decimalAt</code> minus their count is below, equal to or above
+     * the exact value of <code>magnitude</code>, a finite positive double, by the exact arithmetic (<code>DecimalFormat</code> asks it where the shortest
+     * digits of a double end on a tie of the fraction it keeps).
+     */
+    export function compareDecimal(digits: string, decimalAt: number, magnitude: number): number {
+        const arithmetic = exact();
+        const view = new DataView(new ArrayBuffer(8));
+        view.setFloat64(0, magnitude);
+        const high = view.getUint32(0);
+        const biasedExponent = (high >>> 20) & 0x7ff;
+        let significand = (high & 0xfffff) * 4294967296 + view.getUint32(4);
+        let exponent = -1074;
+        if (biasedExponent > 0) {
+            significand += 4503599627370496;
+            exponent = biasedExponent - 1075;
+        }
+        const tens = decimalAt - digits.length;
+        const decimal = BigInt(digits) * arithmetic.powerOfTen(Math.max(tens, 0)) * arithmetic.powerOfTwo(Math.max(-exponent, 0));
+        const binary = BigInt(significand) * arithmetic.powerOfTen(Math.max(-tens, 0)) * arithmetic.powerOfTwo(Math.max(exponent, 0));
+        return decimal < binary ? -1 : decimal > binary ? 1 : 0;
+    }
+
+    /**
      * Returns the decimal Java's <code>Float.toString</code> picks for the positive float <code>x</code> (a significand of
      * <code>significand</code> times 2^<code>exponent</code>), by the exact arithmetic: the decimal of the fewest digits that rounds to
      * <code>x</code>, the closest to it among them, the even one of two; when one digit is enough, the closest among the decimals of one or

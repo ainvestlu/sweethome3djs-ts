@@ -5,7 +5,7 @@
 // wrappers, whose static fields and `extends` run there), and not the bodies of other functions. So an `extends`
 // (`}(Base))`), `Object.create(X.prototype)`, a top-level `new X()`, a static read (`Node3D.READING_MODEL`) and an alias (`var B = Base`)
 // all count. Not counted: property names, declaration names, and the parameters and locals of a function called at once. A name
-// defined in no part (core.js, the browser) is not judged; one defined by a later part and by none up to its own fails.
+// defined in no part (the browser) is not judged; one defined by a later part and by none up to its own fails.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

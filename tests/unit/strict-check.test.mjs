@@ -271,6 +271,27 @@ test('idiomProblems refuses a java.*, javax.* or sun.* reference in the code of 
   } finally { rmSync(root, { recursive: true }); }
 });
 
+test('idiomProblems refuses an old Java-style bridge name in the code of a listed file (P3-T6); a comment, a __classes string, GeomPath2D.Float and a local of the same name are none', () => {
+  const text = [
+    'var a = Float.toString(1);',                                          // 1: code
+    '// Float.toString(1) in a comment',                                   // 2
+    'var b = { __classes: ["java.lang.Float"] };',                         // 3: a Java identity
+    'var c = new GeomPath2D.Float();',                                     // 4: a member of another class
+    'function f(Float: number): number { return Float; }',                 // 5: a local of the same name
+    'throw new IllegalArgumentException("x");',                            // 6: an exception
+    'var d = System.arraycopy;',                                           // 7: a moved member
+  ].join('\n') + '\n';
+  const { root } = tree({ [GOOD]: 'var a = 1;\n', [BAD]: text });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    assert.deepEqual(idiomProblems(root, [BAD]), [
+      `${BAD}:1: old bridge name Float (write Floats)`,
+      `${BAD}:6: old bridge name IllegalArgumentException (write IllegalArgumentError)`,
+      `${BAD}:7: old bridge name System.arraycopy (write Arrays.arraycopy)`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
 test('--check fails on a listed file that names java.awt.geom.Area in code', () => {
   const { root, put } = tree({ [BAD]: 'declare var java: any;\nvar a = 1;\nvar b = java.awt.geom.Area;\n' });
   try {

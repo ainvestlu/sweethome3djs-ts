@@ -1,7 +1,7 @@
 // tests/unit/support/core.mjs: the unit-test harness of the editor core (sh3djs/src/core, TypeScript compiled to one global
 // script). It runs, in a Node vm context, what the page dev/index.html runs before its own inline script: the <script src>
 // tags of its <head>, in their order, up to and including lib/sweethome3d.min.js, each mapped back to the sources
-// bin/build makes it from (see SOURCES; core.min.js is the compiled bridges followed by what is left of src/core.js).
+// bin/build makes it from (see SOURCES; core.min.js is the compiled bridges alone).
 // sweethome3d.min.js is the compiled core followed by the hand-written view sources
 // (bin/lib/build-dist.mjs, APPLICATION_SOURCES); the harness runs the compiled core, the first part of that file, and stops
 // there: the view code is not under unit test (it needs the DOM and WebGL; the e2e suite covers it). A test whose core class
@@ -58,8 +58,8 @@ const BRIDGES_SCRIPT = 'lib/core.min.js';
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
 // these sources; minifying does not change what the code does)
 export const SOURCES = {
-  // after the compiled bridges, which loadCore() runs first (BRIDGES_SCRIPT)
-  'lib/core.min.js': ['src/core.js'],
+  // the compiled bridges alone, which loadCore() runs (BRIDGES_SCRIPT)
+  'lib/core.min.js': [],
   'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/graphics2d.min.js': ['src/graphics2d.js'],
   'lib/recorderworker.min.js': ['src/URLContent.js', 'src/HomeRecorder.js'],
@@ -177,7 +177,6 @@ export function loadCore({ application = [], stubs = [], prepare = () => {} } = 
       run(context, fs.readFileSync(COMPILED_CORE, 'utf8'), COMPILED_CORE);
     } else if (script === BRIDGES_SCRIPT) {
       run(context, fs.readFileSync(COMPILED_BRIDGES, 'utf8'), COMPILED_BRIDGES);
-      run(context, fs.readFileSync(path.join(SH3DJS, 'src/core.js'), 'utf8'), path.join(SH3DJS, 'src/core.js'));
     } else if (Object.hasOwn(SOURCES, script)) {
       const files = SOURCES[script].map((file) => path.join(SH3DJS, file));
       const code = files.map((file) => fs.readFileSync(file, 'utf8')).join('');

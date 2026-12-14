@@ -40,9 +40,9 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
       continue;
     }
     if (script === 'lib/core.min.js') {
-      // the compiled bridges (tsconfig.bridges.json), then what is left of src/core.js, loaded in that order by loadCore() (BRIDGES_SCRIPT)
-      assert.deepEqual(files, ['src/core.js']);
-      assert.ok(build.includes("Buffer.concat([read(bridgesPath), src('core.js')])"), 'build-dist.mjs does not concatenate the compiled bridges and src/core.js into core.min.js');
+      // the compiled bridges alone (tsconfig.bridges.json), run by loadCore() (BRIDGES_SCRIPT)
+      assert.deepEqual(files, []);
+      assert.ok(build.includes("minify(read(bridgesPath)"), 'build-dist.mjs does not minify the compiled bridges alone into core.min.js');
       assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
       continue;
     }

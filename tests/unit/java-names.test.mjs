@@ -114,7 +114,6 @@ test('a .ts and a .js file both parse; the scanned set skips the fixtures, the J
     assert.deepEqual(javaNameReferences(dir, files).map((r) => r.name), ['sun.java2d.pisces.Dasher', 'javax.swing.undo.UndoManager', 'java.math.BigDecimal', 'java.awt.Shape']);
     assert.deepEqual(files.map(areaOf), ['tools', 'page JS', 'core TS', 'tests']);
     assert.equal(areaOf('sh3djs/src/core/types/sweethome3djs.d.ts'), 'd.ts');
-    assert.equal(areaOf('sh3djs/src/core.js'), 'core.js');
   } finally { rmSync(dir, { recursive: true }); }
 });
 

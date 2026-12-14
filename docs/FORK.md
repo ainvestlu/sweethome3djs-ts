@@ -840,6 +840,14 @@ the 15 counted are, in order:
 | 600 | libraries wave plan 2, Task 6 fix round 1: `AreaOp.MAX_LINK_COUNT` (1 024 pending links) was absent from `geom.js`, so a union of many shapes cut into more segments | `git log --grep "defects 597-600"` (2f2e136) |
 | 601 | page-code wave plan 1, Task 1 (P1-T1): `ShapeTools.getStroke` scaled the dash pattern and summed the dash phase in doubles where Java's `float` arithmetic rounds each step; the phase of a dashed polyline differed in the last bit | `git log --grep "P1-T1, defect 601"` (the fix commit of e1afd30's review; the change itself is e1afd30) |
 | 602 | page-code wave plan 1, Task 1 (P1-T1): `ShapeTools.getPolylineShape` computed the control points of a curved polyline in doubles (the bisector vectors, the division by 3.625, the sums) where Java rounds each of them to a float; a control point differed in the last bit | `git log --grep "P1-T1, defect 602"` (the fix commit of e1afd30's review; the change itself is e1afd30) |
+| 603 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat.format` rounded the double 51.235 (51.2349999999999994...) up to `51.24` (it rounded `Math.round(number * 10^digits)`, and the product 5123.5 is exact in a double) where Java's `DecimalFormat` rounds the exact value of the double, `51.23`: every double a hair below a tie printed one digit high (item 72) | `git log --grep "P3-T6, defects 603-606"` |
+| 604 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat.format` and `IntegerFormat.format` rounded an exact tie half up (`100.25` with `0.#` printed `100.3`, `2.5` printed `3`) where Java's default `HALF_EVEN` gives `100.2` and `2` (item 73 (a)) | `git log --grep "P3-T6, defects 603-606"` |
+| 605 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat` with no default locale (a browser whose language is neither a two-letter code nor a language-region tag: `Locales.getDefault()` is null) never chose its separators and printed the text `undefined` in their place (`1undefined234undefined567undefined89`); it now uses those of `Locale.ROOT`, `.` and `,` | `git log --grep "P3-T6, defects 603-606"` |
+| 606 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat.format` gave NaN and the infinities the minimum fraction digits (`NaN.00`, `∞.00`, `N ∞.000` with `0.00#` and `N ##0.000;S ##0.000`) where Java prints `NaN` and `∞` | `git log --grep "P3-T6, defects 603-606"` |
+| 607 | page-code wave plan 3, Task 6 fix round 1 (P3-T6): `DecimalFormat.format` rounded the single digit 5 of a value below 1e-3 (0.0005 at three fraction digits, 5e-5 at four, 5e-6 at five) up (`0.001`) where Java's `DigitList.set` rounds it down (`0`): in its fixed-point branch the digits of `5.0E-4` are `50`, so `HALF_EVEN` scans past the 5 and finds no non-zero digit | `git log --grep "P3-T6, defect 607"` |
+| 608 | page-code wave plan 3, Task 6 fix round 1 (P3-T6): `DecimalFormat.format` threw Intl's `RangeError` for a negative maximum, a maximum above 100 and a minimum above the maximum of fraction digits, where Java prints (a negative maximum is read as 0) | `git log --grep "P3-T6, defect 608"` |
+| 609 | page-code wave plan 3, Task 6 fix round 2 (P3-T6): `DecimalFormat.format` of 0.0005 with a grouped format of exactly 0 minimum and 3 maximum fraction digits printed `0` (defect 607's rule) where OpenJDK 21 takes `DecimalFormat.fastFormat` for it and prints `0.001` | `git log --grep "P3-T6, defect 609"` |
+| 610 | page-code wave plan 3, Task 6 fix round 2 (P3-T6): `setMinimumFractionDigits` and `setMaximumFractionDigits` stored the value as set (a minimum above the maximum, a negative value) where Java's keep the minimum at or below the maximum and read a negative as 0 | `git log --grep "P3-T6, defect 610"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8250,6 +8258,48 @@ Defect 602:
 - Before: the JavaScript computed them in doubles and rounded once at `setCurve`, which differs from three roundings on some inputs.
 - After: each operation is `Math.fround(...)`.
 - Proof: "getPolylineShape ... with the control points in floats (... defect 602)".
+
+### The formats, DecimalFormat's rounding (2026-12-14, page-code wave plan 3, Task 6; defects 603 to 610)
+
+`Format`, `ParsePosition`, `NumberFormat`, `DecimalFormat`, `IntegerFormat` and `CurrencyFormat` became TypeScript files of the bridges project (`sh3djs/src/bridges/`), and `sh3djs/src/core.js` is deleted.
+`DecimalFormat.format` no longer asks `toLocaleString` for its digits and rounds them itself, as `java.text.DecimalFormat` does by default: the digits of the shortest decimal that reads back as the double
+(Java's `DigitList` takes them from `FloatingDecimal`), rounded half even only where they go beyond the last fraction wanted, a digit string ending on the 5 of a tie being judged by the exact value of the double
+(below the tie it rounds down, above it up, exactly on it to the even digit: `DigitList.shouldRoundUp`, `HALF_EVEN`). Every expected value below is printed by OpenJDK 21 from the program in the `#` lines of
+`tests/unit/fixtures/decimal-format/java-output.txt` (15 800 rows: 7 patterns the page builds, grouping off and on, `NumberFormat.getIntegerInstance`, in the locales en, fr, de and the root locale, 263 doubles
+each at ties, either side of them, powers of ten, subnormals, NaN and the infinities), and read by `tests/unit/core/DecimalFormat.test.mjs`.
+
+Defect 603 (item 72):
+- Java: `51.235` with `0.##` is `51.23` (the double is 51.2349999999999994..., below the tie); `2.675` is `2.67`, `1.005` is `1`, `0.045` is `0.04`, `1.45` with `0.#` is `1.4`.
+- Before: `51.24`, `2.68`, `1.01`, `0.05`, `1.5` (`Math.round(number * 100)`: the product of 51.235 by 100 is the double 5123.5, which rounds up).
+- After: `51.23`, `2.67`, `1`, `0.04`, `1.4`. Proof: "a double just below a tie of the last digit rounds down, as Java does ...", and the plan-controller scenario "the area of a room is formatted with the half-even rounding of a double ... (item 72, defect 603)" (moved from `divergences.txt` to `scenarios.txt`: the text `'51.23 m²'`).
+
+Defect 604 (item 73 (a)):
+- Java: `100.25` with `0.#` is `100.2`, `100.75` is `100.8`, `0.125` with `0.##` is `0.12`, `0.375` is `0.38`, `2.5` with `0` is `2`, `3.5` is `4`, `-2.5` is `-2`, `12.0625` with `0.###` is `12.062`, `NumberFormat.getIntegerInstance()` of `-0.5` is `-0`.
+- Before: `100.3`, `100.8`, `0.13`, `0.38`, `3`, `4`, `-3`, `12.063`, and `-1` for the integer instance.
+- After: Java's. Proof: "an exact tie rounds to the even digit, as Java does ...", and the scenario "the length of a wall in a tool tip rounds a tie half even ... (item 73 (a), defect 604)" (moved out of `divergences.txt`; its text `wallLengthToolTipFeedback=100.2 cm`).
+
+Defect 605:
+- Java: with no default locale the closest is `Locale.ROOT`: `1234567.891` with `0.##` and grouping is `1,234,567.89`.
+- Before: `1undefined234undefined567undefined89` (`checkLocaleChange` compared `null != undefined`, which is false, and chose nothing).
+- After: `1,234,567.89`; a default locale set later is followed as before. Proof: "with no default locale the separators are those of Locale.ROOT ...".
+
+Defect 606:
+- Java: NaN is `NaN`, the infinities `∞` and `-∞` (`N ∞` and `S ∞` with a prefix), whatever the minimum fraction digits.
+- Before: `NaN.00`, `∞.00`, `-∞.00` with `0.00#`; `NaN.000`, `N ∞.000`, `S ∞.000` with `N ##0.000;S ##0.000`.
+- After: Java's. Proof: "NaN and the infinities print with no fraction digits ...".
+
+Defect 607 (fix round 1):
+- Java (OpenJDK 21, `DigitList.set(boolean, double, int, boolean)`): for a fixed-point value with `-decimalAt == maximumDigits` it calls `shouldRoundUp(0, ...)` on the digits of `FloatingDecimal.toJavaFormatString()`; a value below 1e-3 is written in E-notation with a digit after the point (`5.0E-4`), so the digits are `50`, the count is 2, and `HALF_EVEN` (which decides a last-digit 5 by the exact value only when `maximumDigits == count - 1`) scans for a non-zero digit after the 5, finds none and rounds down. `0.0005` with `0.###` is `0`, `0.00005` with `0.####` is `0`, `0.005` with `0.##` (plain notation, one digit) is `0.01`, `0.0005001` with `0.###` is `0.001`.
+- Before: `0.001` and `0.0001` for the first two (the exact-value rule applied everywhere); the last three were already Java's and are unchanged.
+- After: Java's, in `NumberFormat.roundsUp`. Proof: "a value below 1e-3 whose only digit is 5 rounds down ... (defect 607)" (the 56 fixture rows of 0.0005 outside the grouped `0.###`, failing before the fix).
+
+Defect 608 (fix round 1): a negative maximum, a maximum above 100 and a minimum above the maximum of fraction digits made Intl's `toLocaleString` throw a `RangeError`; Java prints (`setMinimumFractionDigits(5)` on `0.##`: `1.50000`; max 1 then min 3: `1.500`; max 1000: `1.5`; a negative maximum is read as 0, the 20 `max-1`/`max313` rows). Proof: "a minimum of fraction digits above the maximum ... (defect 608)" and the `max-1`/`max313` test. The same fix round also notes, under defect 605, that a format whose default locale was set and then lost threw a `TypeError` in `checkLocaleChange` and in `CurrencyFormat`'s fallback (`null.match`); both now use the root separators and the code before the number, as for an English locale (`CurrencyFormat`'s fallback is ours, not Java's).
+
+Defect 609 (fix round 2): OpenJDK 21's `DecimalFormat.format(double)` takes `fastFormat` (`DecimalFormat.isFastPath`, set by `checkAndSetFastPathStatus`; measured by reflection, the JDK source is not on the machine) for a grouped pattern (size 3) of a minimum of exactly 0 and a maximum of exactly 3 fraction digits, with or without a prefix, a suffix or a negative subpattern: `#,##0.###` and `#,###.###` are fast, `0.###` (grouping size 0), `#,##0.00#`, `#,##0.##`, a minimum of 1 and exponents are not. It formats 0.0005 as `0.001` and -0.0005 as `-0.001` where `DigitList.set` (defect 607) gives `0`, and equals the slow path elsewhere (200 000 random values of the re-review). Before: `0`, `-0`; after: Java's, for the page's grouped `0.###` with a number up to Integer.MAX_VALUE (`NumberFormat.isFastPath`). Proof: "a grouped format of exactly 0 to 3 fraction digits rounds 0.0005 up ... (defect 609)" (the 8 fixture rows).
+
+Defect 610 (fix round 2): Java's `setMinimumFractionDigits` raises the maximum to the minimum and `setMaximumFractionDigits` lowers the minimum to the maximum, a negative value is 0 (OpenJDK 21, `DecimalFormat("0.##")`: min 5 gives `5 5`; then max 1 `1 1`; max -1 `0 0`; min -3 `0 0`; max 1000 `0 1000`). Before: `5 2`, `5 1`, `5 -1`, `-3 -1`, `-3 1000`. After: Java's. Proof: "the fraction-digit setters keep the minimum at or below the maximum ... (defect 610)". The text a format prints did not change (the 608 test).
+
+Kept differences from Java, asserted in the same suite as ours with Java's value cited (ruling P3-T6-2, carry item 85): the grouping separator of French is U+00A0 (Java's CLDR: U+202F); the positive prefix of +0 is missing (`0.000` where Java prints `N 0.000` with `N ##0.000;S ##0.000`); and an integer double from 2^53 to 2^63 whose digits Java takes from `FloatingDecimal`'s long path (`50144348174390968` in Java, `50144348174390970` here; 2^62 is `4611686018427387900` in Java, `4611686018427388000` here). The "(b)" of item 73 (a length of NaN printed with its unit) is `LengthUnit.js`'s and stays open for its conversion.
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 

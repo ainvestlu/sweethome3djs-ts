@@ -302,6 +302,22 @@ test('the map, event, time and collation bridges are plain globals; JavaHashMapK
     absent: [], leaked: [], privateMembers: [], members: ['function', 'function', 'function', 'function'] });
 });
 
+// The formats are the last bridges (page-code wave, plan 3, P3-T6): Format, ParsePosition, NumberFormat, DecimalFormat, IntegerFormat and CurrencyFormat are classes of the compiled bridges, and
+// the two helpers of NumberFormat are protected statics of it, never globals (P3-T1-3).
+test('the formats are plain globals and the helpers of NumberFormat are not', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const names = ['Format', 'ParsePosition', 'NumberFormat', 'DecimalFormat', 'IntegerFormat', 'CurrencyFormat'];
+    return {
+      present: names.filter((name) => typeof read(name) === 'function'),
+      absent: ['toLocaleStringUniversal', 'formatDigits', 'parseLocalizedNumber'].filter((name) => read(name) !== undefined),
+      members: ['toLocaleStringUniversal', 'formatDigits', 'parseLocalizedNumber'].map((name) => typeof Reflect.get(Object(read('NumberFormat')), name)),
+      rounded: new (read('DecimalFormat') as new (pattern: string) => { format(n: number): string })('0.##').format(51.235),
+    };
+  });
+  expect(found).toEqual({ present: ['Format', 'ParsePosition', 'NumberFormat', 'DecimalFormat', 'IntegerFormat', 'CurrencyFormat'], absent: [], members: ['undefined', 'function', 'function'], rounded: '51.23' });
+});
+
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
 // :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
 // panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel

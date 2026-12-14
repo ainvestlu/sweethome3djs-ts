@@ -1,4 +1,4 @@
-// bin/lib/bridge-names.mjs: the table and the scanner of the Java-style bridge names of `sh3djs/src/core.js` (`Float`, `JavaString`,
+// bin/lib/bridge-names.mjs: the table and the scanner of the Java-style bridge names of the former `sh3djs/src/core.js` (`Float`, `JavaString`,
 // `IllegalArgumentException`, `System.arraycopy`, ...) that the page-code wave's plan 3 renames to plain TypeScript names (ruling P3-A).
 // The table is data: `BRIDGE_NAMES`. The scanner counts every code reference to an old name in the page, the core, the tests and the
 // tools, so each family task can prove its names are gone and the last one can refuse a new one. It reads the syntax tree and asks the
@@ -23,8 +23,8 @@ const exceptions = ['IllegalArgument', 'IllegalState', 'UnsupportedOperation', '
  * last segment); `name` what it becomes (a moved member's `name` is the new `Namespace.member`, as is a function that becomes a member:
  * `parseJavaInteger` -> `Ints.parseInRange`). `family` is the task that converts it: errors, text (strings, characters, enums, the
  * runtime helpers, locale, ids, key strokes), numbers (the wrappers, the `Math` patches, the float paths), events (the hash map keys,
- * property change support and what it reads) or formats. `toLocaleStringUniversal` and `parseLocalizedNumber` keep their names and
- * become private to `DecimalFormat.ts`, so they are not in the table (ruling P3-T1-3).
+ * property change support and what it reads) or formats. `toLocaleStringUniversal` (now `NumberFormat.formatDigits`, which no longer calls `toLocaleString`) and `parseLocalizedNumber` became protected
+ * statics of `NumberFormat` (rulings P3-T1-3, P3-T6-1 and P3-T6-7), so they are not in the table.
  */
 export const BRIDGE_NAMES = [
   { old: 'javaException', name: 'errorClass', family: 'errors' },
@@ -65,7 +65,7 @@ const WHOLE = new Map(BRIDGE_NAMES.filter((e) => !e.member).map((e) => [e.old, e
 const MEMBERS = new Map();
 for (const e of BRIDGE_NAMES) if (e.member) MEMBERS.set(split(e), { ...(MEMBERS.get(split(e)) ?? {}), [e.member]: e });
 /** Files that declare the bridges (they are the global, whatever declares a local of the same name elsewhere). */
-const DECLARING = (p) => p === 'sh3djs/src/core.js' || p.startsWith('sh3djs/src/bridges/') || p.startsWith('sh3djs/src/core/types/') || p.startsWith('sh3djs/src/types/');
+const DECLARING = (p) => p.startsWith('sh3djs/src/bridges/') || p.startsWith('sh3djs/src/core/types/') || p.startsWith('sh3djs/src/types/');
 /** `bridgeNameFiles`: the files of `java-names.mjs` (the bridges project, `sh3djs/src/bridges/`, is below `sh3djs/src/`), without this scanner and its test. */
 export function bridgeNameFiles(root = ROOT) {
   return javaNameFiles(root).filter((f) => f !== 'bin/lib/bridge-names.mjs' && f !== 'tests/unit/bridge-names.test.mjs').sort();

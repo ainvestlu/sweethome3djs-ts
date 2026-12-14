@@ -1,4 +1,4 @@
-// Unit tests of bin/lib/bridge-names.mjs, the table and the scanner of the core.js bridge names (page-code wave, plan 3, P3-T1).
+// Unit tests of bin/lib/bridge-names.mjs, the table and the scanner of the bridge names core.js held (page-code wave, plan 3, P3-T1).
 // The sources are small snippets written to a scratch folder; the collision case runs on the real tree.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -158,11 +158,11 @@ test('a moved member is found as Object.member (the object alone is not a bridge
 
 test('a declaration in a declaring file is a declaration; a member declared in a d.ts interface or namespace too', () => {
   const refs = scan({
-    'sh3djs/src/core.js': 'var Float = {};\nfunction characterDigit() {}\nMath.signum = function(v) {};\nFloat.toString = function() {};\n',
+    'sh3djs/src/bridges/B.js': 'var Float = {};\nfunction characterDigit() {}\nMath.signum = function(v) {};\nFloat.toString = function() {};\n',
     'sh3djs/src/core/types/x.d.ts': 'declare namespace System { function arraycopy(a: number): void; }\ninterface Math { signum(v: number): number; }\ndeclare class IllegalArgumentException extends Error {}\n',
   });
   assert.deepEqual(refs.map((r) => [r.path.split('/').pop(), r.line, r.old, r.kind]), [
-    ['core.js', 1, 'Float', 'declaration'], ['core.js', 2, 'characterDigit', 'declaration'], ['core.js', 3, 'Math.signum', 'declaration'], ['core.js', 4, 'Float', 'use'],
+    ['B.js', 1, 'Float', 'declaration'], ['B.js', 2, 'characterDigit', 'declaration'], ['B.js', 3, 'Math.signum', 'declaration'], ['B.js', 4, 'Float', 'use'],
     ['x.d.ts', 1, 'System.arraycopy', 'declaration'], ['x.d.ts', 2, 'Math.signum', 'declaration'], ['x.d.ts', 3, 'IllegalArgumentException', 'declaration'],
   ]);
 });
@@ -215,5 +215,18 @@ test('the collision scope is the core and page declarations and lib.es5, lib.dom
     assert.deepEqual(bridgeNameCollisions(dir), [
       { name: 'Chars', where: ['dev/main.js'] }, { name: 'Floats', where: ['sh3djs/src/p.js'] }, { name: 'Strings', where: ['sh3djs/src/p.js'] },
     ]);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
+test('the real tree holds no old bridge name in code, the gate of bin/check-build (P3-T6); a scratch copy with JavaString.trim(s) in a page file fails it and names the line', () => {
+  assert.deepEqual(bridgeNameReferences(fileURLToPath(new URL('../..', import.meta.url)), bridgeNameFiles()), []);
+  const dir = scratch({ 'sh3djs/src/Page.js': 'var a = 1;\nvar b = JavaString.trim(a);\n', 'sh3djs/src/bridges/Strings.ts': 'namespace Strings {}\n' });
+  try {
+    const run = spawnSync(process.execPath, [SCRIPT, '--root', dir, '--check', '--family', 'all'], { encoding: 'utf8' });
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /^sh3djs\/src\/Page\.js:2: JavaString$/m);
+    assert.match(run.stdout, /^total: 1$/m);
+    writeFileSync(join(dir, 'sh3djs/src/Page.js'), 'var a = 1;\nvar b = Strings.trim(a);\n');
+    assert.equal(spawnSync(process.execPath, [SCRIPT, '--root', dir, '--check', '--family', 'all'], { encoding: 'utf8' }).status, 0);
   } finally { rmSync(dir, { recursive: true }); }
 });

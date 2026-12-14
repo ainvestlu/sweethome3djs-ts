@@ -1,4 +1,4 @@
-// Unit test of the fallback of the page's CurrencyFormat (sh3djs/src/core.js), used when Intl cannot format a currency: its fraction digits are those of
+// Unit test of the fallback of the page's CurrencyFormat (sh3djs/src/bridges/CurrencyFormat.ts), used when Intl cannot format a currency: its fraction digits are those of
 // java.util.Currency through the Currency bridge (viewcontroller wave, plan 3, Task 6 fix round 1), not a list of two codes.
 // Expected values: tests/unit/fixtures/currency/fraction-digits.txt (OpenJDK 21): JPY 0, KRW 0, KWD 3, EUR 2, XAU and XXX -1 (a pseudo-currency, shown with two digits as Intl and Java's DecimalFormat.setCurrency, which leaves the digits alone, show them:
 // OpenJDK 21 prints XAU1,234.57 with minimum = maximum = 2); an unknown code shows two.
