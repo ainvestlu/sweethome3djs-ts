@@ -131,32 +131,38 @@ class TextureManager {
                     this.load(streamUrl, synchronous, {
                         textureLoaded: (textureImage: TextureManager.TextureImage): void => {
                             const observers = this.loadingTextureObservers[contentUrl];
-                            delete this.loadingTextureObservers[contentUrl];
-                            // Note that angle is managed with appearance#setTextureTransform
-                            this.loadedTextureImages[contentUrl] = textureImage;
-                            for (let i = 0; i < observers.length; i++) {
-                                const observer = observers[i];
-                                if (observer.textureUpdated !== undefined) {
-                                    observer.textureUpdated(textureImage);
+                            if (observers) {
+                                delete this.loadingTextureObservers[contentUrl];
+                                // Note that angle is managed with appearance#setTextureTransform
+                                this.loadedTextureImages[contentUrl] = textureImage;
+                                for (let i = 0; i < observers.length; i++) {
+                                    const observer = observers[i];
+                                    if (observer.textureUpdated !== undefined) {
+                                        observer.textureUpdated(textureImage);
+                                    }
                                 }
                             }
                         },
                         textureError: (error: string): void => {
                             const observers = this.loadingTextureObservers[contentUrl];
-                            delete this.loadingTextureObservers[contentUrl];
-                            for (let i = 0; i < observers.length; i++) {
-                                const observer = observers[i];
-                                if (observer.textureError !== undefined) {
-                                    observer.textureError(error);
+                            if (observers) {
+                                delete this.loadingTextureObservers[contentUrl];
+                                for (let i = 0; i < observers.length; i++) {
+                                    const observer = observers[i];
+                                    if (observer.textureError !== undefined) {
+                                        observer.textureError(error);
+                                    }
                                 }
                             }
                         },
                         progression: (part: string, info: string, percentage: number): void => {
                             const observers = this.loadingTextureObservers[contentUrl];
-                            for (let i = 0; i < observers.length; i++) {
-                                const observer = observers[i];
-                                if (observer.progression !== undefined) {
-                                    observer.progression(part, info, percentage);
+                            if (observers) {
+                                for (let i = 0; i < observers.length; i++) {
+                                    const observer = observers[i];
+                                    if (observer.progression !== undefined) {
+                                        observer.progression(part, info, percentage);
+                                    }
                                 }
                             }
                         }

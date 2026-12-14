@@ -398,6 +398,22 @@ test('a jar: image of an archive already read is there at once: with the archive
   assert.equal(page.xhr.created.length, 1);
 });
 
+test('a jar: image of a cached archive whose observer throws in textureUpdated: nothing escapes, textureError is not told (the entry of the observers is gone: JS:128-130, :141-143; the base prints the same)', async () => {
+  const page = newZipPage([['wood.png', TRANSPARENT_PNG], ['b.png', TRANSPARENT_PNG]]);
+  const manager = page.TextureManager.getInstance();
+  manager.loadTexture(contentOf(jar('wood.png')), {});
+  await settle(page);
+  const events = [];
+  const thrower = { textureUpdated: () => { events.push(['T', 'updated']); throw new Error('observer'); }, textureError: (error) => events.push(['T', 'error', error]) };
+  manager.loadTexture(contentOf(jar('b.png')), thrower);
+  await settle(page);
+  assert.deepEqual(events, [['T', 'updated']]);
+  // the texture was cached before the observer was told: a later request is told at once
+  const later = [];
+  manager.loadTexture(contentOf(jar('b.png')), observerOf(later, 'L', ['textureUpdated']));
+  assert.deepEqual(told(later), [`L updated image ${jar('b.png')}`]);
+});
+
 test('a synchronous jar: image of an archive already read is told inside the call, and not again by the load event (JS:231-234)', async () => {
   const page = newZipPage([['wood.png', TRANSPARENT_PNG], ['b.png', OPAQUE_PNG]]);
   const manager = page.TextureManager.getInstance();
