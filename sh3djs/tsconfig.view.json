@@ -19,6 +19,7 @@
   "files": [
     "src/types/es-floor.d.ts",
     "src/core/types/sweethome3djs.d.ts",
-    "src/view/ResourceAction.ts"
+    "src/view/ResourceAction.ts",
+    "src/view/TextureManager.ts"
   ]
 }

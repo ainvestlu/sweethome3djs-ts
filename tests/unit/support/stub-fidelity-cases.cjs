@@ -783,6 +783,136 @@ const CASES = [
       canvas: ['italic 700 12px Arial', 'italic', '700', '12px', 'Arial', 'rgb(10, 11, 12)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
     },
   },
+  {
+    name: 'a text XMLHttpRequest, asynchronous and synchronous, as TextureManager probes an image\'s transparency',
+    stubs: ['asyncXMLHttpRequest'],
+    serve: { '/lib/zip.min.js': 'a file of the server' },
+    run: async function (origin) {
+      const answerOf = function (xhr) {
+        return { readyState: xhr.readyState, status: xhr.status, kind: typeof xhr.response, same: xhr.response === xhr.responseText, notEmpty: xhr.response.length > 0, responseType: xhr.responseType };
+      };
+      const synchronous = function (url) {
+        const xhr = new XMLHttpRequest();
+        const events = [];
+        xhr.open('GET', url, false);
+        ['readystatechange', 'load', 'loadend', 'loadstart', 'progress'].forEach(function (type) {
+          xhr.addEventListener(type, function () {
+            events.push(type + ' ' + xhr.readyState + ' ' + xhr.status);
+          });
+        });
+        xhr.send();
+        // everything has happened when send() returns
+        return { events: events, answer: answerOf(xhr) };
+      };
+      const asynchronous = function (url) {
+        return new Promise(function (resolve) {
+          const xhr = new XMLHttpRequest();
+          const events = [];
+          xhr.open('GET', url, true);
+          ['readystatechange', 'load', 'loadend'].forEach(function (type) {
+            xhr.addEventListener(type, function () {
+              events.push(type + ' ' + xhr.readyState + ' ' + xhr.status);
+            });
+          });
+          xhr.addEventListener('loadend', function () {
+            // readystatechange 1 to 3 depend on the network
+            resolve({ events: events.filter(function (event) {
+              return !/^readystatechange [123] /.test(event);
+            }), answer: answerOf(xhr) });
+          });
+          xhr.send();
+          events.push('sent');
+        });
+      };
+      return {
+        syncFound: synchronous(origin + '/lib/zip.min.js'),
+        syncMissing: synchronous(origin + '/lib/no-such-file.js'),
+        asyncFound: await asynchronous(origin + '/lib/zip.min.js'),
+      };
+    },
+    expected: {
+      syncFound: {
+        events: ['readystatechange 4 200', 'load 4 200', 'loadend 4 200'],
+        answer: { readyState: 4, status: 200, kind: 'string', same: true, notEmpty: true, responseType: '' },
+      },
+      syncMissing: {
+        events: ['readystatechange 4 404', 'load 4 404', 'loadend 4 404'],
+        answer: { readyState: 4, status: 404, kind: 'string', same: true, notEmpty: true, responseType: '' },
+      },
+      asyncFound: {
+        events: ['sent', 'readystatechange 4 200', 'load 4 200', 'loadend 4 200'],
+        answer: { readyState: 4, status: 200, kind: 'string', same: true, notEmpty: true, responseType: '' },
+      },
+    },
+  },
+  {
+    name: 'an Image: the list of available images, data URLs of PNG bytes with or without a type, a refused image, removeEventListener, as TextureManager loads textures',
+    stubs: ['document', 'canvas'],
+    serve: {},
+    run: async function () {
+      // a PNG of 3x2 pixels with an alpha channel, and one with none (the colour type of the IHDR is 6 and 2)
+      const RGBA = 'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAAIklEQVR4nGM4IafRcMJGo+FElEYDwwm5gIYTNgENJ6ICGgCGNgqBPj8JFwAAAABJRU5ErkJggg==';
+      const RGB = 'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAHElEQVR4nGM4IadxwkbjRJQGwwm5gBM2ASeiAgBKnAeBHhzJjAAAAABJRU5ErkJggg==';
+      const size = function (image) {
+        return image.width + 'x' + image.height;
+      };
+      // the size when src is set, then the first event and the size it finds
+      const attempt = function (url) {
+        return new Promise(function (resolve) {
+          const image = new Image();
+          const events = [];
+          const listener = function (ev) {
+            events.push(ev.type + ' ' + size(image));
+            resolve(events);
+          };
+          image.addEventListener('load', listener);
+          image.addEventListener('error', listener);
+          image.src = url;
+          events.push('src ' + size(image));
+        });
+      };
+      const removed = await new Promise(function (resolve) {
+        const image = new Image();
+        const calls = [];
+        const removedListener = function () {
+          calls.push('removed');
+        };
+        image.addEventListener('load', removedListener);
+        image.addEventListener('load', function () {
+          calls.push('kept');
+          resolve(calls);
+        });
+        image.removeEventListener('load', removedListener);
+        image.removeEventListener('load', removedListener);
+        image.src = 'data:image/png;base64,' + RGB;
+      });
+      const fresh = new Image();
+      const before = [size(fresh), fresh.crossOrigin];
+      fresh.crossOrigin = 'anonymous';
+      return {
+        fresh: before,
+        crossOrigin: fresh.crossOrigin,
+        first: await attempt('data:image/png;base64,' + RGBA),
+        available: await attempt('data:image/png;base64,' + RGBA),
+        noSlash: await attempt('data:image;base64,' + RGB),
+        noSlashAvailable: await attempt('data:image;base64,' + RGB),
+        refused: await attempt('data:image;base64,AAAA'),
+        refusedAgain: await attempt('data:image;base64,AAAA'),
+        removed: removed,
+      };
+    },
+    expected: {
+      fresh: ['0x0', null],
+      crossOrigin: 'anonymous',
+      first: ['src 0x0', 'load 3x2'],
+      available: ['src 3x2', 'load 3x2'],
+      noSlash: ['src 0x0', 'load 3x2'],
+      noSlashAvailable: ['src 3x2', 'load 3x2'],
+      refused: ['src 0x0', 'error 0x0'],
+      refusedAgain: ['src 0x0', 'error 0x0'],
+      removed: ['kept'],
+    },
+  },
 ];
 
 module.exports = { ORIGIN, CASES };

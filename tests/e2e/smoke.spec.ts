@@ -323,6 +323,48 @@ test('ResourceAction is a global made by the view project in sweethome3d.min.js,
   });
 });
 
+test('TextureManager is a global made by the view project in sweethome3d.min.js, which keeps its name; the browser loads a texture through it, with the transparency of its file, and the error and wait images are 2x2 (P3b-T7)', async () => {
+  const found = await page.evaluate(async () => {
+    const application = await (await fetch('lib/sweethome3d.min.js')).text();
+    const defined = /(?:function|class|var|let|const)\s+TextureManager\b|[,;{(]TextureManager=/.test(application);
+    const TextureManagerClass: unknown = Reflect.get(window, 'TextureManager');
+    const URLContentClass: unknown = Reflect.get(window, 'URLContent');
+    const manager: unknown = typeof TextureManagerClass === 'function' ? Reflect.apply(Reflect.get(TextureManagerClass, 'getInstance'), TextureManagerClass, []) : null;
+    const call = (name: string, ...args: unknown[]): unknown => Reflect.apply(Reflect.get(Object(manager), name), manager, args);
+    const sizeOf = (image: unknown): number[] => (image instanceof HTMLImageElement ? [image.width, image.height] : []);
+    const url = new URL('lib/resources/wallOrientation.png', document.baseURI).href;
+    const events: string[] = [];
+    const content = typeof URLContentClass === 'function' ? Reflect.construct(URLContentClass, [url]) : null;
+    const loaded = await new Promise<unknown>((resolve) => {
+      call('loadTexture', content, {
+        progression: (part: unknown, info: unknown, percentage: unknown) => { events.push(`${String(part)} ${String(percentage)}`); },
+        textureUpdated: resolve,
+        textureError: (error: unknown) => { resolve(String(error)); },
+      });
+    });
+    const error = call('getErrorImage');
+    const wait = call('getWaitImage');
+    return {
+      defined,
+      name: typeof TextureManagerClass === 'function' ? TextureManagerClass.name : null,
+      same: manager !== null && manager === Reflect.apply(Reflect.get(Object(TextureManagerClass), 'getInstance'), TextureManagerClass, []),
+      events,
+      loaded: loaded instanceof HTMLImageElement ? { size: sizeOf(loaded), url: Reflect.get(loaded, 'url') === url, crossOrigin: loaded.crossOrigin, transparent: call('isTextureTransparent', loaded) } : loaded,
+      cached: await new Promise<unknown>((resolve) => { call('loadTexture', content, { textureUpdated: (image: unknown) => { resolve(image === loaded); } }); }),
+      errorAndWait: [sizeOf(error), sizeOf(wait), error === call('getErrorImage'), error === wait, error instanceof HTMLImageElement && error.src.startsWith('data:image/png;base64,')],
+    };
+  });
+  expect(found).toEqual({
+    defined: true,
+    name: 'TextureManager',
+    same: true,
+    events: ['Reading texture 0', 'Reading texture 1'],
+    loaded: { size: [30, 63], url: true, crossOrigin: 'anonymous', transparent: true },
+    cached: true,
+    errorAndWait: [[2, 2], [2, 2], true, false, true],
+  });
+});
+
 // The exception bridges are plain Error classes, built by `errorClass` in the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T2):
 // the `*Error` names are globals of the page and the Java-style names are gone.
 test('the exception bridges are *Error globals made by errorClass; the *Exception names and javaException are gone', async () => {
