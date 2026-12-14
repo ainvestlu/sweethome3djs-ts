@@ -8,9 +8,9 @@
 // is never run; J3U:Basic.det2D, lengthL2, dotProduct, vectorProduct, divScalar and J3U:Numerics.baseLength, sideLength: float arithmetic; J3U:Project.projectPoints:
 // javax.vecmath.Matrix4f.transform, float arithmetic; J3U:Simple.simpleFace: the messages on System.out).
 //
-// The corpus (tests/unit/support/triangulator-corpus.mjs, shared with the Java program): 56 hand cases, 1 530 real ones (the polygons GeometryInfo3D handed the
+// The corpus (tests/unit/support/triangulator-corpus.mjs, shared with the Java program): 57 hand cases, 1 570 real ones (the polygons GeometryInfo3D handed the
 // Triangulator, captured in Chromium from the dev page: the e2e fixture home and the 100 pieces of the default catalogue (OBJ models), more rooms, walls with
-// arcs, slopes, doors and windows, and polylines), and 6 000 random ones from a seeded generator (the inputs of those are not committed).
+// arcs, slopes, doors and windows, the five catalogue doors and windows with a curved cut-out in walls (Wall3D.js: createGeometriesSurroundingDoorOrWindow), and polylines), and 6 000 random ones from a seeded generator (the inputs of those are not committed).
 // Each case is compared with Java3D's indices (and, for the cases that have them, the texture and normal indices). Every case runs under a time limit
 // (triangulator-run.mjs: vm's `timeout`); no case reaches it.
 //
@@ -40,12 +40,12 @@ const elapsed = Date.now() - started;
 const group = (c) => (c.id.startsWith('h-') ? 'hand' : /^r\d+$/.test(c.id) ? 'random' : 'real');
 const casesOf = (name) => cases.filter((c) => group(c) === name);
 
-test('the corpus: 56 hand cases, 1 530 real ones (rooms, walls, grounds, polylines and the OBJ models of the catalogue) and 6 000 random ones, each with Java3D\'s answer', () => {
-  assert.deepEqual([casesOf('hand').length, casesOf('real').length, casesOf('random').length], [56, 1530, RANDOM_COUNT]);
+test('the corpus: 57 hand cases, 1 570 real ones (rooms, walls, grounds, polylines and the OBJ models of the catalogue) and 6 000 random ones, each with Java3D\'s answer', () => {
+  assert.deepEqual([casesOf('hand').length, casesOf('real').length, casesOf('random').length], [57, 1570, RANDOM_COUNT]);
   assert.equal(answers.size, cases.length);
   assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
   const count = (list) => list.reduce((counts, c) => ({ ...counts, [c.kind]: (counts[c.kind] ?? 0) + 1 }), {});
-  assert.deepEqual(count(casesOf('real')), { ground: 4, room: 89, 'wall-horizontal': 319, 'wall-top': 279, obj: 826, polyline: 13 });
+  assert.deepEqual(count(casesOf('real')), { ground: 4, room: 89, 'wall-horizontal': 319, 'wall-top': 279, obj: 826, polyline: 13, 'wall-surround': 40 });
   assert.deepEqual(count(casesOf('random')), {
     walk: 575, tilted: 891, rectilinear: 487, pinch: 498, blob: 1060, multi: 651, comb: 353, sliver: 623, star: 587, spiral: 275,
   });
@@ -56,7 +56,7 @@ test('both sides read the same floats: Java3D\'s CRC32 of the bits of each case\
   assert.deepEqual(wrong, []);
 });
 
-test('no case reaches the time limit, and a case ends in a result or in the exception of its class', () => {
+test('no case reaches the time limit, and the whole corpus runs in under a minute', () => {
   const stuck = cases.filter((c) => results.get(c.id).timeout).map((c) => c.id);
   assert.deepEqual(stuck, []);
   assert.ok(elapsed < 60000, `the corpus took ${elapsed} ms`);
@@ -114,7 +114,7 @@ test('the table of divergences: 6 refused by GeometryInfo, 69 of float arithmeti
   assert.deepEqual(zero, { pinch: 11, multi: 3 });
 });
 
-test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the JavaScript says nowhere: it prints nothing', () => {
+test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the JavaScript says nowhere: its call for them throws nothing', () => {
   const printed = [...answers].filter(([, answer]) => answer.out !== '').map(([id, answer]) => [id, answer.out]);
   assert.deepEqual(printed, [
     ['h-two-vertices', '***** polygon with only two vertices?! *****\\n\\n'],
