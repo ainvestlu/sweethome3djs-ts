@@ -95,7 +95,7 @@ class BackgroundImageWizardController extends WizardController<BackgroundImageWi
         const oldImage = selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage();
         const scaleDistancePoints = this.getScaleDistancePoints();
         // Java unboxes the Float scale distance (defect 305)
-        const scaleDistance = Float.unbox(this.getScaleDistance(),
+        const scaleDistance = Floats.unbox(this.getScaleDistance(),
             'the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()"');
         const image = new BackgroundImage(this.getImage(), scaleDistance, scaleDistancePoints[0][0], scaleDistancePoints[0][1],
             scaleDistancePoints[1][0], scaleDistancePoints[1][1], this.getXOrigin(), this.getYOrigin());
@@ -179,7 +179,7 @@ class BackgroundImageWizardController extends WizardController<BackgroundImageWi
             scaleDistance = Math.fround(scaleDistance);
         }
         // Java compares two Float objects by reference: Float.equals tells 0 from -0 (defect 304)
-        if (!Float.equals(scaleDistance, this.scaleDistance)) {
+        if (!Floats.equals(scaleDistance, this.scaleDistance)) {
             const oldScaleDistance = this.scaleDistance;
             this.scaleDistance = scaleDistance;
             this.propertyChangeSupport.firePropertyChange("SCALE_DISTANCE", oldScaleDistance, scaleDistance);

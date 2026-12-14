@@ -151,7 +151,7 @@ class LabelController implements Controller {
             let fontSize: number | null = firstStyle != null ? firstStyle.getFontSize() : labelDefaultFontSize;
             for (let i = 1; i < selectedLabels.length; i++) {
                 const style = selectedLabels[i].getStyle();
-                if (!Float.equals(fontSize, style != null ? style.getFontSize() : labelDefaultFontSize)) { // Float.equals (defect 368)
+                if (!Floats.equals(fontSize, style != null ? style.getFontSize() : labelDefaultFontSize)) { // Floats.equals (defect 368)
                     fontSize = null;
                     break;
                 }
@@ -172,7 +172,7 @@ class LabelController implements Controller {
             let pitch = firstLabel.getPitch();
             for (let i = 1; i < selectedLabels.length; i++) {
                 const labelPitch = selectedLabels[i].getPitch();
-                if (!(pitch == null && labelPitch == null || pitch != null && Float.equals(pitch, labelPitch))) { // Float.equals (defect 368)
+                if (!(pitch == null && labelPitch == null || pitch != null && Floats.equals(pitch, labelPitch))) { // Floats.equals (defect 368)
                     pitch = null;
                     break;
                 }
@@ -273,7 +273,7 @@ class LabelController implements Controller {
         if (fontSize != null) {
             fontSize = Math.fround(fontSize);
         }
-        if (!Float.equals(fontSize, this.fontSize)) {
+        if (!Floats.equals(fontSize, this.fontSize)) {
             const oldFontSize = this.fontSize;
             this.fontSize = fontSize;
             this.propertyChangeSupport.firePropertyChange("FONT_SIZE", oldFontSize, fontSize);
@@ -309,7 +309,7 @@ class LabelController implements Controller {
         if (pitch != null) {
             pitch = Math.fround(pitch);
         }
-        if (!Float.equals(pitch, this.pitch)) {
+        if (!Floats.equals(pitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
@@ -335,7 +335,7 @@ class LabelController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Float.equals(elevation, this.elevation)) {
+        if (!Floats.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
@@ -371,7 +371,7 @@ class LabelController implements Controller {
                 const basePlanLocked = this.home.isBasePlanLocked();
                 const allLevelsSelection = this.home.isAllLevelsSelection();
                 // Java unboxes the point (defect 371)
-                const label = this.createLabel(text, Float.unbox(this.x, '"this.x"'), Float.unbox(this.y, '"this.y"'));
+                const label = this.createLabel(text, Floats.unbox(this.x, '"this.x"'), Floats.unbox(this.y, '"this.y"'));
                 const alignment = this.getAlignment();
                 const fontName = this.getFontName();
                 const fontSize = this.getFontSize();
@@ -396,7 +396,7 @@ class LabelController implements Controller {
 
                 label.setColor(this.getColor());
                 label.setPitch(this.getPitch());
-                label.setElevation(Float.unbox(this.getElevation(),
+                label.setElevation(Floats.unbox(this.getElevation(),
                     'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
                 // Unlock base plan if label is a part of it
                 const newBasePlanLocked = basePlanLocked && !this.isLabelPartOfBasePlan(label);

@@ -47,16 +47,17 @@ test('the core holds no regular expression literal an ES5 engine cannot parse: f
   assert.ok(!/\/[gim]*$/.test('/^\\p{Nd}$/u') && /\\[pP]\{/.test('/^\\p{Nd}$/u'));
 });
 
-test('without BigInt (ES2020) the core loads, and Float.toString, Float.parseFloat and the Integer and Long parses fail at their first call', () => {
+test('without BigInt (ES2020) the core loads, and Float.toString of a float its fast path declines, Float.parseFloat and the Integer and Long parses fail at their first call', () => {
   const page = loadCore({ prepare: (context) => vm.runInContext('delete globalThis.BigInt', context) });
   assert.equal(vm.runInContext('typeof BigInt', page), 'undefined');
-  const { Float, Integer, Long } = page;
-  for (const call of [() => Float.toString(1.5), () => Float.parseFloat('1.5'), () => Integer.parseInt('12'),
-    () => Long.parseLong('12')]) {
+  const { Floats, Ints, Longs } = page;
+  // 2 has a significand that is a power of two: its decimal comes from the exact arithmetic, on BigInts
+  for (const call of [() => Floats.toString(2), () => Floats.parseFloat('1.5'), () => Ints.parseInt('12'),
+    () => Longs.parseLong('12')]) {
     assert.throws(call, (ex) => ex.name === 'ReferenceError' && ex.message === 'BigInt is not defined');
   }
-  // what needs no BigInt works
-  assert.deepEqual([Float.compare(1, 2), Float.floatToIntBits(1)], [-1, 0x3f800000]);
+  // what needs no BigInt works, the text of an ordinary float included (the browser's number printing answers it)
+  assert.deepEqual([Floats.compare(1, 2), Floats.floatToIntBits(1), Floats.toString(1.5), Floats.toString(3.1415927)], [-1, 0x3f800000, '1.5', '3.1415927']);
 });
 
 test('with a RegExp that refuses \\p{...} (before ES2018) the core loads, and a digit of another script fails at its first read', () => {
@@ -74,11 +75,11 @@ test('with a RegExp that refuses \\p{...} (before ES2018) the core loads, and a 
     })()`, context),
   });
   assert.throws(() => vm.runInContext('new RegExp("^\\\\p{Nd}$", "u")', page), { name: 'SyntaxError' });
-  const { Integer } = page;
+  const { Ints } = page;
   const { BigDecimal } = page;
   // ASCII digits are read before the Unicode test
-  assert.equal(Integer.parseInt('12'), 12);
-  for (const call of [() => Integer.parseInt('٣'), () => new BigDecimal('1')]) {
+  assert.equal(Ints.parseInt('12'), 12);
+  for (const call of [() => Ints.parseInt('٣'), () => new BigDecimal('1')]) {
     assert.throws(call, (ex) => ex.name === 'SyntaxError' && /Invalid escape/.test(ex.message));
   }
 });

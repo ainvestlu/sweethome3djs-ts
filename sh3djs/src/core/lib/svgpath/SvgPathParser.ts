@@ -459,7 +459,7 @@ namespace SvgPathParser {
                 return;
             }
             const arc = Builder.computeArc(this.pathX, this.pathY, rx, ry, rotation, largeArc, sweep, this.currentX, this.currentY);
-            this.appendArc(arc, Math.toRadians(rotation));
+            this.appendArc(arc, Angles.toRadians(rotation));
             this.record(Builder.DRAW);
             this.pathX = this.currentX;
             this.pathY = this.currentY;
@@ -568,7 +568,7 @@ namespace SvgPathParser {
                                   x: number, y: number): UnrotatedArc {
             const dx2 = (x0 - x) / 2.0;
             const dy2 = (y0 - y) / 2.0;
-            const angle = Math.toRadians(rotation % 360.0);
+            const angle = Angles.toRadians(rotation % 360.0);
             const cosAngle = Math.cos(angle);
             const sinAngle = Math.sin(angle);
             const x1 = (cosAngle * dx2 + sinAngle * dy2);
@@ -605,11 +605,11 @@ namespace SvgPathParser {
             let norm = Math.sqrt((ux * ux) + (uy * uy));
             let dot = ux;
             sign = (uy < 0) ? -1.0 : 1.0;
-            let angleStart = Math.toDegrees(sign * Math.acos(dot / norm));
+            let angleStart = Angles.toDegrees(sign * Math.acos(dot / norm));
             norm = Math.sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy));
             dot = ux * vx + uy * vy;
             sign = (ux * vy - uy * vx < 0) ? -1.0 : 1.0;
-            let angleExtent = Math.toDegrees(sign * Math.acos(dot / norm));
+            let angleExtent = Angles.toDegrees(sign * Math.acos(dot / norm));
             if (!sweep && angleExtent > 0) {
                 angleExtent -= 360.0;
             } else if (sweep && angleExtent < 0) {

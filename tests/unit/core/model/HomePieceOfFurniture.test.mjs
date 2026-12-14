@@ -1307,7 +1307,7 @@ test('the float-parameter methods the furniture controllers call take the float 
   // "<double> (not a float)", as every line but the scale's and the move's did before defect 290.
   const { CatalogDoorOrWindow, HomeDoorOrWindow, CatalogLight, HomeLight } = page;
   const javaFloat = (value) => value == null ? 'null'
-    : Math.fround(value) === value || value !== value ? page.Float.toString(value) : value + ' (not a float)';
+    : Math.fround(value) === value || value !== value ? page.Floats.toString(value) : value + ' (not a float)';
   let events = 0;
   const counter = { propertyChange() { events++; } };
   const lines = [];

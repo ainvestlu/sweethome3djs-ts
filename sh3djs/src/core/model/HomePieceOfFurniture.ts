@@ -37,9 +37,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     // The statics of HPF:45-49 and the comparators of its static initializer (HPF:71-258): plain initializers, none of which reads
     // another class at load but the Collator and Math.toRadians bridges of core.js, loaded first
 
-    private static readonly STRAIGHT_WALL_ANGLE_MARGIN: number = Math.toRadians(1);
+    private static readonly STRAIGHT_WALL_ANGLE_MARGIN: number = Angles.toRadians(1);
 
-    private static readonly ROUND_WALL_ANGLE_MARGIN: number = Math.toRadians(10);
+    private static readonly ROUND_WALL_ANGLE_MARGIN: number = Angles.toRadians(10);
 
     /** No property name to copy (HPF:49, protected: the subclasses' constructors use it). */
     protected static readonly EMPTY_PROPERTY_ARRAY: string[] = [];
@@ -158,7 +158,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         // the four private shapes, told apart by the kind of their arguments: a null one is a price or a level, as the other one.
         // Each overload takes two values of one kind, which the casts below state for the second one.
         if (typeof value1 === "number") {
-            return Float.compare(value1, value2 as number);
+            return Floats.compare(value1, value2 as number);
         } else if (typeof value1 === "boolean") {
             return value1 === value2 ? 0 : (value1 ? -1 : 1);
         } else if (value1 instanceof Level || value2 instanceof Level) {
@@ -171,7 +171,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             } else if (level2 == null) {
                 return 1;
             } else {
-                const elevationComparison = Float.compare(level1.getElevation(), level2.getElevation());
+                const elevationComparison = Floats.compare(level1.getElevation(), level2.getElevation());
                 if (elevationComparison !== 0) {
                     return elevationComparison;
                 } else {
@@ -1115,7 +1115,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public setShininess(shininess: number | null): void {
         shininess = shininess != null ? Math.fround(shininess) : null; // Java's float parameter (defect 290)
         if (this.isTexturable()) {
-            if (!Float.equals(shininess, this.shininess)) { // HPF:1166, Float.equals (defect 562)
+            if (!Floats.equals(shininess, this.shininess)) { // HPF:1166, Floats.equals (defect 562)
                 const oldShininess = this.shininess;
                 this.shininess = shininess;
                 this.firePropertyChange("SHININESS", oldShininess, shininess);
@@ -1400,7 +1400,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setModelRotation(modelRotation: number[][]): void {
         // Java's float [][] parameter holds floats (HPF:1460, docs/FORK.md, defect 399): a double that is not a float is rounded in a copy (V1-T7-1)
-        modelRotation = Float.toFloatArray2D(modelRotation);
+        modelRotation = Floats.toFloatArray2D(modelRotation);
         if (!Arrays.deepEquals(modelRotation, this.modelRotation)) {
             const oldModelRotation = CatalogPieceOfFurniture.deepClone(this.modelRotation);
             this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
@@ -1614,7 +1614,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 210)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getShape().intersects(rectangle);
     }
 
@@ -1775,7 +1775,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             // Java's Rectangle2D.Float(xLeft, yTop, widthInPlan, depthInPlan) appended to a GeneralPath through its turned path iterator:
             // the float sums of RectIterator and the float points of a Path2D.Float, which geom.js computed in doubles before the switch (defect 168)
             const rotation = AffineTransform.getRotateInstance(this.getAngle(), this.getX(), this.getY());
-            this.shapeCache = Path2DFloat.rectangle(xLeft, yTop, this.getWidthInPlan(), this.getDepthInPlan(), rotation);
+            this.shapeCache = FloatPaths.rectangle(xLeft, yTop, this.getWidthInPlan(), this.getDepthInPlan(), rotation);
         }
         return this.shapeCache;
     }

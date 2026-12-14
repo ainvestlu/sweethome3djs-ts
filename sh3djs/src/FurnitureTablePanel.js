@@ -646,7 +646,7 @@ FurnitureTablePanel.prototype.renderCell = function(piece, columnName, cell) {
     case "ELEVATION":
       return this.renderSizeCellValue(piece.getElevation(), cell);
     case "ANGLE":
-      var value = Math.round(Math.toDegrees(piece.getAngle()) + 360) % 360;
+      var value = Math.round(Angles.toDegrees(piece.getAngle()) + 360) % 360;
       return this.renderNumberCellValue(value, cell, this.integerFormat);
     case "LEVEL":
       cell.textContent = piece != null && piece.getLevel() != null ? piece.getLevel().getName() : "";

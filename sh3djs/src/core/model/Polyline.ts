@@ -189,7 +189,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             this.color = color as number;
         }
         // Java's float parameters (Polyline.java:95-150, defect 328): the points are a copy, so they hold the floats
-        this.points = Float.toFloatArray2D(this.points);
+        this.points = Floats.toFloatArray2D(this.points);
         this.thickness = Math.fround(this.thickness);
         this.dashOffset = Math.fround(this.dashOffset);
         this.capStyleName = null;
@@ -220,7 +220,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * receive a change notification.
      */
     public setPoints(points: number[][]): void {
-        points = Float.toFloatArray2D(points); // Java's float [][] parameter (Polyline.java:225, defect 328)
+        points = Floats.toFloatArray2D(points); // Java's float [][] parameter (Polyline.java:225, defect 328)
         if (!Arrays.deepEquals(this.points, points)) {
             this.updatePoints(points);
         }
@@ -407,7 +407,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * @throws TypeError (Java's NullPointerException) if <code>dashPattern</code> is null and the customized pattern is not
      */
     public setDashPattern(dashPattern: number[] | null): void {
-        dashPattern = dashPattern != null ? Float.toFloatArray(dashPattern) : null; // Java's float [] parameter (Polyline.java:416, defect 328)
+        dashPattern = dashPattern != null ? Floats.toFloatArray(dashPattern) : null; // Java's float [] parameter (Polyline.java:416, defect 328)
         if (this.dashStyle !== Polyline.DashStyle.CUSTOMIZED) {
             // Java's DashStyle.values(), in their declaration order
             const dashStyles = [Polyline.DashStyle.SOLID, Polyline.DashStyle.DOT, Polyline.DashStyle.DASH, Polyline.DashStyle.DASH_DOT,
@@ -629,7 +629,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 213)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getShape().intersects(rectangle);
     }
 

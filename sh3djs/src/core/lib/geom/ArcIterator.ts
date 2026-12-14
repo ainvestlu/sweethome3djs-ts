@@ -59,7 +59,7 @@ class ArcIterator implements PathIterator {
         this.h = a.getHeight() / 2;
         this.x = a.getX() + this.w;
         this.y = a.getY() + this.h;
-        this.angStRad = -Math.toRadians(a.getAngleStart());
+        this.angStRad = -Angles.toRadians(a.getAngleStart());
         this.affine = at;
         const ext = -a.getAngleExtent();
         if (ext >= 360.0 || ext <= -360) {
@@ -73,7 +73,7 @@ class ArcIterator implements PathIterator {
         } else {
             // Java's (int) cast: a NaN extent gives 0
             this.arcSegs = Math.ceil(Math.abs(ext) / 90.0) | 0;
-            this.increment = Math.toRadians(ext / this.arcSegs);
+            this.increment = Angles.toRadians(ext / this.arcSegs);
             this.cv = ArcIterator.btan(this.increment);
             if (this.cv === 0) {
                 this.arcSegs = 0;

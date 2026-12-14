@@ -395,7 +395,7 @@ class ImportedFurnitureWizardController extends WizardController<ImportedFurnitu
      * the array itself when every element already is a float, else a copy of the rounded elements (rulings V1-T7-1, V1-FR-2).
      */
     public setModelRotation(modelRotation: number[][] | null): void {
-        modelRotation = modelRotation != null ? Float.toFloatArray2D(modelRotation) : null;
+        modelRotation = modelRotation != null ? Floats.toFloatArray2D(modelRotation) : null;
         if (modelRotation !== this.modelRotation) {
             const oldModelRotation = this.modelRotation;
             this.modelRotation = modelRotation;

@@ -54,7 +54,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
   const t = tracer(page);
   const { HomeFurnitureController, Home, Level, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomePieceOfFurniture,
     HomeDoorOrWindow, HomeLight, HomeShelfUnit, ObjectProperty, HomeFurnitureGroup, FurnitureCatalog, FurnitureCategory, Sash, Transformation, HomeMaterial,
-    HomeTexture, CatalogTexture, URLContent, Float } = page;
+    HomeTexture, CatalogTexture, URLContent, Floats } = page;
   const { BigDecimal } = page;
   // what the controller prints with System.out.println, the page's console.info, is a line of the scenario
   page.console = { info: (message) => message.split('\n').forEach((line) => t.line(line)) };
@@ -162,7 +162,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
     }
     return items.get(tk);
   };
-  const parseFloats = (s) => s.split(',').map((n) => Float.parseFloat(n));
+  const parseFloats = (s) => s.split(',').map((n) => Floats.parseFloat(n));
   const parse = (tk) => {
     if (tk === 'null') {
       return null;
@@ -193,7 +193,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
       return pageArray(page, tk.length > 5 ? tk.slice(5).split('|').map((part) => {
         const [name, color, tex, shininess] = part.split('/');
         return new HomeMaterial(name, color === 'null' ? null : Number(color), tex === 'null' ? null : texture(`tex:${tex}`),
-          shininess === 'null' ? null : Float.parseFloat(shininess));
+          shininess === 'null' ? null : Floats.parseFloat(shininess));
       }) : []);
     } else if (tk.startsWith('rot:')) {
       const flat = parseFloats(tk.slice(4));
@@ -213,7 +213,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
     } else if (tk.startsWith('tex:') || tk.startsWith('tex2:')) {
       return texture(tk);
     } else if (/^-?[0-9]|^NaN$|^-?Infinity$/.test(tk)) {
-      return Float.parseFloat(tk);
+      return Floats.parseFloat(tk);
     }
     return tk;
   };
@@ -251,7 +251,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
       case 'catalog':
       case 'piece': {
         const kind = tk[2];
-        const [w, d, h] = tk.slice(3, 6).map((s) => Float.parseFloat(s));
+        const [w, d, h] = tk.slice(3, 6).map((s) => Floats.parseFloat(s));
         const movable = opt(tk, 'movable', 'true') === 'true';
         const flag = (key) => opt(tk, key, 'true') === 'true';
         const catalogId = opt(tk, 'id', null);
@@ -292,10 +292,10 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
         }
         const p = kind === 'door' ? new HomeDoorOrWindow(catalog, null) : kind === 'light' ? new HomeLight(catalog, null)
           : kind === 'shelf' ? new HomeShelfUnit(catalog, null) : new HomePieceOfFurniture(catalog, null);
-        p.setX(Float.parseFloat(tk[6]));
-        p.setY(Float.parseFloat(tk[7]));
-        p.setElevation(Float.parseFloat(tk[8]));
-        p.setAngle(Float.parseFloat(tk[9]));
+        p.setX(Floats.parseFloat(tk[6]));
+        p.setY(Floats.parseFloat(tk[7]));
+        p.setElevation(Floats.parseFloat(tk[8]));
+        p.setAngle(Floats.parseFloat(tk[9]));
         items.set(itemId(tk[1]), p);
         if (opt(tk, 'home', 'yes') !== 'no') {
           home.addPieceOfFurniture(p);
@@ -342,7 +342,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
         break;
       case 'shared': {
         // the JS edition has no identity of numbers: the value is the box
-        items.get(tk[1]).setShininess(Float.parseFloat(tk[2]));
+        items.get(tk[1]).setShininess(Floats.parseFloat(tk[2]));
         break;
       }
       case 'listen': {

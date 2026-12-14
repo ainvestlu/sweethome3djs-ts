@@ -281,7 +281,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         this.doorOrWindow = doorOrWindow;
         this.staircaseCutOutShape = staircaseCutOutShape;
         // CPF:834-838: no rotation is the identity, a rotation is copied
-        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION : Float.copyOf2D(modelRotation);
+        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION : Floats.copyOf2D(modelRotation);
         this.modelFlags = modelFlags;
         this.modelSize = modelSize;
         this.creator = creator;

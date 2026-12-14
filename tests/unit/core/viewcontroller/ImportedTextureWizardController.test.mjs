@@ -136,7 +136,7 @@ test('ImportedTextureWizardController\'s attributes step keeps the ratio with a 
   // floats, -0.042857148; the quotient taken as a double gives -0.042857144
   controller.setHeight(-0.1);
   assert.equal(controller.getWidth(), Math.fround(-0.042857148));
-  assert.equal(page.Float.toString(controller.getWidth()), '-0.042857148');
+  assert.equal(page.Floats.toString(controller.getWidth()), '-0.042857148');
 });
 
 // The scenarios of the Java program of tests/unit/fixtures/wizard/java-output.txt ("@ ITWC ..." sections), played on the core: the

@@ -194,7 +194,7 @@ class ObserverCamera extends Camera implements Selectable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 217)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getShape().intersects(rectangle);
     }
 
@@ -220,7 +220,7 @@ class ObserverCamera extends Camera implements Selectable {
             if (this.planScale <= 1) {
                 // Java's Ellipse2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:258-265): the float
                 // points of EllipseIterator and of a Path2D.Float, which geom.js computed in doubles before the switch (defect 171)
-                this.shapeCache = Path2DFloat.ellipse(this.getXLeft(), this.getYTop(), this.getWidth(), this.getDepth(), this.getRotation());
+                this.shapeCache = FloatPaths.ellipse(this.getXLeft(), this.getYTop(), this.getWidth(), this.getDepth(), this.getRotation());
             } else {
                 this.shapeCache = this.getRectangleShape();
             }
@@ -233,7 +233,7 @@ class ObserverCamera extends Camera implements Selectable {
         if (this.rectangleShapeCache == null) {
             // Java's Rectangle2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:281-288): the float sums
             // of RectIterator and the float points of a Path2D.Float, which geom.js computed in doubles before the switch (defect 170)
-            this.rectangleShapeCache = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.getWidth(), this.getDepth(),
+            this.rectangleShapeCache = FloatPaths.rectangle(this.getXLeft(), this.getYTop(), this.getWidth(), this.getDepth(),
                 this.getRotation());
         }
         return this.rectangleShapeCache;

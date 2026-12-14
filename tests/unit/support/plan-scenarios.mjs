@@ -189,7 +189,7 @@ export function playScenario(page, commands) {
   const manager = new page.UndoManager();
   const { undo } = undoRecorder(page, t, { manager });
   const views = { scale: 1, plan: null, height: 10, descent: 0, sizeInPlan: true };
-  const pageMath = vm.runInContext('Math', page);
+  const { Rounding } = page;
   let c = null;
   // a dimension line or a wall a called method returns, not in the home, prints by its points (in the "R" line of the call)
   let loose = false;
@@ -259,7 +259,7 @@ export function playScenario(page, commands) {
         case 'getScale': return () => views.scale;
         case 'getPixelLength': return () => Math.fround(1 / views.scale);
         case 'convertXPixelToModel': case 'convertYPixelToModel': return (px) => Math.fround(px / views.scale);
-        case 'convertXModelToScreen': case 'convertYModelToScreen': return (n) => pageMath.roundToInt(Math.fround(n * views.scale));
+        case 'convertXModelToScreen': case 'convertYModelToScreen': return (n) => Rounding.roundToInt(Math.fround(n * views.scale));
         case 'isFurnitureSizeInPlanSupported': return () => true;
         case 'getHorizontalRuler': case 'getVerticalRuler': return () => null;
         default:
@@ -307,7 +307,7 @@ export function playScenario(page, commands) {
       },
     });
   })();
-  const floatOf = (s) => page.Float.parseFloat(s);
+  const floatOf = (s) => page.Floats.parseFloat(s);
   const parse = (tk, method) => {
     if (tk === 'null') {
       return null;

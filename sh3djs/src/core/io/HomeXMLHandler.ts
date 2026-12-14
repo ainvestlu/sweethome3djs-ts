@@ -714,9 +714,9 @@ class HomeXMLHandler extends DefaultHandler {
                 // (defect 248)
                 HomeXMLHandler.wrapNumberFormat("Invalid value for attribute matrix", () => {
                     const matrix: number[][] = [
-                        [Float.parseFloat(values[0]), Float.parseFloat(values[1]), Float.parseFloat(values[2]), Float.parseFloat(values[3])],
-                        [Float.parseFloat(values[4]), Float.parseFloat(values[5]), Float.parseFloat(values[6]), Float.parseFloat(values[7])],
-                        [Float.parseFloat(values[8]), Float.parseFloat(values[9]), Float.parseFloat(values[10]), Float.parseFloat(values[11])]];
+                        [Floats.parseFloat(values[0]), Floats.parseFloat(values[1]), Floats.parseFloat(values[2]), Floats.parseFloat(values[3])],
+                        [Floats.parseFloat(values[4]), Floats.parseFloat(values[5]), Floats.parseFloat(values[6]), Floats.parseFloat(values[7])],
+                        [Floats.parseFloat(values[8]), Floats.parseFloat(values[9]), Floats.parseFloat(values[10]), Floats.parseFloat(values[11])]];
                     const transformation = new Transformation(get("name"), matrix);
                     this.transformations.push(this.resolveObject(transformation, name, attributesMap) as Transformation);
                 });
@@ -836,7 +836,7 @@ class HomeXMLHandler extends DefaultHandler {
         const version = HomeXMLHandler.get(attributes, "version");
         if (version != null) {
             HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute version", () => {
-                home.setVersion(Integer.parseInt(version));
+                home.setVersion(Ints.parseInt(version));
             });
         }
         return this.resolveObject(home, elementName, attributes) as Home;
@@ -1049,7 +1049,7 @@ class HomeXMLHandler extends DefaultHandler {
         const time = HomeXMLHandler.get(attributes, "time");
         if (time != null) {
             HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute time", () => {
-                camera.setTime(Long.parseLong(time));
+                camera.setTime(Longs.parseLong(time));
             });
         }
         camera.setName(HomeXMLHandler.get(attributes, "name"));
@@ -1104,9 +1104,9 @@ class HomeXMLHandler extends DefaultHandler {
             }
             // HXH:1214-1227: the NumberFormatException of the nine parses becomes a SAXException (defect 256)
             modelRotation = HomeXMLHandler.wrapNumberFormat("Invalid value for attribute modelRotation", () => [
-                [Float.parseFloat(values[0]), Float.parseFloat(values[1]), Float.parseFloat(values[2])],
-                [Float.parseFloat(values[3]), Float.parseFloat(values[4]), Float.parseFloat(values[5])],
-                [Float.parseFloat(values[6]), Float.parseFloat(values[7]), Float.parseFloat(values[8])]]);
+                [Floats.parseFloat(values[0]), Floats.parseFloat(values[1]), Floats.parseFloat(values[2])],
+                [Floats.parseFloat(values[3]), Floats.parseFloat(values[4]), Floats.parseFloat(values[5])],
+                [Floats.parseFloat(values[6]), Floats.parseFloat(values[7]), Floats.parseFloat(values[8])]]);
         }
         const name = get("name");
         const description = get("description");
@@ -1467,7 +1467,7 @@ class HomeXMLHandler extends DefaultHandler {
                 const values = Strings.split(dashPattern, " ");
                 const pattern: number[] = [];
                 for (let i = 0; i < values.length; i++) {
-                    pattern.push(Float.parseFloat(values[i]));
+                    pattern.push(Floats.parseFloat(values[i]));
                 }
                 polyline.setDashPattern(pattern);
             });
@@ -1642,7 +1642,7 @@ class HomeXMLHandler extends DefaultHandler {
         const color = HomeXMLHandler.get(attributes, name);
         if (color != null) {
             // Need to use parseLong in case parsed number is bigger than 2^31
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for color attribute " + name, () => Long.parseLongToInt(color, 16));
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for color attribute " + name, () => Longs.parseLongToInt(color, 16));
         } else {
             return null;
         }
@@ -1651,7 +1651,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalInteger(attributes: Map<string, string>, name: string): number | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute " + name, () => Integer.parseInt(value));
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute " + name, () => Ints.parseInt(value));
         } else {
             return null;
         }
@@ -1660,7 +1660,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalLong(attributes: Map<string, string>, name: string): number | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute " + name, () => Long.parseLong(value));
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute " + name, () => Longs.parseLong(value));
         } else {
             return null;
         }
@@ -1710,7 +1710,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalFloat(attributes: Map<string, string>, name: string): number | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for float attribute " + name, () => Float.parseFloat(value));
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for float attribute " + name, () => Floats.parseFloat(value));
         } else {
             return null;
         }
@@ -1724,7 +1724,7 @@ class HomeXMLHandler extends DefaultHandler {
     private parseFloat(attributes: Map<string, string>, name: string): number {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return HomeXMLHandler.wrapNumberFormat("Invalid value for float attribute " + name, () => Float.parseFloat(value));
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for float attribute " + name, () => Floats.parseFloat(value));
         } else {
             throw new SAXException("Missing float attribute " + name);
         }
@@ -1823,7 +1823,7 @@ class HomeXMLHandler extends DefaultHandler {
      * throws the NullPointerException of Java's unboxing.
      */
     private static floatValue(value: number | null): number {
-        return Float.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)"');
+        return Floats.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)"');
     }
 
     /**
@@ -1831,7 +1831,7 @@ class HomeXMLHandler extends DefaultHandler {
      * throws the NullPointerException of Java's unboxing.
      */
     private static intValue(value: number | null): number {
-        return Integer.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)"');
+        return Ints.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)"');
     }
 
     /**

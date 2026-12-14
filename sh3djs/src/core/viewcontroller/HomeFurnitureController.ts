@@ -579,9 +579,9 @@ class HomeFurnitureController implements Controller {
                                     for (let j = 0; j < strings.length; j += 12) {
                                         const transformationName = strings[j++];
                                         const matrix = [
-                                            [Float.parseFloat(strings[j + 0]), Float.parseFloat(strings[j + 1]), Float.parseFloat(strings[j + 2]), Float.parseFloat(strings[j + 3])],
-                                            [Float.parseFloat(strings[j + 4]), Float.parseFloat(strings[j + 5]), Float.parseFloat(strings[j + 6]), Float.parseFloat(strings[j + 7])],
-                                            [Float.parseFloat(strings[j + 8]), Float.parseFloat(strings[j + 9]), Float.parseFloat(strings[j + 10]), Float.parseFloat(strings[j + 11])]];
+                                            [Floats.parseFloat(strings[j + 0]), Floats.parseFloat(strings[j + 1]), Floats.parseFloat(strings[j + 2]), Floats.parseFloat(strings[j + 3])],
+                                            [Floats.parseFloat(strings[j + 4]), Floats.parseFloat(strings[j + 5]), Floats.parseFloat(strings[j + 6]), Floats.parseFloat(strings[j + 7])],
+                                            [Floats.parseFloat(strings[j + 8]), Floats.parseFloat(strings[j + 9]), Floats.parseFloat(strings[j + 10]), Floats.parseFloat(strings[j + 11])]];
                                         transformations[Math.floor(j / 13)] = new Transformation(transformationName, matrix);
                                     }
                                     this.modelPresetTransformationsNames.push(presetTransformationsName);
@@ -608,7 +608,7 @@ class HomeFurnitureController implements Controller {
             for (let i = 1; i < selectedFurnitureWithoutGroups.length; i++) {
                 // Java compares the two Float boxes with != first, and then with equals: two boxes of the same value are different objects, which
                 // a JavaScript number cannot be; the values decide (V3-T6-2)
-                if (!Float.equals(firstPieceShininess, selectedFurnitureWithoutGroups[i].getShininess())) {
+                if (!Floats.equals(firstPieceShininess, selectedFurnitureWithoutGroups[i].getShininess())) {
                     shininess = null;
                     break;
                 }
@@ -932,7 +932,7 @@ class HomeFurnitureController implements Controller {
         if (x != null) {
             x = Math.fround(x);
         }
-        if (!Float.equals(x, this.x)) {
+        if (!Floats.equals(x, this.x)) {
             const oldX = this.x;
             this.x = x;
             this.propertyChangeSupport.firePropertyChange("X", oldX, x);
@@ -949,7 +949,7 @@ class HomeFurnitureController implements Controller {
         if (y != null) {
             y = Math.fround(y);
         }
-        if (!Float.equals(y, this.y)) {
+        if (!Floats.equals(y, this.y)) {
             const oldY = this.y;
             this.y = y;
             this.propertyChangeSupport.firePropertyChange("Y", oldY, y);
@@ -966,7 +966,7 @@ class HomeFurnitureController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Float.equals(elevation, this.elevation)) {
+        if (!Floats.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
@@ -992,7 +992,7 @@ class HomeFurnitureController implements Controller {
                     this.setAngle(null, false);
                 } else {
                     // new Float(Math.toRadians(...)), the bridge of Java's constant (item 6: no witness, V3-T6-1)
-                    this.setAngle(Math.toRadians(angleInDegrees), false);
+                    this.setAngle(Angles.toRadians(angleInDegrees), false);
                 }
             }
         }
@@ -1013,7 +1013,7 @@ class HomeFurnitureController implements Controller {
         if (angle != null) {
             angle = Math.fround(angle);
         }
-        if (!Float.equals(angle, this.angle)) {
+        if (!Floats.equals(angle, this.angle)) {
             const oldAngle = this.angle;
             this.angle = angle;
             this.propertyChangeSupport.firePropertyChange("ANGLE", oldAngle, angle);
@@ -1032,7 +1032,7 @@ class HomeFurnitureController implements Controller {
      * the long sum, which wrap, as the int sum does (defect 427).
      */
     private static degreesOf(angle: number): number {
-        return (Math.roundToLongAsInt(Math.toDegrees(angle)) + 360 | 0) % 360;
+        return (Rounding.roundToLongAsInt(Angles.toDegrees(angle)) + 360 | 0) % 360;
     }
 
     /**
@@ -1059,7 +1059,7 @@ class HomeFurnitureController implements Controller {
         if (roll != null) {
             roll = Math.fround(roll);
         }
-        if (!Float.equals(roll, this.roll)) {
+        if (!Floats.equals(roll, this.roll)) {
             const oldRoll = this.roll;
             this.roll = roll;
             this.propertyChangeSupport.firePropertyChange("ROLL", oldRoll, roll);
@@ -1082,7 +1082,7 @@ class HomeFurnitureController implements Controller {
         if (pitch != null) {
             pitch = Math.fround(pitch);
         }
-        if (!Float.equals(pitch, this.pitch)) {
+        if (!Floats.equals(pitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
@@ -1161,12 +1161,12 @@ class HomeFurnitureController implements Controller {
             ? Math.max(width, Math.fround(0.001))
             : null;
         if (adjustedWidth === width
-            || adjustedWidth != null && Float.equals(adjustedWidth, width)
+            || adjustedWidth != null && Floats.equals(adjustedWidth, width)
             || !keepProportionalWidthUnchanged) {
             this.proportionalWidth = width;
         }
         if (adjustedWidth == null && this.width != null
-            || adjustedWidth != null && !Float.equals(adjustedWidth, this.width)) {
+            || adjustedWidth != null && !Floats.equals(adjustedWidth, this.width)) {
             const oldWidth = this.width;
             this.width = adjustedWidth;
             this.propertyChangeSupport.firePropertyChange("WIDTH", oldWidth, adjustedWidth);
@@ -1209,12 +1209,12 @@ class HomeFurnitureController implements Controller {
             ? Math.max(depth, Math.fround(0.001))
             : null;
         if (adjustedDepth === depth
-            || adjustedDepth != null && Float.equals(adjustedDepth, depth)
+            || adjustedDepth != null && Floats.equals(adjustedDepth, depth)
             || !keepProportionalDepthUnchanged) {
             this.proportionalDepth = depth;
         }
         if (adjustedDepth == null && this.depth != null
-            || adjustedDepth != null && !Float.equals(adjustedDepth, this.depth)) {
+            || adjustedDepth != null && !Floats.equals(adjustedDepth, this.depth)) {
             const oldDepth = this.depth;
             this.depth = adjustedDepth;
             this.propertyChangeSupport.firePropertyChange("DEPTH", oldDepth, adjustedDepth);
@@ -1257,12 +1257,12 @@ class HomeFurnitureController implements Controller {
             ? Math.max(height, Math.fround(0.001))
             : null;
         if (adjustedHeight === height
-            || adjustedHeight != null && Float.equals(adjustedHeight, height)
+            || adjustedHeight != null && Floats.equals(adjustedHeight, height)
             || !keepProportionalHeightUnchanged) {
             this.proportionalHeight = height;
         }
         if (adjustedHeight == null && this.height != null
-            || adjustedHeight != null && !Float.equals(adjustedHeight, this.height)) {
+            || adjustedHeight != null && !Floats.equals(adjustedHeight, this.height)) {
             const oldHeight = this.height;
             this.height = adjustedHeight;
             this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, adjustedHeight);
@@ -1367,13 +1367,13 @@ class HomeFurnitureController implements Controller {
         height = Math.fround(height);
         const f = Math.fround;
         if (this.doorOrWindow) {
-            const currentX = Float.unbox(this.getX(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getX()"');
-            const currentY = Float.unbox(this.getY(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getY()"');
-            const currentElevation = Float.unbox(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getElevation()"');
-            const currentWidth = Float.unbox(this.getWidth(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getWidth()"');
-            const currentDepth = Float.unbox(this.getDepth(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getDepth()"');
-            const currentHeight = Float.unbox(this.getHeight(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getHeight()"');
-            const angle = -Float.unbox(this.getAngle(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getAngle()"');
+            const currentX = Floats.unbox(this.getX(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getX()"');
+            const currentY = Floats.unbox(this.getY(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getY()"');
+            const currentElevation = Floats.unbox(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getElevation()"');
+            const currentWidth = Floats.unbox(this.getWidth(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getWidth()"');
+            const currentDepth = Floats.unbox(this.getDepth(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getDepth()"');
+            const currentHeight = Floats.unbox(this.getHeight(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getHeight()"');
+            const angle = -Floats.unbox(this.getAngle(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getAngle()"');
 
             const currentXAlongWidth = f(currentX * Math.cos(angle) - currentY * Math.sin(angle));
             const updatedXAlongWidth = f(x * Math.cos(angle) - y * Math.sin(angle));
@@ -1513,7 +1513,7 @@ class HomeFurnitureController implements Controller {
         if (lightPower != null) {
             lightPower = Math.fround(lightPower);
         }
-        if (!Float.equals(lightPower, this.lightPower)) {
+        if (!Floats.equals(lightPower, this.lightPower)) {
             const oldLightPower = this.lightPower;
             this.lightPower = lightPower;
             this.propertyChangeSupport.firePropertyChange("LIGHT_POWER", oldLightPower, lightPower);

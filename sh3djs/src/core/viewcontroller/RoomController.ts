@@ -278,7 +278,7 @@ class RoomController implements Controller {
             // Search the common floor shininess among rooms
             let floorShininess: number | null = firstRoom.getFloorShininess();
             for (let i = 1; i < selectedRooms.length; i++) {
-                if (!Float.equals(floorShininess, selectedRooms[i].getFloorShininess())) { // Float.equals (defect 389)
+                if (!Floats.equals(floorShininess, selectedRooms[i].getFloorShininess())) { // Floats.equals (defect 389)
                     floorShininess = null;
                     break;
                 }
@@ -341,7 +341,7 @@ class RoomController implements Controller {
             // Search the common ceiling shininess among rooms
             let ceilingShininess: number | null = firstRoom.getCeilingShininess();
             for (let i = 1; i < selectedRooms.length; i++) {
-                if (!Float.equals(ceilingShininess, selectedRooms[i].getCeilingShininess())) { // Float.equals (defect 389)
+                if (!Floats.equals(ceilingShininess, selectedRooms[i].getCeilingShininess())) { // Floats.equals (defect 389)
                     ceilingShininess = null;
                     break;
                 }
@@ -424,7 +424,7 @@ class RoomController implements Controller {
             // Search the common wall sides shininess among wall sides
             let wallSidesShininess: number | null = firstWallSide.getShininess();
             for (let i = 1; i < wallSides.length; i++) {
-                if (!Float.equals(wallSidesShininess, wallSides[i].getShininess())) { // Float.equals (defect 389)
+                if (!Floats.equals(wallSidesShininess, wallSides[i].getShininess())) { // Floats.equals (defect 389)
                     wallSidesShininess = null;
                     break;
                 }
@@ -446,7 +446,7 @@ class RoomController implements Controller {
                 ? firstWallSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for (let i = 1; i < wallSides.length; i++) {
                 const baseboard = wallSides[i].getBaseboard();
-                if (!Float.equals(wallSidesBaseboardThickness, baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness())) { // Float.equals (defect 389)
+                if (!Floats.equals(wallSidesBaseboardThickness, baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness())) { // Floats.equals (defect 389)
                     wallSidesBaseboardThickness = null;
                     break;
                 }
@@ -458,7 +458,7 @@ class RoomController implements Controller {
                 ? firstWallSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for (let i = 1; i < wallSides.length; i++) {
                 const baseboard = wallSides[i].getBaseboard();
-                if (!Float.equals(wallSidesBaseboardHeight, baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight())) { // Float.equals (defect 389)
+                if (!Floats.equals(wallSidesBaseboardHeight, baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight())) { // Floats.equals (defect 389)
                     wallSidesBaseboardHeight = null;
                     break;
                 }
@@ -735,7 +735,7 @@ class RoomController implements Controller {
         if (floorShininess != null) {
             floorShininess = Math.fround(floorShininess); // a Java Float holds a float (defect 390)
         }
-        if (!Float.equals(floorShininess, this.floorShininess)) {
+        if (!Floats.equals(floorShininess, this.floorShininess)) {
             const oldFloorShininess = this.floorShininess;
             this.floorShininess = floorShininess;
             this.propertyChangeSupport.firePropertyChange("FLOOR_SHININESS", oldFloorShininess, floorShininess);
@@ -796,7 +796,7 @@ class RoomController implements Controller {
         if (ceilingShininess != null) {
             ceilingShininess = Math.fround(ceilingShininess); // a Java Float holds a float (defect 390)
         }
-        if (!Float.equals(ceilingShininess, this.ceilingShininess)) {
+        if (!Floats.equals(ceilingShininess, this.ceilingShininess)) {
             const oldCeilingShininess = this.ceilingShininess;
             this.ceilingShininess = ceilingShininess;
             this.propertyChangeSupport.firePropertyChange("CEILING_SHININESS", oldCeilingShininess, ceilingShininess);
@@ -906,7 +906,7 @@ class RoomController implements Controller {
         if (wallSidesShininess != null) {
             wallSidesShininess = Math.fround(wallSidesShininess); // a Java Float holds a float (defect 390)
         }
-        if (!Float.equals(wallSidesShininess, this.wallSidesShininess)) {
+        if (!Floats.equals(wallSidesShininess, this.wallSidesShininess)) {
             const oldWallSidesShininess = this.wallSidesShininess;
             this.wallSidesShininess = wallSidesShininess;
             this.propertyChangeSupport.firePropertyChange("WALL_SIDES_SHININESS", oldWallSidesShininess, wallSidesShininess);
@@ -1168,7 +1168,7 @@ class RoomController implements Controller {
      * NullPointerException for a wall that has none (defect 393).
      */
     private static heightOf(wall: Wall): number {
-        return Float.unbox(wall.getHeight(), 'the return value of "com.eteks.sweethome3d.model.Wall.getHeight()"');
+        return Floats.unbox(wall.getHeight(), 'the return value of "com.eteks.sweethome3d.model.Wall.getHeight()"');
     }
 
     /**

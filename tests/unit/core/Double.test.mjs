@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { Double, Float } = page;
+const { Doubles, Floats } = page;
 
 const view = new DataView(new ArrayBuffer(8));
 const doubleOfBits = (hex) => {
@@ -21,10 +21,10 @@ const PAIRS = fs.readFileSync(new URL('../fixtures/float/double-compare.txt', im
 
 test('Double.compare orders doubles as Java for the 196 pairs OpenJDK 21 printed: -0 before 0, NaN after everything and equal to itself', () => {
   assert.equal(PAIRS.length, 196);
-  const differing = PAIRS.filter(([a, b, java]) => Double.compare(doubleOfBits(a), doubleOfBits(b)) !== Number(java)).map(([a, b, java]) => `${a} ${b}: ${java}`);
+  const differing = PAIRS.filter(([a, b, java]) => Doubles.compare(doubleOfBits(a), doubleOfBits(b)) !== Number(java)).map(([a, b, java]) => `${a} ${b}: ${java}`);
   assert.deepEqual(differing, []);
   // doubles are not rounded: 0.1 and 0.1000000001 differ, where Float.compare says they are one float
-  assert.equal(Double.compare(0.1, 0.1000000001), -1);
+  assert.equal(Doubles.compare(0.1, 0.1000000001), -1);
 });
 
 /** [text (null for Java's null), Java's answer: 16 hex digits, or [exception class, message]] of double-parse.txt. */
@@ -49,7 +49,7 @@ test('Double.parseDouble gives what OpenJDK 21 gives for 809 texts: Java\'s gram
   for (const [text, java] of PARSE) {
     let answer;
     try {
-      const value = Double.parseDouble(text);
+      const value = Doubles.parseDouble(text);
       // Java's Double.doubleToRawLongBits of its NaN: 7ff8000000000000
       answer = Number.isNaN(value) ? '7ff8000000000000' : bitsOf(value);
     } catch (exception) {
@@ -64,7 +64,7 @@ test('Double.parseDouble gives what OpenJDK 21 gives for 809 texts: Java\'s gram
 
 test('Double.parseDouble rounds the decimal once to the nearest double and a float parse stays a float', () => {
   // 9007199254740993 is 2^53 + 1, the midpoint of two doubles: Java takes the even one
-  assert.equal(Double.parseDouble('9007199254740993'), 9007199254740992);
-  assert.equal(Double.parseDouble('0.1'), 0.1);
-  assert.equal(Float.parseFloat('0.1'), Math.fround(0.1));
+  assert.equal(Doubles.parseDouble('9007199254740993'), 9007199254740992);
+  assert.equal(Doubles.parseDouble('0.1'), 0.1);
+  assert.equal(Floats.parseFloat('0.1'), Math.fround(0.1));
 });

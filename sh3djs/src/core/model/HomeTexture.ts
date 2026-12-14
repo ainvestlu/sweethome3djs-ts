@@ -232,12 +232,12 @@ class HomeTexture implements TextureImage {
     public hashCode(): number {
         return ((this.name != null ? Strings.hashCode(this.name) : 0)
             + (this.image != null ? HomeTexture.contentHashCode(this.image) : 0)
-            + Float.floatToIntBits(this.width)
-            + Float.floatToIntBits(this.height)
-            + Float.floatToIntBits(this.xOffset)
-            + Float.floatToIntBits(this.yOffset)
-            + Float.floatToIntBits(this.angle)
-            + Float.floatToIntBits(this.scale)) | 0;
+            + Floats.floatToIntBits(this.width)
+            + Floats.floatToIntBits(this.height)
+            + Floats.floatToIntBits(this.xOffset)
+            + Floats.floatToIntBits(this.yOffset)
+            + Floats.floatToIntBits(this.angle)
+            + Floats.floatToIntBits(this.scale)) | 0;
     }
 
     /**

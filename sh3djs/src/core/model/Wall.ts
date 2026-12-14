@@ -274,7 +274,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /** Sets the arc extent of a round wall, and fires an <code>ARC_EXTENT</code> change when it differs as a Float (defect 87). */
     public setArcExtent(arcExtent: number | null): void {
         arcExtent = arcExtent != null ? Math.fround(arcExtent) : null; // Java's Float parameter (defect 325)
-        if (!Float.equals(arcExtent, this.arcExtent)) {
+        if (!Floats.equals(arcExtent, this.arcExtent)) {
             const oldArcExtent = this.arcExtent;
             this.arcExtent = arcExtent;
             this.clearPointsCache();
@@ -412,7 +412,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /** Sets the height of this wall, and fires a <code>HEIGHT</code> change when it differs as a Float (defect 88). */
     public setHeight(height: number | null): void {
         height = height != null ? Math.fround(height) : null; // Java's Float parameter (defect 325)
-        if (!Float.equals(height, this.height)) {
+        if (!Floats.equals(height, this.height)) {
             const oldHeight = this.height;
             this.height = height;
             this.firePropertyChange("HEIGHT", oldHeight, height);
@@ -427,7 +427,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     /** Sets the height of this wall at its end point, and fires a <code>HEIGHT_AT_END</code> change when it differs as a Float (defect 89). */
     public setHeightAtEnd(heightAtEnd: number | null): void {
         heightAtEnd = heightAtEnd != null ? Math.fround(heightAtEnd) : null; // Java's Float parameter (defect 325)
-        if (!Float.equals(heightAtEnd, this.heightAtEnd)) {
+        if (!Floats.equals(heightAtEnd, this.heightAtEnd)) {
             const oldHeightAtEnd = this.heightAtEnd;
             this.heightAtEnd = heightAtEnd;
             this.firePropertyChange("HEIGHT_AT_END", oldHeightAtEnd, heightAtEnd);
@@ -436,7 +436,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Returns <code>true</code> if the height of this wall differs at its start and end points, as Floats (defect 90). */
     public isTrapezoidal(): boolean {
-        return this.height != null && this.heightAtEnd != null && !Float.equals(this.height, this.heightAtEnd);
+        return this.height != null && this.heightAtEnd != null && !Floats.equals(this.height, this.heightAtEnd);
     }
 
     /** Returns the left side color of this wall: its color on the left going from its start point to its end point. */
@@ -622,7 +622,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         const heightAtEnd = this.heightAtEnd;
         if (height == null) {
             return 0;
-        } else if (heightAtEnd != null && !Float.equals(height, heightAtEnd)) {
+        } else if (heightAtEnd != null && !Floats.equals(height, heightAtEnd)) {
             // isTrapezoidal()
             return Math.max(height, heightAtEnd);
         } else {
@@ -902,7 +902,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
-                const sameSignum = Math.signum(alpha1) === Math.signum(alpha2);
+                const sameSignum = Math.sign(alpha1) === Math.sign(alpha2);
                 if (Math.abs(Math.fround(alpha1 - alpha2)) > 1E-5
                     && (!sameSignum || (Math.abs(alpha1) > Math.abs(alpha2) ? Math.fround(alpha1 / alpha2) : Math.fround(alpha2 / alpha1)) > 1.004)) {
                     const beta1 = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
@@ -924,7 +924,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 212)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getShape(false).intersects(rectangle);
     }
 

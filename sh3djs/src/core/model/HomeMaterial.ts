@@ -100,7 +100,7 @@ class HomeMaterial {
                 && object.color === this.color
                 && (object.texture === this.texture || object.texture != null && object.texture.equals(this.texture))
                 // HM:121-122, Float.equals: the float bits (NaN equals NaN, 0 and -0 differ; docs/FORK.md, defect 42)
-                && Float.equals(object.shininess, this.shininess);
+                && Floats.equals(object.shininess, this.shininess);
         }
         return false;
     }
@@ -123,7 +123,7 @@ class HomeMaterial {
         }
         if (this.shininess != null) {
             // java.lang.Float.hashCode is Float.floatToIntBits
-            hashCode = (hashCode + Float.floatToIntBits(this.shininess)) | 0;
+            hashCode = (hashCode + Floats.floatToIntBits(this.shininess)) | 0;
         }
         return hashCode;
     }

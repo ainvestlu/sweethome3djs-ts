@@ -56,7 +56,7 @@ const { EnvironmentPaint } = Home3DAttributesController;
 const FS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217];
 const kinds = { GROUND_COLOR: 'value', GROUND_PAINT: EnvironmentPaint, BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D: 'value', SKY_COLOR: 'value',
   SKY_PAINT: EnvironmentPaint, LIGHT_COLOR: 'value', WALLS_ALPHA: 'float' };
-const label = (f) => page.Float.toString(Math.fround(f));
+const label = (f) => page.Floats.toString(Math.fround(f));
 const paint = (p) => (p == null ? 'null' : EnvironmentPaint[p]);
 const labelledTexture = (t, name) => t.label(texture(name), name);
 

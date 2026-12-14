@@ -189,7 +189,7 @@ class XMLWriter {
         } else {
             if (value != null) {
                 // XW:149 String.valueOf(value), XW:168 value.toString(): Float.toString of the float (defect 251)
-                this.writeAttribute(name, Float.toString(value));
+                this.writeAttribute(name, Floats.toString(value));
             }
         }
     }

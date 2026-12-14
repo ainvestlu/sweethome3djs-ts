@@ -247,7 +247,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             }
             pieceShape.closePath();
             // HG:230, 232: the turned path of Path2D.Float holds float points (P5-D)
-            const turnedShape = Path2DFloat.createTransformedShape(pieceShape, rotation);
+            const turnedShape = FloatPaths.createTransformedShape(pieceShape, rotation);
             if (unrotatedBoundingRectangle == null) {
                 unrotatedBoundingRectangle = turnedShape.getBounds2D();
             } else {

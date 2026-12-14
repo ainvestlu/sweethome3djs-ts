@@ -1,5 +1,5 @@
-// Unit tests of the java.lang.Math bridge of the page, sh3djs/src/core.js: Math.signum, which the browser's Math lacks under the
-// core's ES5 target, and Math.toRadians and Math.toDegrees. Expected values: java.lang.Math.signum(float) and signum(double), whose
+// Unit tests of the java.lang.Math bridges of the page, sh3djs/src/bridges/: Angles.toRadians and Angles.toDegrees, the Rounding functions,
+// and the browser's own Math.sign, which stands for java.lang.Math.signum (the same results, below). Expected values: java.lang.Math.signum(float) and signum(double), whose
 // Javadoc reads "Returns the signum function of the argument; zero if the argument is zero, 1.0f if the argument is greater than
 // zero, -1.0f if the argument is less than zero. If the argument is NaN, then the result is NaN. If the argument is positive zero or
 // negative zero, then the result is the same as the argument"; printed by OpenJDK 21 (Math.signum of 2.5f, -0.1f, 0f, -0f, Float.NaN,
@@ -10,13 +10,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import { loadCore } from '../support/core.mjs';
 
+const page = loadCore();
 // The page's own Math (a builtin of its realm, not a property of the context object)
-const PageMath = vm.runInContext('Math', loadCore());
+const PageMath = vm.runInContext('Math', page);
+const { Angles, Rounding } = page;
 
-test('Math.signum is 1 above zero and -1 below, whatever the magnitude (java.lang.Math.signum)', () => {
-  const { signum } = PageMath;
+/** The double of 16 hex digits (Double.longBitsToDouble). */
+function doubleOfBits(hex) {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setBigUint64(0, BigInt(`0x${hex}`));
+  return view.getFloat64(0);
+}
+
+test('Math.sign gives what java.lang.Math.signum gives, for 24 values and the bits of its answer (signum.txt, printed by OpenJDK 21)', () => {
+  // -0, 0, NaN, the infinities, +-Float.MIN_VALUE, +-Float.MAX_VALUE, +-Double.MIN_VALUE, +-Double.MAX_VALUE and others, as bits: Object.is would miss neither the zero's sign nor a NaN
+  const lines = readFileSync(new URL('../fixtures/math/signum.txt', import.meta.url), 'utf8').split('\n').filter((line) => line !== '' && !line.startsWith('#'));
+  assert.equal(lines.length, 24);
+  const differing = lines.map((line) => line.split(' ')).filter(([value, java]) => !Object.is(PageMath.sign(doubleOfBits(value)), doubleOfBits(java)));
+  assert.deepEqual(differing, []);
+});
+
+test('Math.sign is 1 above zero and -1 below, whatever the magnitude (Math.sign for java.lang.Math.signum)', () => {
+  const signum = PageMath.sign;
   assert.equal(signum(2.5), 1);
   assert.equal(signum(-0.1), -1);
   assert.equal(signum(Infinity), 1);
@@ -29,15 +47,15 @@ test('Math.signum is 1 above zero and -1 below, whatever the magnitude (java.lan
   assert.equal(signum(5e-324), 1); // Double.MIN_VALUE
 });
 
-test('Math.signum returns zero, negative zero and NaN as they are (java.lang.Math.signum)', () => {
-  const { signum } = PageMath;
+test('Math.sign returns zero, negative zero and NaN as they are (Math.sign for java.lang.Math.signum)', () => {
+  const signum = PageMath.sign;
   assert.ok(Object.is(signum(0), 0));
   assert.ok(Object.is(signum(-0), -0));
   assert.ok(Number.isNaN(signum(NaN)));
 });
 
-test('Math.toRadians multiplies by Java\'s DEGREES_TO_RADIANS (java.lang.Math.toRadians, defect 59)', () => {
-  const { toRadians } = PageMath;
+test('Angles.toRadians multiplies by Java\'s DEGREES_TO_RADIANS (java.lang.Math.toRadians, defect 59)', () => {
+  const { toRadians } = Angles;
   const cases = [[51.46666717529297, 0.8982627972369519], [1, 0.017453292519943295], [10, 0.17453292519943295],
     [30, 0.5235987755982988], [45, 0.7853981633974483], [90, 1.5707963267948966], [180, 3.141592653589793],
     [-171.73333740234375, -2.9973121731092243], [0.5, 0.008726646259971648], [33.3, 0.5811946409141117],
@@ -47,8 +65,8 @@ test('Math.toRadians multiplies by Java\'s DEGREES_TO_RADIANS (java.lang.Math.to
   }
 });
 
-test('Math.toDegrees multiplies by Java\'s RADIANS_TO_DEGREES (java.lang.Math.toDegrees, defect 60)', () => {
-  const { toDegrees } = PageMath;
+test('Angles.toDegrees multiplies by Java\'s RADIANS_TO_DEGREES (java.lang.Math.toDegrees, defect 60)', () => {
+  const { toDegrees } = Angles;
   const cases = [[0.8982627972369519, 51.46666717529297], [1, 57.29577951308232], [0.5, 28.64788975654116],
     [Math.PI, 180], [Math.PI / 6, 29.999999999999996], [2.5, 143.2394487827058], [1e300, 5.729577951308233e301],
     [0.1, 5.729577951308233], [3, 171.88733853924697]];
@@ -57,8 +75,8 @@ test('Math.toDegrees multiplies by Java\'s RADIANS_TO_DEGREES (java.lang.Math.to
   }
 });
 
-test('Math.roundToInt rounds ties up, saturates at the int range and gives 0 for NaN (java.lang.Math.round(float), defect 294)', () => {
-  const { roundToInt } = PageMath;
+test('Rounding.roundToInt rounds ties up, saturates at the int range and gives 0 for NaN (java.lang.Math.round(float), defect 294)', () => {
+  const { roundToInt } = Rounding;
   // printed by OpenJDK 21: Math.round(float) of 0.5f, -0.5f, 1.5f, 2.5f, -1.5f, -2.5f, 0.49999997f, -0.49999997f, 8388609f, 16777216f,
   // 2147483520f, 2147483648f, -2147483648f, -2147483904f, 3e9f, -3e9f, Float.MAX_VALUE, -Float.MAX_VALUE, NaN, the infinities, -0f, 1e-30f
   const cases = [[0.5, 1], [-0.5, 0], [1.5, 2], [2.5, 3], [-1.5, -1], [-2.5, -2], [Math.fround(0.49999997), 0], [Math.fround(-0.49999997), 0],
@@ -70,8 +88,8 @@ test('Math.roundToInt rounds ties up, saturates at the int range and gives 0 for
   }
 });
 
-test('Math.roundToLong rounds ties up, saturates at the long range and gives 0 for NaN, as an exact BigInt (java.lang.Math.round(double), defect 500)', () => {
-  const { roundToLong } = PageMath;
+test('Rounding.roundToLong rounds ties up, saturates at the long range and gives 0 for NaN, as an exact BigInt (java.lang.Math.round(double), defect 500)', () => {
+  const { roundToLong } = Rounding;
   // printed by OpenJDK 21 (System.out.println(Math.round(d)) of each double, then (Long.MAX_VALUE + 360) % 360, (Long.MIN_VALUE + 360) % 360 and Long.MIN_VALUE % 360):
   // 1 0 2 3 -1 -2 0 0 4503599627370496 4503599627370497 9007199254740992 9223372036854774784 9223372036854775807 -9223372036854775808 -9223372036854775808 9223372036854775807
   // -9223372036854775808 0 9223372036854775807 -9223372036854775808 0 0, and -9 -8 -8
@@ -89,8 +107,8 @@ test('Math.roundToLong rounds ties up, saturates at the long range and gives 0 f
   assert.equal(String(roundToLong(-1e300) % BigInt(360)), '-8');
 });
 
-test('Math.roundToLongAsInt keeps the low 32 bits of the long Math.round(double), as (int)Math.round(d) does (defect 500)', () => {
-  const { roundToLongAsInt } = PageMath;
+test('Rounding.roundToLongAsInt keeps the low 32 bits of the long Math.round(double), as (int)Math.round(d) does (defect 500)', () => {
+  const { roundToLongAsInt } = Rounding;
   // printed by OpenJDK 21 (System.out.println((int)Math.round(d)) of each double): 1 0 3 -2 2147483647 -2147483648 0 1 -1 -1024 -1 0 0 -1 0 0 -1 0 180 -179
   const cases = [[0.5, 1], [-0.5, 0], [2.5, 3], [-2.5, -2], [2147483647, 2147483647], [2147483648, -2147483648], [4294967296, 0], [4294967297, 1],
     [-4294967297, -1], [9.223372036854775e18, -1024], [9.223372036854776e18, -1], [-9.223372036854776e18, 0], [-9.223372036854778e18, 0],

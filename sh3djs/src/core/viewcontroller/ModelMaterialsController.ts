@@ -118,7 +118,7 @@ class ModelMaterialsController implements Controller {
      * <code>float [][]</code> holds (defect 338).
      */
     public setModelRotation(modelRotation: number[][] | null): void {
-        this.modelRotation = modelRotation != null ? Float.toFloatArray2D(modelRotation) : null;
+        this.modelRotation = modelRotation != null ? Floats.toFloatArray2D(modelRotation) : null;
     }
 
     /** Returns the rotation of the 3D model used to preview materials change. */

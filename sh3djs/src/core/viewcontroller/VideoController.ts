@@ -129,7 +129,7 @@ class VideoController implements Controller {
         if (this.aspectRatio == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null');
         }
-        return Float.unbox(AspectRatio._$wrappers[this.aspectRatio].getValue(), 'the return value of "com.eteks.sweethome3d.model.AspectRatio.getValue()"');
+        return Floats.unbox(AspectRatio._$wrappers[this.aspectRatio].getValue(), 'the return value of "com.eteks.sweethome3d.model.AspectRatio.getValue()"');
     }
 
     /** Sets the aspect ratio of the video. */
@@ -139,7 +139,7 @@ class VideoController implements Controller {
             this.aspectRatio = aspectRatio;
             this.propertyChangeSupport.firePropertyChange("ASPECT_RATIO", oldAspectRatio, aspectRatio);
             this.home.getEnvironment().setVideoAspectRatio(this.aspectRatio);
-            this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(this.getAspectRatioValue()))), false);
+            this.setHeight(Rounding.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(this.getAspectRatioValue()))), false);
         }
     }
 
@@ -174,7 +174,7 @@ class VideoController implements Controller {
             this.width = width;
             this.propertyChangeSupport.firePropertyChange("WIDTH", oldWidth, width);
             if (updateHeight) {
-                this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(this.getAspectRatioValue()))), false);
+                this.setHeight(Rounding.roundToInt(Math.fround(Math.fround(width) / Math.fround(this.getAspectRatioValue()))), false);
             }
             this.home.getEnvironment().setVideoWidth(this.width);
         }
@@ -195,7 +195,7 @@ class VideoController implements Controller {
             this.height = height;
             this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, height);
             if (updateWidth) {
-                this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(this.getAspectRatioValue()))), false);
+                this.setWidth(Rounding.roundToInt(Math.fround(Math.fround(height) * Math.fround(this.getAspectRatioValue()))), false);
             }
         }
     }

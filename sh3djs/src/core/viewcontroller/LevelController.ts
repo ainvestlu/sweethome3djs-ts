@@ -182,7 +182,7 @@ class LevelController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Float.equals(elevation, this.elevation)) {
+        if (!Floats.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
@@ -250,12 +250,12 @@ class LevelController implements Controller {
      */
     public static updateLevelElevationIndex(level: Level, elevationIndex: number, levels: ReadonlyArray<Level>): void {
         // Update elevation index of levels with a value between selected level index and new index
-        const elevationIndexSignum = Math.signum((elevationIndex - level.getElevationIndex()) | 0);
+        const elevationIndexSignum = Math.sign((elevationIndex - level.getElevationIndex()) | 0);
         for (const homeLevel of levels) {
             if (homeLevel !== level
                 && homeLevel.getElevation() === level.getElevation()
-                && Math.signum((homeLevel.getElevationIndex() - level.getElevationIndex()) | 0) === elevationIndexSignum
-                && Math.signum((homeLevel.getElevationIndex() - elevationIndex) | 0) !== elevationIndexSignum) {
+                && Math.sign((homeLevel.getElevationIndex() - level.getElevationIndex()) | 0) === elevationIndexSignum
+                && Math.sign((homeLevel.getElevationIndex() - elevationIndex) | 0) !== elevationIndexSignum) {
                 homeLevel.setElevationIndex((homeLevel.getElevationIndex() - (elevationIndexSignum | 0)) | 0);
             } else if (homeLevel.getElevation() > level.getElevation()) {
                 break;
@@ -287,7 +287,7 @@ class LevelController implements Controller {
         if (floorThickness != null) {
             floorThickness = Math.fround(floorThickness);
         }
-        if (!Float.equals(floorThickness, this.floorThickness)) {
+        if (!Floats.equals(floorThickness, this.floorThickness)) {
             const oldFloorThickness = this.floorThickness;
             this.floorThickness = floorThickness;
             this.propertyChangeSupport.firePropertyChange("FLOOR_THICKNESS", oldFloorThickness, floorThickness);
@@ -308,7 +308,7 @@ class LevelController implements Controller {
         if (height != null) {
             height = Math.fround(height);
         }
-        if (!Float.equals(height, this.height)) {
+        if (!Floats.equals(height, this.height)) {
             const oldHeight = this.height;
             this.height = height;
             this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, height);

@@ -19,7 +19,7 @@
 //     listenModel(prefix, object, kinds)   the same for a model object (kinds also 'style'): its events print as "<prefix> <name> <old> <new>"
 export function shapeTrace(page, t) {
   const enumName = (e, v) => (v == null ? 'null' : e[v]);
-  const name = (f) => (f == null ? 'null' : page.Float.toString(Math.fround(f)));
+  const name = (f) => (f == null ? 'null' : page.Floats.toString(Math.fround(f)));
   const arr = (a) => (a == null ? 'null' : `[${a.map((v) => t.float(v)).join(', ')}]`);
   const names = (a) => (a == null ? 'null' : `[${a.map((v) => name(v)).join(', ')}]`);
   const ts = (s) => (s == null ? 'null' : `TS(${t.value(s.getFontName())} ${t.float(s.getFontSize())} ${s.isBold()} ${s.isItalic()} ${enumName(page.TextStyle.Alignment, s.getAlignment())})`);

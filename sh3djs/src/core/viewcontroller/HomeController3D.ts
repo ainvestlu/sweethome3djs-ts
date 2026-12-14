@@ -99,8 +99,8 @@ class HomeController3D implements Controller {
             if ("ELEVATION" === ev.getPropertyName() && home.getEnvironment().isObserverCameraElevationAdjusted()) {
                 // float sums, each rounded to a float (defect 408)
                 home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home),
-                    Math.fround(Math.fround(home.getObserverCamera().getZ() + Float.unbox(ev.getNewValue() as number | null, 'the return value of "java.beans.PropertyChangeEvent.getNewValue()"'))
-                        - Float.unbox(ev.getOldValue() as number | null, 'the return value of "java.beans.PropertyChangeEvent.getOldValue()"'))));
+                    Math.fround(Math.fround(home.getObserverCamera().getZ() + Floats.unbox(ev.getNewValue() as number | null, 'the return value of "java.beans.PropertyChangeEvent.getNewValue()"'))
+                        - Floats.unbox(ev.getOldValue() as number | null, 'the return value of "java.beans.PropertyChangeEvent.getOldValue()"'))));
             }
         };
         const initialSelectedLevel = home.getSelectedLevel();
@@ -554,7 +554,7 @@ namespace HomeController3D {
                 const view3D = this.getView3D();
                 if (view3D != null && !planController.isModificationState()) {
                     if (clickCount === 1) {
-                        const closestItem = view3D.getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
+                        const closestItem = view3D.getClosestSelectableItemAt(Rounding.roundToInt(x), Rounding.roundToInt(y));
                         const allSelectedItems: Selectable[] = [];
                         const selectedItems = home.getSelectedItems();
                         for (const item of selectedItems) {
@@ -588,7 +588,7 @@ namespace HomeController3D {
                             const camera = home.getCamera();
                             const elevationLastMousePressed = Math.fround(closestItem.getGroundElevation()
                                 + Math.fround(closestItem.getHeightInPlan() / 2 * Math.fround(Math.cos(camera.getPitch()))));
-                            const lastMousePressedPoint3D = view3D.convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
+                            const lastMousePressedPoint3D = view3D.convertPixelLocationToVirtualWorld(Rounding.roundToInt(x), Rounding.roundToInt(y));
                             this.lastMousePressedPoint3D = lastMousePressedPoint3D;
                             // float differences, squares, sums and roots (defect 413)
                             const dx = Math.fround(camera.getX() - closestItem.getX());
@@ -636,7 +636,7 @@ namespace HomeController3D {
                         planController.releaseMouse(Math.fround(startPoint[0] + (this.movedItemsDeltaX as number)), Math.fround(startPoint[1] + this.movedItemsDeltaY));
                         planController.setFeedbackDisplayed(true);
                     } else if (!planController.isModificationState() && !this.mouseMoved && !this.cameraMoved) {
-                        let item = view3D.getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
+                        let item = view3D.getClosestSelectableItemAt(Rounding.roundToInt(x), Rounding.roundToInt(y));
                         if (item != null && home.isBasePlanLocked() && planController.isItemPartOfBasePlan(item)) {
                             item = null;
                         }
@@ -707,11 +707,11 @@ namespace HomeController3D {
                     this.angleMousePress = Math.fround(Math.atan2(Math.fround(start[1] - movedItems[0].getY()), Math.fround(start[0] - movedItems[0].getX())));
                     if (this.pointerType === View.PointerType.TOUCH) {
                         // Consider that mouse press was finally at the second touched point
-                        this.lastMousePressedPoint3D = view3D.convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
+                        this.lastMousePressedPoint3D = view3D.convertPixelLocationToVirtualWorld(Rounding.roundToInt(x), Rounding.roundToInt(y));
                     }
                 }
 
-                const point = view3D.convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
+                const point = view3D.convertPixelLocationToVirtualWorld(Rounding.roundToInt(x), Rounding.roundToInt(y));
                 const lastPoint = this.lastMousePressedPoint3D as number[];
                 if (this.rotationActivated) {
                     const newAngle = Math.fround((this.angleMousePress as number)
@@ -790,7 +790,7 @@ namespace HomeController3D {
                         if (this.movedItemsStartPoint == null) {
                             throw new TypeError('Cannot load from float array because "this.movedItemsStartPoint" is null');
                         }
-                        this.movedItemsStartPoint[0] = Math.fround(this.movedItemsStartPoint[0] + Float.unbox(this.movedItemsDeltaX, '"this.movedItemsDeltaX"'));
+                        this.movedItemsStartPoint[0] = Math.fround(this.movedItemsStartPoint[0] + Floats.unbox(this.movedItemsDeltaX, '"this.movedItemsDeltaX"'));
                         // the delta of y is set with the delta of x
                         this.movedItemsStartPoint[1] = Math.fround(this.movedItemsStartPoint[1] + (this.movedItemsDeltaY as number));
                         this.angleMousePress = null;
@@ -1463,7 +1463,7 @@ namespace HomeController3D {
             const observerCamera = this.getObserverCamera();
             let newFieldOfView = observerCamera.getFieldOfView() + delta;
             // Check new angle is between 2 and 120 degrees
-            newFieldOfView = Math.min(Math.max(Math.toRadians(2), newFieldOfView), Math.toRadians(120));
+            newFieldOfView = Math.min(Math.max(Angles.toRadians(2), newFieldOfView), Angles.toRadians(120));
             observerCamera.setFieldOfView(newFieldOfView);
             this.selectCamera();
         }

@@ -101,7 +101,7 @@ export function playScenario(page, commands, makePreferences) {
       const head = tk.indexOf(':') + 1;
       return pageArray(page, tk.length > head ? tk.slice(head).split(',') : []);
     } else if (/^-?[0-9]|^NaN$/.test(tk)) {
-      return page.Float.parseFloat(tk);
+      return page.Floats.parseFloat(tk);
     }
     return tk;
   };
@@ -130,7 +130,7 @@ export function playScenario(page, commands, makePreferences) {
     switch (tk[0]) {
       case 'newlevel':
       case 'level': {
-        const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Float.parseFloat(s)));
+        const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Floats.parseFloat(s)));
         items.set(tk[1], level);
         if (tk[0] === 'level') {
           home.addLevel(level);
@@ -140,8 +140,8 @@ export function playScenario(page, commands, makePreferences) {
       case 'catalog':
       case 'piece': {
         const kind = tk[2];
-        const [w, d, h] = tk.slice(3, 6).map((s) => page.Float.parseFloat(s));
-        const drop = page.Float.parseFloat(opt(tk, 'drop', '1'));
+        const [w, d, h] = tk.slice(3, 6).map((s) => page.Floats.parseFloat(s));
+        const drop = page.Floats.parseFloat(opt(tk, 'drop', '1'));
         const movable = opt(tk, 'movable', 'true') === 'true';
         const properties = {};
         for (const word of tk.slice(6).filter((s) => s.startsWith('prop:'))) {
@@ -165,15 +165,15 @@ export function playScenario(page, commands, makePreferences) {
           break;
         }
         const p = kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'light' ? new HomeLight(catalog) : kind === 'shelf' ? new HomeShelfUnit(catalog) : new HomePieceOfFurniture(catalog);
-        p.setX(page.Float.parseFloat(tk[6]));
-        p.setY(page.Float.parseFloat(tk[7]));
-        p.setElevation(page.Float.parseFloat(tk[8]));
-        p.setAngle(page.Float.parseFloat(tk[9]));
+        p.setX(page.Floats.parseFloat(tk[6]));
+        p.setY(page.Floats.parseFloat(tk[7]));
+        p.setElevation(page.Floats.parseFloat(tk[8]));
+        p.setAngle(page.Floats.parseFloat(tk[9]));
         if (opt(tk, 'pitch', '') !== '') {
-          p.setPitch(page.Float.parseFloat(opt(tk, 'pitch', '')));
+          p.setPitch(page.Floats.parseFloat(opt(tk, 'pitch', '')));
         }
         if (opt(tk, 'roll', '') !== '') {
-          p.setRoll(page.Float.parseFloat(opt(tk, 'roll', '')));
+          p.setRoll(page.Floats.parseFloat(opt(tk, 'roll', '')));
         }
         if (opt(tk, 'visible', 'true') !== 'true') {
           p.setVisible(false);
@@ -234,7 +234,7 @@ export function playScenario(page, commands, makePreferences) {
         const front = new Line2D.Float(pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
         const back = new Line2D.Float(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
         const center = new Line2D.Float(lead.getX(), lead.getY(), Math.fround(pts[0][0] + pts[1][0]) / 2, Math.fround(pts[0][1] + pts[1][1]) / 2);
-        FurnitureController.alignPieceOfFurnitureAlongSides(items.get(tk[1]), lead, tk[3] === 'true' ? front : back, tk[3] === 'true', center, page.Float.parseFloat(tk[4]));
+        FurnitureController.alignPieceOfFurnitureAlongSides(items.get(tk[1]), lead, tk[3] === 'true' ? front : back, tk[3] === 'true', center, page.Floats.parseFloat(tk[4]));
         break;
       }
       case 'addprop':

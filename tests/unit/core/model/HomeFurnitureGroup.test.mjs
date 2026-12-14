@@ -722,7 +722,7 @@ const GROUP_FIXTURE = fs.readFileSync(new URL('../../fixtures/home-furniture-gro
   .split('\n').filter((line) => line !== '' && !line.startsWith('#'));
 
 /** Java's Float.toString of a float, or "<double> (not a float)". */
-const javaFloat = (value) => (Math.fround(value) === value || value !== value ? page.Float.toString(value) : `${value} (not a float)`);
+const javaFloat = (value) => (Math.fround(value) === value || value !== value ? page.Floats.toString(value) : `${value} (not a float)`);
 
 /** The line GroupProbe prints for a group. */
 function groupState(group) {

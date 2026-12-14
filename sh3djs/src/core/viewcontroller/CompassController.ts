@@ -95,9 +95,9 @@ class CompassController implements Controller {
         this.setY(compass.getY());
         this.setDiameter(compass.getDiameter());
         this.setVisible(compass.isVisible());
-        this.setNorthDirectionInDegrees(Math.toDegrees(compass.getNorthDirection()));
-        this.setLatitudeInDegrees(Math.toDegrees(compass.getLatitude()));
-        this.setLongitudeInDegrees(Math.toDegrees(compass.getLongitude()));
+        this.setNorthDirectionInDegrees(Angles.toDegrees(compass.getNorthDirection()));
+        this.setLatitudeInDegrees(Angles.toDegrees(compass.getLatitude()));
+        this.setLongitudeInDegrees(Angles.toDegrees(compass.getLongitude()));
         this.setTimeZone(compass.getTimeZone());
     }
 
@@ -228,9 +228,9 @@ class CompassController implements Controller {
         const y = this.getY();
         const diameter = this.getDiameter();
         const visible = this.isVisible();
-        const northDirection = Math.fround(Math.toRadians(this.getNorthDirectionInDegrees()));
-        const latitude = Math.fround(Math.toRadians(this.getLatitudeInDegrees()));
-        const longitude = Math.fround(Math.toRadians(this.getLongitudeInDegrees()));
+        const northDirection = Math.fround(Angles.toRadians(this.getNorthDirectionInDegrees()));
+        const latitude = Math.fround(Angles.toRadians(this.getLatitudeInDegrees()));
+        const longitude = Math.fround(Angles.toRadians(this.getLongitudeInDegrees()));
         const timeZone = this.getTimeZone();
         const undoableEdit = new CompassController.CompassUndoableEdit(this.home.getCompass(), this.preferences,
             x, y, diameter, visible, northDirection, latitude, longitude, timeZone);

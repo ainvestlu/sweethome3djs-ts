@@ -334,7 +334,7 @@ JSTextureDialog.prototype.setSelectedTexture = function(texture) {
     
     this.xOffsetInput.setValue(this.selectedTextureModel.xOffset * 100);
     this.yOffsetInput.setValue(this.selectedTextureModel.yOffset * 100);
-    this.angleInput.setValue(Math.toDegrees(this.selectedTextureModel.angleInRadians));
+    this.angleInput.setValue(Angles.toDegrees(this.selectedTextureModel.angleInRadians));
     this.scaleInput.setValue(this.selectedTextureModel.scale * 100);
   
     // Search texture in catalog
@@ -412,7 +412,7 @@ JSTextureDialog.prototype.selectTexture = function(texture) {
 JSTextureDialog.prototype.updateTextureTransform = function() {
   this.selectedTextureModel.xOffset = this.xOffsetInput.getValue() / 100;
   this.selectedTextureModel.yOffset = this.yOffsetInput.getValue() / 100;
-  this.selectedTextureModel.angleInRadians = Math.toRadians(this.angleInput.getValue());
+  this.selectedTextureModel.angleInRadians = Angles.toRadians(this.angleInput.getValue());
   this.selectedTextureModel.scale = this.scaleInput.getValue() / 100;
   this.selectedTexturePreview.style.transform = 
       /* "translate(" + this.xOffsetInput.getValue() + "%, " + this.yOffsetInput.getValue() + "%)" */

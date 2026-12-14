@@ -32,6 +32,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/Angles.ts": {
+    "lines": {
+      "covered": 47,
+      "total": 47
+    },
+    "branches": {
+      "covered": 3,
+      "total": 3
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Arrays.ts": {
     "lines": {
       "covered": 101,
@@ -164,6 +197,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/Currency.ts": {
+    "lines": {
+      "covered": 71,
+      "total": 71
+    },
+    "branches": {
+      "covered": 12,
+      "total": 12
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Doubles.ts": {
+    "lines": {
+      "covered": 62,
+      "total": 62
+    },
+    "branches": {
+      "covered": 19,
+      "total": 19
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Enums.ts": {
     "lines": {
       "covered": 50,
@@ -205,6 +304,72 @@
     "branches": {
       "covered": 9,
       "total": 9
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Floats.ts": {
+    "lines": {
+      "covered": 520,
+      "total": 520
+    },
+    "branches": {
+      "covered": 203,
+      "total": 203
+    },
+    "functions": {
+      "covered": 27,
+      "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Ints.ts": {
+    "lines": {
+      "covered": 82,
+      "total": 82
+    },
+    "branches": {
+      "covered": 28,
+      "total": 28
     },
     "functions": {
       "covered": 3,
@@ -296,6 +461,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/Longs.ts": {
+    "lines": {
+      "covered": 52,
+      "total": 52
+    },
+    "branches": {
+      "covered": 6,
+      "total": 6
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Objects.ts": {
     "lines": {
       "covered": 143,
@@ -308,6 +506,39 @@
     "functions": {
       "covered": 7,
       "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Rounding.ts": {
+    "lines": {
+      "covered": 90,
+      "total": 90
+    },
+    "branches": {
+      "covered": 22,
+      "total": 22
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
     },
     "setAside": {
       "branches": {
@@ -1166,6 +1397,39 @@
     "functions": {
       "covered": 8,
       "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/geom/FloatPaths.ts": {
+    "lines": {
+      "covered": 170,
+      "total": 170
+    },
+    "branches": {
+      "covered": 29,
+      "total": 29
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {

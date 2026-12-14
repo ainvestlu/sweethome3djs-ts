@@ -82,7 +82,7 @@ export function tracer(page) {
       if (value == null) {
         return 'null';
       }
-      return Object.is(Math.fround(value), value) ? page.Float.toString(value) : `double(${value})`;
+      return Object.is(Math.fround(value), value) ? page.Floats.toString(value) : `double(${value})`;
     },
     floats(rows) {
       return rows == null ? 'null' : `[${rows.map((row) => `[${row.map((v) => t.float(v)).join(', ')}]`).join(', ')}]`;

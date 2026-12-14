@@ -343,7 +343,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
         } else if (Math.abs(f + 1.0) < 1.0E-6) {
             return "-1";
         } else {
-            return Float.toString(f);
+            return Floats.toString(f);
         }
     }
 

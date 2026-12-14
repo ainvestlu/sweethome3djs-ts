@@ -79,19 +79,19 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.js`, `core.min.js` and the compiled core, and loads the page's
   scripts without `BigInt` and with a RegExp that refuses `\p{...}`:
   - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by both projects, P3-H): `Math.fround` (every float of Java's,
-    ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Object.is` (`Objects.equals`, Java's `Float.equals` and `Double.equals`, AP-T5-2), `Map` (the caches and the property maps), `WeakMap` (the three side
-    tables above and the identity hashes of `Objects`) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`); the file declares only what the TypeScript reads (AP-T5-17);
+    ruling PR-5), `Math.sign` (the browser's own, which stands for Java's `Math.signum`: P3-T4-7) and `Math.log10` (`Floats.toString`'s exact search), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Object.is` (`Objects.equals`, Java's `Float.equals` and `Double.equals`, AP-T5-2), `Map` (the caches and the property maps), `WeakMap` (the three side
+    tables above and the identity hashes of `Objects`) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`) and `BigInt.prototype.toString` (`Floats`); the file declares only what the TypeScript reads (AP-T5-17);
   - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/bridges/Arrays.ts` (`Arrays.arraycopy` on a `Float32Array` whose ranges overlap) and by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
-  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `Object.is` (`Float.equals`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
-    `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
+  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
     (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
     and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);
-  - ES2020's `BigInt` (called as a function, so the syntax stays ES5, never at load): `BigDecimal` of `sh3djs/src/core/lib/decimal/` (the unscaled integer, read at call time: the price and VAT of a piece, the XML text, the preferences) and, in `sh3djs/src/core.js`, `Float.toString` and `Float.parseFloat`,
-    through the exact arithmetic `Float.exact()` builds at its first call, and `Integer.parseInt`, `Long.parseLong` and
-    `Long.parseLongToInt` (Java's parses; the handler reads its float, integer, long and colour attributes with them and the exporter
-    writes every float with `Float.toString`, so without `BigInt` no home is saved or opened; `Home.getNumericProperty` parses with
-    `Long.parseLong`);
+  - ES2020's `BigInt` (called as a function, so the syntax stays ES5, never at load): `BigDecimal` of `sh3djs/src/core/lib/decimal/` (the unscaled integer, read at call time: the price and VAT of a piece, the XML text, the preferences) and, in
+    `sh3djs/src/bridges/`, `Floats.parseFloat` and `Doubles.parseDouble` (`Floats.parseNumber`) and `Floats.toString` of the floats its fast path declines (a power of two, a midpoint, a tie, the largest exponent: about 1 in
+    80 floats of random bits, P3-T4-4), through the exact arithmetic `Floats` builds at its first call, and `Ints.parseInt`, `Longs.parseLong` and
+    `Longs.parseLongToInt` (`Ints.parseInRange`; Java's parses; the handler reads its float, integer, long and colour attributes with them and the exporter
+    writes every float with `Floats.toString`, so without `BigInt` no home is opened and a home is saved only while no float is one the fast path declines; `Home.getNumericProperty` parses with
+    `Longs.parseLong`);
   - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018, Java's
     `Character.digit` and `Character.isDigit`: `Chars.isDecimal` of `sh3djs/src/bridges/Chars.ts`, which the parses and `new BigDecimal(String)` read
     their digits with), built at its first use so that an older browser still parses and loads the script.
