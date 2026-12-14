@@ -226,3 +226,7 @@ test('after the geometry family\'s rename no flattened name collides; the check 
   assert.equal(cli.status, 0);
   assert.deepEqual(cli.stdout.trim().split('\n').filter(Boolean).map((l) => l.split(':')[0]), names);
 });
+
+test('the real tree holds no java.*, javax.* or sun.* code reference (the gate of bin/check-build, read by npm test too)', () => {
+  assert.deepEqual(javaNameReferences(fileURLToPath(new URL('../..', import.meta.url)), javaNameFiles()), []);
+});
