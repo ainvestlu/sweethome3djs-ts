@@ -44,7 +44,7 @@ function bundleOf(file) {
 
 /** The lines of the page's two catalogues of the bundled files, for one default locale. */
 function bundledLines(locale, reference) {
-  const page = loadCore({ application: ['UserPreferences.js'], stubs: ['XMLHttpRequest'] });
+  const page = loadCore({ stubs: ['XMLHttpRequest'] });
   page.Locales.setDefault(locale);
   const furniture = new page.DefaultFurnitureCatalog([`${SCRIPT_FOLDER}resources/DefaultFurnitureCatalog.json`], 'https://example.test/');
   const textures = new page.DefaultTexturesCatalog([`${SCRIPT_FOLDER}resources/DefaultTexturesCatalog.json`], 'https://example.test/');
@@ -59,7 +59,6 @@ function syntheticLines() {
     'https://synthetic.test/DefaultTexturesCatalog.json': bundleOf('DefaultTexturesCatalog.properties'),
   };
   const page = loadCore({
-    application: ['UserPreferences.js'],
     prepare: (context) => {
       context.XMLHttpRequest = class {
         open(method, url) { this.url = url; }
@@ -115,7 +114,7 @@ test('the synthetic catalogue (entries the bundled one lacks) is what Java reads
 const NOT_KEPT = new Set(['20-03-15', '0020-03-15', '-2020-03-15', '1-1-1', '0-1-1', '1582-10-10', '2020--3-15', '2020- 3-15', '\uFF12\uFF10\uFF12\uFF10-03-15']);
 
 test('a creation date is the one Java reads, or an error where Java gives a ParseException', () => {
-  const page = loadCore({ application: ['UserPreferences.js'] });
+  const page = loadCore();
   let checked = 0;
   for (const line of java.get('dates')) {
     const [, text, expected] = line.split('\t');
@@ -133,7 +132,7 @@ test('a creation date is the one Java reads, or an error where Java gives a Pars
 });
 
 test('the years the page does not keep are read as Gregorian years, a few days from Java\'s Julian ones (ruling P4-T3-4)', () => {
-  const page = loadCore({ application: ['UserPreferences.js'] });
+  const page = loadCore();
   assert.equal(new Date(page.DefaultFurnitureCatalog.parseDate('0020-03-15')).getUTCFullYear(), 20);
   for (const text of ['-2020-03-15', '2020--3-15', '2020- 3-15', '\uFF12\uFF10\uFF12\uFF10-03-15']) {
     assert.throws(() => page.DefaultFurnitureCatalog.parseDate(text), (error) => error instanceof page.IllegalArgumentError, text);
@@ -146,7 +145,6 @@ test('the years the page does not keep are read as Gregorian years, a few days f
 /** The page with the two catalogues' JSON files served from `files`, the bundles by URL. */
 function pageServing(files) {
   const page = loadCore({
-    application: ['UserPreferences.js'],
     prepare: (context) => {
       context.XMLHttpRequest = class {
         open(method, url) { this.url = url; }

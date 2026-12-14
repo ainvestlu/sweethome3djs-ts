@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { isNullAccess } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 page.Locales.setDefault('en');
 const { HomeXMLHandler, XmlReader, HomePrint, TextStyle } = page;
 
@@ -235,7 +235,7 @@ test('startElement keeps an attribute value as XmlReader decoded it, once: &quot
 //   "Java exceptions in the core");
 //   any other exception has Java's class and message, and so has each cause.
 const FIXTURES = new URL('../../fixtures/home-xml-handler/', import.meta.url);
-const javaPage = loadCore({ application: ['UserPreferences.js'] });
+const javaPage = loadCore();
 javaPage.Locales.setDefault('en');
 const JavaPageTypeError = vm.runInContext('TypeError', javaPage);
 

@@ -167,10 +167,10 @@ test('DefaultUserPreferences uses inches and their metric equivalents for en_US 
   const preferences = new page.DefaultUserPreferences(false, 'en_US');
   assert.equal(preferences.getLengthUnit(), page.LengthUnit.INCH);
   assert.deepEqual([preferences.getNewWallThickness(), preferences.getNewWallHeight(), preferences.getNewWallBaseboardThickness(),
-    preferences.getNewWallBaseboardHeight()], [7.62, 243.84, 0.9525, 6.35]);
-  // Without a language argument, the default locale decides (UP:1150-1151)
+    preferences.getNewWallBaseboardHeight()], [7.62, 243.84, 0.9525, 6.35].map(Math.fround)); // floats, as Java's setters keep them (defect 680)
+  // Without a language argument, the default locale decides (DefaultUserPreferences.java:57-59; the argument was undefined before, so never en_US)
   const other = new page.DefaultUserPreferences(false);
-  assert.equal(other.getLengthUnit(), page.LengthUnit.CENTIMETER); // userLanguage = the second argument, undefined: not en_US
+  assert.equal(other.getLengthUnit(), page.LengthUnit.INCH);
 });
 
 test('DefaultUserPreferences() reads the furniture and textures catalogues from the JSON resources (UP:1157-1186)', () => {
@@ -251,15 +251,6 @@ test('a catalogue read in French takes the names of DefaultFurnitureCatalog_fr.j
     ['DefaultFurnitureCatalog_fr_FR.json', 'DefaultFurnitureCatalog_fr.json', 'DefaultFurnitureCatalog.json']);
 });
 
-test('DefaultUserPreferences.write() does nothing (UP:1215-1217, UP:145-147)', () => {
-  const page = fresh('en');
-  const preferences = new page.DefaultUserPreferences(false, 'en');
-  preferences.setMagnetismEnabled(false);
-  preferences.write();
-  assert.deepEqual(page.localStorage.writes, []);
-  assert.deepEqual(page.timers, []);
-});
-
 test('RecordedUserPreferences writes its preferences as JSON to localStorage and reads them back (UP:1319-1355, 1446-1565, 1790-1915)', () => {
   const page = fresh('en');
   const key = 'localstorage://preferences'; // LocalStorageURLContent.LOCAL_STORAGE_PREFIX, URLContent.js:560
@@ -299,19 +290,17 @@ test('RecordedUserPreferences writes its preferences as JSON to localStorage and
   assert.equal(page.timers[0][1], 500);
 });
 
-test('UserPreferences.setSupportedLanguages fires LANGUAGE with the new language when the supported languages change the language (UserPreferences.java:316-327, 365-372; defect 361)', () => {
+test('UserPreferences.setSupportedLanguages keeps the language and fires only SUPPORTED_LANGUAGES, as Java does (UserPreferences.java:365-372; P4-T4-9)', () => {
   const page = fresh('en');
   const preferences = new page.UserPreferences();
   const events = recorder(preferences, 'SUPPORTED_LANGUAGES', 'LANGUAGE');
   assert.equal(preferences.getLanguage(), 'en');
-  // the default locale is German and 'en' is no longer supported: initSupportedLanguages (UP:91-127) takes the locale's language
+  // the default locale is German and 'en' is no longer supported: Java keeps the language
   page.Locales.setDefault('de');
   preferences.setSupportedLanguages(['de', 'fr']);
-  assert.equal(preferences.getLanguage(), 'de');
-  // UserPreferences.java:324-325: firePropertyChange(LANGUAGE.name(), oldLanguage, language), the new language
-  assert.deepEqual(events.map(([name]) => name), ['SUPPORTED_LANGUAGES', 'LANGUAGE']);
+  assert.equal(preferences.getLanguage(), 'en');
+  assert.deepEqual(events.map(([name]) => name), ['SUPPORTED_LANGUAGES']);
   assert.deepEqual(plain(events[0][2]), ['de', 'fr']);
-  assert.deepEqual(events[1], ['LANGUAGE', 'en', 'de']);
 });
 
 test('UserPreferences.setAutoCompletionStrings fires only when the list differs, comparing the lists element by element as List.equals does (UserPreferences.java:1219-1226; defect 362)', () => {

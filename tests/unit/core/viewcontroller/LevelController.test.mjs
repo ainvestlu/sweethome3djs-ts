@@ -10,7 +10,7 @@ import { recorder, recordingViewFactory, testPreferences } from '../../support/c
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { LevelController, Home, Level, Wall, Room, Label, Polyline, DimensionLine, HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent } = page;
 const preferences = testPreferences(page);
 

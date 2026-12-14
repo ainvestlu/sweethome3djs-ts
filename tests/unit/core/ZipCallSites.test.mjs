@@ -79,8 +79,7 @@ function toPage(page, bytes) {
 /** A page of the editor; with `digests`, ContentDigestManager is there (a home is then read and saved through the digests of its contents, asynchronously), without it is hidden */
 function newPage(digests = false) {
   const page = loadCore({
-    application: ['scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js',
-      'UserPreferences.js'],
+    application: ['scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js'],
     stubs: ['crypto'],
     prepare: (context) => {
       context.XMLHttpRequest = class extends FakeRequest {

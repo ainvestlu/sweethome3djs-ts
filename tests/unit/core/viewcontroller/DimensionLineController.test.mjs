@@ -12,7 +12,7 @@ import { shapeTrace } from '../../support/shape-controller-trace.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { DimensionLineController, Home, DimensionLine, TextStyle } = page;
 const { DimensionLineOrientation } = DimensionLineController;
 const preferences = testPreferences(page);

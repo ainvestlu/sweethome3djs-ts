@@ -9,7 +9,7 @@ import { shapeTrace } from '../../support/shape-controller-trace.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { PolylineController, Home, Polyline, Label } = page;
 const { CapStyle, JoinStyle, DashStyle, ArrowStyle } = Polyline;
 const preferences = testPreferences(page);

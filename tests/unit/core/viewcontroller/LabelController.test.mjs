@@ -9,7 +9,7 @@ import { shapeTrace } from '../../support/shape-controller-trace.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { LabelController, Home, Label, TextStyle } = page;
 const preferences = testPreferences(page);
 const CENTER = TextStyle.Alignment.CENTER;

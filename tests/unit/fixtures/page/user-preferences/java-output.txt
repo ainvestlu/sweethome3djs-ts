@@ -1,0 +1,565 @@
+# // Prints Java's answers for tests/unit/page/UserPreferences.test.mjs (page-code wave, plan 4, Task 4): what UserPreferences.java and
+# // DefaultUserPreferences.java (bb90e71) do, run by OpenJDK 21, headless, in the UTC zone, on Linux with os.name set to the root bundle's
+# // row (a Windows name). Four sections, one tab-separated line each: `lang` (the language a default locale gives: tag, getLanguage(), the
+# // language and country of the default locale afterwards), `defaults` (the values DefaultUserPreferences reads from its .properties for a
+# // default locale, floats as Float.toString and the bits), `ops` (a script of calls on one preferences object and the property changes each
+# // fires: `op` lines, then `ev` lines: property, old, new; a float as f:<Float.toString>, an int as i:, a boolean b:, a string s:, an enum e:, a list or
+# // array l:[...] with its elements' names, null as null) and `str` (getLocalizedString(Class, key, args) for a locale: the text or !IAE).
+# // Rebuild (sources and stub as in docs/TESTING.md, "The OpenJDK 21 harness"; the stub is a class com.apple.eio.FileManager whose findFolder throws FileNotFoundException):
+# //   sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java        # from the "#" lines below
+# //   java -cp tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stub Probe.java src/sh3d/src/com/eteks/sweethome3d/viewcontroller/PlanController.java src/sh3d/src/com/eteks/sweethome3d/viewcontroller/HomeController.java
+# //   (sed -n '/^#/p' java-output.txt
+# //    java -Dstdout.encoding=UTF-8 -Djava.awt.headless=true -Duser.timezone=UTC -Dos.name=Windows -cp out:src/sh3d/src com.eteks.sweethome3d.io.Probe) > java-output.new
+# package com.eteks.sweethome3d.io;
+#
+# import java.math.BigDecimal;
+# import java.beans.PropertyChangeEvent;
+# import java.beans.PropertyChangeListener;
+# import java.util.ArrayList;
+# import java.util.Arrays;
+# import java.util.List;
+# import java.util.Locale;
+#
+# import com.eteks.sweethome3d.model.LengthUnit;
+# import com.eteks.sweethome3d.model.Room;
+# import com.eteks.sweethome3d.model.TextureImage;
+# import com.eteks.sweethome3d.model.Wall;
+# import com.eteks.sweethome3d.model.UserPreferences;
+#
+# public class Probe {
+#   /** A DefaultUserPreferences that opens its protected setters. */
+#   static class P extends DefaultUserPreferences {
+#     P() {
+#       super(false, null);
+#     }
+#
+#     void supported(String [] languages) {
+#       setSupportedLanguages(languages);
+#     }
+#   }
+#
+#   static String fmt(Object value) {
+#     if (value == null) {
+#       return "null";
+#     } else if (value instanceof Float) {
+#       return "f:" + value;
+#     } else if (value instanceof Integer || value instanceof Long) {
+#       return "i:" + value;
+#     } else if (value instanceof Boolean) {
+#       return "b:" + value;
+#     } else if (value instanceof String) {
+#       return "s:" + value;
+#     } else if (value instanceof Enum) {
+#       return "e:" + ((Enum<?>)value).name();
+#     } else if (value instanceof String []) {
+#       return "l:" + Arrays.toString((String [])value).replace(" ", "");
+#     } else if (value instanceof List) {
+#       List<String> names = new ArrayList<String>();
+#       for (Object element : (List<?>)value) {
+#         names.add(element instanceof TextureImage ? ((TextureImage)element).getName() : String.valueOf(element));
+#       }
+#       return "l:" + names.toString().replace(" ", "");
+#     } else if (value instanceof TextureImage) {
+#       return "p:" + ((TextureImage)value).getName();
+#     } else {
+#       return "o:" + value;
+#     }
+#   }
+#
+#   static void setDefault(String tag) {
+#     Locale.setDefault(Locale.forLanguageTag(tag));
+#   }
+#
+#   static String localeOf() {
+#     String country = Locale.getDefault().getCountry();
+#     return Locale.getDefault().getLanguage() + (country.isEmpty() ? "" : "_" + country);
+#   }
+#
+#   static void lang() {
+#     setDefault("en");
+#     System.out.println("supported\t" + String.join(" ", new P().getDefaultSupportedLanguages()));
+#     for (String tag : new String [] {"fr", "de", "en", "en-US", "en-GB", "pt", "pt-BR", "pt-PT", "zh", "zh-CN", "zh-TW", "zh-HK", "zh-Hant-TW", "zh-Hant",
+#         "zh-Hans-CN", "sr-Latn-RS", "fra", "fil", "xx-YY", "xx", "es-419", "es-ES", "ja-JP", "ca-ES", "vi", "pl-PL"}) {
+#       setDefault(tag);
+#       UserPreferences preferences = new P();
+#       System.out.println("lang\t" + tag + "\t" + preferences.getLanguage() + "\t" + localeOf());
+#     }
+#   }
+#
+#   static void defaults() {
+#     for (String tag : new String [] {"en", "en-US", "fr", "zh-TW", "pt-BR", "ja"}) {
+#       setDefault(tag);
+#       UserPreferences p = new P();
+#       StringBuilder line = new StringBuilder("defaults\t" + tag + "\t" + p.getLanguage());
+#       line.append("\tunit=" + p.getLengthUnit().name());
+#       line.append("\tnewWallThickness=" + p.getNewWallThickness() + "/" + Float.floatToIntBits(p.getNewWallThickness()));
+#       line.append("\tnewWallHeight=" + p.getNewWallHeight() + "/" + Float.floatToIntBits(p.getNewWallHeight()));
+#       line.append("\tnewWallBaseboardThickness=" + p.getNewWallBaseboardThickness() + "/" + Float.floatToIntBits(p.getNewWallBaseboardThickness()));
+#       line.append("\tnewWallBaseboardHeight=" + p.getNewWallBaseboardHeight() + "/" + Float.floatToIntBits(p.getNewWallBaseboardHeight()));
+#       line.append("\tnewFloorThickness=" + p.getNewFloorThickness());
+#       line.append("\twallPattern=" + p.getWallPattern().getName());
+#       line.append("\tnewWallPattern=" + p.getNewWallPattern().getName());
+#       line.append("\tpatterns=" + p.getPatternsCatalog().getPatternsCount());
+#       line.append("\tnavigationPanelVisible=" + p.isNavigationPanelVisible());
+#       line.append("\tfurnitureCatalogViewedInTree=" + p.isFurnitureCatalogViewedInTree());
+#       line.append("\taerialViewCenteredOnSelectionEnabled=" + p.isAerialViewCenteredOnSelectionEnabled());
+#       line.append("\tobserverCameraSelectedAtChange=" + p.isObserverCameraSelectedAtChange());
+#       line.append("\teditingIn3DViewEnabled=" + p.isEditingIn3DViewEnabled());
+#       line.append("\trulersVisible=" + p.isRulersVisible());
+#       line.append("\tgridVisible=" + p.isGridVisible());
+#       line.append("\tfurnitureViewedFromTop=" + p.isFurnitureViewedFromTop());
+#       line.append("\tfurnitureModelIconSize=" + p.getFurnitureModelIconSize());
+#       line.append("\troomFloorColoredOrTextured=" + p.isRoomFloorColoredOrTextured());
+#       line.append("\tautoSaveDelayForRecovery=" + p.getAutoSaveDelayForRecovery());
+#       line.append("\tcheckUpdatesEnabled=" + p.isCheckUpdatesEnabled());
+#       line.append("\tvalueAddedTaxEnabled=" + p.isValueAddedTaxEnabled());
+#       line.append("\tdefaultValueAddedTaxPercentage=" + p.getDefaultValueAddedTaxPercentage());
+#       line.append("\tcurrency=" + p.getCurrency());
+#       line.append("\tnewRoomFloorColor=" + p.getNewRoomFloorColor());
+#       line.append("\tmagnetismEnabled=" + p.isMagnetismEnabled());
+#       line.append("\tphotoRenderer=" + p.getPhotoRenderer());
+#       line.append("\tautoCompletionStrings=" + p.getAutoCompletedProperties().size());
+#       line.append("\trecentHomesMaxCount=" + p.getRecentHomesMaxCount());
+#       line.append("\tstoredCamerasMaxCount=" + p.getStoredCamerasMaxCount());
+#       line.append("\troomTextStyle=" + p.getDefaultTextStyle(Room.class).getFontSize());
+#       line.append("\twallTextStyle=" + p.getDefaultTextStyle(Wall.class).getFontSize());
+#       System.out.println(line);
+#     }
+#   }
+#
+#   static int opNumber;
+#
+#   static void op(String text) {
+#     System.out.println("op\t" + (++opNumber) + "\t" + text);
+#   }
+#
+#   static List<String> list(String text) {
+#     return text.isEmpty() ? new ArrayList<String>() : new ArrayList<String>(Arrays.asList(text.split(",")));
+#   }
+#
+#   static void ops() {
+#     setDefault("en");
+#     final P p = new P();
+#     // The state every op starts from, set before the listener is added
+#     p.setCheckUpdatesEnabled(false);
+#     p.setAutoSaveDelayForRecovery(100);
+#     p.setDefaultValueAddedTaxPercentage(null);
+#     p.setPhotoRenderer(null);
+#     p.setCurrency(null);
+#     p.setRecentHomes(new ArrayList<String>());
+#     p.setRecentColors(new ArrayList<Integer>());
+#     p.setRecentTextures(new ArrayList<TextureImage>());
+#     p.setNewWallThickness(7.5f);
+#     p.setNewWallHeight(250f);
+#     p.setNewWallBaseboardThickness(1f);
+#     p.setNewWallBaseboardHeight(7f);
+#     p.setNewFloorThickness(12f);
+#     p.setDefaultFontName(null);
+#     p.addPropertyChangeListener(new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           Object oldValue = ev.getOldValue();
+#           if (ev.getPropertyName().equals("AUTO_SAVE_DELAY_FOR_RECOVERY")) {
+#             // setAutoSaveDelayForRecovery gives the old int as a float (UserPreferences.java:1101)
+#             oldValue = ((Number)oldValue).intValue();
+#           }
+#           System.out.println("ev\t" + opNumber + "\t" + ev.getPropertyName() + "\t" + fmt(oldValue) + "\t" + fmt(ev.getNewValue()));
+#         }
+#       });
+#     for (String homes : new String [] {"a,b", "a,b", "b", ""}) {
+#       op("recentHomes " + homes);
+#       p.setRecentHomes(list(homes));
+#     }
+#     for (String colors : new String [] {"1,2", "1,2", "2", ""}) {
+#       op("recentColors " + colors);
+#       List<Integer> values = new ArrayList<Integer>();
+#       for (String color : list(colors)) {
+#         values.add(Integer.valueOf(color));
+#       }
+#       p.setRecentColors(values);
+#     }
+#     for (String textures : new String [] {"foreground,hatchUp", "foreground,hatchUp", "hatchUp", ""}) {
+#       op("recentTextures " + textures);
+#       List<TextureImage> values = new ArrayList<TextureImage>();
+#       for (String name : list(textures)) {
+#         values.add(new DefaultPatternTexture(name));
+#       }
+#       p.setRecentTextures(values);
+#     }
+#     for (String unit : new String [] {"INCH", "INCH", "CENTIMETER"}) {
+#       op("unit " + unit);
+#       p.setUnit(LengthUnit.valueOf(unit));
+#     }
+#     for (String language : new String [] {"fr", "fr", "en"}) {
+#       op("language " + language);
+#       p.setLanguage(language);
+#     }
+#     for (String languages : new String [] {"en,fr", "en,fr", "en,fr,de"}) {
+#       op("supportedLanguages " + languages);
+#       p.supported(languages.split(","));
+#     }
+#     for (String value : new String [] {"7.62", "7.62", "7.5"}) {
+#       op("newWallThickness " + value);
+#       p.setNewWallThickness(Float.parseFloat(value));
+#     }
+#     for (String value : new String [] {"243.84", "250"}) {
+#       op("newWallHeight " + value);
+#       p.setNewWallHeight(Float.parseFloat(value));
+#     }
+#     for (String value : new String [] {"0.9525", "1"}) {
+#       op("newWallBaseboardThickness " + value);
+#       p.setNewWallBaseboardThickness(Float.parseFloat(value));
+#     }
+#     for (String value : new String [] {"6.35", "7"}) {
+#       op("newWallBaseboardHeight " + value);
+#       p.setNewWallBaseboardHeight(Float.parseFloat(value));
+#     }
+#     for (String value : new String [] {"12.7", "12.7", "12"}) {
+#       op("newFloorThickness " + value);
+#       p.setNewFloorThickness(Float.parseFloat(value));
+#     }
+#     for (String value : new String [] {"16711680", "16711680", "null"}) {
+#       op("newRoomFloorColor " + value);
+#       p.setNewRoomFloorColor(value.equals("null") ? null : Integer.valueOf(value));
+#     }
+#     for (String value : new String [] {"false", "false", "true"}) {
+#       op("magnetismEnabled " + value);
+#       p.setMagnetismEnabled(Boolean.parseBoolean(value));
+#     }
+#     for (String value : new String [] {"false", "true"}) {
+#       op("rulersVisible " + value);
+#       p.setRulersVisible(Boolean.parseBoolean(value));
+#     }
+#     for (String value : new String [] {"false", "true"}) {
+#       op("gridVisible " + value);
+#       p.setGridVisible(Boolean.parseBoolean(value));
+#     }
+#     for (String value : new String [] {"true", "false"}) {
+#       op("editingIn3DViewEnabled " + value);
+#       p.setEditingIn3DViewEnabled(Boolean.parseBoolean(value));
+#     }
+#     for (String value : new String [] {"64", "64", "128"}) {
+#       op("furnitureModelIconSize " + value);
+#       p.setFurnitureModelIconSize(Integer.parseInt(value));
+#     }
+#     for (String value : new String [] {"1000", "1000"}) {
+#       op("autoSaveDelayForRecovery " + value);
+#       p.setAutoSaveDelayForRecovery(Integer.parseInt(value));
+#     }
+#     for (String value : new String [] {"EUR", "EUR", "null"}) {
+#       op("currency " + value);
+#       p.setCurrency(value.equals("null") ? null : value);
+#     }
+#     for (String value : new String [] {"0.21", "0.21", "0.210", "null"}) {
+#       op("defaultValueAddedTaxPercentage " + value);
+#       p.setDefaultValueAddedTaxPercentage(value.equals("null") ? null : new BigDecimal(value));
+#     }
+#     for (String value : new String [] {"true", "true", "false"}) {
+#       op("valueAddedTaxEnabled " + value);
+#       p.setValueAddedTaxEnabled(Boolean.parseBoolean(value));
+#     }
+#     for (String value : new String [] {"Arial", "Arial", "null"}) {
+#       op("defaultFontName " + value);
+#       p.setDefaultFontName(value.equals("null") ? null : value);
+#     }
+#     for (String value : new String [] {"true", "true", "false"}) {
+#       op("checkUpdatesEnabled " + value);
+#       p.setCheckUpdatesEnabled(Boolean.parseBoolean(value));
+#     }
+#     for (String value : new String [] {"sunflow", "sunflow", "null"}) {
+#       op("photoRenderer " + value);
+#       p.setPhotoRenderer(value.equals("null") ? null : value);
+#     }
+#     for (String value : new String [] {"hatchUp", "hatchUp", "foreground"}) {
+#       op("wallPattern " + value);
+#       p.setWallPattern(p.getPatternsCatalog().getPattern(value));
+#     }
+#     for (String value : new String [] {"foreground", "background"}) {
+#       op("newWallPattern " + value);
+#       p.setNewWallPattern(p.getPatternsCatalog().getPattern(value));
+#     }
+#     for (String value : new String [] {"tip", "tip"}) {
+#       op("setActionTipIgnored " + value);
+#       p.setActionTipIgnored(value);
+#     }
+#     op("resetIgnoredActionTips");
+#     p.resetIgnoredActionTips();
+#     for (String value : new String [] {"TestA x", "TestA x", "TestA y", "TestA ", "TestB z", "TestA z"}) {
+#       op("addAutoCompletionString " + value);
+#       String [] parts = value.split(" ", -1);
+#       p.addAutoCompletionString(parts [0], parts [1]);
+#     }
+#     for (String value : new String [] {"TestA z,y,x", "TestA z,y,x", "TestA ", "TestC "}) {
+#       op("setAutoCompletionStrings " + value);
+#       String [] parts = value.split(" ", -1);
+#       p.setAutoCompletionStrings(parts [0], list(parts [1]));
+#     }
+#     List<String> tests = new ArrayList<String>();
+#     for (String property : p.getAutoCompletedProperties()) {
+#       if (property.startsWith("Test")) {
+#         tests.add(property);
+#       }
+#     }
+#     System.out.println("get\tautoCompletedProperties\t" + tests);
+#     System.out.println("get\tautoCompletionStrings TestA\t" + p.getAutoCompletionStrings("TestA"));
+#     System.out.println("get\tautoCompletionStrings TestZ\t" + p.getAutoCompletionStrings("TestZ"));
+#     System.out.println("get\tisActionTipIgnored\t" + p.isActionTipIgnored("any"));
+#   }
+#
+#   static void str() throws Exception {
+#     String [] [] calls = {
+#       {"PlanController", "diameterToolTipFeedback", "12 cm"},
+#       {"PlanController", "diameterToolTipFeedback"},
+#       {"HomeController", "savePreferencesError"},
+#       {"PlanController", "noSuchKey"},
+#       {"PlanController", "noSuchKey", "x"},
+#     };
+#     for (String tag : new String [] {"en", "fr", "pt-BR", "pt-PT", "zh-TW", "de-CH", "xx-YY"}) {
+#       setDefault(tag);
+#       UserPreferences p = new P();
+#       // The language of the locale if supported, else English: take the locale as the language of the bundles
+#       String language = tag.replace('-', '_');
+#       p.setLanguage(language);
+#       for (String [] call : calls) {
+#         String result;
+#         try {
+#           Class<?> resourceClass = Class.forName("com.eteks.sweethome3d.viewcontroller." + call [0], false, Probe.class.getClassLoader());
+#           Object [] args = new Object [call.length - 2];
+#           System.arraycopy(call, 2, args, 0, args.length);
+#           result = p.getLocalizedString(resourceClass, call [1], args);
+#         } catch (IllegalArgumentException ex) {
+#           result = "!IAE";
+#         }
+#         System.out.println("str\t" + language + "\t" + String.join(" ", call) + "\t" + result);
+#       }
+#     }
+#   }
+#
+#   public static void main(String [] args) throws Exception {
+#     lang();
+#     defaults();
+#     ops();
+#     str();
+#   }
+# }
+supported	bg cs de el en es fr it ja hu nl pl pt pt_BR ru sv vi zh_CN zh_TW
+lang	fr	fr	fr
+lang	de	de	de
+lang	en	en	en
+lang	en-US	en	en_US
+lang	en-GB	en	en_GB
+lang	pt	pt	pt
+lang	pt-BR	pt_BR	pt_BR
+lang	pt-PT	pt	pt_PT
+lang	zh	zh_CN	zh_CN
+lang	zh-CN	zh_CN	zh_CN
+lang	zh-TW	zh_TW	zh_TW
+lang	zh-HK	zh_CN	zh_CN
+lang	zh-Hant-TW	zh_TW	zh_TW
+lang	zh-Hant	zh_CN	zh_CN
+lang	zh-Hans-CN	zh_CN	zh_CN
+lang	sr-Latn-RS	en	en_RS
+lang	fra	en	en
+lang	fil	en	en
+lang	xx-YY	en	en_YY
+lang	xx	en	en
+lang	es-419	es	es_419
+lang	es-ES	es	es_ES
+lang	ja-JP	ja	ja_JP
+lang	ca-ES	en	en_ES
+lang	vi	vi	vi
+lang	pl-PL	pl	pl_PL
+defaults	en	en	unit=CENTIMETER	newWallThickness=7.5/1089470464	newWallHeight=250.0/1132068864	newWallBaseboardThickness=1.0/1065353216	newWallBaseboardHeight=7.0/1088421888	newFloorThickness=12.0	wallPattern=hatchUp	newWallPattern=hatchUp	patterns=8	navigationPanelVisible=true	furnitureCatalogViewedInTree=true	aerialViewCenteredOnSelectionEnabled=false	observerCameraSelectedAtChange=true	editingIn3DViewEnabled=false	rulersVisible=true	gridVisible=true	furnitureViewedFromTop=true	furnitureModelIconSize=128	roomFloorColoredOrTextured=true	autoSaveDelayForRecovery=600000	checkUpdatesEnabled=true	valueAddedTaxEnabled=false	defaultValueAddedTaxPercentage=0.2	currency=null	newRoomFloorColor=null	magnetismEnabled=true	photoRenderer=null	autoCompletionStrings=2	recentHomesMaxCount=10	storedCamerasMaxCount=50	roomTextStyle=24.0	wallTextStyle=18.0
+defaults	en-US	en	unit=INCH	newWallThickness=7.62/1089722122	newWallHeight=243.84/1131665162	newWallBaseboardThickness=0.9525/1064556298	newWallBaseboardHeight=6.35/1087058739	newFloorThickness=12.0	wallPattern=hatchUp	newWallPattern=hatchUp	patterns=8	navigationPanelVisible=true	furnitureCatalogViewedInTree=true	aerialViewCenteredOnSelectionEnabled=false	observerCameraSelectedAtChange=true	editingIn3DViewEnabled=false	rulersVisible=true	gridVisible=true	furnitureViewedFromTop=true	furnitureModelIconSize=128	roomFloorColoredOrTextured=true	autoSaveDelayForRecovery=600000	checkUpdatesEnabled=true	valueAddedTaxEnabled=false	defaultValueAddedTaxPercentage=0.2	currency=null	newRoomFloorColor=null	magnetismEnabled=true	photoRenderer=null	autoCompletionStrings=2	recentHomesMaxCount=10	storedCamerasMaxCount=50	roomTextStyle=24.0	wallTextStyle=18.0
+defaults	fr	fr	unit=CENTIMETER	newWallThickness=7.5/1089470464	newWallHeight=250.0/1132068864	newWallBaseboardThickness=1.0/1065353216	newWallBaseboardHeight=7.0/1088421888	newFloorThickness=12.0	wallPattern=hatchUp	newWallPattern=hatchUp	patterns=8	navigationPanelVisible=true	furnitureCatalogViewedInTree=true	aerialViewCenteredOnSelectionEnabled=false	observerCameraSelectedAtChange=true	editingIn3DViewEnabled=false	rulersVisible=true	gridVisible=true	furnitureViewedFromTop=true	furnitureModelIconSize=128	roomFloorColoredOrTextured=true	autoSaveDelayForRecovery=600000	checkUpdatesEnabled=true	valueAddedTaxEnabled=false	defaultValueAddedTaxPercentage=0.2	currency=null	newRoomFloorColor=null	magnetismEnabled=true	photoRenderer=null	autoCompletionStrings=2	recentHomesMaxCount=10	storedCamerasMaxCount=50	roomTextStyle=24.0	wallTextStyle=18.0
+defaults	zh-TW	zh_TW	unit=CENTIMETER	newWallThickness=14.0/1096810496	newWallHeight=250.0/1132068864	newWallBaseboardThickness=1.0/1065353216	newWallBaseboardHeight=7.0/1088421888	newFloorThickness=12.0	wallPattern=hatchUp	newWallPattern=hatchUp	patterns=8	navigationPanelVisible=true	furnitureCatalogViewedInTree=true	aerialViewCenteredOnSelectionEnabled=false	observerCameraSelectedAtChange=true	editingIn3DViewEnabled=false	rulersVisible=true	gridVisible=true	furnitureViewedFromTop=true	furnitureModelIconSize=128	roomFloorColoredOrTextured=true	autoSaveDelayForRecovery=600000	checkUpdatesEnabled=true	valueAddedTaxEnabled=false	defaultValueAddedTaxPercentage=0.2	currency=null	newRoomFloorColor=null	magnetismEnabled=true	photoRenderer=null	autoCompletionStrings=2	recentHomesMaxCount=10	storedCamerasMaxCount=50	roomTextStyle=24.0	wallTextStyle=18.0
+defaults	pt-BR	pt_BR	unit=CENTIMETER	newWallThickness=7.5/1089470464	newWallHeight=250.0/1132068864	newWallBaseboardThickness=1.0/1065353216	newWallBaseboardHeight=7.0/1088421888	newFloorThickness=12.0	wallPattern=hatchUp	newWallPattern=hatchUp	patterns=8	navigationPanelVisible=true	furnitureCatalogViewedInTree=true	aerialViewCenteredOnSelectionEnabled=false	observerCameraSelectedAtChange=true	editingIn3DViewEnabled=false	rulersVisible=true	gridVisible=true	furnitureViewedFromTop=true	furnitureModelIconSize=128	roomFloorColoredOrTextured=true	autoSaveDelayForRecovery=600000	checkUpdatesEnabled=true	valueAddedTaxEnabled=false	defaultValueAddedTaxPercentage=0.2	currency=null	newRoomFloorColor=null	magnetismEnabled=true	photoRenderer=null	autoCompletionStrings=2	recentHomesMaxCount=10	storedCamerasMaxCount=50	roomTextStyle=24.0	wallTextStyle=18.0
+defaults	ja	ja	unit=CENTIMETER	newWallThickness=7.5/1089470464	newWallHeight=250.0/1132068864	newWallBaseboardThickness=1.0/1065353216	newWallBaseboardHeight=7.0/1088421888	newFloorThickness=12.0	wallPattern=hatchUp	newWallPattern=hatchUp	patterns=8	navigationPanelVisible=true	furnitureCatalogViewedInTree=true	aerialViewCenteredOnSelectionEnabled=false	observerCameraSelectedAtChange=true	editingIn3DViewEnabled=false	rulersVisible=true	gridVisible=true	furnitureViewedFromTop=true	furnitureModelIconSize=128	roomFloorColoredOrTextured=true	autoSaveDelayForRecovery=600000	checkUpdatesEnabled=true	valueAddedTaxEnabled=false	defaultValueAddedTaxPercentage=0.2	currency=null	newRoomFloorColor=null	magnetismEnabled=true	photoRenderer=null	autoCompletionStrings=2	recentHomesMaxCount=10	storedCamerasMaxCount=50	roomTextStyle=24.0	wallTextStyle=18.0
+op	1	recentHomes a,b
+ev	1	RECENT_HOMES	l:[]	l:[a,b]
+op	2	recentHomes a,b
+op	3	recentHomes b
+ev	3	RECENT_HOMES	l:[a,b]	l:[b]
+op	4	recentHomes 
+ev	4	RECENT_HOMES	l:[b]	l:[]
+op	5	recentColors 1,2
+ev	5	RECENT_COLORS	l:[]	l:[1,2]
+op	6	recentColors 1,2
+op	7	recentColors 2
+ev	7	RECENT_COLORS	l:[1,2]	l:[2]
+op	8	recentColors 
+ev	8	RECENT_COLORS	l:[2]	l:[]
+op	9	recentTextures foreground,hatchUp
+ev	9	RECENT_TEXTURES	l:[]	l:[foreground,hatchUp]
+op	10	recentTextures foreground,hatchUp
+op	11	recentTextures hatchUp
+ev	11	RECENT_TEXTURES	l:[foreground,hatchUp]	l:[hatchUp]
+op	12	recentTextures 
+ev	12	RECENT_TEXTURES	l:[hatchUp]	l:[]
+op	13	unit INCH
+ev	13	UNIT	e:CENTIMETER	e:INCH
+op	14	unit INCH
+op	15	unit CENTIMETER
+ev	15	UNIT	e:INCH	e:CENTIMETER
+op	16	language fr
+ev	16	LANGUAGE	s:en	s:fr
+op	17	language fr
+op	18	language en
+ev	18	LANGUAGE	s:fr	s:en
+op	19	supportedLanguages en,fr
+ev	19	SUPPORTED_LANGUAGES	l:[bg,cs,de,el,en,es,fr,it,ja,hu,nl,pl,pt,pt_BR,ru,sv,vi,zh_CN,zh_TW]	l:[en,fr]
+op	20	supportedLanguages en,fr
+op	21	supportedLanguages en,fr,de
+ev	21	SUPPORTED_LANGUAGES	l:[en,fr]	l:[en,fr,de]
+op	22	newWallThickness 7.62
+ev	22	NEW_WALL_THICKNESS	f:7.5	f:7.62
+op	23	newWallThickness 7.62
+op	24	newWallThickness 7.5
+ev	24	NEW_WALL_THICKNESS	f:7.62	f:7.5
+op	25	newWallHeight 243.84
+ev	25	NEW_WALL_HEIGHT	f:250.0	f:243.84
+op	26	newWallHeight 250
+ev	26	NEW_WALL_HEIGHT	f:243.84	f:250.0
+op	27	newWallBaseboardThickness 0.9525
+ev	27	NEW_WALL_SIDEBOARD_THICKNESS	f:1.0	f:0.9525
+op	28	newWallBaseboardThickness 1
+ev	28	NEW_WALL_SIDEBOARD_THICKNESS	f:0.9525	f:1.0
+op	29	newWallBaseboardHeight 6.35
+ev	29	NEW_WALL_SIDEBOARD_HEIGHT	f:7.0	f:6.35
+op	30	newWallBaseboardHeight 7
+ev	30	NEW_WALL_SIDEBOARD_HEIGHT	f:6.35	f:7.0
+op	31	newFloorThickness 12.7
+ev	31	NEW_FLOOR_THICKNESS	f:12.0	f:12.7
+op	32	newFloorThickness 12.7
+op	33	newFloorThickness 12
+ev	33	NEW_FLOOR_THICKNESS	f:12.7	f:12.0
+op	34	newRoomFloorColor 16711680
+ev	34	NEW_ROOM_FLOOR_COLOR	null	i:16711680
+op	35	newRoomFloorColor 16711680
+op	36	newRoomFloorColor null
+ev	36	NEW_ROOM_FLOOR_COLOR	i:16711680	null
+op	37	magnetismEnabled false
+ev	37	MAGNETISM_ENABLED	b:true	b:false
+op	38	magnetismEnabled false
+op	39	magnetismEnabled true
+ev	39	MAGNETISM_ENABLED	b:false	b:true
+op	40	rulersVisible false
+ev	40	RULERS_VISIBLE	b:true	b:false
+op	41	rulersVisible true
+ev	41	RULERS_VISIBLE	b:false	b:true
+op	42	gridVisible false
+ev	42	GRID_VISIBLE	b:true	b:false
+op	43	gridVisible true
+ev	43	GRID_VISIBLE	b:false	b:true
+op	44	editingIn3DViewEnabled true
+ev	44	EDITING_IN_3D_VIEW_ENABLED	b:false	b:true
+op	45	editingIn3DViewEnabled false
+ev	45	EDITING_IN_3D_VIEW_ENABLED	b:true	b:false
+op	46	furnitureModelIconSize 64
+ev	46	FURNITURE_MODEL_ICON_SIZE	i:128	i:64
+op	47	furnitureModelIconSize 64
+op	48	furnitureModelIconSize 128
+ev	48	FURNITURE_MODEL_ICON_SIZE	i:64	i:128
+op	49	autoSaveDelayForRecovery 1000
+ev	49	AUTO_SAVE_DELAY_FOR_RECOVERY	i:100	i:1000
+op	50	autoSaveDelayForRecovery 1000
+op	51	currency EUR
+ev	51	CURRENCY	null	s:EUR
+op	52	currency EUR
+op	53	currency null
+ev	53	CURRENCY	s:EUR	null
+op	54	defaultValueAddedTaxPercentage 0.21
+ev	54	DEFAULT_VALUE_ADDED_TAX_PERCENTAGE	null	o:0.21
+op	55	defaultValueAddedTaxPercentage 0.21
+op	56	defaultValueAddedTaxPercentage 0.210
+ev	56	DEFAULT_VALUE_ADDED_TAX_PERCENTAGE	o:0.21	o:0.210
+op	57	defaultValueAddedTaxPercentage null
+ev	57	DEFAULT_VALUE_ADDED_TAX_PERCENTAGE	o:0.210	null
+op	58	valueAddedTaxEnabled true
+ev	58	VALUE_ADDED_TAX_ENABLED	b:false	b:true
+op	59	valueAddedTaxEnabled true
+op	60	valueAddedTaxEnabled false
+ev	60	VALUE_ADDED_TAX_ENABLED	b:true	b:false
+op	61	defaultFontName Arial
+ev	61	DEFAULT_FONT_NAME	null	s:Arial
+op	62	defaultFontName Arial
+op	63	defaultFontName null
+ev	63	DEFAULT_FONT_NAME	s:Arial	null
+op	64	checkUpdatesEnabled true
+ev	64	CHECK_UPDATES_ENABLED	b:false	b:true
+op	65	checkUpdatesEnabled true
+op	66	checkUpdatesEnabled false
+ev	66	CHECK_UPDATES_ENABLED	b:true	b:false
+op	67	photoRenderer sunflow
+ev	67	PHOTO_RENDERER	null	s:sunflow
+op	68	photoRenderer sunflow
+op	69	photoRenderer null
+ev	69	PHOTO_RENDERER	s:sunflow	null
+op	70	wallPattern hatchUp
+op	71	wallPattern hatchUp
+op	72	wallPattern foreground
+ev	72	WALL_PATTERN	p:hatchUp	p:foreground
+op	73	newWallPattern foreground
+ev	73	NEW_WALL_PATTERN	p:hatchUp	p:foreground
+op	74	newWallPattern background
+ev	74	NEW_WALL_PATTERN	p:foreground	p:background
+op	75	setActionTipIgnored tip
+ev	75	IGNORED_ACTION_TIP	null	s:tip
+op	76	setActionTipIgnored tip
+ev	76	IGNORED_ACTION_TIP	null	s:tip
+op	77	resetIgnoredActionTips
+ev	77	IGNORED_ACTION_TIP	null	null
+op	78	addAutoCompletionString TestA x
+ev	78	AUTO_COMPLETION_STRINGS	null	s:TestA
+op	79	addAutoCompletionString TestA x
+op	80	addAutoCompletionString TestA y
+ev	80	AUTO_COMPLETION_STRINGS	null	s:TestA
+op	81	addAutoCompletionString TestA 
+op	82	addAutoCompletionString TestB z
+ev	82	AUTO_COMPLETION_STRINGS	null	s:TestB
+op	83	addAutoCompletionString TestA z
+ev	83	AUTO_COMPLETION_STRINGS	null	s:TestA
+op	84	setAutoCompletionStrings TestA z,y,x
+op	85	setAutoCompletionStrings TestA z,y,x
+op	86	setAutoCompletionStrings TestA 
+ev	86	AUTO_COMPLETION_STRINGS	null	s:TestA
+op	87	setAutoCompletionStrings TestC 
+ev	87	AUTO_COMPLETION_STRINGS	null	s:TestC
+get	autoCompletedProperties	[TestA, TestB, TestC]
+get	autoCompletionStrings TestA	[]
+get	autoCompletionStrings TestZ	[]
+get	isActionTipIgnored	true
+str	en	PlanController diameterToolTipFeedback 12 cm	Diameter: 12 cm
+str	en	PlanController diameterToolTipFeedback	Diameter: %s
+str	en	HomeController savePreferencesError	Can't save preferences in file system
+str	en	PlanController noSuchKey	!IAE
+str	en	PlanController noSuchKey x	!IAE
+str	fr	PlanController diameterToolTipFeedback 12 cm	Diamètre : 12 cm
+str	fr	PlanController diameterToolTipFeedback	Diamètre : %s
+str	fr	HomeController savePreferencesError	Impossible d'enregistrer les préférences dans le système
+str	fr	PlanController noSuchKey	!IAE
+str	fr	PlanController noSuchKey x	!IAE
+str	pt_BR	PlanController diameterToolTipFeedback 12 cm	Diametro: 12 cm
+str	pt_BR	PlanController diameterToolTipFeedback	Diametro: %s
+str	pt_BR	HomeController savePreferencesError	Impossível salvar as preferências no disco
+str	pt_BR	PlanController noSuchKey	!IAE
+str	pt_BR	PlanController noSuchKey x	!IAE
+str	pt_PT	PlanController diameterToolTipFeedback 12 cm	Diâmetro: 12 cm
+str	pt_PT	PlanController diameterToolTipFeedback	Diâmetro: %s
+str	pt_PT	HomeController savePreferencesError	Impossível gravar as preferências no sistema de ficheiros
+str	pt_PT	PlanController noSuchKey	!IAE
+str	pt_PT	PlanController noSuchKey x	!IAE
+str	zh_TW	PlanController diameterToolTipFeedback 12 cm	直徑: 12 cm
+str	zh_TW	PlanController diameterToolTipFeedback	直徑: %s
+str	zh_TW	HomeController savePreferencesError	無法在檔案系统中儲存參數設置
+str	zh_TW	PlanController noSuchKey	!IAE
+str	zh_TW	PlanController noSuchKey x	!IAE
+str	de_CH	PlanController diameterToolTipFeedback 12 cm	Durchmesser: 12 cm
+str	de_CH	PlanController diameterToolTipFeedback	Durchmesser: %s
+str	de_CH	HomeController savePreferencesError	Konnte die Änderungen nicht speichern
+str	de_CH	PlanController noSuchKey	!IAE
+str	de_CH	PlanController noSuchKey x	!IAE
+str	xx_YY	PlanController diameterToolTipFeedback 12 cm	Diameter: 12 cm
+str	xx_YY	PlanController diameterToolTipFeedback	Diameter: %s
+str	xx_YY	HomeController savePreferencesError	Can't save preferences in file system
+str	xx_YY	PlanController noSuchKey	!IAE
+str	xx_YY	PlanController noSuchKey x	!IAE

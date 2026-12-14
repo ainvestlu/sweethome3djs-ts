@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { PlanController, Home, Wall, Level, Room, DimensionLine, Label, Polyline, HomePieceOfFurniture, CatalogPieceOfFurniture, Compass } = page;
 const preferences = testPreferences(page);
 preferences.setUnit(page.LengthUnit.CENTIMETER);

@@ -10,8 +10,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js',
   'Max3DSLoader.js', 'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
-  'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js',
-  'UserPreferences.js'] });
+  'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js'] });
 const { Object3DBranchFactory, Home, Wall, Room, Polyline, DimensionLine, Group3D, Wall3D, Room3D, Polyline3D, DimensionLine3D } = page;
 
 test('Object3DFactory.createObject3D(Home, Selectable, boolean) returns the 3D object of the item: one per kind of item, and an empty group for any other (O3F:31-37; HomeComponent3D.js:2940-2960)', () => {

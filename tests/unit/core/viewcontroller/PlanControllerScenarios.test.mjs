@@ -8,7 +8,7 @@ import { loadCore } from '../../support/core.mjs';
 import { playScenario, readScenarios, RESERVED_IDS } from '../../support/plan-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 
 // the scenarios whose exception the core throws itself, with Java's message: compared whole (the harness's own refusal; a later task lists its own)
 const exactMessages = new Set(['the harness refuses an id of its own and a second use of an id',
