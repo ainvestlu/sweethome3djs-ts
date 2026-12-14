@@ -90,6 +90,65 @@ function Triangulator() {
 
 Triangulator.ZERO = 1.0e-8;
 
+// Java3D computes in float (javax.vecmath's Tuple2f and Tuple3f hold floats and every operation of j3dutils.jar's Basic and Numerics is
+// rounded to a float, `Basic.divScalar` divides in double and rounds the result): each operation below is one Math.fround.
+
+/** J3U:Basic.lengthL2: the square root, in double, of the sum of squares rounded to float. */
+Triangulator.lengthL2 = function(v) {
+  return Math.sqrt(Math.fround(Math.fround(Math.fround(v[0] * v[0]) + Math.fround(v[1] * v[1])) + Math.fround(v[2] * v[2])));
+}
+
+/** J3U:Basic.dotProduct. */
+Triangulator.dotProduct = function(u, v) {
+  return Math.fround(Math.fround(Math.fround(u[0] * v[0]) + Math.fround(u[1] * v[1])) + Math.fround(u[2] * v[2]));
+}
+
+/** J3U:Basic.dotProduct2D. */
+Triangulator.dotProduct2D = function(u, v) {
+  return Math.fround(Math.fround(u[0] * v[0]) + Math.fround(u[1] * v[1]));
+}
+
+/** J3U:Basic.vectorProduct: result = u x v, each product and difference rounded to float. */
+Triangulator.vectorProduct = function(u, v, result) {
+  var x = Math.fround(Math.fround(u[1] * v[2]) - Math.fround(u[2] * v[1]));
+  var y = Math.fround(Math.fround(u[2] * v[0]) - Math.fround(u[0] * v[2]));
+  var z = Math.fround(Math.fround(u[0] * v[1]) - Math.fround(u[1] * v[0]));
+  result[0] = x;
+  result[1] = y;
+  result[2] = z;
+}
+
+/** J3U:Basic.divScalar: each component divided by d in double, then rounded to float. */
+Triangulator.divScalar = function(d, v) {
+  v[0] = Math.fround(v[0] / d);
+  v[1] = Math.fround(v[1] / d);
+  v[2] = Math.fround(v[2] / d);
+}
+
+/**
+ * J3U:Matrix4f.transform(Point3f, Point3f) of the matrix Project.projectPoints builds (its translation and last row are 0 and 1), laid out as
+ * gl-matrix does (column by column): each product and sum rounded to float, the translation m03 = 0 added last.
+ */
+Triangulator.transform = function(m, p, result) {
+  var f = Math.fround;
+  var x = f(f(f(f(m[0] * p[0]) + f(m[4] * p[1])) + f(m[8] * p[2])) + 0);
+  var y = f(f(f(f(m[1] * p[0]) + f(m[5] * p[1])) + f(m[9] * p[2])) + 0);
+  var z = f(f(f(f(m[2] * p[0]) + f(m[6] * p[1])) + f(m[10] * p[2])) + 0);
+  result[0] = x;
+  result[1] = y;
+  result[2] = z;
+}
+
+/** J3U:Desperate.foundSplit: the middle of a segment, Basic.vectorAdd2D then multScalar2D(0.5): the sum rounded to float, then the product. */
+Triangulator.midpoint = function(p, q) {
+  return [Math.fround(Math.fround(p[0] + q[0]) * 0.5), Math.fround(Math.fround(p[1] + q[1]) * 0.5)];
+}
+
+/** J3U:Basic.vectorSub2D then dotProduct2D, as Numerics.isConvexAngle and recSpikeAngle use them: the dot product of (p - q) and (r - q). */
+Triangulator.dotProductOfDifferences = function(p, q, r) {
+  return Triangulator.dotProduct2D([Math.fround(p[0] - q[0]), Math.fround(p[1] - q[1])], [Math.fround(r[0] - q[0]), Math.fround(r[1] - q[1])]);
+}
+
 /**
  * Triangulates the polygons described by the 5 first parameters into the 3 last arrays.
  */
@@ -435,7 +494,8 @@ Triangulator.prototype.simpleFace = function(ind1) {
 
     var pq = vec3.subtract(vec3.create(), this.vertices[i1], this.vertices[i2]);
     var pr = vec3.subtract(vec3.create(), this.vertices[i3], this.vertices[i2]);
-    var nr = vec3.cross(vec3.create(), pq, pr);
+    var nr = vec3.create();
+    Triangulator.vectorProduct(pq, pr, nr);
 
     var x = Math.abs(nr [0]);
     var y = Math.abs(nr [1]);
@@ -498,7 +558,7 @@ Triangulator.prototype.min3 = function(a, b, c) {
 }
 
 Triangulator.prototype.baseLength = function(u, v) {
-  return Math.abs(v[0] - u[0]) + Math.abs(v[1] - u[1]);
+  return Math.abs(Math.fround(v[0] - u[0])) + Math.abs(Math.fround(v[1] - u[1]));
 }
 
 Triangulator.prototype.sideLength = function(u, v) {
@@ -546,7 +606,7 @@ Triangulator.prototype.stableDet2D = function(i, j, k) {
 }
 
 Triangulator.prototype.det2D = function(u, v, w) {
-  return (u[0] - v[0]) * (v[1] - w[1]) + (v[1] - u[1]) * (v[0] - w[0]);
+  return Math.fround(Math.fround(Math.fround(u[0] - v[0]) * Math.fround(v[1] - w[1])) + Math.fround(Math.fround(v[1] - u[1]) * Math.fround(v[0] - w[0])));
 }
 
 Triangulator.prototype.orientation = function(i, j, k) {
@@ -613,11 +673,7 @@ Triangulator.prototype.isConvexAngle = function(i, j, k, ind) {
     } else if (numericsHOri1 < 0) {
       return -1;
     } else {
-      var numericsHP = [this.points[i][0] - this.points[j][0],
-                        this.points[i][1] - this.points[j][1]];
-      var numericsHQ = [this.points[k][0] - this.points[j][0],
-                        this.points[k][1] - this.points[j][1]];
-      var numericsHDot = numericsHP[0] * numericsHQ[0] + numericsHP[1] * numericsHQ[1];
+      var numericsHDot = Triangulator.dotProductOfDifferences(this.points[i], this.points[j], this.points[k]);
       if (numericsHDot < 0.0) {
         return 0;
       } else {
@@ -833,11 +889,7 @@ Triangulator.prototype.recSpikeAngle = function(i1, i2, i3, ind1, ind3) {
       }
       return -2;
     } else {
-      var pq = [this.points[i1][0] - this.points[i2][0], 
-                this.points[i1][1] - this.points[i2][1]];
-      var pr = [this.points[i3][0] - this.points[i2][0], 
-                this.points[i3][1] - this.points[i2][1]];
-      var dot = pq [0] * pr [0] + pq [1] * pr [1];
+      var dot = Triangulator.dotProductOfDifferences(this.points[i1], this.points[i2], this.points[i3]);
       if (dot < 0.) {
         if (this.orientation(i2, i1, i0) > 0) {
           return  2;
@@ -852,14 +904,14 @@ Triangulator.prototype.recSpikeAngle = function(i1, i2, i3, ind1, ind3) {
 }
 
 Triangulator.prototype.angle = function(p, p1, p2) {
-  var det = (p2[0] - p[0]) * (p[1] - p1[1]) + (p[1] - p2[1]) * (p[0] - p1[0]);
+  var det = this.det2D(p2, p, p1);
   var sign = det <= this.epsilon  ? (det < -this.epsilon ? -1 : 0)  : 1;
   if (sign === 0) {
     return 0.0;
   }
 
-  var v1 = [p1[0] - p[0], p1[1] - p[1]];
-  var v2 = [p2[0] - p[0], p2[1] - p[1]];
+  var v1 = [Math.fround(p1[0] - p[0]), Math.fround(p1[1] - p[1])];
+  var v2 = [Math.fround(p2[0] - p[0]), Math.fround(p2[1] - p[1])];
   var angle1 = Math.atan2(v1[1], v1[0]);
   var angle2 = Math.atan2(v2[1], v2[0]);
 
@@ -902,14 +954,14 @@ Triangulator.prototype.projectFace = function(loopMin, loopMax) {
   if (j < loopMax) {
     for (var i = j;  i < loopMax; i++) {
       this.determineNormal(this.loops[i], nr);
-      if (vec3.dot(normal, nr) < 0.0) {
+      if (Triangulator.dotProduct(normal, nr) < 0.0) {
         vec3.negate(nr, nr);
       }
       vec3.add(normal, nr, normal);
     }
-    var d = vec3.length(normal);
+    var d = Triangulator.lengthL2(normal);
     if (!(d <= Triangulator.ZERO)) {
-      vec3.scale(normal, normal, 1 / d);
+      Triangulator.divScalar(d, normal);
     } else {
       normal[0] = normal[1] = 0.;
       normal[2] = 1.;
@@ -928,10 +980,12 @@ Triangulator.prototype.determineNormal = function(ind, normal) {
   var i2 = this.fetchData(ind2);
   var pq = vec3.subtract(vec3.create(), this.vertices[i0], this.vertices[i1]);
   var pr = vec3.subtract(vec3.create(), this.vertices[i2], this.vertices[i1]);
-  var nr = vec3.cross(vec3.create(), pq, pr);
-  var d = vec3.length(nr);
+  var nr = vec3.create();
+  Triangulator.vectorProduct(pq, pr, nr);
+  var d = Triangulator.lengthL2(nr);
   if (!(d <= Triangulator.ZERO)) {
-    vec3.scale(normal, nr, 1 / d);
+    Triangulator.divScalar(d, nr);
+    vec3.copy(normal, nr);
   } else {
     normal[0] = normal[1] = normal[2] = 0.;
   }
@@ -942,11 +996,11 @@ Triangulator.prototype.determineNormal = function(ind, normal) {
   i2 = this.fetchData(ind2);
   while (ind1 !== ind) {
     vec3.subtract(pr, this.vertices[i2], this.vertices[i1]);
-    vec3.cross(nr, pq, pr);
-    d = vec3.length(nr);
+    Triangulator.vectorProduct(pq, pr, nr);
+    d = Triangulator.lengthL2(nr);
     if (!(d <= Triangulator.ZERO))  {
-      vec3.scale(nr, nr, 1 / d);
-      if (vec3.dot(normal, nr) < 0.) {
+      Triangulator.divScalar(d, nr);
+      if (Triangulator.dotProduct(normal, nr) < 0.) {
         vec3.negate(nr, nr);
       }
       vec3.add(normal, nr, normal);
@@ -957,9 +1011,9 @@ Triangulator.prototype.determineNormal = function(ind, normal) {
     i2 = this.fetchData(ind2);
   }
 
-  d = vec3.length(normal);
+  d = Triangulator.lengthL2(normal);
   if (!(d <= Triangulator.ZERO)) {
-    vec3.scale(normal, normal, 1 / d);
+    Triangulator.divScalar(d, normal);
   } else {
     normal[0] = normal[1] = 0.;
     normal[2] = 1.;
@@ -978,11 +1032,11 @@ Triangulator.prototype.projectPoints = function(i1, i2, n3) {
     n1[2] = -n3[0];
     n1[1] =  0.;
   }
-  var d = vec3.length(n1);
-  vec3.scale(n1, n1, 1 / d);
-  vec3.cross(n2, n1, n3);
-  d = vec3.length(n2);
-  vec3.scale(n2, n2, 1 / d);
+  var d = Triangulator.lengthL2(n1);
+  Triangulator.divScalar(d, n1);
+  Triangulator.vectorProduct(n1, n3, n2);
+  d = Triangulator.lengthL2(n2);
+  Triangulator.divScalar(d, n2);
 
   var matrix = mat4.create();
   matrix[0] = n1[0];
@@ -1001,13 +1055,13 @@ Triangulator.prototype.projectPoints = function(i1, i2, n3) {
     var ind = this.loops[i];
     var ind1 = ind;
     var j1 = this.fetchData(ind1);
-    vec3.transformMat4(vertex, this.vertices[j1], matrix);
+    Triangulator.transform(matrix, this.vertices[j1], vertex);
     j1 = this.storePoint(vertex[0], vertex[1]);
     this.updateIndex(ind1, j1);
     ind1 = this.fetchNextData(ind1);
     j1 = this.fetchData(ind1);
     while (ind1 !== ind) {
-      vec3.transformMat4(vertex, this.vertices[j1], matrix);
+      Triangulator.transform(matrix, this.vertices[j1], vertex);
       j1 = this.storePoint(vertex[0], vertex[1]);
       this.updateIndex(ind1, j1);
       ind1 = this.fetchNextData(ind1);
@@ -1722,8 +1776,7 @@ Triangulator.prototype.foundSplit = function(ind5, i5, ind, ind1, i1, i3, i4, in
         if (this.isInCone(i3, i1, i4, i2[0], convex)) {
           var box = new Triangulator.BoundingBox(this, i1, i2[0]);
           if (!this.noHashEdgeIntersectionExists(box, -1, -1, ind1, -1)) {
-            var center = [(this.points[i1][0] + this.points[i2[0]][0]) * 0.5, 
-                          (this.points[i1][1] + this.points[i2[0]][1]) * 0.5];
+            var center = Triangulator.midpoint(this.points[i1], this.points[i2[0]]);
             if (this.windingNumber(ind, center) === 1) {
               return true;
             }

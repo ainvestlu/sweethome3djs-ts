@@ -14,20 +14,20 @@
 // Each case is compared with Java3D's indices (and, for the cases that have them, the texture and normal indices). Every case runs under a time limit
 // (triangulator-run.mjs: vm's `timeout`); no case reaches it.
 //
-// Divergences: where today's JavaScript differs from Java3D the test asserts the JavaScript's value, with Java3D's in java-output.txt under the same id, both
-// listed in js-divergences.txt (id, cause, the JavaScript's value), the one table of this test; Task 4 turns each cause into a numbered defect and empties it.
-// The causes (each checked by making that one change in a scratch copy of the JavaScript, after which the cases listed under it agree with Java3D): geometry-info
-// (6 hand cases: Java3D's GeometryInfo refuses the input before the triangulator runs, GeometryInfo3D checks nothing: not the Triangulator's own behaviour),
-// float-arithmetic (69: Java3D works in float, javax.vecmath's Tuple3f and Point2f, where the JavaScript works in double or with gl-matrix's single rounding:
-// the plane's normal, the projection, the 2D determinants, lengths and dot products, the midpoint of a split). A third cause, 14 cases where the JavaScript
-// read `this.ZERO`, which does not exist, was defect 645 (fixed; its cases are asserted as Java3D's below).
+// Divergences: where the JavaScript differs from Java3D the test asserts the JavaScript's value, with Java3D's in java-output.txt under the same id, both
+// listed in js-divergences.txt (id, cause, the JavaScript's value), the one table of this test. What is left are the 6 hand cases that GeometryInfo refuses
+// (geometry-info: Java3D's GeometryInfo refuses the input before the triangulator runs, GeometryInfo3D checks nothing: not the Triangulator's own behaviour;
+// controller ruling P3c-X2, no input check is added). The two other causes of the base, 14 cases of `this.ZERO` (defect 645) and 69 of float arithmetic
+// (Java3D works in float, javax.vecmath's Tuple3f and Point2f, where the JavaScript worked in double or with gl-matrix's single rounding: defects 648 to 656),
+// are fixed: their cases are asserted as Java3D's, and each defect's test also puts the base's arithmetic back (a few lines of JavaScript run in the page
+// after it loaded) and checks that its cases then differ from Java3D's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allCases, digest, floatsCrc, RANDOM_COUNT, readDivergences, readJavaOutput } from '../support/triangulator-corpus.mjs';
 import vm from 'node:vm';
 import { makeRunner, printResult } from '../support/triangulator-run.mjs';
 
-const CAUSES = ['geometry-info', 'float-arithmetic'];
+const CAUSES = ['geometry-info'];
 const answers = readJavaOutput();
 const divergences = readDivergences();
 const runner = makeRunner();
@@ -43,6 +43,7 @@ for (const c of cases) {
 const elapsed = Date.now() - started;
 const group = (c) => (c.id.startsWith('h-') ? 'hand' : /^r\d+$/.test(c.id) ? 'random' : 'real');
 const casesOf = (name) => cases.filter((c) => group(c) === name);
+const caseById = new Map(cases.map((c) => [c.id, c]));
 
 test('the corpus: 57 hand cases, 1 570 real ones (rooms, walls, grounds, polylines and the OBJ models of the catalogue) and 6 000 random ones, each with Java3D\'s answer', () => {
   assert.deepEqual([casesOf('hand').length, casesOf('real').length, casesOf('random').length], [57, 1570, RANDOM_COUNT]);
@@ -92,15 +93,16 @@ test('real cases: every polygon GeometryInfo3D handed the Triangulator (rooms, g
   assert.deepEqual(casesOf('real').filter((c) => divergences.has(c.id)), []);
 });
 
-test('random cases: the JavaScript returns Java3D\'s triangles, except the 69 of the table (digest of the result for the others)', () => {
+test('random cases: the JavaScript returns Java3D\'s triangles in all 6 000 (the full value for the ones the table of the base listed, the digest of the result for the others)', () => {
   assert.deepEqual(mismatches(casesOf('random')), []);
 });
 
-test('the table of divergences: 6 refused by GeometryInfo and 69 of float arithmetic, each a case of the corpus whose two values differ', () => {
+test('the table of divergences: the 6 hand cases GeometryInfo refuses, each a case of the corpus whose two values differ', () => {
   const rows = [...divergences].map(([id, row]) => ({ id, ...row }));
   assert.deepEqual(rows.filter((row) => !CAUSES.includes(row.cause)), []);
   const byCause = (cause) => rows.filter((row) => row.cause === cause).length;
-  assert.deepEqual(CAUSES.map(byCause), [6, 69]);
+  assert.deepEqual(CAUSES.map(byCause), [6]);
+  assert.deepEqual(rows.filter((row) => row.id.startsWith('r')), []);
   assert.deepEqual(rows.filter((row) => !answers.has(row.id)), []);
   // geometry-info: the hand cases GeometryInfo (J3U:GeometryInfo.checkForBadData, called by indexify) refuses with an exception, which the JavaScript does not check
   assert.deepEqual(rows.filter((row) => row.cause === 'geometry-info').map((row) => [row.id, answers.get(row.id).result.split(':')[0], row.result]), [
@@ -127,6 +129,161 @@ test('defects 646 and 647: the corpus leaves no global behind (`area`, an undecl
   // the two paths that wrote them are in the corpus: handleDegeneracies runs (the hand case below) and a case with normal indices
   assert.ok(cases.some((c) => c.id === 'h-cov-degeneracies-next-vertex-in-triangle'));
   assert.ok(cases.some((c) => c.id === 'h-texture-normals-quad' && c.normals.length > 0));
+});
+
+/** The ids of `ids` whose triangles are Java3D's (as `runner` computes them); the answers of the cases listed here are full, never a digest. */
+const same = (runner, ids) => ids.filter((id) => printResult(runner.run(caseById.get(id))) === answers.get(id).result);
+/** A page whose Triangulator has `code` run after it loaded: the base's arithmetic of one place put back, as it stood before its defect. */
+const withBase = (code) => {
+  const mutated = makeRunner();
+  vm.runInContext(code, mutated.page);
+  return mutated;
+};
+/** What a page call of the base's double arithmetic gives for the function `source` (a function expression), called on a fresh Triangulator. */
+const call = (runner, source, ...args) => vm.runInContext(`(${source})`, runner.page)(...args);
+
+// The cases of the random corpus whose value changes with each place of the float arithmetic: the ids listed in the table of the base (ef4ffb6) that differ
+// from Java3D's when that one place is put back (found with the mutations below; every one of the 69 needs at least one of the four).
+const DET_IDS = ['r729', 'r911', 'r1289', 'r1807', 'r2465', 'r2762', 'r2837', 'r2850', 'r3090', 'r3835', 'r5168', 'r5779', 'r5813'];
+const PLANE_IDS = ['r67', 'r524', 'r719', 'r931', 'r937', 'r1289', 'r1497', 'r1637', 'r1654', 'r1661', 'r1702', 'r1741', 'r1761', 'r2275', 'r2282', 'r2465', 'r2548',
+  'r2640', 'r2749', 'r2773', 'r2837', 'r3090', 'r4432', 'r4980', 'r5106', 'r5168', 'r5246', 'r5300', 'r5346', 'r5632', 'r5761', 'r5779', 'r5813', 'r5855'];
+const TRANSFORM_IDS = ['r67', 'r656', 'r719', 'r729', 'r871', 'r911', 'r931', 'r937', 'r1497', 'r1637', 'r1654', 'r1702', 'r1741', 'r1805', 'r1903', 'r2105', 'r2195',
+  'r2228', 'r2282', 'r2419', 'r2463', 'r2465', 'r2548', 'r2749', 'r2773', 'r2837', 'r3090', 'r3167', 'r3886', 'r4112', 'r4138', 'r4760', 'r4768', 'r4980', 'r5168',
+  'r5246', 'r5397', 'r5655', 'r5779', 'r5813', 'r5855'];
+const MIDPOINT_IDS = ['r755', 'r1856', 'r3675', 'r5343', 'r5689'];
+
+test('defect 648: det2D computed in double where J3U:Basic.det2D rounds every difference, product and sum to float (13 random cases)', () => {
+  assert.deepEqual(same(runner, DET_IDS), DET_IDS);
+  const base = withBase('Triangulator.prototype.det2D = function (u, v, w) { return (u[0] - v[0]) * (v[1] - w[1]) + (v[1] - u[1]) * (v[0] - w[0]); };');
+  assert.deepEqual(same(base, DET_IDS), []);
+});
+
+test('defect 649: the plane\'s normal and the basis of the projection (determineNormal, projectPoints) rounded to float only where gl-matrix stores into a Float32Array: J3U:Basic.lengthL2, dotProduct, vectorProduct and divScalar round every operation, divScalar divides in double (34 random cases)', () => {
+  assert.deepEqual(same(runner, PLANE_IDS), PLANE_IDS);
+  const base = withBase(`Triangulator.lengthL2 = function (v) { return vec3.length(v); };
+    Triangulator.divScalar = function (d, v) { vec3.scale(v, v, 1 / d); };
+    Triangulator.vectorProduct = function (u, v, r) { vec3.cross(r, u, v); };
+    Triangulator.dotProduct = function (a, b) { return vec3.dot(a, b); };`);
+  assert.deepEqual(same(base, PLANE_IDS), []);
+});
+
+test('defect 650: the projection of each vertex with gl-matrix\'s transformMat4 (one rounding at the end) where J3U:Matrix4f.transform rounds every product and sum to float (41 random cases)', () => {
+  assert.deepEqual(same(runner, TRANSFORM_IDS), TRANSFORM_IDS);
+  const base = withBase('Triangulator.transform = function (m, p, r) { vec3.transformMat4(r, p, m); };');
+  assert.deepEqual(same(base, TRANSFORM_IDS), []);
+});
+
+test('defect 651: the middle of a split computed in double where J3U:Desperate.foundSplit adds in float (vectorAdd2D) then multiplies by 0.5 (multScalar2D) (5 random cases)', () => {
+  assert.deepEqual(same(runner, MIDPOINT_IDS), MIDPOINT_IDS);
+  const base = withBase('Triangulator.midpoint = function (p, q) { return [(p[0] + q[0]) * 0.5, (p[1] + q[1]) * 0.5]; };');
+  assert.deepEqual(same(base, MIDPOINT_IDS), []);
+});
+
+// The five places below are in no case of the corpus (the 7 627 agree with Java3D whatever they compute): their expected values are Java3D's own, printed by a
+// scratch program that calls the package-private methods of j3dutils.jar by reflection (Numerics.baseLength, Numerics.angle, Numerics.isConvexAngle and
+// Numerics.recSpikeAngle on a Triangulator whose points and list it sets, epsilon 1.0E-8; the same program as the corpus's, OpenJDK 21, the jars of
+// java-output.txt), for the inputs written here; the inputs were found by searching for ones where the double arithmetic of the base and the float one differ.
+const f32 = Math.fround;
+
+test('defect 652: Triangulator.baseLength subtracted in double where J3U:Numerics.baseLength subtracts in float (fsub) before Math.abs', () => {
+  // Numerics.baseLength(Point2f(ux, uy), Point2f(vx, vy)): (0.1, 0.2) (0.3, 0.7) = 0.7000000178813934; (1.7, -2.3) (0.3, 5.9) = 9.599999904632568;
+  // (-0.0001, 0.33333334) (123.456, -7.7) = 131.48943328857422 (every coordinate a float)
+  const baseLength = 'function (u, v) { return new Triangulator().baseLength(u, v); }';
+  const samples = [
+    [[f32(0.1), f32(0.2)], [f32(0.3), f32(0.7)], 0.7000000178813934],
+    [[f32(1.7), f32(-2.3)], [f32(0.3), f32(5.9)], 9.599999904632568],
+    [[f32(-0.0001), f32(0.33333334)], [f32(123.456), f32(-7.7)], 131.48943328857422],
+  ];
+  const base = withBase('Triangulator.prototype.baseLength = function (u, v) { return Math.abs(v[0] - u[0]) + Math.abs(v[1] - u[1]); };');
+  for (const [u, v, java] of samples) {
+    assert.equal(call(runner, baseLength, u, v), java);
+    assert.notEqual(call(base, baseLength, u, v), java);
+  }
+});
+
+test('defect 653: isConvexAngle took the dot product of the two collinear (within epsilon) edges in double where J3U:Basic.vectorSub2D and dotProduct2D work in float: here the float dot is 0, not negative', () => {
+  // Numerics.isConvexAngle(t, 0, 1, 2, 1) on the ring of the points (-0.00004863237336394377, -0.00003798427860601805), (0, 0),
+  // (0.00002585934089438524, -0.000033108462957898155): 2 (the base's double dot is -4.0e-17, so it answered 0)
+  const source = `function (a, b, c) {
+    var t = new Triangulator();
+    t.epsilon = 1e-8;
+    t.points = [a, b, c];
+    t.list = [new Triangulator.ListNode(0), new Triangulator.ListNode(1), new Triangulator.ListNode(2)];
+    t.list[0].prev = 2; t.list[0].next = 1; t.list[1].prev = 0; t.list[1].next = 2; t.list[2].prev = 1; t.list[2].next = 0;
+    return t.isConvexAngle(0, 1, 2, 1);
+  }`;
+  const a = [-0.00004863237336394377, -0.00003798427860601805];
+  const b = [0, 0];
+  const c = [0.00002585934089438524, -0.000033108462957898155];
+  const base = withBase('Triangulator.dotProductOfDifferences = function (p, q, r) { return (p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1]); };');
+  assert.equal(call(runner, source, a, b, c), 2);
+  assert.equal(call(base, source, a, b, c), 0);
+});
+
+test('defect 654: recSpikeAngle took the same dot product in double: with Numerics.recSpikeAngle(t, 1, 2, 1, 1, 3) on the ring A P X P C (X = (-1, 0)) Java3D answers 2, the base -2', () => {
+  const source = `function (a, p, c, x) {
+    var t = new Triangulator();
+    t.epsilon = 1e-8;
+    t.points = [a, p, x, c];
+    var index = [0, 1, 2, 1, 3], prev = [4, 0, 1, 2, 3], next = [1, 2, 3, 4, 0];
+    t.list = index.map(function (i, k) { var n = new Triangulator.ListNode(i); n.prev = prev[k]; n.next = next[k]; return n; });
+    return t.recSpikeAngle(1, 2, 1, 1, 3);
+  }`;
+  const a = [-0.00004863237336394377, -0.00003798427860601805];
+  const c = [0.00002585934089438524, -0.000033108462957898155];
+  const base = withBase('Triangulator.dotProductOfDifferences = function (p, q, r) { return (p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1]); };');
+  assert.equal(call(runner, source, a, [0, 0], c, [-1, 0]), 2);
+  assert.equal(call(base, source, a, [0, 0], c, [-1, 0]), -2);
+});
+
+test('defect 655: Triangulator.angle took the determinant and the two direction vectors in double where J3U:Numerics.angle uses Basic.det2D and vectorSub2D (float)', () => {
+  // Numerics.angle(t, p, p1, p2) with t.epsilon 1.0E-12 (a new Triangulator's)
+  const samples = [
+    [[0.00041349325329065323, 0.00011249166709603742], [0.0027809443417936563, 0.00014802352234255522], [0.0015673507004976273, 0.0010829555103555322], 0.6842738806770131],
+    [[0.27741730213165283, 0.27981236577033997], [1.2542321681976318, 1.4223239421844482], [1.556430459022522, 1.08739173412323], -0.30022892503262],
+    [[-0.00004522207746049389, -0.000043676500354195014], [0.00032402374199591577, 0.00034207667340524495], [0.0008647888316772878, 0.002318486338481307], 0.3958155816140234],
+  ];
+  const angle = 'function (p, p1, p2) { return new Triangulator().angle(p, p1, p2); }';
+  const base = withBase(`Triangulator.prototype.angle = function (p, p1, p2) {
+    var det = (p2[0] - p[0]) * (p[1] - p1[1]) + (p[1] - p2[1]) * (p[0] - p1[0]);
+    var sign = det <= this.epsilon ? (det < -this.epsilon ? -1 : 0) : 1;
+    if (sign === 0) return 0.0;
+    var v1 = [p1[0] - p[0], p1[1] - p[1]], v2 = [p2[0] - p[0], p2[1] - p[1]];
+    var angle1 = Math.atan2(v1[1], v1[0]), angle2 = Math.atan2(v2[1], v2[0]);
+    if (angle1 < 0.0) angle1 += 2.0 * Math.PI;
+    if (angle2 < 0.0) angle2 += 2.0 * Math.PI;
+    var angle = angle1 - angle2;
+    if (angle > Math.PI) angle = 2.0 * Math.PI - angle; else if (angle < -Math.PI) angle = 2.0 * Math.PI + angle;
+    if (sign === 1) return angle < 0.0 ? -angle : angle;
+    return angle > 0.0 ? -angle : angle;
+  };`);
+  for (const [p, p1, p2, java] of samples) {
+    assert.equal(call(runner, angle, p, p1, p2), java);
+    assert.notEqual(call(base, angle, p, p1, p2), java);
+  }
+});
+
+test('defect 656: simpleFace (a polygon of four vertices) took the normal that picks its projection plane with gl-matrix\'s cross (one rounding) where J3U:Simple.simpleFace uses Basic.vectorProduct (every product and difference rounded to float)', () => {
+  // Java3D's GeometryInfo(POLYGON_ARRAY) + Triangulator for the quad of these 12 floats, strip count 4 (a scratch program like the corpus's):
+  // the two quads (v2 at the origin, v1 and v3 chosen so that two components of the normal tie to within a float rounding) triangulate as Java3D's
+  const quads = [
+    [[-0.3219367563724518, 0.43922725319862366, -0.011775434948503971, 0, 0, 0, 0.5545486807823181, -0.2694021463394165, -0.3498647212982178,
+      0.002440155018121004, 0.17116747796535492, -0.9723024964332581], '1 2 3 1 3 0', '0 1 2 0 2 3'],
+    [[-0.2082049399614334, -0.0807698667049408, -0.22204598784446716, 0, 0, 0, -0.3575822114944458, 0.1311752200126648, -0.33510351181030273,
+      -0.6312349438667297, 0.1287463903427124, 0.05209541320800781], '0 1 2 0 2 3', '1 2 3 1 3 0'],
+  ];
+  const triangulate = `function (c) {
+    var vertices = [];
+    for (var i = 0; i < c.length; i += 3) vertices.push(vec3.fromValues(c[i], c[i + 1], c[i + 2]));
+    var triangles = [];
+    new Triangulator().triangulate(vertices, [0, 1, 2, 3], [], [], [4], triangles, [], []);
+    return triangles.join(' ');
+  }`;
+  const base = withBase('Triangulator.vectorProduct = function (u, v, r) { vec3.cross(r, u, v); };');
+  for (const [coordinates, java, before] of quads) {
+    assert.equal(call(runner, triangulate, coordinates), java);
+    assert.equal(call(base, triangulate, coordinates), before);
+  }
 });
 
 test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the JavaScript says nowhere: its call for them throws nothing', () => {
