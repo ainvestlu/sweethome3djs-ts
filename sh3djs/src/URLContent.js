@@ -18,9 +18,6 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA02111-1307USA
  */
 
-// URLContent, HomeURLContent, SimpleURLContent, OperatingSystem and ZIPTools are TypeScript (sh3djs/src/recorder/), compiled into
-// recorderworker.min.js before this file: the local contents below extend URLContent and read CoreTools.
-
 /**
  * Content read from local data. 
  * Abstract base class for blobs, files, local storage and indexedDB content.

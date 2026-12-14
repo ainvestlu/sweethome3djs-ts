@@ -1,10 +1,10 @@
 # // Prints the data of tests/unit/fixtures/page/url-content/java-output.txt, whose "#" lines are this program (page-code wave, plan 3b, Task 2):
 # // what OpenJDK 21 gives for the two JDK calls a URL content of the JS edition stands for (URLContent.java of bb90e71 keeps its URL as a java.net.URL; the JS edition keeps a string).
 # // Texts have every char above U+007E, below U+0020 and the backslash written as a backslash, u and four hex digits (a backslash as two backslashes). Two kinds of line:
-# //   H <text> <hash>                        String.hashCode of the text (URLContent.hashCode is this.url.hashCode(), URLContent.java:208-210, a string in the JS edition)
-# //   J <url> <entry> <entry URL> <name>     for a text accepted by new java.net.URL(text): whether its protocol is "jar" (URLContent.isJAREntry, URLContent.java:76-78) and, when it is,
+# //   H <text> <hash>                        String.hashCode of the text (URLContent.hashCode is this.url.hashCode(), URLContent.java:218-221, a string in the JS edition)
+# //   J <url> <entry> <entry URL> <name>     for a text accepted by new java.net.URL(text): whether its protocol is "jar" (URLContent.isJAREntry, URLContent.java:95-97) and, when it is,
 # //                                          the URL base and the name of the entry, cut from getFile() at the first "!/" as URLContent.getJAREntryURL and getJAREntryName cut it
-# //                                          (URLContent.java:84-109); for a text it refuses, "M" and the exception's message (jar: with no "!/")
+# //                                          (URLContent.java:104-114, 123-129); for a text it refuses, "M" and the exception's message (jar: with no "!/")
 # // Run: sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java; (sed -n '/^#/p' java-output.txt; java Probe.java) > java-output.new && mv java-output.new java-output.txt
 # import java.net.URL;
 #

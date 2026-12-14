@@ -3,8 +3,9 @@
 // tests/e2e/stub-fidelity.spec.ts), and for the image signatures the formats' own (GIF89a/GIF87a, BM, FF D8 FF, the PNG signature and its IHDR colour type at byte 25) with the length
 // limits of the base (URLContent.js:974-1106).
 // Ours, not the base's, asserted below with the base's behaviour cited: ruling P3b-T2-3 (an observer with no zipError no longer makes the request's callback throw a TypeError: the error is not
-// reported, as the base already did for an URL that cannot be made, URLContent.js:937-941; no caller of the page omits it); carry item 90 (the base's synchronous path, kept as it is:
-// URLContent.js:904-933 removes the wrong request from its list and reports no error for a failed request).
+// reported, as the base already did for an URL that cannot be made, URLContent.js:937-941; the 8 callers of the page all give a zipError). The synchronous path (carry item 90) is
+// the page's: a document cannot set the responseType of a synchronous request, so the request fails before send and the error goes to zipError (the fidelity case of
+// stub-fidelity-cases.cjs measures the browser's answer); the base's list bookkeeping for a synchronous request that completes (URLContent.js:904-933) can only be reached in a worker.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -215,43 +216,36 @@ test('synchronous: a URL that is not ready throws Java\'s IllegalStateException 
   // the same URL asynchronously is asked for (the content makes its URL by itself: here it has none, the test reads nothing from it)
 });
 
-test('synchronous with a ready URL: the request is sent synchronously (open with async false), the archive is read during send; the base\'s list of running requests is kept as it is (carry item 90, URLContent.js:904-933)', () => {
+test('synchronous, on the page: the request is opened synchronously and the browser refuses its responseType (InvalidAccessError), which is reported to zipError; nothing is left running; the archive in the cache is still served synchronously (carry item 90)', () => {
   const page = newPage();
-  const bytes = page.xhr.files.get(ZIP_URL);
-  const toPage = (data) => { const copy = new (vm.runInContext('Uint8Array', page))(data.length); copy.set(data); return copy.buffer; };
-  // a synchronous request answers inside send(), as the browser's does for open(method, url, false)
-  const opened = [];
-  const aborted = [];
-  page.XMLHttpRequest = class {
-    static DONE = 4;
-    constructor() { this.listeners = {}; }
-    open(method, url, async) { opened.push([method, url, async]); this.url = url; }
-    overrideMimeType() {}
-    addEventListener(type, listener) { this.listeners[type] = listener; }
-    send() {
-      this.readyState = 4;
-      this.status = this.url.endsWith('missing.zip') ? 404 : 200;
-      this.response = toPage(bytes);
-      this.listeners.readystatechange();
-    }
-    abort() { aborted.push(this.url); }
-  };
   const events = [];
   page.ZIPTools.getZIP('http://zip.test/s.zip', true, recorder(events));
-  assert.deepEqual(opened, [['GET', 'http://zip.test/s.zip', false]]);
-  assert.deepEqual(events, [['ready', 'hello', 'world']]);
-  // a synchronous request that failed reports nothing: it is not in the list yet when it answers (the base's behaviour)
-  page.ZIPTools.getZIP('http://zip.test/missing.zip', true, recorder(events));
+  const [request] = page.xhr.created;
+  assert.deepEqual([request.method, request.url, request.async, request.readyState, request.responseType], ['GET', 'http://zip.test/s.zip', false, 1, '']);
   assert.equal(events.length, 1);
-  // and one that answered stays in the list, to be aborted by clear; an answered synchronous request takes the place of the last request in the list
+  assert.equal(events[0][0], 'error');
+  assert.match(events[0][1], /^Failed to set the 'responseType' property on 'XMLHttpRequest': The response type cannot be changed for synchronous requests made from a document/);
+  // the page's error, named as the browser names it
+  let reported = null;
+  page.ZIPTools.getZIP('http://zip.test/t.zip', true, { zipReady: () => assert.fail('no archive'), zipError: (error) => { reported = error; } });
+  assert.equal(reported.name, 'InvalidAccessError');
+  assert.ok(reported instanceof vm.runInContext('Error', page));
+  // the request was never sent and is not in the running list: clear aborts nothing
+  const aborted = [];
+  for (const created of page.xhr.created) {
+    created.abort = () => aborted.push(created.url);
+  }
   page.ZIPTools.clear();
-  assert.deepEqual(aborted, ['http://zip.test/missing.zip', 'http://zip.test/s.zip']);
-  const pending = newPage();
-  pending.ZIPTools.getZIP(ZIP_URL, recorder([]));
-  pending.XMLHttpRequest = page.XMLHttpRequest;
-  pending.ZIPTools.getZIP('http://zip.test/other.zip', true, recorder([]));
-  pending.ZIPTools.clear();
-  assert.equal(pending.xhr.created[0].readyState, 1, 'the running request was dropped from the list by the synchronous one, and not aborted');
+  assert.deepEqual([aborted, page.xhr.pending.length], [[], 0]);
+  // an archive read before is served synchronously, with no request
+  const cached = newPage();
+  const archives = [];
+  cached.ZIPTools.getZIP(ZIP_URL, { zipReady: (zip) => archives.push(zip) });
+  cached.xhr.flush();
+  cached.ZIPTools.getZIP(ZIP_URL, true, { zipReady: (zip) => archives.push(zip), zipError: () => assert.fail('no error') });
+  assert.equal(archives.length, 2);
+  assert.equal(archives[0], archives[1]);
+  assert.equal(cached.xhr.created.length, 1);
 });
 
 /** The data of an image of `signature` bytes followed by `extra` more, as a string of one char per byte and as a Uint8Array. */
@@ -276,7 +270,7 @@ test('image signatures: the signature alone is not enough, one byte more is, any
       for (let i = 0; i < signature.length; i++) {
         const wrong = [...signature, 0];
         wrong[i] = (wrong[i] + 1) & 0xff;
-        assert.equal(is(wrong), i === 4 && name === 'isGIFImage' ? false : false, `${name} ${kind}: byte ${i} wrong`);
+        assert.equal(is(wrong), false, `${name} ${kind}: byte ${i} wrong`);
       }
     }
   }

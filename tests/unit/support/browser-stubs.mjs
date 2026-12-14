@@ -18,7 +18,8 @@
 //                   page, any other URL 404 and the ArrayBuffer of a short text, as the browser gives the body of an error page) and delivers each request when
 //                   the test calls `xhr.flush()`, with the events the browser fires (readystatechange 2 and 3, progress for a file, readystatechange 4, load, loadend); `abort()` fires
 //                   readystatechange 4, abort and loadend at once with status 0 and a null response, then goes back to state 0. `xhr.created` holds every
-//                   request made. A synchronous request throws: the sync path of ZIPTools has no browser answer a stub can fake faithfully
+//                   request made. A synchronous request only opens: it refuses a responseType with InvalidAccessError, as a document's does (the fidelity
+//                   case of Chromium's answer), and is never sent, which is all ZIPTools.getZIP(url, true, ...) meets on the page
 //   'navigator'     tests/unit/page/OperatingSystem.test.mjs: `navigator.platform` and `navigator.userAgent`, which OperatingSystem reads; a test sets them
 //                   on the page's navigator. The browser has both always, as strings (HTML Standard, NavigatorID)
 //   'document'      tests/unit/page/URLContent.test.mjs and ZIPTools.test.mjs: `document.getElementsByTagName("script")` (the one call URLContent.getURL and
@@ -118,19 +119,32 @@ function asyncRequestClass(context) {
       this.readyState = 0;
       this.status = 0;
       this.response = null;
-      this.responseType = '';
+      this.responseTypeValue = '';
       this.withCredentials = false;
       this.listeners = {};
       xhr.created.push(this);
     }
 
-    open(method, url, async) {
-      if (async === false) {
-        throw new Error('stub XMLHttpRequest: only asynchronous requests are supported');
+    // As the browser's: a document cannot change the response type of a synchronous request (InvalidAccessError, the page's own DOMException-like Error),
+    // which is what ZIPTools.getZIP(url, true, ...) meets on the page. A synchronous request is not sent by this stub (nothing can send one faithfully: the
+    // fidelity case holds what the browser does before send).
+    get responseType() {
+      return this.responseTypeValue;
+    }
+
+    set responseType(type) {
+      if (this.async === false && this.readyState >= 1) {
+        const error = new (vm.runInContext('Error', context))("Failed to set the 'responseType' property on 'XMLHttpRequest': The response type cannot be changed for synchronous requests made from a document.");
+        error.name = 'InvalidAccessError';
+        throw error;
       }
+      this.responseTypeValue = type;
+    }
+
+    open(method, url, async) {
       this.method = method;
       this.url = url;
-      this.async = true;
+      this.async = async !== false;
       this.setState(1);
     }
 

@@ -1,6 +1,6 @@
 // URLContent, HomeURLContent and SimpleURLContent (sh3djs/src/recorder/, the recorder project: page-code wave, plan 3b, Task 2), against the references of ruling P3b-E:
-//  - the Java of bb90e71, cited URLContent.java:<line> (sh3d/src/com/eteks/sweethome3d/tools/URLContent.java), where the JS edition has an original: equals (URLContent.java:206-216),
-//    the entry of a JAR URL (URLContent.java:76-109) and hashCode (URLContent.java:218-221, the hash of the URL: a string here, so Java's String.hashCode);
+//  - the Java of bb90e71, cited URLContent.java:<line> (sh3d/src/com/eteks/sweethome3d/tools/URLContent.java), where the JS edition has an original: equals (URLContent.java:205-216),
+//    the entry of a JAR URL (isJAREntry :95-97, getJAREntryURL :104-114, getJAREntryName :123-129) and hashCode (URLContent.java:218-221, the hash of the URL: a string here, so Java's String.hashCode);
 //  - OpenJDK 21, whose answers for String.hashCode and java.net.URL.getFile (cut at the first "!/" as URLContent.java cuts it) are in
 //    tests/unit/fixtures/page/url-content/java-output.txt (the "#" lines are the program and the command that regenerates it);
 //  - the JavaScript at the base (45e411d, sh3djs/src/URLContent.js, cited URLContent.js:<line>) for what has no Java original: fromURL with its cache (URLContent.js:34-54), getURL's
@@ -36,7 +36,7 @@ test('hashCode is Java\'s String.hashCode of the URL, printed by OpenJDK 21: ASC
   }
 });
 
-test('equals: an URL content equals another of the same URL whatever its class, both ways, and nothing else (URLContent.java:206-216: the same object, else an URLContent of the same URL)', () => {
+test('equals: an URL content equals another of the same URL whatever its class, both ways, and nothing else (URLContent.java:205-216: the same object, else an URLContent of the same URL)', () => {
   const url = 'http://h/a.png';
   const plain = new URLContent(url);
   const home = new HomeURLContent(url);
@@ -66,7 +66,7 @@ test('the classes keep the Java names and interface of bb90e71: URLContent and S
   assert.equal(home.url, 'http://h/a');
 });
 
-test('a JAR entry: isJAREntry, getJAREntryURL and getJAREntryName equal what OpenJDK 21 prints for java.net.URL.getFile() cut at the first "!/" (URLContent.java:76-109); the entry name stays encoded', () => {
+test('a JAR entry: isJAREntry, getJAREntryURL and getJAREntryName equal what OpenJDK 21 prints for java.net.URL.getFile() cut at the first "!/" (URLContent.java:95-97, 104-114, 123-129); the entry name stays encoded', () => {
   // a "#" is the one thing the JS edition keeps in the entry's name: ruling P3b-T2-1 below
   const kept = new Set(['jar:file:/x.sh3d!/Home.xml#1', 'jar:http://h/a.zip!/a#b#c']);
   let jars = 0;
@@ -96,7 +96,7 @@ test('ours, not Java\'s (ruling P3b-T2-1, carry item 89): a "#" in a JAR URL sta
   assert.equal(new URLContent('jar:file:/x.sh3d!/Home.xml#1').getJAREntryURL(), 'file:/x.sh3d');
 });
 
-test('an URL that is not a JAR entry: isJAREntry is false and the two entry getters throw Java\'s IllegalStateException "Content isn\'t a JAR entry" (URLContent.java:94-96, 104-106); Java refuses "jar:" URLs with no "!/" at construction, ours are plain contents', () => {
+test('an URL that is not a JAR entry: isJAREntry is false and the two entry getters throw Java\'s IllegalStateException "Content isn\'t a JAR entry" (URLContent.java:105-107, 124-126); Java refuses "jar:" URLs with no "!/" at construction, ours are plain contents', () => {
   const refused = ROWS.J.filter((row) => row[1] === 'M').map((row) => unescape(row[0]));
   assert.deepEqual(refused, ['jar:http://h/a.zip', 'jar:http://h/a.zip!']);
   assert.ok(ROWS.J.filter((row) => row[1] === 'M').every((row) => row[2] === 'no !/ in spec'));
@@ -178,7 +178,7 @@ test('getStreamURL calls urlReady at once with the adjusted URL, and the URL is 
   assert.equal(content.isStreamURLReady(), true);
 });
 
-test('the worker has the URL contents: loadWorker\'s context defines the three classes and the base reads no global of the page at load', () => {
+test('the worker has the URL contents: loadWorker\'s context defines the three classes, and the base reads no global of the page at load', () => {
   const worker = loadWorker();
   const { URLContent: WorkerURLContent, HomeURLContent: WorkerHome } = worker;
   assert.equal(new WorkerHome('http://h/a.png').equals(new WorkerURLContent('http://h/a.png')), true);

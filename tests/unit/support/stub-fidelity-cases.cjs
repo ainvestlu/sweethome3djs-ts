@@ -110,20 +110,44 @@ const CASES = [
         const events = done.events.filter(function (event) {
           return !/^readystatechange [123] /.test(event) && !/^progress /.test(event);
         });
-        return { events: events, progress: done.events.indexOf('progress true true') >= 0, after: [done.xhr.readyState, done.xhr.status, kindOf(done.xhr.response)] };
+        // the whole body of a file is reported (progress, loaded = total) before the state becomes DONE (XMLHttpRequest Standard, "handle response end-of-body")
+        const progressAt = done.events.indexOf('progress true true');
+        return { events: events, progress: progressAt >= 0, progressBeforeDone: progressAt >= 0 && progressAt < done.events.indexOf('readystatechange 4 ' + done.xhr.status + ' ArrayBuffer'), after: [done.xhr.readyState, done.xhr.status, kindOf(done.xhr.response)] };
       };
       const done = await Promise.all([request(origin + '/lib/zip.min.js', false), request(origin + '/lib/no-such-file.js', false), request(origin + '/lib/zip.min.js', true)]);
       const answer = { DONE: XMLHttpRequest.DONE, found: settle(done[0]), missing: settle(done[1]), aborted: settle(done[2]) };
       // a 404 may or may not report progress: not compared
       delete answer.missing.progress;
+      delete answer.missing.progressBeforeDone;
       return answer;
     },
     expected: {
       DONE: 4,
-      found: { events: ['readystatechange 4 200 ArrayBuffer', 'load', 'loadend'], progress: true, after: [4, 200, 'ArrayBuffer'] },
+      found: { events: ['readystatechange 4 200 ArrayBuffer', 'load', 'loadend'], progress: true, progressBeforeDone: true, after: [4, 200, 'ArrayBuffer'] },
       missing: { events: ['readystatechange 4 404 ArrayBuffer', 'load', 'loadend'], after: [4, 404, 'ArrayBuffer'] },
-      aborted: { events: ['readystatechange 4 0 null', 'abort', 'loadend'], progress: false, after: [0, 0, 'null'] },
+      aborted: { events: ['readystatechange 4 0 null', 'abort', 'loadend'], progress: false, progressBeforeDone: false, after: [0, 0, 'null'] },
     },
+  },
+  {
+    name: 'a synchronous XMLHttpRequest: a document cannot set its responseType (what ZIPTools.getZIP(url, true, ...) meets on the page)',
+    stubs: ['asyncXMLHttpRequest'],
+    serve: {},
+    run: function (origin) {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', origin + '/lib/zip.min.js', false);
+      let thrown = null;
+      try {
+        xhr.responseType = 'arraybuffer';
+      } catch (ex) {
+        thrown = ex.name;
+      }
+      // an asynchronous request takes it
+      const other = new XMLHttpRequest();
+      other.open('GET', origin + '/lib/zip.min.js', true);
+      other.responseType = 'arraybuffer';
+      return { thrown: thrown, responseTypeAfter: xhr.responseType, asynchronous: other.responseType, readyState: xhr.readyState };
+    },
+    expected: { thrown: 'InvalidAccessError', responseTypeAfter: '', asynchronous: 'arraybuffer', readyState: 1 },
   },
 ];
 
