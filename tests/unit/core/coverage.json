@@ -166,8 +166,8 @@
   },
   "sh3djs/src/bridges/Collator.ts": {
     "lines": {
-      "covered": 191,
-      "total": 191
+      "covered": 194,
+      "total": 194
     },
     "branches": {
       "covered": 35,

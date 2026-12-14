@@ -2838,8 +2838,8 @@ Rulings of Task 4 (the number bridges: `sh3djs/src/bridges/` `Floats.ts`, `Doubl
   `docs/FORK.md` ("The zone bridge") already says; every browser's ICU knows the ids of the table, so no carry item is added. `Collator.test.mjs` is unchanged: item 18 (ICU, not `RuleBasedCollator`) stays carried (P3-G) and its differences stay asserted.
   Two tests that read `core.js`'s own text adapted to its shrinking: `load-order.test.mjs` reads its first top-level name as a `var` or a `function`, and `runtime-floor.test.mjs` asks `core.js` for at least one regular expression literal (it had to hold more than 10).
 - **P3-T5-8, the numbers** (measured). Scanner at the base (`--family events`): 105 references (core TS 27, d.ts 6, core.js 61, tests 11; by name `JavaHashMapKeys` 75, `JavaKeySet` 28, `JavaKeyIterator` 2) plus 44 string mentions (not code: the `key-order.txt` header lines
-  and the suites' titles keep the old name); `npm run names:bridges -- --family events --check` reports 0. `core.js` 2 120 to 521 lines, `sweethome3djs.d.ts` 645 to 492. The eight files hold 1 733 lines. `dist` 507 files, 8 757 444 bytes before and 8 755 970 now
-  (`core.min.js` 47 890 to 46 436, `sweethome3d.min.js` 2 094 029 to 2 094 009). `npm test` 4 516 tests (4 510 before), coverage record 217 files (209 before), `npm run e2e` 22 tests (21 before).
+  and the suites' titles keep the old name); `npm run names:bridges -- --family events --check` reports 0. `core.js` 2 120 to 521 lines, `sweethome3djs.d.ts` 645 to 492. The eight files hold 1 736 lines. `dist` 507 files, 8 757 444 bytes before and 8 755 999 now
+  (`core.min.js` 47 890 to 46 465, `sweethome3d.min.js` 2 094 029 to 2 094 009). `npm test` 4 516 tests (4 510 before), coverage record 217 files (209 before), `npm run e2e` 22 tests (21 before; measured).
 
 ## Next: carried from the viewcontroller wave
 
