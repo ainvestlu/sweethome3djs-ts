@@ -116,7 +116,7 @@ var ParseError = errorClass<ParseError, [message: string | null, errorOffset: nu
         error.errorOffset = args[1];
     });
 
-/** A NoSuchElementException. Users: <code>Compass.getPoints</code> and the iterator of <code>JavaKeySet</code> (adapted from java.util.NoSuchElementException(String)). */
+/** A NoSuchElementException. Users: <code>Compass.getPoints</code> and the iterator of <code>HashMapKeySet</code> (adapted from java.util.NoSuchElementException(String)). */
 interface NoSuchElementError extends BridgedError {
 }
 
@@ -157,7 +157,7 @@ var EmptyStackError = errorClass<EmptyStackError>("EmptyStackError", "java.util.
     ["java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"]);
 
 /**
- * A ConcurrentModificationException, as the iterator of a <code>java.util.HashMap</code> key set throws it (<code>JavaHashMapKeys.keySet</code>);
+ * A ConcurrentModificationException, as the iterator of a <code>java.util.HashMap</code> key set throws it (<code>HashMapKeys.keySet</code>);
  * Java's message is null (adapted from java.util.ConcurrentModificationException()).
  */
 interface ConcurrentModificationError extends BridgedError {

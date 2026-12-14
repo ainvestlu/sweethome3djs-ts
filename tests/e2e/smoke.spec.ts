@@ -280,6 +280,28 @@ test('the number bridges are plain globals; Float, Double, Integer, Long, parseJ
     leaked: [], privateMembers: [], text: ['function', 'function', 'function', 'function'], floatText: '0.1' });
 });
 
+// The map, event, time and collation bridges are plain globals (page-code wave, plan 3, P3-T5): HashMapKeys, HashMapKeySet, EventObject, PropertyChangeEvent, PropertyChangeListenerProxy,
+// PropertyChangeSupport and TimeZone are classes and Collator a namespace of the compiled bridges that core.min.js starts with; JavaHashMapKeys, JavaKeySet and JavaKeyIterator are gone.
+test('the map, event, time and collation bridges are plain globals; JavaHashMapKeys, JavaKeySet and JavaKeyIterator are gone', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const names = ['HashMapKeys', 'HashMapKeySet', 'EventObject', 'PropertyChangeEvent', 'PropertyChangeListenerProxy', 'PropertyChangeSupport', 'TimeZone'];
+    const member = (holder: string, name: string): unknown => Reflect.get(Object(read(holder)), name);
+    return {
+      present: names.filter((name) => typeof read(name) === 'function'),
+      collator: typeof read('Collator'),
+      absent: ['JavaHashMapKeys', 'JavaKeySet', 'JavaKeyIterator'].filter((name) => read(name) !== undefined),
+      leaked: ['HashMapKeyIterator', 'JAVA_IDS', 'javaIds', 'getZoneFormat', 'parseCustomTimeZone', 'getUTCTime', 'intlCollators', 'compareAt', 'StringCollationKey', 'SENSITIVITIES', 'extract']
+        .filter((name) => read(name) !== undefined),
+      privateMembers: ['Collator:intlCollators', 'Collator:compareAt', 'Collator:StringCollationKey']
+        .filter((entry) => entry.split(':')[1] in Object(read(entry.split(':')[0]))),
+      members: [member('HashMapKeySet', 'of'), member('HashMapKeys', 'orderOf'), member('TimeZone', 'getTimeZone'), member('Collator', 'getInstance')].map((fn) => typeof fn),
+    };
+  });
+  expect(found).toEqual({ present: ['HashMapKeys', 'HashMapKeySet', 'EventObject', 'PropertyChangeEvent', 'PropertyChangeListenerProxy', 'PropertyChangeSupport', 'TimeZone'], collator: 'object',
+    absent: [], leaked: [], privateMembers: [], members: ['function', 'function', 'function', 'function'] });
+});
+
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
 // :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
 // panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel

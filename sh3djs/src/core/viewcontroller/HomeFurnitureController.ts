@@ -1581,7 +1581,7 @@ class HomeFurnitureController implements Controller {
                     }
                     properties.set(property.getName(), value);
                 });
-                additionalProperties = JavaHashMapKeys.orderOf(names).map((name): [string | null, string | Content | null] => [name, properties.get(name) as string | Content | null]);
+                additionalProperties = HashMapKeys.orderOf(names).map((name): [string | null, string | Content | null] => [name, properties.get(name) as string | Content | null]);
             }
             const price = this.getPrice();
             const valueAddedTaxPercentage = this.getValueAddedTaxPercentage();
@@ -2008,7 +2008,7 @@ namespace HomeFurnitureController {
         private readonly properties: Map<string | null, string | Content | null>;
 
         /** The keys of the HashMap Java captures the properties in, which tell the order its entries are read in. */
-        private readonly propertyKeys: JavaHashMapKeys;
+        private readonly propertyKeys: HashMapKeys;
 
         private readonly price: BigDecimal | null;
 
@@ -2063,7 +2063,7 @@ namespace HomeFurnitureController {
             this.description = piece.getDescription();
             // a Map, not an object read with its prototype: a property named toString or __proto__ is a property like another (item 7, defect 432)
             this.properties = new Map<string | null, string | Content | null>();
-            this.propertyKeys = new JavaHashMapKeys();
+            this.propertyKeys = new HashMapKeys();
             for (const names = piece.getPropertyNames().iterator(); names.hasNext();) {
                 const name = names.next();
                 this.properties.set(name, piece.isContentProperty(name) ? piece.getContentProperty(name) : piece.getProperty(name));

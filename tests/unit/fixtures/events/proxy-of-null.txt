@@ -1,0 +1,28 @@
+# // Prints the data of tests/unit/fixtures/events/proxy-of-null.txt, whose "#" lines are this program (page-code wave, plan 3, Task 5, fix round 1): a PropertyChangeSupport
+# // given a PropertyChangeListenerProxy of a null listener, or of a proxy of one. Each line: the scenario, the length of getPropertyChangeListeners(), the length of getPropertyChangeListeners("a")
+# // and how many times the one listener the program adds for "a" is told by firePropertyChange("a", 1, 2). Run with OpenJDK 21's source launcher (docs/TESTING.md, "The OpenJDK 21 harness").
+# import java.beans.*;
+# public class P {
+#   static PropertyChangeListener l = e -> {};
+#   static void line(String name, PropertyChangeSupport s) {
+#     int fired[] = {0};
+#     s.addPropertyChangeListener("a", e -> fired[0]++);
+#     s.firePropertyChange("a", 1, 2);
+#     System.out.println(name + " " + s.getPropertyChangeListeners().length + " " + s.getPropertyChangeListeners("a").length + " fired=" + fired[0]);
+#   }
+#   public static void main(String[] x) {
+#     PropertyChangeSupport s = new PropertyChangeSupport("src");
+#     s.addPropertyChangeListener("a", new PropertyChangeListenerProxy("b", null));
+#     line("add-proxy-of-null", s);
+#     s = new PropertyChangeSupport("src");
+#     s.addPropertyChangeListener("a", new PropertyChangeListenerProxy("b", new PropertyChangeListenerProxy("c", null)));
+#     line("add-proxy-of-proxy-of-null", s);
+#     s = new PropertyChangeSupport("src");
+#     s.addPropertyChangeListener("a", l);
+#     s.removePropertyChangeListener("a", new PropertyChangeListenerProxy("b", null));
+#     line("remove-proxy-of-null", s);
+#   }
+# }
+add-proxy-of-null 1 1 fired=1
+add-proxy-of-proxy-of-null 1 1 fired=1
+remove-proxy-of-null 2 2 fired=1

@@ -1,4 +1,4 @@
-// Unit tests of the java.util.TimeZone bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to
+// Unit tests of the java.util.TimeZone bridge of the page, sh3djs/src/bridges/TimeZone.ts ("Various classes of OpenJDK 8 translated to
 // Javascript"): TimeZone.getTimeZone(id) with getID() and getOffset(long), and computeTime, the time a lenient GregorianCalendar of
 // the zone computes from the fields Camera.convertTimeToTimeZone sets (Camera.java:291-302 at bb90e71). Every expected value was
 // printed by OpenJDK 21 (21.0.13, run with -Duser.timezone=Pacific/Kiritimati: the JVM's own zone plays no part) running:
@@ -84,7 +84,8 @@ testInZones('TimeZone.getTimeZone reads a custom GMT id as a fixed offset named 
 });
 
 testInZones('TimeZone.getTimeZone gives GMT for a custom id out of range or badly formed (TimeZone.parseCustomTimeZone)', () => {
-  for (const id of ['GMT+24', 'GMT+1:60', 'GMT+01:3', 'GMT+:30', 'GMT+12345', 'GMT+1:2', 'GMT+1:2:3:4', 'GMT+00:00:60', 'GMT+01:30x']) {
+  // 'GMT00' and 'GMTx00': a fourth character that is no sign (printed by OpenJDK 21: id GMT, offset 0)
+  for (const id of ['GMT+24', 'GMT+1:60', 'GMT+01:3', 'GMT+:30', 'GMT+12345', 'GMT+1:2', 'GMT+1:2:3:4', 'GMT+00:00:60', 'GMT+01:30x', 'GMT00', 'GMTx00']) {
     assert.deepEqual(zoneOf(id), ['GMT', 0, 0], id);
   }
 });
@@ -92,6 +93,28 @@ testInZones('TimeZone.getTimeZone gives GMT for a custom id out of range or badl
 testInZones('TimeZone.getTimeZone(null) throws Java\'s NullPointerException', () => {
   assert.throws(() => TimeZone.getTimeZone(null), (e) => e instanceof vm.runInContext('TypeError', page)
     && e.message === 'Cannot invoke "String.length()" because "id" is null');
+});
+
+// Bridge behaviour, not Java's: a Java id the browser's zone data lacks (none in Node 24.16's, so the engine is made to refuse one here) is read as GMT, where Java has
+// the zone's own offsets (docs/FORK.md, "The zone bridge": the bridge keeps the browser's zone data, ICU).
+testInZones('TimeZone.getTimeZone reads a Java id the browser\'s zone data lacks as GMT (a bridge limit; Java knows the zone)', () => {
+  const lacking = loadCore({
+    prepare: (context) => vm.runInContext(`(function () {
+      var Native = Intl.DateTimeFormat;
+      Intl.DateTimeFormat = function (locale, options) {
+        if (options.timeZone === 'Asia/Dili') {
+          throw new RangeError('Invalid time zone specified: Asia/Dili');
+        }
+        return new Native(locale, options);
+      };
+      Intl.DateTimeFormat.prototype = Native.prototype;
+    })()`, context),
+  });
+  for (let call = 0; call < 2; call++) {
+    const zone = lacking.TimeZone.getTimeZone('Asia/Dili');
+    assert.deepEqual([zone.getID(), zone.getOffset(1784111696789)], ['GMT', 0]);
+  }
+  assert.equal(lacking.TimeZone.getTimeZone('Europe/Madrid').getOffset(1784111696789), 7200000);
 });
 
 /** computeTime of the zone `id` for the 7 fields (month 0-11). */

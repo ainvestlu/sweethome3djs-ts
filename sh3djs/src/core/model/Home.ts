@@ -168,7 +168,7 @@ class Home {
      * The keys of the HashMap Java keeps the properties in, which tell the order and the fail-fast key set of <code>getPropertyNames</code>; they hold no value. A side
      * table, not a field: the recorders neither record nor copy them (docs/FORK.md, defect 438).
      */
-    private static readonly propertyKeys: WeakMap<Home, JavaHashMapKeys> = new WeakMap<Home, JavaHashMapKeys>();
+    private static readonly propertyKeys: WeakMap<Home, HashMapKeys> = new WeakMap<Home, HashMapKeys>();
 
     /** The value of the visual property named null, or <code>undefined</code> when none was set (docs/FORK.md, defect 203). */
     private nullNamedVisualProperty?: unknown;
@@ -1486,12 +1486,12 @@ class Home {
     /**
      * Returns the keys of the HashMap of the properties, an empty one until the first property is set (Java's <code>new HashMap()</code>).
      */
-    private getPropertyKeys(): JavaHashMapKeys {
+    private getPropertyKeys(): HashMapKeys {
         const keys = Home.propertyKeys.get(this);
         if (keys !== undefined) {
             return keys;
         }
-        const empty = new JavaHashMapKeys();
+        const empty = new HashMapKeys();
         Home.propertyKeys.set(this, empty);
         return empty;
     }
@@ -1502,7 +1502,7 @@ class Home {
      * it is read after).
      * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
-    public getPropertyNames(): JavaKeySet {
+    public getPropertyNames(): HashMapKeySet {
         return this.getPropertyKeys().keySet();
     }
 
@@ -1671,7 +1671,7 @@ class Home {
         destination.visualProperties = Home.copyMap(source.visualProperties);
         destination.properties = Home.copyMap(source.properties);
         // new HashMap(source.properties) (Home.java:2107)
-        Home.propertyKeys.set(destination, new JavaHashMapKeys(source.getPropertyKeys().order()));
+        Home.propertyKeys.set(destination, new HashMapKeys(source.getPropertyKeys().order()));
         if (source.nullNamedVisualProperty !== undefined) {
             destination.nullNamedVisualProperty = source.nullNamedVisualProperty;
         }

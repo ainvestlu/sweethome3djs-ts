@@ -1,4 +1,4 @@
-// Unit tests of the java.text.Collator bridge of the page, sh3djs/src/core.js (the default collator only).
+// Unit tests of the java.text.Collator bridge of the page, sh3djs/src/bridges/Collator.ts (the default collator only).
 // Expected values: java.text.Collator.getInstance() of the locale en_US at its default strength, TERTIARY, and its
 // compare(String, String) and equals(String, String), printed by OpenJDK 21.0.13 (`java -Duser.language=en -Duser.country=US`):
 // letters first, then accents, then case (lowercase before uppercase); RuleBasedCollator.compare throws a NullPointerException

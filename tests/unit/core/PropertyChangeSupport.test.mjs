@@ -1,4 +1,4 @@
-// Unit tests of the java.beans.PropertyChangeSupport bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated
+// Unit tests of the java.beans.PropertyChangeSupport bridge of the page, sh3djs/src/bridges/PropertyChangeSupport.ts ("Various classes of OpenJDK 8 translated
 // to Javascript", hand-written, upstream's): its listener registry. Expected values: the OpenJDK class it adapts,
 // java.beans.PropertyChangeSupport: addPropertyChangeListener(String, listener) and removePropertyChangeListener(String, listener)
 // return at once when the property name or the listener is null (`if (listener == null || propertyName == null) return;`), a name
@@ -7,6 +7,7 @@
 // Each scenario below was printed by OpenJDK 21 (Ruling L).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
@@ -218,6 +219,15 @@ test('a proxy of getPropertyChangeListeners() adds and removes its listener for 
   assert.equal(support.getPropertyChangeListeners().length, 0);
 });
 
+test('a proxy of a listener object passes an event to its propertyChange method, as java.beans.PropertyChangeListenerProxy.propertyChange does', () => {
+  const { PropertyChangeListenerProxy } = page;
+  const events = [];
+  const proxy = new PropertyChangeListenerProxy('N', { propertyChange: (event) => events.push(`${event.getPropertyName()}:${event.getOldValue()}>${event.getNewValue()}`) });
+  assert.equal(proxy.getPropertyName(), 'N');
+  proxy.propertyChange(new PropertyChangeEvent({}, 'N', 1, 2));
+  assert.deepEqual(events, ['N:1>2']);
+});
+
 test('getPropertyChangeListeners() lists the names in the order of Java\'s HashMap, which grows with them (defect 106)', () => {
   // ChangeListenerMap.map is a java.util.HashMap: its keys iterate by bucket ((capacity - 1) & (h ^ h >>> 16), h the String hash
   // code), then in the order they came into the bucket; its table of 16 doubles past 12 keys. Printed by OpenJDK 21 (`java
@@ -242,4 +252,27 @@ test('getPropertyChangeListeners() lists the names in the order of Java\'s HashM
   assert.equal(names(), 'BB Aa n0 n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n12 NAME n11 n13 COLOR X Y');
   support.addPropertyChangeListener(listener);
   assert.equal(names(), '- BB Aa n0 n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n12 NAME n11 n13 COLOR X Y');
+});
+
+test('a proxy of a null listener adds and removes nothing, as in OpenJDK 21 (tests/unit/fixtures/events/proxy-of-null.txt)', () => {
+  const lines = fs.readFileSync(new URL('../fixtures/events/proxy-of-null.txt', import.meta.url), 'utf8').split('\n').filter((line) => !line.startsWith('#') && line !== '');
+  const { PropertyChangeListenerProxy } = page;
+  const scenarios = {
+    'add-proxy-of-null': (s) => s.addPropertyChangeListener('a', new PropertyChangeListenerProxy('b', null)),
+    'add-proxy-of-proxy-of-null': (s) => s.addPropertyChangeListener('a', new PropertyChangeListenerProxy('b', new PropertyChangeListenerProxy('c', null))),
+    'remove-proxy-of-null': (s) => {
+      s.addPropertyChangeListener('a', () => {});
+      s.removePropertyChangeListener('a', new PropertyChangeListenerProxy('b', null));
+    },
+  };
+  assert.equal(lines.length, 3);
+  for (const line of lines) {
+    const [name, all, named, fired] = line.split(' ');
+    const support = new PropertyChangeSupport({});
+    scenarios[name](support);
+    let count = 0;
+    support.addPropertyChangeListener('a', () => count++);
+    support.firePropertyChange('a', 1, 2);
+    assert.equal(`${name} ${support.getPropertyChangeListeners().length} ${support.getPropertyChangeListeners('a').length} fired=${count}`, `${name} ${all} ${named} ${fired}`);
+  }
 });

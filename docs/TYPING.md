@@ -83,9 +83,9 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
     tables above and the identity hashes of `Objects`) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`) and `BigInt.prototype.toString` (`Floats`); the file declares only what the TypeScript reads (AP-T5-17);
   - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/bridges/Arrays.ts` (`Arrays.arraycopy` on a `Float32Array` whose ranges overlap) and by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
-  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
-    (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
-    and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);
+  - declared in the same file for the bridges (P3-T5-3): `String.prototype.normalize` (ES2015; the `Collator`'s PRIMARY key bytes) and, of ECMA-402's `Intl.DateTimeFormat`, the options `calendar` and `numberingSystem` (2nd edition, 2015), `hourCycle`
+    (5th edition, 2018) and `formatToParts` (4th edition, 2017), which the zone bridge (`TimeZone`) reads; `Intl.Collator` (the `Collator`) is in the ES5 library;
+  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ECMA-402's `Intl.NumberFormat` (`CurrencyFormat`);
   - ES2020's `BigInt` (called as a function, so the syntax stays ES5, never at load): `BigDecimal` of `sh3djs/src/core/lib/decimal/` (the unscaled integer, read at call time: the price and VAT of a piece, the XML text, the preferences) and, in
     `sh3djs/src/bridges/`, `Floats.parseFloat` and `Doubles.parseDouble` (`Floats.parseNumber`) and `Floats.toString` of the floats its fast path declines (a power of two, a midpoint, a tie, the largest exponent: about 1 in
     80 floats of random bits, P3-T4-4), through the exact arithmetic `Floats` builds at its first call, and `Ints.parseInt`, `Longs.parseLong` and
