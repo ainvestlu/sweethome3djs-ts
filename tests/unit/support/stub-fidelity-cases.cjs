@@ -596,6 +596,193 @@ const CASES = [
       types: [['image/png', true], ['image/png', true], ['image/jpeg', true], ['image/webp', true], ['image/png', true]],
     },
   },
+  {
+    name: 'a 2D canvas context: the matrix, the saved state, the properties and the text metrics, as Graphics2D and FontMetrics drive them',
+    stubs: ['document', 'canvas'],
+    serve: {},
+    run: function () {
+      // the browser's trigonometry is not the stub's to the last digit: the matrices are compared to nine places, and -0 is 0
+      const round = function (value) {
+        return Math.round(value * 1e9) / 1e9 + 0;
+      };
+      const context = document.createElement('canvas').getContext('2d');
+      const matrix = function () {
+        const m = context.getTransform();
+        return [m.a, m.b, m.c, m.d, m.e, m.f].map(round);
+      };
+      const steps = [];
+      const after = function (call) {
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        call();
+        steps.push(matrix());
+      };
+      after(function () {
+        context.translate(3, 4);
+        context.scale(2, 0.5);
+        context.translate(-1.5, 2);
+      });
+      after(function () {
+        context.rotate(0.5);
+      });
+      after(function () {
+        context.rotate(Math.PI / 2);
+      });
+      after(function () {
+        context.translate(10, 20);
+        context.rotate(-0.3);
+        context.scale(0.5, 2);
+        context.transform(1, 0.5, 0.25, 1, 3, 4);
+      });
+      after(function () {
+        context.transform(1, 2, 3, 4, 5, 6);
+        context.transform(0, 1, -1, 0, 7, 8);
+      });
+      after(function () {
+        context.setTransform(1, 2, 3, 4, 5, 6);
+      });
+      // an argument that is not a finite number leaves the matrix as it was
+      after(function () {
+        context.setTransform(2, 0, 0, 2, 1, 1);
+        context.translate(NaN, 1);
+        context.scale(Infinity, 1);
+        context.rotate(NaN);
+        context.transform(1, 0, 0, 1, Infinity, 0);
+        context.setTransform(1, 0, 0, 1, NaN, 0);
+      });
+      after(function () {
+        context.translate(1, 1);
+        context.save();
+        context.translate(5, 5);
+        context.scale(3, 3);
+        context.restore();
+        context.restore();
+      });
+      const state = function () {
+        return [context.fillStyle, context.strokeStyle, context.lineWidth, context.lineJoin, context.lineCap, context.miterLimit, context.globalAlpha, context.lineDashOffset, context.imageSmoothingEnabled, context.font, context.getLineDash()];
+      };
+      const initial = state();
+      context.fillStyle = '#336699';
+      context.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+      context.lineWidth = 3;
+      context.lineJoin = 'round';
+      context.globalAlpha = 0.5;
+      context.setLineDash([1, 2, 3]);
+      context.font = 'italic 700 12px Arial';
+      const set = state();
+      context.save();
+      context.fillStyle = '#ff0000';
+      context.lineCap = 'square';
+      context.lineDashOffset = 4;
+      context.setLineDash([]);
+      context.font = '10px "Times New Roman"';
+      const changed = state();
+      // a value the browser does not accept leaves the property as it was
+      context.lineWidth = 0;
+      context.lineJoin = 'bogus';
+      context.lineCap = 'bogus';
+      context.miterLimit = -1;
+      context.globalAlpha = 2;
+      context.fillStyle = 'not a colour';
+      context.strokeStyle = 'not a colour';
+      context.lineDashOffset = Infinity;
+      context.setLineDash([-1]);
+      context.font = 'nonsense';
+      const ignored = state();
+      context.restore();
+      const restored = state();
+      context.font = '10px monospace';
+      const four = context.measureText('abcd');
+      const one = context.measureText('a');
+      context.font = '0px monospace';
+      return {
+        steps,
+        initial: initial.slice(0, 9),
+        set,
+        changed,
+        ignored,
+        restored,
+        metrics: {
+          ratio: Math.round(four.width / one.width),
+          empty: context.measureText('').width,
+          ascent: four.fontBoundingBoxAscent > 0,
+          descent: four.fontBoundingBoxDescent > 0,
+          sameAscent: four.fontBoundingBoxAscent === one.fontBoundingBoxAscent,
+          noSize: context.measureText('a').fontBoundingBoxAscent,
+        },
+      };
+    },
+    expected: {
+      steps: [
+        [2, 0, 0, 0.5, 0, 5],
+        [0.877582562, 0.479425539, -0.479425539, 0.877582562, 0, 0],
+        [0, 1, -1, 0, 0, 0],
+        [0.773188451, 0.807576386, 0.710457474, 1.873732952, 13.797166387, 27.199411603],
+        [3, 4, -1, -2, 36, 52],
+        [1, 2, 3, 4, 5, 6],
+        [2, 0, 0, 2, 1, 1],
+        [1, 0, 0, 1, 1, 1],
+      ],
+      initial: ['#000000', '#000000', 1, 'miter', 'butt', 10, 1, 0, true],
+      set: ['#336699', 'rgba(255, 0, 0, 0.5)', 3, 'round', 'butt', 10, 0.5, 0, true, 'italic bold 12px Arial', [1, 2, 3, 1, 2, 3]],
+      changed: ['#ff0000', 'rgba(255, 0, 0, 0.5)', 3, 'round', 'square', 10, 0.5, 4, true, '10px "Times New Roman"', []],
+      ignored: ['#ff0000', 'rgba(255, 0, 0, 0.5)', 3, 'round', 'square', 10, 0.5, 4, true, '10px "Times New Roman"', []],
+      restored: ['#336699', 'rgba(255, 0, 0, 0.5)', 3, 'round', 'butt', 10, 0.5, 0, true, 'italic bold 12px Arial', [1, 2, 3, 1, 2, 3]],
+      metrics: { ratio: 4, empty: 0, ascent: true, descent: true, sameAscent: true, noSize: 0 },
+    },
+  },
+  {
+    name: 'getComputedStyle of a hidden span and of a canvas, and the style that sets them, as Font and Graphics2D read them',
+    stubs: ['document', 'getComputedStyle', 'canvas'],
+    serve: {},
+    run: function () {
+      const read = function (element) {
+        const computed = getComputedStyle(element);
+        return [computed.font, computed.fontStyle, computed.fontWeight, computed.fontSize, computed.fontFamily, computed.color, computed.background];
+      };
+      const span = document.createElement('span');
+      span.style.display = 'none';
+      span.style.color = 'rgb(1, 2, 3)';
+      span.style.font = 'bold 12px Arial';
+      const detached = read(span);
+      document.body.appendChild(span);
+      const bold = read(span);
+      span.style.font = 'italic bold 10px Times New Roman, serif';
+      const family = read(span);
+      // a font the browser does not accept leaves the style as it was
+      span.style.font = 'nonsense';
+      const invalid = read(span);
+      span.style.fontStyle = 'bogus';
+      span.style.fontWeight = 'bogus';
+      span.style.fontSize = 'big';
+      span.style.color = 'not a colour';
+      const invalidParts = read(span);
+      span.style.font = '10px sans-serif';
+      span.style.fontStyle = 'italic';
+      span.style.fontSize = '14px';
+      span.style.fontFamily = 'Verdana';
+      span.style.fontWeight = '600';
+      const parts = read(span);
+      span.style.font = 'oblique 700 12.5px "Helvetica Neue", Arial';
+      const quoted = read(span);
+      const canvas = document.createElement('canvas');
+      canvas.style.font = 'italic 700 12px Arial';
+      canvas.style.color = '#0a0b0c';
+      const canvasDetached = read(canvas);
+      document.body.appendChild(canvas);
+      return { detached, bold, family, invalid, invalidParts, parts, quoted, canvasDetached, canvas: read(canvas) };
+    },
+    expected: {
+      detached: ['', '', '', '', '', '', ''],
+      bold: ['700 12px Arial', 'normal', '700', '12px', 'Arial', 'rgb(1, 2, 3)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+      family: ['italic 700 10px "Times New Roman", serif', 'italic', '700', '10px', '"Times New Roman", serif', 'rgb(1, 2, 3)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+      invalid: ['italic 700 10px "Times New Roman", serif', 'italic', '700', '10px', '"Times New Roman", serif', 'rgb(1, 2, 3)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+      invalidParts: ['italic 700 10px "Times New Roman", serif', 'italic', '700', '10px', '"Times New Roman", serif', 'rgb(1, 2, 3)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+      parts: ['italic 600 14px Verdana', 'italic', '600', '14px', 'Verdana', 'rgb(1, 2, 3)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+      quoted: ['oblique 700 12.5px "Helvetica Neue", Arial', 'oblique', '700', '12.5px', '"Helvetica Neue", Arial', 'rgb(1, 2, 3)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+      canvasDetached: ['', '', '', '', '', '', ''],
+      canvas: ['italic 700 12px Arial', 'italic', '700', '12px', 'Arial', 'rgb(10, 11, 12)', 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box'],
+    },
+  },
 ];
 
 module.exports = { ORIGIN, CASES };

@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "composite": true,
+    "declaration": true,
     "target": "ES5",
     "outFile": ".tsc-out/SweetHome3D.js",
     "types": [],

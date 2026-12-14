@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "alwaysStrict": false,
+    "composite": true,
+    "declaration": true,
+    "target": "ES5",
+    "outFile": ".tsc-out/Graphics2D.js",
+    "types": [],
+    "newLine": "LF"
+  },
+  "references": [
+    { "path": "tsconfig.bridges.json" },
+    { "path": "tsconfig.logic.json" }
+  ],
+  "files": [
+    "src/types/es-floor.d.ts",
+    "src/core/types/sweethome3djs.d.ts",
+    "src/graphics2d/Graphics2D.ts",
+    "src/graphics2d/FontMetrics.ts",
+    "src/graphics2d/Font.ts",
+    "src/graphics2d/AbstractAction.ts"
+  ]
+}

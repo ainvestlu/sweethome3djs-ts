@@ -34,12 +34,14 @@ test('compileProjects writes one script per project, in build order, each from i
     put('sh3djs/tsconfig.bridges.json', JSON.stringify({ compilerOptions: options, files: ['src/bridges/B.ts'] }));
     put('sh3djs/tsconfig.zip.json', JSON.stringify({ compilerOptions: options, files: ['src/core/lib/zip/Z.ts'] }));
     put('sh3djs/tsconfig.recorder.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }], files: ['src/recorder/R.ts'] }));
-    put('sh3djs/tsconfig.logic.json', JSON.stringify({ compilerOptions: { target: 'ES5', types: [], newLine: 'LF' }, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }],
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ compilerOptions: { target: 'ES5', types: [], newLine: 'LF', composite: true, declaration: true }, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }],
       files: ['src/core/model/L.ts'] }));
+    put('sh3djs/src/graphics2d/G.ts', 'var drawn: number = sum + Bridge.N;\n');
+    put('sh3djs/tsconfig.graphics2d.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.logic.json' }], files: ['src/graphics2d/G.ts'] }));
     const out = join(root, 'out');
     const compiled = compileProjects(out, { root });
-    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic']);
-    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js')]);
+    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic', 'graphics2d']);
+    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js'), join(out, 'Graphics2D.js')]);
     const text = (name) => readFileSync(compiled[name], 'utf8');
     assert.match(text('bridges'), /var Bridge = /);
     assert.match(text('zip'), /var ZipThing = /);

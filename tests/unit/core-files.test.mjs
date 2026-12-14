@@ -27,7 +27,8 @@ test('the table holds the projects in build order, each with its config, referen
     ['bridges', 'sh3djs/tsconfig.bridges.json', [], 'core.min.js', 'Bridges.js'],
     ['zip', 'sh3djs/tsconfig.zip.json', [], 'zip.min.js', 'Zip.js'],
     ['recorder', 'sh3djs/tsconfig.recorder.json', ['bridges', 'zip'], 'recorderworker.min.js', 'Recorder.js'],
-    ['logic', 'sh3djs/tsconfig.logic.json', ['bridges', 'zip', 'recorder'], 'sweethome3d.min.js', 'SweetHome3D.js']]);
+    ['logic', 'sh3djs/tsconfig.logic.json', ['bridges', 'zip', 'recorder'], 'sweethome3d.min.js', 'SweetHome3D.js'],
+    ['graphics2d', 'sh3djs/tsconfig.graphics2d.json', ['bridges', 'logic'], 'graphics2d.min.js', 'Graphics2D.js']]);
   for (const p of PROJECTS) {
     assert.ok(existsSync(join(ROOT, p.config)), p.config);
     assert.ok(existsSync(join(ROOT, 'sh3djs/dist/lib', p.script)), p.script);
