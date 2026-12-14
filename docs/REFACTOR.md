@@ -2598,6 +2598,86 @@ every reference in the core, its declaration file, `core.js`, the page JavaScrip
 
 **Close (2026-12-14).** Plan 2 is done, with its final review's fix wave (`docs/superpowers/plans/2026-12-14-page-code-wave-plan-2.md`): the 59 library files declare plain globals (51 `java`, `javax` and `sun` namespace declarations gone), every reference in the core, the declaration file, `core.js`, the page, the tests and the tools uses the plain names, the three colliding names are `GeomPath2D`, `AreaCurve`/`StrokeCurve` and `GeomInternalError`, the Java identities are unchanged, and the gates refuse a new `java.*` name (P2-T5). References renamed (1137 at the plan's base): geom 816, stroke 116, undo and decimal 205; the scanner finds 0 (`node bin/lib/java-names.mjs --check --family all`). Measured after the last fix: `npm test` 4471 tests, coverage record 188 files, `any` 0, `npm run audit:signatures` 0 defects, `npm run e2e` 18 tests (smoke 9, baseline 3, csp-guard 6; the plan's 17 plus the probe of P2-T4-1), `sh3djs/dist` 507 files and 8 759 467 bytes (8 771 381 at plan 1's close). Next: plan 3, the bridges of `core.js` and the page's Java-style names (carry list, "Next: carried from the viewcontroller wave").
 
+## The page-code wave, plan 3
+
+Plan: `docs/superpowers/plans/2026-12-14-page-code-wave-plan-3.md`. It turns `sh3djs/src/core.js` (the Java-style bridges `core.min.js` ships)
+into strict TypeScript files of a bridges project, renames their Java-style helpers to plain TypeScript names across the core, the page, the
+tests and the tools, and converts `LengthUnit`. Inherited rulings: P1-A to P1-F, P2-A to P2-D. Each ruling below is followed by its cost if wrong.
+
+- **P3-A, the names.** A namespace of static helpers is named by the plural of what it works on (`Floats`, `Ints`, `Strings`, `Chars`, `Angles`,
+  `Rounding`); a class whose instances the code holds keeps its Java simple name (`DecimalFormat`, `TimeZone`, `Collator`, ...), except that an
+  exception class takes JavaScript's `Error` suffix (`IllegalArgumentError`) and a name carrying `Java` drops it; a patch of a built-in becomes a
+  namespace of the first kind, or the built-in itself where it gives the same results (`Math.signum` becomes `Math.sign`); members keep their
+  names unless they move namespace (`System.arraycopy` becomes `Arrays.arraycopy`). The table is data (`BRIDGE_NAMES` in `bin/lib/bridge-names.mjs`).
+  Cost if wrong: a second rename, compiler-checked once the files are TypeScript; the library ports keep P2-A's names, so two exception suffixes
+  coexist (`IllegalArgumentError` beside `CannotUndoException`), with no run-time cost.
+- **P3-B, the bridges project.** `sh3djs/tsconfig.bridges.json` compiles `sh3djs/src/bridges/*.ts` into the script that loads first; the logic
+  project references it; until `core.js` is gone, `core.min.js` is the compiled bridges followed by what is left of `core.js`. Cost if wrong: a
+  later fold of `core.min.js` into `sweethome3d.min.js` moves files, not code.
+- **P3-C, leaves first.** A bridge file reads only bridges converted before it and built-ins: errors, then text and runtime, numbers, maps and
+  events, formats. Cost: none found.
+- **P3-D, how a rename is made and proven.** TypeScript by the language service's rename and `tsc`; the page JavaScript, the tests and the tools by
+  the scanner's list (`npm run names:bridges`); after each family the old globals are absent from the harness and from the started editor. Cost if
+  wrong: a reference held in a string of code is not code to the scanner; its `--strings` list is the worklist.
+- **P3-E, `Path2DFloat` becomes `FloatPaths` in the logic project** (it reads `GeneralPath` and `PathIterator`, and the bridges project cannot
+  reference the logic project). Cost: none.
+- **P3-F, tests.** The bridges' suites stay in `tests/unit/core/` under the Java class they pin; their code uses the new names. Cost: that folder
+  holds core and bridge suites, as today.
+- **P3-G, carried items.** Item 18 (the `Collator` is ICU) stays carried; item 25 (the speed of `Float.toString`) is the numbers task's; items 43,
+  61, 72 and 73 are `LengthUnit`'s; item 78 is the bridges project's first task. Cost if wrong (18): 52 of the 436 bundled category sorts differ, as today.
+- **P3-H, the ES floor declarations** (`Map`, `WeakMap`, `Math.fround`, ...) move to `sh3djs/src/types/es-floor.d.ts`, listed by both projects.
+  Cost: none.
+- **P3-I, `LengthUnit` is an abstract class with seven `static readonly` instances**, its format classes nested unless a page file or test reads
+  them. Cost if wrong: a page read of a format class becomes a `ReferenceError` (the scanner of the `LengthUnit` task lists them).
+- **P3-J, scope.** This plan takes `core.js` and `LengthUnit`; `Triangulator`, `URLContent`, `CoreTools`, `graphics2d`, `ResourceAction` and
+  `TextureManager` are plan 3b's, which starts from the final bridge names. Cost: none.
+
+Rulings of Task 1 (the table and its scanner, `bin/lib/bridge-names.mjs`, `tests/unit/bridge-names.test.mjs`, `npm run names:bridges`):
+
+- **P3-T1-1, the measured references** (tree at the plan's base). The scanner reads the syntax tree of every file the java-names scanner reads and
+  asks the type checker whether an identifier is the global (nothing declares it, or `core.js`, the bridges project or a declaration file does) or
+  a local of the same name. It counts: an identifier naming the global (`use`; its declaration in `core.js`, the bridges or the declaration
+  files is `declaration`), a member access or destructuring of the test harness (a binding initialised from `loadCore(...)`, or a parameter or
+  free name `page`) and every use of a local taken from it (`const { Float } = page`, `const F = page.Float`), all `harness`; and `X.member` for a
+  moved member (`System.arraycopy`, `Math.signum`, `Boolean.unbox`, `characterDigit.isDecimal`, counted once, not also as `characterDigit`). A
+  property name (`GeomPath2D.Float`, `Point2D.Float`), `Float32Array`, a shadowing local, a comment, a string and a template are not found.
+  Total 1444: 915 uses, 69 declarations, 460 harness. By area: core TS 543, d.ts 37, core.js 305, page JS 99, tests 460, tools 0.
+  By family: errors 356 (core TS 103, d.ts 11, core.js 45, page 34, tests 163), text 324 (49, 8, 135, 44, 88), numbers 659 (364, 12, 64, 21, 198),
+  events 105 (27, 6, 61, 0, 11), formats 0.
+  By name: `Float` 369, `IllegalArgumentException` 125, `KeyStroke` 105, `JavaString` 97, `JavaHashMapKeys` 75, `Path2DFloat` 57, `Locale` 49,
+  `IllegalStateException` 47, `Math.toDegrees` 44, `Math.toRadians` 43, `NumberFormatException` 39, `IndexOutOfBoundsException` 39, `Math.roundToInt` 36,
+  `Enum` 29, `UnsupportedOperationException` 28, `JavaKeySet` 28, `Math.signum` 21, `Integer` 21, `Long` 21, `ClassCastException` 17,
+  `NoSuchElementException` 16, `javaException` 15, `UUID` 15, `Double` 14, `Math.roundToLongAsInt` 14, `EmptyStackException` 12, `Math.roundToLong` 11,
+  `ArithmeticException` 10, `characterDigit` 10, `System.arraycopy` 7, `System.identityHashCode` 7, `Boolean.unbox` 5, `characterDigit.isDecimal` 5,
+  `ConcurrentModificationException` 4, `ParseException` 4, `parseJavaInteger` 3, `JavaKeyIterator` 2.
+  Against the survey (745 core TS, 53 d.ts, 479 core.js, 128 page JS, 558 tests, which counted every helper name of `core.js` by text, the kept
+  names `Objects`, `Arrays`, `Collections`, `StringBuilder`, `TimeZone` and the formats among them, and every comment, title, string and Java
+  identity): this table holds only the names that are renamed, and code only. Counted by text, the renamed names alone are core TS 1009, d.ts 92,
+  core.js 440, page JS 140, tests 1433 (test titles, Java programs and `java.lang.Float` strings are most of the gap), and the kept names add
+  core TS 377, d.ts 37, core.js 223, page JS 70, tests 403. So the survey's numbers cannot be compared one by one; the code-only counts above are
+  the ones the zero-gates read. The tests count is lower than the survey's mostly because a test destructures once (`const { Float } = page`) and
+  the scanner counts that line and each later use of the local, but not a title or a comment.
+- **P3-T1-2, `--strings`** (25 places, the worklist for the tasks that rename; titles and sentences are left out, a lone name is kept because
+  `constructor.name === 'IllegalArgumentException'` names a function that gets renamed): `bin/lib/java-signatures.mjs:153` (`Integer`, `Float`, `Long`,
+  `Double`), `:155` (`Enum`), `:156-158` (`IllegalArgumentException`, `IllegalStateException`, `UnsupportedOperationException`, `ClassCastException`,
+  `IndexOutOfBoundsException`, `NumberFormatException`, `ArithmeticException`: the Java names of the signature tables, which stay Java: P2-B),
+  `:1675` (`IllegalArgumentException`), `bin/lib/strict-check.mjs:290` (`Enum.name`), `tests/unit/core/Currency.test.mjs:41-42` (the Java
+  exception names read from the Java output and the constructor's `name`), `tests/unit/core/ExceptionBridges.test.mjs:21-23`,
+  `tests/unit/core/io/HomeXMLHandler.test.mjs:270` and `:324`, `tests/unit/core/model/HomeObjectPropertyNames.test.mjs:39`. No `vm` script or
+  child-process source of the tests holds a bridge name in a code position today. Cost if wrong: a name held in code that builds a string at run
+  time is found only by a test failing, as for plan 2.
+- **P3-T1-3, `toLocaleStringUniversal` and `parseLocalizedNumber`** are not in the table: they keep their names and become private to
+  `DecimalFormat.ts` (P3-A), and nothing outside `core.js` names them (measured). Cost: none.
+- **P3-T1-4, the families.** `formats` has no entry (the formats keep their Java names, P3-A), so `--family formats` is always 0; it stays a
+  family because the plan's conversion order has it. The `Math`, `Boolean` and `System` patches are members, not whole globals, so the object alone
+  is never a bridge reference. `JavaKeyIterator` exists only as an interface of the declaration file (2 references). `Path2DFloat` is in `numbers`
+  (the family of its conversion task) though P3-E moves it to the logic project. Cost: none.
+- **P3-T1-5, collisions.** None of the plain names (`errorClass`, the 11 `*Error` names, `Strings`, `Chars`, `Enums`, `Locales`, `Uuids`,
+  `KeyStrokes`, `Floats`, `Doubles`, `Ints`, `Longs`, `Booleans`, `Angles`, `Rounding`, `FloatPaths`, `HashMapKeys`, `HashMapKeySet`,
+  `HashMapKeyIterator`) is declared by the core, the page, `lib.dom.d.ts`, `lib.webworker.d.ts`, `lib.es5.d.ts` or the ES2015 core, collection and
+  symbol libs, and none is a Firefox global; `Math.sign` is the built-in the patch moves to. `bridgeNameCollisions` reports none and a test keeps it
+  so. Cost if wrong: a flattened name that a later browser declares would shadow or be shadowed in a global script; the test re-reads the libs.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
