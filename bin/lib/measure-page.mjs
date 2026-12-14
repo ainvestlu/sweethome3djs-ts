@@ -375,7 +375,6 @@ async function e2eSection(scratch, port, withNames) {
   const scripts = {
     ...Object.fromEntries(PROJECTS.filter((project) => project.name !== 'logic').map((project) => [`lib/${project.script}`, [{ name: compiledLabel(project), text: read(others[project.name]) }]])),
     'lib/triangulator.min.js': [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }],
-    'lib/graphics2d.min.js': [{ name: 'graphics2d.js', text: read(path.join(SRC, 'graphics2d.js')) }],
     'lib/sweethome3d.min.js': [{ name: COMPILED_LABEL, text: read(compiled) },
       ...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) }))],
   };

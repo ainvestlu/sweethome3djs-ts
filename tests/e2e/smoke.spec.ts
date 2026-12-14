@@ -257,6 +257,37 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
   expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names });
 });
 
+test('the graphics2d classes are globals made by graphics2d.min.js, which keeps their names; sweethome3d.min.js defines none of them; a Graphics2D on a real canvas follows its transform (P3b-T5)', async () => {
+  const found = await page.evaluate(async () => {
+    const text = async (name: string): Promise<string> => (await fetch(`lib/${name}`)).text();
+    const defines = (source: string, name: string): boolean => new RegExp(`(?:function|class|var|let|const)\\s+${name}\\b|[,;{(]${name}=`).test(source);
+    const names = ['Graphics2D', 'FontMetrics', 'Font', 'AbstractAction'];
+    const script = await text('graphics2d.min.js');
+    const application = await text('sweethome3d.min.js');
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const canvas = document.createElement('canvas');
+    canvas.style.font = '10px Arial';
+    document.body.appendChild(canvas);
+    const Graphics2DClass: unknown = read('Graphics2D');
+    const g: unknown = typeof Graphics2DClass === 'function' ? Reflect.construct(Graphics2DClass, [canvas]) : null;
+    const context = canvas.getContext('2d');
+    const call = (name: string, ...args: unknown[]): void => { Reflect.apply(Reflect.get(Object(g), name), g, args); };
+    call('rotate', Math.PI / 2, 10, 0);
+    const matrix = context === null ? [] : [context.getTransform().a, context.getTransform().b, context.getTransform().c, context.getTransform().d, context.getTransform().e, context.getTransform().f].map((v) => Math.round(v * 1e9) / 1e9 + 0);
+    const names2 = names.map((name) => { const value = read(name); return typeof value === 'function' ? value.name : ''; });
+    return {
+      scriptDefines: names.filter((name) => defines(script, name)),
+      applicationDefines: names.filter((name) => defines(application, name)),
+      globals: names.filter((name) => typeof read(name) === 'function'),
+      names: names2,
+      matrix,
+    };
+  });
+  const names = ['Graphics2D', 'FontMetrics', 'Font', 'AbstractAction'];
+  // rotate(pi/2) about (10, 0) is translate(10, 0), rotate, translate(-10, 0): the point (10, 0) stays, (0, 0) goes to (10, -10)
+  expect(found).toEqual({ scriptDefines: names, applicationDefines: [], globals: names, names, matrix: [0, 1, -1, 0, 10, -10] });
+});
+
 // The exception bridges are plain Error classes, built by `errorClass` in the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T2):
 // the `*Error` names are globals of the page and the Java-style names are gone.
 test('the exception bridges are *Error globals made by errorClass; the *Exception names and javaException are gone', async () => {

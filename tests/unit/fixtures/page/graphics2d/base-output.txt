@@ -1,0 +1,247 @@
+# The canvas calls and the values of Graphics2D, FontMetrics and Font (sh3djs/src/graphics2d/) for the scenarios of tests/unit/support/graphics2d-scenarios.mjs (page-code wave, plan 3b, Task 5).
+# Printed once by running those scenarios against the JavaScript at the base, graphics2d.js of bd0730b (`git show bd0730b:sh3djs/src/graphics2d.js`, upstream's file but for the renames of the waves:
+# ruling P3b-E (3)), in the page of the unit-test harness (tests/unit/support/core.mjs) with the stubs 'document', 'getComputedStyle' and 'canvas' of tests/unit/support/browser-stubs.mjs.
+# The file has no Java original (a wrapper of a canvas); what the JDK says about the transform and the clip is in java-output.txt, and the scenarios avoid what the numbered defects of Task 5 changed.
+# Format: "S <group> <scenario>" starts a scenario (the group names the test file that runs it); "call <name> <arguments>" is a call or a property set that the stub's 2D context recorded (a number as
+# JavaScript writes it, text as JSON); "got <what> <value>" is a value a member returned. Each field is separated by a tab.
+# Run: the scenarios run in a fresh page each, after `vm.runInContext(<graphics2d.js of the base>, page)` replaced the page's Graphics2D, FontMetrics, Font and AbstractAction by the base's; print "S" and the lines of `scenario.run(page)`.
+S	graphics2d	the constructor
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+got	color	"rgb(10, 11, 12)"
+got	paint	"rgb(10, 11, 12)"
+got	background	"rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+got	font	"italic bold 12px Arial"
+got	context	true
+got	transform	[1,0,0,1,0,0]
+got	canvas	true
+S	graphics2d	draw and fill of a rectangle, an ellipse, a line and a path with cubic curves
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+call	beginPath
+call	moveTo	1	2
+call	lineTo	31	2
+call	lineTo	31	42
+call	lineTo	1	42
+call	lineTo	1	2
+call	closePath
+call	stroke
+call	beginPath
+call	moveTo	25	11
+call	bezierCurveTo	25	13.761423749153966	20.522847498307932	16	15	16
+call	bezierCurveTo	9.477152501692068	16	5	13.761423749153966	5	11
+call	bezierCurveTo	5	8.238576250846034	9.477152501692068	6	15	6
+call	bezierCurveTo	20.522847498307932	6	25	8.238576250846034	25	11
+call	closePath
+call	fill
+call	beginPath
+call	moveTo	0	1
+call	lineTo	2	3
+call	stroke
+call	beginPath
+call	moveTo	0	0
+call	lineTo	10	0
+call	bezierCurveTo	12	2	14	4	10	10
+call	closePath
+call	moveTo	20	20
+call	lineTo	25	25
+call	fill
+call	beginPath
+call	moveTo	1	2
+call	lineTo	1	42
+call	lineTo	31	42
+call	lineTo	31	2
+call	closePath
+call	fill
+S	graphics2d	clear, fillRect, the text and the images
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+call	clearRect	0	0	300	150
+call	fillRect	1	2	3	4
+call	fillText	"Hello"	5	6
+call	strokeText	"Hello"	7	8
+call	drawImage	{"kind":"image"}	9	10
+call	drawImage	{"kind":"image"}	11	12	13	14
+S	graphics2d	setColor, setPaint with a colour and with a pattern, setAlpha and setFont
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+call	set strokeStyle	"#ff0000"
+call	set fillStyle	"#ff0000"
+got	color	"#ff0000"
+call	set strokeStyle	"#00ff00"
+call	set fillStyle	"#00ff00"
+got	paint	"#00ff00"
+call	createPattern	{"kind":"image"}	"repeat"
+call	set strokeStyle	<pattern>
+call	set fillStyle	<pattern>
+got	paint	"#00ff00"
+call	set globalAlpha	0.5
+got	alpha	0.5
+got	alpha	0.5
+call	set font	"bold 10px Arial"
+got	font	"bold 10px Arial"
+got	color	"#00ff00"
+S	graphics2d	setStroke: every join and cap, a dashed stroke, a plain one and the miter limit
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"miter"
+call	set lineCap	"butt"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"miter"
+call	set lineCap	"round"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"miter"
+call	set lineCap	"square"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"round"
+call	set lineCap	"butt"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"round"
+call	set lineCap	"round"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"round"
+call	set lineCap	"square"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"bevel"
+call	set lineCap	"butt"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"bevel"
+call	set lineCap	"round"
+call	set miterLimit	7
+call	set lineWidth	2.5
+call	setLineDash	[]
+call	set lineJoin	"bevel"
+call	set lineCap	"square"
+call	set miterLimit	7
+call	set lineWidth	3
+call	setLineDash	[4,2,1]
+call	set lineDashOffset	1.5
+call	set lineJoin	"round"
+call	set lineCap	"round"
+call	set miterLimit	10
+call	set lineWidth	1
+call	setLineDash	[]
+call	set lineJoin	"miter"
+call	set lineCap	"square"
+call	set miterLimit	10
+S	graphics2d	translate, scale, rotate about the origin and setTransform: the transform and the canvas calls
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+call	translate	3	4
+got	transform	[1,0,0,1,3,4]
+call	scale	2	0.5
+got	transform	[2,0,0,0.5,3,4]
+call	rotate	0.5
+got	transform	[1.7551651237807455,0.2397127693021015,-0.958851077208406,0.4387912809451864,3,4]
+call	setTransform	1	2	3	4	5	6
+got	transform	[1,2,3,4,5,6]
+call	translate	-1.5	2
+call	rotate	-1.25
+got	transform	[-2.53163149567149,-3.1652937526318077,1.8949517065413923,3.159258688292247,9.5,11]
+got	copy	[-2.53163149567149,-3.1652937526318077,1.8949517065413923,3.159258688292247,9.5,11]
+S	graphics2d	the clip: the page's getClip, clip and setClip, a second clip, setClip with a shape, clipRect and no clip
+call	set imageSmoothingEnabled	true
+call	setTransform	1	0	0	1	0	0
+call	set font	"italic 700 12px Arial"
+got	clip	null
+got	clip	null
+call	save
+call	beginPath
+call	moveTo	1	1
+call	lineTo	11	1
+call	lineTo	11	11
+call	lineTo	1	11
+call	lineTo	1	1
+call	closePath
+call	clip
+got	clip	true
+call	translate	5	5
+call	scale	2	2
+call	setTransform	1	0	0	1	0	0
+call	restore
+got	clip	null
+call	save
+call	beginPath
+call	moveTo	1	1
+call	lineTo	11	1
+call	lineTo	11	11
+call	lineTo	1	11
+call	lineTo	1	1
+call	closePath
+call	clip
+call	beginPath
+call	moveTo	2	2
+call	lineTo	12	2
+call	lineTo	12	12
+call	lineTo	2	12
+call	lineTo	2	2
+call	closePath
+call	clip
+got	clip	2
+call	restore
+call	save
+call	beginPath
+call	moveTo	3	3
+call	lineTo	13	3
+call	lineTo	13	13
+call	lineTo	3	13
+call	lineTo	3	3
+call	closePath
+call	clip
+got	clip	3
+call	restore
+call	save
+call	beginPath
+call	moveTo	4	5
+call	lineTo	10	5
+call	lineTo	10	12
+call	lineTo	4	12
+call	lineTo	4	5
+call	closePath
+call	clip
+got	clip	[4,5,6,7]
+call	restore
+got	clip	null
+S	font	FontMetrics with a browser that tells the height of a font
+got	10px Arial	[9,2,11,[0,-9,24,11],9,[0,-9,6,11],11,2]
+got	12px "Times New Roman"	[11,3,14,[0,-11,28.799999999999997,14],11,[0,-11,7.199999999999999,14],14,3]
+got	0px Arial	[0,0,0,[0,0,0,0],0,[0,0,0,0],0,0]
+S	font	FontMetrics with a browser that does not
+got	10px Arial	[9.085999999999999,2.714,11.799999999999999,[0,-9.085999999999999,24,11.799999999999999],9.085999999999999,[0,-9.085999999999999,6,11.799999999999999],11.799999999999999,2.714]
+got	10px Helvetica	[7.699999999999999,2.3000000000000003,10,[0,-7.699999999999999,24,10],7.699999999999999,[0,-7.699999999999999,6,10],10,2.3000000000000003]
+got	10px Times	[7.699999999999999,2.3000000000000003,10,[0,-7.699999999999999,24,10],7.699999999999999,[0,-7.699999999999999,6,10],10,2.3000000000000003]
+got	10px Serif	[7.699999999999999,2.3000000000000003,10,[0,-7.699999999999999,24,10],7.699999999999999,[0,-7.699999999999999,6,10],10,2.3000000000000003]
+got	20px serif	[18.171999999999997,5.428,23.599999999999998,[0,-18.171999999999997,48,23.599999999999998],18.171999999999997,[0,-18.171999999999997,12,23.599999999999998],23.599999999999998,5.428]
+got	12px "Times New Roman"	[10.9032,3.2568,14.16,[0,-10.9032,28.799999999999997,14.16],10.9032,[0,-10.9032,7.199999999999999,14.16],14.16,3.2568]
+S	font	Font: the descriptors and toString
+got	"bold 12px Arial"	["12px","Arial","700 12px Arial"]
+got	"italic 10px \"Times New Roman\", serif"	["10px","\"Times New Roman\", serif","400 italic 10px \"Times New Roman\", serif"]
+got	"10px sans-serif"	["10px","sans-serif","400 10px sans-serif"]
+got	{"style":"italic","weight":"bold","size":"14px","family":"Verdana"}	["14px","Verdana","700 italic 14px Verdana"]
+got	{"style":"normal","weight":"normal","size":"9.5px","family":"Helvetica Neue"}	["9.5px","\"Helvetica Neue\"","400 9.5px \"Helvetica Neue\""]
+got	{"size":"11px"}	["11px","\"Helvetica Neue\"","400 11px \"Helvetica Neue\""]
+got	{"family":"","weight":""}	["11px","\"Helvetica Neue\"","400 11px \"Helvetica Neue\""]
+got	"nonsense"	["11px","\"Helvetica Neue\"","400 11px \"Helvetica Neue\""]
+got	"oblique 600 8px Arial"	["8px","Arial","600 oblique 8px Arial"]

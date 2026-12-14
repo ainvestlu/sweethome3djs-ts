@@ -59,6 +59,7 @@ const bridgesPath = compiledPath('bridges');
 const zipPath = compiledPath('zip');
 const recorderPath = compiledPath('recorder');
 const corePath = compiledPath('logic');
+const graphics2dPath = compiledPath('graphics2d');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function read(file) {
@@ -111,14 +112,16 @@ function replaceAll(bytes, from, to) {
   return Buffer.concat(parts);
 }
 
-// core.min.js's licence header, from the first file of the bridges project, which keeps core.js's upstream header under one added line:
-// its first line, then the upstream lines (the added line and its separator skipped), 24 lines in all, with core.js's name replaced
-const BRIDGES_HEADER_FILE = 'bridges/Errors.ts';
-function bridgesLicenceHeader() {
-  const file = lines(src(BRIDGES_HEADER_FILE));
-  // the upstream header has one doc line with a trailing space (` * `, between the two copyright lines), which the style gate refuses in a TypeScript file
-  const header = Buffer.concat([file[0], ...file.slice(3, 26)]).toString('latin1').replace(/(Space Mushrooms <info@sweethome3d\.com>\n) \*\n/, '$1 * \n');
-  return replaceAll(Buffer.from(header, 'latin1'), 'core.js', `core.min.js  version ${VERSION}`);
+// The licence header of a minified file whose first source is a converted file, which keeps its upstream header under one added line:
+// its first line, then the upstream lines (the added line and its separator skipped), 24 lines in all, with the upstream file's name replaced
+// (core.min.js's from the first file of the bridges project, graphics2d.min.js's from the first file of the graphics2d project).
+// `trailingSpace`: the upstream header has one doc line with a trailing space (` * `, between the two copyright lines), which the style gate
+// refuses in a TypeScript file, so the converted file has it without the space and the minified file gets it back
+function convertedLicenceHeader(sourceName, upstreamName, minifiedName, trailingSpace) {
+  const file = lines(src(sourceName));
+  let header = Buffer.concat([file[0], ...file.slice(3, 26)]).toString('latin1');
+  if (trailingSpace) header = header.replace(/(Space Mushrooms <info@sweethome3d\.com>\n) \*\n/, '$1 * \n');
+  return replaceAll(Buffer.from(header, 'latin1'), upstreamName, `${minifiedName}  version ${VERSION}`);
 }
 
 // The licence header of a minified file: the first count lines of a source, its name replaced by the minified file's
@@ -177,15 +180,15 @@ fs.mkdirSync(stageLib, { recursive: true });
 const write = (name, ...parts) => fs.writeFileSync(path.join(stageLib, name), Buffer.concat(parts));
 
 // commonLibrariesDistribution
-write('core.min.js', bridgesLicenceHeader(), minify(read(bridgesPath), 'Bridges.js (the compiled bridges project)', true));
+write('core.min.js', convertedLicenceHeader('bridges/Errors.ts', 'core.js', 'core.min.js', true), minify(read(bridgesPath), 'Bridges.js (the compiled bridges project)', true));
 write('triangulator.min.js',
   licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
   minify(src('Triangulator.js'), 'src/Triangulator.js'));
 
 // applicationDistribution
 write('graphics2d.min.js',
-  licenceHeader('graphics2d.js', 24, 'graphics2d.min.js'),
-  minify(src('graphics2d.js'), 'src/graphics2d.js'));
+  convertedLicenceHeader('graphics2d/Graphics2D.ts', 'graphics2d.js', 'graphics2d.min.js', false),
+  minify(read(graphics2dPath), 'Graphics2D.js (the graphics2d project)', true));
 // The zip library alone (sh3djs/tsconfig.zip.json), which the page loads after core.min.js and the recorder's worker imports before recorderworker.min.js
 write('zip.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'zip.min.js'),
@@ -201,11 +204,11 @@ write('recorderworker.min.js',
 const sourceFiles = (project) => projectFiles(ROOT).filter((f) => f.project === project).map((f) => f.path);
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const BUNDLE_PARTS = {
-  // each file of the bridges, zip and recorder projects is a part (carry item 78, P3b-G)
+  // each file of the bridges, zip, recorder and graphics2d projects is a part (carry item 78, P3b-G)
   'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
   'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
-  'lib/graphics2d.min.js': () => [sourcePart('graphics2d.js')],
+  'lib/graphics2d.min.js': () => transpiledParts(ROOT, sourceFiles('graphics2d')),
   'lib/recorderworker.min.js': () => [...transpiledParts(ROOT, sourceFiles('recorder')), ...RECORDER_WORKER_SOURCES.map(sourcePart)],
   'lib/sweethome3d.min.js': () => [
     { name: 'the compiled logic project', text: read(corePath).toString('utf8') },

@@ -1556,8 +1556,8 @@
       "total": 120
     },
     "branches": {
-      "covered": 37,
-      "total": 37
+      "covered": 38,
+      "total": 38
     },
     "functions": {
       "covered": 5,
@@ -1589,8 +1589,8 @@
       "total": 474
     },
     "branches": {
-      "covered": 142,
-      "total": 143
+      "covered": 144,
+      "total": 145
     },
     "functions": {
       "covered": 29,
@@ -1853,8 +1853,8 @@
       "total": 113
     },
     "branches": {
-      "covered": 17,
-      "total": 17
+      "covered": 18,
+      "total": 18
     },
     "functions": {
       "covered": 5,
@@ -7384,6 +7384,138 @@
     "emitted": {
       "superReturn": 0,
       "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/graphics2d/AbstractAction.ts": {
+    "lines": {
+      "covered": 288,
+      "total": 288
+    },
+    "branches": {
+      "covered": 34,
+      "total": 34
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/graphics2d/Font.ts": {
+    "lines": {
+      "covered": 109,
+      "total": 109
+    },
+    "branches": {
+      "covered": 13,
+      "total": 13
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/graphics2d/FontMetrics.ts": {
+    "lines": {
+      "covered": 142,
+      "total": 142
+    },
+    "branches": {
+      "covered": 18,
+      "total": 18
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/graphics2d/Graphics2D.ts": {
+    "lines": {
+      "covered": 428,
+      "total": 428
+    },
+    "branches": {
+      "covered": 59,
+      "total": 59
+    },
+    "functions": {
+      "covered": 34,
+      "total": 34
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,

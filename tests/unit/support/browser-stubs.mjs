@@ -35,6 +35,18 @@
 //                   neighbour, replace the canvas's: the canvases ImageTools draws on are new) and getImageData (the Uint8ClampedArray of RGBA pixels the browser gives, alpha rounded to 255);
 //                   toDataURL(type) answers "data:<image/png, image/jpeg or image/webp; any other type is png>;base64,<n>" and keeps the pixels of that URL (jpeg has no alpha: it flattens
 //                   the pixels on black). An Image loads asynchronously (a microtask) the URLs toDataURL made: `width`, `height` and the "load" event, "error" for any other URL
+//                   `document.body` (appendChild: an element appended is attached), and `document.createElement("span")`, an element with a `style` (see 'getComputedStyle')
+//   'getComputedStyle' tests/unit/page/Font.test.mjs and Graphics2D.test.mjs and the fidelity cases of tests/unit/support/stub-fidelity-cases.cjs (needs 'document'): `window.getComputedStyle(element)` and the `style`
+//                   of an element (a span, or a canvas of the 'canvas' stub). The style takes the font shorthand and fontStyle, fontWeight, fontSize, fontFamily, color and display; the forms of the
+//                   editor's own fonts are understood (normal, italic and oblique, normal, bold and 100 to 900, a size in px, a family list), anything else is ignored as an invalid value is (the browser
+//                   accepts more: em sizes, small-caps, a line height). A detached element computes to empty texts, as Chromium's does; an attached one computes fontStyle, fontWeight (400 for normal,
+//                   700 for bold), fontSize, fontFamily (a name with a space quoted), the font shorthand ("italic 700 12px Arial": the style and the weight left out when normal), color as "rgb(r, g, b)"
+//                   and the default background. The defaults of an element with no font (16px, Times New Roman) are the browser's default font, which the editor's own style sheet changes, so they are not stubbed
+//   'canvas' (continued) the 2D context records its calls and state changes in `calls` (a method as [name, ...arguments], a property as ["set <name>", value]; measureText and getTransform are not recorded),
+//                   keeps the matrix of the canvas specification (translate, scale, rotate, transform and setTransform, arguments that are not finite ignoring the call; `getTransform()` gives { a, b, c, d, e, f }),
+//                   saves and restores its state (the matrix and the properties), keeps the properties as the browser does (font, fillStyle, strokeStyle, lineWidth, lineDashOffset, lineJoin, lineCap, miterLimit,
+//                   globalAlpha, imageSmoothingEnabled: an invalid value is ignored; a colour is kept as written, where the browser writes "#rrggbb"), and measures text (`measureText`: a width of 0.6 of the size per
+//                   character and a font ascent and descent of 0.9 and 0.2 of the size, rounded up: the browser's depend on its fonts, only their relations are the same). The 2D context's `canvas` is its canvas
 //   'blob'          tests/unit/page/LocalURLContent.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: `Blob`, `URL.createObjectURL` and `atob`, which are Node's own
 //                   (a Blob is cloneable and has size, type and arrayBuffer() as the browser's; Node's object URLs read `blob:nodedata:<uuid>` where Chromium's read
 //                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsDataURL(blob)` sets `result` to
@@ -281,17 +293,232 @@ function parseColor(text) {
   return rgb === null ? null : [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), rgb[4] === undefined ? 255 : Math.round(Number(rgb[4]) * 255)];
 }
 
-// The `document.createElement("canvas")` and `Image` of the 'canvas' stub (see the header)
-function canvasStubs(context) {
-  const decoded = new Map();
+// The font of a CSS `font` shorthand or of a canvas's `font`, in the forms the editor writes: `[style] [weight] <size>px <family list>` with a style of normal, italic or oblique and a weight of
+// normal, bold or 100 to 900 (anything else is an invalid font, which the browser ignores, and so does this); { style, weight, size, family } with the weight as the computed style gives it
+// (400 and 700), or null
+function parseFont(text) {
+  const match = /^\s*((?:(?:normal|italic|oblique|bold|[1-9]00)\s+)*)(\d+(?:\.\d+)?px)\s+(\S.*?)\s*$/.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const font = { style: 'normal', weight: '400', size: match[2], family: normalizeFamily(match[3]) };
+  for (const token of match[1].split(/\s+/).filter((part) => part !== '')) {
+    if (token === 'italic' || token === 'oblique') {
+      font.style = token;
+    } else if (token !== 'normal') {
+      font.weight = token === 'bold' ? '700' : token;
+    }
+  }
+  return font;
+}
+
+// A font family list as the computed style writes it: the names separated by ", ", a name with a space in quotes
+function normalizeFamily(text) {
+  return text.split(',').map((name) => name.trim().replace(/^(["'])(.*)\1$/, '$2')).map((name) => (/\s/.test(name) ? `"${name}"` : name)).join(', ');
+}
+
+// What a CSS colour of the forms the editor writes ("#rrggbb", "rgb(r, g, b)") computes to, or null
+function computedColor(text) {
+  const color = parseColor(text);
+  return color === null || color[3] !== 255 ? null : `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+}
+
+// The default background of a computed style (Chromium: the shorthand's initial values, as the `background` of every element that sets none)
+const DEFAULT_BACKGROUND = 'rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box';
+
+// The `style` of an element of the 'getComputedStyle' stub: the longhands the editor writes (a value the browser would not accept is ignored)
+class StyleDeclaration {
+  constructor() {
+    this.values = { fontStyle: '', fontWeight: '', fontSize: '', fontFamily: '', color: '', display: '' };
+  }
+
+  get font() {
+    const { fontStyle, fontWeight, fontSize, fontFamily } = this.values;
+    return fontSize === '' ? '' : [fontStyle !== '' ? fontStyle : null, fontWeight !== '' ? fontWeight : null, fontSize, fontFamily].filter((part) => part !== null).join(' ');
+  }
+
+  set font(text) {
+    if (text === '') {
+      Object.assign(this.values, { fontStyle: '', fontWeight: '', fontSize: '', fontFamily: '' });
+      return;
+    }
+    const font = parseFont(text);
+    if (font !== null) {
+      Object.assign(this.values, { fontStyle: font.style, fontWeight: font.weight, fontSize: font.size, fontFamily: font.family });
+    }
+  }
+
+  set(name, text, valid) {
+    if (text === '' || valid(text)) {
+      this.values[name] = text;
+    }
+  }
+
+  get fontStyle() { return this.values.fontStyle; }
+  set fontStyle(text) { this.set('fontStyle', text, (value) => ['normal', 'italic', 'oblique'].includes(value)); }
+  get fontWeight() { return this.values.fontWeight; }
+  set fontWeight(text) { this.set('fontWeight', text, (value) => value === 'normal' || value === 'bold' || /^[1-9]00$/.test(value)); }
+  get fontSize() { return this.values.fontSize; }
+  set fontSize(text) { this.set('fontSize', text, (value) => /^\d+(?:\.\d+)?px$/.test(value)); }
+  get fontFamily() { return this.values.fontFamily; }
+  set fontFamily(text) { this.set('fontFamily', text, (value) => value.trim() !== ''); }
+  get color() { return this.values.color; }
+  set color(text) { this.set('color', text, (value) => computedColor(value) !== null); }
+  get display() { return this.values.display; }
+  set display(text) { this.set('display', text, (value) => ['none', 'block', 'inline'].includes(value)); }
+}
+
+// The computed style of an element of the 'getComputedStyle' stub: empty texts for a detached element, as Chromium gives
+function computedStyleOf(element) {
+  if (element.attached !== true) {
+    return { font: '', color: '', background: '', fontSize: '', fontFamily: '', fontStyle: '', fontWeight: '' };
+  }
+  const { values } = element.style;
+  const fontStyle = values.fontStyle === '' ? 'normal' : values.fontStyle;
+  const fontWeight = values.fontWeight === '' || values.fontWeight === 'normal' ? '400' : values.fontWeight === 'bold' ? '700' : values.fontWeight;
+  if (values.fontSize === '' || values.fontFamily === '') {
+    throw new Error('stub getComputedStyle: the font of the element is the default font of the page, which is not stubbed: give it a size and a family');
+  }
+  const { fontSize } = values;
+  const fontFamily = normalizeFamily(values.fontFamily);
+  const font = [fontStyle !== 'normal' ? fontStyle : null, fontWeight !== '400' ? fontWeight : null, fontSize, fontFamily].filter((part) => part !== null).join(' ');
+  return { font, color: values.color === '' ? 'rgb(0, 0, 0)' : computedColor(values.color), background: DEFAULT_BACKGROUND, fontSize, fontFamily, fontStyle, fontWeight };
+}
+
+// The font of a canvas's context as the browser writes it back ("italic bold 12px Arial": a weight of 400 left out, 700 as bold)
+function canvasFontOf(font) {
+  const weight = font.weight === '400' ? null : font.weight === '700' ? 'bold' : font.weight;
+  return [font.style !== 'normal' ? font.style : null, weight, font.size, font.family].filter((part) => part !== null).join(' ');
+}
+
+// The 2D context of a canvas of the 'canvas' stub: pixels for fillRect, drawImage and getImageData, and the state, the matrix and the recorded calls of Graphics2D (see the header)
+function context2DClass(context) {
   const bytes = (length) => new (vm.runInContext('Uint8ClampedArray', context))(length);
+  const finite = (...values) => values.every((value) => Number.isFinite(value));
+  // the properties of the state and how the browser keeps each: the value it accepts, or undefined for one it ignores
+  const PROPERTIES = {
+    font: (value) => {
+      const font = parseFont(String(value));
+      return font === null ? undefined : canvasFontOf(font);
+    },
+    fillStyle: (value) => (typeof value !== 'string' ? value : parseColor(value) === null ? undefined : value),
+    strokeStyle: (value) => (typeof value !== 'string' ? value : parseColor(value) === null ? undefined : value),
+    lineWidth: (value) => (Number.isFinite(value) && value > 0 ? value : undefined),
+    lineDashOffset: (value) => (Number.isFinite(value) ? value : undefined),
+    lineJoin: (value) => (['bevel', 'round', 'miter'].includes(value) ? value : undefined),
+    lineCap: (value) => (['butt', 'round', 'square'].includes(value) ? value : undefined),
+    miterLimit: (value) => (Number.isFinite(value) && value > 0 ? value : undefined),
+    globalAlpha: (value) => (Number.isFinite(value) && value >= 0 && value <= 1 ? value : undefined),
+    imageSmoothingEnabled: (value) => Boolean(value),
+  };
   class Context2D {
     constructor(canvas) {
       this.canvas = canvas;
-      this.fillStyle = '#000000';
+      this.calls = [];
+      this.state = { font: '10px sans-serif', fillStyle: '#000000', strokeStyle: '#000000', lineWidth: 1, lineDashOffset: 0, lineJoin: 'miter', lineCap: 'butt', miterLimit: 10, globalAlpha: 1, imageSmoothingEnabled: true,
+        matrix: [1, 0, 0, 1, 0, 0], lineDash: [] };
+      this.saved = [];
+    }
+
+    record(...call) {
+      this.calls.push(call);
+    }
+
+    save() {
+      this.record('save');
+      this.saved.push({ ...this.state, matrix: [...this.state.matrix], lineDash: [...this.state.lineDash] });
+    }
+
+    restore() {
+      this.record('restore');
+      const state = this.saved.pop();
+      if (state !== undefined) {
+        this.state = state;
+      }
+    }
+
+    getTransform() {
+      const [a, b, c, d, e, f] = this.state.matrix;
+      return { a, b, c, d, e, f };
+    }
+
+    setTransform(a, b, c, d, e, f) {
+      this.record('setTransform', a, b, c, d, e, f);
+      if (finite(a, b, c, d, e, f)) {
+        this.state.matrix = [a, b, c, d, e, f];
+      }
+    }
+
+    transform(a2, b2, c2, d2, e2, f2) {
+      this.record('transform', a2, b2, c2, d2, e2, f2);
+      if (finite(a2, b2, c2, d2, e2, f2)) {
+        const [a, b, c, d, e, f] = this.state.matrix;
+        this.state.matrix = [a * a2 + c * b2, b * a2 + d * b2, a * c2 + c * d2, b * c2 + d * d2, a * e2 + c * f2 + e, b * e2 + d * f2 + f];
+      }
+    }
+
+    translate(x, y) {
+      this.record('translate', x, y);
+      if (finite(x, y)) {
+        const [a, b, c, d, e, f] = this.state.matrix;
+        this.state.matrix = [a, b, c, d, a * x + c * y + e, b * x + d * y + f];
+      }
+    }
+
+    scale(x, y) {
+      this.record('scale', x, y);
+      if (finite(x, y)) {
+        const [a, b, c, d, e, f] = this.state.matrix;
+        this.state.matrix = [a * x, b * x, c * y, d * y, e, f];
+      }
+    }
+
+    rotate(angle) {
+      this.record('rotate', angle);
+      if (finite(angle)) {
+        const [a, b, c, d, e, f] = this.state.matrix;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        this.state.matrix = [a * cos + c * sin, b * cos + d * sin, c * cos - a * sin, d * cos - b * sin, e, f];
+      }
+    }
+
+    setLineDash(segments) {
+      this.record('setLineDash', [...segments]);
+      if (finite(...segments) && segments.every((segment) => segment >= 0)) {
+        this.state.lineDash = segments.length % 2 === 0 ? [...segments] : [...segments, ...segments];
+      }
+    }
+
+    getLineDash() {
+      return [...this.state.lineDash];
+    }
+
+    beginPath() { this.record('beginPath'); }
+    closePath() { this.record('closePath'); }
+    moveTo(x, y) { this.record('moveTo', x, y); }
+    lineTo(x, y) { this.record('lineTo', x, y); }
+    quadraticCurveTo(x1, y1, x2, y2) { this.record('quadraticCurveTo', x1, y1, x2, y2); }
+    bezierCurveTo(x1, y1, x2, y2, x3, y3) { this.record('bezierCurveTo', x1, y1, x2, y2, x3, y3); }
+    stroke() { this.record('stroke'); }
+    fill() { this.record('fill'); }
+    clip() { this.record('clip'); }
+    clearRect(x, y, width, height) { this.record('clearRect', x, y, width, height); }
+    strokeText(text, x, y) { this.record('strokeText', text, x, y); }
+    fillText(text, x, y) { this.record('fillText', text, x, y); }
+
+    createPattern(image, repetition) {
+      this.record('createPattern', image, repetition);
+      return { pattern: true, image, repetition };
+    }
+
+    measureText(text) {
+      const size = Number.parseFloat(parseFont(this.state.font).size);
+      return { width: text.length * size * 0.6, fontBoundingBoxAscent: Math.ceil(size * 0.9), fontBoundingBoxDescent: Math.ceil(size * 0.2) };
     }
 
     fillRect(x, y, width, height) {
+      this.record('fillRect', x, y, width, height);
       const color = parseColor(this.fillStyle);
       if (color === null) {
         throw new Error(`stub canvas: no colour in fillStyle ${this.fillStyle}`);
@@ -305,15 +532,18 @@ function canvasStubs(context) {
     }
 
     drawImage(image, x, y, width, height) {
+      this.record('drawImage', image, ...[x, y, width, height].filter((value) => value !== undefined));
       const source = image.decoded;
       if (source === undefined) {
         return;
       }
       const { canvas } = this;
-      for (let row = Math.max(0, y); row < Math.min(canvas.height, y + height); row++) {
-        for (let column = Math.max(0, x); column < Math.min(canvas.width, x + width); column++) {
-          const sourceRow = Math.floor(((row - y) * source.height) / height);
-          const sourceColumn = Math.floor(((column - x) * source.width) / width);
+      const targetWidth = width ?? source.width;
+      const targetHeight = height ?? source.height;
+      for (let row = Math.max(0, y); row < Math.min(canvas.height, y + targetHeight); row++) {
+        for (let column = Math.max(0, x); column < Math.min(canvas.width, x + targetWidth); column++) {
+          const sourceRow = Math.floor(((row - y) * source.height) / targetHeight);
+          const sourceColumn = Math.floor(((column - x) * source.width) / targetWidth);
           canvas.pixels.set(source.pixels.subarray((sourceRow * source.width + sourceColumn) * 4, (sourceRow * source.width + sourceColumn) * 4 + 4), (row * canvas.width + column) * 4);
         }
       }
@@ -333,10 +563,33 @@ function canvasStubs(context) {
       return { width, height, data };
     }
   }
+  for (const [name, accept] of Object.entries(PROPERTIES)) {
+    Object.defineProperty(Context2D.prototype, name, {
+      get() {
+        return this.state[name];
+      },
+      set(value) {
+        this.record(`set ${name}`, value);
+        const accepted = accept(value);
+        if (accepted !== undefined) {
+          this.state[name] = accepted;
+        }
+      },
+    });
+  }
+  return Context2D;
+}
+
+// The `document.createElement("canvas")` and `Image` of the 'canvas' stub (see the header)
+function canvasStubs(context) {
+  const decoded = new Map();
+  const bytes = (length) => new (vm.runInContext('Uint8ClampedArray', context))(length);
+  const Context2D = context2DClass(context);
   class Canvas {
     constructor() {
       this.widthValue = 300;
       this.heightValue = 150;
+      this.style = new StyleDeclaration();
       this.clear();
     }
 
@@ -416,12 +669,7 @@ function canvasStubs(context) {
     }
   }
   context.Image = StubImage;
-  context.document.createElement = (name) => {
-    if (name !== 'canvas') {
-      throw new Error(`stub document: createElement(${name}): only "canvas" is stubbed`);
-    }
-    return new Canvas();
-  };
+  context.document.elements.canvas = () => new Canvas();
 }
 
 // The 'blob' stub: Node's Blob and URL.createObjectURL, and a FileReader (see the header)
@@ -650,7 +898,32 @@ const STUBS = {
       },
       ready: vm.runInContext('Promise.resolve()', context),
     };
-    context.document = { getElementsByTagName: (name) => (name === 'script' ? scripts : []), fonts };
+    // the elements document.createElement makes: a span here, a canvas with the 'canvas' stub (an element has a `style`; one appended to the body is attached)
+    const elements = { span: () => ({ style: new StyleDeclaration(), attached: false }) };
+    const body = {
+      appendChild(node) {
+        node.attached = true;
+        return node;
+      },
+    };
+    context.document = {
+      getElementsByTagName: (name) => (name === 'script' ? scripts : []),
+      fonts,
+      body,
+      elements,
+      createElement(name) {
+        if (!Object.hasOwn(elements, name)) {
+          throw new Error(`stub document: createElement(${name}): only ${Object.keys(elements).map((known) => `"${known}"`).join(' and ')} are stubbed`);
+        }
+        return elements[name]();
+      },
+    };
+  },
+  getComputedStyle(context) {
+    if (context.document === undefined) {
+      throw new Error("unit-test harness: the 'getComputedStyle' stub needs the 'document' stub before it");
+    }
+    context.getComputedStyle = computedStyleOf;
   },
   canvas(context) {
     if (context.document === undefined) {
@@ -698,7 +971,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'canvas', 'blob', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'clock'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'getComputedStyle', 'canvas', 'blob', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global

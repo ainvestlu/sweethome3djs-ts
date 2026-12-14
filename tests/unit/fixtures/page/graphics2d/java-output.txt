@@ -1,0 +1,351 @@
+# // Prints the data of tests/unit/fixtures/page/graphics2d/java-output.txt, whose "#" lines are this program (page-code wave, plan 3b, Task 5):
+# // what OpenJDK 21 gives for the JDK classes the files of src/graphics2d/ stand for. There is no Java original of the JS edition's Graphics2D (a wrapper of a canvas) nor of its
+# // AbstractAction (adapted from javax.swing.AbstractAction), so the reference is the JDK itself. Doubles are printed as Double.doubleToRawLongBits, in hex. Four kinds of line, one per call:
+# //   T <sequence> <step> <call> <matrix>   the transform of the Graphics2D of a BufferedImage after the call: scaleX shearY shearX scaleY translateX translateY (m00 m10 m01 m11 m02 m12)
+# //   C <sequence> <step> <call> <result>   Graphics2D.clip, setClip and getClip (the bounds x y width height of getClip(), or null), after translate, scale and setTransform
+# //   A <sequence> <step> <call> <result> <events>  javax.swing.AbstractAction: the call's result (a value is s:<string>, i:<Integer>, b:<Boolean> or null) and the events its
+# //                                         PropertyChangeListeners L1 and L2 received, ";"-joined, each <listener>:<property>:<old>:<new>:<action when the source is the action>
+# //   K <constant> <value>                  the javax.swing.Action key constants
+# // A call is replayed by the tests from this very text (the JS edition's Graphics2D and AbstractAction run the same calls).
+# // Run: sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java; (sed -n '/^#/p' java-output.txt; java Probe.java) > java-output.new && mv java-output.new java-output.txt
+# import java.awt.Graphics2D;
+# import java.awt.geom.AffineTransform;
+# import java.awt.image.BufferedImage;
+# import java.beans.PropertyChangeEvent;
+# import java.beans.PropertyChangeListener;
+# import java.util.ArrayList;
+# import java.util.Arrays;
+# import java.util.List;
+# import javax.swing.AbstractAction;
+# import javax.swing.Action;
+#
+# public class Probe {
+#   // The graphics of a BufferedImage is a SunGraphics2D, whose transform is the state a Graphics2D keeps
+#   static String bits(double v) {
+#     return String.format("%016x", Double.doubleToRawLongBits(v));
+#   }
+#
+#   static String matrix(AffineTransform t) {
+#     return bits(t.getScaleX()) + " " + bits(t.getShearY()) + " " + bits(t.getShearX()) + " " + bits(t.getScaleY()) + " " + bits(t.getTranslateX()) + " " + bits(t.getTranslateY());
+#   }
+#
+#   static double d(String s) {
+#     return Double.parseDouble(s);
+#   }
+#
+#   static void transforms() {
+#     String[][] sequences = {
+#       {"translate 3 4", "scale 2 0.5", "translate -1.5 2"},
+#       {"rotate 0.5", "rotate -1.25", "scale 3 3"},
+#       {"rotate 0.5 10 20", "rotate 0.5 -3.5 7.25"},
+#       {"rotate 0.7 3 0", "rotate 0.7 0 3", "rotate 0.7 0 0"},
+#       {"rotate 1.5707963267948966", "rotate 3.141592653589793 5 -5", "rotate 4.71238898038469 1 1"},
+#       {"shear 0.5 0.25", "shear -0.75 1.5"},
+#       {"scale 2 3", "shear 0.5 0", "shear 0 0.5", "translate 1 1"},
+#       {"transform 1 2 3 4 5 6", "transform 0 1 -1 0 7 8"},
+#       {"translate 5 5", "setTransform 2 0 0 2 1 1", "rotate 0.25", "scale 1.5 1.5", "setTransform 1 0 0 1 0 0"},
+#       {"translate 10 20", "rotate -0.3 100 50", "scale 0.5 2", "shear -0.1 0.2", "transform 1 0.5 0.25 1 3 4", "setTransform 1 0 0 1 0 0"},
+#     };
+#     for (int s = 0; s < sequences.length; s++) {
+#       BufferedImage image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+#       Graphics2D g = image.createGraphics();
+#       for (int i = 0; i < sequences[s].length; i++) {
+#         String[] op = sequences[s][i].split(" ");
+#         if (op[0].equals("translate")) g.translate(d(op[1]), d(op[2]));
+#         else if (op[0].equals("rotate") && op.length == 2) g.rotate(d(op[1]));
+#         else if (op[0].equals("rotate")) g.rotate(d(op[1]), d(op[2]), d(op[3]));
+#         else if (op[0].equals("scale")) g.scale(d(op[1]), d(op[2]));
+#         else if (op[0].equals("shear")) g.shear(d(op[1]), d(op[2]));
+#         else {
+#           AffineTransform t = new AffineTransform(d(op[1]), d(op[2]), d(op[3]), d(op[4]), d(op[5]), d(op[6]));
+#           if (op[0].equals("transform")) g.transform(t); else g.setTransform(t);
+#         }
+#         System.out.println("T\t" + s + "\t" + i + "\t" + sequences[s][i] + "\t" + matrix(g.getTransform()));
+#       }
+#       g.dispose();
+#     }
+#   }
+#
+#   // Graphics2D.getClip, clip and setClip of a BufferedImage's graphics, with rectangle clips (a clip is shown as the bounds of getClip())
+#   static void clips() {
+#     String[][] sequences = {
+#       {"getClip"},
+#       {"clip 0 0 10 10", "getClip"},
+#       {"clip 0 0 10 10", "clip 5 5 10 10", "getClip"},
+#       {"clip 0 0 10 10", "setClip null", "getClip"},
+#       {"clip 0 0 10 10", "setClip 20 20 5 5", "getClip"},
+#       {"clip 0 0 10 10", "translate 5 5", "getClip", "scale 2 2", "getClip"},
+#       {"getClip", "clip 2 2 6 6", "translate 3 3", "scale 0.5 0.5", "setTransform 1 0 0 1 0 0", "setClip null", "getClip"},
+#       {"clip 0 0 10 10", "getClip", "clip 2 2 6 6", "setClip 0 0 10 10", "getClip"},
+#     };
+#     for (int s = 0; s < sequences.length; s++) {
+#       BufferedImage image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+#       Graphics2D g = image.createGraphics();
+#       for (int i = 0; i < sequences[s].length; i++) {
+#         String[] op = sequences[s][i].split(" ");
+#         String result = "";
+#         if (op[0].equals("clip")) g.clip(new java.awt.geom.Rectangle2D.Double(d(op[1]), d(op[2]), d(op[3]), d(op[4])));
+#         else if (op[0].equals("setClip") && op[1].equals("null")) g.setClip(null);
+#         else if (op[0].equals("setClip")) g.setClip(new java.awt.geom.Rectangle2D.Double(d(op[1]), d(op[2]), d(op[3]), d(op[4])));
+#         else if (op[0].equals("translate")) g.translate(d(op[1]), d(op[2]));
+#         else if (op[0].equals("scale")) g.scale(d(op[1]), d(op[2]));
+#         else if (op[0].equals("setTransform")) g.setTransform(new AffineTransform(d(op[1]), d(op[2]), d(op[3]), d(op[4]), d(op[5]), d(op[6])));
+#         else {
+#           java.awt.Shape clip = g.getClip();
+#           if (clip == null) result = "null";
+#           else {
+#             java.awt.geom.Rectangle2D b = clip.getBounds2D();
+#             result = b.getX() + " " + b.getY() + " " + b.getWidth() + " " + b.getHeight();
+#           }
+#         }
+#         System.out.println("C\t" + s + "\t" + i + "\t" + sequences[s][i] + "\t" + result);
+#       }
+#       g.dispose();
+#     }
+#   }
+#
+#   static String value(Object v) {
+#     if (v == null) return "null";
+#     if (v instanceof String) return "s:" + v;
+#     if (v instanceof Integer) return "i:" + v;
+#     if (v instanceof Boolean) return "b:" + v;
+#     return "?:" + v;
+#   }
+#
+#   static Object parse(String s) {
+#     if (s.equals("null")) return null;
+#     String rest = s.substring(2);
+#     if (s.startsWith("s:")) return rest;
+#     if (s.startsWith("i:")) return Integer.valueOf(rest);
+#     return Boolean.valueOf(rest);
+#   }
+#
+#   static StringBuilder events = new StringBuilder();
+#
+#   static PropertyChangeListener listener(String name, AbstractAction action) {
+#     return new PropertyChangeListener() {
+#       public void propertyChange(PropertyChangeEvent ev) {
+#         events.append(events.length() == 0 ? "" : ";").append(name).append(":").append(ev.getPropertyName()).append(":").append(value(ev.getOldValue())).append(":").append(value(ev.getNewValue())).append(":").append(ev.getSource() == action ? "action" : "other");
+#       }
+#     };
+#   }
+#
+#   static void actions() {
+#     String[][] sequences = {
+#       {"keys", "get Name", "put Name s:Open", "put ShortDescription s:tip", "get Name", "keys", "put Name null", "get Name", "keys", "put SmallIcon i:3", "put ShortDescription null", "put SmallIcon null", "keys", "put Name null", "keys"},
+#       {"add L1", "put Name s:Open", "put Name s:Open", "put Name s:Save", "put Name null", "put Name null", "put Count i:2", "put Count i:2", "put Count i:3", "put Flag b:false", "put Flag b:false", "put Flag b:true"},
+#       {"isEnabled", "get enabled", "add L1", "setEnabled b:false", "setEnabled b:false", "isEnabled", "setEnabled b:true", "put enabled b:false", "get enabled", "put enabled b:false", "put enabled b:true", "isEnabled", "put enabled null", "get enabled", "put enabled i:1", "put enabled s:true", "isEnabled", "setEnabled b:true", "keys"},
+#       {"listeners", "add L1", "add L2", "listeners", "put Name s:a", "remove L1", "listeners", "put Name s:b", "remove L2", "listeners", "remove L2", "put Name s:c"},
+#       {"add L1", "put k b:true", "put k i:1", "put k s:1", "put k i:1", "put k i:0", "put k b:false", "put k s:", "put k i:0", "put k s:0"},
+#       {"get toString", "get constructor", "put toString s:x", "get toString", "keys"},
+#       {"put a s:1", "put b s:1", "put c s:1", "put d s:1", "put e s:1", "put f s:1", "put g s:1", "put h s:1", "keys", "put i s:1", "keys", "put j s:1", "keys"},
+#     };
+#     for (int s = 0; s < sequences.length; s++) {
+#       final AbstractAction[] holder = new AbstractAction[1];
+#       AbstractAction action = new AbstractAction() {
+#         public void actionPerformed(java.awt.event.ActionEvent ev) {
+#         }
+#       };
+#       holder[0] = action;
+#       java.util.Map<String, PropertyChangeListener> known = new java.util.LinkedHashMap<>();
+#       known.put("L1", listener("L1", action));
+#       known.put("L2", listener("L2", action));
+#       for (int i = 0; i < sequences[s].length; i++) {
+#         String[] op = sequences[s][i].split(" ");
+#         events.setLength(0);
+#         String result = "";
+#         if (op[0].equals("keys")) {
+#           Object[] keys = action.getKeys();
+#           result = keys == null ? "null" : Arrays.toString(keys);
+#         } else if (op[0].equals("get")) {
+#           result = value(action.getValue(op[1].intern()));
+#         } else if (op[0].equals("put")) {
+#           action.putValue(op[1].intern(), parse(op[2]));
+#         } else if (op[0].equals("isEnabled")) {
+#           result = "" + action.isEnabled();
+#         } else if (op[0].equals("setEnabled")) {
+#           action.setEnabled((Boolean) parse(op[1]));
+#         } else if (op[0].equals("add")) {
+#           action.addPropertyChangeListener(known.get(op[1]));
+#         } else if (op[0].equals("remove")) {
+#           action.removePropertyChangeListener(known.get(op[1]));
+#         } else if (op[0].equals("listeners")) {
+#           PropertyChangeListener[] ls = action.getPropertyChangeListeners();
+#           List<String> names = new ArrayList<>();
+#           for (PropertyChangeListener l : ls) for (java.util.Map.Entry<String, PropertyChangeListener> e : known.entrySet()) if (e.getValue() == l) names.add(e.getKey());
+#           result = ls.length + " " + names;
+#         }
+#         System.out.println("A\t" + s + "\t" + i + "\t" + sequences[s][i] + "\t" + result + "\t" + events);
+#       }
+#     }
+#     String[] names = {"DEFAULT", "NAME", "SHORT_DESCRIPTION", "LONG_DESCRIPTION", "SMALL_ICON", "ACTION_COMMAND_KEY", "ACCELERATOR_KEY", "MNEMONIC_KEY", "SELECTED_KEY", "DISPLAYED_MNEMONIC_INDEX_KEY", "LARGE_ICON_KEY"};
+#     String[] values = {Action.DEFAULT, Action.NAME, Action.SHORT_DESCRIPTION, Action.LONG_DESCRIPTION, Action.SMALL_ICON, Action.ACTION_COMMAND_KEY, Action.ACCELERATOR_KEY, Action.MNEMONIC_KEY, Action.SELECTED_KEY, Action.DISPLAYED_MNEMONIC_INDEX_KEY, Action.LARGE_ICON_KEY};
+#     for (int i = 0; i < names.length; i++) System.out.println("K\t" + names[i] + "\t" + values[i]);
+#   }
+#
+#   public static void main(String[] args) {
+#     System.setProperty("java.awt.headless", "true");
+#     transforms();
+#     clips();
+#     actions();
+#   }
+# }
+T	0	0	translate 3 4	3ff0000000000000 0000000000000000 0000000000000000 3ff0000000000000 4008000000000000 4010000000000000
+T	0	1	scale 2 0.5	4000000000000000 0000000000000000 0000000000000000 3fe0000000000000 4008000000000000 4010000000000000
+T	0	2	translate -1.5 2	4000000000000000 0000000000000000 0000000000000000 3fe0000000000000 0000000000000000 4014000000000000
+T	1	0	rotate 0.5	3fec1528065b7d50 3fdeaee8744b05f0 bfdeaee8744b05f0 3fec1528065b7d50 0000000000000000 0000000000000000
+T	1	1	rotate -1.25	3fe769fec655211f bfe5cffc16bf8f0e 3fe5cffc16bf8f0e 3fe769fec655211f 0000000000000000 0000000000000000
+T	1	2	scale 3 3	40018f7f14bfd8d7 c0005bfd110fab4a 40005bfd110fab4a 40018f7f14bfd8d7 0000000000000000 0000000000000000
+T	2	0	rotate 0.5 10 20	3fec1528065b7d50 3fdeaee8744b05f0 bfdeaee8744b05f0 3fec1528065b7d50 4025a01844b5b564 c002c46ab1273a00
+T	2	1	rotate 0.5 -3.5 7.25	3fe14a280fb5068c 3feaed548f090cee bfeaed548f090cee 3fe14a280fb5068c 40288399ed3865ec 3ff5dd53105b2bf4
+T	3	0	rotate 0.7 3 0	3fe87996529f9d93 3fe49d6e694619b8 bfe49d6e694619b8 3fe87996529f9d93 3fe6933d08212748 bffeec259de92694
+T	3	1	rotate 0.7 0 3	3fc5c17bbc13570e 3fef88cddf44e103 bfef88cddf44e103 3fc5c17bbc13570e 3ffbaaadb50ebe94 bfc2f2944407d6e8
+T	3	2	rotate 0.7 0 0	bfe027b304989ec8 3feb9f693feb72fe bfeb9f693feb72fe bfe027b304989ec8 3ffbaaadb50ebe94 bfc2f2944407d6e8
+T	4	0	rotate 1.5707963267948966	0000000000000000 3ff0000000000000 bff0000000000000 8000000000000000 0000000000000000 0000000000000000
+T	4	1	rotate 3.141592653589793 5 -5	8000000000000000 bff0000000000000 3ff0000000000000 0000000000000000 4024000000000000 4024000000000000
+T	4	2	rotate 4.71238898038469 1 1	bff0000000000000 8000000000000000 8000000000000000 bff0000000000000 4028000000000000 4024000000000000
+T	5	0	shear 0.5 0.25	3ff0000000000000 3fd0000000000000 3fe0000000000000 3ff0000000000000 0000000000000000 0000000000000000
+T	5	1	shear -0.75 1.5	3ffc000000000000 3ffc000000000000 bfd0000000000000 3fea000000000000 0000000000000000 0000000000000000
+T	6	0	scale 2 3	4000000000000000 0000000000000000 0000000000000000 4008000000000000 0000000000000000 0000000000000000
+T	6	1	shear 0.5 0	4000000000000000 0000000000000000 3ff0000000000000 4008000000000000 0000000000000000 0000000000000000
+T	6	2	shear 0 0.5	4004000000000000 3ff8000000000000 3ff0000000000000 4008000000000000 0000000000000000 0000000000000000
+T	6	3	translate 1 1	4004000000000000 3ff8000000000000 3ff0000000000000 4008000000000000 400c000000000000 4012000000000000
+T	7	0	transform 1 2 3 4 5 6	3ff0000000000000 4000000000000000 4008000000000000 4010000000000000 4014000000000000 4018000000000000
+T	7	1	transform 0 1 -1 0 7 8	4008000000000000 4010000000000000 bff0000000000000 c000000000000000 4042000000000000 404a000000000000
+T	8	0	translate 5 5	3ff0000000000000 0000000000000000 0000000000000000 3ff0000000000000 4014000000000000 4014000000000000
+T	8	1	setTransform 2 0 0 2 1 1	4000000000000000 0000000000000000 0000000000000000 4000000000000000 3ff0000000000000 3ff0000000000000
+T	8	2	rotate 0.25	3fff01549f7deea1 3fdfaaeed4f31577 bfdfaaeed4f31577 3fff01549f7deea1 3ff0000000000000 3ff0000000000000
+T	8	3	scale 1.5 1.5	400740ff779e72f9 3fe7c0331fb65019 bfe7c0331fb65019 400740ff779e72f9 3ff0000000000000 3ff0000000000000
+T	8	4	setTransform 1 0 0 1 0 0	3ff0000000000000 0000000000000000 0000000000000000 3ff0000000000000 0000000000000000 0000000000000000
+T	9	0	translate 10 20	3ff0000000000000 0000000000000000 0000000000000000 3ff0000000000000 4024000000000000 4034000000000000
+T	9	1	rotate -0.3 100 50	3fee921dd42f09ba bfd2e9cd95baba33 3fd2e9cd95baba33 3fee921dd42f09ba bfd3d1750337f700 4049e4814f3521df
+T	9	2	scale 0.5 2	3fde921dd42f09ba bfc2e9cd95baba33 3fe2e9cd95baba33 3ffe921dd42f09ba bfd3d1750337f700 4049e4814f3521df
+T	9	3	shear -0.1 0.2	3fe3116b3b3cdd4e 3fcdfffbbdc3bbc5 3fe1627f4b1ec683 3ffecea399415f41 bfd3d1750337f700 4049e4814f3521df
+T	9	4	transform 1 0.5 0.25 1 3 4	3febc2aae0cc4090 3ff3275144592719 3fe626da19edfdd6 3fffbea3772f7d1f 400d356117256d9e 404e1855b59698fa
+T	9	5	setTransform 1 0 0 1 0 0	3ff0000000000000 0000000000000000 0000000000000000 3ff0000000000000 0000000000000000 0000000000000000
+C	0	0	getClip	null
+C	1	0	clip 0 0 10 10	
+C	1	1	getClip	0.0 0.0 10.0 10.0
+C	2	0	clip 0 0 10 10	
+C	2	1	clip 5 5 10 10	
+C	2	2	getClip	5.0 5.0 5.0 5.0
+C	3	0	clip 0 0 10 10	
+C	3	1	setClip null	
+C	3	2	getClip	null
+C	4	0	clip 0 0 10 10	
+C	4	1	setClip 20 20 5 5	
+C	4	2	getClip	20.0 20.0 5.0 5.0
+C	5	0	clip 0 0 10 10	
+C	5	1	translate 5 5	
+C	5	2	getClip	-5.0 -5.0 10.0 10.0
+C	5	3	scale 2 2	
+C	5	4	getClip	-2.5 -2.5 5.0 5.0
+C	6	0	getClip	null
+C	6	1	clip 2 2 6 6	
+C	6	2	translate 3 3	
+C	6	3	scale 0.5 0.5	
+C	6	4	setTransform 1 0 0 1 0 0	
+C	6	5	setClip null	
+C	6	6	getClip	null
+C	7	0	clip 0 0 10 10	
+C	7	1	getClip	0.0 0.0 10.0 10.0
+C	7	2	clip 2 2 6 6	
+C	7	3	setClip 0 0 10 10	
+C	7	4	getClip	0.0 0.0 10.0 10.0
+A	0	0	keys	null	
+A	0	1	get Name	null	
+A	0	2	put Name s:Open		
+A	0	3	put ShortDescription s:tip		
+A	0	4	get Name	s:Open	
+A	0	5	keys	[Name, ShortDescription]	
+A	0	6	put Name null		
+A	0	7	get Name	null	
+A	0	8	keys	[ShortDescription]	
+A	0	9	put SmallIcon i:3		
+A	0	10	put ShortDescription null		
+A	0	11	put SmallIcon null		
+A	0	12	keys	[]	
+A	0	13	put Name null		
+A	0	14	keys	[]	
+A	1	0	add L1		
+A	1	1	put Name s:Open		L1:Name:null:s:Open:action
+A	1	2	put Name s:Open		
+A	1	3	put Name s:Save		L1:Name:s:Open:s:Save:action
+A	1	4	put Name null		L1:Name:s:Save:null:action
+A	1	5	put Name null		L1:Name:null:null:action
+A	1	6	put Count i:2		L1:Count:null:i:2:action
+A	1	7	put Count i:2		
+A	1	8	put Count i:3		L1:Count:i:2:i:3:action
+A	1	9	put Flag b:false		L1:Flag:null:b:false:action
+A	1	10	put Flag b:false		
+A	1	11	put Flag b:true		L1:Flag:b:false:b:true:action
+A	2	0	isEnabled	true	
+A	2	1	get enabled	b:true	
+A	2	2	add L1		
+A	2	3	setEnabled b:false		L1:enabled:b:true:b:false:action
+A	2	4	setEnabled b:false		
+A	2	5	isEnabled	false	
+A	2	6	setEnabled b:true		L1:enabled:b:false:b:true:action
+A	2	7	put enabled b:false		L1:enabled:b:true:b:false:action
+A	2	8	get enabled	b:false	
+A	2	9	put enabled b:false		
+A	2	10	put enabled b:true		L1:enabled:b:false:b:true:action
+A	2	11	isEnabled	true	
+A	2	12	put enabled null		L1:enabled:b:true:b:false:action
+A	2	13	get enabled	b:false	
+A	2	14	put enabled i:1		
+A	2	15	put enabled s:true		
+A	2	16	isEnabled	false	
+A	2	17	setEnabled b:true		L1:enabled:b:false:b:true:action
+A	2	18	keys	null	
+A	3	0	listeners	0 []	
+A	3	1	add L1		
+A	3	2	add L2		
+A	3	3	listeners	2 [L1, L2]	
+A	3	4	put Name s:a		L1:Name:null:s:a:action;L2:Name:null:s:a:action
+A	3	5	remove L1		
+A	3	6	listeners	1 [L2]	
+A	3	7	put Name s:b		L2:Name:s:a:s:b:action
+A	3	8	remove L2		
+A	3	9	listeners	0 []	
+A	3	10	remove L2		
+A	3	11	put Name s:c		
+A	4	0	add L1		
+A	4	1	put k b:true		L1:k:null:b:true:action
+A	4	2	put k i:1		L1:k:b:true:i:1:action
+A	4	3	put k s:1		L1:k:i:1:s:1:action
+A	4	4	put k i:1		L1:k:s:1:i:1:action
+A	4	5	put k i:0		L1:k:i:1:i:0:action
+A	4	6	put k b:false		L1:k:i:0:b:false:action
+A	4	7	put k s:		L1:k:b:false:s::action
+A	4	8	put k i:0		L1:k:s::i:0:action
+A	4	9	put k s:0		L1:k:i:0:s:0:action
+A	5	0	get toString	null	
+A	5	1	get constructor	null	
+A	5	2	put toString s:x		
+A	5	3	get toString	s:x	
+A	5	4	keys	[toString]	
+A	6	0	put a s:1		
+A	6	1	put b s:1		
+A	6	2	put c s:1		
+A	6	3	put d s:1		
+A	6	4	put e s:1		
+A	6	5	put f s:1		
+A	6	6	put g s:1		
+A	6	7	put h s:1		
+A	6	8	keys	[a, b, c, d, e, f, g, h]	
+A	6	9	put i s:1		
+A	6	10	keys	[f, g, h, i, a, b, c, d, e]	
+A	6	11	put j s:1		
+A	6	12	keys	[f, g, h, i, j, a, b, c, d, e]	
+K	DEFAULT	Default
+K	NAME	Name
+K	SHORT_DESCRIPTION	ShortDescription
+K	LONG_DESCRIPTION	LongDescription
+K	SMALL_ICON	SmallIcon
+K	ACTION_COMMAND_KEY	ActionCommandKey
+K	ACCELERATOR_KEY	AcceleratorKey
+K	MNEMONIC_KEY	MnemonicKey
+K	SELECTED_KEY	SwingSelectedKey
+K	DISPLAYED_MNEMONIC_INDEX_KEY	SwingDisplayedMnemonicIndexKey
+K	LARGE_ICON_KEY	SwingLargeIconKey
