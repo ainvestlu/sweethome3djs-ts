@@ -95,6 +95,8 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'sh3djs/src/graphics2d'), { recursive: true });
     writeFileSync(join(tmp, 'sh3djs/src/graphics2d/Graphics2D.ts'), '/*\n * h\n *\n * x\n */\n');
     writeFileSync(join(tmp, 'sh3djs/tsconfig.graphics2d.json'), JSON.stringify({ files: ['src/graphics2d/Graphics2D.ts'] }));
+    // the triangulator project: the real file and config (the symlinked src/triangulator holds the real header the minified file's is made from)
+    copyFileSync(join(root, 'sh3djs/tsconfig.triangulator.json'), join(tmp, 'sh3djs/tsconfig.triangulator.json'));
     // the view project: no file (its config is absent, as a commit before the project has none)
     mkdirSync(join(tmp, 'dev'));
     const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
@@ -107,6 +109,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     writeFileSync(join(tmp, 'compiled/Recorder.js'), 'var rec = 1;\n');
     writeFileSync(join(tmp, 'compiled/Bridges.js'), 'var bridged = 1;\n');
     writeFileSync(join(tmp, 'compiled/Graphics2D.js'), 'var g2d = 1;\n');
+    writeFileSync(join(tmp, 'compiled/Triangulator.js'), 'var tri = 1;\n');
     writeFileSync(join(tmp, 'compiled/View.js'), 'var viewed = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);

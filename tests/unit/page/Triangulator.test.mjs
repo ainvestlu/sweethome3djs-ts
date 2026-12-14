@@ -1,4 +1,4 @@
-// Triangulator (sh3djs/src/Triangulator.js, upstream's JavaScript port of Java3D's com.sun.j3d.utils.geometry.Triangulator), checked against Java3D 1.6.2
+// Triangulator (sh3djs/src/triangulator/Triangulator.ts, upstream's JavaScript port of Java3D's com.sun.j3d.utils.geometry.Triangulator), checked against Java3D 1.6.2
 // (page-code wave, plan 3c, Task 3, rulings P3c-C to P3c-E and P3c-T3-n of docs/REFACTOR.md), on the JavaScript as it was before the conversion.
 //
 // The oracle is Java3D 1.6.2's Triangulator run through GeometryInfo (POLYGON_ARRAY, strip counts, no contour counts, as GeometryInfo3D calls ours,
@@ -160,9 +160,11 @@ test('defect 648: det2D computed in double where J3U:Basic.det2D rounds every di
 
 test('defect 649: the plane\'s normal and the basis of the projection (determineNormal, projectPoints) rounded to float only where gl-matrix stores into a Float32Array: J3U:Basic.lengthL2, dotProduct, vectorProduct and divScalar round every operation, divScalar divides in double (34 random cases)', () => {
   assert.deepEqual(same(runner, PLANE_IDS), PLANE_IDS);
-  const base = withBase(`Triangulator.lengthL2 = function (v) { return vec3.length(v); };
-    Triangulator.divScalar = function (d, v) { vec3.scale(v, v, 1 / d); };
-    Triangulator.vectorProduct = function (u, v, r) { vec3.cross(r, u, v); };
+  // the base's gl-matrix calls, whose results were stored into Float32Arrays (the page's vectors are plain arrays now: each store goes through one here)
+  const base = withBase(`var store = function (out, f) { var t = vec3.create(); f(t); out[0] = t[0]; out[1] = t[1]; out[2] = t[2]; };
+    Triangulator.lengthL2 = function (v) { return vec3.length(Float32Array.from(v)); };
+    Triangulator.divScalar = function (d, v) { store(v, function (t) { vec3.scale(t, v, 1 / d); }); };
+    Triangulator.vectorProduct = function (u, v, r) { store(r, function (t) { vec3.cross(t, u, v); }); };
     Triangulator.dotProduct = function (a, b) { return vec3.dot(a, b); };`);
   assert.deepEqual(same(base, PLANE_IDS), []);
 });
@@ -297,4 +299,36 @@ test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one 
   for (const [id] of printed) {
     assert.equal(results.get(id).error, undefined);
   }
+});
+
+test('clipEar of a ring whose clipped ear has its two neighbours at the same point, the first stored reflex: it leaves the reflex list, as J3U:EarClip.clipEar does (P3c-T4-4)', () => {
+  // The state is built by hand (no polygon of the corpus reaches the arm: i0, i1 and i3 equal with the stored angle of ind1 reflex) and set in
+  // Java3D's own Triangulator by reflection (a scratch program as the corpus's, OpenJDK 21: EarClip.clipEar called with the heap holding the ear 2
+  // between 1 and 3, the reflex list holding 1): Java3D prints the line below, which the page must print too.
+  // A ring of five nodes: point index 0, 0, 1, 0, 2 (the points (0,0), (1,0), (0,1)); the second node is reflex, the others convex.
+  const state = `function () {
+    var t = new Triangulator();
+    t.points = [[0, 0], [1, 0], [0, 1]];
+    t.numPoints = 3;
+    var index = [0, 0, 1, 0, 2], prev = [4, 0, 1, 2, 3], next = [1, 2, 3, 4, 0], convex = [1, -1, 1, 1, 1];
+    t.list = index.map(function (i, k) { var n = new Triangulator.ListNode(i); n.prev = prev[k]; n.next = next[k]; n.convex = convex[k]; return n; });
+    t.epsilon = 1e-8; t.ccwLoop = true; t.triangles = [];
+    t.initHeap(); t.dumpOnHeap(0.0, 2, 1, 3);
+    var node = new Triangulator.PointNode(); node.pnt = 1; node.next = -1;
+    t.vertexList = [node]; t.reflexVertices = 0; t.numReflex = 1;
+    var done = [false];
+    var res = t.clipEar(done);
+    var tr = t.triangles[0];
+    return 'result ' + res + ' done ' + done[0] + ' numReflex ' + t.numReflex + ' reflexVertices ' + t.reflexVertices + ' numTriangles ' + t.triangles.length
+      + ' triangle ' + tr.v1 + ' ' + tr.v2 + ' ' + tr.v3 + ' angles ' + t.list.map(function (n) { return n.convex; }).join(' ')
+      + ' links ' + t.list.map(function (n) { return n.prev + '/' + n.next; }).join(' ') + ' numHeap ' + t.numHeap + ' numZero ' + t.numZero;
+  }`;
+  assert.equal(call(runner, state),
+    'result true done false numReflex 0 reflexVertices -1 numTriangles 1 triangle 1 2 3 angles 1 1 1 1 1 links 4/1 0/3 2/2 1/4 3/0 numHeap 2 numZero 2');
+});
+
+test('the built triangulator.min.js keeps the names of the class and of its nested classes (keep-names, defect 628), and declares one global, Triangulator', () => {
+  const names = vm.runInContext('[Triangulator, Triangulator.ListNode, Triangulator.Triangle, Triangulator.BoundingBox, Triangulator.HeapNode, Triangulator.Distance, Triangulator.PointNode]'
+    + '.map(function (c) { return c.name; })', runner.page);
+  assert.deepEqual(Array.from(names), ['Triangulator', 'ListNode', 'Triangle', 'BoundingBox', 'HeapNode', 'Distance', 'PointNode']);
 });

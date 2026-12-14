@@ -62,6 +62,7 @@ const zipPath = compiledPath('zip');
 const recorderPath = compiledPath('recorder');
 const corePath = compiledPath('logic');
 const graphics2dPath = compiledPath('graphics2d');
+const triangulatorPath = compiledPath('triangulator');
 const viewPath = compiledPath('view');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
@@ -119,11 +120,16 @@ function replaceAll(bytes, from, to) {
 // its first line, then the upstream lines (the added line and its separator skipped), 24 lines in all, with the upstream file's name replaced
 // (core.min.js's from the first file of the bridges project, graphics2d.min.js's from the first file of the graphics2d project).
 // `trailingSpace`: the upstream header has one doc line with a trailing space (` * `, between the two copyright lines), which the style gate
-// refuses in a TypeScript file, so the converted file has it without the space and the minified file gets it back
-function convertedLicenceHeader(sourceName, upstreamName, minifiedName, trailingSpace) {
+// refuses in a TypeScript file, so the converted file has it without the space and the minified file gets it back.
+// `count`: the lines of the header (24 by default); `spaceLines`: when `trailingSpace` is false, the 1-based lines of the minified header
+// that upstream wrote with a trailing space (the triangulator's lines 3 and 5)
+function convertedLicenceHeader(sourceName, upstreamName, minifiedName, trailingSpace, count = 24, spaceLines = []) {
   const file = lines(src(sourceName));
-  let header = Buffer.concat([file[0], ...file.slice(3, 26)]).toString('latin1');
+  let header = Buffer.concat([file[0], ...file.slice(3, 2 + count)]).toString('latin1');
   if (trailingSpace) header = header.replace(/(Space Mushrooms <info@sweethome3d\.com>\n) \*\n/, '$1 * \n');
+  if (spaceLines.length > 0) {
+    header = header.split('\n').map((line, at) => (spaceLines.includes(at + 1) && line === ' *' ? ' * ' : line)).join('\n');
+  }
   return replaceAll(Buffer.from(header, 'latin1'), upstreamName, `${minifiedName}  version ${VERSION}`);
 }
 
@@ -185,8 +191,8 @@ const write = (name, ...parts) => fs.writeFileSync(path.join(stageLib, name), Bu
 // commonLibrariesDistribution
 write('core.min.js', convertedLicenceHeader('bridges/Errors.ts', 'core.js', 'core.min.js', true), minify(read(bridgesPath), 'Bridges.js (the compiled bridges project)', true));
 write('triangulator.min.js',
-  licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
-  minify(src('Triangulator.js'), 'src/Triangulator.js'));
+  convertedLicenceHeader('triangulator/Triangulator.ts', 'Triangulator.js', 'triangulator.min.js', false, 41, [3, 5]),
+  minify(read(triangulatorPath), 'Triangulator.js (the triangulator project)', true));
 
 // applicationDistribution
 write('graphics2d.min.js',
@@ -213,10 +219,10 @@ const sourceFiles = (project) => {
 };
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const PART_BUILDERS = {
-  // each file of the bridges, zip, recorder, logic, graphics2d and view projects is a part (carry item 78, P3b-G, P3c-G)
+  // each file of the bridges, zip, recorder, logic, graphics2d, triangulator and view projects is a part (carry item 78, P3b-G, P3c-G)
   'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
   'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
-  'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
+  'lib/triangulator.min.js': () => transpiledParts(ROOT, sourceFiles('triangulator')),
   'lib/graphics2d.min.js': () => transpiledParts(ROOT, sourceFiles('graphics2d')),
   'lib/recorderworker.min.js': () => [...transpiledParts(ROOT, sourceFiles('recorder')), ...RECORDER_WORKER_SOURCES.map(sourcePart)],
   'lib/sweethome3d.min.js': () => [

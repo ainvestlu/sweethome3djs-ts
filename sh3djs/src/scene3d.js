@@ -19,7 +19,6 @@
  */
 
 // Requires core.js
-//          Triangulator.js
 
 
 // Supply a replacement for Math.fround if it doesn't exist 

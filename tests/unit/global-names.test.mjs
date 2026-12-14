@@ -76,7 +76,7 @@ test('implicitGlobalProblems refuses a script that writes or reads another scrip
 test('no shipped page script, nor the worker\'s chain, reads or writes another script\'s keep-names helper as an undeclared global', () => {
   const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'))
     .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'dev', script), 'utf8') }));
-  assert.equal(page.filter((script) => keepNamesHelpers(script.text).length === 2).length, 5);
+  assert.equal(page.filter((script) => keepNamesHelpers(script.text).length === 2).length, 6);
   assert.deepEqual(implicitGlobalProblems(page, 'the page'), []);
   assert.deepEqual(implicitGlobalProblems(['zip.min.js', 'recorderworker.min.js'].map(shipped), "the worker's chain"), []);
 });

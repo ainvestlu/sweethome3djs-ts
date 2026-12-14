@@ -381,7 +381,6 @@ async function e2eSection(scratch, port, withNames) {
     const part = project.name === 'logic' ? { name: COMPILED_LABEL, text: read(compiled) } : { name: compiledLabel(project), text: read(others[project.name]) };
     scripts[script] = [...(scripts[script] ?? []), part];
   }
-  scripts['lib/triangulator.min.js'] = [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }];
   scripts['lib/sweethome3d.min.js'].push(...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) })));
   // recorderworker.min.js: the compiled recorder project, then the page files the worker runs (HomeRecorder.js), as build-dist.mjs builds it
   scripts['lib/recorderworker.min.js'].push(...sourcesListed('RECORDER_WORKER_SOURCES').map((name) => ({ name, text: read(path.join(SRC, name)) })));

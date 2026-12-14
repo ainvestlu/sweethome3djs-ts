@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "alwaysStrict": false,
+    "composite": true,
+    "declaration": true,
+    "target": "ES5",
+    "outFile": ".tsc-out/Triangulator.js",
+    "types": [],
+    "newLine": "LF"
+  },
+  "files": [
+    "src/types/es-floor.d.ts",
+    "src/triangulator/Triangulator.ts"
+  ]
+}
