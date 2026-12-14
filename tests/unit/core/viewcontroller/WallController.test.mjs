@@ -13,7 +13,7 @@ import { tracePreferences } from '../../support/preferences-double.mjs';
 import { playScenario, readScenarios } from '../../support/wall-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { WallController, Home, Wall, BaseboardChoiceController, TextureChoiceController, HomeTexture, CatalogTexture, URLContent } = page;
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-3, `${actual} is not ${expected}`);
 

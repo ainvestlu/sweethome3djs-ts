@@ -449,32 +449,6 @@ declare class HomeURLContent {
     public constructor(content: string);
 }
 
-/** The java.text.Format of LengthUnit.js (a decimal or a fraction format): <code>format</code> answers the text of a length or an area. */
-interface LengthFormat {
-    format(value: number): string;
-}
-
-declare class LengthUnit {
-    public static inchToCentimeter(length: number): number;
-
-    public static footToCentimeter(length: number): number;
-
-    public getFormatWithUnit(): LengthFormat;
-
-    public getAreaFormatWithUnit(): LengthFormat;
-
-    /** Whether this unit is metric (LengthUnit.js). */
-    public isMetric(): boolean;
-
-    public getMagnetizedLength(length: number, maxDelta: number): number;
-
-    public getMinimumLength(): number;
-
-    public getMaximumLength(): number;
-
-    public getMaximumElevation(): number;
-}
-
 declare class DefaultUserPreferences extends UserPreferences {
     public constructor(readCatalogs: boolean, localizedPreferences: UserPreferences | null);
 }

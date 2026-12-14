@@ -79,7 +79,7 @@ function toPage(page, bytes) {
 function newPage(digests = false) {
   const page = loadCore({
     application: ['scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js',
-      ...(digests ? ['ModelManager.js'] : []), 'LengthUnit.js', 'UserPreferences.js', ...(digests ? ['ContentDigestManager.js'] : [])],
+      ...(digests ? ['ModelManager.js'] : []), 'UserPreferences.js', ...(digests ? ['ContentDigestManager.js'] : [])],
     stubs: ['crypto'],
     prepare: (context) => {
       context.XMLHttpRequest = class extends FakeRequest {

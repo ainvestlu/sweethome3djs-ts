@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { testPreferences } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { LocalizedUndoableEdit, LabelController } = page;
 
 test('LocalizedUndoableEdit(UserPreferences, Class, String) names itself with the localized string of the controller class and the key (LUE:36-47)', () => {

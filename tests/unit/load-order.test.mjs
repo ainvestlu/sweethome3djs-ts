@@ -110,7 +110,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     const names = ['Floats', 'Locales', 'Ints', 'Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Doubles', 'Longs', 'Booleans', 'Angles', 'Currency', 'TimeZone', 'Collator', 'NumberFormat', 'DecimalFormat', 'EventObject'];
     for (const n of names) writeFileSync(join(tmp, `sh3djs/src/bridges/${n}.ts`), `namespace ${n} {\n    export const y: number = 1;\n}\n`);
     bridgesConfig(['Errors.ts', ...names.map((n) => `${n}.ts`)]);
-    r = run('var ok = 1;\n');
+    r = run('var ok = Locales.y;\n');
     assert.equal(r.status, 1);
     assert.match(r.stderr, /the page loads a global before its definition:[^]*defines it later in the bundle/);
     // core.min.js: each file of the bridges project is its own part (carry item 78). A bridges file reading at load a namespace that a later file

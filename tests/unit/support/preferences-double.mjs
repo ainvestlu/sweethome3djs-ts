@@ -8,7 +8,7 @@
 //   P addAutoCompletionString '<property>' '<string>'
 // Its localized strings are their keys ("key:arg1,arg2" with format arguments), as testPreferences' are.
 //
-//   tracePreferences(page, t, values)   the double for the page returned by loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] })
+//   tracePreferences(page, t, values)   the double for the page returned by loadCore({ application: ['UserPreferences.js'] })
 //                                       and the tracer t (wizard-trace.mjs); values override the fields of .v
 export function tracePreferences(page, t, values = {}) {
   page.Locales.setDefault('en');

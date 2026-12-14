@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, plainView, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
 const { HomeController, HomeApplication, Home, HomePieceOfFurniture, CatalogPieceOfFurniture, Level, FurnitureCatalog, TexturesCatalog,
   CollectionEvent, PropertyChangeEvent, RecorderException } = page;
 

@@ -10,7 +10,7 @@ import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { FurnitureCatalogController, FurnitureCatalog, FurnitureCategory, CatalogPieceOfFurniture, CollectionEvent } = page;
 
 const chair = (name) => new CatalogPieceOfFurniture(name, null, null, 40, 40, 90, 0, true, null, null, null, 0, null, null, 0, 0, 1, false);

@@ -11,7 +11,7 @@ import { loadCore } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { ObserverCameraController, Home, Level } = page;
 const preferences = testPreferences(page);
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} is not ${expected}`);

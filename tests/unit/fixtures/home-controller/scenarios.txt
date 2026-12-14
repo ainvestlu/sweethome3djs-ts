@@ -1762,3 +1762,13 @@ call cl2.setWidth 90
 call cl2.getHeightInPlan
 call cl2.getDepthInPlan
 pieces
+@ magnetism rounds the height of a new piece with Java's floats
+prefs magnetism=true
+catalog cat1 plain 30.04 29.96 30.33 name=Box
+register cat1
+new app
+quiet on
+call c.getView
+call fcc.setSelectedFurniture list:cat1
+call c.addHomeFurniture
+pieces

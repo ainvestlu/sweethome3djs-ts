@@ -10,7 +10,7 @@ import { tracePreferences } from '../../support/preferences-double.mjs';
 import { playScenario, readScenarios } from '../../support/room-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { RoomController, Home, Room, Wall, TextureChoiceController, HomeTexture, CatalogTexture, URLContent, Level } = page;
 const { RoomPaint, WallSide, ModifiedRoom, ModifiedWall, ModifiedWallSide } = RoomController;
 const preferences = testPreferences(page);

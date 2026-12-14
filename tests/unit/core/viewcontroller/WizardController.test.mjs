@@ -8,7 +8,7 @@ import { loadCore } from '../../support/core.mjs';
 import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { WizardController } = page;
 const preferences = testPreferences(page);
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException

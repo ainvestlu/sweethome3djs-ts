@@ -8,7 +8,7 @@ import { loadCore } from '../../support/core.mjs';
 import { playScenario, readScenarios, RESERVED_IDS } from '../../support/plan-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
 
 // the scenarios whose exception the core throws itself, with Java's message: compared whole (the harness's own refusal; a later task lists its own)
 const exactMessages = new Set(['the harness refuses an id of its own and a second use of an id',
@@ -53,33 +53,6 @@ test('the harness refuses an enumeration constant the enumeration lacks and an i
     'X Error: No enum constant View.PointerType.NO_SUCH', 'X Error: i32: is not an int: i32:2.5', 'X Error: i32: is not an int: i32:2147483648']);
 });
 
-// The divergences: scenarios the core cannot pass because of page code (docs/REFACTOR.md, plan 4: item 73). The state-class divergences of Tasks 1 and 4 are all fixed (defects 479, 495, 511, 525, 533, 536). java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines
-// are the same but for the ones each scenario names, asserted here so that neither side can move unnoticed. The task that fixes one moves its scenario to scenarios.txt.
-const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/plan-controller/divergences.txt', import.meta.url), 'utf8'));
-const javaDivergences = fs.readFileSync(new URL('../../fixtures/plan-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
-const javaDivergence = (title) => {
-  const start = javaDivergences.indexOf(`@ ${title}`);
-  assert.ok(start >= 0, `no section "@ ${title}" in java-divergences.txt`);
-  const end = javaDivergences.findIndex((line, i) => i > start && line.startsWith('@ '));
-  return javaDivergences.slice(start + 1, end < 0 ? undefined : end).filter((line) => line !== '');
-};
-/** The lines of Java with each [java text, core text] pair replaced. */
-const swap = (java, pairs) => java.map((line) => pairs.reduce((text, [from, to]) => text.replace(from, to), line));
-const DIVERGENCES = {
-  // the NaN length of a wall in a tool tip: page code (LengthUnit.js, item 73 (b)) formats it with its unit where Java's DecimalFormat prints NaN alone
-  'the length of a wall in a tool tip is NaN without its unit, as Java\'s DecimalFormat prints it (item 73 (b))': (java) => swap(java, [['wallLengthToolTipFeedback=NaN<br>', 'wallLengthToolTipFeedback=NaN cm<br>']]),
-  // the typed length beyond the maximum in inches: page code (LengthUnit.js, item 73 (c)) answers the double 99974.4 (footToCentimeter(3280)) where Java's float product is 99974.40625, which prints 99974.41
-  'a typed wall length beyond the maximum in inches is clamped to the maximum of Java\'s float product, 99974.40625 (item 73)': (java) => swap(java, [[/99974\.41/g, '99974.4']]),
-};
-for (const { name, commands } of divergences) {
-  test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
-    const core = playScenario(page, commands);
-    const java = javaDivergence(name);
-    assert.notDeepEqual(core, java);
-    assert.deepEqual(core, DIVERGENCES[name](java));
-  });
-}
-
 /** The verbs an interpreter dispatches: the labels of the cases of its exec, at the indentation its switch has (6 spaces), from the source text between <code>from</code> and <code>to</code>. */
 function dispatchedVerbs(source, from, to, quote) {
   const body = source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
@@ -102,8 +75,8 @@ test('the two interpreters dispatch the same verbs (read from their exec switche
   assert.deepEqual([...javaVerbs].sort(), [...jsVerbs].sort());
 });
 
-test('every verb, option, flag and token of the scenario language is played by a scenario of scenarios.txt or divergences.txt', () => {
-  const commands = [...scenarios, ...divergences].flatMap((scenario) => scenario.commands);
+test('every verb, option, flag and token of the scenario language is played by a scenario of scenarios.txt', () => {
+  const commands = scenarios.flatMap((scenario) => scenario.commands);
   const words = commands.flatMap((command) => command.split(/\s+/));
   const verbs = new Set(commands.map((command) => command.split(/\s+/)[0]));
   for (const verb of jsVerbs) {

@@ -14,7 +14,7 @@ import { contentManager, recorder, recordingViewFactory, testPreferences, undoRe
 import { playScenario, readScenarios } from '../../support/hfc-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { HomeFurnitureController, Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture,
   CatalogDoorOrWindow, CatalogLight, Sash, LightSource, Transformation, URLContent, ObjectProperty } = page;
 const { BigDecimal } = page;
@@ -350,7 +350,7 @@ test('HomeFurnitureController shows the icon of selected pieces whose content ha
 
 test('HomeFurnitureController catches only a NumberFormatException when it reads the presets: any other exception goes on (HFC:690-694)', () => {
   // a page whose engine has no BigInt: Float.parseFloat fails with a TypeError, which Java's catch would not take
-  const other = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+  const other = loadCore({ application: ['UserPreferences.js'] });
   other.BigInt = undefined;
   const otherPreferences = testPreferences(other);
   otherPreferences.setFurnitureCatalog(new other.FurnitureCatalog());

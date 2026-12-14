@@ -10,7 +10,7 @@ import { recorder, recordingViewFactory, testPreferences } from '../../support/c
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { LevelController, Home, Level, Wall, Room, Label, Polyline, DimensionLine, HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent } = page;
 const preferences = testPreferences(page);
 
@@ -615,8 +615,7 @@ test('LevelController.addPropertyChangeListener and removePropertyChangeListener
 
 test('LevelController keeps as floats the lengths typed in inches, converted by the preferences\' unit (LVC:201-357, 488-525; printed by OpenJDK 21)', () => {
   // OpenJDK 21 on bb90e71 (INCH_CENTIMETERS, the fixture's "unit conversions"): LengthUnit.INCH.unitToCentimeter(10.5f) is 26.67, (4f) 10.16 and (96f)
-  // 243.84; the page's unit answers doubles (26.669999999999998 for 10.5), which the controller rounds to those floats. (LengthUnit.js computes in doubles: other inputs differ by an ulp
-  // from Java's float arithmetic, 3.5 inches being Java's 8.889999 and the page's 8.89; page code, docs/REFACTOR.md, item 43.)
+  // 243.84; the page's unit answers the same floats (LengthUnit.ts, defect 611, item 43).
   const preferences = testPreferences(page);
   preferences.setUnit(page.LengthUnit.INCH);
   const unit = preferences.getLengthUnit();

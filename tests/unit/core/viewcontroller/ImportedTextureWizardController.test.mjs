@@ -8,7 +8,7 @@ import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { ImportedTextureWizardController, CatalogTexture, URLContent, TexturesCatalog, TexturesCategory } = page;
 const { Step, TextureImageStepState, TextureAttributesStepState, ImportedTextureWizardStepState } = ImportedTextureWizardController;
 const image = new URLContent('test://texture.png');

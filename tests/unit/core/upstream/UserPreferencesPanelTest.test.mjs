@@ -23,7 +23,7 @@
 // above is the one of the Java file. testUserPreferencesPanel and testLanguageChange are not ported (they drive a Swing
 // UserPreferencesPanel and its dialog: docs/FORK.md, "Upstream JUnit tests").
 //
-// LengthUnit is a hand-written JS file of upstream's JS edition (sh3djs/src/LengthUnit.js), not converted core: the formats of the
+// LengthUnit is page code (sh3djs/src/LengthUnit.ts, converted from upstream's JS edition), not converted core: the formats of the
 // JS edition are the Java ones for the French locale the test sets. What differs from the Java test: a Java Format.format(Object)
 // and parseObject(String) are the same names on the JS formats; a float compared with a delta is rounded to a float on both sides
 // (Math.fround), as Java holds it; the failed-parse cases are the exceptions the JS parseObject throws.
@@ -31,7 +31,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js'] });
+const page = loadCore({ application: [] });
 const { LengthUnit, ParsePosition } = page;
 
 // assertEquals(float expected, float actual, delta) of JUnit 3

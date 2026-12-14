@@ -11,7 +11,7 @@ import { contentManager, recordingViewFactory, testPreferences } from '../../sup
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { UserPreferencesController, HomeController } = page;
 const manager = contentManager();
 
@@ -297,17 +297,12 @@ test('UserPreferencesController.setNewWallThickness, setNewWallHeight and setNew
 });
 
 test('UserPreferencesController(...) clamps the new wall thickness, height and floor thickness to the unit\'s limits under every unit, in floats (UPC:153-157; defect 359; printed by OpenJDK 21)', () => {
-  // The unit is a double that answers the limits OpenJDK 21 printed for it ("S unit <name> min= max="): LengthUnit.js (page code) computes
-  // them in doubles (docs/REFACTOR.md, item 43), and this test is about the controller's arithmetic.
-  const limits = new Map(javaSection('UPC clamps', FIXTURE).filter((line) => line.startsWith('S unit '))
-    .map((line) => line.match(/^S unit (\S+) min=(\S+) max=(\S+)$/).slice(1)).map(([name, min, max]) => [name, [Math.fround(Number(min)), Math.fround(Number(max))]]));
   const t = tracer(page);
   for (const unit of UNITS) {
-    const [min, max] = limits.get(unit.name());
-    const javaUnit = { name: () => unit.name(), getMinimumLength: () => min, getMaximumLength: () => max };
+    const [min, max] = [unit.getMinimumLength(), unit.getMaximumLength()];
     t.line(`S unit ${unit.name()} min=${t.float(min)} max=${t.float(max)}`);
     for (const value of LENGTHS) {
-      const c = new UserPreferencesController(tracePreferences(page, t, { unit: javaUnit, thickness: value, height: value, floor: value }), recordingViewFactory(), null);
+      const c = new UserPreferencesController(tracePreferences(page, t, { unit, thickness: value, height: value, floor: value }), recordingViewFactory(), null);
       t.line(`S ${unit.name()} ${page.Floats.toString(value)} thickness=${t.float(c.getNewWallThickness())} height=${t.float(c.getNewWallHeight())}`
         + ` floor=${t.float(c.getNewFloorThickness())}`);
     }
@@ -327,7 +322,7 @@ test('UserPreferencesController.addPropertyChangeListener and removePropertyChan
 
 test('UserPreferencesController keeps as floats the lengths typed in inches, converted by the preferences\' unit, and writes them back (UPC:524-576, 690-692; printed by OpenJDK 21)', () => {
   // OpenJDK 21 on bb90e71 (INCH_CENTIMETERS, the fixture's "unit conversions"): LengthUnit.INCH.unitToCentimeter(4f) is 10.16, (120f) 304.8 and (6f) 15.24;
-  // the page's unit answers doubles (LengthUnit.js, item 43)
+  // the page's unit answers the same floats (LengthUnit.ts, defect 611, item 43)
   const t = tracer(page);
   const prefs = tracePreferences(page, t, { unit: LengthUnit.INCH });
   const controller = new UserPreferencesController(prefs, t.viewFactory(), null);
