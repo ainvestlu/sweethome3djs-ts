@@ -163,3 +163,14 @@ test('transpiledParts makes each file of a project a part named by its path, so 
     assert.deepEqual(loadOrderProblems(transpiledParts(tmp, ['p/b.ts', 'p/a.ts'])), []);
   } finally { rmSync(tmp, { recursive: true }); }
 });
+
+test('no emitted bundle of sh3djs/dist starts a script body with "use strict" (P1-C: tsc is told alwaysStrict false, the bridges project\'s strict included)', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  const dist = join(root, 'sh3djs/dist/lib');
+  const bundles = readdirSync(dist).filter((f) => f.endsWith('.min.js'));
+  assert.ok(bundles.includes('core.min.js'));
+  for (const f of bundles) {
+    const body = readFileSync(join(dist, f), 'utf8').replace(/^(\/\*[^]*?\*\/\s*)+/, '');
+    assert.ok(!/^["']use strict["']/.test(body), `${f} starts with "use strict"`);
+  }
+});

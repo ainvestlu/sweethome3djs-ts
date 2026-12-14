@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "alwaysStrict": false,
     "composite": true,
     "declaration": true,
     "target": "ES5",
