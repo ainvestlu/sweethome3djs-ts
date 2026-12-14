@@ -1385,39 +1385,6 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/core/lib/stroke/Helpers.ts": {
-    "lines": {
-      "covered": 297,
-      "total": 297
-    },
-    "branches": {
-      "covered": 41,
-      "total": 41
-    },
-    "functions": {
-      "covered": 12,
-      "total": 12
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 0
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
   "sh3djs/src/core/lib/stroke/PathConsumer2D.ts": {
     "lines": {
       "covered": 48,
@@ -1496,6 +1463,39 @@
     "functions": {
       "covered": 14,
       "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/lib/stroke/StrokeHelpers.ts": {
+    "lines": {
+      "covered": 297,
+      "total": 297
+    },
+    "branches": {
+      "covered": 41,
+      "total": 41
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {
