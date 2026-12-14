@@ -177,7 +177,7 @@ test('a language with a country is the language of the rule: zh_CN, ja_JP, ko_KR
     return ResourceAction.getLocalizedLabelText(preferences, 'F', 'k');
   };
   assert.deepEqual(['zh_CN', 'ja_JP', 'ko_KR', 'uk_UA'].map(label), ['Save', 'Save', 'Save', 'Save']);
-  assert.deepEqual(['en_US', 'kok_IN', 'ukr_UA'].map(label), ['Save(S)', 'Save(S)', 'Save(S)']);
+  assert.deepEqual(['en_US', 'kok_IN', 'ukr_UA', 'fil_PH'].map(label), ['Save(S)', 'Save(S)', 'Save(S)', 'Save(S)']);
   page.Locales.setDefault('en');
 });
 

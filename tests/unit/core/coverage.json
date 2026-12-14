@@ -133,12 +133,12 @@
   },
   "sh3djs/src/DefaultUserPreferences.ts": {
     "lines": {
-      "covered": 106,
-      "total": 106
+      "covered": 121,
+      "total": 121
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 9,
@@ -265,12 +265,12 @@
   },
   "sh3djs/src/UserPreferences.ts": {
     "lines": {
-      "covered": 1065,
-      "total": 1065
+      "covered": 1056,
+      "total": 1056
     },
     "branches": {
-      "covered": 183,
-      "total": 183
+      "covered": 181,
+      "total": 181
     },
     "functions": {
       "covered": 93,

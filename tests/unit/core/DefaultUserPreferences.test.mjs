@@ -47,8 +47,8 @@ test('UserPreferences() starts with the defaults of UP:30-79 and no catalogue, u
   [7.5, 250, 1, 7, 12, 0]);
   assert.deepEqual([preferences.getLengthUnit(), preferences.getCurrency(), preferences.isValueAddedTaxEnabled(),
     preferences.getDefaultValueAddedTaxPercentage(), preferences.getDefaultFontName(), preferences.getWallPattern(),
-    preferences.getNewWallPattern()],
-  [null, null, false, null, null, null, null]);
+    preferences.getNewWallPattern(), preferences.getFurnitureCatalog(), preferences.getTexturesCatalog()],
+  [null, null, false, null, null, null, null, null, null]);
   assert.deepEqual(plain(preferences.getRecentHomes()), []);
   assert.equal(preferences.getRecentHomesMaxCount(), 10); // UP:925-927
   assert.equal(preferences.getStoredCamerasMaxCount(), 50); // UP:933-935
@@ -290,19 +290,17 @@ test('RecordedUserPreferences writes its preferences as JSON to localStorage and
   assert.equal(page.timers[0][1], 500);
 });
 
-test('UserPreferences.setSupportedLanguages fires LANGUAGE with the new language when the supported languages change the language (UserPreferences.java:316-327, 365-372; defect 361)', () => {
+test('UserPreferences.setSupportedLanguages keeps the language and fires only SUPPORTED_LANGUAGES, as Java does (UserPreferences.java:365-372; P4-T4-9)', () => {
   const page = fresh('en');
   const preferences = new page.UserPreferences();
   const events = recorder(preferences, 'SUPPORTED_LANGUAGES', 'LANGUAGE');
   assert.equal(preferences.getLanguage(), 'en');
-  // the default locale is German and 'en' is no longer supported: initSupportedLanguages (UP:91-127) takes the locale's language
+  // the default locale is German and 'en' is no longer supported: Java keeps the language
   page.Locales.setDefault('de');
   preferences.setSupportedLanguages(['de', 'fr']);
-  assert.equal(preferences.getLanguage(), 'de');
-  // UserPreferences.java:324-325: firePropertyChange(LANGUAGE.name(), oldLanguage, language), the new language
-  assert.deepEqual(events.map(([name]) => name), ['SUPPORTED_LANGUAGES', 'LANGUAGE']);
+  assert.equal(preferences.getLanguage(), 'en');
+  assert.deepEqual(events.map(([name]) => name), ['SUPPORTED_LANGUAGES']);
   assert.deepEqual(plain(events[0][2]), ['de', 'fr']);
-  assert.deepEqual(events[1], ['LANGUAGE', 'en', 'de']);
 });
 
 test('UserPreferences.setAutoCompletionStrings fires only when the list differs, comparing the lists element by element as List.equals does (UserPreferences.java:1219-1226; defect 362)', () => {

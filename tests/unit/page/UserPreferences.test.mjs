@@ -89,15 +89,19 @@ test('the defaults of DefaultUserPreferences that the web edition shares with Ja
     assert.equal(preferences.getWallPattern().getName(), java.wallPattern, tag);
     assert.equal(preferences.getNewWallPattern().getName(), java.newWallPattern, tag);
     assert.equal(preferences.getPatternsCatalog().getPatterns().length, Number(java.patterns), tag);
+    const bool = (name) => java[name] === 'true';
     assert.deepEqual([preferences.isObserverCameraSelectedAtChange(), preferences.isEditingIn3DViewEnabled(), preferences.isRulersVisible(),
       preferences.isGridVisible(), preferences.isFurnitureViewedFromTop(), preferences.getFurnitureModelIconSize(),
-      preferences.isRoomFloorColoredOrTextured(), preferences.isValueAddedTaxEnabled(), preferences.getCurrency(),
-      preferences.getNewRoomFloorColor(), preferences.isMagnetismEnabled(), preferences.getPhotoRenderer(),
+      preferences.isRoomFloorColoredOrTextured(), preferences.isValueAddedTaxEnabled(), preferences.isMagnetismEnabled(),
       preferences.getRecentHomesMaxCount(), preferences.getStoredCamerasMaxCount(), preferences.getDefaultTextStyle(page.Room).getFontSize(),
       preferences.getDefaultTextStyle(page.Wall).getFontSize()],
-    [true, false, true, true, true, 128, true, false, null, null, true, null, 10, 50, 24, 18].map((value, index) =>
-      (index === 8 || index === 9 || index === 11 ? null : value)), tag);
-    assert.equal(java.photoRenderer, 'null');
+    [bool('observerCameraSelectedAtChange'), bool('editingIn3DViewEnabled'), bool('rulersVisible'), bool('gridVisible'),
+      bool('furnitureViewedFromTop'), Number(java.furnitureModelIconSize), bool('roomFloorColoredOrTextured'), bool('valueAddedTaxEnabled'),
+      bool('magnetismEnabled'), Number(java.recentHomesMaxCount), Number(java.storedCamerasMaxCount), Number(java.roomTextStyle),
+      Number(java.wallTextStyle)], tag);
+    // Java's null: the currency, the new room floor color and the photo renderer
+    assert.deepEqual([preferences.getCurrency(), preferences.getNewRoomFloorColor(), preferences.getPhotoRenderer()], [null, null, null], tag);
+    assert.deepEqual([java.currency, java.newRoomFloorColor, java.photoRenderer], ['null', 'null', 'null'], tag);
   }
 });
 
@@ -113,8 +117,9 @@ test('the defaults the web edition sets apart from Java\'s .properties (rulings 
   [false, false, true, 60000, false, null]);
   // zh_TW: Java's .properties makes the walls 14 cm thick, the web edition keeps 7.5
   const zh = section('defaults').find((row) => row[1] === 'zh-TW');
-  assert.equal(zh[3 + 1], 'newWallThickness=14.0/1096810496');
-  assert.equal(pageOf('zh-TW') && new (pageOf('zh-TW').DefaultUserPreferences)(false).getNewWallThickness(), 7.5);
+  assert.equal(zh[4], 'newWallThickness=14.0/1096810496');
+  const zhPage = pageOf('zh-TW');
+  assert.equal(new zhPage.DefaultUserPreferences(false).getNewWallThickness(), 7.5);
 });
 
 test('every setter fires its property change only when the value changes, as Java\'s do (fixture `op`)', () => {
@@ -210,21 +215,68 @@ test('getLocalizedString finds the string of the language, then of its parents, 
   }
 });
 
-test('DefaultUserPreferences throws UnsupportedOperationException for what it cannot do, with Java\'s messages (DefaultUserPreferences.java:211-263; defect 681)', () => {
+test('DefaultUserPreferences: write and the furniture and textures libraries do nothing, the language libraries and getLibraries throw (ruling P4-T4-8)', () => {
   const page = pageOf('en');
   const preferences = new page.DefaultUserPreferences(false, 'en');
+  preferences.write();
+  preferences.addFurnitureLibrary('x');
+  preferences.addTexturesLibrary('x');
+  assert.deepEqual([preferences.furnitureLibraryExists('x'), preferences.texturesLibraryExists('x')], [false, false]);
   const unsupported = (call, message) => assert.throws(call, (error) => error instanceof page.UnsupportedOperationError && error.message === message, message);
-  unsupported(() => preferences.write(), 'Default user preferences can\'t be written');
   for (const method of ['addLanguageLibrary', 'languageLibraryExists']) {
     unsupported(() => preferences[method]('x'), 'Default user preferences can\'t manage language libraries');
   }
-  for (const method of ['addFurnitureLibrary', 'furnitureLibraryExists']) {
-    unsupported(() => preferences[method]('x'), 'Default user preferences can\'t manage furniture libraries');
-  }
-  for (const method of ['addTexturesLibrary', 'texturesLibraryExists']) {
-    unsupported(() => preferences[method]('x'), 'Default user preferences can\'t manage textures libraries');
-  }
   assert.throws(() => preferences.getLibraries(), (error) => error instanceof page.UnsupportedOperationError);
+});
+
+test('a preference change on the live DefaultUserPreferences of the page, written later by a HomeController-style writer, raises nothing (ruling P4-T4-8)', () => {
+  const page = pageOf('en', STUBS);
+  const preferences = new page.DefaultUserPreferences();
+  const writes = [];
+  preferences.addPropertyChangeListener((event) => { preferences.write(); writes.push(event.getPropertyName()); });
+  preferences.setRecentColors([1]);
+  preferences.setGridVisible(false);
+  preferences.setUnit(page.LengthUnit.INCH);
+  assert.deepEqual(writes, ['RECENT_COLORS', 'GRID_VISIBLE', 'UNIT']);
+});
+
+test('new DefaultUserPreferences() reads the default locale once the base has set it: ko-US, fil-US and ar-US give inches (DefaultUserPreferences.java:63-66)', () => {
+  for (const tag of ['ko-US', 'fil-US', 'ar-US', 'en-US']) {
+    const page = pageOf(tag, STUBS);
+    assert.equal(new page.DefaultUserPreferences().getLengthUnit(), page.LengthUnit.INCH, tag);
+  }
+  const page = pageOf('fr-FR', STUBS);
+  assert.equal(new page.DefaultUserPreferences().getLengthUnit(), page.LengthUnit.CENTIMETER);
+});
+
+test('new DefaultUserPreferences(false) with no language follows the default locale: en-US gives inches (defect 683; the base read an undefined language)', () => {
+  const page = pageOf('en-US');
+  assert.equal(new page.DefaultUserPreferences(false).getLengthUnit(), page.LengthUnit.INCH);
+  assert.equal(new page.DefaultUserPreferences(false, null).getLengthUnit(), page.LengthUnit.CENTIMETER);
+});
+
+test('setSupportedLanguages keeps the language whatever the new list holds (UserPreferences.java:365-372; fr, pt_BR, zh_TW)', () => {
+  for (const [tag, language, list] of [['fr-FR', 'fr', ['en', 'de']], ['pt-BR', 'pt_BR', ['en', 'pt']], ['zh-TW', 'zh_TW', ['zh_CN', 'en']]]) {
+    const page = pageOf(tag);
+    const preferences = new page.DefaultUserPreferences(false, 'en');
+    assert.equal(preferences.getLanguage(), language, tag);
+    const heard = [];
+    preferences.addPropertyChangeListener((event) => heard.push(event.getPropertyName()));
+    preferences.setSupportedLanguages(list);
+    assert.equal(preferences.getLanguage(), language, tag);
+    assert.deepEqual(heard, ['SUPPORTED_LANGUAGES'], tag);
+  }
+});
+
+test('the recent colors and textures are handed out as copies (defect 679)', () => {
+  const page = pageOf('en');
+  const preferences = new page.DefaultUserPreferences(false, 'en');
+  preferences.setRecentColors([1, 2]);
+  preferences.getRecentColors().push(3);
+  assert.deepEqual(plain(preferences.getRecentColors()), [1, 2]);
+  preferences.setRecentTextures([preferences.getPatternsCatalog().getPattern('hatchUp')]);
+  preferences.getRecentTextures().pop();
+  assert.equal(preferences.getRecentTextures().length, 1);
 });
 
 test('DefaultPatternTexture is a texture image of 10 by 10 named after its pattern, equal by name (DefaultPatternTexture.java)', () => {

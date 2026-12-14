@@ -30,10 +30,12 @@ class DefaultUserPreferences extends UserPreferences {
      * Creates default user preferences.
      * @param readCatalogs if <code>false</code> the furniture and textures catalogues are empty
      * @param userLanguage the language of the user: inches and the wall sizes of the United States for <code>en_US</code>, centimeters for any other,
-     *            the default locale when omitted
+     *            the default locale, as the base constructor sets it, when omitted
      */
-    public constructor(readCatalogs: boolean = true, userLanguage: string | null = Locales.getDefault()) {
+    public constructor(readCatalogs: boolean = true, userLanguage?: string | null) {
         super();
+        // The default locale is read once the base constructor has set it from the language (DefaultUserPreferences.java:63-66)
+        const language = userLanguage === undefined ? Locales.getDefault() : userLanguage;
         // Build default patterns catalog
         const patterns: TextureImage[] = [];
         patterns.push(new DefaultPatternTexture("foreground"));
@@ -48,7 +50,7 @@ class DefaultUserPreferences extends UserPreferences {
         this.setPatternsCatalog(patternsCatalog);
         this.setFurnitureCatalog(readCatalogs ? new DefaultFurnitureCatalog(this) : new FurnitureCatalog());
         this.setTexturesCatalog(readCatalogs ? new DefaultTexturesCatalog(this) : new TexturesCatalog());
-        if (userLanguage === "en_US") {
+        if (language === "en_US") {
             this.setUnit(LengthUnit.INCH);
             this.setNewWallThickness(7.62);
             this.setNewWallHeight(243.84);
@@ -70,10 +72,11 @@ class DefaultUserPreferences extends UserPreferences {
     }
 
     /**
-     * Throws an UnsupportedOperationError: default user preferences can't be written.
+     * Does nothing: the page uses these preferences as its live ones when it has no configuration, and writes them after each change
+     * (ruling P4-T4-8; Java throws an UnsupportedOperationException here, but never uses this class as live preferences).
      */
     public write(): void {
-        throw new UnsupportedOperationError("Default user preferences can't be written");
+        // Nothing to write
     }
 
     public addLanguageLibrary(languageLibraryLocation: string | null): void {
@@ -84,20 +87,32 @@ class DefaultUserPreferences extends UserPreferences {
         throw new UnsupportedOperationError("Default user preferences can't manage language libraries");
     }
 
+    /**
+     * Does nothing: the import of a furniture library is an action of the page, which these preferences cannot keep (ruling P4-T4-8).
+     */
     public addFurnitureLibrary(furnitureLibraryLocation: string | null): void {
-        throw new UnsupportedOperationError("Default user preferences can't manage furniture libraries");
+        // Nothing to import
     }
 
+    /**
+     * Returns <code>false</code>: these preferences hold no library (ruling P4-T4-8).
+     */
     public furnitureLibraryExists(furnitureLibraryLocation: string | null): boolean {
-        throw new UnsupportedOperationError("Default user preferences can't manage furniture libraries");
+        return false;
     }
 
+    /**
+     * Does nothing: the import of a textures library is an action of the page, which these preferences cannot keep (ruling P4-T4-8).
+     */
     public addTexturesLibrary(texturesLibraryLocation: string | null): void {
-        throw new UnsupportedOperationError("Default user preferences can't manage textures libraries");
+        // Nothing to import
     }
 
+    /**
+     * Returns <code>false</code>: these preferences hold no library (ruling P4-T4-8).
+     */
     public texturesLibraryExists(texturesLibraryLocation: string | null): boolean {
-        throw new UnsupportedOperationError("Default user preferences can't manage textures libraries");
+        return false;
     }
 
     public getLibraries(): Library[] {

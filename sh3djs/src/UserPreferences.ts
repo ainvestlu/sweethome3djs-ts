@@ -47,10 +47,10 @@ abstract class UserPreferences {
     private texturesCatalogResourceBundles: ResourceBundleTools.Bundles = [];
 
     /** Set by the constructor of the subclass, as in Java. */
-    private furnitureCatalog!: FurnitureCatalog;
+    private furnitureCatalog: FurnitureCatalog | null = null;
 
     /** Set by the constructor of the subclass, as in Java. */
-    private texturesCatalog!: TexturesCatalog;
+    private texturesCatalog: TexturesCatalog | null = null;
 
     private patternsCatalog: PatternsCatalog | null = null;
 
@@ -215,7 +215,7 @@ abstract class UserPreferences {
      * Returns the furniture catalog.
      */
     public getFurnitureCatalog(): FurnitureCatalog {
-        return this.furnitureCatalog;
+        return this.furnitureCatalog as FurnitureCatalog;
     }
 
     /**
@@ -229,7 +229,7 @@ abstract class UserPreferences {
      * Returns the textures catalog.
      */
     public getTexturesCatalog(): TexturesCatalog {
-        return this.texturesCatalog;
+        return this.texturesCatalog as TexturesCatalog;
     }
 
     /**
@@ -323,23 +323,14 @@ abstract class UserPreferences {
     }
 
     /**
-     * Sets the available languages in Sweet Home 3D, and notifies listeners of this change. The language of these preferences changes too,
-     * to the supported language closest to the default locale, when the new languages do not include it (this is the page's own
-     * addition: Java's <code>setSupportedLanguages</code> keeps the language).
+     * Sets the available languages in Sweet Home 3D, and notifies listeners of this change. The language of these preferences stays,
+     * as in Java (UserPreferences.java:365-372).
      */
     public setSupportedLanguages(supportedLanguages: string[]): void {
         if (!Arrays.deepEquals(this.supportedLanguages, supportedLanguages)) {
             const oldSupportedLanguages = this.supportedLanguages;
-            const oldLanguage = this.language;
             this.supportedLanguages = supportedLanguages.slice(0);
-            if (this.supportedLanguages.indexOf(this.language) === -1) {
-                this.language = this.findLanguage();
-                this.updateDefaultLocale();
-            }
             this.propertyChangeSupport.firePropertyChange("SUPPORTED_LANGUAGES", oldSupportedLanguages, supportedLanguages);
-            if (oldLanguage !== this.language) {
-                this.propertyChangeSupport.firePropertyChange("LANGUAGE", oldLanguage, this.language);
-            }
         }
     }
 
