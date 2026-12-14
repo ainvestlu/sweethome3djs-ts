@@ -100,7 +100,7 @@ test('the repository: the zip files are the zip project\'s alone, and the logic 
 
 test('the repository: the recorder project holds the twelve recorder files, reads the bridges and the zip library, and the logic program holds it once, after the zip files and before the core', () => {
   const recorder = projectFiles(ROOT).filter((f) => f.project === 'recorder').map((f) => f.path);
-  assert.deepEqual(recorder, ['URLContent', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'].map((n) => `sh3djs/src/recorder/${n}.ts`));
+  assert.deepEqual(recorder, ['URLContent', 'StorageURLs', 'IndexedDBStore', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'].map((n) => `sh3djs/src/recorder/${n}.ts`));
   assert.deepEqual(programFiles(ROOT, 'recorder').filter((p) => p.endsWith('.d.ts')), ['sh3djs/src/types/es-floor.d.ts']);
   const program = programFiles(ROOT, 'recorder');
   assert.ok(program.indexOf('sh3djs/src/bridges/CurrencyFormat.ts') < program.indexOf('sh3djs/src/core/lib/zip/ZipException.ts'));

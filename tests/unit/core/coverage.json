@@ -7919,14 +7919,47 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/recorder/IndexedDBURLContent.ts": {
+  "sh3djs/src/recorder/IndexedDBStore.ts": {
     "lines": {
-      "covered": 195,
-      "total": 195
+      "covered": 211,
+      "total": 211
     },
     "branches": {
-      "covered": 45,
-      "total": 46
+      "covered": 48,
+      "total": 48
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/IndexedDBURLContent.ts": {
+    "lines": {
+      "covered": 165,
+      "total": 165
+    },
+    "branches": {
+      "covered": 35,
+      "total": 36
     },
     "functions": {
       "covered": 11,
@@ -7954,12 +7987,12 @@
   },
   "sh3djs/src/recorder/LocalStorageURLContent.ts": {
     "lines": {
-      "covered": 107,
-      "total": 107
+      "covered": 106,
+      "total": 106
     },
     "branches": {
-      "covered": 25,
-      "total": 26
+      "covered": 23,
+      "total": 24
     },
     "functions": {
       "covered": 5,
@@ -7987,16 +8020,16 @@
   },
   "sh3djs/src/recorder/LocalURLContent.ts": {
     "lines": {
-      "covered": 297,
-      "total": 297
+      "covered": 226,
+      "total": 226
     },
     "branches": {
-      "covered": 64,
-      "total": 64
+      "covered": 47,
+      "total": 47
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
@@ -8063,6 +8096,39 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/StorageURLs.ts": {
+    "lines": {
+      "covered": 212,
+      "total": 212
+    },
+    "branches": {
+      "covered": 41,
+      "total": 41
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {

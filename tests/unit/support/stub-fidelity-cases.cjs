@@ -1107,6 +1107,80 @@ const CASES = [
     },
   },
   {
+    name: 'IndexedDB delete of a record, as DirectHomeRecorder deletes a home and the storage module deletes a record',
+    stubs: ['indexedDB'],
+    serve: {},
+    run: async function () {
+      const name = 'fidelity-delete';
+      const thrown = function (action) {
+        try {
+          action();
+          return 'none';
+        } catch (ex) {
+          return [ex.name, ex.message];
+        }
+      };
+      await new Promise(function (resolve) {
+        indexedDB.deleteDatabase(name).addEventListener('success', resolve);
+      });
+      const opening = indexedDB.open(name, 1);
+      opening.addEventListener('upgradeneeded', function () {
+        opening.result.createObjectStore('files', { keyPath: 'name' });
+      });
+      const database = await new Promise(function (resolve) {
+        opening.addEventListener('success', function () {
+          resolve(opening.result);
+        });
+      });
+      const finished = function (transaction) {
+        return new Promise(function (resolve) {
+          transaction.addEventListener('complete', resolve);
+        });
+      };
+      const writing = database.transaction('files', 'readwrite');
+      ['a', 'b'].forEach(function (key) {
+        writing.objectStore('files').put({ name: key });
+      });
+      await finished(writing);
+      const deleting = database.transaction('files', 'readwrite');
+      const events = [];
+      const store = deleting.objectStore('files');
+      const present = store['delete']('a');
+      present.addEventListener('success', function () {
+        events.push(['present', 'success', present.result === undefined]);
+      });
+      const missing = store['delete']('nobody');
+      missing.addEventListener('success', function () {
+        events.push(['missing', 'success', missing.result === undefined]);
+      });
+      const badKey = thrown(function () {
+        store['delete']({});
+      });
+      deleting.addEventListener('complete', function () {
+        events.push('complete');
+      });
+      await finished(deleting);
+      const reading = database.transaction('files', 'readonly');
+      const readOnly = thrown(function () {
+        reading.objectStore('files')['delete']('b');
+      });
+      let keys = null;
+      const keysRequest = reading.objectStore('files').getAllKeys();
+      keysRequest.addEventListener('success', function () {
+        keys = keysRequest.result;
+      });
+      await finished(reading);
+      database.close();
+      return { events: events, badKey: badKey, readOnly: readOnly, keys: keys };
+    },
+    expected: {
+      events: [['present', 'success', true], ['missing', 'success', true], 'complete'],
+      badKey: ['DataError', "Failed to execute 'delete' on 'IDBObjectStore': The parameter is not a valid key."],
+      readOnly: ['ReadOnlyError', "Failed to execute 'delete' on 'IDBObjectStore': The transaction is read-only."],
+      keys: ['b'],
+    },
+  },
+  {
     name: 'a Worker made from a URL: messages both ways, structured clones, terminate and errors, as HomeRecorder saves a home',
     stubs: ['worker', 'blob'],
     serve: { '/lib/zip.min.js': ';' },

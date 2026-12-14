@@ -627,3 +627,73 @@ test('getStreamURL of the stored contents refuses a blob that is read with no UR
     assert.throws(() => content.getStreamURL({ urlReady() {} }), (ex) => ex.name === 'TypeError' && /no URL/.test(ex.message));
   }
 });
+
+// plan 4, Task 5 (P4-T5): the storage module (StorageURLs, IndexedDBStore) parses the URLs once, and a URL that has not the shape is reported, as the cases below say
+
+test('IndexedDBURLContent.getBlob tells urlError(1, "<url> not an indexedDB url") for an indexeddb:// URL with no object store, no query or no key, and opens no database, where the base opened a database named by the pieces of the failed parse (P4-T5, defect 684)', async () => {
+  const { page, IndexedDBURLContent, settle } = setup();
+  const told = [];
+  const observer = { blobReady: () => assert.fail('no blob'), urlError: (status, error) => told.push(['url', status, error]), blobError: (status, error) => told.push(['blob', status, error]) };
+  const urls = ['indexeddb://db', 'indexeddb://db/files', 'indexeddb://db/files/content', 'indexeddb://db/files/content?name', 'indexeddb:///files/content?name=k', 'indexeddb://db//content?name=k'];
+  for (const url of urls) {
+    new IndexedDBURLContent(url).getBlob(observer);
+  }
+  await settle();
+  assert.deepEqual(told, urls.map((url) => ['url', 1, `${url} not an indexedDB url`]));
+  assert.equal(page.indexedDB.databases.size, 0);
+});
+
+test('IndexedDBURLContent.getBlob needs the field of the content in the path: the URL of the writing or listing form has none (P4-T5, defect 684)', async () => {
+  const { page, IndexedDBURLContent, settle } = setup();
+  const told = [];
+  new IndexedDBURLContent('indexeddb://db/files?name=k').getBlob({ blobReady: () => assert.fail('no blob'), urlError: (status, error) => told.push([status, error]) });
+  await settle();
+  assert.deepEqual(told, [[1, 'indexeddb://db/files?name=k not an indexedDB url']]);
+  assert.equal(page.indexedDB.databases.size, 0);
+});
+
+test('writeBlob to indexeddb:// tells blobError(1, "<url> not an indexedDB url") for a URL with no object store or query and "<url> has no contentField" for one that does not name the field of the content, and opens no database (P4-T5, defect 684)', async () => {
+  const { page, BlobURLContent, blob, settle, writing } = setup();
+  const content = new BlobURLContent(blob());
+  const { calls, observer } = writing();
+  const urls = ['indexeddb://db', 'indexeddb://db/files', 'indexeddb://db/files?keyPathField=name&name=k', 'indexeddb://db/files?name=%s'];
+  for (const url of urls) {
+    content.writeBlob(url, 'k', observer);
+  }
+  await settle();
+  assert.deepEqual(calls, [
+    ['error', 1, 'indexeddb://db not an indexedDB url'], ['error', 1, 'indexeddb://db/files not an indexedDB url'],
+    ['error', 1, 'indexeddb://db/files?keyPathField=name&name=k has no contentField'], ['error', 1, 'indexeddb://db/files?name=k has no contentField']]);
+  assert.equal(page.indexedDB.databases.size, 0);
+});
+
+test('IndexedDBURLContent.getStreamURL tells urlError for a URL that is not an indexeddb:// one or has not the shape; the base never did, its inner observer had no urlError, so the caller waited for ever (P4-T5, defect 685)', async () => {
+  const { IndexedDBURLContent, settle } = setup();
+  const told = [];
+  for (const url of ['http://h/a', 'indexeddb://db/files']) {
+    new IndexedDBURLContent(url).getStreamURL({ urlReady: () => assert.fail('no URL'), urlError: (status, error) => told.push([status, error]) });
+  }
+  new IndexedDBURLContent('http://h/a').getStreamURL({ urlReady: () => assert.fail('no URL') });
+  await settle();
+  assert.deepEqual(told, [[1, 'http://h/a not an indexedDB url'], [1, 'indexeddb://db/files not an indexedDB url']]);
+});
+
+test('IndexedDBURLContent.getBlob tells blobError for a record that holds no blob in the content field, and keeps no blob; the base threw a TypeError in the request\'s listener and never told the observer (P4-T5, defect 686)', async () => {
+  const { page, IndexedDBURLContent, settle, makeDatabase } = setup();
+  await makeDatabase('db', [['files', 'name']]);
+  const request = page.indexedDB.open('db');
+  request.addEventListener('success', () => {
+    const store = request.result.transaction('files', 'readwrite').objectStore('files');
+    store.put({ name: 'text', content: 'not a blob' });
+    store.put({ name: 'empty' });
+  });
+  await settle();
+  const told = [];
+  for (const name of ['text', 'empty']) {
+    const content = new IndexedDBURLContent(`indexeddb://db/files/content?name=${name}`);
+    content.getBlob({ blobReady: () => assert.fail('no blob'), blobError: (status, error) => told.push([name, status, error]) });
+    await settle();
+    assert.equal(content.isStreamURLReady(), false);
+  }
+  assert.deepEqual(told, [['text', undefined, 'Record with key text has no blob in content'], ['empty', undefined, 'Record with key empty has no blob in content']]);
+});

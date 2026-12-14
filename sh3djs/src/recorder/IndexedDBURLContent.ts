@@ -30,7 +30,7 @@ class IndexedDBURLContent extends LocalURLContent {
         "com.eteks.sweethome3d.model.Content"
     ];
 
-    public static readonly INDEXED_DB_PREFIX: string = "indexeddb://";
+    public static readonly INDEXED_DB_PREFIX: string = StorageURLs.INDEXED_DB_PREFIX;
 
     private blob: Blob | null = null;
     private blobUrl: string | null = null;
@@ -65,6 +65,11 @@ class IndexedDBURLContent extends LocalURLContent {
                     if (observer.urlError !== undefined) {
                         observer.urlError(status, error);
                     }
+                },
+                urlError: (status: unknown, error: string): void => {
+                    if (observer.urlError !== undefined) {
+                        observer.urlError(status, error);
+                    }
                 }
             });
         } else {
@@ -83,7 +88,7 @@ class IndexedDBURLContent extends LocalURLContent {
                 observer.blobReady(this.blob);
             } else {
                 const url = this.getURL();
-                if (url.indexOf(IndexedDBURLContent.INDEXED_DB_PREFIX) >= 0) {
+                if (StorageURLs.isIndexedDB(url)) {
                     this.readBlob(url, observer);
                 } else if (observer.urlError !== undefined) {
                     observer.urlError(1, url + " not an indexedDB url");
@@ -97,86 +102,51 @@ class IndexedDBURLContent extends LocalURLContent {
      * Reads the blob of an URL of the form <code>indexeddb://database/objectstore/field?keyPathField=key</code>.
      */
     private readBlob(url: string, observer: BlobObserver): void {
-        const databaseNameIndex = url.indexOf(IndexedDBURLContent.INDEXED_DB_PREFIX) + IndexedDBURLContent.INDEXED_DB_PREFIX.length;
-        const firstPathSlashIndex = url.indexOf("/", databaseNameIndex);
-        const secondPathSlashIndex = url.indexOf("/", firstPathSlashIndex + 1);
-        const questionMarkIndex = url.indexOf("?", secondPathSlashIndex + 1);
-        const equalIndex = url.indexOf("=", questionMarkIndex + 1);
-        const ampersandIndex = url.indexOf("&", equalIndex + 1);
-        const databaseName = url.substring(databaseNameIndex, firstPathSlashIndex);
-        const objectStore = url.substring(firstPathSlashIndex + 1, secondPathSlashIndex);
-        const contentField = url.substring(secondPathSlashIndex + 1, questionMarkIndex);
-        const keyPathField = url.substring(questionMarkIndex + 1, equalIndex);
-        const key = decodeURIComponent(url.substring(equalIndex + 1, ampersandIndex > 0 ? ampersandIndex : url.length));
-
-        const databaseUpgradeNeeded = (request: IDBOpenDBRequest): void => {
-            // The object store is missing: a new database has none, and a database is upgraded only to add this one
-            request.result.createObjectStore(objectStore, {keyPath: keyPathField});
-        };
-        const databaseError = (): void => {
-            if (observer.blobError !== undefined) {
-                // An IDBRequest has no errorCode: the status was always undefined
-                observer.blobError(undefined, "Can't connect to database " + databaseName);
+        const target = StorageURLs.indexedDBTarget(url);
+        if (target == null || target.contentField == null) {
+            if (observer.urlError !== undefined) {
+                observer.urlError(1, url + " not an indexedDB url");
             }
-        };
-        const databaseSuccess = (request: IDBOpenDBRequest): void => {
-            const database = request.result;
-            try {
-                if (!database.objectStoreNames.contains(objectStore)) {
-                    // Reopen the database to create missing object store
-                    database.close();
-                    listen(indexedDB.open(databaseName, database.version + 1));
-                } else {
-                    const transaction = database.transaction(objectStore, "readonly");
-                    const store = transaction.objectStore(objectStore);
-                    const query = store.get(key);
-                    query.addEventListener("error", (): void => {
-                        if (observer.blobError !== undefined) {
-                            observer.blobError(undefined, "Can't query in " + objectStore);
-                        }
-                    });
-                    query.addEventListener("success", (): void => {
-                        const result: Record<string, unknown> | undefined = query.result;
-                        if (result !== undefined) {
-                            const blob = result[contentField] as StoredBlob;
-                            this.blob = blob;
-                            // Store other properties in blob properties
-                            for (const name in result) {
-                                if (name !== keyPathField
-                                        && name !== contentField
-                                        && blob[name] === undefined) {
-                                    blob[name] = result[name];
-                                }
-                            }
-                            this.blobUrl = URL.createObjectURL(blob);
-                            if (observer.blobReady !== undefined) {
-                                observer.blobReady(blob);
-                            }
-                        } else if (observer.blobError !== undefined) {
-                            observer.blobError(-1, "Blob with key " + key + " not found");
-                        }
-                    });
-                    transaction.addEventListener("complete", (): void => {
-                        database.close();
-                    });
-                }
-            } catch (ex) {
-                if (observer.blobError !== undefined) {
-                    observer.blobError(ex, LocalURLContent.errorMessage(ex));
-                }
-            }
-        };
-        const listen = (request: IDBOpenDBRequest): void => {
-            request.addEventListener("upgradeneeded", (): void => databaseUpgradeNeeded(request));
-            request.addEventListener("error", databaseError);
-            request.addEventListener("success", (): void => databaseSuccess(request));
-        };
-
-        if (indexedDB != null) {
-            listen(indexedDB.open(databaseName));
-        } else if (observer.blobError !== undefined) {
-            observer.blobError(new Error("indexedDB"), "indexedDB unavailable");
+            return;
         }
+        const contentField = target.contentField;
+        const location = StorageURLs.indexedDBLocation(target);
+        const key = StorageURLs.indexedDBKey(target);
+        IndexedDBStore.get(location, key, {
+            found: (result: Record<string, unknown>): void => {
+                const stored = result[contentField];
+                if (!(stored instanceof Blob)) {
+                    if (observer.blobError !== undefined) {
+                        observer.blobError(undefined, "Record with key " + key + " has no blob in " + contentField);
+                    }
+                    return;
+                }
+                const blob = stored as StoredBlob;
+                this.blob = blob;
+                // Store other properties in blob properties
+                for (const name in result) {
+                    if (name !== location.keyPathField
+                            && name !== contentField
+                            && blob[name] === undefined) {
+                        blob[name] = result[name];
+                    }
+                }
+                this.blobUrl = URL.createObjectURL(blob);
+                if (observer.blobReady !== undefined) {
+                    observer.blobReady(blob);
+                }
+            },
+            missing: (): void => {
+                if (observer.blobError !== undefined) {
+                    observer.blobError(-1, "Blob with key " + key + " not found");
+                }
+            },
+            error: (status: unknown, error: string): void => {
+                if (observer.blobError !== undefined) {
+                    observer.blobError(status, error);
+                }
+            }
+        });
     }
 
     /**

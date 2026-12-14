@@ -16,6 +16,8 @@
   "files": [
     "src/types/es-floor.d.ts",
     "src/recorder/URLContent.ts",
+    "src/recorder/StorageURLs.ts",
+    "src/recorder/IndexedDBStore.ts",
     "src/recorder/LocalURLContent.ts",
     "src/recorder/BlobURLContent.ts",
     "src/recorder/LocalStorageURLContent.ts",

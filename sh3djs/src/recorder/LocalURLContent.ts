@@ -103,9 +103,9 @@ abstract class LocalURLContent extends URLContent {
                     savedName = blobName;
                 }
                 const url = CoreTools.format.apply(null, formatArguments);
-                if (url.indexOf(LocalStorageURLContent.LOCAL_STORAGE_PREFIX) === 0) {
+                if (StorageURLs.isLocalStorage(url)) {
                     this.writeToLocalStorage(url, blob, savedName, observer);
-                } else if (url.indexOf(IndexedDBURLContent.INDEXED_DB_PREFIX) === 0) {
+                } else if (StorageURLs.isIndexedDB(url)) {
                     this.writeToIndexedDB(url, blob, savedName, observer, abortableOperations);
                 } else {
                     this.writeToServer(url, blob, savedName, observer, abortableOperations);
@@ -131,8 +131,7 @@ abstract class LocalURLContent extends URLContent {
      * Writes <code>blob</code> in local storage as a Base 64 data URL, under the key of a URL of the form <code>localstorage://key</code>.
      */
     private writeToLocalStorage(url: string, blob: Blob, blobName: string, observer: WriteBlobObserver): void {
-        const path = url.substring(url.indexOf(LocalStorageURLContent.LOCAL_STORAGE_PREFIX) + LocalStorageURLContent.LOCAL_STORAGE_PREFIX.length);
-        const storageKey = decodeURIComponent(path.indexOf("?") > 0 ? path.substring(0, path.indexOf("?")) : path);
+        const storageKey = StorageURLs.localStorageKey(url);
         LocalURLContent.convertBlobToBase64(blob, (data: string): void => {
             try {
                 localStorage.setItem(storageKey, data);
@@ -150,105 +149,35 @@ abstract class LocalURLContent extends URLContent {
      * <code>indexeddb://database/objectstore?keyPathField=name&amp;contentField=content&amp;dateField=date&amp;name=key</code>.
      */
     private writeToIndexedDB(url: string, blob: Blob, blobName: string, observer: WriteBlobObserver, abortableOperations: AbortableOperation[]): void {
-        const databaseNameIndex = url.indexOf(IndexedDBURLContent.INDEXED_DB_PREFIX) + IndexedDBURLContent.INDEXED_DB_PREFIX.length;
-        const slashIndex = url.indexOf("/", databaseNameIndex);
-        const questionMarkIndex = url.indexOf("?", slashIndex + 1);
-        const databaseName = url.substring(databaseNameIndex, slashIndex);
-        const objectStore = url.substring(slashIndex + 1, questionMarkIndex);
-        const fields = url.substring(questionMarkIndex + 1).split("&");
-        let key: string | null = null;
-        let keyPathField: string | null = null;
-        let contentField: string | null = null;
-        let dateField: string | null = null;
-        for (let i = 0; i < fields.length; i++) {
-            const equalIndex = fields[i].indexOf("=");
-            const parameter = fields[i].substring(0, equalIndex);
-            const value = fields[i].substring(equalIndex + 1);
-            switch (parameter) {
-                case "keyPathField":
-                    keyPathField = value;
-                    break;
-                case "contentField":
-                    contentField = value;
-                    break;
-                case "dateField":
-                    dateField = value;
-                    break;
-            }
-        }
-        // Parse a second time fields to retrieve parameters value (key and other other ones)
-        const otherFields: Record<string, string> = {};
-        for (let i = 0; i < fields.length; i++) {
-            const equalIndex = fields[i].indexOf("=");
-            const parameter = fields[i].substring(0, equalIndex);
-            const value = fields[i].substring(equalIndex + 1);
-            if (keyPathField === parameter) {
-                key = decodeURIComponent(value);
-            } else if (parameter.indexOf("Field", parameter.length - "Field".length) === -1) {
-                otherFields[parameter] = decodeURIComponent(value);
-            }
-        }
-
-        const databaseUpgradeNeeded = (request: IDBOpenDBRequest): void => {
-            // The object store is missing: a new database has none, and a database is upgraded only to add this one
-            request.result.createObjectStore(objectStore, {keyPath: keyPathField});
-        };
-        const databaseError = (): void => {
+        const target = StorageURLs.indexedDBTarget(url);
+        const write = target == null ? null : StorageURLs.indexedDBWrite(target);
+        if (write == null) {
             if (observer.blobError !== undefined) {
-                // An IDBRequest has no errorCode: the status was always undefined
-                observer.blobError(undefined, "Can't connect to database " + databaseName);
+                observer.blobError(1, url + (target == null ? " not an indexedDB url" : " has no contentField"));
             }
-        };
-        const databaseSuccess = (request: IDBOpenDBRequest): void => {
-            const database = request.result;
-            try {
-                if (!database.objectStoreNames.contains(objectStore)) {
-                    // Reopen the database to create missing object store
-                    database.close();
-                    listen(indexedDB.open(databaseName, database.version + 1));
-                } else {
-                    const transaction = database.transaction(objectStore, "readwrite");
-                    const store = transaction.objectStore(objectStore);
-                    const storedResource: Record<string, unknown> = {};
-                    storedResource[String(keyPathField)] = key;
-                    storedResource[String(contentField)] = blob;
-                    if (dateField != null) {
-                        storedResource[dateField] = Date.now();
-                    }
-                    for (const field in otherFields) {
-                        storedResource[field] = otherFields[field];
-                    }
-                    const query = store.put(storedResource);
-                    query.addEventListener("error", (): void => {
-                        if (observer.blobError !== undefined) {
-                            observer.blobError(undefined, "Can't store item in " + objectStore);
-                        }
-                    });
-                    query.addEventListener("success", (): void => {
-                        observer.blobSaved(this, blobName);
-                    });
-                    transaction.addEventListener("complete", (): void => {
-                        database.close();
-                    });
-                    abortableOperations.push(transaction);
-                }
-            } catch (ex) {
-                if (observer.blobError !== undefined) {
-                    observer.blobError(ex, LocalURLContent.errorMessage(ex));
-                }
-            }
-        };
-        const listen = (request: IDBOpenDBRequest): void => {
-            request.addEventListener("upgradeneeded", (): void => databaseUpgradeNeeded(request));
-            request.addEventListener("error", databaseError);
-            request.addEventListener("success", (): void => databaseSuccess(request));
-        };
-
-        if (indexedDB != null) {
-            listen(indexedDB.open(databaseName));
-        } else if (observer.blobError !== undefined) {
-            observer.blobError(new Error("indexedDB"), "indexedDB unavailable");
+            return;
         }
+        abortableOperations.push(IndexedDBStore.put(write.location, (): Record<string, unknown> => {
+            const storedResource: Record<string, unknown> = {};
+            if (write.location.keyPathField != null) {
+                storedResource[write.location.keyPathField] = write.key;
+            }
+            storedResource[write.contentField] = blob;
+            if (write.dateField != null) {
+                storedResource[write.dateField] = Date.now();
+            }
+            for (const field in write.otherFields) {
+                storedResource[field] = write.otherFields[field];
+            }
+            return storedResource;
+        }, {
+            done: (): void => observer.blobSaved(this, blobName),
+            error: (status: unknown, error: string): void => {
+                if (observer.blobError !== undefined) {
+                    observer.blobError(status, error);
+                }
+            }
+        }));
     }
 
     /**

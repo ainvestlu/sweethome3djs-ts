@@ -58,7 +58,7 @@
 //   'indexedDB'     the same test and fidelity case: `indexedDB.open(name[, version])`, `deleteDatabase(name)`, databases with versions, object stores with a key path, transactions, `put` and `get` of
 //                   structured clones. An open request fires `upgradeneeded` (a new database or a higher version) then `success`, or `error` (a lower version: VersionError); a
 //                   transaction's requests fire in order and then its `complete`; `abort()` before they fire answers each with an AbortError `error`, then the transaction fires `abort` and never `complete`. Nothing runs by itself: the test calls `indexedDB.flush()`, which delivers the pending events until there are none (`flush(n)`: the first n only).
-//                   `indexedDB.failNext(kind)` ('open', 'put' or 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
+//                   `indexedDB.failNext(kind)` ('open', 'put', 'get' or 'delete'; getAllKeys and openCursor are 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
 //                   holds what is stored (name -> { version, stores: name -> { keyPath, records } }); the page's `indexedDB` can be set to null, as in a browser without it
 //                   `openCursor()` and `getAllKeys()` of an object store (plan 4: HomeRecorder.js, DirectHomeRecorder.js): the keys in the browser's order (numbers, then strings), a cursor request fires `success` once
 //                   per record with { key, primaryKey, value, continue() } and once with a null result (a second continue() before the next `success` throws InvalidStateError), and a transaction completes
@@ -1081,6 +1081,22 @@ function indexedDBStub(context) {
       }
       return transaction.request('get', (request) => {
         request.result = data.records.has(key) ? structuredClone(data.records.get(key)) : undefined;
+        request.fire('success');
+      });
+    }
+
+    // Deletes the record with the key (a key with no record is no error: the request succeeds)
+    delete(key) {
+      const { transaction, data } = this;
+      if (transaction.mode === 'readonly') {
+        throw pageError('ReadOnlyError', "Failed to execute 'delete' on 'IDBObjectStore': The transaction is read-only.");
+      }
+      if (!isKey(key)) {
+        throw pageError('DataError', "Failed to execute 'delete' on 'IDBObjectStore': The parameter is not a valid key.");
+      }
+      return transaction.request('delete', (request) => {
+        data.records.delete(key);
+        request.result = undefined;
         request.fire('success');
       });
     }
