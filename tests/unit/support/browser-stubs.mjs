@@ -60,6 +60,9 @@
 //                   transaction's requests fire in order and then its `complete`; `abort()` before they fire answers each with an AbortError `error`, then the transaction fires `abort` and never `complete`. Nothing runs by itself: the test calls `indexedDB.flush()`, which delivers the pending events until there are none (`flush(n)`: the first n only).
 //                   `indexedDB.failNext(kind)` ('open', 'put' or 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
 //                   holds what is stored (name -> { version, stores: name -> { keyPath, records } }); the page's `indexedDB` can be set to null, as in a browser without it
+//                   `openCursor()` and `getAllKeys()` of an object store (plan 4: HomeRecorder.js, DirectHomeRecorder.js): the keys in the browser's order (numbers, then strings), a cursor request fires `success` once
+//                   per record with { key, primaryKey, value, continue() } and once with a null result (a second continue() before the next `success` throws InvalidStateError), and a transaction completes
+//                   only when none of its requests is outstanding; the global `IDBObjectStore` is the class of the stores (its prototype has the methods)
 //   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
@@ -69,6 +72,14 @@
 //                   itself (HomeObject.createId). The browser returns a random version-4 UUID; the stub returns a seeded
 //                   sequence of version-4 UUIDs (the seed 1, then 2, ... in the last group), so that two runs build the
 //                   same homes with the same ids. Without it the core falls back to Math.random
+//                   plan 4 (ContentDigestManager.js): `crypto.subtle.digest(algorithm, data)`, a promise of an ArrayBuffer (SHA-1 and SHA-256, the two names the editor asks for, in any case; a promise that
+//                   rejects with NotSupportedError for an unknown algorithm and TypeError for data that is no buffer, as the browser's does); `window.msCrypto` stays absent
+//   'worker'        plan 4 (HomeRecorder.js:662, the save worker of Task 6): `Worker(url)` and the control object `workers`. The script (its text from `workers.scripts`, a Map of URL to text, or from a
+//                   blob: URL of Node's Blobs) runs asynchronously, in a vm context of its own, whose global has `self`, `onmessage`, `postMessage`, `addEventListener`, `importScripts` (reads `workers.scripts`,
+//                   NetworkError for another URL) and `Blob`; `workers.setup(scope)` runs on that global before the script (a test installs stubs there), `workers.created` lists the workers. A message posted before the
+//                   script ran waits for it. postMessage in both directions is a structured clone received in the receiver's realm (DataCloneError at once for a function; a class instance arrives plain), delivered
+//                   in order, asynchronously (setImmediate). The page's Worker has onmessage, onerror, addEventListener, removeEventListener and terminate (nothing is delivered afterwards, posting is no error).
+//                   An exception of the script or of a handler is an `error` event with `message` "Uncaught <name>: <message>" and the worker lives on; a script that cannot be fetched is an `error` event with no message
 //   'clock'         tests/unit/core/model/Camera.test.mjs: the time `new Date()` and `Date.now()` read, which Camera.midday
 //                   starts from (Camera.convertTimeToTimeZone started from it before defect 47, and its defect 39 test still
 //                   runs it on a stubbed day). The browser reads the system clock; the stub's Date is a subclass of
@@ -79,6 +90,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
+import { types } from 'node:util';
+import { resolveObjectURL } from 'node:buffer';
 
 const SH3DJS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs');
 // The folder of the scripts when there is no document (ZIPTools.getScriptFolder, sh3djs/src/recorder/ZIPTools.ts)
@@ -738,6 +752,194 @@ function blobStubs(context) {
   };
 }
 
+// The 'worker' stub (see the header): a Worker that runs its script in a vm context of its own, and the control object `workers`
+function workerStub(context) {
+  const scripts = new Map();
+  const pageGlobal = vm.runInContext('globalThis', context);
+  const PageError = pageGlobal.Error;
+  const workers = {
+    // URL -> the text of the script, for `new Worker(url)` (a blob: URL of the page's Blobs is read too) and for importScripts
+    scripts,
+    // every worker made, the page's side of it
+    created: [],
+    // called with the global object of each worker before its script runs: a test installs there what the script reads (the stubs of installBrowserStubs, ...)
+    setup: () => {},
+  };
+  context.workers = workers;
+  // The structured clone of a message, in the receiver's realm: the browser gives the receiver the objects of its own realm, plain ones (a class instance arrives without its prototype), and throws DataCloneError for a function
+  const intoRealm = (value, realm, seen = new Map()) => {
+    if (value === null || typeof value !== 'object') {
+      return value;
+    }
+    if (seen.has(value)) {
+      return seen.get(value);
+    }
+    let copy;
+    if (value instanceof ArrayBuffer) {
+      copy = new realm.Uint8Array(value.byteLength);
+      copy.set(new Uint8Array(value));
+      copy = copy.buffer;
+    } else if (ArrayBuffer.isView(value)) {
+      copy = new realm[value.constructor.name](intoRealm(value.buffer, realm, seen), value.byteOffset, value.length);
+    } else if (Array.isArray(value)) {
+      copy = new realm.Array();
+      seen.set(value, copy);
+      value.forEach((item) => copy.push(intoRealm(item, realm, seen)));
+    } else if (Object.getPrototypeOf(value) === Object.prototype) {
+      copy = new realm.Object();
+      seen.set(value, copy);
+      for (const [key, item] of Object.entries(value)) {
+        copy[key] = intoRealm(item, realm, seen);
+      }
+    } else {
+      // a Blob stays Node's own
+      copy = value;
+    }
+    seen.set(value, copy);
+    return copy;
+  };
+  const clone = (value, realm) => intoRealm(structuredClone(value), realm);
+  // The listeners of a target by event type; the `on<type>` property of the target is called first
+  const dispatcher = (target) => {
+    const listeners = {};
+    return {
+      add: (type, listener) => (listeners[type] ??= []).push(listener),
+      remove: (type, listener) => {
+        const list = listeners[type] ?? [];
+        const index = list.indexOf(listener);
+        if (index >= 0) {
+          list.splice(index, 1);
+        }
+      },
+      // returns the first exception a handler threw (the others still run)
+      fire: (type, properties) => {
+        const event = { type, target, preventDefault() {}, ...properties };
+        let failure;
+        for (const listener of [target[`on${type}`], ...(listeners[type] ?? [])]) {
+          if (typeof listener === 'function') {
+            try {
+              listener.call(target, event);
+            } catch (error) {
+              failure ??= error;
+            }
+          }
+        }
+        return failure;
+      },
+    };
+  };
+  const scriptText = async (url) => {
+    if (scripts.has(url)) {
+      return scripts.get(url);
+    }
+    const blob = resolveObjectURL(url);
+    return blob === undefined ? undefined : await blob.text();
+  };
+  // the message of the error event of a worker that threw, as Chromium words it
+  const uncaught = (error) => `Uncaught ${error.name}: ${error.message}`;
+  context.Worker = class Worker {
+    #terminated = false;
+    #loaded = false;
+    #inbox = [];
+    #scope;
+    #scopeGlobal;
+    #inside;
+    #outside;
+
+    constructor(url) {
+      this.#outside = dispatcher(this);
+      this.onmessage = null;
+      this.onerror = null;
+      workers.created.push(this);
+      const sandbox = {};
+      this.#scope = vm.createContext(sandbox);
+      this.#scopeGlobal = vm.runInContext('globalThis', this.#scope);
+      this.#inside = dispatcher(sandbox);
+      const outside = this.#outside;
+      const later = (work) => setImmediate(() => {
+        if (!this.#terminated) {
+          work();
+        }
+      });
+      sandbox.self = sandbox;
+      sandbox.onmessage = null;
+      sandbox.Blob = Blob;
+      sandbox.postMessage = (data) => {
+        const message = clone(data, pageGlobal);
+        later(() => outside.fire('message', { data: message }));
+      };
+      sandbox.addEventListener = this.#inside.add;
+      sandbox.removeEventListener = this.#inside.remove;
+      sandbox.importScripts = (...urls) => {
+        for (const script of urls) {
+          if (!scripts.has(script)) {
+            const error = new PageError(`Failed to execute 'importScripts' on 'WorkerGlobalScope': The script at '${script}' failed to load.`);
+            error.name = 'NetworkError';
+            throw error;
+          }
+          vm.runInContext(scripts.get(script), this.#scope, { filename: script });
+        }
+      };
+      later(async () => {
+        const text = await scriptText(String(url));
+        if (this.#terminated) {
+          return;
+        }
+        if (text === undefined) {
+          // a script that cannot be fetched is a plain error event, with no message
+          outside.fire('error', {});
+          return;
+        }
+        workers.setup(sandbox);
+        try {
+          vm.runInContext(text, this.#scope, { filename: String(url) });
+        } catch (error) {
+          // an error inside the worker reaches the page as an error event with the exception's message; the worker lives on
+          outside.fire('error', { message: uncaught(error) });
+        }
+        this.#loaded = true;
+        this.#drain();
+      });
+    }
+
+    // the messages posted before the script ran wait for it, then arrive one by one
+    #drain() {
+      while (this.#loaded && this.#inbox.length > 0) {
+        const data = this.#inbox.shift();
+        setImmediate(() => {
+          if (!this.#terminated) {
+            const failure = this.#inside.fire('message', { data });
+            if (failure !== undefined) {
+              this.#outside.fire('error', { message: uncaught(failure) });
+            }
+          }
+        });
+      }
+    }
+
+    postMessage(data) {
+      // the clone is made at once, so that a message the browser cannot clone throws here
+      const message = clone(data, this.#scopeGlobal);
+      if (!this.#terminated) {
+        this.#inbox.push(message);
+        this.#drain();
+      }
+    }
+
+    addEventListener(type, listener) {
+      this.#outside.add(type, listener);
+    }
+
+    removeEventListener(type, listener) {
+      this.#outside.remove(type, listener);
+    }
+
+    terminate() {
+      this.#terminated = true;
+    }
+  };
+}
+
 // The 'indexedDB' stub (see the header)
 function indexedDBStub(context) {
   const databases = new Map();
@@ -787,25 +989,32 @@ function indexedDBStub(context) {
       this.mode = mode;
       this.finished = false;
       this.aborted = false;
+      // the requests made and not yet answered: a transaction completes only when none is left (a cursor's success handler asks for the next record)
+      this.outstanding = 0;
       // a transaction completes after the requests made in the call that made it, which the flush runs first
-      pending.push(() => pending.push(() => {
-        if (!this.finished) {
+      const settle = () => {
+        if (!this.finished && this.outstanding > 0) {
+          pending.push(settle);
+        } else if (!this.finished) {
           this.finished = true;
           this.fire('complete');
         } else if (this.aborted) {
           this.fire('abort');
         }
-      }));
+      };
+      pending.push(() => pending.push(settle));
     }
 
     // A request of this transaction is answered with its work, or with an AbortError once the transaction was aborted (the browser fires error on each pending request)
-    request(kind, work) {
-      return deliver(new Request(), (request) => {
+    request(kind, work, request = new Request()) {
+      this.outstanding++;
+      return deliver(request, (answered) => {
+        this.outstanding--;
         if (this.aborted) {
-          request.error = pageError('AbortError', 'The transaction was aborted, so the request cannot be fulfilled.');
-          request.fire('error');
-        } else if (!failed(kind, request)) {
-          work(request);
+          answered.error = pageError('AbortError', 'The transaction was aborted, so the request cannot be fulfilled.');
+          answered.fire('error');
+        } else if (!failed(kind, answered)) {
+          work(answered);
         }
       });
     }
@@ -814,36 +1023,7 @@ function indexedDBStub(context) {
       if (name !== this.storeName) {
         throw pageError('NotFoundError', `The specified object store '${name}' is not part of this transaction.`);
       }
-      const data = this.database.data.stores.get(name);
-      const transaction = this;
-      return {
-        put(value) {
-          if (transaction.mode === 'readonly') {
-            throw pageError('ReadOnlyError', 'The transaction is read-only.');
-          }
-          const key = data.keyPath === null ? undefined : value[data.keyPath];
-          if (!isKey(key)) {
-            // the browser's texts (the fidelity case compares the two of a key path); an object store with no key path asks for the key as a second argument
-            throw pageError('DataError', data.keyPath === null
-              ? "Failed to execute 'put' on 'IDBObjectStore': The object store uses out-of-line keys and has no key generator and the key parameter was not provided."
-              : `Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path ${key === undefined ? 'did not yield a value' : 'yielded a value that is not a valid key'}.`);
-          }
-          return transaction.request('put', (request) => {
-            data.records.set(key, structuredClone(value));
-            request.result = key;
-            request.fire('success');
-          });
-        },
-        get(key) {
-          if (!isKey(key)) {
-            throw pageError('DataError', 'The parameter is not a valid key.');
-          }
-          return transaction.request('get', (request) => {
-            request.result = data.records.has(key) ? structuredClone(data.records.get(key)) : undefined;
-            request.fire('success');
-          });
-        },
-      };
+      return new IDBObjectStore(this, this.database.data.stores.get(name));
     }
 
     abort() {
@@ -851,6 +1031,88 @@ function indexedDBStub(context) {
         this.finished = true;
         this.aborted = true;
       }
+    }
+  }
+  // The keys of a store in the order the browser gives them: numbers first, ascending, then strings by UTF-16 code units
+  const orderedKeys = (records) => [...records.keys()].sort((a, b) => {
+    if (typeof a !== typeof b) {
+      return typeof a === 'number' ? -1 : 1;
+    }
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  // The object store of a transaction, exposed as the global IDBObjectStore (DirectHomeRecorder tests `IDBObjectStore.prototype.getAllKeys`; its constructor is illegal in the browser: only the stub makes one)
+  class IDBObjectStore {
+    constructor(transaction, data) {
+      this.transaction = transaction;
+      this.data = data;
+    }
+
+    put(value) {
+      const { transaction, data } = this;
+      if (transaction.mode === 'readonly') {
+        throw pageError('ReadOnlyError', 'The transaction is read-only.');
+      }
+      const key = data.keyPath === null ? undefined : value[data.keyPath];
+      if (!isKey(key)) {
+        // the browser's texts (the fidelity case compares the two of a key path); an object store with no key path asks for the key as a second argument
+        throw pageError('DataError', data.keyPath === null
+          ? "Failed to execute 'put' on 'IDBObjectStore': The object store uses out-of-line keys and has no key generator and the key parameter was not provided."
+          : `Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path ${key === undefined ? 'did not yield a value' : 'yielded a value that is not a valid key'}.`);
+      }
+      return transaction.request('put', (request) => {
+        data.records.set(key, structuredClone(value));
+        request.result = key;
+        request.fire('success');
+      });
+    }
+
+    get(key) {
+      const { transaction, data } = this;
+      if (!isKey(key)) {
+        throw pageError('DataError', 'The parameter is not a valid key.');
+      }
+      return transaction.request('get', (request) => {
+        request.result = data.records.has(key) ? structuredClone(data.records.get(key)) : undefined;
+        request.fire('success');
+      });
+    }
+
+    getAllKeys() {
+      const { transaction, data } = this;
+      return transaction.request('get', (request) => {
+        request.result = orderedKeys(data.records);
+        request.fire('success');
+      });
+    }
+
+    // A request that fires `success` once per record, in key order, with a cursor as its result (key, primaryKey, value, continue()), then once with a null result
+    openCursor() {
+      const { transaction, data } = this;
+      const keys = orderedKeys(data.records);
+      const request = new Request();
+      let position = 0;
+      const next = () => transaction.request('get', (answered) => {
+        if (position < keys.length) {
+          const key = keys[position++];
+          let active = true;
+          answered.result = {
+            key,
+            primaryKey: key,
+            value: structuredClone(data.records.get(key)),
+            continue() {
+              if (!active) {
+                throw pageError('InvalidStateError', "Failed to execute 'continue' on 'IDBCursor': The cursor is being iterated or has iterated past its end.");
+              }
+              active = false;
+              next();
+            },
+          };
+        } else {
+          answered.result = null;
+        }
+        answered.fire('success');
+      }, request);
+      return next();
     }
   }
   class Database {
@@ -886,6 +1148,7 @@ function indexedDBStub(context) {
       this.closed = true;
     }
   }
+  context.IDBObjectStore = IDBObjectStore;
   context.indexedDB = {
     databases,
     // Delivers the pending events, the first `count` of them when given (one open request or one request of a transaction each), else until none is left
@@ -992,7 +1255,35 @@ const STUBS = {
     context.localStorage = storage();
   },
   crypto(context) {
-    context.crypto = { randomUUID: seededRandomUUID() };
+    const PageUint8Array = vm.runInContext('Uint8Array', context);
+    const PageError = vm.runInContext('Error', context);
+    const PageTypeError = vm.runInContext('TypeError', context);
+    context.crypto = {
+      randomUUID: seededRandomUUID(),
+      subtle: {
+        // Node's own hash gives the bytes, at once (a promise already settled, so that no test waits for a thread pool); the answer is an ArrayBuffer of the page's realm, in a promise that
+        // rejects (NotSupportedError, TypeError) as the browser's does and never throws
+        async digest(algorithm, data) {
+          const name = { 'SHA-1': 'sha1', 'SHA-256': 'sha256' }[String(algorithm).toUpperCase()];
+          if (name === undefined) {
+            const error = new PageError(`Unrecognized name.`);
+            error.name = 'NotSupportedError';
+            throw error;
+          }
+          if (!types.isAnyArrayBuffer(data) && !ArrayBuffer.isView(data)) {
+            throw new PageTypeError("Failed to execute 'digest' on 'SubtleCrypto': 2nd argument is not instance of ArrayBuffer, Buffer, TypedArray, or DataView.");
+          }
+          const bytes = types.isAnyArrayBuffer(data) ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+          const hash = createHash(name).update(bytes).digest();
+          const copy = new PageUint8Array(hash.length);
+          copy.set(hash);
+          return copy.buffer;
+        },
+      },
+    };
+  },
+  worker(context) {
+    workerStub(context);
   },
   setTimeout(context) {
     context.timers = [];
@@ -1022,7 +1313,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'getComputedStyle', 'canvas', 'blob', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'clock'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'getComputedStyle', 'canvas', 'blob', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'worker', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global
