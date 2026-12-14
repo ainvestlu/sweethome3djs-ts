@@ -13,7 +13,7 @@ const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 page.Locale.setDefault('en');
 const { HomePieceOfFurniture, CatalogPieceOfFurniture, HomeFurnitureGroup, HomeXMLHandler, XmlReader, XMLWriter, StringWriter, URLContent,
   SAXException } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 class TestPreferences extends page.UserPreferences {}
 
@@ -159,5 +159,5 @@ test('the percentage the VAT spinner shows is the BigDecimal times 100, then its
   // the call sites of JSViewFactory.js (the dialog is not reachable without a DOM) multiply the BigDecimal, never the number
   const source = readFileSync(new URL('../../../sh3djs/src/JSViewFactory.js', import.meta.url), 'utf8');
   assert.equal(source.includes('getValueAddedTaxPercentage() * 100'), false);
-  assert.equal(source.split('getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue()').length, 3);
+  assert.equal(source.split('getValueAddedTaxPercentage().multiply(new BigDecimal("100")).doubleValue()').length, 3);
 });

@@ -191,7 +191,7 @@ export function tracer(page) {
     },
     /** An UndoableEditSupport whose posted edits print a U line and are kept in .edits. */
     undoSupport() {
-      const support = new page.javax.swing.undo.UndoableEditSupport();
+      const support = new page.UndoableEditSupport();
       support.edits = [];
       support.addUndoableEditListener({
         undoableEditHappened(ev) {

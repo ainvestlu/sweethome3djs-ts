@@ -31,7 +31,7 @@ class BackgroundImageWizardController extends WizardController<BackgroundImageWi
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: UndoableEditSupport;
 
     private readonly imageChoiceStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
 
@@ -62,7 +62,7 @@ class BackgroundImageWizardController extends WizardController<BackgroundImageWi
     private yOrigin = 0;
 
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
-                       undoSupport: javax.swing.undo.UndoableEditSupport) {
+                       undoSupport: UndoableEditSupport) {
         super(preferences, viewFactory);
         this.home = home;
         this.contentManager = contentManager;

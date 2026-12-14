@@ -715,8 +715,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the price of the furniture of this group with a price.
      */
-    public getPrice(): java.math.BigDecimal | null {
-        let price: java.math.BigDecimal | null = null;
+    public getPrice(): BigDecimal | null {
+        let price: BigDecimal | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             // the getter read for the test, then again for the value, as Java does (HG:739-745)
@@ -745,7 +745,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Sets the price of this group.
      * @throws UnsupportedOperationException if the price of one of the pieces is set
      */
-    public setPrice(price: java.math.BigDecimal | null): void {
+    public setPrice(price: BigDecimal | null): void {
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             if (piece.getPrice() != null) {
@@ -760,7 +760,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * or <code>null</code> if one piece has no VAT percentage
      * or has a VAT percentage different from the other furniture.
      */
-    public getValueAddedTaxPercentage(): java.math.BigDecimal | null {
+    public getValueAddedTaxPercentage(): BigDecimal | null {
         const valueAddedTaxPercentage = this.furniture[0].getValueAddedTaxPercentage();
         if (valueAddedTaxPercentage != null) {
             for (let index = 0; index < this.furniture.length; index++) {
@@ -785,8 +785,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the VAT of the furniture of this group.
      */
-    public getValueAddedTax(): java.math.BigDecimal | null {
-        let valueAddedTax: java.math.BigDecimal | null = null;
+    public getValueAddedTax(): BigDecimal | null {
+        let valueAddedTax: BigDecimal | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
             const pieceValueAddedTax = this.furniture[index].getValueAddedTax();
             if (pieceValueAddedTax != null) {
@@ -803,8 +803,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the total price of the furniture of this group.
      */
-    public getPriceValueAddedTaxIncluded(): java.math.BigDecimal | null {
-        let priceValueAddedTaxIncluded: java.math.BigDecimal | null = null;
+    public getPriceValueAddedTaxIncluded(): BigDecimal | null {
+        let priceValueAddedTaxIncluded: BigDecimal | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             if (piece.getPrice() != null) {

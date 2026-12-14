@@ -57,7 +57,7 @@ test('the property named null goes out as the field nullNamedProperty, and only 
 
 test('a price goes out as its BigDecimal text, scale kept, with its class (IHR:662-664, L1-T6)', () => {
   const recorder = Object.create(IncrementalHomeRecorder.prototype);
-  const { BigDecimal } = page.java.math;
+  const { BigDecimal } = page;
   for (const text of ['10.50', '1E+3', '0.196']) {
     const copy = recorder.substituteIdentifiableObjects({}, new BigDecimal(text), undefined, {}, [], [], [], []);
     assert.deepEqual([copy.value, copy._type], [text, 'java.math.BigDecimal']);
@@ -65,7 +65,7 @@ test('a price goes out as its BigDecimal text, scale kept, with its class (IHR:6
 });
 
 test('the furniture table shows a price as the double of its BigDecimal (FurnitureTablePanel.js bigToNumber, L1-T6)', () => {
-  const { BigDecimal } = page.java.math;
+  const { BigDecimal } = page;
   const bigToNumber = page.FurnitureTablePanel.prototype.bigToNumber;
   assert.equal(bigToNumber(new BigDecimal('12.50')), 12.5);
   assert.equal(bigToNumber(new BigDecimal('1E+3')), 1000);

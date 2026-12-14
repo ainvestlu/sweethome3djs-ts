@@ -36,7 +36,7 @@ class LabelController implements Controller {
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -529,11 +529,11 @@ namespace LabelController {
     export type Property = "TEXT" | "ALIGNMENT" | "FONT_NAME" | "FONT_SIZE" | "COLOR" | "PITCH" | "ELEVATION";
 
     /** LC:70. */
-    export type ModificationArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+    export type ModificationArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: UndoableEditSupport | null];
 
     /** LC:88. */
     export type CreationArguments = [home: Home, x: number, y: number, preferences: UserPreferences, viewFactory: ViewFactory,
-        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        undoSupport: UndoableEditSupport | null];
 
     /** The arguments of any of the constructors. */
     export type Arguments = ModificationArguments | CreationArguments;

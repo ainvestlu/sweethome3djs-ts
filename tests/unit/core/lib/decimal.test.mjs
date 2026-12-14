@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
-const { BigDecimal, RoundingMode } = page.java.math;
+const { BigDecimal, RoundingMode } = page;
 const { NumberFormatException, ArithmeticException } = page;
 
 /** The data lines of a fixture, split at tabs. */
@@ -190,5 +190,15 @@ test('BigDecimal and RoundingMode are java.math\'s: their names, and an Arithmet
 test('without BigInt (ES2020) the core loads, and a BigDecimal fails at its first use (TYPING.md: the runtime floor)', () => {
   const old = loadCore({ prepare: (context) => vm.runInContext('delete globalThis.BigInt', context) });
   assert.equal(vm.runInContext('typeof BigInt', old), 'undefined');
-  assert.throws(() => new old.java.math.BigDecimal('1'), (ex) => ex.name === 'ReferenceError' && ex.message === 'BigInt is not defined');
+  assert.throws(() => new old.BigDecimal('1'), (ex) => ex.name === 'ReferenceError' && ex.message === 'BigInt is not defined');
+});
+
+test('the decimal library is plain globals: no java.math (page-code wave, plan 2, P2-A)', () => {
+  for (const name of ['java', 'javax', 'sun']) {
+    assert.equal(typeof Reflect.get(page, name), 'undefined', name);
+  }
+  assert.equal(typeof BigDecimal, 'function');
+  assert.equal(typeof RoundingMode, 'object');
+  assert.equal(RoundingMode.HALF_UP, 0);
+  assert.equal(BigDecimal.__class, 'java.math.BigDecimal');
 });

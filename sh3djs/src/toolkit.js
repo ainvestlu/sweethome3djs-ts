@@ -1250,7 +1250,7 @@ JSSpinner.prototype.getValue = function() {
  * @param {Object} value the value of this spinner
  */
 JSSpinner.prototype.setValue = function(value) {
-  if (value instanceof java.math.BigDecimal) {
+  if (value instanceof BigDecimal) {
     value = value.doubleValue();
   }
   if (value != null && typeof value != "number") {

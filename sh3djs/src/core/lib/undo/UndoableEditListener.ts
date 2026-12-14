@@ -6,9 +6,7 @@
 /**
  * A listener told of each undoable edit that happens.
  */
-namespace javax.swing.event {
-    export interface UndoableEditListener {
-        /** Called when an undoable edit happens. */
-        undoableEditHappened(ev: UndoableEditEvent): void;
-    }
+interface UndoableEditListener {
+    /** Called when an undoable edit happens. */
+    undoableEditHappened(ev: UndoableEditEvent): void;
 }

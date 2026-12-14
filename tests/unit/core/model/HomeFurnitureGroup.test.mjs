@@ -165,7 +165,7 @@ test('a LocationAndSizeChangeListener without its group removes itself from the 
 const PageTypeError = vm.runInContext('TypeError', page);
 const { HomeDoorOrWindow, CatalogDoorOrWindow, Level, HomeTexture, CatalogTexture, HomeMaterial, Transformation, URLContent,
   IllegalStateException, UnsupportedOperationException } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 /** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
 function closeTo(actual, expected, message) {

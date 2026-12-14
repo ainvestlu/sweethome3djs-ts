@@ -2092,7 +2092,7 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
     priceInput.setValue(this.controller.getPrice());
     if (this.controller.getValueAddedTaxPercentage()) {
       // HomeFurniturePanel.java:325 at bb90e71 (the initial value; :333 is the listener below): multiply(hundred), a BigDecimal, then the spinner's double
-      valueAddedTaxPercentageInput.setValue(this.controller.getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue());
+      valueAddedTaxPercentageInput.setValue(this.controller.getValueAddedTaxPercentage().multiply(new BigDecimal("100")).doubleValue());
     }
 
     // 3) Add property listeners
@@ -2110,7 +2110,7 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
       });
     this.registerPropertyChangeListener(this.controller, "VALUE_ADDED_TAX_PERCENTAGE", function(ev) {
         if (controller.getValueAddedTaxPercentage()) {
-          valueAddedTaxPercentageInput.setValue(controller.getValueAddedTaxPercentage().multiply(new java.math.BigDecimal("100")).doubleValue());
+          valueAddedTaxPercentageInput.setValue(controller.getValueAddedTaxPercentage().multiply(new BigDecimal("100")).doubleValue());
         } else {
           valueAddedTaxPercentageInput.setValue(null);
         }
@@ -2138,13 +2138,13 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
       });
     this.registerEventListener(priceInput, "input", function(ev) {
         controller.setPrice(priceInput.getValue() != null  
-            ? new java.math.BigDecimal(String(priceInput.getValue())) 
+            ? new BigDecimal(String(priceInput.getValue())) 
             : null);
       });
     this.registerEventListener(valueAddedTaxPercentageInput, "input", function(ev) {
         var vat = valueAddedTaxPercentageInput.getValue();
         controller.setValueAddedTaxPercentage(vat != null 
-            ? new java.math.BigDecimal(String(vat)).divide(new java.math.BigDecimal("100")) 
+            ? new BigDecimal(String(vat)).divide(new BigDecimal("100")) 
             : null);
       });
   }

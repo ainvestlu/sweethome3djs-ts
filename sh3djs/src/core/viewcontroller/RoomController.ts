@@ -34,7 +34,7 @@ class RoomController implements Controller {
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private floorTextureController: TextureChoiceController | null = null;
 
@@ -84,7 +84,7 @@ class RoomController implements Controller {
 
     /** Creates the controller of room view with undo support. */
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
-                       undoSupport: javax.swing.undo.UndoableEditSupport | null) {
+                       undoSupport: UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

@@ -49,7 +49,7 @@ export function postedLine(edit) {
  */
 export function undoRecorder(page, t, options = {}) {
   const edits = [];
-  const undo = new page.javax.swing.undo.UndoableEditSupport();
+  const undo = new page.UndoableEditSupport();
   undo.addUndoableEditListener({
     undoableEditHappened(ev) {
       const edit = ev.getEdit();

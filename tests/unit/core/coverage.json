@@ -166,12 +166,12 @@
   },
   "sh3djs/src/core/lib/decimal/BigDecimal.ts": {
     "lines": {
-      "covered": 362,
-      "total": 362
+      "covered": 358,
+      "total": 358
     },
     "branches": {
-      "covered": 175,
-      "total": 177
+      "covered": 173,
+      "total": 173
     },
     "functions": {
       "covered": 23,
@@ -189,7 +189,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 2
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -199,12 +199,12 @@
   },
   "sh3djs/src/core/lib/decimal/RoundingMode.ts": {
     "lines": {
-      "covered": 16,
-      "total": 16
+      "covered": 12,
+      "total": 12
     },
     "branches": {
-      "covered": 3,
-      "total": 3
+      "covered": 1,
+      "total": 1
     },
     "functions": {
       "covered": 0,
@@ -1585,12 +1585,12 @@
   },
   "sh3djs/src/core/lib/undo/AbstractUndoableEdit.ts": {
     "lines": {
-      "covered": 87,
-      "total": 87
+      "covered": 85,
+      "total": 85
     },
     "branches": {
-      "covered": 26,
-      "total": 29
+      "covered": 23,
+      "total": 23
     },
     "functions": {
       "covered": 12,
@@ -1608,7 +1608,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1618,12 +1618,12 @@
   },
   "sh3djs/src/core/lib/undo/CannotRedoException.ts": {
     "lines": {
-      "covered": 25,
-      "total": 25
+      "covered": 23,
+      "total": 23
     },
     "branches": {
-      "covered": 5,
-      "total": 9
+      "covered": 2,
+      "total": 3
     },
     "functions": {
       "covered": 1,
@@ -1641,7 +1641,7 @@
     },
     "emitted": {
       "superReturn": 1,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1651,12 +1651,12 @@
   },
   "sh3djs/src/core/lib/undo/CannotUndoException.ts": {
     "lines": {
-      "covered": 25,
-      "total": 25
+      "covered": 23,
+      "total": 23
     },
     "branches": {
-      "covered": 5,
-      "total": 8
+      "covered": 2,
+      "total": 3
     },
     "functions": {
       "covered": 1,
@@ -1674,7 +1674,7 @@
     },
     "emitted": {
       "superReturn": 1,
-      "namespaceMerge": 2
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1684,12 +1684,12 @@
   },
   "sh3djs/src/core/lib/undo/CompoundEdit.ts": {
     "lines": {
-      "covered": 113,
-      "total": 113
+      "covered": 111,
+      "total": 111
     },
     "branches": {
-      "covered": 39,
-      "total": 42
+      "covered": 36,
+      "total": 36
     },
     "functions": {
       "covered": 14,
@@ -1707,7 +1707,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1717,12 +1717,12 @@
   },
   "sh3djs/src/core/lib/undo/UndoManager.ts": {
     "lines": {
-      "covered": 142,
-      "total": 142
+      "covered": 140,
+      "total": 140
     },
     "branches": {
-      "covered": 40,
-      "total": 44
+      "covered": 37,
+      "total": 38
     },
     "functions": {
       "covered": 15,
@@ -1740,7 +1740,7 @@
     },
     "emitted": {
       "superReturn": 1,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1750,8 +1750,8 @@
   },
   "sh3djs/src/core/lib/undo/UndoableEdit.ts": {
     "lines": {
-      "covered": 44,
-      "total": 44
+      "covered": 42,
+      "total": 42
     },
     "branches": {
       "covered": 0,
@@ -1783,12 +1783,12 @@
   },
   "sh3djs/src/core/lib/undo/UndoableEditEvent.ts": {
     "lines": {
-      "covered": 25,
-      "total": 25
+      "covered": 23,
+      "total": 23
     },
     "branches": {
-      "covered": 6,
-      "total": 6
+      "covered": 3,
+      "total": 3
     },
     "functions": {
       "covered": 2,
@@ -1816,8 +1816,8 @@
   },
   "sh3djs/src/core/lib/undo/UndoableEditListener.ts": {
     "lines": {
-      "covered": 14,
-      "total": 14
+      "covered": 12,
+      "total": 12
     },
     "branches": {
       "covered": 0,
@@ -1849,12 +1849,12 @@
   },
   "sh3djs/src/core/lib/undo/UndoableEditSupport.ts": {
     "lines": {
-      "covered": 92,
-      "total": 92
+      "covered": 90,
+      "total": 90
     },
     "branches": {
-      "covered": 20,
-      "total": 23
+      "covered": 17,
+      "total": 17
     },
     "functions": {
       "covered": 9,
@@ -1872,7 +1872,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 3
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,

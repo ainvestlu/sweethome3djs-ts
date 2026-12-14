@@ -317,13 +317,13 @@ DefaultFurnitureCatalog.prototype.readPieceOfFurniture = function(resource, inde
   var horizontallyRotatable = this.getOptionalBoolean(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.HORIZONTALLY_ROTATABLE, index), true);
   var price = null;
   try {
-    price = new java.math.BigDecimal(CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.PRICE, index)));
+    price = new BigDecimal(CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.PRICE, index)));
   } catch (ex) {
     // By default price is null
   }
   var valueAddedTaxPercentage = null;
   try {
-    valueAddedTaxPercentage = new java.math.BigDecimal(CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.VALUE_ADDED_TAX_PERCENTAGE, index)));
+    valueAddedTaxPercentage = new BigDecimal(CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.VALUE_ADDED_TAX_PERCENTAGE, index)));
   } catch (ex) {
     // By default price is null
   }

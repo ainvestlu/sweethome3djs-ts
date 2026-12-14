@@ -195,13 +195,12 @@ test('editor loads', async () => {
   expect(webgl).toBe(true);
 });
 
-// The geometry library's classes are plain globals (page-code wave, plan 2): `Path2D` stays the canvas class, ours is `GeomPath2D`, and no `java.awt.geom` is left.
+// The geometry library's classes are plain globals (page-code wave, plan 2): `Path2D` stays the canvas class, ours is `GeomPath2D`, and the `java`, `javax` and `sun` namespaces no longer exist (the last family, the decimal and undo libraries, went in plan 2, Task 4).
 test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D is ours', async () => {
   const names = await page.evaluate(() => {
     const read = (name: string): unknown => Reflect.get(window, name);
     const canvasPath = read('Path2D');
     const ours = read('GeomPath2D');
-    const java: unknown = read('java');
     return {
       canvasPathWorks: typeof canvasPath === 'function' && Reflect.construct(canvasPath, ['M0 0']) instanceof canvasPath,
       different: canvasPath !== ours,
@@ -209,11 +208,12 @@ test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D i
       area: typeof read('Area'),
       curve: typeof read('AreaCurve'),
       internalError: typeof read('GeomInternalError'),
-      awtNamespace: typeof java === 'object' && java !== null && Reflect.has(java, 'awt'),
-      sunNamespace: typeof read('sun'),
+      java: typeof read('java'),
+      javax: typeof read('javax'),
+      sun: typeof read('sun'),
     };
   });
-  expect(names).toEqual({ canvasPathWorks: true, different: true, oursIsFunction: true, area: 'function', curve: 'function', internalError: 'function', awtNamespace: false, sunNamespace: 'undefined' });
+  expect(names).toEqual({ canvasPathWorks: true, different: true, oursIsFunction: true, area: 'function', curve: 'function', internalError: 'function', java: 'undefined', javax: 'undefined', sun: 'undefined' });
 });
 
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at

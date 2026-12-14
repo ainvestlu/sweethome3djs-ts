@@ -41,10 +41,10 @@ class HomeController implements Controller {
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: UndoableEditSupport;
 
     /** Package-private in Java: the nested listeners read it. */
-    readonly undoManager: javax.swing.undo.UndoManager;
+    readonly undoManager: UndoManager;
 
     private homeView: HomeView | null = null;
 
@@ -96,7 +96,7 @@ class HomeController implements Controller {
         this.viewFactory = viewFactory;
         this.contentManager = contentManager;
         this.undoSupport = new HomeController.SignificantEditSupport();
-        this.undoManager = new javax.swing.undo.UndoManager();
+        this.undoManager = new UndoManager();
         this.undoSupport.addUndoableEditListener(this.undoManager);
         this.notUndoableModifications = home.isModified();
         const homeName = home.getName();
@@ -324,7 +324,7 @@ class HomeController implements Controller {
     /**
      * Returns the undoable edit support managed by this controller.
      */
-    getUndoableEditSupport(): javax.swing.undo.UndoableEditSupport {
+    getUndoableEditSupport(): UndoableEditSupport {
         return this.undoSupport;
     }
 
@@ -721,7 +721,7 @@ class HomeController implements Controller {
      */
     private addUndoSupportListener(): void {
         this.getUndoableEditSupport().addUndoableEditListener({
-            undoableEditHappened: (ev: javax.swing.event.UndoableEditEvent): void => {
+            undoableEditHappened: (ev: UndoableEditEvent): void => {
                 const view = this.getView();
                 view.setEnabled(HomeView.ActionType.UNDO, !this.getPlanController().isModificationState());
                 view.setEnabled(HomeView.ActionType.REDO, false);
@@ -1793,11 +1793,11 @@ namespace HomeController {
     /**
      * An undoable edit support that ignores the compound edits that are not significant.
      */
-    export class SignificantEditSupport extends javax.swing.undo.UndoableEditSupport {
+    export class SignificantEditSupport extends UndoableEditSupport {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.SignificantEditSupport";
 
-        _postEdit(edit: javax.swing.undo.UndoableEdit): void {
-            if (!(edit instanceof javax.swing.undo.CompoundEdit) || edit.isSignificant()) {
+        _postEdit(edit: UndoableEdit): void {
+            if (!(edit instanceof CompoundEdit) || edit.isSignificant()) {
                 super._postEdit(edit);
             }
         }

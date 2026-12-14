@@ -659,7 +659,7 @@ IncrementalHomeRecorder.prototype.substituteIdentifiableObjects = function(home,
       destination[i] = this.substituteIdentifiableObjects(home, origin[i], origin, newObjects, newObjectList, skippedPropertyNames, skippedTypes, preservedTypes);
     }
     return destination;
-  } else if (origin instanceof java.math.BigDecimal) {
+  } else if (origin instanceof BigDecimal) {
     return {value: origin.toString(), 
             _type: "java.math.BigDecimal"};
   } else if (origin instanceof LocalURLContent

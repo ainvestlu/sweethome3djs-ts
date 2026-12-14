@@ -766,13 +766,13 @@ declare class UserPreferences {
      * Returns the Value Added Tax percentage applied to prices by default, or <code>null</code>
      * if VAT isn't taken into account in the application.
      */
-    public getDefaultValueAddedTaxPercentage(): java.math.BigDecimal;
+    public getDefaultValueAddedTaxPercentage(): BigDecimal;
 
     /**
      * Sets the Value Added Tax percentage applied to prices by default.
      * @param valueAddedTaxPercentage the default VAT percentage
      */
-    public setDefaultValueAddedTaxPercentage(valueAddedTaxPercentage: java.math.BigDecimal): void;
+    public setDefaultValueAddedTaxPercentage(valueAddedTaxPercentage: BigDecimal): void;
 
     /**
      * Returns <code>true</code> if the furniture catalog should be viewed in a tree.

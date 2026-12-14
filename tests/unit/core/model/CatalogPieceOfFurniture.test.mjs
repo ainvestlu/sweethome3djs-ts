@@ -12,7 +12,7 @@ import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogPieceOfFurniture, URLContent } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 // The 38-argument constructor with only the name and no tags set: the other values are null, as the Java's matching code
 // (getFilterCriteria, CatalogPieceOfFurniture.java:1317-1336) then looks at the name alone

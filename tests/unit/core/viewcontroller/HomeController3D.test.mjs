@@ -84,7 +84,7 @@ test('HomeController3D(Home, PlanController, UserPreferences, ViewFactory, Conte
   home.addPieceOfFurniture(chair);
   home.setSelectedItems(pageArray(page, [chair]));
   const planController = new PlanController(home, preferences,
-    recordingViewFactory({ createPlanView: () => planView }), null, new page.javax.swing.undo.UndoableEditSupport());
+    recordingViewFactory({ createPlanView: () => planView }), null, new page.UndoableEditSupport());
   const view = new View3DDouble(chair);
   const factory = recordingViewFactory({ createView3D: () => view });
   preferences.setEditingIn3DViewEnabled(true);
@@ -120,7 +120,7 @@ test('HomeController3D.EditingCameraState() edits furniture only while its moved
   home.addPieceOfFurniture(chair);
   home.setSelectedItems(pageArray(page, [chair]));
   const planController = new PlanController(home, preferences,
-    recordingViewFactory({ createPlanView: () => planView }), null, new page.javax.swing.undo.UndoableEditSupport());
+    recordingViewFactory({ createPlanView: () => planView }), null, new page.UndoableEditSupport());
   preferences.setEditingIn3DViewEnabled(true);
   try {
     const controller = new HomeController3D(home, planController, preferences,

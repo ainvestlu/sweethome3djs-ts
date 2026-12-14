@@ -179,7 +179,7 @@ test('The wizard controllers (WizardController\'s methods) throw Java\'s NullPoi
   const t = tracer(page);
   const { BackgroundImageWizardController, ImportedTextureWizardController, ImportedFurnitureWizardController, Home } = page;
   const wizards = {
-    BackgroundImageWizardController: new BackgroundImageWizardController(new Home(), preferences, t.factory(), null, new page.javax.swing.undo.UndoableEditSupport()),
+    BackgroundImageWizardController: new BackgroundImageWizardController(new Home(), preferences, t.factory(), null, new page.UndoableEditSupport()),
     ImportedTextureWizardController: new ImportedTextureWizardController(preferences, t.factory(), null),
     ImportedFurnitureWizardController: new ImportedFurnitureWizardController(preferences, t.factory(), null),
   };

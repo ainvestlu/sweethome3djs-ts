@@ -38,7 +38,7 @@ import { javaDefaultPreferences, javaCatalogPiece } from '../../support/test-pre
 
 const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
 const { Home, Wall, PlanController, HomePieceOfFurniture, HomeFurnitureGroup, CollectionEvent } = page;
-const { UndoManager, UndoableEditSupport } = page.javax.swing.undo;
+const { UndoManager, UndoableEditSupport } = page;
 
 /** The controller of a home with the undo manager upstream puts on its undo support (PlanControllerTest.java:78-83, 241-245, 303-308). */
 function planController(home, preferences) {

@@ -546,7 +546,7 @@ FurnitureTablePanel.prototype.renderBooleanCell = function(value, cell, editEnab
 
 /**
  * @param {HomePieceOfFurniture} piece
- * @param {java.math.BigDecimal} value
+ * @param {BigDecimal} value
  * @param {HTMLTableCellElement} cell
  * @private
  */
@@ -560,7 +560,7 @@ FurnitureTablePanel.prototype.renderPriceCellValue = function(piece, value, cell
 }
 
 /**
- * @param {java.math.BigDecimal} bigNumber
+ * @param {BigDecimal} bigNumber
  * @return {number}
  * @private
  */
