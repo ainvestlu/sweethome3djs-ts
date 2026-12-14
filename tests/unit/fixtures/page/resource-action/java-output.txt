@@ -1,0 +1,250 @@
+# // Prints the data of tests/unit/fixtures/page/resource-action/java-output.txt, whose "#" lines are this program (page-code wave, plan 3b, Task 6):
+# // what SwingTools.getLocalizedLabelText of bb90e71 (SwingTools.java:382-407) does to a localized text, for the language the default locale has: the program is that
+# // method with its Mac OS X condition left out (ruling P3b-T6-2: the JS edition applies the rule on every system), `Locale.getDefault().getLanguage()` being the argument.
+# // Texts have every char above U+007E, below U+0020 and the backslash written as a backslash, u and four hex digits. One kind of line:
+# //   L <language> <text> <result>   the language (Locale.getLanguage(): two or three lower-case letters), the text before and after
+# // Run: sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java; (sed -n '/^#/p' java-output.txt; java Probe.java) > java-output.new && mv java-output.new java-output.txt
+# import java.util.Locale;
+#
+# public class Probe {
+#   static String esc(String s) {
+#     StringBuilder b = new StringBuilder();
+#     for (char c : s.toCharArray()) {
+#       if (c == '\\') b.append("\\\\");
+#       else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+#       else b.append(c);
+#     }
+#     return b.toString();
+#   }
+#
+#   // SwingTools.java:382-407 without `OperatingSystem.isMacOSX() &&`
+#   static String label(String localizedString, String language) {
+#     if (language.equals(Locale.CHINESE.getLanguage())
+#         || language.equals(Locale.JAPANESE.getLanguage())
+#         || language.equals(Locale.KOREAN.getLanguage())
+#         || language.equals("uk")) {
+#       int openingBracketIndex = localizedString.indexOf('(');
+#       if (openingBracketIndex != -1) {
+#         int closingBracketIndex = localizedString.indexOf(')');
+#         if (openingBracketIndex == closingBracketIndex - 2) {
+#           char c = localizedString.charAt(openingBracketIndex + 1);
+#           if (c >= 'A' && c <= 'Z') {
+#             localizedString = localizedString.substring(0, openingBracketIndex)
+#                 + localizedString.substring(closingBracketIndex + 1);
+#           }
+#         }
+#       }
+#     }
+#     return localizedString;
+#   }
+#
+#   public static void main(String[] args) {
+#     String[] languages = {"zh", "ja", "ko", "uk", "en", "fr", "fil", "kok", "jv", "ukr"};
+#     String[] texts = {"颜色(C)", "保存(S)", "Save (S)", "Save(s)", "Save(SS)", "A(B)C", "(B", ")(B)", "x(B)(C)", "(A)", "()", "(1)", "ab(Z)", "ab(É)", "ab(", ")", "ab(B", "Ab(B)", "", "no brackets"};
+#     for (String language : languages) {
+#       for (String text : texts) {
+#         System.out.println("L\t" + language + "\t" + esc(text) + "\t" + esc(label(text, language)));
+#       }
+#     }
+#   }
+# }
+L	zh	\u989c\u8272(C)	\u989c\u8272
+L	zh	\u4fdd\u5b58(S)	\u4fdd\u5b58
+L	zh	Save (S)	Save 
+L	zh	Save(s)	Save(s)
+L	zh	Save(SS)	Save(SS)
+L	zh	A(B)C	AC
+L	zh	(B	(B
+L	zh	)(B)	)(B)
+L	zh	x(B)(C)	x(C)
+L	zh	(A)	
+L	zh	()	()
+L	zh	(1)	(1)
+L	zh	ab(Z)	ab
+L	zh	ab(\u00c9)	ab(\u00c9)
+L	zh	ab(	ab(
+L	zh	)	)
+L	zh	ab(B	ab(B
+L	zh	Ab(B)	Ab
+L	zh		
+L	zh	no brackets	no brackets
+L	ja	\u989c\u8272(C)	\u989c\u8272
+L	ja	\u4fdd\u5b58(S)	\u4fdd\u5b58
+L	ja	Save (S)	Save 
+L	ja	Save(s)	Save(s)
+L	ja	Save(SS)	Save(SS)
+L	ja	A(B)C	AC
+L	ja	(B	(B
+L	ja	)(B)	)(B)
+L	ja	x(B)(C)	x(C)
+L	ja	(A)	
+L	ja	()	()
+L	ja	(1)	(1)
+L	ja	ab(Z)	ab
+L	ja	ab(\u00c9)	ab(\u00c9)
+L	ja	ab(	ab(
+L	ja	)	)
+L	ja	ab(B	ab(B
+L	ja	Ab(B)	Ab
+L	ja		
+L	ja	no brackets	no brackets
+L	ko	\u989c\u8272(C)	\u989c\u8272
+L	ko	\u4fdd\u5b58(S)	\u4fdd\u5b58
+L	ko	Save (S)	Save 
+L	ko	Save(s)	Save(s)
+L	ko	Save(SS)	Save(SS)
+L	ko	A(B)C	AC
+L	ko	(B	(B
+L	ko	)(B)	)(B)
+L	ko	x(B)(C)	x(C)
+L	ko	(A)	
+L	ko	()	()
+L	ko	(1)	(1)
+L	ko	ab(Z)	ab
+L	ko	ab(\u00c9)	ab(\u00c9)
+L	ko	ab(	ab(
+L	ko	)	)
+L	ko	ab(B	ab(B
+L	ko	Ab(B)	Ab
+L	ko		
+L	ko	no brackets	no brackets
+L	uk	\u989c\u8272(C)	\u989c\u8272
+L	uk	\u4fdd\u5b58(S)	\u4fdd\u5b58
+L	uk	Save (S)	Save 
+L	uk	Save(s)	Save(s)
+L	uk	Save(SS)	Save(SS)
+L	uk	A(B)C	AC
+L	uk	(B	(B
+L	uk	)(B)	)(B)
+L	uk	x(B)(C)	x(C)
+L	uk	(A)	
+L	uk	()	()
+L	uk	(1)	(1)
+L	uk	ab(Z)	ab
+L	uk	ab(\u00c9)	ab(\u00c9)
+L	uk	ab(	ab(
+L	uk	)	)
+L	uk	ab(B	ab(B
+L	uk	Ab(B)	Ab
+L	uk		
+L	uk	no brackets	no brackets
+L	en	\u989c\u8272(C)	\u989c\u8272(C)
+L	en	\u4fdd\u5b58(S)	\u4fdd\u5b58(S)
+L	en	Save (S)	Save (S)
+L	en	Save(s)	Save(s)
+L	en	Save(SS)	Save(SS)
+L	en	A(B)C	A(B)C
+L	en	(B	(B
+L	en	)(B)	)(B)
+L	en	x(B)(C)	x(B)(C)
+L	en	(A)	(A)
+L	en	()	()
+L	en	(1)	(1)
+L	en	ab(Z)	ab(Z)
+L	en	ab(\u00c9)	ab(\u00c9)
+L	en	ab(	ab(
+L	en	)	)
+L	en	ab(B	ab(B
+L	en	Ab(B)	Ab(B)
+L	en		
+L	en	no brackets	no brackets
+L	fr	\u989c\u8272(C)	\u989c\u8272(C)
+L	fr	\u4fdd\u5b58(S)	\u4fdd\u5b58(S)
+L	fr	Save (S)	Save (S)
+L	fr	Save(s)	Save(s)
+L	fr	Save(SS)	Save(SS)
+L	fr	A(B)C	A(B)C
+L	fr	(B	(B
+L	fr	)(B)	)(B)
+L	fr	x(B)(C)	x(B)(C)
+L	fr	(A)	(A)
+L	fr	()	()
+L	fr	(1)	(1)
+L	fr	ab(Z)	ab(Z)
+L	fr	ab(\u00c9)	ab(\u00c9)
+L	fr	ab(	ab(
+L	fr	)	)
+L	fr	ab(B	ab(B
+L	fr	Ab(B)	Ab(B)
+L	fr		
+L	fr	no brackets	no brackets
+L	fil	\u989c\u8272(C)	\u989c\u8272(C)
+L	fil	\u4fdd\u5b58(S)	\u4fdd\u5b58(S)
+L	fil	Save (S)	Save (S)
+L	fil	Save(s)	Save(s)
+L	fil	Save(SS)	Save(SS)
+L	fil	A(B)C	A(B)C
+L	fil	(B	(B
+L	fil	)(B)	)(B)
+L	fil	x(B)(C)	x(B)(C)
+L	fil	(A)	(A)
+L	fil	()	()
+L	fil	(1)	(1)
+L	fil	ab(Z)	ab(Z)
+L	fil	ab(\u00c9)	ab(\u00c9)
+L	fil	ab(	ab(
+L	fil	)	)
+L	fil	ab(B	ab(B
+L	fil	Ab(B)	Ab(B)
+L	fil		
+L	fil	no brackets	no brackets
+L	kok	\u989c\u8272(C)	\u989c\u8272(C)
+L	kok	\u4fdd\u5b58(S)	\u4fdd\u5b58(S)
+L	kok	Save (S)	Save (S)
+L	kok	Save(s)	Save(s)
+L	kok	Save(SS)	Save(SS)
+L	kok	A(B)C	A(B)C
+L	kok	(B	(B
+L	kok	)(B)	)(B)
+L	kok	x(B)(C)	x(B)(C)
+L	kok	(A)	(A)
+L	kok	()	()
+L	kok	(1)	(1)
+L	kok	ab(Z)	ab(Z)
+L	kok	ab(\u00c9)	ab(\u00c9)
+L	kok	ab(	ab(
+L	kok	)	)
+L	kok	ab(B	ab(B
+L	kok	Ab(B)	Ab(B)
+L	kok		
+L	kok	no brackets	no brackets
+L	jv	\u989c\u8272(C)	\u989c\u8272(C)
+L	jv	\u4fdd\u5b58(S)	\u4fdd\u5b58(S)
+L	jv	Save (S)	Save (S)
+L	jv	Save(s)	Save(s)
+L	jv	Save(SS)	Save(SS)
+L	jv	A(B)C	A(B)C
+L	jv	(B	(B
+L	jv	)(B)	)(B)
+L	jv	x(B)(C)	x(B)(C)
+L	jv	(A)	(A)
+L	jv	()	()
+L	jv	(1)	(1)
+L	jv	ab(Z)	ab(Z)
+L	jv	ab(\u00c9)	ab(\u00c9)
+L	jv	ab(	ab(
+L	jv	)	)
+L	jv	ab(B	ab(B
+L	jv	Ab(B)	Ab(B)
+L	jv		
+L	jv	no brackets	no brackets
+L	ukr	\u989c\u8272(C)	\u989c\u8272(C)
+L	ukr	\u4fdd\u5b58(S)	\u4fdd\u5b58(S)
+L	ukr	Save (S)	Save (S)
+L	ukr	Save(s)	Save(s)
+L	ukr	Save(SS)	Save(SS)
+L	ukr	A(B)C	A(B)C
+L	ukr	(B	(B
+L	ukr	)(B)	)(B)
+L	ukr	x(B)(C)	x(B)(C)
+L	ukr	(A)	(A)
+L	ukr	()	()
+L	ukr	(1)	(1)
+L	ukr	ab(Z)	ab(Z)
+L	ukr	ab(\u00c9)	ab(\u00c9)
+L	ukr	ab(	ab(
+L	ukr	)	)
+L	ukr	ab(B	ab(B
+L	ukr	Ab(B)	Ab(B)
+L	ukr		
+L	ukr	no brackets	no brackets

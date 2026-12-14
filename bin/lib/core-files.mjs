@@ -17,6 +17,7 @@ export const PROJECTS = [
   { name: 'recorder', config: 'sh3djs/tsconfig.recorder.json', references: ['bridges', 'zip'], script: 'recorderworker.min.js', outFile: 'Recorder.js' },
   { name: 'logic', config: 'sh3djs/tsconfig.logic.json', references: ['bridges', 'zip', 'recorder'], script: 'sweethome3d.min.js', outFile: 'SweetHome3D.js' },
   { name: 'graphics2d', config: 'sh3djs/tsconfig.graphics2d.json', references: ['bridges', 'logic'], script: 'graphics2d.min.js', outFile: 'Graphics2D.js' },
+  { name: 'view', config: 'sh3djs/tsconfig.view.json', references: ['bridges', 'zip', 'recorder', 'logic', 'graphics2d'], script: 'sweethome3d.min.js', outFile: 'View.js' },
 ];
 
 const isSource = (f) => f.endsWith('.ts') && !f.endsWith('.d.ts');

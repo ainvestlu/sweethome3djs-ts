@@ -4,7 +4,8 @@
 //   <compiled dir>    what bin/lib/compile-projects.mjs wrote (a build intermediate outside the repo), one script per project of the table
 //                     PROJECTS of core-files.mjs: Bridges.js (sh3djs/tsconfig.bridges.json: dist/lib/core.min.js is these, minified), Zip.js
 //                     (tsconfig.zip.json: dist/lib/zip.min.js), Recorder.js (tsconfig.recorder.json: the first part of dist/lib/recorderworker.min.js)
-//                     and SweetHome3D.js (tsconfig.logic.json, which references the other projects: the first part of dist/lib/sweethome3d.min.js)
+//                     SweetHome3D.js (tsconfig.logic.json, which references the other projects: the first part of dist/lib/sweethome3d.min.js), Graphics2D.js
+//                     (tsconfig.graphics2d.json: dist/lib/graphics2d.min.js) and View.js (tsconfig.view.json: the second part of dist/lib/sweethome3d.min.js)
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
 // It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
@@ -30,12 +31,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SH3DJS = path.join(ROOT, 'sh3djs');
 const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 
-// The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), then these files of sh3djs/src
+// The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), the compiled view project
+// (the converted view files), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
   'scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js',
   'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js',
-  'TextureManager.js', 'UserPreferences.js', 'ResourceAction.js', 'PlanComponent.js', 'HomePane.js',
+  'TextureManager.js', 'UserPreferences.js', 'PlanComponent.js', 'HomePane.js',
   'ContentDigestManager.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js', 'FurnitureCatalogListPanel.js',
   'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
   'JSViewFactory.js', 'DirectHomeRecorder.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',
@@ -60,6 +62,7 @@ const zipPath = compiledPath('zip');
 const recorderPath = compiledPath('recorder');
 const corePath = compiledPath('logic');
 const graphics2dPath = compiledPath('graphics2d');
+const viewPath = compiledPath('view');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function read(file) {
@@ -204,7 +207,7 @@ write('recorderworker.min.js',
 const sourceFiles = (project) => projectFiles(ROOT).filter((f) => f.project === project).map((f) => f.path);
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const BUNDLE_PARTS = {
-  // each file of the bridges, zip, recorder and graphics2d projects is a part (carry item 78, P3b-G)
+  // each file of the bridges, zip, recorder, graphics2d and view projects is a part (carry item 78, P3b-G)
   'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
   'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
@@ -212,6 +215,7 @@ const BUNDLE_PARTS = {
   'lib/recorderworker.min.js': () => [...transpiledParts(ROOT, sourceFiles('recorder')), ...RECORDER_WORKER_SOURCES.map(sourcePart)],
   'lib/sweethome3d.min.js': () => [
     { name: 'the compiled logic project', text: read(corePath).toString('utf8') },
+    ...transpiledParts(ROOT, sourceFiles('view')),
     ...APPLICATION_SOURCES.map(sourcePart),
   ],
   'main.js': () => [{ name: 'dev/main.js', text: read(path.join(ROOT, 'dev', 'main.js')).toString('utf8') }],
@@ -231,8 +235,8 @@ const workerLoad = [...loadOrderProblems(workerParts), ...chainProblems(workerPa
 if (workerLoad.length > 0) fail(`the recorder's worker reads a global it does not load:\n${workerLoad.join('\n')}`);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
-  minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),
-    'sweethome3d.js (SweetHome3D.js + the application sources)', true));
+  minify(Buffer.concat([read(corePath), read(viewPath), ...APPLICATION_SOURCES.map(src)]),
+    'sweethome3d.js (SweetHome3D.js + View.js + the application sources)', true));
 
 // The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
 // compiled script, picked for that script alone). HomeRecorder is in both recorderworker.min.js and sweethome3d.min.js by design (one source file in two scripts).

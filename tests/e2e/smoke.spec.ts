@@ -288,6 +288,41 @@ test('the graphics2d classes are globals made by graphics2d.min.js, which keeps 
   expect(found).toEqual({ scriptDefines: names, applicationDefines: [], globals: names, names, matrix: [0, 1, -1, 0, 10, -10] });
 });
 
+test('ResourceAction is a global made by the view project in sweethome3d.min.js, which keeps its name and extends AbstractAction; the toolbar\'s actions are its instances with the texts and the icon of the resources (P3b-T6)', async () => {
+  const found = await page.evaluate(async () => {
+    const application = await (await fetch('lib/sweethome3d.min.js')).text();
+    const defined = /(?:function|class|var|let|const)\s+ResourceAction\b|[,;{(]ResourceAction=/.test(application);
+    const ResourceActionClass: unknown = Reflect.get(window, 'ResourceAction');
+    const AbstractActionClass: unknown = Reflect.get(window, 'AbstractAction');
+    const button = document.getElementById('toolbar-button-NEW_HOME');
+    const action: unknown = button === null ? null : Reflect.get(button, 'action');
+    const call = (name: string, ...args: unknown[]): unknown => Reflect.apply(Reflect.get(Object(action), name), action, args);
+    const prototypeOf = (cls: unknown): unknown => (typeof cls === 'function' ? Reflect.get(cls, 'prototype') : null);
+    return {
+      defined,
+      name: typeof ResourceActionClass === 'function' ? ResourceActionClass.name : null,
+      extendsAbstractAction: Reflect.getPrototypeOf(Object(prototypeOf(ResourceActionClass))) === prototypeOf(AbstractActionClass),
+      isInstance: Reflect.getPrototypeOf(Object(action)) === prototypeOf(ResourceActionClass),
+      prefix: call('getValue', 'ResourcePrefix'),
+      label: call('getValue', 'Name'),
+      description: call('getValue', 'ShortDescription'),
+      icon: call('getURL', 'SmallIcon'),
+      title: button === null ? null : button.title,
+    };
+  });
+  expect(found).toEqual({
+    defined: true,
+    name: 'ResourceAction',
+    extendsAbstractAction: true,
+    isInstance: true,
+    prefix: 'NEW_HOME',
+    label: 'New',
+    description: 'Create a new home',
+    icon: new URL('lib/resources/actions/document-new.svg', page.url()).href,
+    title: 'Create a new home',
+  });
+});
+
 // The exception bridges are plain Error classes, built by `errorClass` in the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T2):
 // the `*Error` names are globals of the page and the Java-style names are gone.
 test('the exception bridges are *Error globals made by errorClass; the *Exception names and javaException are gone', async () => {

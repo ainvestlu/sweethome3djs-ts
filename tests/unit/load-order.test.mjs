@@ -74,7 +74,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
     // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
     mkdirSync(join(tmp, 'sh3djs/src/bridges'), { recursive: true });
-    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges' && name !== 'recorder' && name !== 'graphics2d')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
+    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges' && name !== 'recorder' && name !== 'graphics2d' && name !== 'view')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
     copyFileSync(join(root, 'sh3djs/src/bridges/Errors.ts'), join(tmp, 'sh3djs/src/bridges/Errors.ts'));
     const bridgesConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: files.map((f) => `src/bridges/${f}`) }));
     bridgesConfig(['Errors.ts']);
@@ -91,6 +91,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'sh3djs/src/graphics2d'), { recursive: true });
     writeFileSync(join(tmp, 'sh3djs/src/graphics2d/Graphics2D.ts'), '/*\n * h\n *\n * x\n */\n');
     writeFileSync(join(tmp, 'sh3djs/tsconfig.graphics2d.json'), JSON.stringify({ files: ['src/graphics2d/Graphics2D.ts'] }));
+    // the view project: no file (its config is absent, as a commit before the project has none)
     mkdirSync(join(tmp, 'dev'));
     const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
     writeFileSync(join(tmp, 'dev/index.html'), page);
@@ -102,6 +103,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     writeFileSync(join(tmp, 'compiled/Recorder.js'), 'var rec = 1;\n');
     writeFileSync(join(tmp, 'compiled/Bridges.js'), 'var bridged = 1;\n');
     writeFileSync(join(tmp, 'compiled/Graphics2D.js'), 'var g2d = 1;\n');
+    writeFileSync(join(tmp, 'compiled/View.js'), 'var viewed = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);
       rmSync(join(tmp, 'out'), { recursive: true });

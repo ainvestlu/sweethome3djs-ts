@@ -38,10 +38,12 @@ test('compileProjects writes one script per project, in build order, each from i
       files: ['src/core/model/L.ts'] }));
     put('sh3djs/src/graphics2d/G.ts', 'var drawn: number = sum + Bridge.N;\n');
     put('sh3djs/tsconfig.graphics2d.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.logic.json' }], files: ['src/graphics2d/G.ts'] }));
+    put('sh3djs/src/view/V.ts', 'var shown: number = drawn + sum;\n');
+    put('sh3djs/tsconfig.view.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }, { path: 'tsconfig.logic.json' }, { path: 'tsconfig.graphics2d.json' }], files: ['src/view/V.ts'] }));
     const out = join(root, 'out');
     const compiled = compileProjects(out, { root });
-    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic', 'graphics2d']);
-    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js'), join(out, 'Graphics2D.js')]);
+    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'view']);
+    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js'), join(out, 'Graphics2D.js'), join(out, 'View.js')]);
     const text = (name) => readFileSync(compiled[name], 'utf8');
     assert.match(text('bridges'), /var Bridge = /);
     assert.match(text('zip'), /var ZipThing = /);
