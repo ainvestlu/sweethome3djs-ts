@@ -332,3 +332,21 @@ test('the built triangulator.min.js keeps the names of the class and of its nest
     + '.map(function (c) { return c.name; })', runner.page);
   assert.deepEqual(Array.from(names), ['Triangulator', 'ListNode', 'Triangle', 'BoundingBox', 'HeapNode', 'Distance', 'PointNode']);
 });
+
+test('defect 657: BoundingBox.isInBoundingBox and overlaps answered false for a NaN where J3U:BBox.pntInBBox and BBoxOverlap, which return false early on < and > (dcmpg, dcmpl), answer true', () => {
+  // Java3D 1.6.2 (a scratch program calling BBox.pntInBBox and BBox.BBoxOverlap by reflection, OpenJDK 21, on boxes made from the points (0,0), (1,NaN), (2,5)
+  // for the indices 0..2 and the fields set as written): a point whose y is NaN, a box whose ymin or ymax is NaN, and an other box whose ymax is NaN: true, each
+  const answers = `function () {
+    var points = [[0, 0], [1, NaN], [2, 5]];
+    var box = function (i, j, ymin, ymax) {
+      var b = new Triangulator.BoundingBox(points, i, j);
+      if (ymin !== undefined) b.ymin = ymin;
+      if (ymax !== undefined) b.ymax = ymax;
+      return b;
+    };
+    var other = box(1, 2);
+    return [box(0, 2).isInBoundingBox(points[1], 1), box(0, 2, NaN).isInBoundingBox(points[2], 2), box(0, 2, 0, NaN).isInBoundingBox(points[2], 2),
+      box(0, 2, NaN).overlaps(other), box(0, 2, undefined, NaN).overlaps(other), box(0, 2).overlaps(box(0, 2, undefined, NaN))].join(' ');
+  }`;
+  assert.equal(call(runner, answers), 'true true true true true true');
+});

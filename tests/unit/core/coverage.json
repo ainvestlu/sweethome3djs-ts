@@ -7921,8 +7921,8 @@
   },
   "sh3djs/src/triangulator/Triangulator.ts": {
     "lines": {
-      "covered": 1694,
-      "total": 1694
+      "covered": 1696,
+      "total": 1696
     },
     "branches": {
       "covered": 508,

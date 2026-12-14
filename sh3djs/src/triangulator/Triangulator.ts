@@ -1652,11 +1652,13 @@ namespace Triangulator {
         }
 
         public isInBoundingBox(point: number[], i: number): boolean {
-            return this.imax >= i && this.imin <= i && this.ymax >= point[1] && this.ymin <= point[1];
+            // Java3D's form (J3U:BBox.pntInBBox: early returns on < and >): a NaN is not outside
+            return !(this.imax < i) && !(this.imin > i) && !(this.ymax < point[1]) && !(this.ymin > point[1]);
         }
 
         public overlaps(box: BoundingBox): boolean {
-            return this.imax >= box.imin && this.imin <= box.imax && this.ymax >= box.ymin && this.ymin <= box.ymax;
+            // Java3D's form (J3U:BBox.BBoxOverlap): a NaN is not outside
+            return !(this.imax < box.imin) && !(this.imin > box.imax) && !(this.ymax < box.ymin) && !(this.ymin > box.ymax);
         }
     }
 
