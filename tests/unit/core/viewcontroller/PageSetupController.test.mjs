@@ -7,7 +7,7 @@ import { loadCore, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { PageSetupController, Home, HomePrint, Level } = page;
 const { PaperOrientation } = HomePrint;
 const preferences = testPreferences(page);

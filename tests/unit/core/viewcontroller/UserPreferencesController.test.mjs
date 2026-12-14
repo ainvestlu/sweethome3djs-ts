@@ -11,7 +11,7 @@ import { contentManager, recordingViewFactory, testPreferences } from '../../sup
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { UserPreferencesController, HomeController } = page;
 const manager = contentManager();
 

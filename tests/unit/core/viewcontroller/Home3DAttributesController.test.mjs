@@ -8,7 +8,7 @@ import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { Home3DAttributesController, Home, HomeTexture, CatalogTexture, URLContent } = page;
 const preferences = testPreferences(page);
 const texture = (id) => new HomeTexture(new CatalogTexture(id, id, new URLContent(`test://${id}.png`), 10, 10, null));

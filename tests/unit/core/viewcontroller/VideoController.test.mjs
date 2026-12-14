@@ -12,7 +12,7 @@ import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { ratios } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences, trace } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { VideoController, Home, AspectRatio } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 

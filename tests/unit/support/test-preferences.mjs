@@ -1,6 +1,6 @@
 // Test preferences and catalogue of the ported upstream tests (tests/unit/core/upstream/): the values upstream's JUnit tests get
 // from `new DefaultUserPreferences()` (Java), so that the expected values of the ports stay upstream's. Each function takes the
-// page returned by loadCore({ application: ['UserPreferences.js'] }).
+// page returned by loadCore().
 //
 // Sources, all in git history (the Java was deleted from the working tree by the conversion):
 //   DefaultUserPreferences.java      `git show bb90e71:sh3d/src/com/eteks/sweethome3d/io/DefaultUserPreferences.java`, cited DUP:<line>

@@ -34,7 +34,10 @@ interface Window {
  */
 namespace Locales {
     /**
-     * Returns the default locale: the one set by <code>setDefault</code>, else the browser's language.
+     * Returns the default locale: the one set by <code>setDefault</code>, else the browser's language. The browser's language is read as
+     * <code>Locale.forLanguageTag</code> reads a language tag, and only its language and country are kept, as the bundle lookup of
+     * Java's <code>UserPreferences</code> uses them (<code>getLanguage()</code> and <code>getCountry()</code>): a script (<code>zh-Hant-TW</code> gives
+     * <code>zh_TW</code>) and the other subtags are dropped.
      * @return an ISO 639 language code, possibly followed by a underscore and an ISO 3166 country code; null when the browser has no usable language
      */
     export function getDefault(): string | null {
@@ -43,14 +46,19 @@ namespace Locales {
             return set;
         }
         const language = navigator.language;
-        if (language != null && language.indexOf("-") >= 0) {
-            const locale = language.split("-");
-            return locale[0] + "_" + locale[1].toUpperCase();
-        } else if (language != null && language.length === 2) {
-            return language;
-        } else {
+        if (language == null) {
             return null;
         }
+        const subtags = language.split("-");
+        if (!/^[A-Za-z]{2,3}$/.test(subtags[0])) {
+            return null;
+        }
+        // A script of four letters may come before the region
+        const regionIndex = subtags.length > 1 && /^[A-Za-z]{4}$/.test(subtags[1]) ? 2 : 1;
+        const region = subtags[regionIndex];
+        return region !== undefined && /^([A-Za-z]{2}|[0-9]{3})$/.test(region)
+            ? subtags[0].toLowerCase() + "_" + region.toUpperCase()
+            : subtags[0].toLowerCase();
     }
 
     /**

@@ -91,7 +91,7 @@ test('within 3 ulps of the multiples of pi/2 (the first 238 unary inputs: double
   }
 });
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const preferences = testPreferences(page);
 preferences.setUnit(page.LengthUnit.CENTIMETER);
 

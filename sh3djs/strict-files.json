@@ -1,10 +1,13 @@
 [
   "sh3djs/src/ContentDigestManager.ts",
   "sh3djs/src/DefaultFurnitureCatalog.ts",
+  "sh3djs/src/DefaultPatternTexture.ts",
   "sh3djs/src/DefaultTexturesCatalog.ts",
+  "sh3djs/src/DefaultUserPreferences.ts",
   "sh3djs/src/LengthUnit.ts",
   "sh3djs/src/ResourceBundleTools.ts",
   "sh3djs/src/ShapeTools.ts",
+  "sh3djs/src/UserPreferences.ts",
   "sh3djs/src/bridges/Angles.ts",
   "sh3djs/src/bridges/Arrays.ts",
   "sh3djs/src/bridges/Booleans.ts",

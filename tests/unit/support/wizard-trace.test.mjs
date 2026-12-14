@@ -61,7 +61,7 @@ test('withoutRuntimeNpeMessages leaves out a message only at a line whose core m
 });
 
 test('viewFactory prints an F line per call and a V line per displayed view, and listenModel prints the property changes of a model object', () => {
-  const full = loadCore({ application: ['UserPreferences.js'] });
+  const full = loadCore();
   const t = tracer(full);
   const factory = t.viewFactory();
   const controller = { getView() {} };

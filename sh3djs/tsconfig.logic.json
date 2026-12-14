@@ -194,6 +194,9 @@
     "src/ContentDigestManager.ts",
     "src/ResourceBundleTools.ts",
     "src/DefaultTexturesCatalog.ts",
-    "src/DefaultFurnitureCatalog.ts"
+    "src/DefaultFurnitureCatalog.ts",
+    "src/DefaultPatternTexture.ts",
+    "src/UserPreferences.ts",
+    "src/DefaultUserPreferences.ts"
   ]
 }

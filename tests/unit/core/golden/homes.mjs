@@ -34,7 +34,7 @@ export const HOME_URL = 'https://golden.test/homes/Golden.sh3x';
 const TIME = 1795348800000;
 
 export function loadGoldenPage() {
-  const page = loadCore({ application: ['UserPreferences.js'], stubs: ['crypto'] });
+  const page = loadCore({ stubs: ['crypto'] });
   // The default preferences ask Locales.getDefault(), which reads navigator.language unless a default is set
   page.Locales.setDefault('en');
   return page;

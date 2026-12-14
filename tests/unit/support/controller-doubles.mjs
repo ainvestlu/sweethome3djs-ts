@@ -1,5 +1,5 @@
 // Test doubles for the viewcontroller tests: what a controller takes from the application (preferences, view factory, content
-// manager) and nothing of what draws. Each function takes the page returned by loadCore({ application: ['UserPreferences.js'] }); the real core classes are used everywhere else.
+// manager) and nothing of what draws. Each function takes the page returned by loadCore(); the real core classes are used everywhere else.
 //
 //   testPreferences(page)       a UserPreferences (the real hand-written class) whose localized strings are their keys ("key:arg1,arg2"
 //                               when the call has format arguments), in English

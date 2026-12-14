@@ -9,7 +9,7 @@ import { loadCore, plain } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { javaSection, tracer } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { BackgroundImageWizardController, Home, Level, BackgroundImage, URLContent } = page;
 const preferences = testPreferences(page);
 const { Step } = BackgroundImageWizardController;

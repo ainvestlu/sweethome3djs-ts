@@ -65,6 +65,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/DefaultPatternTexture.ts": {
+    "lines": {
+      "covered": 95,
+      "total": 95
+    },
+    "branches": {
+      "covered": 12,
+      "total": 12
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/DefaultTexturesCatalog.ts": {
     "lines": {
       "covered": 206,
@@ -91,6 +124,39 @@
     "emitted": {
       "superReturn": 0,
       "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/DefaultUserPreferences.ts": {
+    "lines": {
+      "covered": 106,
+      "total": 106
+    },
+    "branches": {
+      "covered": 18,
+      "total": 18
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -176,6 +242,39 @@
     "functions": {
       "covered": 3,
       "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/UserPreferences.ts": {
+    "lines": {
+      "covered": 1065,
+      "total": 1065
+    },
+    "branches": {
+      "covered": 183,
+      "total": 183
+    },
+    "functions": {
+      "covered": 93,
+      "total": 93
     },
     "setAside": {
       "branches": {
@@ -859,12 +958,12 @@
   },
   "sh3djs/src/bridges/Locales.ts": {
     "lines": {
-      "covered": 63,
-      "total": 63
+      "covered": 71,
+      "total": 71
     },
     "branches": {
-      "covered": 14,
-      "total": 14
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 2,

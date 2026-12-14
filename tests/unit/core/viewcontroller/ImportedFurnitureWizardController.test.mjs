@@ -20,7 +20,7 @@ import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
 const { CatalogPieceOfFurniture, FurnitureController, Home, HomePieceOfFurniture } = page;
 page.Locales.setDefault('en');

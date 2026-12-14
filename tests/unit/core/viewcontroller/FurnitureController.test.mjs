@@ -13,7 +13,7 @@ import { contentManager, recorder, recordingViewFactory, testPreferences, undoRe
 import { playScenario, readScenarios } from '../../support/furniture-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { FurnitureController, Home, HomePieceOfFurniture, HomeFurnitureGroup, CatalogPieceOfFurniture, Level, Wall } = page;
 const preferences = testPreferences(page);
 const manager = contentManager();

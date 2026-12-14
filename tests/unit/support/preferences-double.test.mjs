@@ -5,7 +5,7 @@ import { loadCore } from './core.mjs';
 import { tracePreferences } from './preferences-double.mjs';
 import { tracer } from './wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 
 test('tracePreferences answers its values (the overrides first) and prints a P line per setter', () => {
   const t = tracer(page);

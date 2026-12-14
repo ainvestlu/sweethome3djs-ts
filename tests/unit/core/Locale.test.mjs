@@ -1,7 +1,8 @@
-// Unit tests of the java.util.Locale bridge of the page, Locales of sh3djs/src/bridges/Locales.ts (page-code wave, plan 3, Task 3): the default locale, as the
-// text java.util.Locale.toString() gives (an ISO 639 language, then an underscore and an ISO 3166 country). Expected values: OpenJDK 21's
-// Locale.forLanguageTag(tag).toString() of the tags a browser's navigator.language holds, by the program in the "#" lines of
-// tests/unit/fixtures/locale/tags.txt. The page's navigator is stubbed (the harness has none): the language of the browser, or none.
+// Unit tests of the java.util.Locale bridge of the page, Locales of sh3djs/src/bridges/Locales.ts (page-code wave, plan 3, Task 3): the default locale, as
+// the bundle lookup of Java's UserPreferences reads it (UserPreferences.java:452-457): Locale.getLanguage(), then an underscore and Locale.getCountry() when
+// there is one (a script and the other subtags are dropped: defect 676, carry item 84, plan 4, Task 4). Expected values: OpenJDK 21's
+// Locale.forLanguageTag(tag) of the tags a browser's navigator.language holds, by the program in the "#" lines of
+// tests/unit/fixtures/locale/tags.txt (its second column is Locale.toString(), its third the language and country). The page's navigator is stubbed (the harness has none): the language of the browser, or none.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,26 +13,24 @@ const { Locales } = page;
 const tags = readFileSync(new URL('../fixtures/locale/tags.txt', import.meta.url), 'utf8').split('\n')
   .filter((line) => line !== '' && !line.startsWith('#')).map((line) => line.split(' '));
 
-// The tags where the bridge differs from Java, ruling P3-T3-10 (carry item 84): Java's Locale.toString of them is in tags.txt (fra, fil, zh_TW_#Hant, sr_RS_#Latn).
-const DIVERGENT = { fra: null, fil: null, 'zh-Hant-TW': 'zh_HANT', 'sr-Latn-RS': 'sr_LATN' };
-
-test('Locales.getDefault gives java.util.Locale.toString of the browser language: a language, or a language and a region (OpenJDK 21, tags.txt)', () => {
-  assert.equal(tags.length, 16);
+test('Locales.getDefault gives the language and the country of java.util.Locale.forLanguageTag of the browser language (OpenJDK 21, tags.txt, defect 676)', () => {
+  assert.equal(tags.length, 22);
   page.window.defaultLocaleLanguageAndCountry = undefined;
-  for (const [tag, java] of tags.filter(([tag]) => !Object.hasOwn(DIVERGENT, tag))) {
+  for (const [tag, , languageAndCountry] of tags) {
     page.navigator = { language: tag };
-    assert.equal(Locales.getDefault(), java, tag);
+    assert.equal(Locales.getDefault(), languageAndCountry, tag);
   }
 });
 
-test('Locales.getDefault differs from Locale.toString for a three-letter language and a script tag: our values, Java\'s in tags.txt (P3-T3-10)', () => {
+test('Locales.getDefault differs from Locale.toString only by the script and the variants it drops (tags.txt)', () => {
   page.window.defaultLocaleLanguageAndCountry = undefined;
-  const java = Object.fromEntries(tags);
-  assert.deepEqual([java.fra, java.fil, java['zh-Hant-TW'], java['sr-Latn-RS']], ['fra', 'fil', 'zh_TW_#Hant', 'sr_RS_#Latn']);
-  for (const [tag, ours] of Object.entries(DIVERGENT)) {
+  for (const [tag, toString, languageAndCountry] of tags) {
     page.navigator = { language: tag };
-    assert.equal(Locales.getDefault(), ours, tag);
+    assert.equal(Locales.getDefault() === toString, toString === languageAndCountry, tag);
   }
+  // The five tags of another shape: a three-letter language is kept (it was none), a script is skipped (it was the region)
+  const java = Object.fromEntries(tags.map(([tag, toString]) => [tag, toString]));
+  assert.deepEqual([java.fra, java.fil, java['zh-Hant-TW'], java['sr-Latn-RS'], java['zh-Hant']], ['fra', 'fil', 'zh_TW_#Hant', 'sr_RS_#Latn', 'zh__#Hant']);
 });
 
 test('Locales.getDefault is null when the browser language is none, or a language code of another shape', () => {

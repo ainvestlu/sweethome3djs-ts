@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { PhotosController, Home, ObserverCamera, Camera } = page;
 const preferences = testPreferences(page);
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException

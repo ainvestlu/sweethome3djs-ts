@@ -8,7 +8,7 @@ import { testPreferences } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/hc-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 
 // the scenarios whose NullPointerException the core throws itself, with Java's message: compared whole
 const exactMessages = new Set([

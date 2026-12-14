@@ -8,7 +8,7 @@ import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore();
 const { CompassController, Home } = page;
 const preferences = testPreferences(page);
 

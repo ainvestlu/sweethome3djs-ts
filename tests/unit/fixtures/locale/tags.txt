@@ -1,29 +1,39 @@
-# // Prints tests/unit/fixtures/locale/tags.txt (page-code wave, plan 3, Task 3): the text java.util.Locale.toString() of OpenJDK 21 gives for the language tags
-# // a browser's navigator.language holds ("<tag> <Locale.forLanguageTag(tag).toString()>"): a language, then a language and a region, then the tags of another shape (a three-letter language, a script). Read by
-# // tests/unit/core/Locale.test.mjs, which compares Locales.getDefault (sh3djs/src/bridges/Locales.ts) under a stubbed navigator. It needs only the JDK.
+# // Prints tests/unit/fixtures/locale/tags.txt (page-code wave, plan 3, Task 3; the third column added in plan 4, Task 4, defect 676): for the language tags a browser's navigator.language
+# // holds, "<tag> <Locale.forLanguageTag(tag).toString()> <language and country>": the text Locale.toString() of OpenJDK 21 gives (a language, an underscore and a country, then a
+# // script or variant as `_#Hant`), then what the bundle lookup of UserPreferences.java reads (getLanguage(), then "_" and getCountry() when it is not empty). Read by
+# // tests/unit/core/Locale.test.mjs, which compares Locales.getDefault (sh3djs/src/bridges/Locales.ts) with the third column under a stubbed navigator. It needs only the JDK.
 # // Regenerate as docs/TESTING.md says ("The OpenJDK 21 harness", fixtures with their "#" lines).
 # import java.util.Locale;
 #
 # public class Probe {
 #   public static void main(String[] args) {
-#     for (String tag : new String[] {"fr", "de", "es", "en", "pt-BR", "en-US", "en-us", "es-ES", "zh-CN", "es-419", "fr-CA", "ca-ES", "fra", "fil", "zh-Hant-TW", "sr-Latn-RS"}) {
-#       System.out.println(tag + " " + Locale.forLanguageTag(tag));
+#     for (String tag : new String [] {"fr", "de", "es", "en", "pt-BR", "en-US", "en-us", "es-ES", "zh-CN", "es-419", "fr-CA", "ca-ES", "fra", "fil", "zh-Hant-TW", "sr-Latn-RS",
+#         "EN-us", "zh-Hant", "de-DE-1996", "fr-Latn-CA", "sr-Latn", "es-419-u-nu-latn"}) {
+#       Locale locale = Locale.forLanguageTag(tag);
+#       String country = locale.getCountry();
+#       System.out.println(tag + " " + locale + " " + locale.getLanguage() + (country.isEmpty() ? "" : "_" + country));
 #     }
 #   }
 # }
-fr fr
-de de
-es es
-en en
-pt-BR pt_BR
-en-US en_US
-en-us en_US
-es-ES es_ES
-zh-CN zh_CN
-es-419 es_419
-fr-CA fr_CA
-ca-ES ca_ES
-fra fra
-fil fil
-zh-Hant-TW zh_TW_#Hant
-sr-Latn-RS sr_RS_#Latn
+fr fr fr
+de de de
+es es es
+en en en
+pt-BR pt_BR pt_BR
+en-US en_US en_US
+en-us en_US en_US
+es-ES es_ES es_ES
+zh-CN zh_CN zh_CN
+es-419 es_419 es_419
+fr-CA fr_CA fr_CA
+ca-ES ca_ES ca_ES
+fra fra fra
+fil fil fil
+zh-Hant-TW zh_TW_#Hant zh_TW
+sr-Latn-RS sr_RS_#Latn sr_RS
+EN-us en_US en_US
+zh-Hant zh__#Hant zh
+de-DE-1996 de_DE_1996 de_DE
+fr-Latn-CA fr_CA_#Latn fr_CA
+sr-Latn sr__#Latn sr
+es-419-u-nu-latn es_419_#u-nu-latn es_419

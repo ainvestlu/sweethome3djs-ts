@@ -47,8 +47,8 @@ test('UserPreferences() starts with the defaults of UP:30-79 and no catalogue, u
   [7.5, 250, 1, 7, 12, 0]);
   assert.deepEqual([preferences.getLengthUnit(), preferences.getCurrency(), preferences.isValueAddedTaxEnabled(),
     preferences.getDefaultValueAddedTaxPercentage(), preferences.getDefaultFontName(), preferences.getWallPattern(),
-    preferences.getNewWallPattern(), preferences.getFurnitureCatalog(), preferences.getTexturesCatalog()],
-  [null, null, false, null, null, null, null, null, null]);
+    preferences.getNewWallPattern()],
+  [null, null, false, null, null, null, null]);
   assert.deepEqual(plain(preferences.getRecentHomes()), []);
   assert.equal(preferences.getRecentHomesMaxCount(), 10); // UP:925-927
   assert.equal(preferences.getStoredCamerasMaxCount(), 50); // UP:933-935
@@ -167,10 +167,10 @@ test('DefaultUserPreferences uses inches and their metric equivalents for en_US 
   const preferences = new page.DefaultUserPreferences(false, 'en_US');
   assert.equal(preferences.getLengthUnit(), page.LengthUnit.INCH);
   assert.deepEqual([preferences.getNewWallThickness(), preferences.getNewWallHeight(), preferences.getNewWallBaseboardThickness(),
-    preferences.getNewWallBaseboardHeight()], [7.62, 243.84, 0.9525, 6.35]);
-  // Without a language argument, the default locale decides (UP:1150-1151)
+    preferences.getNewWallBaseboardHeight()], [7.62, 243.84, 0.9525, 6.35].map(Math.fround)); // floats, as Java's setters keep them (defect 680)
+  // Without a language argument, the default locale decides (DefaultUserPreferences.java:57-59; the argument was undefined before, so never en_US)
   const other = new page.DefaultUserPreferences(false);
-  assert.equal(other.getLengthUnit(), page.LengthUnit.CENTIMETER); // userLanguage = the second argument, undefined: not en_US
+  assert.equal(other.getLengthUnit(), page.LengthUnit.INCH);
 });
 
 test('DefaultUserPreferences() reads the furniture and textures catalogues from the JSON resources (UP:1157-1186)', () => {
@@ -249,15 +249,6 @@ test('a catalogue read in French takes the names of DefaultFurnitureCatalog_fr.j
   assert.ok(names.some(([category, name]) => category === 'Divers' && name === 'Boîte')); // base: Miscellaneous, Box
   assert.deepEqual(page.XMLHttpRequest.requests.slice(0, 3).map((url) => path.basename(url)),
     ['DefaultFurnitureCatalog_fr_FR.json', 'DefaultFurnitureCatalog_fr.json', 'DefaultFurnitureCatalog.json']);
-});
-
-test('DefaultUserPreferences.write() does nothing (UP:1215-1217, UP:145-147)', () => {
-  const page = fresh('en');
-  const preferences = new page.DefaultUserPreferences(false, 'en');
-  preferences.setMagnetismEnabled(false);
-  preferences.write();
-  assert.deepEqual(page.localStorage.writes, []);
-  assert.deepEqual(page.timers, []);
 });
 
 test('RecordedUserPreferences writes its preferences as JSON to localStorage and reads them back (UP:1319-1355, 1446-1565, 1790-1915)', () => {

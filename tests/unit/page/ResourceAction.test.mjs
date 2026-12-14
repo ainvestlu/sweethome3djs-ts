@@ -23,7 +23,7 @@ const unescape = (text) => text.replace(/\\(\\|u[0-9a-f]{4})/g, (m, e) => (e ===
 const LABEL_ROWS = fs.readFileSync(path.join(ROOT, 'tests', 'unit', 'fixtures', 'page', 'resource-action', 'java-output.txt'), 'utf8')
   .split('\n').filter((line) => line.startsWith('L\t')).map((line) => line.split('\t').slice(1).map(unescape));
 
-const page = loadCore({ application: ['UserPreferences.js'], stubs: ['XMLHttpRequest', 'localStorage', 'setTimeout', 'navigator'] });
+const page = loadCore({ stubs: ['XMLHttpRequest', 'localStorage', 'setTimeout', 'navigator'] });
 const { ResourceAction, AbstractAction } = page;
 
 /** Preferences whose localized strings are the given ones; `asked` lists the (family, key, arguments) of every getLocalizedString. A key that is not given is Java's IllegalArgumentException. */
@@ -183,7 +183,7 @@ test('a language with a country is the language of the rule: zh_CN, ja_JP, ko_KR
 
 const withoutDefaultLanguage = (body) => {
   page.window.defaultLocaleLanguageAndCountry = undefined;
-  page.navigator.language = 'fil';
+  page.navigator.language = 'e'; // no language: since defect 676 a three-letter language such as 'fil' is one
   try {
     assert.equal(page.Locales.getDefault(), null);
     body();
@@ -193,7 +193,7 @@ const withoutDefaultLanguage = (body) => {
   }
 };
 
-test('with no default language (a browser language of three letters) the text stays as it is (defect 639; ST:388-393: Locale "fil" has the language fil, and the rule is not applied to it)', () => {
+test('with no default language (a browser language of no usable shape) the text stays as it is (defect 639; ST:388-393)', () => {
   const preferences = preferencesOf({ k: 'Save(S)' });
   withoutDefaultLanguage(() => assert.equal(ResourceAction.getLocalizedLabelText(preferences, 'F', 'k'), 'Save(S)'));
 });
