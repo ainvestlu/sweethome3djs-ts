@@ -41,6 +41,8 @@ Create `tests/unit/core/<folder>/<Class>.test.mjs` (the folder of the class unde
 `assert from 'node:assert/strict'`, and `loadCore` from `../../support/core.mjs`. Then run `npm run coverage:record` and commit the
 suite and the changed record together. No retries, skips, sleeps or `any`.
 
+The bridges (`sh3djs/src/bridges/*.ts`, the project `sh3djs/tsconfig.bridges.json`, compiled as `core.min.js`, the first script of the page: page-code wave, plan 3) are loaded by `loadCore()` before everything else; their suites stay in `tests/unit/core/` under the Java class they pin (`Float.test.mjs` tests `Floats`, `Integer.test.mjs` `Ints`, `JavaString.test.mjs` `Strings`; ruling P3-F), and call the bridges by their plain names. `bin/lib/bridge-names.mjs` (`npm run names:bridges`) counts any old Java-style name still used as code.
+
 A converted page file that holds logic (page-code wave: `sh3djs/src/<File>.ts`, listed in `sh3djs/tsconfig.logic.json` after the core) is compiled with
 the core, so `loadCore()` has it with no `application` option; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
 `tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`logicFiles` of `bin/lib/core-files.mjs`).

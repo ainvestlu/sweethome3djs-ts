@@ -1,13 +1,13 @@
 // Unit tests of the core's XMLWriter (sh3djs/src/core/io/XMLWriter.ts) against the Java it was converted from.
 // Expected values: XMLWriter.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/io/XMLWriter.java`), cited XW:<line>.
 // The constructor is @Replace'd by upstream's JS edition (adapter SweetHome3DJSweetAdapter.java:309-313, `this.out = out; this.out.write(
-// "<?xml version='1.0'?>\n")`): it takes the page's StringWriter (core.js) instead of an OutputStream.
+// "<?xml version='1.0'?>\n")`): it takes the page's StringWriter (sh3djs/src/bridges/StringWriter.ts) instead of an OutputStream.
 //
 // A JS number cannot say whether it stands for a Java int, long or float, so the overloaded names reach one branch per argument
 // count (the audit lists them: writeLongAttribute(String,long) reaches the Long variant, writeFloatAttribute(String,float) the
 // Float one); the values below are the ones both Java overloads write the same way. Both write Float.toString of the float, a whole
 // value "5.0": upstream's edition wrote the JS number's own text ("5", "0.30000000447034836"), which defect 251 replaced by the
-// Float.toString bridge of src/core.js (the io wave's Task 5, ruling P5-C).
+// Floats.toString bridge (sh3djs/src/bridges/Floats.ts) (the io wave's Task 5, ruling P5-C).
 //
 // The values "printed by OpenJDK 21" come from XMLWriter.java at bb90e71 compiled with -g and run by a probe whose subclass of
 // XMLWriter swaps FilterWriter's protected `out` for a java.io.StringWriter, as the adapter's constructor writes to the page's

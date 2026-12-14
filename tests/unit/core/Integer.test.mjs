@@ -1,4 +1,4 @@
-// Unit tests of the java.lang.Integer.parseInt and java.lang.Long.parseLong bridges of the page, sh3djs/src/core.js (the io wave,
+// Unit tests of the java.lang.Integer.parseInt and java.lang.Long.parseLong bridges of the page, sh3djs/src/bridges/Ints.ts and Longs.ts (the io wave,
 // Task 4: HomeXMLHandler reads its integer, long and color attributes with them). Every expected value is printed by OpenJDK 21, by the
 // program each fixture of tests/unit/fixtures/java-parse/ holds in its "#" lines (run with the source launcher; docs/TESTING.md, "The
 // OpenJDK 21 harness"): integer-parse.txt holds 453 texts, each with what Integer.parseInt, Long.parseLong and (int) Long.parseLong

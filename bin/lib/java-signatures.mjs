@@ -1283,7 +1283,7 @@ function javaValue(type, inventory, elem = null) {
     case 'java.lang.Object': return { k: 'object', cls: 'java.lang.Object' };
     // the adapter's type mappings (SweetHome3DJSweetAdapter.java, addTypeMapping)
     case 'java.math.BigDecimal': return { k: 'object', cls: 'java.math.BigDecimal' };
-    // Java exceptions are JS Errors (RecorderException extends Error; core.js)
+    // Java exceptions are JS Errors (RecorderException extends Error; the Errors bridges)
     case 'java.lang.Throwable': case 'java.lang.Exception': return { k: 'object', cls: 'Error' };
     case 'java.io.OutputStream': return { k: 'object', cls: 'StringWriter' };
     default: break;
@@ -1671,7 +1671,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   const notes = [];
 
   // --- superclasses: the Java `extends` against the TS one ---
-  // a Java superclass outside the core, and the TS class JSweet gives it (its type mappings and core.js / the j4ts libraries)
+  // a Java superclass outside the core, and the TS class JSweet gives it (its type mappings and the bridges / the j4ts libraries)
   const FOREIGN_SUPERCLASSES = {
     'java.lang.Exception': 'Error', 'java.lang.RuntimeException': 'Error', 'java.lang.Throwable': 'Error',
     'java.lang.IllegalArgumentException': tsNameOf('java.lang.IllegalArgumentException', tsNames), // the bridge of src/bridges/Errors.ts, which the core throws for it

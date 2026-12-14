@@ -24,7 +24,7 @@ declare namespace BigInt {
 interface Math {
     /**
      * Returns the float nearest to <code>x</code>, as Java's <code>(float)</code> cast: the browser's own ES2015
-     * <code>Math.fround</code>, which the ES5 library the core is compiled with does not declare (no bridge in src/core.js).
+     * <code>Math.fround</code>, which the ES5 library the core is compiled with does not declare (no bridge in src/bridges).
      */
     fround(x: number): number;
     /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: the browser's own ES2015 <code>Math.sign</code>, Java's <code>Math.signum</code>. */
@@ -39,7 +39,7 @@ interface Math {
 interface ObjectConstructor {
     /**
      * Copies the own enumerable properties of <code>source</code> to <code>target</code>, in their order, and returns
-     * <code>target</code>: the browser's own ES2015 <code>Object.assign</code> (no bridge in src/core.js). Java's
+     * <code>target</code>: the browser's own ES2015 <code>Object.assign</code> (no bridge in src/bridges). Java's
      * <code>Object.clone</code> copies the fields of an object into a new one of its class this way (ruling P4-D).
      */
     assign<T extends object, U>(target: T, source: U): T & U;
@@ -51,7 +51,7 @@ interface ObjectConstructor {
 
 /**
  * The ES2015 Map the browser has, which the ES5 library the core is compiled with lacks: the members the core uses (no bridge in
- * src/core.js). Keys compare as <code>Object.is</code> does, except that 0 and -0 are one key; any string is a key of its own,
+ * src/bridges). Keys compare as <code>Object.is</code> does, except that 0 and -0 are one key; any string is a key of its own,
  * the names of Object.prototype's members included.
  */
 interface Map<K, V> {

@@ -72,7 +72,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
 
     /**
      * java.text.Collator.getInstance() set to PRIMARY strength (CPF:84-85): case and accents ignored (docs/FORK.md, defect 142), the
-     * bridge of src/core.js, whose PRIMARY collation keys the filter reads.
+     * Collator bridge (sh3djs/src/bridges/Collator.ts), whose PRIMARY collation keys the filter reads.
      */
     private static readonly COMPARATOR: Collator.Instance = CatalogPieceOfFurniture.createComparator();
 

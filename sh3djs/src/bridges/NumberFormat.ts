@@ -108,7 +108,7 @@ class NumberFormat extends Format {
                 integer = digits.substring(0, decimalAt);
                 fraction = digits.substring(decimalAt);
             }
-            fraction += NumberFormat.zeros(options.minimumFractionDigits - fraction.length);
+            fraction += NumberFormat.zeros(Math.min(options.minimumFractionDigits, NumberFormat.DOUBLE_FRACTION_DIGITS) - fraction.length);
             if (groupingUsed) {
                 let grouped = integer.substring(Math.max(0, integer.length - 3));
                 for (let end = integer.length - 3; end > 0; end -= 3) {
@@ -164,6 +164,9 @@ class NumberFormat extends Format {
             return null;
         }
     }
+
+    /** The most fraction digits a double needs, and the most Java's <code>DecimalFormat</code> prints (its DOUBLE_FRACTION_DIGITS): a larger minimum is stored and read back but printed as this. */
+    private static readonly DOUBLE_FRACTION_DIGITS = 340;
 
     /** Returns <code>count</code> zeros (none for a count below 1). */
     private static zeros(count: number): string {

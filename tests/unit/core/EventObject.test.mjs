@@ -1,7 +1,7 @@
 // Unit tests of the java.util.EventObject and java.beans.PropertyChangeEvent bridges of the page, sh3djs/src/bridges/EventObject.ts and PropertyChangeEvent.ts ("Various
 // classes of OpenJDK 8 translated to Javascript", hand-written, upstream's). Expected values: the OpenJDK 8 classes they adapt,
 // java.util.EventObject(Object) (`if (source == null) throw new IllegalArgumentException("null source"); this.source = source;`)
-// and java.beans.PropertyChangeEvent(Object, String, Object, Object) (`super(source); ...`), as core.js:26 says it translates them.
+// and java.beans.PropertyChangeEvent(Object, String, Object, Object) (`super(source); ...`), as upstream's core.js:26 said it translates them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';

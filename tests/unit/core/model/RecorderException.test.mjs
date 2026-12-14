@@ -168,7 +168,7 @@ test('the subclasses\' fields hold the constructor\'s arguments, and each is a R
   }
 });
 
-test('RecorderException(String, Throwable) keeps a cause made by a bridge of src/core.js (an IllegalArgumentException) (defect 17)', () => {
+test('RecorderException(String, Throwable) keeps a cause made by a bridge of sh3djs/src/bridges/Errors.ts (an IllegalArgumentError) (defect 17)', () => {
   // RE:47-49: super(message, cause) takes any Throwable; java.lang.IllegalArgumentException is one
   const cause = new IllegalArgumentError('bad argument');
   const error = new RecorderException('cannot write', cause);
@@ -177,7 +177,7 @@ test('RecorderException(String, Throwable) keeps a cause made by a bridge of src
   assert.equal(error.cause, cause);
 });
 
-test('a cause is a Throwable as the core holds one: an Error, which every bridged exception of src/core.js is (item 57)', () => {
+test('a cause is a Throwable as the core holds one: an Error, which every bridged exception of sh3djs/src/bridges/Errors.ts is (item 57)', () => {
   // RE:47-49 takes any Throwable. sweethome3djs.d.ts types the cause `Error | null`: the bridges are Errors with their Java classes in __classes
   const { IllegalStateError, UnsupportedOperationError } = page;
   for (const Bridge of [IllegalArgumentError, IllegalStateError, UnsupportedOperationError]) {

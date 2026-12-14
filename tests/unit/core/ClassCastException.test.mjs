@@ -1,4 +1,4 @@
-// Unit tests of the java.lang.ClassCastException bridge of the page, sh3djs/src/core.js (the io wave, Task 4: HomeXMLHandler casts a
+// Unit tests of the java.lang.ClassCastException bridge of the page, sh3djs/src/bridges/Errors.ts (ClassCastError) (the io wave, Task 4: HomeXMLHandler casts a
 // camera read as the observer camera, HomeXMLHandler.java:642). Expected values: java.lang.ClassCastException(String) extends
 // RuntimeException, Exception and Throwable; the message of a failed cast is printed by OpenJDK 21 (`(ObserverCamera)new Camera(...)`
 // in a program of the application's class path): "class com.eteks.sweethome3d.model.Camera cannot be cast to class

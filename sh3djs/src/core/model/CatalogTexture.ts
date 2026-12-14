@@ -31,7 +31,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
 
     /**
      * java.text.Collator.getInstance() set to PRIMARY strength (CT:52-53): case and accents ignored (docs/FORK.md, defect 26), the
-     * bridge of src/core.js. A null string throws, as RuleBasedCollator.compare does (a NullPointerException).
+     * Collator bridge (sh3djs/src/bridges/Collator.ts). A null string throws, as RuleBasedCollator.compare does (a NullPointerException).
      */
     private static readonly COMPARATOR: Collator.Instance = CatalogTexture.createComparator();
 

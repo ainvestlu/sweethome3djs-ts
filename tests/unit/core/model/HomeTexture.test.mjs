@@ -228,7 +228,7 @@ test('hashCode() is the same for equal textures and ignores the catalog id, the 
 
 test('an image without its own hashCode() is hashed as Java\'s Object.hashCode(), its identity (HT:277) (defect 109)', () => {
   // HT:277 this.image.hashCode(): a Content that does not override hashCode() answers Object.hashCode(), an identity hash (the
-  // bridge System.identityHashCode, as CatalogTexture.hashCode, defect 25), so two such images, even alike, hash apart
+  // bridge Objects.identityHashCode, as CatalogTexture.hashCode, defect 25), so two such images, even alike, hash apart
   const { Objects } = page;
   const image = {};
   const withImage = new HomeTexture(catalog('Wood', image, 30, 40));

@@ -11,7 +11,7 @@
 // which the page loads before it): the controller's preferences must be an instance of
 // UserPreferences (the constructor's overload test). TestPreferences is a subclass, as the application's own preferences are; it answers
 // every localized string with its key (the resource bundles are loaded over the network by the application's subclasses). No
-// browser stub is used: Locale.setDefault, core.js's own function, gives the preferences their language without navigator.
+// browser stub is used: Locales.setDefault, the bridge of sh3djs/src/bridges/Locales.ts, gives the preferences their language without navigator.
 // The view factory and the steps view are test doubles: finish() takes the icon from the steps view (IFWC:726-728).
 import test from 'node:test';
 import assert from 'node:assert/strict';

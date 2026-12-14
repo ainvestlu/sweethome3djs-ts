@@ -1,17 +1,17 @@
 # Page-code wave: measurements
 
-Measured at commit 7cfd618601b3 on 2026-12-14 (the closing paragraph of the R3 section is written by hand). Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 8a09e2fbeb39 (the plan's last code change; only documents changed after it) on 2026-12-14 (the closing paragraph of the R3 section is written by hand). Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
-Chromium JS coverage (`page.coverage`, every page of the 12 tests of `smoke.spec.ts` and `baseline.spec.ts`, reloads merged) on an unminified bundle built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source (functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. The recorder's web worker (`URLContent.js`, `HomeRecorder.js`) is not measured: page coverage does not see workers.
+Chromium JS coverage (`page.coverage`, every page of the 18 tests of `smoke.spec.ts` and `baseline.spec.ts`, reloads merged) on an unminified bundle built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source (functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. The recorder's web worker (`URLContent.js`, `HomeRecorder.js`) is not measured: page coverage does not see workers.
 
 | file | script | functions | reached by e2e | % |
 | --- | --- | --- | --- | --- |
 | `ColorButton.js` | `sweethome3d.min.js` | 25 | 0 | 0 % |
-| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5135 | 1840 | 36 % |
+| `compiled bridges project` | `core.min.js` | 249 | 158 | 63 % |
+| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5225 | 1878 | 36 % |
 | `ContentDigestManager.js` | `sweethome3d.min.js` | 22 | 14 | 64 % |
-| `core.js` | `core.min.js` | 206 | 117 | 57 % |
 | `CoreTools.js` | `sweethome3d.min.js` | 33 | 19 | 58 % |
 | `DAELoader.js` | `sweethome3d.min.js` | 25 | 1 | 4 % |
 | `DefaultFurnitureCatalog.js` | `sweethome3d.min.js` | 24 | 20 | 83 % |
@@ -29,7 +29,6 @@ Chromium JS coverage (`page.coverage`, every page of the 12 tests of `smoke.spec
 | `IncrementalHomeRecorder.js` | `sweethome3d.min.js` | 41 | 0 | 0 % |
 | `JSViewFactory.js` | `sweethome3d.min.js` | 458 | 6 | 1 % |
 | `Label3D.js` | `sweethome3d.min.js` | 3 | 0 | 0 % |
-| `LengthUnit.js` | `sweethome3d.min.js` | 124 | 12 | 10 % |
 | `Max3DSLoader.js` | `sweethome3d.min.js` | 45 | 1 | 2 % |
 | `ModelLoader.js` | `sweethome3d.min.js` | 15 | 10 | 67 % |
 | `ModelManager.js` | `sweethome3d.min.js` | 59 | 25 | 42 % |
@@ -50,7 +49,7 @@ Chromium JS coverage (`page.coverage`, every page of the 12 tests of `smoke.spec
 | `UserPreferences.js` | `sweethome3d.min.js` | 156 | 85 | 54 % |
 | `Wall3D.js` | `sweethome3d.min.js` | 35 | 20 | 57 % |
 
-Page files (every row but the compiled project): 1075 of 2934 functions reached (37 %). With the compiled project: 2915 of 8069 (36 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 946 of 2604 functions reached (36 %). With the compiled project: 2982 of 8078 (37 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)
@@ -78,7 +77,7 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `IncrementalHomeRecorder.js` | 744 | 41 | 213 | 249/744 (33 %) | 27/29 (93 %) | 1/19 (5 %) |
 | `JSViewFactory.js` | 5097 | 458 | 599 | not run | not run | not run |
 | `Label3D.js` | 256 | 3 | 57 | not run | not run | not run |
-| `LengthUnit.js` | 1176 | 124 | 139 | 1011/1176 (86 %) | 144/159 (91 %) | 63/124 (51 %) |
+| `LengthUnit.ts` | 897 | 73 | 124 | in the coverage record | in the coverage record | in the coverage record |
 | `Max3DSLoader.js` | 1308 | 45 | 265 | 391/1308 (30 %) | 1/1 (100 %) | 0/39 (0 %) |
 | `ModelLoader.js` | 272 | 15 | 50 | 248/272 (91 %) | 30/39 (77 %) | 9/13 (69 %) |
 | `ModelManager.js` | 1812 | 59 | 488 | 530/1812 (29 %) | 4/4 (100 %) | 2/48 (4 %) |
@@ -96,14 +95,13 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `TextureManager.js` | 339 | 25 | 61 | not run | not run | not run |
 | `Triangulator.js` | 2054 | 99 | 560 | 1091/2054 (53 %) | 170/213 (80 %) | 61/99 (62 %) |
 | `URLContent.js` | 1127 | 75 | 274 | not mapped | not mapped | not mapped |
-| `UserPreferences.js` | 2167 | 156 | 295 | 1817/2167 (84 %) | 196/239 (82 %) | 106/144 (74 %) |
+| `UserPreferences.js` | 2166 | 156 | 295 | 1816/2166 (84 %) | 196/239 (82 %) | 106/144 (74 %) |
 | `Wall3D.js` | 1435 | 35 | 375 | 679/1435 (47 %) | 55/103 (53 %) | 19/33 (58 %) |
-| `core.js` | 3966 | 206 | 967 | 3728/3966 (94 %) | 980/1025 (96 %) | 188/194 (97 %) |
 | `graphics2d.js` | 849 | 56 | 94 | 514/849 (61 %) | 1/1 (100 %) | 0/56 (0 %) |
 | `scene3d.js` | 1736 | 129 | 352 | 1177/1735 (68 %) | 112/190 (59 %) | 60/129 (47 %) |
 | `toolkit.js` | 2456 | 179 | 465 | not run | not run | not run |
 
-Total, 43 files (14 without a c8 entry): 3095 functions and 11963 branch points (static); c8 of the files that ran: lines 18730/35442, branches 2170/2685 (81 %), functions 621/1354 (46 %).
+Total, 42 files (15 without a c8 entry): 2838 functions and 10981 branch points (static); c8 of the files that ran: lines 13990/30299, branches 1046/1501 (70 %), functions 370/1036 (36 %).
 
 
 ## Localised HTML (R3)

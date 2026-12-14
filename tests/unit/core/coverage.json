@@ -496,16 +496,16 @@
   },
   "sh3djs/src/bridges/Floats.ts": {
     "lines": {
-      "covered": 543,
-      "total": 543
+      "covered": 541,
+      "total": 541
     },
     "branches": {
-      "covered": 210,
-      "total": 210
+      "covered": 207,
+      "total": 207
     },
     "functions": {
-      "covered": 28,
-      "total": 28
+      "covered": 29,
+      "total": 29
     },
     "setAside": {
       "branches": {
@@ -793,8 +793,8 @@
   },
   "sh3djs/src/bridges/NumberFormat.ts": {
     "lines": {
-      "covered": 241,
-      "total": 241
+      "covered": 244,
+      "total": 244
     },
     "branches": {
       "covered": 87,

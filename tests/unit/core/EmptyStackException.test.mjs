@@ -1,4 +1,4 @@
-// Unit tests of the java.util.EmptyStackException bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to
+// Unit tests of the java.util.EmptyStackException bridge of the page, sh3djs/src/bridges/Errors.ts (EmptyStackError; "Various classes of OpenJDK 8 translated to
 // Javascript"), which XMLWriter.writeEndElement throws when no element is open (java.util.Stack.pop). Expected values:
 // java.util.EmptyStackException() (the JDK): getMessage() is null (printed by OpenJDK 21: `new Stack<String>().pop()` throws
 // "java.util.EmptyStackException", whose getMessage() is null), and the class extends RuntimeException, Exception and Throwable. The

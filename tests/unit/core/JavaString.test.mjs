@@ -12,7 +12,7 @@ const page = loadCore();
 const { Strings, IndexOutOfBoundsError } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
-test('JavaString.hashCode is java.lang.String.hashCode over the UTF-16 code units, in int arithmetic', () => {
+test('Strings.hashCode is java.lang.String.hashCode over the UTF-16 code units, in int arithmetic', () => {
   assert.equal(Strings.hashCode(''), 0);
   assert.equal(Strings.hashCode('a'), 97);
   assert.equal(Strings.hashCode('Floors'), 2107197959);
@@ -23,7 +23,7 @@ test('JavaString.hashCode is java.lang.String.hashCode over the UTF-16 code unit
   assert.equal(Strings.hashCode('Aa'), 2112);
 });
 
-test('JavaString.hashCode of null throws, as a call on a null String does (a NullPointerException)', () => {
+test('Strings.hashCode of null throws, as a call on a null String does (a NullPointerException)', () => {
   assert.throws(() => Strings.hashCode(null), (e) => e instanceof PageTypeError);
 });
 
@@ -35,7 +35,7 @@ const outOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsError && e.
   && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
     'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
 
-test('JavaString.substring is java.lang.String.substring(int, int) and substring(int): the range checked first', () => {
+test('Strings.substring is java.lang.String.substring(int, int) and substring(int): the range checked first', () => {
   const s = 'hello world';
   assert.equal(Strings.substring(s, 0, 11), 'hello world');
   assert.equal(Strings.substring(s, 6, 11), 'world');
@@ -56,7 +56,7 @@ test('JavaString.substring is java.lang.String.substring(int, int) and substring
   assert.throws(() => Strings.substring(null, 0, 0), (e) => e instanceof PageTypeError);
 });
 
-test('JavaString.charAt is java.lang.String.charAt: the index checked first', () => {
+test('Strings.charAt is java.lang.String.charAt: the index checked first', () => {
   assert.equal(Strings.charAt('hello world', 0), 'h');
   assert.equal(Strings.charAt('hello world', 10), 'd');
   assert.throws(() => Strings.charAt('hello world', 11), outOfBounds('Index 11 out of bounds for length 11'));
@@ -65,7 +65,7 @@ test('JavaString.charAt is java.lang.String.charAt: the index checked first', ()
   assert.throws(() => Strings.charAt(null, 0), (e) => e instanceof PageTypeError);
 });
 
-test('JavaString.valueOf is java.lang.String.valueOf(char[], int, int): the range checked first', () => {
+test('Strings.valueOf is java.lang.String.valueOf(char[], int, int): the range checked first', () => {
   const chars = () => vm.runInContext("['a', '&', 'c', 'd']", page); // a char[] of the page's realm
   assert.equal(Strings.valueOf(chars(), 0, 4), 'a&cd');
   assert.equal(Strings.valueOf(chars(), 1, 2), '&c');
@@ -78,14 +78,14 @@ test('JavaString.valueOf is java.lang.String.valueOf(char[], int, int): the rang
   assert.throws(() => Strings.valueOf(null, 0, 0), (e) => e instanceof PageTypeError);
 });
 
-// JavaString.split (the io wave, Task 4): every expected value printed by OpenJDK 21, by the program tests/unit/fixtures/java-parse/
+// Strings.split (the io wave, Task 4): every expected value printed by OpenJDK 21, by the program tests/unit/fixtures/java-parse/
 // string-split.txt holds in its "#" lines (run with the source launcher; docs/TESTING.md, "The OpenJDK 21 harness"): 185 texts split
 // by " " with the limits 0, -1, 1, 2, 9 and 12, as HomeXMLHandler.java splits its lists of values (split(" "), split(" ", 9),
 // split(" ", 12)).
 const SPLIT = readFileSync(new URL('../fixtures/java-parse/string-split.txt', import.meta.url), 'utf8').split('\n')
   .filter((line) => line !== '' && !line.startsWith('#')).map((line) => line.split('\t'));
 
-test('JavaString.split is java.lang.String.split(String, int) with a one-character regex (string-split.txt, OpenJDK 21)', () => {
+test('Strings.split is java.lang.String.split(String, int) with a one-character regex (string-split.txt, OpenJDK 21)', () => {
   assert.equal(SPLIT.length, 1110);
   for (const [text, limit, parts] of SPLIT) {
     assert.deepEqual(Array.from(Strings.split(JSON.parse(text), ' ', Number(limit))), JSON.parse(parts), `${text} ${limit}`);
@@ -97,16 +97,16 @@ test('JavaString.split is java.lang.String.split(String, int) with a one-charact
   assert.deepEqual(Array.from(Strings.split('a,b,', ',')), ['a', 'b']);
 });
 
-test('JavaString.split refuses a regex outside its one case, and a null value throws (a NullPointerException)', () => {
+test('Strings.split refuses a regex outside its one case, and a null value throws (a NullPointerException)', () => {
   for (const regex of ['.', '|', '\\', 'ab', '']) {
     assert.throws(() => Strings.split('a.b', regex), /only a one-character regex that is not a metacharacter is supported/);
   }
   assert.throws(() => Strings.split(null, ' '), (e) => e instanceof PageTypeError);
 });
 
-// JavaString.trim (viewcontroller plan 3, ruling V3-C, item 46): java.lang.String.trim removes the chars <= U+0020 at both ends
+// Strings.trim (viewcontroller plan 3, ruling V3-C, item 46): java.lang.String.trim removes the chars <= U+0020 at both ends
 // (OpenJDK 21 StringLatin1.trim / StringUTF16.trim), where JavaScript's trim removes the Unicode spaces and keeps the controls.
-test('JavaString.trim removes U+0000 to U+0020 at both ends and no other character (java.lang.String.trim)', () => {
+test('Strings.trim removes U+0000 to U+0020 at both ends and no other character (java.lang.String.trim)', () => {
   assert.equal(Strings.trim('  a b  '), 'a b');
   assert.equal(Strings.trim('\u0000\u0001\t\n\r\u001f x \u0000'), 'x');
   for (const kept of [' ', ' ', '﻿', ' ', '\u0085', ' ']) {

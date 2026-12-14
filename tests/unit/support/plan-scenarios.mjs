@@ -67,7 +67,7 @@
 // and a dimension line of "V setDimensionLinesFeedback" prints as DL(xs ys xe ye offset).
 // The plan view (both sides answer the controller's PlanView calls the same way; V4-C): getScale is the scale setScale last set (1 at first),
 // getPixelLength 1 / scale, convertXPixelToModel(px) = px / scale (a float), convertXModelToScreen(x) = Math.round(x * scale), an int saturated at Integer.MIN_VALUE and MAX_VALUE as
-// Java's Math.round(float) (the bridge Math.roundToInt, ruling V4-T5-F1), isFurnitureSizeInPlanSupported
+// Java's Math.round(float) (the bridge Rounding.roundToInt, ruling V4-T5-F1), isFurnitureSizeInPlanSupported
 // true, getPieceOfFurnitureSizeInPlan [width, depth, height] (a "V" line), getTextBounds the rectangle [[x - w/2, y - h], [x + w/2, y - h], [x + w/2, y + d],
 // [x - w/2, y + d]] with h = 10 and d = 0 (the "textbox" verb sets them) and w = 10 * the text's length (the angle and the style are printed, not used), the rulers null, canImportDraggedItems false, and every other
 // call a "V" line answering what Java's default for the return type is. A divergence that depends on a real font's bounds is out of reach (page code).

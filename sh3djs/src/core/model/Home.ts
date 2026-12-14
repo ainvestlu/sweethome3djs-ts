@@ -1430,7 +1430,7 @@ class Home {
     public getNumericProperty(name: string | null): number | null {
         const value = this.getProperty(name);
         if (value != null) {
-            // HJ:1855-1862: Long.parseLong, else Double.parseDouble (both core.js, Java's); only a NumberFormatException is caught
+            // HJ:1855-1862: Long.parseLong, else Double.parseDouble (Java's; the Longs and Doubles bridges); only a NumberFormatException is caught
             try {
                 try {
                     return Longs.parseLong(value);

@@ -1,4 +1,4 @@
-// Unit tests of the core.js bridge Currency (viewcontroller wave, plan 3, Task 6, defect 429): java.util.Currency.getInstance(String).getDefaultFractionDigits().
+// Unit tests of the Currency bridge (sh3djs/src/bridges/Currency.ts) (viewcontroller wave, plan 3, Task 6, defect 429): java.util.Currency.getInstance(String).getDefaultFractionDigits().
 // Expected values: tests/unit/fixtures/currency/fraction-digits.txt, printed by OpenJDK 21 (its # lines are the program): the 233 codes from AAA to ZZZ that
 // getInstance accepts with their default fraction digits, and what it throws for the probes and for null.
 import test from 'node:test';

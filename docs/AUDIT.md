@@ -120,7 +120,7 @@ overload of another type, `other(Integer)` beside `other(T)` with `T` bound to `
   (`FurnitureController.sortFurniture`, `toggleFurnitureSort` and `toggleFurnitureVisibleProperty` of a `SortableProperty`
   reach their `String` twins: a `*Property` enum is its name in the JS, `shadowed-by-property-twin`);
 - the Java superclass against the TS one (`hierarchy`, with JSweet's mappings: `Exception` to `Error`, `EventObject`,
-  `AbstractUndoableEdit` of j4ts, SAX's `DefaultHandler`, and `IllegalArgumentException` to the bridge of `src/core.js` that the core
+  `AbstractUndoableEdit` of j4ts, SAX's `DefaultHandler`, and `IllegalArgumentException` to the bridge `IllegalArgumentError` of `src/bridges/Errors.ts` that the core
   throws): 1 difference. `XMLWriter` extends `java.io.FilterWriter` in Java and
   nothing in the TS: upstream's choice (the adapter maps `OutputStream` to `StringWriter`, gives the class its own `out` field,
   `beforeTypeBody`, and its constructor, `@Replace`), listed as `intentional`. `IllegalHomonymException`, which extended nothing in
@@ -377,7 +377,7 @@ calls are still checked against the TS); the viewer-only rules of the adapter ar
 (Java 3D, the browser) are compared by name only; the geometry and stroke classes (`Area`, `GeomPath2D`, `BasicStroke`, ports of `java.awt.geom` and `java.awt.BasicStroke`) are plain globals in the core (`lib/geom/`, `lib/stroke/`) but outside the Java
 signature inventory (the geom classes are checked against OpenJDK 21's output, the stroke against the old script's, ruling L2-C; docs/TESTING.md, "Libraries").
 
-Two tables in `bin/lib/java-signatures.mjs` map a Java name to ours (P2-T6-2). `TS_NAMES` is the library classes (`java.awt.geom.Path2D` is `GeomPath2D`, `sun.awt.geom.Curve` is `AreaCurve`, `java.math.BigDecimal` is `BigDecimal`); the audit reads it for the Java superclass a TS class is expected to extend, for a TS parameter type compared with a Java argument and for an `instanceof` against a Java type. `FOREIGN_SUPERCLASSES` names the bridges of `core.js` (`IllegalArgumentException`, `EventObject`), and `typeOf` maps `java.lang.Throwable` and `Exception` to `Error`; renaming a bridge means those two, not `TS_NAMES`.
+Two tables in `bin/lib/java-signatures.mjs` map a Java name to ours (P2-T6-2). `TS_NAMES` is the library classes (`java.awt.geom.Path2D` is `GeomPath2D`, `sun.awt.geom.Curve` is `AreaCurve`, `java.math.BigDecimal` is `BigDecimal`); the audit reads it for the Java superclass a TS class is expected to extend, for a TS parameter type compared with a Java argument and for an `instanceof` against a Java type. `FOREIGN_SUPERCLASSES` maps a Java superclass outside the core to the bridge that stands for it (`java.lang.IllegalArgumentException` to `IllegalArgumentError` of `src/bridges/Errors.ts`, `java.util.EventObject` to `EventObject`), and `typeOf` maps `java.lang.Throwable` and `Exception` to `Error`; renaming a bridge means those two, not `TS_NAMES`. The keys are Java identities and stay Java.
 
 ## Refactored overload families
 

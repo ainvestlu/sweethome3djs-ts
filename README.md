@@ -8,7 +8,7 @@ the Sweet Home 3D 7.5 core, which was converted once from Java to TypeScript (`s
 
 Status: the fork builds with Node only; the whole core is strict TypeScript (no `any`, every model, io and viewcontroller file
 tested against the Java it came from); no vendored library is left: every library is our own strict TypeScript (XML, zip, decimal,
-vecmath, undo, SVG paths, `java.awt.geom` and the stroke). The page-code wave has begun: its plan 1 is done (a logic project for the page files that hold logic, the first one, `ShapeTools.ts`, strict and at 100 %, and a dev page with no inline style or script under a strict Content-Security-Policy that the e2e guard enforces); the rest of the page code is still upstream's JavaScript, its plan 2 is done (the library classes are plain globals, and a gate refuses a `java.*` name in code); the bridges of `core.js` and the page's Java-style names are next.
+vecmath, undo, SVG paths, `java.awt.geom` and the stroke). The page-code wave has begun: its plan 1 is done (a logic project for the page files that hold logic, the first one, `ShapeTools.ts`, strict and at 100 %, and a dev page with no inline style or script under a strict Content-Security-Policy that the e2e guard enforces); the rest of the page code is still upstream's JavaScript, its plan 2 is done (the library classes are plain globals, and a gate refuses a `java.*` name in code); its plan 3 is done (`core.js` is strict TypeScript bridges with plain names, the formats round as Java's and `LengthUnit` is TypeScript); the leaves of the other bundles are next.
 Standalone, with no logins, and nothing is deployed. Design:
 `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
 
@@ -35,8 +35,9 @@ Steps 1, 1b and 1c (fork, build, Java removal, core unit tests), the model, io a
     npm test             # node:test unit tests under c8, then the exact per-file coverage record (tests/unit/core/coverage.json)
     npm run coverage:record  # rewrite the coverage record after changing tests (docs/TESTING.md)
     npm run audit:signatures  # regenerate the Java signature inventory after a core edit (docs/AUDIT.md)
+    npm run names:bridges # bin/lib/bridge-names.mjs: the old Java-style bridge names (`Float`, `JavaString`, `IllegalArgumentException`, ...) still used as code (0; `--check` fails on one)
     npm run names:java   # bin/lib/java-names.mjs: the `java.*`, `javax.*` and `sun.*` code references still in the tree (0; `--check` fails on one)
     npm run build        # bin/build: tsc the core, then bundle and minify
-    npm run check:build  # bin/check-build: committed output equals the build of the sources, the `any` / `@ts-expect-error` counts equal `sh3djs/typing-debt.json`, the signature inventory equals what the sources generate (`--check`), no `java.*` name in code (`bin/lib/java-names.mjs --check`), `npm test` (coverage record included) passes on the copy, the allowlist history holds (`--check-record --git`), and the upstream JUnit originals match their sha256
+    npm run check:build  # bin/check-build: committed output equals the build of the sources, the `any` / `@ts-expect-error` counts equal `sh3djs/typing-debt.json`, the signature inventory equals what the sources generate (`--check`), no `java.*` name in code (`bin/lib/java-names.mjs --check`), no old bridge name in code (`bin/lib/bridge-names.mjs --check`), `npm test` (coverage record included) passes on the copy, the allowlist history holds (`--check-record --git`), and the upstream JUnit originals match their sha256
     npm run dev          # bin/dev-serve: php -S on 127.0.0.1 only
     npm run e2e          # Playwright e2e tests (Chromium 1243)

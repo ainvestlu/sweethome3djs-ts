@@ -1,5 +1,5 @@
-// Unit tests of the java.lang.Float bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to Javascript").
-// Expected values: java.lang.Float.floatToIntBits(float), as core.js:26 says it translates it: "Returns a representation of the
+// Unit tests of the java.lang.Float bridge of the page, sh3djs/src/bridges/Floats.ts ("Various classes of OpenJDK 8 translated to Javascript").
+// Expected values: java.lang.Float.floatToIntBits(float), as upstream's core.js:26 said it translates it: "Returns a representation of the
 // specified floating-point value according to the IEEE 754 floating-point "single format" bit layout": bit 31 the sign, bits 30-23
 // the exponent, bits 22-0 the significand, read as a Java int (signed); "If the argument is NaN, the result is 0x7fc00000". The
 // argument is a Java float: a JavaScript number is rounded to the nearest float first, as Java's (float) cast does.
@@ -54,8 +54,8 @@ test('Float.floatToIntBits gives the single-format bits as a signed int (java.la
   assert.equal(Floats.floatToIntBits(0.1), 0x3dcccccd); // 0.1 rounded to the nearest float
   assert.equal(Floats.floatToIntBits(Infinity), 0x7f800000);
   assert.equal(Floats.floatToIntBits(-Infinity), 0xff800000 | 0);
-  assert.equal(Floats.floatToIntBits(1.4e-45), 1); // Floats.MIN_VALUE, the smallest subnormal
-  assert.equal(Floats.floatToIntBits(3.4028235e38), 0x7f7fffff); // Floats.MAX_VALUE
+  assert.equal(Floats.floatToIntBits(1.4e-45), 1); // Float.MIN_VALUE, the smallest subnormal
+  assert.equal(Floats.floatToIntBits(3.4028235e38), 0x7f7fffff); // Float.MAX_VALUE
   // beyond the float range: (float) 1e39 is Infinity, (float) 1e-46 is 0
   assert.equal(Floats.floatToIntBits(1e39), 0x7f800000);
   assert.equal(Floats.floatToIntBits(1e-46), 0);
@@ -263,7 +263,7 @@ test('Float.unbox and Integer.unbox return a value and throw Java\'s unboxing Nu
     && e.message === 'Cannot invoke "java.lang.Integer.intValue()" because the return value of "A.m()" is null');
 });
 
-test('Boolean.unbox returns a value and throws Java\'s unboxing NullPointerException for null (OpenJDK 21 message)', () => {
+test('Booleans.unbox returns a value and throws Java\'s unboxing NullPointerException for null (OpenJDK 21 message)', () => {
   const { Booleans } = page;
   assert.equal(Booleans.unbox(true, '"this.b"'), true);
   assert.equal(Booleans.unbox(false, '"this.b"'), false);
