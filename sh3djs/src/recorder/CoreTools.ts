@@ -43,6 +43,8 @@ interface MapEntry {
     key: HashedKey;
     keyHashCode?: number;
     value: unknown;
+    getKey(): HashedKey;
+    getValue(): unknown;
 }
 
 /**
@@ -107,54 +109,40 @@ namespace CoreTools {
      */
     function formatValues(formatString: string, args: unknown[]): string {
         const first = args[0];
-        if (first === undefined || lengthOf(first) === 0) {
+        // No argument at all, or one empty array, means no formatting (UserPreferences.java:494-495); an empty text or null is an argument
+        if (args.length === 0 || (Array.isArray(first) && first.length === 0)) {
             return formatString;
-        } else {
-            const placeHolders = /%%|%08X|%s|%d|%\d+\$s|%\d+\$d/g;
-            let matchResult: RegExpExecArray | null;
-            let result = "";
-            let currentIndex = 0;
-            const values: unknown[] = Array.isArray(first) ? first : args;
-            let currentValueIndex = 0;
+        }
+        const placeHolders = /%%|%08X|%s|%d|%\d+\$s|%\d+\$d/g;
+        const values: unknown[] = Array.isArray(first) ? first : args;
+        let result = "";
+        let currentIndex = 0;
+        let currentValueIndex = 0;
+        let matchResult: RegExpExecArray | null;
 
-            placeHolders.lastIndex = 0;
-            while ((matchResult = placeHolders.exec(formatString)) != null) {
-                result += formatString.slice(currentIndex, placeHolders.lastIndex - matchResult[0].length);
-
-                let indexResult: RegExpExecArray | null;
-                if (matchResult[0] === "%%") {
-                    result += "%";
-                }
-                if (matchResult[0] === "%08X") {
-                    let n = Number(values[0]);
+        while ((matchResult = placeHolders.exec(formatString)) != null) {
+            result += formatString.slice(currentIndex, placeHolders.lastIndex - matchResult[0].length);
+            const placeHolder = matchResult[0];
+            const numbered = /^%(\d+)\$[sd]$/.exec(placeHolder);
+            if (placeHolder === "%%") {
+                result += "%";
+            } else if (numbered != null) {
+                result += values[parseInt(numbered[1]) - 1];
+            } else if (currentValueIndex < values.length) {
+                if (placeHolder === "%08X") {
+                    let n = Number(values[currentValueIndex]);
                     if (n < 0) {
                         n = 0xFFFFFFFF + n + 1;
                     }
-                    const s = n.toString(16).toUpperCase();
-                    for (let i = 8 - s.length; i > 0; i--) {
-                        result += "0";
-                    }
-                    result += s;
-                } else if ((indexResult = /%(\d+)\$s/.exec(matchResult[0])) != null) {
-                    result += values[parseInt(indexResult[1]) - 1];
-                } else if ((indexResult = /%(\d+)\$d/.exec(matchResult[0])) != null) {
-                    result += values[parseInt(indexResult[1]) - 1];
-                } else if (currentValueIndex < values.length) {
+                    result += ("00000000" + n.toString(16).toUpperCase()).slice(-Math.max(8, n.toString(16).length));
+                } else {
                     result += values[currentValueIndex];
-                    currentValueIndex++;
                 }
-                currentIndex = placeHolders.lastIndex;
+                currentValueIndex++;
             }
-            result += formatString.slice(currentIndex);
-            return result;
+            currentIndex = placeHolders.lastIndex;
         }
-    }
-
-    /**
-     * Returns the <code>length</code> of a value, as the base's <code>format</code> read it from its first argument.
-     */
-    function lengthOf(value: unknown): unknown {
-        return (value as { length?: unknown }).length;
+        return result + formatString.slice(currentIndex);
     }
 
     /**
@@ -300,7 +288,12 @@ namespace CoreTools {
                 map.entries[index].value = value;
                 return;
             }
-            const entry: MapEntry = {key: key, value: value};
+            const entry: MapEntry = {
+                key: key,
+                value: value,
+                getKey: function (this: MapEntry): HashedKey { return this.key; },
+                getValue: function (this: MapEntry): unknown { return this.value; }
+            };
             if (typeof key.hashCode === "function") {
                 entry.keyHashCode = key.hashCode();
             }

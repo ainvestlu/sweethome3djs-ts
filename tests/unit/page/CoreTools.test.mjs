@@ -38,29 +38,10 @@ const OURS_WHERE_JAVA_THROWS = new Map([
   ['100%\ts:a', '100%'],
   ['%08X\ts:12', '0000000C'],
 ]);
-// What the base gave where OpenJDK 21 gives another text, until the defect is fixed (622: %% took an argument; 623: an empty or null first argument; 624: %08X read the first argument)
-const BASE_DIFFERS = new Map([
-  ['%d%% out of %d MB\ti:5|i:64', '5%64 out of  MB'],
-  ['100%%\ts:ignored', '100%ignored'],
-  ['%%s\ts:x', '%xs'],
-  ['a%%20b?h=%s\ts:n', 'a%n20b?h='],
-  ['%%%%\ts:x', '%x%'],
-  ['%s\ts:', '%s'],
-  ['<%s>\ts:', '<%s>'],
-  ['%s and %s\ts:|s:', '%s and %s'],
-  ['%s\tnull', "threw Cannot read properties of null (reading 'length')"],
-  ['%s %s\tnull|s:x', "threw Cannot read properties of null (reading 'length')"],
-  ['%d\tnull', "threw Cannot read properties of null (reading 'length')"],
-  ['%s %08X\ts:a|i:255', 'a 00000NAN'],
-  ['%08X %s\ti:255|s:a', '000000FF 255'],
-  ['%08X%08X\ti:1|i:2', '0000000100000001'],
-]);
-
 test('format gives what OpenJDK 21 gives for the place holders of the localization files, the URL templates and %08X, with the arguments the callers pass', () => {
   const javaRows = rows('java-output.txt', 'F');
   assert.equal(javaRows.length, 60);
   let kept = 0;
-  let differing = 0;
   for (const [text, args, expected] of javaRows) {
     const key = `${text}\t${args}`;
     const parameters = argumentsOf(args);
@@ -74,17 +55,13 @@ test('format gives what OpenJDK 21 gives for the place holders of the localizati
       assert.match(expected, /^E java\.util\./, key);
       assert.equal(actual, OURS_WHERE_JAVA_THROWS.get(key), key);
       kept++;
-    } else if (BASE_DIFFERS.has(key)) {
-      assert.notEqual(expected, BASE_DIFFERS.get(key), key);
-      assert.equal(actual, BASE_DIFFERS.get(key), key);
-      differing++;
     } else if (/^threw /.test(actual)) {
       assert.fail(`${key}: ${actual}`);
     } else {
       assert.equal(actual, expected, key);
     }
   }
-  assert.deepEqual([kept, differing], [OURS_WHERE_JAVA_THROWS.size, BASE_DIFFERS.size]);
+  assert.equal(kept, OURS_WHERE_JAVA_THROWS.size);
 });
 
 test('format returns the text as it is when there is no argument, and takes one array as the list of the arguments (CoreTools.js:100-103, :108; UserPreferences.java:494-495)', () => {
@@ -230,6 +207,9 @@ test('a map object holds a string key as a property and any other key in a list 
   assert.equal(map.entries.length, 1);
   assert.equal(map.entries[0].keyHashCode, 1);
   assert.equal(map.entries[0].key, first.key);
+  // PlanComponent.js:3735-3736 walks the entries of the wall areas with getKey and getValue
+  assert.equal(map.entries[0].getKey(), first.key);
+  assert.equal(map.entries[0].getValue(), 'one');
   assert.equal(CoreTools.getFromMap(map, equalToFirst.key), 'one');
   assert.equal(CoreTools.getFromMap(map, other.key), null);
   // an equal key replaces the value and adds no entry

@@ -384,7 +384,17 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`
+
+Rulings of Task 3 (`CoreTools`, `ColorTools`, `ImageTools` in the recorder project):
+
+- **P3b-T3-1, the move and the figures** (measured). `sh3djs/src/CoreTools.js` is deleted; its three namespaces are `sh3djs/src/recorder/CoreTools.ts`, `ColorTools.ts` and `ImageTools.ts`, which ship in `recorderworker.min.js` (33 404 bytes before, 40 146 after) and leave `sweethome3d.min.js` (2 063 284 before, 2 054 994 after). The harness's `loadWorker()` defines the three globals and the e2e probe of `smoke.spec.ts` checks them. `removeAccents` drops the marks with a loop on UTF-16 units: a regular expression of the range makes esbuild write raw non-ASCII bytes in the minified script (P3b-I).
+- **P3b-T3-2, members removed, and one that stays.** `intersection`, the observer of `loadJSON` (the loader is synchronous only), the `normalize` fallback of `removeAccents` and `isCanvasWithAlpha` (inlined) have no caller (searched: `sh3djs/src`, `dev`, `tests/e2e`; no hit outside the file). The entries `putToMap` makes keep `getKey` and `getValue`: `PlanComponent.js:3735-3736` walks the wall areas with them (a first draft removed them; the test now asserts both). `removeFromMap` of an object key on a map that never held one answers `null` where the base read the length of `undefined`.
+- **P3b-T3-3, `format`: defects 622-624 and the kept differences (item 91).** The place holder forms of the 22 localization files are `%s`, `%d`, `%%`, `%1$s` to `%4$s`, `%1$d`, `%2$d`, `%4$d` (and `%2$02d`, `%tc`, `%2$ d`, which no caller formats). Expected values are OpenJDK 21's, in the fixture. Java throws for a missing argument, a `%d` given a text, a lone `%` and an unknown conversion; the JS edition writes them as the base did.
+- **P3b-T3-4, the canvas.** A canvas with no 2D context throws a `TypeError` ("The canvas has no 2D context"); the base used the null and threw the same class of error.
+- **P3b-T3-5, the stubs.** The `canvas` stub (with `Image`) and `document.fonts` join the harness, each with a case in `stub-fidelity-cases.cjs` run in the unit suite and in Chromium. Chromium 1243's `document.fonts.check` answers true for an impossible family, so the OS lists are what the page gets there.
+
+## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -3429,6 +3439,7 @@ dialogs are stubs: item 15)
 
 89. *(Page-code wave, plan 3b, Task 2; ruling P3b-T2-1.)* A `#` in a `jar:` URL stays in the entry's name where Java splits it off (OpenJDK 21: `jar:file:/x.sh3d!/Home.xml#1` has entry `Home.xml`; ours `Home.xml#1`). Java's protocol is also lower-cased (`JAR:` is a jar there, not here); the fixture has no such row. Fix, if wanted: encode entry names where the page builds the URLs (the four sites in the ruling), then split the `#` like Java.
 90. *(Page-code wave, plan 3b, Task 2; ruling P3b-T2-4.)* `ZIPTools.getZIP(url, true, observer)` removes the wrong request from its running list when a synchronous request completes (the request is pushed after `send()` returns, so `indexOf` is -1 and `splice(-1, 1)` drops the last one) and reports no error for a failed one (`index < 0`). In a document it cannot happen: the callers that pass `true` (`ModelLoader.js:108`, `TextureManager.js:220`) fail at `responseType` with `InvalidAccessError`, reported to `zipError`. It can happen only in a worker, and no worker code calls `getZIP`. Fix, if a worker ever does: push before `send()`.
+91. *(Page-code wave, plan 3b, Task 3; ruling P3b-T3-3.)* `CoreTools.format` does not throw where Java's `String.format` does (a place holder with no argument left, `%d` given a text, a lone `%`, an unknown conversion): it writes them as the base did. No caller passes such a text; the localization files hold none of them.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
