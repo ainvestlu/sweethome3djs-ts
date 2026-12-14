@@ -321,7 +321,7 @@ namespace LengthUnit {
      */
     function getLocalizedUnit(unit: string): string {
         const locale = Locales.getDefault();
-        const language = locale === null ? "" : locale;
+        const language = locale == null ? "" : locale;
         let localizedUnits = UNITS_LOCALIZATION[language];
         if (localizedUnits !== undefined) {
             const localizedUnit = localizedUnits[unit];
@@ -394,12 +394,12 @@ namespace LengthUnit {
         public format(number: number): string {
             // Convert centimeter to millimeter
             const unitNumber = number * this.unitMultiplier;
-            return withSuffix(super.format(unitNumber), unitNumber, this.unit ? " " + this.unit : "");
+            return withSuffix(super.format(unitNumber), unitNumber, this.unit != null ? " " + this.unit : "");
         }
 
         public parse(text: string, parsePosition: ParsePosition): number | null {
             const number = super.parse(text, parsePosition);
-            if (number === null) {
+            if (number == null) {
                 return null;
             } else {
                 return Math.fround(Math.fround(number) / this.unitMultiplier);
@@ -498,7 +498,7 @@ namespace LengthUnit {
             let footValue = false;
             if (quoteIndex !== -1) {
                 const feet = this.footNumberFormat.parse(text, numberPosition);
-                if (feet === null) {
+                if (feet == null) {
                     parsePosition.setErrorIndex(numberPosition.getErrorIndex());
                     return null;
                 }
@@ -515,7 +515,7 @@ namespace LengthUnit {
                 } else {
                     if (this.decimalSeparator === text.charAt(numberPosition.getIndex())) {
                         const decimalNumberPosition = new ParsePosition(parsePosition.getIndex());
-                        if (super.parse(text, decimalNumberPosition) !== null
+                        if (super.parse(text, decimalNumberPosition) != null
                                 && decimalNumberPosition.getIndex() === quoteIndex) {
                             // Don't allow a decimal number in front of a quote
                             parsePosition.setErrorIndex(numberPosition.getErrorIndex());
@@ -529,7 +529,7 @@ namespace LengthUnit {
 
             // Parse inches
             const inches = super.parse(text, numberPosition);
-            if (inches === null) {
+            if (inches == null) {
                 if (footValue) {
                     parsePosition.setIndex(numberPosition.getIndex());
                     return value;
@@ -622,7 +622,7 @@ namespace LengthUnit {
         }
 
         public format(number: number): string {
-            return super.format(LengthUnit.centimeterToInch(number)) + (this.unit ? this.unit : "");
+            return super.format(LengthUnit.centimeterToInch(number)) + (this.unit != null ? this.unit : "");
         }
 
         public parse(text: string, parsePosition: ParsePosition): number | null {
@@ -630,7 +630,7 @@ namespace LengthUnit {
             skipWhiteSpaces(text, numberPosition);
             // Parse inches
             const inches = super.parse(text, numberPosition);
-            if (inches === null) {
+            if (inches == null) {
                 parsePosition.setErrorIndex(numberPosition.getErrorIndex());
                 return null;
             }
@@ -659,7 +659,7 @@ namespace LengthUnit {
         }
 
         public format(number: number): string {
-            return super.format(LengthUnit.centimeterToFoot(number)) + (this.unit ? this.unit : "");
+            return super.format(LengthUnit.centimeterToFoot(number)) + (this.unit != null ? this.unit : "");
         }
 
         public parse(text: string, parsePosition: ParsePosition): number | null {
@@ -667,7 +667,7 @@ namespace LengthUnit {
             skipWhiteSpaces(text, numberPosition);
             // Parse feet
             const feet = super.parse(text, numberPosition);
-            if (feet === null) {
+            if (feet == null) {
                 parsePosition.setErrorIndex(numberPosition.getErrorIndex());
                 return null;
             }
