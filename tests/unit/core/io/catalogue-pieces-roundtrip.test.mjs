@@ -15,7 +15,7 @@ import { exportHomeXml, loadGoldenPage, readHomeXml } from '../golden/homes.mjs'
 const page = loadGoldenPage();
 const { Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeShelfUnit, CatalogPieceOfFurniture, CatalogDoorOrWindow,
   CatalogLight, CatalogShelfUnit, PieceOfFurniture, Sash, LightSource, BoxBounds } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 const url = (file) => page.URLContent.fromURL(`https://golden.test/${file}`);
 const TIME = 1795348800000;

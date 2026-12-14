@@ -55,7 +55,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
   const { HomeFurnitureController, Home, Level, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomePieceOfFurniture,
     HomeDoorOrWindow, HomeLight, HomeShelfUnit, ObjectProperty, HomeFurnitureGroup, FurnitureCatalog, FurnitureCategory, Sash, Transformation, HomeMaterial,
     HomeTexture, CatalogTexture, URLContent, Float } = page;
-  const { BigDecimal } = page.java.math;
+  const { BigDecimal } = page;
   // what the controller prints with System.out.println, the page's console.info, is a line of the scenario
   page.console = { info: (message) => message.split('\n').forEach((line) => t.line(line)) };
   const items = new Map();

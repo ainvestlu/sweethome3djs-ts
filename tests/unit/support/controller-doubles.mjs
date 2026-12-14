@@ -112,7 +112,7 @@ export function recorder() {
 }
 
 export function undoRecorder(page) {
-  const support = new page.javax.swing.undo.UndoableEditSupport();
+  const support = new page.UndoableEditSupport();
   const edits = [];
   support.addUndoableEditListener({ undoableEditHappened: (ev) => edits.push(ev.getEdit()) });
   support.edits = edits;

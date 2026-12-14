@@ -48,7 +48,7 @@ class PlanController extends FurnitureController implements Controller {
 
     private planContentManager: ContentManager | null;
 
-    private planUndoSupport: javax.swing.undo.UndoableEditSupport;
+    private planUndoSupport: UndoableEditSupport;
 
     private propertyChangeSupport: PropertyChangeSupport;
 
@@ -185,7 +185,7 @@ class PlanController extends FurnitureController implements Controller {
     /** Private in Java, public here: other classes call it. */
     feedbackDisplayed: boolean;
 
-    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: UndoableEditSupport) {
         super(home, preferences, viewFactory, contentManager, undoSupport);
         this.feedbackDisplayed = true;
         this.planHome = home;
@@ -5494,7 +5494,7 @@ class PlanController extends FurnitureController implements Controller {
         const newX = roomPoint[0];
         const newY = roomPoint[1];
         if (newX !== oldX || newY !== oldY) {
-            const undoableEdit: javax.swing.undo.UndoableEdit = new PlanController.RoomResizingUndoableEdit(this, this.planPreferences, oldX, oldY, room, pointIndex, newX, newY);
+            const undoableEdit: UndoableEdit = new PlanController.RoomResizingUndoableEdit(this, this.planPreferences, oldX, oldY, room, pointIndex, newX, newY);
             this.planUndoSupport.postEdit(undoableEdit);
         }
     }
@@ -6720,7 +6720,7 @@ namespace PlanController {
     /**
      * Undoable edit for items deletion start.
      */
-    export class ItemsDeletionStartUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+    export class ItemsDeletionStartUndoableEdit extends AbstractUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionStartUndoableEdit";
         private controller: PlanController;
@@ -6755,7 +6755,7 @@ namespace PlanController {
     /**
      * Undoable edit for items deletion end.
      */
-    export class ItemsDeletionEndUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+    export class ItemsDeletionEndUndoableEdit extends AbstractUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.ItemsDeletionEndUndoableEdit";
         private controller: PlanController;
@@ -7300,7 +7300,7 @@ namespace PlanController {
     /**
      * Undoable edit for duplication start.
      */
-    export class DuplicationStartUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+    export class DuplicationStartUndoableEdit extends AbstractUndoableEdit {
         public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PlanController.DuplicationStartUndoableEdit";
         private controller: PlanController;

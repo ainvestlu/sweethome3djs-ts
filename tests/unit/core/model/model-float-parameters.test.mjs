@@ -27,7 +27,7 @@ const {
   HomeShelfUnit, LightSource, CatalogTexture, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, URLContent, Home,
   Transformation
 } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 const f = Math.fround;
 
 // Doubles that are not floats (checked below), in a range every setter accepts

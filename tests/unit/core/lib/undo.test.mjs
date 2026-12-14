@@ -12,8 +12,8 @@ import fs from 'node:fs';
 import { loadCore, pageErrorClass } from '../../support/core.mjs';
 
 const page = loadCore();
-const { AbstractUndoableEdit, CompoundEdit, UndoManager, UndoableEditSupport, CannotUndoException, CannotRedoException } = page.javax.swing.undo;
-const { UndoableEditEvent } = page.javax.swing.event;
+const { AbstractUndoableEdit, CompoundEdit, UndoManager, UndoableEditSupport, CannotUndoException, CannotRedoException } = page;
+const { UndoableEditEvent } = page;
 const pageError = pageErrorClass(page);
 
 /** The sections of the fixture: the lines after each "== name" line, the "#" lines (the Java program) left out. */
@@ -333,3 +333,15 @@ for (const [name, lines] of java) {
     assert.deepEqual(played.get(name), lines);
   });
 }
+
+test('the undo library is plain globals: no javax, java or sun (page-code wave, plan 2, P2-A)', () => {
+  for (const name of ['java', 'javax', 'sun']) {
+    assert.equal(typeof Reflect.get(page, name), 'undefined', name);
+  }
+  for (const name of ['AbstractUndoableEdit', 'CannotRedoException', 'CannotUndoException', 'CompoundEdit', 'UndoManager', 'UndoableEditSupport', 'UndoableEditEvent']) {
+    assert.equal(typeof Reflect.get(page, name), 'function', name);
+  }
+  // UndoableEdit and UndoableEditListener are interfaces: nothing is emitted
+  assert.equal(typeof Reflect.get(page, 'UndoableEdit'), 'undefined');
+  assert.equal(typeof Reflect.get(page, 'UndoableEditListener'), 'undefined');
+});

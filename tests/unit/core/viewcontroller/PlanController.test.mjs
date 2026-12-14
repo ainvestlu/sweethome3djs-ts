@@ -38,7 +38,7 @@ class TestViewFactory {
 TestViewFactory.__interfaces = ['com.eteks.sweethome3d.viewcontroller.ViewFactory'];
 
 function planController(home) {
-  return new PlanController(home, new TestPreferences(), new TestViewFactory(), null, new page.javax.swing.undo.UndoableEditSupport());
+  return new PlanController(home, new TestPreferences(), new TestViewFactory(), null, new page.UndoableEditSupport());
 }
 
 test('joinSelectedWalls with one free wall joins it to the wall whose intersection is closest (PC:1446-1492, the comparator)', () => {

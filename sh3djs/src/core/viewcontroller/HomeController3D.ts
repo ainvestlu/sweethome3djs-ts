@@ -37,7 +37,7 @@ class HomeController3D implements Controller {
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     /** Private in Java; the editing state reads it. */
     readonly planController: PlanController | null;
@@ -369,11 +369,11 @@ class HomeController3D implements Controller {
 namespace HomeController3D {
     /** HC3:75-79. */
     export type PreferencesArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
-        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        undoSupport: UndoableEditSupport | null];
 
     /** HC3:100-105. */
     export type PlanControllerArguments = [home: Home, planController: PlanController | null, preferences: UserPreferences, viewFactory: ViewFactory,
-        contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        contentManager: ContentManager | null, undoSupport: UndoableEditSupport | null];
 
     /** The arguments of any of the constructors. */
     export type Arguments = PreferencesArguments | PlanControllerArguments;

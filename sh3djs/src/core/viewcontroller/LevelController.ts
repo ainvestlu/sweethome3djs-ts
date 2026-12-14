@@ -32,7 +32,7 @@ class LevelController implements Controller {
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -55,7 +55,7 @@ class LevelController implements Controller {
     private selectedLevelIndex: number | null = null;
 
     /** Creates the controller of home levels view with undo support. */
-    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

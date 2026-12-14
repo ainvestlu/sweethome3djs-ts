@@ -200,7 +200,7 @@ class XMLWriter {
      * its own scale: <code>10.50</code> stays <code>10.50</code>, a negative scale or an exponent below -6 uses the "E" form (XW:178,
      * docs/FORK.md, defect 580).
      */
-    public writeBigDecimalAttribute(name: string | null, value: java.math.BigDecimal | null): void {
+    public writeBigDecimalAttribute(name: string | null, value: BigDecimal | null): void {
         if (value != null) {
             this.writeAttribute(name, value.toString());
         }

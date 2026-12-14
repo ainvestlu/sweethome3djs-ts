@@ -17,7 +17,7 @@ import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-tra
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeFurnitureController, Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture,
   CatalogDoorOrWindow, CatalogLight, Sash, LightSource, Transformation, URLContent, ObjectProperty } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 const manager = contentManager();
 const preferences = testPreferences(page);

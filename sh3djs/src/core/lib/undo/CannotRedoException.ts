@@ -8,18 +8,16 @@
  */
 // An ES5 `class extends Error` returns the Error that `super()` made, whose prototype is Error's: without the setPrototypeOf after it,
 // `instanceof` this class is lost, as it is in RecorderException.
-namespace javax.swing.undo {
-    export class CannotRedoException extends Error {
-        public static readonly __class: string = "javax.swing.undo.CannotRedoException";
+class CannotRedoException extends Error {
+    public static readonly __class: string = "javax.swing.undo.CannotRedoException";
 
-        public constructor() {
-            super();
-            // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
-            (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
-            // Java's getMessage() is null
-            (this as { message: string | null }).message = null;
-            Object.defineProperty(this, "__classes", { configurable: true,
-                value: ["java.lang.Throwable", "javax.swing.undo.CannotRedoException", "java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"] });
-        }
+    public constructor() {
+        super();
+        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
+        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
+        // Java's getMessage() is null
+        (this as { message: string | null }).message = null;
+        Object.defineProperty(this, "__classes", { configurable: true,
+            value: ["java.lang.Throwable", "javax.swing.undo.CannotRedoException", "java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"] });
     }
 }

@@ -40,7 +40,7 @@ class HomeFurnitureController implements Controller {
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -60,11 +60,11 @@ class HomeFurnitureController implements Controller {
 
     private priceEditable: boolean = false;
 
-    private price: java.math.BigDecimal | null = null;
+    private price: BigDecimal | null = null;
 
     private valueAddedTaxPercentageEditable: boolean = false;
 
-    private valueAddedTaxPercentage: java.math.BigDecimal | null = null;
+    private valueAddedTaxPercentage: BigDecimal | null = null;
 
     private nameVisible: boolean | null = null;
 
@@ -154,22 +154,22 @@ class HomeFurnitureController implements Controller {
      * Creates the controller of home furniture view with undo support.
      * @java HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)
      */
-    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null);
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: UndoableEditSupport | null);
     /**
      * Creates the controller of home furniture view with undo support.
      * @java HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
      */
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
-                       undoSupport: javax.swing.undo.UndoableEditSupport | null);
-    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManagerOrUndoSupport: ContentManager | javax.swing.undo.UndoableEditSupport | null,
-                       undoSupport?: javax.swing.undo.UndoableEditSupport | null) {
+                       undoSupport: UndoableEditSupport | null);
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManagerOrUndoSupport: ContentManager | UndoableEditSupport | null,
+                       undoSupport?: UndoableEditSupport | null) {
         if (arguments.length === 4) {
             // this(home, preferences, viewFactory, null, undoSupport)
             this.contentManager = null;
-            this.undoSupport = contentManagerOrUndoSupport as javax.swing.undo.UndoableEditSupport | null;
+            this.undoSupport = contentManagerOrUndoSupport as UndoableEditSupport | null;
         } else {
             this.contentManager = contentManagerOrUndoSupport as ContentManager | null;
-            this.undoSupport = undoSupport as javax.swing.undo.UndoableEditSupport | null;
+            this.undoSupport = undoSupport as UndoableEditSupport | null;
         }
         this.home = home;
         this.preferences = preferences;
@@ -865,7 +865,7 @@ class HomeFurnitureController implements Controller {
      * @since 4.0
      * @java setPrice(java.math.BigDecimal)
      */
-    public setPrice(price: java.math.BigDecimal | null, updateCurrencyAndValueAddedTaxPercentage: boolean = true): void {
+    public setPrice(price: BigDecimal | null, updateCurrencyAndValueAddedTaxPercentage: boolean = true): void {
         if (price !== this.price
             && (price == null || !price.equals(this.price))) {
             const oldPrice = this.price;
@@ -886,7 +886,7 @@ class HomeFurnitureController implements Controller {
      * Returns the edited price.
      * @since 4.0
      */
-    public getPrice(): java.math.BigDecimal | null {
+    public getPrice(): BigDecimal | null {
         return this.price;
     }
 
@@ -902,7 +902,7 @@ class HomeFurnitureController implements Controller {
      * Sets the edited Value Added Tax percentage.
      * @since 6.0
      */
-    public setValueAddedTaxPercentage(valueAddedTaxPercentage: java.math.BigDecimal | null): void {
+    public setValueAddedTaxPercentage(valueAddedTaxPercentage: BigDecimal | null): void {
         if (valueAddedTaxPercentage !== this.valueAddedTaxPercentage
             && (valueAddedTaxPercentage == null || !valueAddedTaxPercentage.equals(this.valueAddedTaxPercentage))) {
             const oldValueAddedTaxPercentage = this.valueAddedTaxPercentage;
@@ -915,7 +915,7 @@ class HomeFurnitureController implements Controller {
      * Returns edited Value Added Tax percentage.
      * @since 6.0
      */
-    public getValueAddedTaxPercentage(): java.math.BigDecimal | null {
+    public getValueAddedTaxPercentage(): BigDecimal | null {
         return this.valueAddedTaxPercentage;
     }
 
@@ -1709,7 +1709,7 @@ class HomeFurnitureController implements Controller {
                         // Update scale according to fraction digits of the currency
                         try {
                             const fractionDigits = Currency.getInstance(modification.currency).getDefaultFractionDigits();
-                            price = price.setScale(fractionDigits, java.math.RoundingMode.HALF_UP);
+                            price = price.setScale(fractionDigits, RoundingMode.HALF_UP);
                         } catch (ex) {
                             // Unknown currency: Java catches an IllegalArgumentException only, a null currency is its NullPointerException
                             if (!(ex instanceof IllegalArgumentException)) {
@@ -1891,9 +1891,9 @@ namespace HomeFurnitureController {
         readonly description: string | null;
         /** The edited properties by name, in the order of Java's HashMap<String, Object> that holds them. */
         readonly additionalProperties: [string | null, string | Content | null][] | null;
-        readonly price: java.math.BigDecimal | null;
+        readonly price: BigDecimal | null;
         readonly removePrice: boolean;
-        readonly valueAddedTaxPercentage: java.math.BigDecimal | null;
+        readonly valueAddedTaxPercentage: BigDecimal | null;
         readonly removeValueAddedTaxPercentage: boolean;
         readonly currency: string | null;
         readonly x: number | null;
@@ -2010,9 +2010,9 @@ namespace HomeFurnitureController {
         /** The keys of the HashMap Java captures the properties in, which tell the order its entries are read in. */
         private readonly propertyKeys: JavaHashMapKeys;
 
-        private readonly price: java.math.BigDecimal | null;
+        private readonly price: BigDecimal | null;
 
-        private readonly valueAddedTaxPercentage: java.math.BigDecimal | null;
+        private readonly valueAddedTaxPercentage: BigDecimal | null;
 
         private readonly currency: string | null;
 

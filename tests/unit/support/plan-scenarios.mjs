@@ -186,7 +186,7 @@ export function playScenario(page, commands) {
   const items = new Map([['top', home.getTopCamera()], ['obs', home.getObserverCamera()], ['home', home], ['env', home.getEnvironment()], ['prefs', prefs],
     ['compass', home.getCompass()]]);
   const extra = new Map();
-  const manager = new page.javax.swing.undo.UndoManager();
+  const manager = new page.UndoManager();
   const { undo } = undoRecorder(page, t, { manager });
   const views = { scale: 1, plan: null, height: 10, descent: 0, sizeInPlan: true };
   const pageMath = vm.runInContext('Math', page);

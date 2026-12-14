@@ -32,7 +32,7 @@ class PageSetupController implements Controller {
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: UndoableEditSupport;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -41,7 +41,7 @@ class PageSetupController implements Controller {
     private print: HomePrint | null = null;
 
     /** Creates the controller of page setup with undo support. */
-    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: UndoableEditSupport) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

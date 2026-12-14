@@ -21,7 +21,7 @@
  * An undoable edit able with a localized presentation name.
  * @author Emmanuel Puybaret
  */
-class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
+class LocalizedUndoableEdit extends AbstractUndoableEdit {
     public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit";
 
     public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];

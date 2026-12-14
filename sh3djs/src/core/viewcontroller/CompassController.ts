@@ -32,7 +32,7 @@ class CompassController implements Controller {
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: UndoableEditSupport;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -54,7 +54,7 @@ class CompassController implements Controller {
 
     private timeZone: string | null = null;
 
-    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: UndoableEditSupport) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

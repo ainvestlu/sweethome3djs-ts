@@ -32,7 +32,7 @@ class PolylineController implements Controller {
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -68,7 +68,7 @@ class PolylineController implements Controller {
 
     /** Creates the controller of polyline view with undo support. */
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
-                       undoSupport: javax.swing.undo.UndoableEditSupport | null) {
+                       undoSupport: UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

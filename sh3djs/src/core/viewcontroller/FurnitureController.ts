@@ -35,7 +35,7 @@ class FurnitureController implements Controller {
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private furnitureView: View | null = null;
 
@@ -50,7 +50,7 @@ class FurnitureController implements Controller {
      * @java FurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
      */
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null = null,
-                       undoSupport: javax.swing.undo.UndoableEditSupport | null = null) {
+                       undoSupport: UndoableEditSupport | null = null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

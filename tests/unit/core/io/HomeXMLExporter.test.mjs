@@ -12,7 +12,7 @@ const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeErro
 const { HomeXMLExporter, XMLWriter, StringWriter, Home, Level, Wall, Label, HomePieceOfFurniture, CatalogPieceOfFurniture, ObjectXMLExporter,
   CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomeDoorOrWindow, HomeLight, HomeShelfUnit, HomeFurnitureGroup, Sash, LightSource,
   BoxBounds, URLContent } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 const HEADER = "<?xml version='1.0'?>\n";
 

@@ -35,7 +35,7 @@ import { javaDefaultPreferences } from '../../support/test-preferences.mjs';
 
 const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
 const { Home, Wall, Room, PlanController, RoomController, CollectionEvent } = page;
-const { UndoManager, UndoableEditSupport } = page.javax.swing.undo;
+const { UndoManager, UndoableEditSupport } = page;
 
 const planView = recordingView({
   getScale: () => 0.5,

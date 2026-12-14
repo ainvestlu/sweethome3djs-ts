@@ -144,7 +144,7 @@ test('CompassController converts the angles between degrees and radians as Java\
   const t = tracer(page);
   for (const d of DEGREES) {
     const home = new Home();
-    const controller = new CompassController(home, preferences, t.viewFactory(), new page.javax.swing.undo.UndoableEditSupport());
+    const controller = new CompassController(home, preferences, t.viewFactory(), new page.UndoableEditSupport());
     controller.setNorthDirectionInDegrees(d);
     controller.setLatitudeInDegrees(d);
     controller.setLongitudeInDegrees(d);
@@ -219,4 +219,23 @@ test('CompassController.addPropertyChangeListener and removePropertyChangeListen
   t.act('CompassController add', () => controller.addPropertyChangeListener(null, listener));
   t.act('CompassController remove', () => controller.removePropertyChangeListener(null, listener));
   assert.deepEqual(t.lines, javaActLines('NPL controllers', 'environment-controllers', (name) => name.startsWith('CompassController ')));
+});
+
+test('an edit a controller makes answers the Java interface name and an UndoManager undoes it (page-code wave, plan 2, P2-T4)', () => {
+  const home = new Home();
+  const support = new page.UndoableEditSupport();
+  const manager = new page.UndoManager();
+  support.addUndoableEditListener(manager);
+  const edits = [];
+  support.addUndoableEditListener({ undoableEditHappened: (ev) => edits.push(ev.getEdit()) });
+  const controller = new CompassController(home, preferences, recordingViewFactory(), support);
+  const before = home.getCompass().getLatitude();
+  controller.setLatitudeInDegrees(12);
+  controller.modifyCompass();
+  assert.notEqual(home.getCompass().getLatitude(), before);
+  assert.equal(edits.length, 1);
+  assert.equal(page.Objects.implementsInterface(edits[0], 'javax.swing.undo.UndoableEdit'), true);
+  assert.equal(manager.canUndo(), true);
+  manager.undo();
+  assert.equal(home.getCompass().getLatitude(), before);
 });

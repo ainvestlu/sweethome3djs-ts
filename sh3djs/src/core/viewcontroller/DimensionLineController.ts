@@ -32,7 +32,7 @@ class DimensionLineController implements Controller {
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
@@ -809,11 +809,11 @@ namespace DimensionLineController {
     }
 
     /** DLC:80. */
-    export type ModificationArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+    export type ModificationArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: UndoableEditSupport | null];
 
     /** DLC:97. */
     export type CreationArguments = [home: Home, x: number, y: number, preferences: UserPreferences, viewFactory: ViewFactory,
-        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        undoSupport: UndoableEditSupport | null];
 
     /** The arguments of any of the constructors. */
     export type Arguments = ModificationArguments | CreationArguments;

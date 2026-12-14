@@ -1681,7 +1681,7 @@ class HomeXMLHandler extends DefaultHandler {
         return count;
     }
 
-    private parseOptionalDecimal(attributes: Map<string, string>, name: string): java.math.BigDecimal | null {
+    private parseOptionalDecimal(attributes: Map<string, string>, name: string): BigDecimal | null {
         const value = HomeXMLHandler.get(attributes, name);
         if (value != null) {
             return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => {
@@ -1689,7 +1689,7 @@ class HomeXMLHandler extends DefaultHandler {
                 if (HomeXMLHandler.significantDigits(value) > HomeXMLHandler.MAX_DECIMAL_DIGITS) {
                     throw new NumberFormatException("More than " + HomeXMLHandler.MAX_DECIMAL_DIGITS + " significant digits in " + value.substring(0, 20) + "...");
                 }
-                const decimal = new java.math.BigDecimal(value);
+                const decimal = new BigDecimal(value);
                 // Java's BigDecimal aligns two scales by building 10^|difference|: a price with a scale of 1E+100000000 would freeze the tab
                 // at the next price sum, and no price needs more than 100 digits of scale (docs/REFACTOR.md, L1-X5, defect 583)
                 if (Math.abs(decimal.scale()) > HomeXMLHandler.MAX_DECIMAL_SCALE) {

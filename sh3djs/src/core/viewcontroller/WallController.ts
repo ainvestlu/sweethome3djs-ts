@@ -34,7 +34,7 @@ class WallController implements Controller {
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private leftSideTextureController: TextureChoiceController | null = null;
 
@@ -94,7 +94,7 @@ class WallController implements Controller {
 
     /** Creates the controller of wall view with undo support. */
     public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
-                       undoSupport: javax.swing.undo.UndoableEditSupport | null) {
+                       undoSupport: UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;

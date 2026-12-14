@@ -23,7 +23,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['CoreTools.js'] });
 const { XMLWriter, StringWriter, IndexOutOfBoundsException } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 const HEADER = "<?xml version='1.0'?>\n";

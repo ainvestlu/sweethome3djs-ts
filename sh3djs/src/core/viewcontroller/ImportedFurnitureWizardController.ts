@@ -37,7 +37,7 @@ class ImportedFurnitureWizardController extends WizardController<ImportedFurnitu
 
     private readonly contentManager: ContentManager | null;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
+    private readonly undoSupport: UndoableEditSupport | null;
 
     private readonly furnitureModelStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
 
@@ -688,17 +688,17 @@ namespace ImportedFurnitureWizardController {
 
     /** IFWC:132. */
     export type HomeArguments = [home: Home | null, preferences: UserPreferences, furnitureController: FurnitureController | null,
-        viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: UndoableEditSupport | null];
 
     /** IFWC:145. */
     export type HomeModelNameArguments = [home: Home | null, modelName: string | null, preferences: UserPreferences,
         furnitureController: FurnitureController | null, viewFactory: ViewFactory, contentManager: ContentManager | null,
-        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        undoSupport: UndoableEditSupport | null];
 
     /** IFWC:158, the private constructor every other one calls. */
     export type AllArguments = [home: Home | null, piece: CatalogPieceOfFurniture | null, modelName: string | null,
         preferences: UserPreferences, furnitureController: FurnitureController | null, viewFactory: ViewFactory,
-        contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+        contentManager: ContentManager | null, undoSupport: UndoableEditSupport | null];
 
     /** The arguments of any of the constructors. */
     export type Arguments = PreferencesArguments | ModelNameArguments | PieceArguments | HomeArguments | HomeModelNameArguments

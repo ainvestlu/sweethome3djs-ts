@@ -436,7 +436,7 @@ UserPreferences.prototype.getDefaultValueAddedTaxPercentage = function() {
 
 /**
  * Sets the Value Added Tax percentage applied to prices by default.
- * @param {java.math.BigDecimal} valueAddedTaxPercentage the default VAT percentage
+ * @param {BigDecimal} valueAddedTaxPercentage the default VAT percentage
  * @since 6.0
  * @ignore
  */
@@ -1475,7 +1475,7 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
   var valueAddedTaxPercentage = defaultPreferences.getDefaultValueAddedTaxPercentage();
   if (percentage !== null) {
     try {
-      valueAddedTaxPercentage = new java.math.BigDecimal(percentage);
+      valueAddedTaxPercentage = new BigDecimal(percentage);
     } catch (ex) {
     }
   }

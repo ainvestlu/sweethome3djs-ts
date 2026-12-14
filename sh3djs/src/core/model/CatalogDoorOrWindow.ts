@@ -309,7 +309,7 @@ namespace CatalogDoorOrWindow {
     export type NoPlanIconArguments = [id: string | null, name: string | null, description: string | null, icon: Content | null,
         model: Content | null, width: number, depth: number, height: number, elevation: number, movable: boolean, wallThickness: number,
         wallDistance: number, sashes: Sash[] | null, modelRotation: number[][] | null, creator: string | null, resizable: boolean,
-        price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null];
+        price: BigDecimal | null, valueAddedTaxPercentage: BigDecimal | null];
 
     /** CDW:416. */
     export type BackFaceArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
@@ -317,8 +317,8 @@ namespace CatalogDoorOrWindow {
         model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
         movable: boolean, cutOutShape: string | null, wallThickness: number, wallDistance: number, wallCutOutOnBothSides: boolean,
         widthDepthDeformable: boolean, sashes: Sash[] | null, modelRotation: number[][] | null, backFaceShown: boolean,
-        modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, price: java.math.BigDecimal | null,
-        valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null];
+        modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, price: BigDecimal | null,
+        valueAddedTaxPercentage: BigDecimal | null, currency: string | null];
 
     /** CDW:474. */
     export type BackFacePropertiesArguments = [id: string | null, name: string | null, description: string | null,
@@ -327,7 +327,7 @@ namespace CatalogDoorOrWindow {
         dropOnTopElevation: number, movable: boolean, cutOutShape: string | null, wallThickness: number, wallDistance: number,
         wallCutOutOnBothSides: boolean, widthDepthDeformable: boolean, sashes: Sash[] | null, modelRotation: number[][] | null,
         backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null,
+        texturable: boolean, price: BigDecimal | null, valueAddedTaxPercentage: BigDecimal | null, currency: string | null,
         properties: { [name: string]: string } | null];
 
     /** CDW:533. */
@@ -337,7 +337,7 @@ namespace CatalogDoorOrWindow {
         dropOnTopElevation: number, movable: boolean, cutOutShape: string | null, wallThickness: number, wallDistance: number,
         wallCutOutOnBothSides: boolean, widthDepthDeformable: boolean, sashes: Sash[] | null, modelRotation: number[][] | null,
         modelFlags: number, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null,
+        texturable: boolean, price: BigDecimal | null, valueAddedTaxPercentage: BigDecimal | null, currency: string | null,
         properties: { [name: string]: string } | null];
 
     /** CDW:594, the constructor the page's catalogue reader and HomeXMLHandler call. */
@@ -347,7 +347,7 @@ namespace CatalogDoorOrWindow {
         dropOnTopElevation: number, movable: boolean, cutOutShape: string | null, wallThickness: number, wallDistance: number,
         wallCutOutOnBothSides: boolean, widthDepthDeformable: boolean, sashes: Sash[] | null, modelRotation: number[][] | null,
         modelFlags: number, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-        texturable: boolean, price: java.math.BigDecimal | null, valueAddedTaxPercentage: java.math.BigDecimal | null, currency: string | null,
+        texturable: boolean, price: BigDecimal | null, valueAddedTaxPercentage: BigDecimal | null, currency: string | null,
         properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null];
 
     /** CDW:670, modifiable: a null sashes array throws (CDW:719), as Java's NullPointerException. */

@@ -7,7 +7,7 @@ import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogLight, LightSource, URLContent } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 
 const icon = new URLContent('test://icon.png');

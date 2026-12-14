@@ -8,7 +8,7 @@ import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent } = page;
-const { BigDecimal } = page.java.math;
+const { BigDecimal } = page;
 
 const icon = new URLContent('test://icon.png');
 const model = new URLContent('test://chair.obj');
@@ -875,17 +875,17 @@ test('HomePieceOfFurniture.getFurnitureComparator compares prices and taxes with
   const b = namedPiece('b');
   const properties = ['PRICE', 'VALUE_ADDED_TAX_PERCENTAGE', 'VALUE_ADDED_TAX', 'PRICE_VALUE_ADDED_TAX_INCLUDED'];
   assert.deepEqual(properties.map((property) => both(property, a, b)), [[0, 0], [0, 0], [0, 0], [0, 0]]);
-  a.setPrice(new page.java.math.BigDecimal('10'));
-  a.setValueAddedTaxPercentage(new page.java.math.BigDecimal('0.2'));
+  a.setPrice(new page.BigDecimal('10'));
+  a.setValueAddedTaxPercentage(new page.BigDecimal('0.2'));
   assert.deepEqual(properties.map((property) => both(property, a, b)), [[1, -1], [1, -1], [1, -1], [1, -1]]);
-  b.setPrice(new page.java.math.BigDecimal('20'));
-  b.setValueAddedTaxPercentage(new page.java.math.BigDecimal('0.1'));
+  b.setPrice(new page.BigDecimal('20'));
+  b.setValueAddedTaxPercentage(new page.BigDecimal('0.1'));
   // 10 < 20; 0.2 > 0.1; tax 2 = 2; 12 < 22
   assert.deepEqual(properties.map((property) => both(property, a, b)), [[-1, 1], [1, -1], [0, 0], [-1, 1]]);
 });
 
 test('HomePieceOfFurniture.compare tells its Java shapes apart by the arguments\' kind (HPF:260-297, private compare methods)', () => {
-  const big = (value) => new page.java.math.BigDecimal(value);
+  const big = (value) => new page.BigDecimal(value);
   // compare(BigDecimal, BigDecimal), HPF:270-280
   assert.deepEqual([HomePieceOfFurniture.compare(big('1'), big('2')), HomePieceOfFurniture.compare(null, big('2')),
     HomePieceOfFurniture.compare(big('1'), null), HomePieceOfFurniture.compare(null, null)], [-1, -1, 1, 0]);
