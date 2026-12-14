@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit 0a7006fe91dc (the plan's last code change; only documents and this tool's recorder-worker fix changed after it) on 2026-12-14 (the closing paragraph of the R3 section is written by hand). Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 674df8826a40 (with uncommitted changes) on 2026-12-14. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -13,6 +13,7 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `compiled graphics2d project` | `graphics2d.min.js` | 58 | 43 | 74 % |
 | `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5145 | 1837 | 36 % |
 | `compiled recorder project` | `recorderworker.min.js` | 138 | 64 | 46 % |
+| `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
 | `compiled view project` | `sweethome3d.min.js` | 37 | 20 | 54 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
 | `ContentDigestManager.js` | `sweethome3d.min.js` | 22 | 15 | 68 % |
@@ -46,11 +47,10 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 86 | 40 | 47 % |
 | `TextureChoiceComponent.js` | `sweethome3d.min.js` | 42 | 0 | 0 % |
 | `toolkit.js` | `sweethome3d.min.js` | 179 | 49 | 27 % |
-| `Triangulator.js` | `triangulator.min.js` | 99 | 61 | 62 % |
 | `UserPreferences.js` | `sweethome3d.min.js` | 156 | 85 | 54 % |
 | `Wall3D.js` | `sweethome3d.min.js` | 35 | 20 | 57 % |
 
-Page files (every row but the compiled project): 889 of 2564 functions reached (35 %). With the compiled project: 3054 of 8277 (37 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 828 of 2465 functions reached (34 %). With the compiled project: 3066 of 8283 (37 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)
@@ -61,7 +61,7 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | --- | --- | --- | --- | --- | --- | --- |
 | `ColorButton.js` | 378 | 25 | 40 | not run | not run | not run |
 | `ContentDigestManager.js` | 243 | 22 | 40 | 211/243 (87 %) | 26/38 (68 %) | 11/16 (69 %) |
-| `DAELoader.js` | 1052 | 25 | 464 | 581/1051 (55 %) | 114/171 (67 %) | 13/18 (72 %) |
+| `DAELoader.js` | 1051 | 25 | 464 | 580/1050 (55 %) | 114/171 (67 %) | 13/18 (72 %) |
 | `DefaultFurnitureCatalog.js` | 1167 | 24 | 130 | 1108/1167 (95 %) | 95/119 (80 %) | 23/24 (96 %) |
 | `DefaultTexturesCatalog.js` | 305 | 11 | 30 | 279/305 (91 %) | 16/27 (59 %) | 9/11 (82 %) |
 | `DimensionLine3D.js` | 260 | 6 | 42 | 67/260 (26 %) | 3/6 (50 %) | 2/6 (33 %) |
@@ -83,7 +83,7 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `ModelManager.js` | 1811 | 59 | 488 | 529/1811 (29 %) | 4/4 (100 %) | 2/48 (4 %) |
 | `ModelMaterialsComponent.js` | 809 | 63 | 161 | not run | not run | not run |
 | `ModelPreviewComponent.js` | 862 | 54 | 168 | 215/862 (25 %) | 1/1 (100 %) | 0/30 (0 %) |
-| `OBJLoader.js` | 1540 | 24 | 187 | 1409/1540 (91 %) | 88/118 (75 %) | 19/21 (90 %) |
+| `OBJLoader.js` | 1539 | 24 | 187 | 1408/1539 (91 %) | 88/118 (75 %) | 19/21 (90 %) |
 | `Object3DBranch.js` | 390 | 10 | 109 | 202/390 (52 %) | 16/26 (62 %) | 7/10 (70 %) |
 | `PlanComponent.js` | 6766 | 307 | 1785 | not run | not run | not run |
 | `Polyline3D.js` | 223 | 3 | 41 | 75/223 (34 %) | 3/6 (50 %) | 2/3 (67 %) |
@@ -91,13 +91,12 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `ShapeTools.ts` | 140 | 5 | 41 | in the coverage record | in the coverage record | in the coverage record |
 | `SweetHome3DJSApplication.js` | 934 | 86 | 179 | 263/934 (28 %) | 8/15 (53 %) | 3/26 (12 %) |
 | `TextureChoiceComponent.js` | 531 | 42 | 54 | not run | not run | not run |
-| `Triangulator.js` | 2054 | 99 | 560 | 1091/2054 (53 %) | 170/213 (80 %) | 61/99 (62 %) |
 | `UserPreferences.js` | 2165 | 156 | 295 | 1817/2165 (84 %) | 197/239 (82 %) | 106/144 (74 %) |
 | `Wall3D.js` | 1434 | 35 | 375 | 678/1434 (47 %) | 55/103 (53 %) | 19/33 (58 %) |
-| `scene3d.js` | 1736 | 129 | 352 | 1177/1735 (68 %) | 112/190 (59 %) | 60/129 (47 %) |
+| `scene3d.js` | 1735 | 129 | 352 | 1176/1734 (68 %) | 112/190 (59 %) | 60/129 (47 %) |
 | `toolkit.js` | 2455 | 179 | 465 | not run | not run | not run |
 
-Total, 37 files (11 without a c8 entry): 2642 functions and 10367 branch points (static); c8 of the files that ran: lines 13791/30012, branches 1124/1584 (71 %), functions 395/1014 (39 %).
+Total, 36 files (11 without a c8 entry): 2543 functions and 9807 branch points (static); c8 of the files that ran: lines 12697/27955, branches 954/1371 (70 %), functions 334/915 (37 %).
 
 
 ## Localised HTML (R3)
@@ -228,5 +227,3 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 | `sh3djs/src/toolkit.js` | 5 | 4 | 0 | 0 |
 
 Total: 243 placeholders, 241 distinct keys, 8 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `HomePane.confirmDeleteCameras.message`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
-
-**Under the dev page's policy (plan 1, final review M-6).** `HomePane.about.message` holds `style="font-size:x-large; font-weight:bold"` in all 22 files, and `HomePane.js` puts it into a dialog template: the toolbar's About raises a `style-src-attr` violation and shows its title unstyled. The three `<style>` elements of the `CREATE_*.tipMessage` keys are unreachable (`showActionTipMessage` returns false). Upstream text is never edited: the renderer of localized HTML (plan 6) or `HomePane` (plan 7) fixes it (`docs/REFACTOR.md`, ruling P1-FR-3 and carry item 80).
