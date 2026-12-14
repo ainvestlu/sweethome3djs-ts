@@ -135,7 +135,7 @@ test('HomeXMLHandler fed by XmlReader keeps a literal &amp;lt; as &lt; in a text
 
 test('a COLLADA model with a reference in a name and a triangle still loads through DAELoader.parseEntryScene', () => {
   // a hand-written COLLADA 1.4.1 file (no .dae is in the repository, tests/unit/fixtures/xml/input/ok-collada.xml is its shape)
-  const daePage = loadCore({ application: ['scene3d.js', 'CoreTools.js', 'ModelLoader.js', 'DAELoader.js'] });
+  const daePage = loadCore({ application: ['scene3d.js', 'ModelLoader.js', 'DAELoader.js'] });
   const loader = Object.create(daePage.DAELoader.prototype);
   const scene = loader.parseEntryScene(DAE, 'model.dae', null, null, null, () => {});
   assert.equal(scene.getChildren().length, 1);

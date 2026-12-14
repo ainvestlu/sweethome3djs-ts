@@ -33,6 +33,12 @@ interface Math {
     log10(x: number): number;
 }
 
+/** The ES2015 String method the ES5 library lacks. */
+interface String {
+    /** Returns the string in the given Unicode normalization form: the browser's own ES2015 <code>String.prototype.normalize</code> (<code>CoreTools.removeAccents</code>). */
+    normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD"): string;
+}
+
 /**
  * The ES2015 Object methods the browser has that the ES5 library the core is compiled with lacks.
  */

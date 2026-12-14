@@ -749,7 +749,7 @@ test('16 arguments with doorOrWindow (CPF:133-139) keeps the prices', () => {
 // left unfixed". So are the model flags: the page's PropertyKey has no MODEL_FLAGS (DefaultFurnitureCatalog.js:303 reads the key
 // "undefined#<index>", Java's is "modelFlags#<index>", DefaultFurnitureCatalog.java:320, 815), so a piece of the page's catalog
 // never has flags and a "modelFlags" entry becomes an additional property; the entries below give none.
-const catalogPage = loadCore({ application: ['CoreTools.js', 'DefaultFurnitureCatalog.js'] });
+const catalogPage = loadCore({ application: ['DefaultFurnitureCatalog.js'] });
 
 /** The piece the page's reader makes of the given entries of one piece (index 1). */
 function readByPage(entries) {

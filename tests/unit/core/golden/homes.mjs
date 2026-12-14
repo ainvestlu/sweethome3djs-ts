@@ -6,7 +6,7 @@
 // Together the homes hold every element HomeXMLExporter writes (ELEMENTS in roundtrip.test.mjs, from the Java at bb90e71), with
 // the optional attributes at values other than their defaults where the model allows it.
 //
-//   loadGoldenPage()            the page the homes are built in: the core, CoreTools.js (StringWriter), LengthUnit.js and
+//   loadGoldenPage()            the page the homes are built in: the core, LengthUnit.js and
 //                               UserPreferences.js (the preferences HomeXMLHandler makes by default), and the 'crypto' stub
 //                               of browser-stubs.mjs (seeded ids for the objects whose constructor takes none)
 //   buildGoldenHomes(page)      [{ name, home }], the homes; build them first in a fresh page, so that the seeded ids match
@@ -34,7 +34,7 @@ export const HOME_URL = 'https://golden.test/homes/Golden.sh3x';
 const TIME = 1795348800000;
 
 export function loadGoldenPage() {
-  const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'], stubs: ['crypto'] });
+  const page = loadCore({ application: ['UserPreferences.js'], stubs: ['crypto'] });
   // The default preferences ask Locales.getDefault(), which reads navigator.language unless a default is set
   page.Locales.setDefault('en');
   return page;

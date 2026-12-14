@@ -31,7 +31,7 @@ const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 
 // The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
-  'scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js',
+  'scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js',
   'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js',
   'TextureManager.js', 'UserPreferences.js', 'ResourceAction.js', 'PlanComponent.js', 'HomePane.js',

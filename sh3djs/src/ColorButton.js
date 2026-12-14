@@ -19,7 +19,6 @@
  */
 
 // Requires toolkit.js
-// Requires CoreTools.js
 
 /**
  * A component to select a color through a dialog, after clicking a button.

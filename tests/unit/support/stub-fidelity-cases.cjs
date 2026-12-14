@@ -149,6 +149,103 @@ const CASES = [
     },
     expected: { thrown: 'InvalidAccessError', responseTypeAfter: '', asynchronous: 'arraybuffer', readyState: 1 },
   },
+  {
+    name: 'document.fonts, as CoreTools.loadAvailableFontNames reads it',
+    stubs: ['navigator', 'document'],
+    serve: {},
+    run: function () {
+      const fonts = document.fonts;
+      const names = [];
+      CoreTools.loadAvailableFontNames(function (list) {
+        list.forEach(function (name) {
+          names.push(name);
+        });
+      });
+      return {
+        ready: typeof fonts.ready.then,
+        // Chromium says true for a family that cannot exist (CSS Font Loading: no font of the list needs loading), so the editor's test of a browser that tells fonts apart
+        // (CoreTools.js:379-380 of the base: check of an impossible family is false) fails here and the list of the system is used
+        impossibleFamily: fonts.check("12px '@$#%#$@"),
+        unknownFamily: fonts.check("12px 'No Such Family Of The Editor'"),
+        // handed over at once, not after fonts.ready, and the list of a system that is neither Windows nor Mac OS X
+        synchronous: names.length > 0,
+        names: names,
+      };
+    },
+    expected: {
+      ready: 'function', impossibleFamily: true, unknownFamily: true, synchronous: true,
+      names: ['Arial', 'Brush Script MT', 'Courier New', 'Garamond', 'Georgia', 'Helvetica', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana'],
+    },
+  },
+  {
+    name: 'a canvas and an Image, as ImageTools reads them',
+    stubs: ['document', 'canvas'],
+    serve: {},
+    run: async function () {
+      const load = function (url) {
+        return new Promise(function (resolve) {
+          const image = new Image();
+          image.addEventListener('load', function () {
+            resolve(image);
+          });
+          image.src = url;
+        });
+      };
+      const draw = function (color, type) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 4;
+        canvas.height = 4;
+        const context = canvas.getContext('2d');
+        context.fillStyle = color;
+        context.fillRect(0, 0, 4, 4);
+        return { canvas: canvas, context: context, url: canvas.toDataURL(type) };
+      };
+      const resize = function (image, width, height, type) {
+        return new Promise(function (resolve) {
+          ImageTools.resize(image, width, height, resolve, type);
+        });
+      };
+      const fresh = document.createElement('canvas');
+      const translucent = draw('rgba(255, 0, 0, 0.5)');
+      const data = translucent.context.getImageData(1, 1, 1, 1).data;
+      const opaque = await load(draw('#ff0000').url);
+      const half = await load(translucent.url);
+      const clear = await load(draw('rgba(0, 0, 0, 0)').url);
+      const png = await resize(half, 2, 3);
+      const jpeg = await resize(half, 2, 2, 'image/jpeg');
+      const other = await resize(half, 2, 2, 'image/bogus');
+      const webp = await resize(half, 2, 2, 'image/webp');
+      return {
+        fresh: [fresh.width, fresh.height],
+        sameContext: fresh.getContext('2d') === fresh.getContext('2d'),
+        otherContext: fresh.getContext('bogus'),
+        pixel: Array.from(data),
+        pixels: Object.prototype.toString.call(data),
+        sizes: [opaque, half, clear].map(function (image) {
+          return [image.width, image.height];
+        }),
+        withAlpha: [opaque, half, clear].map(function (image) {
+          return ImageTools.isImageWithAlpha(image);
+        }),
+        urls: [draw('#ff0000').url, draw('#ff0000', 'image/jpeg').url, draw('#ff0000', 'image/webp').url, draw('#ff0000', 'image/bogus').url].map(function (url) {
+          return url.slice(0, url.indexOf(';'));
+        }),
+        resized: [png, jpeg, other, webp].map(function (image) {
+          return [image.width, image.height, image.src.slice(0, image.src.indexOf(';'))];
+        }),
+        resizedWithAlpha: [png, jpeg].map(function (image) {
+          return ImageTools.isImageWithAlpha(image);
+        }),
+      };
+    },
+    expected: {
+      fresh: [300, 150], sameContext: true, otherContext: null, pixel: [255, 0, 0, 128], pixels: '[object Uint8ClampedArray]',
+      sizes: [[4, 4], [4, 4], [4, 4]], withAlpha: [false, true, true],
+      urls: ['data:image/png', 'data:image/jpeg', 'data:image/webp', 'data:image/png'],
+      resized: [[2, 3, 'data:image/png'], [2, 2, 'data:image/jpeg'], [2, 2, 'data:image/png'], [2, 2, 'data:image/webp']],
+      resizedWithAlpha: [true, false],
+    },
+  },
 ];
 
 module.exports = { ORIGIN, CASES };

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
-const page = loadCore({ application: ['CoreTools.js'] });
+const page = loadCore();
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 const { HomeXMLExporter, XMLWriter, StringWriter, Home, Level, Wall, Label, HomePieceOfFurniture, CatalogPieceOfFurniture, ObjectXMLExporter,
   CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomeDoorOrWindow, HomeLight, HomeShelfUnit, HomeFurnitureGroup, Sash, LightSource,

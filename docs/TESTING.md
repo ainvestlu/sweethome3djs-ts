@@ -264,7 +264,7 @@ A port keeps upstream's GPL notice, names the Java file in its header, and has t
 upstream's order, citing the Java line of each. Rules:
 - Preferences and catalogue: `tests/unit/support/test-preferences.mjs` (`javaDefaultPreferences(page)`, `javaCatalog`, `javaTexturesCatalog`):
   the values of Java's `DefaultUserPreferences` and the catalogue pieces upstream looks up (Java dimensions), each cited to the Java
-  or properties file at bb90e71. Load the page with `loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] })`.
+  or properties file at bb90e71. Load the page with `loadCore({ application: ['UserPreferences.js'] })`.
 - A Swing interaction is replaced by the controller call the Swing component's own code makes (cited: `HomePane.createActions`,
   `WizardPane`, a spinner's change listener, a table's selection listener); Swing-only assertions are left out and said so in the port's header.
 - Views are the doubles of `controller-doubles.mjs`, with only the answers the controller asks (a plan view's scale and pixel length

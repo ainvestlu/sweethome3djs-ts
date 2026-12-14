@@ -103,13 +103,13 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
       mkdirSync(join(tmp, 'out'));
       return spawnSync(process.execPath, [script, join(tmp, 'compiled'), join(tmp, 'out')], { encoding: 'utf8' });
     };
-    let r = run('var Early = (function (_super) {\n    return _super;\n}(CoreTools));\n');
+    let r = run('var Early = (function (_super) {\n    return _super;\n}(TextureManager));\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /the compiled logic project:3: CoreTools is used while loading but src\/CoreTools\.js defines it later in the bundle/);
+    assert.match(r.stderr, /the compiled logic project:3: TextureManager is used while loading but src\/TextureManager\.js defines it later in the bundle/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
-    r = run('var Early = (function () {\n    function Early() {}\n    Early.CACHE = new CoreTools();\n    return Early;\n}());\n');
+    r = run('var Early = (function () {\n    function Early() {}\n    Early.CACHE = new TextureManager();\n    return Early;\n}());\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /the compiled logic project:3: CoreTools is used while loading/);
+    assert.match(r.stderr, /the compiled logic project:3: TextureManager is used while loading/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
     // a script the page loads that the check does not know stops the build
     writeFileSync(join(tmp, 'dev/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));

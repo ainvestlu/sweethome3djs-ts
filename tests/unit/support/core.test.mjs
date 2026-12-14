@@ -118,11 +118,10 @@ test('loadCore installs only the browser stubs a test names, and refuses an unkn
 test('loadWorker is a bare context that has run the worker\'s scripts alone: the zip library, the URL contents and the recorder, and nothing of the core or the bridges', () => {
   const worker = loadWorker();
   const typeOf = (name) => vm.runInContext(`typeof ${name}`, worker);
-  assert.deepEqual(['ZipArchive', 'ZipWriter', 'URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'HomeRecorder'].map(typeOf),
-    ['function', 'function', 'function', 'function', 'function', 'object', 'object', 'function']);
-  // the bridges and the core are not loaded in a worker: IllegalStateError and Floats come from core.min.js, Home from sweethome3d.min.js; CoreTools is
-  // still in sweethome3d.min.js (it joins the worker's script in Task 3, ruling P3b-C)
-  assert.deepEqual(['IllegalStateError', 'Floats', 'Home', 'Wall', 'CoreTools', 'setTimeout', 'XMLHttpRequest'].map(typeOf), ['undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined']);
+  assert.deepEqual(['ZipArchive', 'ZipWriter', 'URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeRecorder'].map(typeOf),
+    ['function', 'function', 'function', 'function', 'function', 'object', 'object', 'object', 'object', 'object', 'function']);
+  // the bridges and the core are not loaded in a worker: IllegalStateError and Floats come from core.min.js, Home from sweethome3d.min.js
+  assert.deepEqual(['IllegalStateError', 'Floats', 'Home', 'Wall', 'Uuids', 'setTimeout', 'XMLHttpRequest'].map(typeOf), ['undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined']);
   // each call is a context of its own
   assert.notEqual(loadWorker(), worker);
   assert.notEqual(vm.runInContext('ZipArchive', loadWorker()), vm.runInContext('ZipArchive', worker));

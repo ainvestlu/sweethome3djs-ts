@@ -62,7 +62,7 @@
 #    around it, one per float step: 0 of 40 scenarios differ from Java with the plain sum of the compass middle. WRONG (fix round 1): probes on the margin's edge with the other coordinate off the middle (search 6) find witnesses.
 # import { loadCore } from 'tests/unit/support/core.mjs';
 # import { playScenario } from 'tests/unit/support/plan-scenarios.mjs';
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const u = 0.0078125; const out = [];
 # for (let n = 0; n < 40; n++) {
@@ -97,7 +97,7 @@
 # const root = process.env.REPO || '<repo>';
 # const { loadCore } = await import(root + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(root + '/tests/unit/support/plan-scenarios.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
 # const fr = (v) => { f32[0] = v; return f32[0]; };
 # const stepf = (v, dir) => { f32[0] = v; u32[0] += (v >= 0) === (dir > 0) ? 1 : -1; return f32[0]; };
@@ -215,7 +215,7 @@
 # const R = '';
 # const { loadCore } = await import(R + 'tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + 'tests/unit/support/plan-scenarios.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const fr = Math.fround; const out = []; let n = 0;
 # const P2 = fr(Math.PI / 2), P1 = fr(Math.PI);
 # const parse = (r) => r.slice(2).replace(/[\[\]]/g, ' ').trim().split(/[ ,]+/).map(Number);
@@ -302,7 +302,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario, readScenarios } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { withUndoExceptions, withoutRuntimeNpeMessages } = await import(R + '/tests/unit/support/wizard-trace.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const [file, fpath, snippet, occ = '0'] = process.argv.slice(2);
 # if (fpath) {
 #   const src = vm.runInContext(fpath + '.toString()', page);
@@ -353,7 +353,7 @@
 # const R = '<repo>';
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const fp = 'PlanController.prototype.addFurniture$java_util_List';
 # const src = vm.runInContext(fp + '.toString()', page);
 # const snip = 'Math.fround(new Room(piecePoints).getArea() / this.getArea(pieceAreaIntersection))';
@@ -409,7 +409,7 @@
 # const R = '<repo>';
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const fr = Math.fround; const out = [];
@@ -440,7 +440,7 @@
 # const R = '<repo>';
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
-# const load = () => loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const load = () => loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const V = ['d:3.0E38', '3.4028235E38', 'd:3.40282356E38', 'd:3.4028236E38', 'd:1E39', 'd:-1E39', 'd:1E-46', 'd:7.006492321624085E-46', 'd:1.0E-45', 'd:-1.0E-45', '-0.0', '0',
 #   'NaN', 'd:1.4901161193847656E-8', 'd:-2.9802322387695312E-8', 'd:100.00000095367432', 'd:0.5000000074505806', '100'];
 # const pairs = (f) => V.flatMap((a) => V.map((b) => f(a, b)));

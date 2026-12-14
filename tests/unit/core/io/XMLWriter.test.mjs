@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
-const page = loadCore({ application: ['CoreTools.js'] });
+const page = loadCore();
 const { XMLWriter, StringWriter, IndexOutOfBoundsError } = page;
 const { BigDecimal } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)

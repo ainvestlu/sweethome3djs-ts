@@ -31,7 +31,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 
-const page = loadCore({ application: [] });
+const page = loadCore();
 const { LengthUnit, ParsePosition } = page;
 
 // assertEquals(float expected, float actual, delta) of JUnit 3

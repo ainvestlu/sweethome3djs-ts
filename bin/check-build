@@ -177,7 +177,7 @@ if [ "$status" -ne 0 ]; then
 fi
 # The bundles of bin/lib/ascii-check.mjs (ASCII_BUNDLES: core, zip, recorderworker, graphics2d, triangulator) are pure ASCII (esbuild escapes non-ASCII
 # strings, not regex literals: write a range as \u escapes), so that a host serving them without a UTF-8 charset cannot misread them;
-# sweethome3d.min.js is not checked: upstream's CoreTools.js holds raw accented letters in its regexes. The check (unit-tested) prints each
+# sweethome3d.min.js is not checked: JSViewFactory.js, toolkit.js and the compiled logic project hold non-ASCII text. The check (unit-tested) prints each
 # line holding a byte above 0x7F and exits 1, or 2 when it cannot read a file
 rc=0
 node "$COPY/bin/lib/ascii-check.mjs" --bundles "$COPY/sh3djs/dist/lib" || rc=$?

@@ -1,0 +1,135 @@
+# The font names CoreTools.loadAvailableFontNames hands to its observer when the browser cannot say which fonts it has (no document.fonts, or one whose check() answers true for a font that
+# cannot exist): the lists of the base's JavaScript (`git show e34f276:sh3djs/src/CoreTools.js`, lines 371-373: upstream's file but for the renames of the waves), printed once by running that script in a bare context
+# with OperatingSystem answering Windows (W), Mac OS X (M) and another system (D). One font per line, in the order the observer receives them: <list>, a tab, the name.
+# Run: node print-fonts.mjs <the base's CoreTools.js> > fonts; the script loads the file in a vm context with document = {} and an OperatingSystem of three isWindows/isMacOSX answers, and
+# prints every name the observer receives under its list's letter.
+W	Arial
+W	Arial Black
+W	Bahnschrift
+W	Calibri
+W	Cambria
+W	Cambria Math
+W	Candara
+W	Comic Sans MS
+W	Consolas
+W	Constantia
+W	Corbel
+W	Courier New
+W	Ebrima
+W	Franklin Gothic Medium
+W	Gabriola
+W	Gadugi
+W	Georgia
+W	HoloLens MDL2 Assets
+W	Impact
+W	Ink Free
+W	Javanese Text
+W	Leelawadee UI
+W	Lucida Console
+W	Lucida Sans Unicode
+W	Malgun Gothic
+W	Marlett
+W	Microsoft Himalaya
+W	Microsoft JhengHei
+W	Microsoft New Tai Lue
+W	Microsoft PhagsPa
+W	Microsoft Sans Serif
+W	Microsoft Tai Le
+W	Microsoft YaHei
+W	Microsoft Yi Baiti
+W	MingLiU-ExtB
+W	Mongolian Baiti
+W	MS Gothic
+W	MV Boli
+W	Myanmar Text
+W	Nirmala UI
+W	Palatino Linotype
+W	Segoe MDL2 Assets
+W	Segoe Print
+W	Segoe Script
+W	Segoe UI
+W	Segoe UI Historic
+W	Segoe UI Emoji
+W	Segoe UI Symbol
+W	SimSun
+W	Sitka
+W	Sylfaen
+W	Symbol
+W	Tahoma
+W	Times New Roman
+W	Trebuchet MS
+W	Verdana
+W	Webdings
+W	Wingdings
+W	Yu Gothic
+M	American Typewriter
+M	Andale Mono
+M	Arial
+M	Arial Black
+M	Arial Narrow
+M	Arial Rounded MT Bold
+M	Arial Unicode MS
+M	Avenir
+M	Avenir Next
+M	Avenir Next Condensed
+M	Baskerville
+M	Big Caslon
+M	Bodoni 72
+M	Bodoni 72 Oldstyle
+M	Bodoni 72 Smallcaps
+M	Bradley Hand
+M	Brush Script MT
+M	Chalkboard
+M	Chalkboard SE
+M	Chalkduster
+M	Charter
+M	Cochin
+M	Comic Sans MS
+M	Copperplate
+M	Courier
+M	Courier New
+M	Didot
+M	DIN Alternate
+M	DIN Condensed
+M	Futura
+M	Geneva
+M	Georgia
+M	Gill Sans
+M	Helvetica
+M	Helvetica Neue
+M	Herculanum
+M	Hoefler Text
+M	Impact
+M	Lucida Grande
+M	Luminari
+M	Marker Felt
+M	Menlo
+M	Microsoft Sans Serif
+M	Monaco
+M	Noteworthy
+M	Optima
+M	Palatino
+M	Papyrus
+M	Phosphate
+M	Rockwell
+M	Savoye LET
+M	SignPainter
+M	Skia
+M	Snell Roundhand
+M	Tahoma
+M	Times
+M	Times New Roman
+M	Trattatello
+M	Trebuchet MS
+M	Verdana
+M	Zapfino
+D	Arial
+D	Brush Script MT
+D	Courier New
+D	Garamond
+D	Georgia
+D	Helvetica
+D	Tahoma
+D	Times New Roman
+D	Trebuchet MS
+D	Verdana

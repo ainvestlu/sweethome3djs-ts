@@ -5,7 +5,7 @@
 //
 // The page code reads its resources with a synchronous XMLHttpRequest, writes with localStorage and schedules with setTimeout: the
 // minimal stubs of tests/unit/support/browser-stubs.mjs ('XMLHttpRequest', 'localStorage', 'setTimeout') stand in for them; the
-// scripts are loaded in their page order, with the sources they need (CoreTools.js reads JSON, LengthUnit.js gives the units,
+// scripts are loaded in their page order, with the sources they need (LengthUnit.js gives the units,
 // DefaultFurnitureCatalog.js and DefaultTexturesCatalog.js read the catalogues).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ import { loadCore, plain } from '../support/core.mjs';
 
 const RESOURCES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs', 'resources');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(RESOURCES, name), 'utf8'));
-const APPLICATION = ['CoreTools.js', 'UserPreferences.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js'];
+const APPLICATION = ['UserPreferences.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js'];
 const STUBS = ['XMLHttpRequest', 'localStorage', 'setTimeout'];
 
 /** A page of the harness with the stubs, and a recorder of the property changes of `preferences`. */
