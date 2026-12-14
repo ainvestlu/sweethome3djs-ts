@@ -62,11 +62,8 @@ class AbstractAction {
      * The key used for storing a small <code>Icon</code>, such
      * as <code>ImageIcon</code>.  This is typically used with
      * menus such as <code>JMenuItem</code>.
-     * <p>If the same <code>Action</code> is used with menus and buttons you'll
-     * typically specify both a <code>SMALL_ICON</code> and a
-     * <code>LARGE_ICON_KEY</code>.  The menu will use the
-     * <code>SMALL_ICON</code> and the button will use the
-     * <code>LARGE_ICON_KEY</code>.
+     * <p>The page has no larger icon for buttons: menus and buttons both use
+     * the <code>SMALL_ICON</code>.
      */
     public static readonly SMALL_ICON: string = "SmallIcon";
 
