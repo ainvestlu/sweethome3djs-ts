@@ -75,9 +75,22 @@ test('format returns the text as it is when there is no argument, and takes one 
   assert.equal(format('http://h/read?name=%s', 'a%20b'), 'http://h/read?name=a%20b');
 });
 
-test('the place holder forms of the 22 localization files are the ones the fixture formats: %s, %d, %1$s to %4$s, %1$d, %2$d, %4$d, %%, and the forms no caller formats', () => {
+test('a sole undefined is no argument: the text stays as it is, as the empty varargs of Java arrive in this edition (SwingTools.java:382-386, UserPreferences.java:494-495; ResourceAction.js:152-153, UserPreferences.js:338)', () => {
+  const bundles = [pageObject(page, { light: 'Light power (%%):', width: 'Width (%s):', page: 'Page %1$d' })];
+  assert.equal(CoreTools.getStringFromKey(bundles, 'light', undefined), 'Light power (%%):');
+  assert.equal(CoreTools.getStringFromKey(bundles, 'width', undefined), 'Width (%s):');
+  assert.equal(CoreTools.getStringFromKey(bundles, 'page', undefined), 'Page %1$d');
+  assert.equal(format('%s', undefined), '%s');
+  // an undefined that is not alone is an argument as another (Java's null is the text "null")
+  assert.equal(format('%s %s', undefined, 'b'), 'undefined b');
+  assert.equal(format('%s', ''), '');
+  assert.equal(format('<%s>', null), '<null>');
+});
+
+test('the place holder forms present in the 22 localization files are the ones the fixture formats (%s, %d, %%, %1$s to %4$s, %1$d, %2$d, %4$d), plus three no text formats; the forms callers format are %s, %d, %% and %1$s', () => {
+  // present in the files; callers format %s, %d, %% and %1$s (HomePane.js:2577), %08X (XMLWriter.ts:225) and the recorder URL templates; the others sit in keys no caller reads
   const FORMATTED = ['%s', '%d', '%%', '%1$s', '%2$s', '%3$s', '%4$s', '%1$d', '%2$d', '%4$d'];
-  // no page or core caller formats the video panel's hours and minutes, the OBJ header's %tc or the damaged home message (a stray space flag in the Traditional Chinese file)
+  // no key with these forms is formatted by a caller: the video panel's hours and minutes, the OBJ header's %tc or the damaged home message (a stray space flag in the Traditional Chinese file)
   const UNFORMATTED = ['%2$02d', '%tc', '%2$ d'];
   const resources = path.join(ROOT, 'sh3djs', 'resources');
   const files = fs.readdirSync(resources).filter((name) => /^localization.*\.json$/.test(name));

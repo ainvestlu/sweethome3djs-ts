@@ -21,53 +21,53 @@
  */
 
 /**
- * A resource bundle: the JSON object of a localization or catalogue file, whose values are strings as the entries of a Java properties file.
- */
-interface ResourceBundle {
-    [key: string]: string | undefined;
-}
-
-/**
- * A key of an object map: anything, but a string is the property of the map itself; another key is found by <code>equals</code> when it has one
- * (and by identity otherwise), after a comparison of <code>hashCode</code> results when it has one.
- */
-interface HashedKey {
-    hashCode?(): number;
-    equals?(other: unknown): boolean;
-}
-
-/**
- * An entry of the list a map object keeps for its keys that aren't strings.
- */
-interface MapEntry {
-    key: HashedKey;
-    keyHashCode?: number;
-    value: unknown;
-    getKey(): HashedKey;
-    getValue(): unknown;
-}
-
-/**
- * An object used as a map: its own properties are the values of the string keys, and <code>entries</code> holds those of the other keys.
- */
-interface ObjectMap {
-    entries?: MapEntry[];
-    [key: string]: unknown;
-}
-
-/**
- * A comparator object, or the comparison function itself.
- */
-interface Comparator<T> {
-    compare(first: T, second: T): number;
-}
-
-/**
  * Tools for application.
  * @author Renaud Pawlak
  * @author Emmanuel Puybaret
  */
 namespace CoreTools {
+    /**
+     * A resource bundle: the JSON object of a localization or catalogue file, whose values are strings as the entries of a Java properties file.
+     */
+    export interface ResourceBundle {
+        [key: string]: string | undefined;
+    }
+
+    /**
+     * A key of an object map: anything, but a string is the property of the map itself; another key is found by <code>equals</code> when it has one
+     * (and by identity otherwise), after a comparison of <code>hashCode</code> results when it has one.
+     */
+    export interface HashedKey {
+        hashCode?(): number;
+        equals?(other: unknown): boolean;
+    }
+
+    /**
+     * An entry of the list a map object keeps for its keys that aren't strings.
+     */
+    export interface MapEntry {
+        key: HashedKey;
+        keyHashCode?: number;
+        value: unknown;
+        getKey(): HashedKey;
+        getValue(): unknown;
+    }
+
+    /**
+     * An object used as a map: its own properties are the values of the string keys, and <code>entries</code> holds those of the other keys.
+     */
+    export interface ObjectMap {
+        entries?: MapEntry[];
+        [key: string]: unknown;
+    }
+
+    /**
+     * A comparator object, or the comparison function itself.
+     */
+    export interface Comparator<T> {
+        compare(first: T, second: T): number;
+    }
+
     /** The URLs of the JSON resources that couldn't be read, which are not requested again. */
     const unavailableResources: string[] = [];
 
@@ -109,8 +109,9 @@ namespace CoreTools {
      */
     function formatValues(formatString: string, args: unknown[]): string {
         const first = args[0];
-        // No argument at all, or one empty array, means no formatting (UserPreferences.java:494-495); an empty text or null is an argument
-        if (args.length === 0 || (Array.isArray(first) && first.length === 0)) {
+        // No argument means no formatting (SwingTools.java:382-386, UserPreferences.java:494-495); an empty text or null is an argument
+        // (a sole undefined is how the empty varargs of Java arrive from ResourceAction and UserPreferences)
+        if (args.length === 0 || (args.length === 1 && first === undefined) || (Array.isArray(first) && first.length === 0)) {
             return formatString;
         }
         const placeHolders = /%%|%08X|%s|%d|%\d+\$s|%\d+\$d/g;
