@@ -760,16 +760,16 @@
   },
   "sh3djs/src/bridges/NumberFormat.ts": {
     "lines": {
-      "covered": 226,
-      "total": 226
+      "covered": 245,
+      "total": 245
     },
     "branches": {
-      "covered": 88,
-      "total": 88
+      "covered": 95,
+      "total": 95
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {

@@ -4,10 +4,9 @@
 // Expected values: OpenJDK 21, tests/unit/fixtures/decimal-format/java-output.txt (the "#" lines are the program): every pattern the page builds (LengthUnit.js,
 // JSViewFactory.js), with grouping off and on, in the locales en, fr, de and the root locale, over doubles at exact ties, either side of them, powers of ten,
 // subnormals, NaN and the infinities; NumberFormat.getIntegerInstance; a negative maximum of fraction digits and a maximum of 313.
-// Three differences from Java are kept, plus one class of large doubles, asserted as ours with Java's value cited (ruling P3-T6-2, carry item 85): the grouping separator of
+// Two differences from Java are kept, plus one class of large doubles, asserted as ours with Java's value cited (ruling P3-T6-2, carry item 85): the grouping separator of
 // French (Java's CLDR narrow no-break space U+202F, ours U+00A0), the positive prefix of +0 (Java prints "N 0.000", ours "0.000") and a double between 2^53 and 2^63 whose
-// shortest digits are not the digits Java takes from FloatingDecimal's long path (50144348174390968 in Java, 50144348174390970 here), and 0.0005 with the grouped pattern
-// "#,##0.###" (8 rows), which Java's own fast path rounds up where DigitList.set rounds down.
+// shortest digits are not the digits Java takes from FloatingDecimal's long path (50144348174390968 in Java, 50144348174390970 here).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -63,12 +62,6 @@ function kept(row) {
     kinds.push('zero');
     ours = ours.replace(/^[NE] /, '');
   }
-  if (grouping && pattern === '0.###' && Math.abs(x) === 0.0005) {
-    // OpenJDK 21's DecimalFormat.fastFormat (a grouped pattern of at most 3 fraction digits) rounds by the exact value of the double, above the tie: 0.001 (ungrouped, and
-    // "#,##0.00#", it is DigitList.set's 0: defect 607); ours is DigitList's 0
-    kinds.push('fast');
-    ours = Object.is(x, -0.0005) ? '-0' : '0';
-  }
   if (grouping && locale === 'fr' && ours.includes('\u202f')) {
     kinds.push('fr');
     ours = ours.replace(/\u202f/g, '\xa0');
@@ -81,16 +74,16 @@ test('the fixture holds 15 800 rows: 60 configurations (7 patterns, grouping off
   assert.deepEqual([...new Set(ROWS.map((r) => r.pattern))], ['0', '0.#', '0.00#', '0.###', '0.##', 'N ##0.000;S ##0.000', 'E ##0.000;W ##0.000', 'integer', 'max-1', 'max313']);
 });
 
-test('DecimalFormat.format and IntegerFormat.format print what java.text.DecimalFormat prints, but the three kept differences (every row of the fixture)', () => {
+test('DecimalFormat.format and IntegerFormat.format print what java.text.DecimalFormat prints, but the two kept differences (every row of the fixture)', () => {
   const page = loadPage();
-  const counts = { fr: 0, zero: 0, fast: 0 };
+  const counts = { fr: 0, zero: 0 };
   for (const row of ROWS) {
     const format = formatOf(page, row.pattern, row.grouping, row.locale);
     const difference = kept(row);
     for (const kind of difference.kinds) counts[kind]++;
     assert.equal(format.format(row.x), difference.ours, `${row.pattern} grouping=${row.grouping} ${row.locale} ${row.x} (Java: ${row.java})`);
   }
-  assert.deepEqual(counts, { fr: 728, zero: 16, fast: 8 });
+  assert.deepEqual(counts, { fr: 728, zero: 16 });
 });
 
 test('a double just below a tie of the last digit rounds down, as Java does: 51.235 is 51.23 (item 72, defect 603)', () => {
@@ -153,14 +146,32 @@ test('a value below 1e-3 whose only digit is 5 rounds down when that digit is th
   assert.deepEqual([5e-4, 5e-5, 5e-6].map((x) => at('0.###', x)), ['0', '0', '0']);
   assert.deepEqual([[0.0005, '0.###', '0'], [0.00005, '0.####', '0'], [0.005, '0.##', '0.01'], [0.0005001, '0.###', '0.001'], [5.000000000000001e-4, '0.###', '0.001']]
     .map(([x, pattern]) => at(pattern, x)), ['0', '0', '0.01', '0.001', '0.001']);
-  // the rows of the fixture that carry it: the doubles 0.0005 and -0.0005 in every pattern with a maximum of 3, all locales; the 8 of the grouped "0.###" are Java's fast path (kept)
+  // the rows of the fixture that carry it: the doubles 0.0005 and -0.0005 in every pattern with a maximum of 3, all locales; the 8 of the grouped "0.###" are Java's fast path (defect 609, next test)
   const rows = ROWS.filter((r) => Math.abs(r.x) === 0.0005 && /^(0\.00#|0\.###|[NE] ##0\.000;[SW] ##0\.000)$/.test(r.pattern));
   assert.equal(rows.length, 64);
-  const java56 = rows.filter((row) => !(row.grouping && row.pattern === '0.###'));
-  assert.equal(java56.length, 56);
-  for (const row of java56) {
+  for (const row of rows) {
     assert.equal(formatOf(page, row.pattern, row.grouping, row.locale).format(row.x), row.java);
   }
+});
+
+test('a grouped format of exactly 0 to 3 fraction digits rounds 0.0005 up as Java\'s DecimalFormat.fastFormat does: 0.001, not DigitList.set\'s 0 (defect 609)', () => {
+  // OpenJDK 21, DecimalFormat.checkAndSetFastPathStatus (measured: isFastPath by reflection after the first format, java.base/java.text opened): true for "#,##0.###" (also with a
+  // prefix, a suffix or a negative subpattern, and "#,###.###"), false for "0.###" (grouping size 0), "#,##0.00#" (minimum 2), "#,##0.##", a minimum of 1 and exponents; its format of
+  // 0.0005 is 0.001 and of -0.0005 -0.001, where DigitList.set's is 0 (defect 607). The fast path equals the slow one elsewhere (200 000 random values of a review)
+  const page = loadPage();
+  const rows = ROWS.filter((r) => Math.abs(r.x) === 0.0005 && r.grouping && r.pattern === '0.###');
+  assert.equal(rows.length, 8);
+  for (const row of rows) {
+    assert.equal(formatOf(page, row.pattern, row.grouping, row.locale).format(row.x), row.java);
+  }
+  const grouped = formatOf(page, '0.###', true, 'en');
+  assert.deepEqual([0.0005, -0.0005, 0.00049, 0.0015, 2147483647.5].map((x) => grouped.format(x)), ['0.001', '-0.001', '0', '0.002', '2,147,483,647.5']);
+  // not eligible: ungrouped, a minimum of 1, 2 fraction digits (Java: 0, 0.0 and 0.00)
+  assert.equal(formatOf(page, '0.###', false, 'en').format(0.0005), '0');
+  const minOne = formatOf(page, '0.###', true, 'en');
+  minOne.setMinimumFractionDigits(1);
+  assert.equal(minOne.format(0.0005), '0.0');
+  assert.equal(formatOf(page, '0.##', true, 'en').format(0.0005), '0');
 });
 
 test('an integer double from 2^53 to 2^63 may print other low digits than Java, which takes them from FloatingDecimal\'s long path (kept, ruling P3-T6-2, carry item 85)', () => {
@@ -223,7 +234,7 @@ test('a negative maximum of fraction digits is read as 0, and a maximum of 313 r
 
 test('a minimum of fraction digits above the maximum, and a maximum of 1000, print as Java\'s do instead of throwing the RangeError of Intl (defect 608)', () => {
   // OpenJDK 21, DecimalFormat("0.##") on Locale.ROOT: setMinimumFractionDigits(5) then format(1.5) is 1.50000; setMaximumFractionDigits(1) then setMinimumFractionDigits(3) is
-  // 1.500; setMaximumFractionDigits(1000) is 1.5. (Java also raises the maximum to the minimum, which getMaximumFractionDigits shows: here the getters answer what was set)
+  // 1.500; setMaximumFractionDigits(1000) is 1.5 (the getters: defect 610, next test)
   const page = loadPage();
   const make = () => new page.DecimalFormat('0.##');
   const a = make();
@@ -236,6 +247,26 @@ test('a minimum of fraction digits above the maximum, and a maximum of 1000, pri
   const c = make();
   c.setMaximumFractionDigits(1000);
   assert.equal(c.format(1.5), '1.5');
+});
+
+test('the fraction-digit setters keep the minimum at or below the maximum and read a negative value as 0, as Java\'s NumberFormat does (defect 610)', () => {
+  // OpenJDK 21, DecimalFormat("0.##") on Locale.ROOT, getMinimum / getMaximum after each call: setMinimumFractionDigits(5) 5 5; setMaximumFractionDigits(1) 1 1;
+  // setMaximumFractionDigits(-1) 0 0; setMinimumFractionDigits(-3) 0 0; setMaximumFractionDigits(1000) 0 1000. Before: each getter answered the value set (5 2, 5 1, 5 -1, -3 -1, -3 1000)
+  const page = loadPage();
+  const format = new page.DecimalFormat('0.##');
+  const state = () => `${format.getMinimumFractionDigits()} ${format.getMaximumFractionDigits()}`;
+  const seen = [];
+  format.setMinimumFractionDigits(5);
+  seen.push(state());
+  format.setMaximumFractionDigits(1);
+  seen.push(state());
+  format.setMaximumFractionDigits(-1);
+  seen.push(state());
+  format.setMinimumFractionDigits(-3);
+  seen.push(state());
+  format.setMaximumFractionDigits(1000);
+  seen.push(state());
+  assert.deepEqual(seen, ['5 5', '1 1', '0 0', '0 0', '0 1000']);
 });
 
 test('the pattern gives the fraction digits and the prefixes: 0 none, 0.# up to one, 0.00# two to three, a minimum above the default maximum raises the maximum', () => {

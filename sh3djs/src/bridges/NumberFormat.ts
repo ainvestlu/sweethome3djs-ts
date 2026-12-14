@@ -43,16 +43,24 @@ class NumberFormat extends Format {
         return this.groupingUsed;
     }
 
+    /** Adapted from java.text.NumberFormat.setMinimumFractionDigits (OpenJDK 21): a negative value is 0, and a maximum below the minimum is raised to it (defect 610). */
     public setMinimumFractionDigits(minimumFractionDigits: number): void {
-        this.minimumFractionDigits = minimumFractionDigits;
+        this.minimumFractionDigits = Math.max(0, minimumFractionDigits);
+        if (this.minimumFractionDigits > this.maximumFractionDigits) {
+            this.maximumFractionDigits = this.minimumFractionDigits;
+        }
     }
 
     public getMinimumFractionDigits(): number {
         return this.minimumFractionDigits;
     }
 
+    /** Adapted from java.text.NumberFormat.setMaximumFractionDigits (OpenJDK 21): a negative value is 0, and a minimum above the maximum is lowered to it (defect 610). */
     public setMaximumFractionDigits(maximumFractionDigits: number): void {
-        this.maximumFractionDigits = maximumFractionDigits;
+        this.maximumFractionDigits = Math.max(0, maximumFractionDigits);
+        if (this.minimumFractionDigits > this.maximumFractionDigits) {
+            this.minimumFractionDigits = this.maximumFractionDigits;
+        }
     }
 
     public getMaximumFractionDigits(): number {
@@ -81,7 +89,8 @@ class NumberFormat extends Format {
         }
         let text: string;
         if (isFinite(number)) {
-            const rounded = NumberFormat.roundedDigits(Math.abs(number), options.maximumFractionDigits);
+            const rounded = NumberFormat.roundedDigits(Math.abs(number), options.maximumFractionDigits,
+                    NumberFormat.isFastPath(Math.abs(number), groupingUsed, options.minimumFractionDigits, options.maximumFractionDigits));
             const digits = rounded.digits;
             const decimalAt = rounded.decimalAt;
             let integer: string;
@@ -172,16 +181,15 @@ class NumberFormat extends Format {
      * <code>DigitList</code> takes them from FloatingDecimal (but for an integer double from 2^53 to 2^63, whose digits Java takes from FloatingDecimal's long path:
      * ruling P3-T6-2); they are rounded only when they go beyond the last fraction wanted.
      */
-    private static roundedDigits(magnitude: number, maximumFractionDigits: number): { digits: string; decimalAt: number } {
+    private static roundedDigits(magnitude: number, maximumFractionDigits: number, fastPath: boolean): { digits: string; decimalAt: number } {
         const parts = magnitude.toExponential().split("e");
         let digits = parts[0].replace(".", "");
         let decimalAt = parseInt(parts[1]) + 1;
-        // Java's DecimalFormat reads a negative maximum as 0
-        const keep = decimalAt + Math.max(0, maximumFractionDigits);
+        const keep = decimalAt + maximumFractionDigits;
         if (keep < digits.length) {
             if (keep < 0) {
                 digits = "";
-            } else if (NumberFormat.roundsUp(digits, decimalAt, keep, magnitude)) {
+            } else if (NumberFormat.roundsUp(digits, decimalAt, keep, magnitude, fastPath)) {
                 let last = keep - 1;
                 while (last >= 0 && digits.charAt(last) === "9") {
                     last--;
@@ -200,12 +208,23 @@ class NumberFormat extends Format {
     }
 
     /**
+     * Returns whether OpenJDK 21's <code>DecimalFormat.format(double)</code> takes its <code>fastFormat</code> for this format and number, which rounds
+     * 0.0005 up by the exact value of the double where <code>DigitList.set</code> rounds it down (defect 609). Measured by reflection on
+     * <code>DecimalFormat.isFastPath</code> (after <code>checkAndSetFastPathStatus</code>; the JDK source is not on the machine, so no line numbers): true for a
+     * grouped pattern (size 3) whose minimum is 0 and maximum exactly 3 fraction digits, with or without a prefix, a suffix or a negative subpattern; false for a
+     * minimum of 1, a maximum of 2, no grouping size or an exponent; the number must not exceed Integer.MAX_VALUE (<code>fastFormat</code> is not taken above it).
+     */
+    private static isFastPath(magnitude: number, groupingUsed: boolean, minimumFractionDigits: number, maximumFractionDigits: number): boolean {
+        return groupingUsed && minimumFractionDigits === 0 && maximumFractionDigits === 3 && magnitude <= 2147483647;
+    }
+
+    /**
      * Returns whether the digits are rounded up when only the first <code>keep</code> are kept: above the half of the last kept digit, or on it when
      * the exact value of <code>magnitude</code> is above the decimal of the digits or when the decimal is exactly <code>magnitude</code> and the last
      * kept digit is odd (half even).
      * Adapted from java.text.DigitList.shouldRoundUp, HALF_EVEN (OpenJDK 21)
      */
-    private static roundsUp(digits: string, decimalAt: number, keep: number, magnitude: number): boolean {
+    private static roundsUp(digits: string, decimalAt: number, keep: number, magnitude: number, fastPath: boolean): boolean {
         const next = digits.charAt(keep);
         if (next !== "5") {
             return next > "5";
@@ -215,8 +234,8 @@ class NumberFormat extends Format {
         }
         // OpenJDK 21 DigitList.set (fixed point, -decimalAt == maximumDigits) asks shouldRoundUp(0, ...) of the digits of FloatingDecimal.toJavaFormatString(), which
         // writes the single digit 5 of a value below 1e-3 as "5.0E-4": two digits, so HALF_EVEN scans past the 5 for a non-zero digit and finds none (defect 607).
-        // In plain notation (0.005) the digits stay one and the exact value decides, below
-        if (keep === 0 && digits.length === 1 && magnitude < 0.001) {
+        // In plain notation (0.005) the digits stay one and the exact value decides, below. A format on Java's fast path does not take that branch (defect 609)
+        if (keep === 0 && digits.length === 1 && magnitude < 0.001 && !fastPath) {
             return false;
         }
         // the digits end with that 5 (the shortest decimal has no trailing zero): the exact value decides
