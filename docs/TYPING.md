@@ -24,7 +24,7 @@ only when they are written in a comment.
 
     node bin/lib/count-any.mjs            # {"any":0,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
     node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
-    node bin/lib/compile-projects.mjs --strict "$(mktemp -d)" | grep -c 'error TS'     # the strict count (both projects, into a scratch folder)
+    node bin/lib/compile-projects.mjs --strict "$(mktemp -d)" | grep -c 'error TS'     # the strict count (every project of `PROJECTS`, into a scratch folder)
 
 `bin/check-build` runs `--check` on its copy of the tracked files (what you are about to commit) and fails naming the found and
 the allowed numbers. The counter's own tests: `npm test` (`tests/unit/count-any.test.mjs`).
@@ -50,7 +50,7 @@ longer exists in the core. `bin/check-build` also runs `node bin/lib/bridge-name
 `git fetch --unshallow` first. The list starts empty and begins its history at the commit that created it.
 
 **Page `.ts` files** (under `sh3djs/src/`, subfolders included, `core/` apart; the converted page code; P1-T2). `--check` also refuses: a page file on disk that no
-`sh3djs/tsconfig*.json` lists, or one listed twice (in a list or in two projects); a page file of the logic project that is not on the
+`sh3djs/tsconfig*.json` lists, or one listed twice (in a list or in two projects); a page file of any project that is not on the
 strict list (it is strict from its birth); and, in every page file, an `any`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
 `style=` inside a string or template literal, `setAttribute("style", ...)` or an `on*` attribute, an object key `innerHTML:`, `alert(`, `confirm(`, `prompt(`, `eval(`, `Function(`, a string
 timeout and `document.write`, each as `path:line: <ban>` (the page runs under a Content-Security-Policy without inline style or script). The core
@@ -78,7 +78,7 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   final review of plan 4, M4; the final review of the io wave, I1, made `BigInt` and the `\p{Nd}` RegExp of the former `core.js` lazy again).
   `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.min.js` and the compiled core, and loads the page's
   scripts without `BigInt` and with a RegExp that refuses `\p{...}`:
-  - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by both projects, P3-H): `Math.fround` (every float of Java's,
+  - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by every project, P3-H, P3b-B): `Math.fround` (every float of Java's,
     ruling PR-5), `Math.sign` (the browser's own, which stands for Java's `Math.signum`: P3-T4-7) and `Math.log10` (`Floats.toString`'s exact search), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Object.is` (`Objects.equals`, Java's `Float.equals` and `Double.equals`, AP-T5-2), `Map` (the caches and the property maps), `WeakMap` (the three side
     tables above and the identity hashes of `Objects`) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`) and `BigInt.prototype.toString` (`Floats`); the file declares only what the TypeScript reads (AP-T5-17);
   - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/bridges/Arrays.ts` (`Arrays.arraycopy` on a `Float32Array` whose ranges overlap) and by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`

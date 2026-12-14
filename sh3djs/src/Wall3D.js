@@ -21,7 +21,6 @@
 // Requires scene3d.js
 //          Object3DBranch.js
 //          ModelManager.js
-//          TextureManager.js
 
 
 /**

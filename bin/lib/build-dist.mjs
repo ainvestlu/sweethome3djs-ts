@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, projectFiles } from './core-files.mjs';
-import { SHARED_HELPERS, sharedNameProblems } from './global-names.mjs';
+import { SHARED_HELPERS, implicitGlobalProblems, sharedNameProblems } from './global-names.mjs';
 import { chainProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
@@ -239,12 +239,20 @@ write('sweethome3d.min.js',
     'sweethome3d.js (SweetHome3D.js + View.js + the application sources)', true));
 
 // The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
-// compiled script, picked for that script alone). HomeRecorder is in both recorderworker.min.js and sweethome3d.min.js by design (one source file in two scripts).
+// compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2). HomeRecorder is
+// declared twice on purpose: recorderworker.min.js defines the class (HomeRecorder.js is part of it, and is all the worker loads), and on the page
+// sweethome3d.min.js declares the namespace `var HomeRecorder` and an IIFE adds `Type` to the function the worker script defined: the two only work in
+// that order, which the page's script order gives.
 const SHARED_NAMES = [...SHARED_HELPERS, 'HomeRecorder'];
 const shipped = (script) => ({ name: script, text: fs.readFileSync(path.join(stageLib, script), 'utf8') });
+const pageShipped = pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))
+  .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'dev', script), 'utf8') }));
+const workerShipped = WORKER_SCRIPTS.map((script) => shipped(path.basename(script)));
 const nameProblems = [
-  ...sharedNameProblems(pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8')).filter((script) => script.startsWith('lib/')).map((script) => shipped(script.slice(4))), 'the page', SHARED_NAMES),
-  ...sharedNameProblems(WORKER_SCRIPTS.map((script) => shipped(path.basename(script))), "the worker's chain", SHARED_NAMES),
+  ...sharedNameProblems(pageShipped.filter((script) => !script.name.endsWith('main.js')), 'the page', SHARED_NAMES),
+  ...sharedNameProblems(workerShipped, "the worker's chain", SHARED_NAMES),
+  ...implicitGlobalProblems(pageShipped, 'the page'),
+  ...implicitGlobalProblems(workerShipped, "the worker's chain"),
 ];
 if (nameProblems.length > 0) fail(`the minified scripts share names:\n${nameProblems.join('\n')}`);
 

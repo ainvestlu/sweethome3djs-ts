@@ -3,9 +3,9 @@
 //    (readActionProperties, RA:117-156), the properties' keys and getOptionalString (RA:162-178), and `SwingTools.java` (cited ST:<line>) for getLocalizedLabelText (ST:382-407): the
 //    label rule is OpenJDK 21's, the rows of tests/unit/fixtures/page/resource-action/java-output.txt (its "#" lines are the program and the command that regenerates it);
 //  - the JavaScript at the base, `git show 9915b72:sh3djs/src/ResourceAction.js` (cited JS:<line>), for what has no Java original: the values of an icon (a URL text) and of an accelerator and a
-//    mnemonic (their text) where Java stores an ImageIcon, a KeyStroke and an Integer (JS:89-113), getURL (JS:160-166), actionPerformed with a controller (JS:188-195).
+//    mnemonic (their text) where Java stores an ImageIcon, a KeyStroke and an Integer (JS:89-113), getURL (JS:178-184), actionPerformed with a controller (JS:192-198).
 // Numbered defects (docs/FORK.md): with no default language (navigator.language of three letters, `Locales.getDefault()` null) the base threw a TypeError from getLocalizedLabelText, which
-// getOptionalString swallowed, so every name of every action was null (JS:149-155: defect 639); a language of three letters that begins with zh, ja, ko or uk (kok_IN) lost a bracketed
+// getOptionalString swallowed, so every name of every action was null (JS:153-155: defect 639); a language of three letters that begins with zh, ja, ko or uk (kok_IN) lost a bracketed
 // letter, where Java compares the whole language (ST:388-393: defect 640).
 // Ours, not the base's (rulings P3b-T6-n, docs/REFACTOR.md): the unreachable shift of the arguments when `enabled` is omitted and the listener's `resourceAction == null` branch are gone.
 import test from 'node:test';
@@ -198,7 +198,7 @@ test('with no default language (a browser language of three letters) the text st
   withoutDefaultLanguage(() => assert.equal(ResourceAction.getLocalizedLabelText(preferences, 'F', 'k'), 'Save(S)'));
 });
 
-test('with no default language the actions keep their names (defect 639; the base\'s TypeError was swallowed by getOptionalString, JS:129-141, so every Name was null)', () => {
+test('with no default language the actions keep their names (defect 639; the base\'s TypeError was swallowed by getOptionalString, JS:127-140, so every Name was null)', () => {
   const preferences = preferencesOf(SAVE);
   withoutDefaultLanguage(() => {
     const action = new ResourceAction(preferences, 'HomePane', 'SAVE');
@@ -206,7 +206,7 @@ test('with no default language the actions keep their names (defect 639; the bas
   });
 });
 
-test('the parameters of a label go to the preferences as one array, and none as one undefined (JS:146, UserPreferences.js:324-337)', () => {
+test('the parameters of a label go to the preferences as one array, and none as one undefined (JS:152, UserPreferences.js:324-337)', () => {
   const preferences = preferencesOf({ key: 'x' });
   ResourceAction.getLocalizedLabelText(preferences, 'Family', 'key', ['a', 'b']);
   ResourceAction.getLocalizedLabelText(preferences, 'Family', 'key');
@@ -214,7 +214,7 @@ test('the parameters of a label go to the preferences as one array, and none as 
   assert.throws(() => ResourceAction.getLocalizedLabelText(preferencesOf({}), 'Family', 'missing'), (error) => error instanceof page.IllegalArgumentError);
 });
 
-test('getURL gives the script folder before a relative URL, an absolute one as it is, and null for no value (JS:160-166); a value that is not a text is a TypeError, as the base\'s indexOf', () => {
+test('getURL gives the script folder before a relative URL, an absolute one as it is, and null for no value (JS:178-184); a value that is not a text is a TypeError, as the base\'s indexOf', () => {
   setLinux();
   const action = new ResourceAction(preferencesOf({ ...SAVE, 'SAVE.ToolBarIcon': 'https://example.test/big.svg' }), 'HomePane', 'SAVE');
   assert.equal(action.getURL('SmallIcon'), `${SCRIPT_FOLDER}resources/actions/save.svg`);
@@ -223,7 +223,7 @@ test('getURL gives the script folder before a relative URL, an absolute one as i
   assert.throws(() => action.getURL('Visible'), (error) => error.name === 'TypeError');
 });
 
-test('actionPerformed calls the method of the controller named by controllerMethod, on the controller, with the parameters, and gives its result (JS:188-195)', () => {
+test('actionPerformed calls the method of the controller named by controllerMethod, on the controller, with the parameters, and gives its result (JS:192-198)', () => {
   const calls = [];
   const controller = { open(...args) { calls.push([this === controller, args]); return 'done'; }, close() { calls.push(['close', arguments.length]); } };
   const preferences = preferencesOf(SAVE);
@@ -232,7 +232,7 @@ test('actionPerformed calls the method of the controller named by controllerMeth
   assert.deepEqual(calls, [[true, [1, 'two']], ['close', 0]]);
 });
 
-test('actionPerformed with no controller or no method throws an UnsupportedOperationError (RA:184-186), and a controller without that method a TypeError (JS:189)', () => {
+test('actionPerformed with no controller or no method throws an UnsupportedOperationError (RA:184-186), and a controller without that method a TypeError (JS:194)', () => {
   const preferences = preferencesOf(SAVE);
   const unsupported = (error) => javaClassOf(error) === 'java.lang.UnsupportedOperationException';
   assert.throws(() => new ResourceAction(preferences, 'HomePane', 'SAVE').actionPerformed(), unsupported);
