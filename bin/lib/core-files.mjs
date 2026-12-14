@@ -14,7 +14,8 @@ export const LIST_PATH = 'sh3djs/strict-files.json';
 export const PROJECTS = [
   { name: 'bridges', config: 'sh3djs/tsconfig.bridges.json', references: [], script: 'core.min.js', outFile: 'Bridges.js' },
   { name: 'zip', config: 'sh3djs/tsconfig.zip.json', references: [], script: 'zip.min.js', outFile: 'Zip.js' },
-  { name: 'logic', config: 'sh3djs/tsconfig.logic.json', references: ['bridges', 'zip'], script: 'sweethome3d.min.js', outFile: 'SweetHome3D.js' },
+  { name: 'recorder', config: 'sh3djs/tsconfig.recorder.json', references: ['bridges', 'zip'], script: 'recorderworker.min.js', outFile: 'Recorder.js' },
+  { name: 'logic', config: 'sh3djs/tsconfig.logic.json', references: ['bridges', 'zip', 'recorder'], script: 'sweethome3d.min.js', outFile: 'SweetHome3D.js' },
 ];
 
 const isSource = (f) => f.endsWith('.ts') && !f.endsWith('.d.ts');

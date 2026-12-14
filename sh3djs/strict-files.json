@@ -222,5 +222,10 @@
   "sh3djs/src/core/viewcontroller/View3D.ts",
   "sh3djs/src/core/viewcontroller/ViewFactory.ts",
   "sh3djs/src/core/viewcontroller/WallController.ts",
-  "sh3djs/src/core/viewcontroller/WizardController.ts"
+  "sh3djs/src/core/viewcontroller/WizardController.ts",
+  "sh3djs/src/recorder/HomeURLContent.ts",
+  "sh3djs/src/recorder/OperatingSystem.ts",
+  "sh3djs/src/recorder/SimpleURLContent.ts",
+  "sh3djs/src/recorder/URLContent.ts",
+  "sh3djs/src/recorder/ZIPTools.ts"
 ]

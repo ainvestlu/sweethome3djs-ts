@@ -26,7 +26,8 @@ test('the table holds the projects in build order, each with its config, referen
   assert.deepEqual(PROJECTS.map((p) => [p.name, p.config, p.references, p.script, p.outFile]), [
     ['bridges', 'sh3djs/tsconfig.bridges.json', [], 'core.min.js', 'Bridges.js'],
     ['zip', 'sh3djs/tsconfig.zip.json', [], 'zip.min.js', 'Zip.js'],
-    ['logic', 'sh3djs/tsconfig.logic.json', ['bridges', 'zip'], 'sweethome3d.min.js', 'SweetHome3D.js']]);
+    ['recorder', 'sh3djs/tsconfig.recorder.json', ['bridges', 'zip'], 'recorderworker.min.js', 'Recorder.js'],
+    ['logic', 'sh3djs/tsconfig.logic.json', ['bridges', 'zip', 'recorder'], 'sweethome3d.min.js', 'SweetHome3D.js']]);
   for (const p of PROJECTS) {
     assert.ok(existsSync(join(ROOT, p.config)), p.config);
     assert.ok(existsSync(join(ROOT, 'sh3djs/dist/lib', p.script)), p.script);
@@ -92,6 +93,19 @@ test('the repository: the zip files are the zip project\'s alone, and the logic 
   // every file is in one project
   const paths = projectFiles(ROOT).map((f) => f.path);
   assert.equal(new Set(paths).size, paths.length);
+});
+
+test('the repository: the recorder project holds the five recorder files (and the declarations of the local contents it reads), reads the bridges and the zip library, and the logic program holds it once, after the zip files and before the core', () => {
+  const recorder = projectFiles(ROOT).filter((f) => f.project === 'recorder').map((f) => f.path);
+  assert.deepEqual(recorder, ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools'].map((n) => `sh3djs/src/recorder/${n}.ts`));
+  assert.deepEqual(programFiles(ROOT, 'recorder').filter((p) => p.endsWith('.d.ts')), ['sh3djs/src/types/es-floor.d.ts', 'sh3djs/src/recorder/local-contents.d.ts']);
+  const program = programFiles(ROOT, 'recorder');
+  assert.ok(program.indexOf('sh3djs/src/bridges/CurrencyFormat.ts') < program.indexOf('sh3djs/src/core/lib/zip/ZipException.ts'));
+  assert.ok(program.indexOf('sh3djs/src/core/lib/zip/ZipWriter.ts') < program.indexOf('sh3djs/src/recorder/URLContent.ts'));
+  const logic = programFiles(ROOT, 'logic');
+  for (const f of recorder) assert.equal(logic.filter((p) => p === f).length, 1, f);
+  assert.ok(logic.indexOf('sh3djs/src/core/lib/zip/ZipWriter.ts') < logic.indexOf('sh3djs/src/recorder/URLContent.ts'));
+  assert.ok(logic.indexOf('sh3djs/src/recorder/ZIPTools.ts') < logic.indexOf('sh3djs/src/core/model/Wall.ts'));
 });
 
 test('coreFilesOnDisk lists the .ts files under sh3djs/src/core, types/ and declaration files excluded, sorted, whatever a config lists; none without the folder', () => {

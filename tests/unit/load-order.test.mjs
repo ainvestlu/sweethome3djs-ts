@@ -74,7 +74,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
     // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
     mkdirSync(join(tmp, 'sh3djs/src/bridges'), { recursive: true });
-    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
+    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges' && name !== 'recorder')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
     copyFileSync(join(root, 'sh3djs/src/bridges/Errors.ts'), join(tmp, 'sh3djs/src/bridges/Errors.ts'));
     const bridgesConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: files.map((f) => `src/bridges/${f}`) }));
     bridgesConfig(['Errors.ts']);
@@ -83,6 +83,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'sh3djs/src/zip'), { recursive: true });
     const zipConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.zip.json'), JSON.stringify({ files: files.map((f) => `src/zip/${f}`) }));
     zipConfig([]);
+    // the recorder project: its files, planted by the cases below
+    mkdirSync(join(tmp, 'sh3djs/src/recorder'), { recursive: true });
+    const recorderConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.recorder.json'), JSON.stringify({ files: files.map((f) => `src/recorder/${f}`) }));
+    recorderConfig([]);
     mkdirSync(join(tmp, 'dev'));
     const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
     writeFileSync(join(tmp, 'dev/index.html'), page);
@@ -91,6 +95,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     // what bin/lib/compile-projects.mjs writes: one script per project
     mkdirSync(join(tmp, 'compiled'));
     writeFileSync(join(tmp, 'compiled/Zip.js'), 'var z = 1;\n');
+    writeFileSync(join(tmp, 'compiled/Recorder.js'), 'var rec = 1;\n');
     writeFileSync(join(tmp, 'compiled/Bridges.js'), 'var bridged = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);
@@ -156,6 +161,29 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
     // a zip.min.js the page does not load is not the check's to judge; one the check does not know stops the build, as any script
     zipConfig([]);
+    bridgesConfig(['Errors.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    // recorderworker.min.js: each file of the recorder project is its own part (P3b-G), and the worker's chain refuses one that reads a bridge at load
+    writeFileSync(join(tmp, 'sh3djs/src/recorder/Early.ts'), 'namespace RecEarly {\n    export const x: number = RecLater.y;\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/recorder/Later.ts'), 'namespace RecLater {\n    export const y: number = 1;\n}\n');
+    recorderConfig(['Early.ts', 'Later.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/recorder\/Early\.ts:\d+: RecLater is used while loading but sh3djs\/src\/recorder\/Later\.ts defines it later in the bundle/);
+    recorderConfig(['Later.ts', 'Early.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    // the compiled recorder project comes first in recorderworker.min.js, then URLContent.js (the local contents) and HomeRecorder.js
+    const worker = readFileSync(join(tmp, 'sh3djs/dist/lib/recorderworker.min.js'), 'utf8');
+    assert.match(worker.split('\n').slice(0, 19).join('\n'), /recorderworker\.min\.js {2}version 7\.5\.2/);
+    assert.ok(worker.indexOf('var rec=1;') > 0 && worker.indexOf('var rec=1;') < worker.indexOf('function LocalURLContent') && worker.indexOf('function LocalURLContent') < worker.indexOf('function HomeRecorder'));
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Locales.ts'), 'namespace Locales {\n    export const y: number = 1;\n}\n');
+    bridgesConfig(['Errors.ts', 'Locales.ts']);
+    writeFileSync(join(tmp, 'sh3djs/src/recorder/Reads.ts'), 'namespace RecReads {\n    export const x: number = Locales.y;\n}\n');
+    recorderConfig(['Reads.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/recorder\/Reads\.ts:\d+: Locales is used while loading but sh3djs\/src\/bridges\/Locales\.ts defines it and the worker's chain/);
+    recorderConfig([]);
     bridgesConfig(['Errors.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
     // zip.min.js is the compiled zip project alone, minified, under the licence header the application's bundles have

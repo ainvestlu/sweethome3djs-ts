@@ -14,6 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 // The sha256 of the zip project's compiled script: what the worker's own build (the former tsconfig.worker.json) wrote at the base of plan 3b,
 // 9114070, but for one comment line that item 82 removed from ZipException.ts ("Object.setPrototypeOf is ES2015: ...", with the cast it explained):
 // the base's own was 726da8e93e99a6d99cf77b1786c2691810d0c94709e714be9485dbb4afc2c8d7. Its minified form, dist/lib/zip.min.js, is the base's byte for byte.
+// Both pins change whenever a zip source changes (any edit of a file of tsconfig.zip.json, a comment included): update them in that commit, after checking the diff of Zip.js is the intended one.
 const ZIP_JS_SHA256 = '9916a6571ef0978c3947a2a62f66977e28b051c99dcb21a1e714c6c4c8b74d33';
 const ZIP_MIN_JS_SHA256 = '56ed9795055a6477482367e10a9fc650a1d62596536768e330bc7c462efaf361';
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -28,20 +29,23 @@ test('compileProjects writes one script per project, in build order, each from i
     const options = { target: 'ES5', outFile: '.tsc-out/x.js', types: [], composite: true, declaration: true, strict: true, alwaysStrict: false, newLine: 'LF' };
     put('sh3djs/src/bridges/B.ts', 'class Bridge {\n    public static readonly N: number = 1;\n}\n');
     put('sh3djs/src/core/lib/zip/Z.ts', 'class ZipThing {\n    public static readonly N: number = 2;\n}\n');
-    put('sh3djs/src/core/model/L.ts', 'var sum: number = Bridge.N + ZipThing.N;\nclass Local extends Bridge {}\n');
+    put('sh3djs/src/recorder/R.ts', 'var recorded: number = Bridge.N + ZipThing.N;\n');
+    put('sh3djs/src/core/model/L.ts', 'var sum: number = Bridge.N + ZipThing.N + recorded;\nclass Local extends Bridge {}\n');
     put('sh3djs/tsconfig.bridges.json', JSON.stringify({ compilerOptions: options, files: ['src/bridges/B.ts'] }));
     put('sh3djs/tsconfig.zip.json', JSON.stringify({ compilerOptions: options, files: ['src/core/lib/zip/Z.ts'] }));
-    put('sh3djs/tsconfig.logic.json', JSON.stringify({ compilerOptions: { target: 'ES5', types: [], newLine: 'LF' }, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }],
+    put('sh3djs/tsconfig.recorder.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }], files: ['src/recorder/R.ts'] }));
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ compilerOptions: { target: 'ES5', types: [], newLine: 'LF' }, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }],
       files: ['src/core/model/L.ts'] }));
     const out = join(root, 'out');
     const compiled = compileProjects(out, { root });
-    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'logic']);
-    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'SweetHome3D.js')]);
+    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic']);
+    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js')]);
     const text = (name) => readFileSync(compiled[name], 'utf8');
     assert.match(text('bridges'), /var Bridge = /);
     assert.match(text('zip'), /var ZipThing = /);
-    assert.doesNotMatch(text('logic'), /var (Bridge|ZipThing) = /);
-    assert.match(text('logic'), /var sum = Bridge\.N \+ ZipThing\.N;/);
+    assert.match(text('recorder'), /var recorded = Bridge\.N \+ ZipThing\.N;/);
+    assert.doesNotMatch(text('logic'), /var (Bridge|ZipThing|recorded) = /);
+    assert.match(text('logic'), /var sum = Bridge\.N \+ ZipThing\.N \+ recorded;/);
     // a source map beside each script when asked for
     const mapped = compileProjects(join(root, 'mapped'), { root, sourceMap: true });
     for (const file of Object.values(mapped)) assert.match(readFileSync(file, 'utf8'), /\/\/# sourceMappingURL=/);
@@ -56,7 +60,7 @@ test('the zip project compiles to what the zip files were in the worker\'s own b
   assert.equal(sha256(join(ROOT, 'sh3djs/dist/lib/zip.min.js')), ZIP_MIN_JS_SHA256);
   // the core's script no longer holds it, and the helper tsc emits for `extends` is in both scripts, once each
   assert.doesNotMatch(readFileSync(compiledOf('logic'), 'utf8'), /var (ZipArchive|ZipWriter|ZipException|Inflater|Deflater) = /);
-  for (const name of ['zip', 'logic']) assert.equal(readFileSync(compiledOf(name), 'utf8').match(/^var __extends = /gm).length, 1, name);
+  for (const name of ['zip', 'recorder', 'logic']) assert.equal(readFileSync(compiledOf(name), 'utf8').match(/^var __extends = /gm).length, 1, name);
   // no script starts a "use strict" body: the projects compile strict with alwaysStrict false (P1-C)
-  for (const name of ['bridges', 'zip', 'logic']) assert.doesNotMatch(readFileSync(compiledOf(name), 'utf8'), /^\s*["']use strict["']/, name);
+  for (const name of ['bridges', 'zip', 'recorder', 'logic']) assert.doesNotMatch(readFileSync(compiledOf(name), 'utf8'), /^\s*["']use strict["']/, name);
 });

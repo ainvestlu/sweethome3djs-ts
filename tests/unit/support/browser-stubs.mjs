@@ -11,8 +11,19 @@
 //   'XMLHttpRequest' tests/unit/core/DefaultUserPreferences.test.mjs: the synchronous GET that CoreTools.loadJSON sends for
 //                   the JSON resources (localization, furniture and textures catalogues). The stub answers from the files of
 //                   sh3djs/resources/ the request names under the folder ZIPTools.getScriptFolder() gives when the page has no
-//                   <script> tag (https://www.sweethome3d.com/libjs/, URLContent.js), 404 for any other URL, and records each
+//                   <script> tag (https://www.sweethome3d.com/libjs/, ZIPTools.ts), 404 for any other URL, and records each
 //                   URL in `requests`. No asynchronous request: it throws, so a test cannot depend on one by mistake.
+//   'asyncXMLHttpRequest' tests/unit/page/ZIPTools.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: the asynchronous GET of
+//                   ZIPTools.getZIP with responseType "arraybuffer". The stub answers from `xhr.files` (a Map of URL to bytes; 200 and an ArrayBuffer of the
+//                   page, any other URL 404 and the ArrayBuffer of a short text, as the browser gives the body of an error page) and delivers each request when
+//                   the test calls `xhr.flush()`, with the events the browser fires (readystatechange 2 and 3, progress for a file, readystatechange 4, load, loadend); `abort()` fires
+//                   readystatechange 4, abort and loadend at once with status 0 and a null response, then goes back to state 0. `xhr.created` holds every
+//                   request made. A synchronous request throws: the sync path of ZIPTools has no browser answer a stub can fake faithfully
+//   'navigator'     tests/unit/page/OperatingSystem.test.mjs: `navigator.platform` and `navigator.userAgent`, which OperatingSystem reads; a test sets them
+//                   on the page's navigator. The browser has both always, as strings (HTML Standard, NavigatorID)
+//   'document'      tests/unit/page/URLContent.test.mjs and ZIPTools.test.mjs: `document.getElementsByTagName("script")` (the one call URLContent.getURL and
+//                   ZIPTools.getScriptFolder make) answering the scripts of dev/index.html under SCRIPTS_ORIGIN, each with its `src` as the browser gives it (an
+//                   absolute URL, "" for a script without a src); `documentMode` is absent, as in every browser but Internet Explorer
 //   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
@@ -34,8 +45,12 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const SH3DJS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs');
-// The folder of the scripts when there is no document (ZIPTools.getScriptFolder, sh3djs/src/URLContent.js:1107-1128)
+// The folder of the scripts when there is no document (ZIPTools.getScriptFolder, sh3djs/src/recorder/ZIPTools.ts)
 export const SCRIPT_FOLDER = 'https://www.sweethome3d.com/libjs/';
+// The origin the page of the e2e suite is served from (tests/e2e/support/constants.ts DEV_PORT): the scripts of the 'document' stub, and what the fidelity cases compare
+export const SCRIPTS_ORIGIN = 'http://127.0.0.1:8295';
+// What Chromium answers for navigator.userAgent, in the form of its headless build: only a string whose shape matters to OperatingSystem (it looks for "Edge/")
+const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/0.0.0.0 Safari/537.36';
 // The folder the request's path (after SCRIPT_FOLDER + 'resources/') is read from: sh3djs/resources/, what
 // bin/build copies into the page's lib/resources/
 const FILES_ROOT = path.join(SH3DJS, 'resources');
@@ -71,6 +86,111 @@ function resourceRequestClass(requests) {
   };
 }
 
+// The src of every <script> tag of an HTML text, in order, outside comments, as the browser's `script.src` gives it: the absolute URL under `origin`, "" for a tag with no src
+function scriptSources(html, origin) {
+  return Array.from(html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b([^>]*)>/gi), (match) => {
+    const src = /\bsrc\s*=\s*["']([^"']*)["']/i.exec(match[1]);
+    return { src: src === null ? '' : new URL(src[1], `${origin}/`).href };
+  });
+}
+
+// A fresh asynchronous XMLHttpRequest class and the `xhr` control object of a page (see the 'asyncXMLHttpRequest' stub)
+function asyncRequestClass(context) {
+  const toPage = (bytes) => {
+    const copy = new (vm.runInContext('Uint8Array', context))(bytes.length);
+    copy.set(bytes);
+    return copy.buffer;
+  };
+  const xhr = {
+    files: new Map(),
+    created: [],
+    pending: [],
+    flush() {
+      for (const request of xhr.pending.splice(0)) {
+        request.deliver();
+      }
+    },
+  };
+  class AsyncXMLHttpRequest {
+    static DONE = 4;
+
+    constructor() {
+      this.readyState = 0;
+      this.status = 0;
+      this.response = null;
+      this.responseType = '';
+      this.withCredentials = false;
+      this.listeners = {};
+      xhr.created.push(this);
+    }
+
+    open(method, url, async) {
+      if (async === false) {
+        throw new Error('stub XMLHttpRequest: only asynchronous requests are supported');
+      }
+      this.method = method;
+      this.url = url;
+      this.async = true;
+      this.setState(1);
+    }
+
+    overrideMimeType(mime) {
+      this.mime = mime;
+    }
+
+    addEventListener(type, listener) {
+      (this.listeners[type] ??= []).push(listener);
+    }
+
+    send() {
+      xhr.pending.push(this);
+    }
+
+    abort() {
+      const index = xhr.pending.indexOf(this);
+      if (index >= 0) {
+        xhr.pending.splice(index, 1);
+        this.response = null;
+        this.status = 0;
+        this.setState(4);
+        this.fire('abort');
+        this.fire('loadend');
+      }
+      this.readyState = 0;
+    }
+
+    // The browser's answer to the request: the file, or a 404 whose body is a short text
+    deliver() {
+      const bytes = xhr.files.get(this.url);
+      const body = bytes === undefined ? Buffer.from('Not Found') : bytes;
+      this.status = bytes === undefined ? 404 : 200;
+      this.setState(2);
+      this.setState(3);
+      this.response = toPage(body);
+      // Chromium reports the whole body of a file in a last progress event before readystatechange 4, and none for the body of a 404 (measured by the fidelity case)
+      if (bytes !== undefined) {
+        this.fire('progress', { lengthComputable: true, loaded: body.length, total: body.length });
+      }
+      this.setState(4);
+      this.fire('load');
+      this.fire('loadend');
+    }
+
+    setState(state) {
+      this.readyState = state;
+      this.fire('readystatechange');
+    }
+
+    fire(type, fields = {}) {
+      for (const listener of this.listeners[type] ?? []) {
+        listener({ type, target: this, ...fields });
+      }
+    }
+  }
+  context.xhr = xhr;
+  return AsyncXMLHttpRequest;
+}
+
 function storage() {
   const values = new Map();
   return {
@@ -93,6 +213,16 @@ function seededRandomUUID() {
 const STUBS = {
   XMLHttpRequest(context) {
     context.XMLHttpRequest = resourceRequestClass([]);
+  },
+  asyncXMLHttpRequest(context) {
+    context.XMLHttpRequest = asyncRequestClass(context);
+  },
+  navigator(context) {
+    context.navigator = { platform: 'Linux x86_64', userAgent: USER_AGENT };
+  },
+  document(context) {
+    const scripts = scriptSources(fs.readFileSync(path.join(SH3DJS, '..', 'dev', 'index.html'), 'utf8'), SCRIPTS_ORIGIN);
+    context.document = { getElementsByTagName: (name) => (name === 'script' ? scripts : []) };
   },
   localStorage(context) {
     context.localStorage = storage();
@@ -128,7 +258,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'localStorage', 'setTimeout', 'crypto', 'clock'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'localStorage', 'setTimeout', 'crypto', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global
