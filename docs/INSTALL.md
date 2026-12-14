@@ -27,7 +27,7 @@ Time on this machine: about 4 s. If a build fails half way, restore the committe
 
 What it does:
 
-1. `node bin/lib/compile-projects.mjs <scratch>`: the bridges project (`sh3djs/tsconfig.bridges.json`, into `Bridges.js`), then the logic project (`sh3djs/tsconfig.logic.json`: the core,
+1. `node bin/lib/compile-projects.mjs <scratch>`: each project of the table `PROJECTS` of `bin/lib/core-files.mjs`, in order: the bridges project (`sh3djs/tsconfig.bridges.json`, into `Bridges.js`), the zip library (`sh3djs/tsconfig.zip.json`, into `Zip.js`), then the logic project (`sh3djs/tsconfig.logic.json`: the core,
    then the converted page files, in the order the config lists its files; into `SweetHome3D.js`), global scripts, no modules. The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
@@ -37,7 +37,7 @@ What it does:
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
 `sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`,
-`triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`; the recorder's web worker also imports `zip.min.js`, the zip library alone),
+`zip.min.js` (the zip library alone, which the recorder's web worker imports too), `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`),
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
 `licenses/`. No PHP and no HTML.
 

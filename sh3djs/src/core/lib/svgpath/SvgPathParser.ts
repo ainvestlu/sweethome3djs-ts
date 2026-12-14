@@ -15,8 +15,7 @@ class SvgPathParseException extends Error {
     // after super(...), instanceof SvgPathParseException is lost (docs/FORK.md, "Defects fixed after the conversion").
     public constructor(message: string) {
         super(message);
-        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
-        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
+        Object.setPrototypeOf(this, new.target.prototype);
     }
 }
 

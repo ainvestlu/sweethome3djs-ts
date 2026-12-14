@@ -63,6 +63,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseJavaSource } from 'java-parser';
 import { testFileDigests } from './test-files.mjs';
+import { PROJECTS } from './core-files.mjs';
 
 const ts = createRequire(import.meta.url)('typescript');
 // how far the audit follows an argument (a local's initializer, a receiver's field, a call's result) before it gives up
@@ -3076,11 +3077,17 @@ export function scriptSources({ tree = ROOT, at = null, repo = gitDir } = {}) {
   const read = at ? (p) => git(['show', `${at}:${p}`], repo) : (p) => readFileSync(join(tree, p), 'utf8');
   const list = at ? (dir) => git(['ls-tree', '--name-only', `${at}:${dir}`], repo).split('\n').filter(Boolean)
     : (dir) => readdirSync(join(tree, dir));
-  // the logic project's config was sh3djs/tsconfig.core.json before the page-code wave (P1-T1): a commit before the rename has the old name
-  const tsconfig = JSON.parse(read(list('sh3djs').includes('tsconfig.logic.json') ? 'sh3djs/tsconfig.logic.json' : 'sh3djs/tsconfig.core.json'));
-  // the bridges project (page-code wave, plan 3) is compiled first, and its ES floor declarations are listed by both projects: a commit before it has no such config
-  const bridges = list('sh3djs').includes('tsconfig.bridges.json') ? JSON.parse(read('sh3djs/tsconfig.bridges.json')).files : [];
-  const tsFiles = [...new Set([...bridges, ...tsconfig.files])].map((f) => ({ path: 'sh3djs/' + f, text: read('sh3djs/' + f) }));
+  // every project of the table PROJECTS (core-files.mjs), in build order, its files read where the config exists (a commit before a project has no such
+  // config; the logic project's config was sh3djs/tsconfig.core.json before the page-code wave, P1-T1: a commit before the rename has the old name).
+  // The ES floor declarations are listed by every project: once
+  const configs = list('sh3djs');
+  const projectConfig = (project) => {
+    const name = project.config.slice('sh3djs/'.length);
+    if (configs.includes(name)) return name;
+    return project.name === 'logic' && configs.includes('tsconfig.core.json') ? 'tsconfig.core.json' : null;
+  };
+  const listed = PROJECTS.map(projectConfig).filter((name) => name !== null).flatMap((name) => JSON.parse(read(`sh3djs/${name}`)).files);
+  const tsFiles = [...new Set(listed)].map((f) => ({ path: 'sh3djs/' + f, text: read('sh3djs/' + f) }));
   const js = list('sh3djs/src').filter((f) => f.endsWith('.js')).sort().map((f) => ({ path: 'sh3djs/src/' + f, text: read('sh3djs/src/' + f) }));
   // the hand-written files the build ships: those bin/lib/build-dist.mjs names
   const buildDist = read('bin/lib/build-dist.mjs');

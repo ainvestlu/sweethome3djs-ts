@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { COMPILED_CORE, loadCore } from '../support/core.mjs';
+import { COMPILED_CORE, compiledOf, loadCore } from '../support/core.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -37,9 +37,11 @@ function regularExpressionLiterals(file) {
 }
 
 test('the core holds no regular expression literal an ES5 engine cannot parse: flags g, i, m only, no \\p{...} (TYPING.md)', () => {
-  for (const file of ['sh3djs/dist/lib/core.min.js', COMPILED_CORE]) {
+  // [script, whether it holds a literal at all]: the zip library holds none, it needs only the bytes it is given
+  const scripts = [['sh3djs/dist/lib/core.min.js', true], ['sh3djs/dist/lib/zip.min.js', false], [compiledOf('bridges'), true], [compiledOf('zip'), false], [COMPILED_CORE, true]];
+  for (const [file, holdsLiterals] of scripts) {
     const literals = regularExpressionLiterals(file);
-    assert.ok(literals.length > 0, `${file}: its literals are found`);
+    if (holdsLiterals) assert.ok(literals.length > 0, `${file}: its literals are found`);
     const beyondES5 = literals.filter(([, text]) => !/\/[gim]*$/.test(text) || /\\[pP]\{/.test(text));
     assert.deepEqual(beyondES5, [], `${file}: literals beyond ES5`);
   }
@@ -50,6 +52,8 @@ test('the core holds no regular expression literal an ES5 engine cannot parse: f
 test('without BigInt (ES2020) the core loads, and Float.toString of a float its fast path declines, Float.parseFloat and the Integer and Long parses fail at their first call', () => {
   const page = loadCore({ prepare: (context) => vm.runInContext('delete globalThis.BigInt', context) });
   assert.equal(vm.runInContext('typeof BigInt', page), 'undefined');
+  // every script of the page loaded, the zip library's (zip.min.js) included
+  assert.equal(vm.runInContext('typeof ZipArchive + typeof ZipWriter', page), 'functionfunction');
   const { Floats, Ints, Longs } = page;
   // 2 has a significand that is a power of two: its decimal comes from the exact arithmetic, on BigInts
   for (const call of [() => Floats.toString(2), () => Floats.parseFloat('1.5'), () => Ints.parseInt('12'),
@@ -85,6 +89,7 @@ test('with a RegExp that refuses \\p{...} (before ES2018) the core loads, and a 
     })()`, context),
   });
   assert.throws(() => vm.runInContext('new RegExp("^\\\\p{Nd}$", "u")', page), { name: 'SyntaxError' });
+  assert.equal(vm.runInContext('typeof ZipArchive + typeof ZipWriter', page), 'functionfunction');
   const { Ints } = page;
   const { BigDecimal } = page;
   // ASCII digits are read before the Unicode test

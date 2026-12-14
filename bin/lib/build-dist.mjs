@@ -1,10 +1,10 @@
 // bin/lib/build-dist.mjs: writes sh3djs/dist/ (committed) from the compiled core and the committed sources. Run by bin/build.
 //
-// Usage: node bin/lib/build-dist.mjs <Bridges.js> <SweetHome3D.js> <zip.js> <scratch dir>
-//   <Bridges.js>      the bridges compiled by tsc (sh3djs/tsconfig.bridges.json), a build intermediate outside the repo: dist/lib/core.min.js
-//                     is these, minified
-//   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.logic.json, which references the bridges project), likewise
-//   <zip.js>          the zip library alone compiled by tsc (sh3djs/tsconfig.worker.json), likewise: dist/lib/zip.min.js
+// Usage: node bin/lib/build-dist.mjs <compiled dir> <scratch dir>
+//   <compiled dir>    what bin/lib/compile-projects.mjs wrote (a build intermediate outside the repo), one script per project of the table
+//                     PROJECTS of core-files.mjs: Bridges.js (sh3djs/tsconfig.bridges.json: dist/lib/core.min.js is these, minified), Zip.js
+//                     (tsconfig.zip.json: dist/lib/zip.min.js) and SweetHome3D.js (tsconfig.logic.json, which references the bridges project:
+//                     the first part of dist/lib/sweethome3d.min.js)
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
 // It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
@@ -21,8 +21,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { programFiles } from './core-files.mjs';
-import { loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
+import { PROJECTS, programFiles } from './core-files.mjs';
+import { chainProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -41,16 +41,22 @@ const APPLICATION_SOURCES = [
 ];
 // The home recorder's web worker, in order (recorderWorkerConcat)
 const RECORDER_WORKER_SOURCES = ['URLContent.js', 'HomeRecorder.js'];
+// The scripts the worker imports, in order (HomeRecorder.js builds its `importScripts`): a context of its own, without core.min.js
+const WORKER_SCRIPTS = ['lib/zip.min.js', 'lib/recorderworker.min.js'];
 
 function fail(message) {
   console.error(`build-dist: ${message}`);
   process.exit(1);
 }
 
-const [bridgesPath, corePath, zipPath, scratch] = process.argv.slice(2);
-if (!bridgesPath || !corePath || !zipPath || !scratch || process.argv.length !== 6) {
-  fail('usage: node bin/lib/build-dist.mjs <Bridges.js> <SweetHome3D.js> <zip.js> <scratch dir>');
+const [compiledDir, scratch] = process.argv.slice(2);
+if (!compiledDir || !scratch || process.argv.length !== 4) {
+  fail('usage: node bin/lib/build-dist.mjs <compiled dir> <scratch dir>');
 }
+const compiledPath = (name) => path.join(compiledDir, PROJECTS.find((p) => p.name === name).outFile);
+const bridgesPath = compiledPath('bridges');
+const zipPath = compiledPath('zip');
+const corePath = compiledPath('logic');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function read(file) {
@@ -174,21 +180,22 @@ write('triangulator.min.js',
 write('graphics2d.min.js',
   licenceHeader('graphics2d.js', 24, 'graphics2d.min.js'),
   minify(src('graphics2d.js'), 'src/graphics2d.js'));
-// The zip library alone (sh3djs/tsconfig.worker.json), which the recorder's worker imports before recorderworker.min.js
+// The zip library alone (sh3djs/tsconfig.zip.json), which the page loads after core.min.js and the recorder's worker imports before recorderworker.min.js
 write('zip.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'zip.min.js'),
-  minify(read(zipPath), 'zip.js (the zip library of src/core/lib/zip)'));
+  minify(read(zipPath), 'Zip.js (the zip project)'));
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
   minify(Buffer.concat(RECORDER_WORKER_SOURCES.map(src)), 'recorderworker.js (URLContent.js + HomeRecorder.js)'));
 // The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
-const bridgeFiles = programFiles(ROOT, 'bridges').filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
+const sourceFiles = (project) => programFiles(ROOT, project).filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const BUNDLE_PARTS = {
-  // each file of the bridges project is a part (carry item 78)
-  'lib/core.min.js': () => transpiledParts(ROOT, bridgeFiles),
+  // each file of the bridges and of the zip project is a part (carry item 78, P3b-G)
+  'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
+  'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
   'lib/graphics2d.min.js': () => [sourcePart('graphics2d.js')],
   'lib/recorderworker.min.js': () => RECORDER_WORKER_SOURCES.map(sourcePart),
@@ -206,6 +213,11 @@ for (const script of pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toSt
 }
 const loadOrder = loadOrderProblems(pageParts);
 if (loadOrder.length > 0) fail(`the page loads a global before its definition:\n${loadOrder.join('\n')}`);
+// The worker's chain is a page of its own: it loads the zip library and recorderworker.min.js and nothing else (HomeRecorder.js builds its importScripts)
+const workerParts = WORKER_SCRIPTS.flatMap((script) => BUNDLE_PARTS[script]());
+const workerLoad = [...loadOrderProblems(workerParts), ...chainProblems(workerParts, Object.keys(BUNDLE_PARTS).filter((s) => !WORKER_SCRIPTS.includes(s)).flatMap((s) => BUNDLE_PARTS[s]()),
+  `the worker's chain (${WORKER_SCRIPTS.join(', ')})`)];
+if (workerLoad.length > 0) fail(`the recorder's worker reads a global it does not load:\n${workerLoad.join('\n')}`);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
   minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),

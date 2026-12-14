@@ -115,6 +115,8 @@ test('--check exits 0 at the record and non-zero otherwise', () => {
     mkdirSync(join(root, 'sh3djs/src/core/types'), { recursive: true });
     writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), 'const a: any = 1;\n// @ts-expect-error\nconst b: number = "x";\n');
     writeFileSync(join(root, 'sh3djs/src/core/types/t.d.ts'), 'declare const z: any;\n');
+    // a project's files are its config's: the one project lists the model file, and not the declaration file
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/core/model/A.ts'] }));
     const run = (record) => {
       writeFileSync(join(root, 'sh3djs/typing-debt.json'), JSON.stringify(record));
       return spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });

@@ -6,7 +6,8 @@
     "newLine": "LF"
   },
   "references": [
-    { "path": "tsconfig.bridges.json" }
+    { "path": "tsconfig.bridges.json" },
+    { "path": "tsconfig.zip.json" }
   ],
   "files": [
     "src/types/es-floor.d.ts",
@@ -24,20 +25,6 @@
     "src/core/lib/xml/Attributes.ts",
     "src/core/lib/xml/DefaultHandler.ts",
     "src/core/lib/xml/XmlReader.ts",
-    "src/core/lib/zip/ZipException.ts",
-    "src/core/lib/zip/ZipLimits.ts",
-    "src/core/lib/zip/Crc32.ts",
-    "src/core/lib/zip/Utf8.ts",
-    "src/core/lib/zip/DeflateTables.ts",
-    "src/core/lib/zip/HuffmanTable.ts",
-    "src/core/lib/zip/Inflater.ts",
-    "src/core/lib/zip/ZipEntry.ts",
-    "src/core/lib/zip/ZipArchive.ts",
-    "src/core/lib/zip/BitWriter.ts",
-    "src/core/lib/zip/HuffmanCodes.ts",
-    "src/core/lib/zip/LzMatcher.ts",
-    "src/core/lib/zip/Deflater.ts",
-    "src/core/lib/zip/ZipWriter.ts",
     "src/core/lib/decimal/RoundingMode.ts",
     "src/core/lib/decimal/BigDecimal.ts",
     "src/core/lib/vecmath/mat3.ts",

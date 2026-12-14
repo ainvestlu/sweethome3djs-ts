@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { compileProjects } from './compile-projects.mjs';
+import { PROJECTS } from './core-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = path.join(ROOT, 'sh3djs', 'src');
@@ -27,7 +28,8 @@ const RESOURCES = path.join(ROOT, 'sh3djs', 'resources');
 const DEFAULT_PORT = 8295;
 const MAPPED_APART = ['URLContent.js', 'HomeRecorder.js'];
 const COMPILED_LABEL = 'compiled logic project (core + converted page files)';
-const COMPILED_BRIDGES_LABEL = 'compiled bridges project';
+// the label of a compiled project other than the logic project's, one row each (the table PROJECTS of core-files.mjs)
+const compiledLabel = (project) => `compiled ${project.name} project`;
 
 // ---------------------------------------------------------------- helpers (unit-tested: tests/unit/measure-page.test.mjs)
 
@@ -366,12 +368,12 @@ async function e2eSection(scratch, port, withNames) {
   const pw = path.join(dir, 'pw');
   const coverageDir = path.join(dir, 'coverage');
   for (const d of [runDir, path.join(runDir, 'data'), path.join(pw, 'tests', 'support'), coverageDir]) fs.mkdirSync(d, { recursive: true });
-  // 1. the unminified bundle, in a copy of the editor: the compiled bridges project, the compiled logic project then the application sources
-  const { bridges, logic: compiled } = compileProjects(dir);
+  // 1. the unminified bundle, in a copy of the editor: each compiled project in its script (the bridges, the zip library), the compiled logic project then the application sources
+  const { logic: compiled, ...others } = compileProjects(dir);
   fs.cpSync(path.join(ROOT, 'dev'), runDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'sh3djs', 'dist'), runDir, { recursive: true });
   const scripts = {
-    'lib/core.min.js': [{ name: COMPILED_BRIDGES_LABEL, text: read(bridges) }],
+    ...Object.fromEntries(PROJECTS.filter((project) => project.name !== 'logic').map((project) => [`lib/${project.script}`, [{ name: compiledLabel(project), text: read(others[project.name]) }]])),
     'lib/triangulator.min.js': [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }],
     'lib/graphics2d.min.js': [{ name: 'graphics2d.js', text: read(path.join(SRC, 'graphics2d.js')) }],
     'lib/sweethome3d.min.js': [{ name: COMPILED_LABEL, text: read(compiled) },
@@ -454,7 +456,7 @@ export default defineConfig({
       for (const fn of hit) matched.add(start + fn.start);
       total.functions += functions.length;
       total.reached += hit.length;
-      if (part.name !== COMPILED_LABEL && part.name !== COMPILED_BRIDGES_LABEL) {
+      if (part.name !== COMPILED_LABEL && !PROJECTS.some((project) => part.name === compiledLabel(project))) {
         total.pageFunctions += functions.length;
         total.pageReached += hit.length;
       }

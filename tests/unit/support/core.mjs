@@ -1,23 +1,25 @@
-// tests/unit/support/core.mjs: the unit-test harness of the editor core (sh3djs/src/core, TypeScript compiled to one global
-// script). It runs, in a Node vm context, what the page dev/index.html runs before its own inline script: the <script src>
+// tests/unit/support/core.mjs: the unit-test harness of the editor core (sh3djs/src/core, TypeScript compiled to global scripts, one per
+// project of the table PROJECTS of bin/lib/core-files.mjs). It runs, in a Node vm context, what the page dev/index.html runs before its own inline script: the <script src>
 // tags of its <head>, in their order, up to and including lib/sweethome3d.min.js, each mapped back to the sources
-// bin/build makes it from (see SOURCES; core.min.js is the compiled bridges alone).
+// bin/build makes it from (see SOURCES; core.min.js is the compiled bridges alone, zip.min.js the compiled zip library alone).
 // sweethome3d.min.js is the compiled core followed by the hand-written view sources
 // (bin/lib/build-dist.mjs, APPLICATION_SOURCES); the harness runs the compiled core, the first part of that file, and stops
 // there: the view code is not under unit test (it needs the DOM and WebGL; the e2e suite covers it). A test whose core class
 // needs one of the hand-written sources that follow (UserPreferences.js, the abstract preferences every controller takes) asks
 // for it by name (loadCore's application option), and the harness runs those files after the core, in their page order.
 //
-// The bridges and the core are compiled by tsc from sh3djs/tsconfig.bridges.json and sh3djs/tsconfig.logic.json, exactly as bin/build
+// The projects (the bridges, the zip library, the core) are compiled by tsc from their sh3djs/tsconfig.<project>.json, exactly as bin/build
 // compiles them (bin/lib/compile-projects.mjs), plus --sourceMap, into .test-build/ (git-ignored): the JavaScript is the same, with a
 // sourceMappingURL comment at its end, and each file is run under its absolute path so that c8 maps its coverage back to each .ts
-// file. .c8rc.json includes only those two compiled files: c8 then reports every .ts file of their source maps (the bridges,
-// sh3djs/src/bridges/*.ts, the core, sh3djs/src/core/**/*.ts, and the page .ts files of the logic project) and nothing else. (Including the .ts files
+// file. .c8rc.json includes only those compiled files (.test-build/*.js): c8 then reports every .ts file of their source maps (the bridges,
+// sh3djs/src/bridges/*.ts, the zip library, the core, sh3djs/src/core/**/*.ts, and the page .ts files of the logic project) and nothing else. (Including the .ts files
 // with --exclude-after-remap instead reports every one at 100 %: c8 12.0.0 tests the source map's relative paths,
 // "../sh3djs/...", against the include list, finds them outside the repo and drops all their counts.) The report goes to
 // .coverage/ (git-ignored): the text table and coverage-summary.json.
 //
-//   node tests/unit/support/core.mjs     compiles the core into .test-build/ (`npm test` does it first)
+//   node tests/unit/support/core.mjs     compiles the projects into .test-build/ (`npm test` does it first)
+//   loadWorker()                         a fresh bare global object that has run the recorder worker's scripts alone (zip.min.js, then
+//                                        recorderworker.min.js), as the worker's importScripts runs them
 //   loadCore()                           a fresh global object of the page with the libraries and the core loaded
 //   loadCore({ stubs: [...] })           the same with the named optional browser stubs of browser-stubs.mjs ('XMLHttpRequest',
 //                                        'localStorage', 'setTimeout', 'crypto', 'clock'), for the test that names them
@@ -36,30 +38,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { programFiles } from '../../../bin/lib/core-files.mjs';
+import { PROJECTS, programFiles } from '../../../bin/lib/core-files.mjs';
 import { compileProjects } from '../../../bin/lib/compile-projects.mjs';
 import { installBrowserStubs } from './browser-stubs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SH3DJS = path.join(ROOT, 'sh3djs');
-const TSCONFIGS = ['tsconfig.bridges.json', 'tsconfig.logic.json'].map((name) => path.join(SH3DJS, name));
+const TSCONFIGS = PROJECTS.map((project) => path.join(ROOT, project.config));
 const PAGE = path.join(ROOT, 'dev', 'index.html');
 const TSC = path.join(ROOT, 'node_modules', '.bin', 'tsc');
 export const TEST_BUILD = path.join(ROOT, '.test-build');
-export const COMPILED_CORE = path.join(TEST_BUILD, 'SweetHome3D.js');
-export const COMPILED_BRIDGES = path.join(TEST_BUILD, 'Bridges.js');
+// Each project's compiled script, by page script (`lib/<table's script>`): the table PROJECTS of bin/lib/core-files.mjs
+const COMPILED = new Map(PROJECTS.map((project) => [`lib/${project.script}`, path.join(TEST_BUILD, project.outFile)]));
+/** The path of the compiled script of a project of the table (`bridges`, `zip`, `logic`), in .test-build/. */
+export const compiledOf = (name) => path.join(TEST_BUILD, PROJECTS.find((project) => project.name === name).outFile);
+export const COMPILED_CORE = compiledOf('logic');
 const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
 
 // The last script of the page the harness runs: the compiled core (with the view sources, not run, after it)
 const CORE_SCRIPT = 'lib/sweethome3d.min.js';
-// The first script of the page: the compiled bridges (sh3djs/tsconfig.bridges.json), alone
-const BRIDGES_SCRIPT = 'lib/core.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
 // these sources; minifying does not change what the code does)
 export const SOURCES = {
-  // the compiled bridges alone, which loadCore() runs (BRIDGES_SCRIPT)
-  'lib/core.min.js': [],
+  // the compiled projects alone (the bridges, the zip library), which loadCore() runs; the logic project's script is CORE_SCRIPT
+  ...Object.fromEntries(PROJECTS.filter((project) => `lib/${project.script}` !== CORE_SCRIPT).map((project) => [`lib/${project.script}`, []])),
   'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/graphics2d.min.js': ['src/graphics2d.js'],
   'lib/recorderworker.min.js': ['src/URLContent.js', 'src/HomeRecorder.js'],
@@ -83,10 +86,9 @@ function fail(message) {
   throw new Error(`unit-test harness: ${message}`);
 }
 
-// The files tsc reads for the bridges and the core, in the order of the projects, absolute: the two configs, then the logic project's program
-// (the bridges project's files first)
+// The files tsc reads for the projects, absolute: the configs, then each project's program, every file once (the projects' order)
 function coreInputs() {
-  const files = programFiles(ROOT, 'logic');
+  const files = [...new Set(PROJECTS.flatMap((project) => programFiles(ROOT, project.name)))];
   if (files.length === 0) {
     fail('sh3djs/tsconfig.logic.json has no "files" list');
   }
@@ -101,7 +103,7 @@ function inputsDigest() {
   return hash.digest('hex');
 }
 
-/** Compiles the bridges and the core with source maps into .test-build/ (tsc as bin/build runs it, plus --sourceMap). */
+/** Compiles the projects of the table with source maps into .test-build/ (tsc as bin/build runs it, plus --sourceMap). */
 export function compileCore() {
   if (!fs.existsSync(TSC)) {
     fail(`${path.relative(ROOT, TSC)} is missing: run npm ci first`);
@@ -141,6 +143,57 @@ function run(context, code, filename) {
   new vm.Script(code, { filename }).runInContext(context);
 }
 
+// Runs one script of the page in the context: its compiled project (when it has one), then its hand-written sources (the core's follow in
+// `application`)
+function runScript(context, script) {
+  if (!COMPILED.has(script) && !Object.hasOwn(SOURCES, script)) {
+    fail(`dev/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
+  }
+  if (COMPILED.has(script)) {
+    run(context, fs.readFileSync(COMPILED.get(script), 'utf8'), COMPILED.get(script));
+  }
+  if (Object.hasOwn(SOURCES, script) && SOURCES[script].length > 0) {
+    const files = SOURCES[script].map((file) => path.join(SH3DJS, file));
+    const code = files.map((file) => fs.readFileSync(file, 'utf8')).join('');
+    // One file: its own path (stack traces point at it). Several: the concatenation, as the page runs it, under a relative
+    // name that c8 leaves out of the report (only absolute paths are reported)
+    run(context, code, files.length === 1 ? files[0] : `${script} (${SOURCES[script].join(' + ')})`);
+  }
+}
+
+// The scripts the recorder's worker imports (WORKER_SCRIPTS of bin/lib/build-dist.mjs, read from its text), in order
+function workerScripts() {
+  const list = fs.readFileSync(BUILD_DIST, 'utf8').match(/const WORKER_SCRIPTS = \[([^\]]*)\];/);
+  if (!list) {
+    return fail(`${path.relative(ROOT, BUILD_DIST)} has no WORKER_SCRIPTS list`);
+  }
+  return Array.from(list[1].matchAll(/'([^']+)'/g), (match) => match[1]);
+}
+
+function requireCompiled() {
+  if (![...COMPILED.values(), DIGEST].every((file) => fs.existsSync(file))) {
+    fail('the core is not compiled: run `npm test` (or `node tests/unit/support/core.mjs`)');
+  }
+  if (fs.readFileSync(DIGEST, 'utf8').trim() !== inputsDigest()) {
+    fail('the compiled core is older than its sources: run `npm test` (or `node tests/unit/support/core.mjs`)');
+  }
+}
+
+/**
+ * Returns a fresh bare global object (a vm context) in which the recorder worker's scripts have run, as the worker's `importScripts` runs
+ * them: the zip library, then recorderworker.min.js, and nothing else (no core.min.js, no browser stub). A global these scripts read
+ * while loading that only another script of the page defines is then missing, as it is in the worker.
+ * @returns {import('node:vm').Context}
+ */
+export function loadWorker() {
+  requireCompiled();
+  const context = vm.createContext({});
+  for (const script of workerScripts()) {
+    runScript(context, script);
+  }
+  return context;
+}
+
 /**
  * Returns a new global object of the page (a vm context) in which the page's libraries and the core have run, in the page's
  * order. Each call starts from scratch.
@@ -163,29 +216,12 @@ export function loadCore({ application = [], stubs = [], prepare = () => {} } = 
     }
     previous = index;
   }
-  if (!fs.existsSync(COMPILED_CORE) || !fs.existsSync(COMPILED_BRIDGES) || !fs.existsSync(DIGEST)) {
-    fail('the core is not compiled: run `npm test` (or `node tests/unit/support/core.mjs`)');
-  }
-  if (fs.readFileSync(DIGEST, 'utf8').trim() !== inputsDigest()) {
-    fail('the compiled core is older than its sources: run `npm test` (or `node tests/unit/support/core.mjs`)');
-  }
+  requireCompiled();
   const context = vm.createContext({});
   installBrowserStubs(context, stubs);
   prepare(context);
   for (const script of pageScripts()) {
-    if (script === CORE_SCRIPT) {
-      run(context, fs.readFileSync(COMPILED_CORE, 'utf8'), COMPILED_CORE);
-    } else if (script === BRIDGES_SCRIPT) {
-      run(context, fs.readFileSync(COMPILED_BRIDGES, 'utf8'), COMPILED_BRIDGES);
-    } else if (Object.hasOwn(SOURCES, script)) {
-      const files = SOURCES[script].map((file) => path.join(SH3DJS, file));
-      const code = files.map((file) => fs.readFileSync(file, 'utf8')).join('');
-      // One file: its own path (stack traces point at it). Several: the concatenation, as the page runs it, under a relative
-      // name that c8 leaves out of the report (only absolute paths are reported)
-      run(context, code, files.length === 1 ? files[0] : `${script} (${SOURCES[script].join(' + ')})`);
-    } else {
-      fail(`dev/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
-    }
+    runScript(context, script);
   }
   for (const file of application) {
     const source = path.join(SH3DJS, 'src', file);

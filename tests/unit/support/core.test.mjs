@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { SOURCES, loadCore, pageError, pageObject, pageScripts, scriptSources } from './core.mjs';
+import { PROJECTS } from '../../../bin/lib/core-files.mjs';
+import { SOURCES, loadCore, loadWorker, pageError, pageObject, pageScripts, scriptSources } from './core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -39,10 +40,11 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
       assert.ok(fs.existsSync(path.join(ROOT, 'sh3djs/lib', name)), `${name} is not at the top of sh3djs/lib`);
       continue;
     }
-    if (script === 'lib/core.min.js') {
-      // the compiled bridges alone (tsconfig.bridges.json), run by loadCore() (BRIDGES_SCRIPT)
+    const project = PROJECTS.find((p) => `lib/${p.script}` === script);
+    if (project) {
+      // a compiled project alone (tsconfig.<project>.json), which loadCore() runs from its compiled script
       assert.deepEqual(files, []);
-      assert.ok(build.includes("minify(read(bridgesPath)"), 'build-dist.mjs does not minify the compiled bridges alone into core.min.js');
+      assert.ok(build.includes(`minify(read(${project.name}Path)`), `build-dist.mjs does not minify the compiled ${project.name} project alone into ${name}`);
       assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
       continue;
     }
@@ -105,4 +107,17 @@ test('loadCore installs only the browser stubs a test names, and refuses an unkn
   page.setTimeout(() => { ran = true; }, 500);
   page.clearTimeout(1);
   assert.deepEqual([page.timers.length, page.timers[0][1], ran], [1, 500, false]);
+});
+
+test('loadWorker is a bare context that has run the worker\'s scripts alone: the zip library, the URL contents and the recorder, and nothing of the core or the bridges', () => {
+  const worker = loadWorker();
+  const typeOf = (name) => vm.runInContext(`typeof ${name}`, worker);
+  assert.deepEqual(['ZipArchive', 'ZipWriter', 'URLContent', 'ZIPTools', 'HomeRecorder'].map(typeOf), ['function', 'function', 'function', 'object', 'function']);
+  // the bridges and the core are not loaded in a worker: IllegalStateError and Floats come from core.min.js, Home from sweethome3d.min.js
+  assert.deepEqual(['IllegalStateError', 'Floats', 'Home', 'Wall', 'setTimeout', 'XMLHttpRequest'].map(typeOf), ['undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined']);
+  // each call is a context of its own
+  assert.notEqual(loadWorker(), worker);
+  assert.notEqual(vm.runInContext('ZipArchive', loadWorker()), vm.runInContext('ZipArchive', worker));
+  // the page's context holds what the worker's lacks
+  assert.equal(vm.runInContext('typeof IllegalStateError + typeof ZipArchive', loadCore()), 'functionfunction');
 });

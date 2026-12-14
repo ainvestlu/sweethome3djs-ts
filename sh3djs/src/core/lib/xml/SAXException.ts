@@ -16,8 +16,7 @@ class SAXException extends Error {
      */
     public constructor(message: string, cause?: Error) {
         super(message);
-        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
-        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
+        Object.setPrototypeOf(this, new.target.prototype);
         if (cause !== undefined) {
             this.exception = cause;
         }

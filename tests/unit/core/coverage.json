@@ -2740,8 +2740,8 @@
   },
   "sh3djs/src/core/lib/svgpath/SvgPathParser.ts": {
     "lines": {
-      "covered": 642,
-      "total": 642
+      "covered": 641,
+      "total": 641
     },
     "branches": {
       "covered": 238,
@@ -2806,8 +2806,8 @@
   },
   "sh3djs/src/core/lib/undo/CannotRedoException.ts": {
     "lines": {
-      "covered": 23,
-      "total": 23
+      "covered": 22,
+      "total": 22
     },
     "branches": {
       "covered": 2,
@@ -2839,8 +2839,8 @@
   },
   "sh3djs/src/core/lib/undo/CannotUndoException.ts": {
     "lines": {
-      "covered": 23,
-      "total": 23
+      "covered": 22,
+      "total": 22
     },
     "branches": {
       "covered": 2,
@@ -3334,8 +3334,8 @@
   },
   "sh3djs/src/core/lib/xml/SAXException.ts": {
     "lines": {
-      "covered": 25,
-      "total": 25
+      "covered": 24,
+      "total": 24
     },
     "branches": {
       "covered": 3,
@@ -3763,8 +3763,8 @@
   },
   "sh3djs/src/core/lib/zip/ZipException.ts": {
     "lines": {
-      "covered": 13,
-      "total": 13
+      "covered": 12,
+      "total": 12
     },
     "branches": {
       "covered": 2,
@@ -5050,8 +5050,8 @@
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
     "lines": {
-      "covered": 44,
-      "total": 44
+      "covered": 43,
+      "total": 43
     },
     "branches": {
       "covered": 3,
@@ -5479,8 +5479,8 @@
   },
   "sh3djs/src/core/model/RecorderException.ts": {
     "lines": {
-      "covered": 55,
-      "total": 55
+      "covered": 54,
+      "total": 54
     },
     "branches": {
       "covered": 6,

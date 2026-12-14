@@ -7,8 +7,7 @@
   "reports-dir": ".coverage",
   "temp-directory": ".coverage/tmp",
   "include": [
-    ".test-build/Bridges.js",
-    ".test-build/SweetHome3D.js"
+    ".test-build/*.js"
   ],
   "all": false,
   "reporter-options": {

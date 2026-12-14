@@ -8,8 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pageFilesOnDisk } from '../../bin/lib/core-files.mjs';
 import { fileURLToPath } from 'node:url';
-import { projectFiles, programFiles } from '../../bin/lib/core-files.mjs';
-import { coreFiles, logicFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
+import { recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
 
 const count = (covered, total) => ({ covered, total });
 const aside = (branches = {}, lines = 0, functions = 0) => ({
@@ -272,6 +271,7 @@ test('coverage-record --check reads sh3djs/strict-files.json and fails a listed 
     mkdirSync(join(root, '.coverage'), { recursive: true });
     mkdirSync(join(root, 'tests/unit/core'), { recursive: true });
     writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), '');
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/core/model/A.ts'] }));
     const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
     writeFileSync(join(root, '.coverage/coverage-summary.json'), JSON.stringify({
       [join(root, A)]: { lines: metric(3, 4), branches: metric(1, 2), functions: metric(2, 2) },
@@ -339,19 +339,6 @@ test('recordFromSummary makes repo-relative sorted keys with lines, branches, fu
     /coverage-final\.json has no entry for sh3djs\/src\/core\/model\/B\.ts/);
 });
 
-test('coreFiles lists the .ts files under sh3djs/src/core, types/ and declaration files excluded, sorted', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
-  try {
-    for (const d of ['model', 'io', 'types']) mkdirSync(join(root, 'sh3djs/src/core', d), { recursive: true });
-    for (const f of ['model/Wall.ts', 'io/Zed.ts', 'io/Alpha.ts', 'zz.ts', 'model/Wall.d.ts', 'model/notes.txt', 'types/x.ts']) {
-      writeFileSync(join(root, 'sh3djs/src/core', f), '');
-    }
-    assert.deepEqual(coreFiles(root), ['sh3djs/src/core/io/Alpha.ts', 'sh3djs/src/core/io/Zed.ts', 'sh3djs/src/core/model/Wall.ts', 'sh3djs/src/core/zz.ts']);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
 test('dropProblems lists every file whose covered count fell (lines, branches or functions); a rise or an unchanged total is no drop', () => {
   const was = record();
   const now = { [A]: entry([2, 4], [1, 2], [1, 2]), [B]: entry([1, 5], [0, 0], [0, 1]) };
@@ -372,6 +359,7 @@ test('coverage-record --write refuses a drop (exit 1, record untouched) unless -
     mkdirSync(join(root, '.coverage'), { recursive: true });
     mkdirSync(join(root, 'tests/unit/core'), { recursive: true });
     writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), '');
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/core/model/A.ts'] }));
     const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
     writeFileSync(join(root, '.coverage/coverage-summary.json'), JSON.stringify({
       [join(root, A)]: { lines: metric(2, 4), branches: metric(1, 2), functions: metric(2, 2) },
@@ -440,41 +428,6 @@ test('recordFromSummary records the leftovers still in the source: a covered laz
   assert.deepEqual(out[A].setAside, aside());
   assert.deepEqual(out[A].leftovers, left({ lazyStatic: 1 }));
   assert.equal(stageOf(out[A]), 1);
-});
-
-test('logicFiles adds the page .ts files that sh3djs/tsconfig.logic.json lists, and only those, to the core files; without a config it is coreFiles', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
-  try {
-    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
-    writeFileSync(join(root, 'sh3djs/src/core/model/Wall.ts'), '');
-    for (const f of ['Zed.ts', 'Alpha.ts', 'Unlisted.ts', 'core.js']) writeFileSync(join(root, 'sh3djs/src', f), '');
-    assert.deepEqual(logicFiles(root), ['sh3djs/src/core/model/Wall.ts']);
-    const files = ['src/core/types/x.d.ts', 'src/core/model/Wall.ts', 'src/Zed.ts', 'src/Alpha.ts', 'src/page.d.ts'];
-    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files }));
-    assert.deepEqual(logicFiles(root), ['sh3djs/src/Alpha.ts', 'sh3djs/src/Zed.ts', 'sh3djs/src/core/model/Wall.ts']);
-    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), '{');
-    assert.throws(() => logicFiles(root), SyntaxError);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('projectFiles lists the bridges project first, then the logic project; programFiles reads the referenced project first and lists a shared declaration once; without a bridges config there are no bridges (P3-T2)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
-  try {
-    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
-    writeFileSync(join(root, 'sh3djs/src/core/model/Wall.ts'), '');
-    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/core/model/Wall.ts'] }));
-    assert.deepEqual(projectFiles(root), [{ project: 'logic', path: 'sh3djs/src/core/model/Wall.ts' }]);
-    writeFileSync(join(root, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/bridges/Errors.ts', 'src/bridges/Alpha.ts'] }));
-    assert.deepEqual(projectFiles(root), [{ project: 'bridges', path: 'sh3djs/src/bridges/Alpha.ts' }, { project: 'bridges', path: 'sh3djs/src/bridges/Errors.ts' },
-      { project: 'logic', path: 'sh3djs/src/core/model/Wall.ts' }]);
-    assert.deepEqual(programFiles(root, 'bridges'), ['sh3djs/src/types/es-floor.d.ts', 'sh3djs/src/bridges/Errors.ts', 'sh3djs/src/bridges/Alpha.ts']);
-    assert.deepEqual(programFiles(root, 'logic'), ['sh3djs/src/types/es-floor.d.ts', 'sh3djs/src/bridges/Errors.ts', 'sh3djs/src/bridges/Alpha.ts', 'sh3djs/src/core/model/Wall.ts']);
-    assert.throws(() => programFiles(root, 'nope'), /unknown project nope/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
 });
 
 test('the committed record holds the bridges project\'s Errors.ts at 100 %, on the strict list', () => {

@@ -13,8 +13,7 @@ class CannotUndoException extends Error {
 
     public constructor() {
         super();
-        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
-        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
+        Object.setPrototypeOf(this, new.target.prototype);
         // Java's getMessage() is null
         (this as { message: string | null }).message = null;
         Object.defineProperty(this, "__classes", { configurable: true,
