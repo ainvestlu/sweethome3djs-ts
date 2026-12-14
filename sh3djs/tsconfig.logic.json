@@ -190,6 +190,7 @@
     "src/core/model/HomeShelfUnit.ts",
     "src/core/viewcontroller/PlanController.ts",
     "src/ShapeTools.ts",
-    "src/LengthUnit.ts"
+    "src/LengthUnit.ts",
+    "src/ContentDigestManager.ts"
   ]
 }

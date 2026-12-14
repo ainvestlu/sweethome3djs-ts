@@ -11,6 +11,8 @@
   },
   "references": [
     { "path": "tsconfig.bridges.json" },
+    { "path": "tsconfig.zip.json" },
+    { "path": "tsconfig.recorder.json" },
     { "path": "tsconfig.logic.json" }
   ],
   "files": [

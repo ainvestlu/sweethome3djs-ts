@@ -1,0 +1,88 @@
+# // Prints Java's answers for tests/unit/page/ContentDigestManager.test.mjs (page-code wave, plan 4, Task 2): the digests that
+# // sh3d/src/com/eteks/sweethome3d/io/ContentDigestManager.java (bb90e71) gives to the entries of one archive, run by OpenJDK 21, headless.
+# // The archive is written here (once per case) (entries in the order below, not sorted, one a directory entry), then each case asks getContentDigest of a
+# // content on one of its entries: a URLContent (any entry: every significant entry of the archive, sorted by name), a HomeURLContent in a directory
+# // of the archive (the significant entries of that directory, sorted), a HomeURLContent or a SimpleURLContent at the top of the archive (that entry alone, whatever its name), an entry
+# // the archive does not hold (an IOException: Java's INVALID_CONTENT_DIGEST, an empty array), and a plain file. A line of the output is
+# // `<case>` TAB `<SHA-1 in Base64, as btoa writes it>` TAB `<in hex>`, or `invalid`.
+# // Run (the sources of bb90e71 compiled with -sourcepath, ContentDigestManager.java and HomeURLContent.java):
+# //   sed -n 's/^# \{0,1\}//p' tests/unit/fixtures/page/content-digest/java-output.txt > Probe.java
+# //   java -cp tool Compile -nowarn -d probe -cp out Probe.java && java -cp out:probe com.eteks.sweethome3d.io.Probe
+# package com.eteks.sweethome3d.io;
+#
+# import com.eteks.sweethome3d.model.Content;
+# import com.eteks.sweethome3d.tools.SimpleURLContent;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import java.io.File;
+# import java.io.FileOutputStream;
+# import java.nio.charset.StandardCharsets;
+# import java.nio.file.Files;
+# import java.util.Base64;
+# import java.util.zip.ZipEntry;
+# import java.util.zip.ZipOutputStream;
+#
+# public class Probe {
+#   static String hex(byte [] bytes) {
+#     StringBuilder text = new StringBuilder();
+#     for (byte b : bytes) {
+#       text.append(String.format("%02x", b));
+#     }
+#     return text.toString();
+#   }
+#
+#   static void print(String name, Content content) {
+#     byte [] digest = ContentDigestManager.getInstance().getContentDigest(content);
+#     System.out.println(name + "\t" + (digest.length == 0 ? "invalid" : Base64.getEncoder().encodeToString(digest) + "\t" + hex(digest)));
+#   }
+#
+#   public static void main(String [] args) throws Exception {
+#     String [][] entries = {
+#         {"b.txt", "bee"}, {"LICENSE.TXT", "licence"}, {"a.txt", "ay"}, {"dir/", ""}, {"dir/license.txt", "lic2"}, {"dir/z.bin", "zed"},
+#         {"dir/c.bin", "cee"}, {"xLICENSE.TXT", "xl"}, {"dir/sub/LICENSE.TXT", "nested"}, {"dir/sub/d.bin", "dee"}, {"other/o.bin", "oh"}};
+#     // one archive per case: Java's cache is keyed by the content, which URLContent.equals compares by URL, so a second content on the same entry would get the first one's digest
+#     String [] jars = new String [10];
+#     File [] zips = new File [jars.length];
+#     for (int i = 0; i < zips.length; i++) {
+#       zips [i] = File.createTempFile("digest", ".zip");
+#       try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zips [i]))) {
+#         for (String [] entry : entries) {
+#           out.putNextEntry(new ZipEntry(entry [0]));
+#           out.write(entry [1].getBytes(StandardCharsets.UTF_8));
+#           out.closeEntry();
+#         }
+#       }
+#       jars [i] = "jar:" + zips [i].toURI().toURL() + "!/";
+#     }
+#     print("zip entry a.txt", new URLContent(new java.net.URL(jars [0] + "a.txt")));
+#     print("zip entry dir/c.bin", new URLContent(new java.net.URL(jars [1] + "dir/c.bin")));
+#     print("home dir/c.bin", new HomeURLContent(new java.net.URL(jars [2] + "dir/c.bin")));
+#     print("home dir/sub/d.bin", new HomeURLContent(new java.net.URL(jars [3] + "dir/sub/d.bin")));
+#     print("home other/o.bin", new HomeURLContent(new java.net.URL(jars [4] + "other/o.bin")));
+#     print("home b.txt", new HomeURLContent(new java.net.URL(jars [5] + "b.txt")));
+#     print("home LICENSE.TXT", new HomeURLContent(new java.net.URL(jars [6] + "LICENSE.TXT")));
+#     print("home missing.txt", new HomeURLContent(new java.net.URL(jars [7] + "missing.txt")));
+#     print("simple a.txt", new SimpleURLContent(new java.net.URL(jars [8] + "a.txt")));
+#     print("simple LICENSE.TXT", new SimpleURLContent(new java.net.URL(jars [9] + "LICENSE.TXT")));
+#     File plain = File.createTempFile("digest", ".bin");
+#     Files.write(plain.toPath(), "abc".getBytes(StandardCharsets.UTF_8));
+#     print("plain abc", new URLContent(plain.toURI().toURL()));
+#     System.out.println("equals zip a.txt, zip dir/c.bin\t" + ContentDigestManager.getInstance().equals(
+#         new URLContent(new java.net.URL(jars [0] + "a.txt")), new URLContent(new java.net.URL(jars [1] + "dir/c.bin"))));
+#     for (File zip : zips) {
+#       zip.delete();
+#     }
+#     plain.delete();
+#   }
+# }
+zip entry a.txt	LcMW+4ET5oXraVCb4GEFvv60kMM=	2dc316fb8113e685eb69509be06105befeb490c3
+zip entry dir/c.bin	LcMW+4ET5oXraVCb4GEFvv60kMM=	2dc316fb8113e685eb69509be06105befeb490c3
+home dir/c.bin	izXcoZX9e/xVlh+Qc0jxDek3Rcs=	8b35dca195fd7bfc55961f907348f10de93745cb
+home dir/sub/d.bin	izXcoZX9e/xVlh+Qc0jxDek3Rcs=	8b35dca195fd7bfc55961f907348f10de93745cb
+home other/o.bin	CFkI9lmee9e041ih8GqmHzVp5FA=	085908f6599e7bd7b4e358a1f06aa61f3569e450
+home b.txt	kX7kbbDNpMRzm7F2s89oiA99upU=	917ee46db0cda4c4739bb176b3cf68880f7dba95
+home LICENSE.TXT	wpEpjdUAZybsXdrel+dsaSpjYyQ=	c291298dd5006726ec5ddade97e76c692a636324
+home missing.txt	invalid
+simple a.txt	+UB2Z95jg6osQv1vV+Oded6qYto=	f9407667de6383aa2c42fd6f57e39d79deaa62da
+simple LICENSE.TXT	wpEpjdUAZybsXdrel+dsaSpjYyQ=	c291298dd5006726ec5ddade97e76c692a636324
+plain abc	qZk+NkcGgWq6PiVxeFDCbJzQ2J0=	a9993e364706816aba3e25717850c26c9cd0d89d
+equals zip a.txt, zip dir/c.bin	true

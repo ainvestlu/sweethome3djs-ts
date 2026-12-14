@@ -18,6 +18,9 @@ for (const fidelityCase of CASES) {
     for (const [path, size] of Object.entries(fidelityCase.images ?? {})) {
       page.imageFiles.set(`${ORIGIN}${path}`, size);
     }
+    for (const url of fidelityCase.failures ?? []) {
+      page.xhr.failures.add(url);
+    }
     for (const [path, answer] of Object.entries(fidelityCase.answers ?? {})) {
       page.xhr.answers.set(`${ORIGIN}${path}`, answer);
     }
