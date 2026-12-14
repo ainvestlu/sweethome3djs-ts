@@ -22,7 +22,6 @@
 //          SweetHome3D.js
 //          scene3d.js
 //          Triangulator.js
-//          URLContent.js
 //          ModelLoader.js
 
 /**

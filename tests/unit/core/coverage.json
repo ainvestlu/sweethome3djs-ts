@@ -7391,6 +7391,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/recorder/BlobURLContent.ts": {
+    "lines": {
+      "covered": 106,
+      "total": 106
+    },
+    "branches": {
+      "covered": 17,
+      "total": 18
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/recorder/ColorTools.ts": {
     "lines": {
       "covered": 112,
@@ -7426,16 +7459,16 @@
   },
   "sh3djs/src/recorder/CoreTools.ts": {
     "lines": {
-      "covered": 407,
-      "total": 407
+      "covered": 417,
+      "total": 417
     },
     "branches": {
-      "covered": 112,
-      "total": 112
+      "covered": 110,
+      "total": 110
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
@@ -7502,6 +7535,105 @@
     "functions": {
       "covered": 3,
       "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/IndexedDBURLContent.ts": {
+    "lines": {
+      "covered": 195,
+      "total": 195
+    },
+    "branches": {
+      "covered": 45,
+      "total": 46
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/LocalStorageURLContent.ts": {
+    "lines": {
+      "covered": 107,
+      "total": 107
+    },
+    "branches": {
+      "covered": 25,
+      "total": 26
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/LocalURLContent.ts": {
+    "lines": {
+      "covered": 297,
+      "total": 297
+    },
+    "branches": {
+      "covered": 64,
+      "total": 64
+    },
+    "functions": {
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -7595,8 +7727,8 @@
       "total": 188
     },
     "branches": {
-      "covered": 40,
-      "total": 40
+      "covered": 41,
+      "total": 41
     },
     "functions": {
       "covered": 10,

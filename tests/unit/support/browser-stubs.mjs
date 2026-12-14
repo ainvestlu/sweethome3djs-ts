@@ -18,7 +18,8 @@
 //                   page, any other URL 404 and the ArrayBuffer of a short text, as the browser gives the body of an error page) and delivers each request when
 //                   the test calls `xhr.flush()`, with the events the browser fires (readystatechange 2 and 3, progress for a file, readystatechange 4, load, loadend); `abort()` fires
 //                   readystatechange 4, abort and loadend at once with status 0 and a null response, then goes back to state 0. `xhr.created` holds every
-//                   request made. A synchronous request only opens: it refuses a responseType with InvalidAccessError, as a document's does (the fidelity
+//                   request made. A POST (what LocalURLContent.writeBlob sends) keeps its `body`, is answered from `xhr.answers` (a Map of URL to { status, text }; 200 and an empty text when the URL has none)
+//                   or, for a URL in `xhr.failures`, with a network error (readystatechange 4, status 0, `error`, `loadend`), and reports its `responseText`. A synchronous request only opens: it refuses a responseType with InvalidAccessError, as a document's does (the fidelity
 //                   case of Chromium's answer), and is never sent, which is all ZIPTools.getZIP(url, true, ...) meets on the page
 //   'navigator'     tests/unit/page/OperatingSystem.test.mjs: `navigator.platform` and `navigator.userAgent`, which OperatingSystem reads; a test sets them
 //                   on the page's navigator. The browser has both always, as strings (HTML Standard, NavigatorID)
@@ -34,6 +35,15 @@
 //                   neighbour, replace the canvas's: the canvases ImageTools draws on are new) and getImageData (the Uint8ClampedArray of RGBA pixels the browser gives, alpha rounded to 255);
 //                   toDataURL(type) answers "data:<image/png, image/jpeg or image/webp; any other type is png>;base64,<n>" and keeps the pixels of that URL (jpeg has no alpha: it flattens
 //                   the pixels on black). An Image loads asynchronously (a microtask) the URLs toDataURL made: `width`, `height` and the "load" event, "error" for any other URL
+//   'blob'          tests/unit/page/LocalURLContent.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: `Blob`, `URL.createObjectURL` and `atob`, which are Node's own
+//                   (a Blob is cloneable and has size, type and arrayBuffer() as the browser's; Node's object URLs read `blob:nodedata:<uuid>` where Chromium's read
+//                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsDataURL(blob)` sets `result` to
+//                   `data:<the blob's type, application/octet-stream when it has none>;base64,<bytes>` and calls `onload` after the blob is read, asynchronously, as the browser does)
+//   'indexedDB'     the same test and fidelity case: `indexedDB.open(name[, version])`, `deleteDatabase(name)`, databases with versions, object stores with a key path, transactions, `put` and `get` of
+//                   structured clones. An open request fires `upgradeneeded` (a new database or a higher version) then `success`, or `error` (a lower version: VersionError); a
+//                   transaction's requests fire in order and then its `complete`; `abort()` before they fire answers each with an AbortError `error`, then the transaction fires `abort` and never `complete`. Nothing runs by itself: the test calls `indexedDB.flush()`, which delivers the pending events until there are none (`flush(n)`: the first n only).
+//                   `indexedDB.failNext(kind)` ('open', 'put' or 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
+//                   holds what is stored (name -> { version, stores: name -> { keyPath, records } }); the page's `indexedDB` can be set to null, as in a browser without it
 //   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
@@ -113,6 +123,8 @@ function asyncRequestClass(context) {
   };
   const xhr = {
     files: new Map(),
+    answers: new Map(),
+    failures: new Set(),
     created: [],
     pending: [],
     flush() {
@@ -128,6 +140,7 @@ function asyncRequestClass(context) {
       this.readyState = 0;
       this.status = 0;
       this.response = null;
+      this.responseText = '';
       this.responseTypeValue = '';
       this.withCredentials = false;
       this.listeners = {};
@@ -165,7 +178,8 @@ function asyncRequestClass(context) {
       (this.listeners[type] ??= []).push(listener);
     }
 
-    send() {
+    send(body) {
+      this.body = body;
       xhr.pending.push(this);
     }
 
@@ -184,6 +198,10 @@ function asyncRequestClass(context) {
 
     // The browser's answer to the request: the file, or a 404 whose body is a short text
     deliver() {
+      if (this.method === 'POST') {
+        this.deliverPost();
+        return;
+      }
       const bytes = xhr.files.get(this.url);
       const body = bytes === undefined ? Buffer.from('Not Found') : bytes;
       this.status = bytes === undefined ? 404 : 200;
@@ -194,6 +212,25 @@ function asyncRequestClass(context) {
       if (bytes !== undefined) {
         this.fire('progress', { lengthComputable: true, loaded: body.length, total: body.length });
       }
+      this.setState(4);
+      this.fire('load');
+      this.fire('loadend');
+    }
+
+    // The answer to a POST: a status and a text, or a network error (status 0, no load event)
+    deliverPost() {
+      if (xhr.failures.has(this.url)) {
+        this.status = 0;
+        this.setState(4);
+        this.fire('error');
+        this.fire('loadend');
+        return;
+      }
+      const answer = xhr.answers.get(this.url) ?? { status: 200, text: '' };
+      this.status = answer.status;
+      this.setState(2);
+      this.setState(3);
+      this.responseText = answer.text;
       this.setState(4);
       this.fire('load');
       this.fire('loadend');
@@ -330,6 +367,12 @@ function canvasStubs(context) {
       return type === '2d' ? this.context : null;
     }
 
+    // The blob of the canvas's image: the type is the one toDataURL gives; a canvas with no pixel gives null, as Chromium does (the fidelity case). The bytes are a placeholder
+    toBlob(callback, type) {
+      const mime = ['image/png', 'image/jpeg', 'image/webp'].includes(type) ? type : 'image/png';
+      queueMicrotask(() => callback(this.widthValue === 0 || this.heightValue === 0 ? null : new context.Blob([`stub ${mime} ${this.widthValue}x${this.heightValue}`], { type: mime })));
+    }
+
     toDataURL(type) {
       const mime = ['image/png', 'image/jpeg', 'image/webp'].includes(type) ? type : 'image/png';
       const pixels = bytes(this.pixels.length);
@@ -381,6 +424,211 @@ function canvasStubs(context) {
   };
 }
 
+// The 'blob' stub: Node's Blob and URL.createObjectURL, and a FileReader (see the header)
+function blobStubs(context) {
+  context.Blob = Blob;
+  context.URL = URL;
+  context.atob = atob;
+  context.FileReader = class FileReader {
+    readAsDataURL(blob) {
+      blob.arrayBuffer().then((bytes) => {
+        this.result = `data:${blob.type === '' ? 'application/octet-stream' : blob.type};base64,${Buffer.from(bytes).toString('base64')}`;
+        this.onload();
+      });
+    }
+  };
+}
+
+// The 'indexedDB' stub (see the header)
+function indexedDBStub(context) {
+  const databases = new Map();
+  const pending = [];
+  const failures = [];
+  const PageError = vm.runInContext('Error', context);
+  const pageError = (name, message) => {
+    const error = new PageError(message);
+    error.name = name;
+    return error;
+  };
+  const isKey = (key) => typeof key === 'string' || typeof key === 'number';
+  class Request {
+    constructor() {
+      this.listeners = {};
+    }
+
+    addEventListener(type, listener) {
+      (this.listeners[type] ??= []).push(listener);
+    }
+
+    fire(type) {
+      for (const listener of this.listeners[type] ?? []) {
+        listener({ type, target: this });
+      }
+    }
+  }
+  // A request answered later, in order: the delivery function runs at the next flush
+  const deliver = (request, work) => {
+    pending.push(() => work(request));
+    return request;
+  };
+  const failed = (kind, request) => {
+    if (failures[0] === kind) {
+      failures.shift();
+      request.error = pageError('UnknownError', `the ${kind} request failed`);
+      request.fire('error');
+      return true;
+    }
+    return false;
+  };
+  class Transaction extends Request {
+    constructor(database, name, mode) {
+      super();
+      this.database = database;
+      this.storeName = name;
+      this.mode = mode;
+      this.finished = false;
+      this.aborted = false;
+      // a transaction completes after the requests made in the call that made it, which the flush runs first
+      pending.push(() => pending.push(() => {
+        if (!this.finished) {
+          this.finished = true;
+          this.fire('complete');
+        } else if (this.aborted) {
+          this.fire('abort');
+        }
+      }));
+    }
+
+    // A request of this transaction is answered with its work, or with an AbortError once the transaction was aborted (the browser fires error on each pending request)
+    request(kind, work) {
+      return deliver(new Request(), (request) => {
+        if (this.aborted) {
+          request.error = pageError('AbortError', 'The transaction was aborted, so the request cannot be fulfilled.');
+          request.fire('error');
+        } else if (!failed(kind, request)) {
+          work(request);
+        }
+      });
+    }
+
+    objectStore(name) {
+      if (name !== this.storeName) {
+        throw pageError('NotFoundError', `The specified object store '${name}' is not part of this transaction.`);
+      }
+      const data = this.database.data.stores.get(name);
+      const transaction = this;
+      return {
+        put(value) {
+          if (transaction.mode === 'readonly') {
+            throw pageError('ReadOnlyError', 'The transaction is read-only.');
+          }
+          const key = data.keyPath === null ? undefined : value[data.keyPath];
+          if (!isKey(key)) {
+            // the browser's texts (the fidelity case compares the two of a key path); an object store with no key path asks for the key as a second argument
+            throw pageError('DataError', data.keyPath === null
+              ? "Failed to execute 'put' on 'IDBObjectStore': The object store uses out-of-line keys and has no key generator and the key parameter was not provided."
+              : `Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path ${key === undefined ? 'did not yield a value' : 'yielded a value that is not a valid key'}.`);
+          }
+          return transaction.request('put', (request) => {
+            data.records.set(key, structuredClone(value));
+            request.result = key;
+            request.fire('success');
+          });
+        },
+        get(key) {
+          if (!isKey(key)) {
+            throw pageError('DataError', 'The parameter is not a valid key.');
+          }
+          return transaction.request('get', (request) => {
+            request.result = data.records.has(key) ? structuredClone(data.records.get(key)) : undefined;
+            request.fire('success');
+          });
+        },
+      };
+    }
+
+    abort() {
+      if (!this.finished) {
+        this.finished = true;
+        this.aborted = true;
+      }
+    }
+  }
+  class Database {
+    constructor(data, upgrading) {
+      this.data = data;
+      this.upgrading = upgrading;
+      this.closed = false;
+      this.objectStoreNames = { contains: (name) => data.stores.has(name) };
+    }
+
+    get version() {
+      return this.data.version;
+    }
+
+    createObjectStore(name, options) {
+      if (!this.upgrading) {
+        throw pageError('InvalidStateError', 'The database is not running a version change transaction.');
+      }
+      this.data.stores.set(name, { keyPath: options?.keyPath ?? null, records: new Map() });
+    }
+
+    transaction(name, mode) {
+      if (this.closed) {
+        throw pageError('InvalidStateError', 'The database connection is closing.');
+      }
+      if (!this.data.stores.has(name)) {
+        throw pageError('NotFoundError', `One of the specified object stores was not found.`);
+      }
+      return new Transaction(this, name, mode);
+    }
+
+    close() {
+      this.closed = true;
+    }
+  }
+  context.indexedDB = {
+    databases,
+    // Delivers the pending events, the first `count` of them when given (one open request or one request of a transaction each), else until none is left
+    flush(count = Infinity) {
+      for (let delivered = 0; delivered < count && pending.length > 0; delivered++) {
+        pending.shift()();
+      }
+    },
+    failNext(kind) {
+      failures.push(kind);
+    },
+    open(name, version) {
+      return deliver(new Request(), (request) => {
+        if (failed('open', request)) {
+          return;
+        }
+        let data = databases.get(name);
+        if (data !== undefined && version !== undefined && version < data.version) {
+          request.error = pageError('VersionError', `The requested version (${version}) is less than the existing version (${data.version}).`);
+          request.fire('error');
+          return;
+        }
+        if (data === undefined || (version !== undefined && version > data.version)) {
+          data ??= { version: 0, stores: new Map() };
+          databases.set(name, data);
+          data.version = version ?? 1;
+          request.result = new Database(data, true);
+          request.fire('upgradeneeded');
+        }
+        request.result = new Database(data, false);
+        request.fire('success');
+      });
+    },
+    deleteDatabase(name) {
+      return deliver(new Request(), (request) => {
+        databases.delete(name);
+        request.fire('success');
+      });
+    },
+  };
+}
+
 const STUBS = {
   XMLHttpRequest(context) {
     context.XMLHttpRequest = resourceRequestClass([]);
@@ -409,6 +657,12 @@ const STUBS = {
       throw new Error("unit-test harness: the 'canvas' stub needs the 'document' stub before it");
     }
     canvasStubs(context);
+  },
+  blob(context) {
+    blobStubs(context);
+  },
+  indexedDB(context) {
+    indexedDBStub(context);
   },
   localStorage(context) {
     context.localStorage = storage();
@@ -444,7 +698,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'canvas', 'localStorage', 'setTimeout', 'crypto', 'clock'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'canvas', 'blob', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global

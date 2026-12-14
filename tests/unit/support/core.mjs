@@ -65,7 +65,7 @@ export const SOURCES = {
   ...Object.fromEntries(PROJECTS.filter((project) => `lib/${project.script}` !== CORE_SCRIPT).map((project) => [`lib/${project.script}`, []])),
   'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/graphics2d.min.js': ['src/graphics2d.js'],
-  'lib/recorderworker.min.js': ['src/URLContent.js', 'src/HomeRecorder.js'],
+  'lib/recorderworker.min.js': ['src/HomeRecorder.js'],
 };
 
 // The hand-written sources that follow the compiled core in sweethome3d.min.js, in their order: APPLICATION_SOURCES of

@@ -64,15 +64,31 @@ test('format gives what OpenJDK 21 gives for the place holders of the localizati
   assert.equal(kept, OURS_WHERE_JAVA_THROWS.size);
 });
 
-test('format returns the text as it is when there is no argument, and takes one array as the list of the arguments (CoreTools.js:100-103, :108; UserPreferences.java:494-495)', () => {
+test('format returns the text as it is when there is no argument, and takes each argument as one value, an array too: it has no array branch since Task 4 (CoreTools.js:100-103, :108; UserPreferences.java:494-495; ruling P3b-T4-5)', () => {
   assert.equal(format('%s of %d'), '%s of %d');
-  assert.equal(format('%s of %d', []), '%s of %d');
   assert.equal(format('100%%'), '100%%');
-  assert.equal(format('%s of %d', ['a', 5]), 'a of 5');
-  assert.equal(format('%s of %d', pageArray(page, ['a', 5])), 'a of 5');
   assert.equal(format('%s of %d', 'a', 5), 'a of 5');
   // the URL templates of the recorders: the browser's own encodeURIComponent of the name is the one argument
   assert.equal(format('http://h/read?name=%s', 'a%20b'), 'http://h/read?name=a%20b');
+  // an array is one value, written as JavaScript writes it (the base took it as the list of the values: nothing passes one to format since writeBlob spreads its names)
+  assert.equal(format('%s of %d', ['a', 5]), 'a,5 of ');
+  assert.equal(format('%s', []), '');
+});
+
+test('getStringFromKey takes one array as the list of the parameters, as UserPreferences.getLocalizedString(family, key, [a, b]) passes them, and an empty one as none (CoreTools.js:100-108, :189-197; SweetHome3DJSApplication.js:429, JSViewFactory.js:666)', () => {
+  const bundles = [pageObject(page, { two: '%s of %d', numbered: '%2$s then %1$s', plain: '100%%' })];
+  assert.equal(CoreTools.getStringFromKey(bundles, 'two', ['a', 5]), 'a of 5');
+  assert.equal(CoreTools.getStringFromKey(bundles, 'two', pageArray(page, ['a', 5])), 'a of 5');
+  assert.equal(CoreTools.getStringFromKey(bundles, 'numbered', ['a', 'b']), 'b then a');
+  // an empty array is no parameter: the text as it is
+  assert.equal(CoreTools.getStringFromKey(bundles, 'two', []), '%s of %d');
+  assert.equal(CoreTools.getStringFromKey(bundles, 'plain', []), '100%%');
+  // the array is the first parameter, the others are not read (as the base)
+  assert.equal(CoreTools.getStringFromKey(bundles, 'two', ['a', 5], 'ignored'), 'a of 5');
+  // the parameters of a call with no array are the arguments
+  assert.equal(CoreTools.getStringFromKey(bundles, 'two', 'a', 5), 'a of 5');
+  // an array holding one undefined is a value (the "undefined" of Java's null), unlike a sole undefined argument
+  assert.equal(CoreTools.getStringFromKey(bundles, 'two', [undefined]), 'undefined of ');
 });
 
 test('a sole undefined is no argument: the text stays as it is, as the empty varargs of Java arrive in this edition (SwingTools.java:382-386, UserPreferences.java:494-495; ResourceAction.js:152-153, UserPreferences.js:338)', () => {

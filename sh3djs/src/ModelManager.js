@@ -18,8 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-// Requires URLContent.js
-//          scene3d.js
+// Requires scene3d.js
 //          ModelLoader.js
 //          OBJLoader.js
 // Uses     HomeObject.js 

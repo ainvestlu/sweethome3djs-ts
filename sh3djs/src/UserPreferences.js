@@ -19,7 +19,6 @@
  */
 
 // Requires core.js
-//          URLContent.js
 
 /**
  * User preferences.

@@ -69,7 +69,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'bin/lib'), { recursive: true });
     mkdirSync(join(tmp, 'sh3djs'));
     mkdirSync(join(tmp, 'out'));
-    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
+    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs', 'global-names.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
     for (const l of ['node_modules', 'licenses']) symlinkSync(join(root, l), join(tmp, l));
     for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
     // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
@@ -172,10 +172,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/recorder\/Early\.ts:\d+: RecLater is used while loading but sh3djs\/src\/recorder\/Later\.ts defines it later in the bundle/);
     recorderConfig(['Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
-    // the compiled recorder project comes first in recorderworker.min.js, then URLContent.js (the local contents) and HomeRecorder.js
+    // the compiled recorder project comes first in recorderworker.min.js, then HomeRecorder.js
     const worker = readFileSync(join(tmp, 'sh3djs/dist/lib/recorderworker.min.js'), 'utf8');
     assert.match(worker.split('\n').slice(0, 19).join('\n'), /recorderworker\.min\.js {2}version 7\.5\.2/);
-    assert.ok(worker.indexOf('var rec=1;') > 0 && worker.indexOf('var rec=1;') < worker.indexOf('function LocalURLContent') && worker.indexOf('function LocalURLContent') < worker.indexOf('function HomeRecorder'));
+    assert.ok(worker.indexOf('var rec=1;') > 0 && worker.indexOf('var rec=1;') < worker.indexOf('function HomeRecorder'));
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Locales.ts'), 'namespace Locales {\n    export const y: number = 1;\n}\n');
     bridgesConfig(['Errors.ts', 'Locales.ts']);
     writeFileSync(join(tmp, 'sh3djs/src/recorder/Reads.ts'), 'namespace RecReads {\n    export const x: number = Locales.y;\n}\n');

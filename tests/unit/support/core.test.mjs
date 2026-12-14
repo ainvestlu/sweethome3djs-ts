@@ -115,7 +115,7 @@ test('loadCore installs only the browser stubs a test names, and refuses an unkn
   assert.deepEqual([page.timers.length, page.timers[0][1], ran], [1, 500, false]);
 });
 
-test('loadWorker is a bare context that has run the worker\'s scripts alone: the zip library, the URL contents and the recorder, and nothing of the core or the bridges', () => {
+test('loadWorker is a bare context that has run the worker\'s scripts alone: the zip library and the recorder, and nothing of the core or the bridges', () => {
   const worker = loadWorker();
   const typeOf = (name) => vm.runInContext(`typeof ${name}`, worker);
   assert.deepEqual(['ZipArchive', 'ZipWriter', 'URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeRecorder'].map(typeOf),

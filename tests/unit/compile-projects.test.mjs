@@ -13,10 +13,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 // The sha256 of the zip project's compiled script: what the worker's own build (the former tsconfig.worker.json) wrote at the base of plan 3b,
 // 9114070, but for one comment line that item 82 removed from ZipException.ts ("Object.setPrototypeOf is ES2015: ...", with the cast it explained):
-// the base's own was 726da8e93e99a6d99cf77b1786c2691810d0c94709e714be9485dbb4afc2c8d7. Its minified form, dist/lib/zip.min.js, is the base's byte for byte.
+// the base's own was 726da8e93e99a6d99cf77b1786c2691810d0c94709e714be9485dbb4afc2c8d7. Its minified form, dist/lib/zip.min.js, was the base's byte for byte until defect 628: the build then keeps the names of the compiled classes (esbuild --keep-names, +382 bytes), so the pin is the sha256 of that file with the names kept.
 // Both pins change whenever a zip source changes (any edit of a file of tsconfig.zip.json, a comment included): update them in that commit, after checking the diff of Zip.js is the intended one.
 const ZIP_JS_SHA256 = '9916a6571ef0978c3947a2a62f66977e28b051c99dcb21a1e714c6c4c8b74d33';
-const ZIP_MIN_JS_SHA256 = '56ed9795055a6477482367e10a9fc650a1d62596536768e330bc7c462efaf361';
+const ZIP_MIN_JS_SHA256 = '13d4de66a015cbe1a39e947c040f0e4bef85a809de47f6340302c84569d4c319';
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 // the harness's scripts carry a source map comment at their end: the script without it is what bin/build compiles
 const withoutSourceMap = (file) => createHash('sha256').update(readFileSync(file, 'utf8').replace(/\n?\/\/# sourceMappingURL=[^\n]*\n?$/, '\n')).digest('hex');

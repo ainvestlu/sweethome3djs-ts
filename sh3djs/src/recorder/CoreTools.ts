@@ -97,25 +97,30 @@ namespace CoreTools {
     /**
      * Formats a string with the given <code>args</code>.
      * @param formatString a string containing optional place holders (%s, %d)
-     * @param args the arguments to be applied to formatString, or one array of them
+     * @param args the arguments to be applied to formatString
      * @return the formatted string
      */
     export function format(formatString: string, ...args: unknown[]): string {
-        return formatValues(formatString, args);
+        return formatList(formatString, args);
     }
 
     /**
-     * Formats a string with the given list of arguments, which is the first of them when that is an array.
+     * Formats a string with the given list of arguments.
      */
-    function formatValues(formatString: string, args: unknown[]): string {
-        const first = args[0];
+    function formatList(formatString: string, args: unknown[]): string {
         // No argument means no formatting (SwingTools.java:382-386, UserPreferences.java:494-495); an empty text or null is an argument
         // (a sole undefined is how the empty varargs of Java arrive from ResourceAction and UserPreferences)
-        if (args.length === 0 || (args.length === 1 && first === undefined) || (Array.isArray(first) && first.length === 0)) {
+        if (args.length === 0 || (args.length === 1 && args[0] === undefined)) {
             return formatString;
         }
+        return substitute(formatString, args);
+    }
+
+    /**
+     * Formats a string with the given list of values.
+     */
+    function substitute(formatString: string, values: unknown[]): string {
         const placeHolders = /%%|%08X|%s|%d|%\d+\$s|%\d+\$d/g;
-        const values: unknown[] = Array.isArray(first) ? first : args;
         let result = "";
         let currentIndex = 0;
         let currentValueIndex = 0;
@@ -213,7 +218,12 @@ namespace CoreTools {
             const resourceBundle = resourceBundles[i];
             const value = resourceBundle != null ? resourceBundle[key] : undefined;
             if (value !== undefined) {
-                return formatValues(value, parameters);
+                const first = parameters[0];
+                // One array is the list of the parameters (UserPreferences.getLocalizedString(family, key, [a, b]))
+                if (Array.isArray(first)) {
+                    return first.length === 0 ? value : substitute(value, first);
+                }
+                return formatList(value, parameters);
             }
         }
         throw new IllegalArgumentError("Can't find resource bundle for " + key);

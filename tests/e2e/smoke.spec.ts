@@ -56,6 +56,7 @@ test.describe.configure({ mode: 'serial' });
 let page: Page;
 let guards: Guards;
 const promptAnswers: string[] = [];
+let exportedHome: Buffer = Buffer.alloc(0);
 const texturesLoaded: { url: string; status: number }[] = [];
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
@@ -242,7 +243,7 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
     const scripts = Array.from(document.scripts, (script) => script.src.slice(script.src.lastIndexOf('/') + 1)).filter((name) => name !== '');
     const text = async (name: string): Promise<string> => (await fetch(`lib/${name}`)).text();
     const defines = (source: string, name: string): boolean => new RegExp(`(?:function|class|var|let|const)\\s+${name}\\b|[,;{(]${name}=`).test(source);
-    const names = ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
+    const names = ['URLContent', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
     const worker = await text('recorderworker.min.js');
     const application = await text('sweethome3d.min.js');
     return {
@@ -252,7 +253,7 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
       globals: names.filter((name) => Reflect.get(window, name) !== undefined),
     };
   });
-  const names = ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
+  const names = ['URLContent', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
   expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names });
 });
 
@@ -692,4 +693,55 @@ test('export', async () => {
   const fixture = fs.readFileSync(TEXTURE_FIXTURE);
   expect([...entries.values()].some((data) => data.equals(fixture)), 'the texture inside the exported zip').toBe(true);
   await expectNoDialog();
+  exportedHome = exported;
+});
+
+// Defect 628: the page sends the worker the class name of each embedded content (`constructor.name`) and the worker dispatches on it, so a minified
+// constructor name made a HomeURLContent a plain URLContent and wrote the whole home file under the content's name as a directory. This writes,
+// through the worker, a home holding a piece of furniture whose model is a HomeURLContent (the model directory of the file exported above) and whose icon
+// is a BlobURLContent (an imported image), and reads the zip back.
+test('a home holding a HomeURLContent and a BlobURLContent is saved through the worker with its contents as files, which Home.xml names', async () => {
+  const sourceEntries = zipEntries(exportedHome);
+  const fixture = fs.readFileSync(TEXTURE_FIXTURE);
+  const modelFiles = [...sourceEntries.keys()].filter((name) => name.includes('/'));
+  expect(modelFiles.length, 'the files of the model directory of the exported file').toBeGreaterThanOrEqual(1);
+  const { written, sent } = await page.evaluate(async ({ bytes, folder, image }) => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
+    const zipUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
+    const model = construct('HomeURLContent', `jar:${zipUrl}!/${folder}`);
+    const icon = construct('BlobURLContent', new Blob([new Uint8Array(image)], { type: 'image/png' }));
+    const home = construct('Home') as Record<string, (...a: unknown[]) => unknown>;
+    const catalogPiece = construct('CatalogPieceOfFurniture', 'piece', icon, model, 10, 10, 10, 0, false, null, null, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 0, null, null, 0, 0, 1, false);
+    home.addPieceOfFurniture(construct('HomePieceOfFurniture', catalogPiece));
+    const recorder = construct('HomeRecorder', { writeHomeWithWorker: true, includeAllContent: true }) as Record<string, (...a: unknown[]) => unknown>;
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      recorder.writeHome(home, 'worker-home', {
+        homeSaved: (_home: unknown, data: Blob) => resolve(data),
+        homeError: (status: unknown, error: unknown) => reject(new Error(`${String(status)} ${String(error)}`)),
+      });
+    });
+    URL.revokeObjectURL(zipUrl);
+    // the names the page sends the worker for these contents, which dispatches on them (HomeRecorder.js), the BlobURLContent case included
+    const sent = [model, icon].map((content) => (Object.getPrototypeOf(content) as { constructor: { name: string } }).constructor.name);
+    return { written: Array.from(new Uint8Array(await blob.arrayBuffer())), sent };
+  }, { bytes: [...exportedHome], folder: modelFiles[0], image: [...fixture] });
+  expect(sent).toEqual(['HomeURLContent', 'BlobURLContent']);
+  const entries = zipEntries(Buffer.from(written));
+  const names = [...entries.keys()];
+  const xml = (entries.get('Home.xml') ?? Buffer.alloc(0)).toString('utf8');
+  const icon = xml.match(/ icon='([^']+)'/);
+  const model = xml.match(/ model='([^']+)'/);
+  expect(icon, `an icon in ${xml}`).not.toBeNull();
+  expect(model, `a model in ${xml}`).not.toBeNull();
+  // the BlobURLContent: an entry named by the icon, holding the image
+  const iconData = entries.get(icon === null ? '' : icon[1]);
+  expect(iconData === undefined ? undefined : iconData.equals(fixture), `the icon entry of ${names.join(', ')}`).toBe(true);
+  // the HomeURLContent: the model's file under the entry name Home.xml gives it, as it was in the file it came from (a plain URLContent wrote
+  // every entry of that file under the content's name as a directory, and the name Home.xml gives did not exist)
+  const reference = model === null ? '' : model[1];
+  const modelData = entries.get(reference);
+  const sourceData = sourceEntries.get(modelFiles[0]);
+  expect(modelData === undefined ? undefined : modelData.equals(sourceData === undefined ? Buffer.alloc(0) : sourceData), `the model entry ${reference} of ${names.join(', ')}`).toBe(true);
+  expect(names.filter((name) => name.endsWith('/') || name === 'Home.xml' || name === reference || name === (icon === null ? '' : icon[1])), names.join(', ')).toHaveLength(3);
 });
