@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, projectFiles } from './core-files.mjs';
+import { SHARED_HELPERS, sharedNameProblems } from './global-names.mjs';
 import { chainProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
@@ -229,6 +230,16 @@ write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
   minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),
     'sweethome3d.js (SweetHome3D.js + the application sources)', true));
+
+// The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
+// compiled script, picked for that script alone). HomeRecorder is in both recorderworker.min.js and sweethome3d.min.js by design (one source file in two scripts).
+const SHARED_NAMES = [...SHARED_HELPERS, 'HomeRecorder'];
+const shipped = (script) => ({ name: script, text: fs.readFileSync(path.join(stageLib, script), 'utf8') });
+const nameProblems = [
+  ...sharedNameProblems(pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8')).filter((script) => script.startsWith('lib/')).map((script) => shipped(script.slice(4))), 'the page', SHARED_NAMES),
+  ...sharedNameProblems(WORKER_SCRIPTS.map((script) => shipped(path.basename(script))), "the worker's chain", SHARED_NAMES),
+];
+if (nameProblems.length > 0) fail(`the minified scripts share names:\n${nameProblems.join('\n')}`);
 
 // applicationDist: the files of sh3djs/lib, and the resources
 const libDir = path.join(SH3DJS, 'lib');

@@ -699,7 +699,7 @@ test('export', async () => {
 // Defect 628: the page sends the worker the class name of each embedded content (`constructor.name`) and the worker dispatches on it, so a minified
 // constructor name made a HomeURLContent a plain URLContent and wrote the whole home file under the content's name as a directory. This writes,
 // through the worker, a home holding a piece of furniture whose model is a HomeURLContent (the model directory of the file exported above) and whose icon
-// is a BlobURLContent (an imported image), and a room with a texture that is a HomeURLContent, and reads the zip back.
+// is a BlobURLContent (an imported image), and reads the zip back.
 test('a home holding a HomeURLContent and a BlobURLContent is saved through the worker with its contents as files, which Home.xml names', async () => {
   const sourceEntries = zipEntries(exportedHome);
   const fixture = fs.readFileSync(TEXTURE_FIXTURE);

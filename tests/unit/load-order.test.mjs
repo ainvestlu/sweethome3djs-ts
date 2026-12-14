@@ -69,7 +69,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'bin/lib'), { recursive: true });
     mkdirSync(join(tmp, 'sh3djs'));
     mkdirSync(join(tmp, 'out'));
-    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
+    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs', 'global-names.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
     for (const l of ['node_modules', 'licenses']) symlinkSync(join(root, l), join(tmp, l));
     for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
     // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
