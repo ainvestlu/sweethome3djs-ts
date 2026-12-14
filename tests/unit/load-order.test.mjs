@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { chainProblems, loadFacts, loadOrderProblems, pageScripts, transpiledParts } from '../../bin/lib/load-order.mjs';
+import { PROJECTS, projectFiles } from '../../bin/lib/core-files.mjs';
+import { chainProblems, listedOrderProblems, loadFacts, loadOrderProblems, pageScripts, transpiledParts } from '../../bin/lib/load-order.mjs';
 
 // the first 24 lines of dist/lib/core.min.js (its licence header) at the plan's base, 0019224, from core.js's upstream header: the sha256 of those bytes
 const CORE_HEADER_SHA256 = 'ff81a934b402de9135bbd1ae2848753f0576e4c3c3da34e1548725f325adb8ea';
@@ -78,7 +79,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     copyFileSync(join(root, 'sh3djs/src/bridges/Errors.ts'), join(tmp, 'sh3djs/src/bridges/Errors.ts'));
     const bridgesConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: files.map((f) => `src/bridges/${f}`) }));
     bridgesConfig(['Errors.ts']);
-    writeFileSync(join(tmp, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: [] }));
+    // the logic project: its files, planted by the cases below
+    mkdirSync(join(tmp, 'sh3djs/src/logic'), { recursive: true });
+    const logicConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: files.map((f) => `src/logic/${f}`) }));
+    logicConfig([]);
     // the zip project: its files, planted by the cases below
     mkdirSync(join(tmp, 'sh3djs/src/zip'), { recursive: true });
     const zipConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.zip.json'), JSON.stringify({ files: files.map((f) => `src/zip/${f}`) }));
@@ -110,14 +114,35 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
       mkdirSync(join(tmp, 'out'));
       return spawnSync(process.execPath, [script, join(tmp, 'compiled'), join(tmp, 'out')], { encoding: 'utf8' });
     };
-    let r = run('var Early = (function (_super) {\n    return _super;\n}(PlanComponent));\n');
+    // the logic project: each file is its own part (carry item 78, P3c-G), the compiled script's text is not what the check reads. A logic file
+    // whose `extends` or static field reads a page file's class that comes later fails naming both files
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early extends PlanComponent {\n}\n');
+    logicConfig(['Early.ts']);
+    let r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /the compiled logic project:3: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
-    r = run('var Early = (function () {\n    function Early() {}\n    Early.CACHE = new PlanComponent();\n    return Early;\n}());\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early {\n    static CACHE: unknown = new PlanComponent();\n}\n');
+    r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /the compiled logic project:3: PlanComponent is used while loading/);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: PlanComponent is used while loading/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
+    // a logic file reading at load a namespace that a later file of the logic project defines: both names in the message; the other order passes
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'namespace LogicEarly {\n    export const x: number = LogicLater.y;\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Later.ts'), 'namespace LogicLater {\n    export const y: number = 1;\n}\n');
+    logicConfig(['Early.ts', 'Later.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: LogicLater is used while loading but sh3djs\/src\/logic\/Later\.ts defines it later in the bundle/);
+    logicConfig(['Later.ts', 'Early.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    // a file tsc would write elsewhere than the list puts it (a reference directive) stops the build: the parts would not be the script's order
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), '/// <reference path="Later.ts" />\nnamespace LogicEarly {\n    export const x: number = 1;\n}\n');
+    logicConfig(['Early.ts', 'Later.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the logic project's files are not written in the order it lists them:\nsh3djs\/src\/logic\/Early\.ts: Later\.ts would make tsc write it in another place/);
+    logicConfig([]);
     // a script the page loads that the check does not know stops the build
     writeFileSync(join(tmp, 'dev/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));
     r = run('var ok = 1;\n');
@@ -128,9 +153,12 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     const names = ['Floats', 'Locales', 'Ints', 'Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Doubles', 'Longs', 'Booleans', 'Angles', 'Currency', 'TimeZone', 'Collator', 'NumberFormat', 'DecimalFormat', 'EventObject'];
     for (const n of names) writeFileSync(join(tmp, `sh3djs/src/bridges/${n}.ts`), `namespace ${n} {\n    export const y: number = 1;\n}\n`);
     bridgesConfig(['Errors.ts', ...names.map((n) => `${n}.ts`)]);
-    r = run('var ok = Locales.y;\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Reads.ts'), 'var ok: number = Locales.y;\n');
+    logicConfig(['Reads.ts']);
+    r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /the page loads a global before its definition:[^]*defines it later in the bundle/);
+    assert.match(r.stderr, /the page loads a global before its definition:[^]*sh3djs\/src\/logic\/Reads\.ts:\d+: Locales is used while loading but sh3djs\/src\/bridges\/Locales\.ts defines it later in the bundle/);
+    logicConfig([]);
     // core.min.js: each file of the bridges project is its own part (carry item 78). A bridges file reading at load a namespace that a later file
     // of the project defines fails naming both files
     writeFileSync(join(tmp, 'dev/index.html'), page);
@@ -250,6 +278,22 @@ test('transpiledParts makes each file of a project a part named by its path, so 
     assert.match(loadOrderProblems(parts)[0], /^p\/a\.ts:\d+: Later is used while loading but p\/b\.ts defines it later in the bundle$/);
     assert.deepEqual(loadOrderProblems(transpiledParts(tmp, ['p/b.ts', 'p/a.ts'])), []);
   } finally { rmSync(tmp, { recursive: true }); }
+});
+
+test('listedOrderProblems: a file with a reference directive or an import is written by tsc elsewhere than the list puts it; the real logic project has none', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'load-order-listed-'));
+  try {
+    mkdirSync(join(tmp, 'p'));
+    writeFileSync(join(tmp, 'p/plain.ts'), 'namespace A {\n    export const y: number = 1;\n}\n');
+    writeFileSync(join(tmp, 'p/ref.ts'), '/// <reference path="plain.ts" />\nnamespace B {}\n');
+    writeFileSync(join(tmp, 'p/imp.ts'), "import { y } from './plain';\nexport const z = y;\n");
+    assert.deepEqual(listedOrderProblems(tmp, ['p/plain.ts']), []);
+    assert.deepEqual(listedOrderProblems(tmp, ['p/plain.ts', 'p/ref.ts', 'p/imp.ts']), [
+      "p/ref.ts: plain.ts would make tsc write it in another place than the project's list, which the load-order check follows",
+      "p/imp.ts: ./plain would make tsc write it in another place than the project's list, which the load-order check follows"]);
+  } finally { rmSync(tmp, { recursive: true }); }
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  for (const project of PROJECTS) assert.deepEqual(listedOrderProblems(root, projectFiles(root).filter((f) => f.project === project.name).map((f) => f.path)), [], project.name);
 });
 
 test('no emitted bundle of sh3djs/dist starts a script body with "use strict" (P1-C: tsc is told alwaysStrict false, the bridges project\'s strict included)', () => {
