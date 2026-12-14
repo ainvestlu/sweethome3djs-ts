@@ -71,8 +71,6 @@ class Triangulator {
     // For Clean class
     private pointsUnsorted: number[][] = [];
 
-    private maxNumPUnsorted = 0;
-
     // For NoHash class
     private loopMin = 0;
 
@@ -108,7 +106,6 @@ class Triangulator {
                        triangleNormalIndices: number[]): void {
         this.vertices = vertices;
         this.maxNumDist = 0;
-        this.maxNumPUnsorted = 0;
         this.loops = [];
         this.list = [];
         this.numReflex = 0;
@@ -486,7 +483,7 @@ class Triangulator {
     }
 
     /**
-     * One coordinate of J3U:Matrix4f.transform(Point3f, Point3f) for the matrix Project.projectPoints builds, whose rows are the basis of the
+     * One coordinate of vecmath.jar's javax.vecmath.Matrix4f.transform(Point3f, Point3f) for the matrix Project.projectPoints builds, whose rows are the basis of the
      * projection (its translation is 0): the dot product of the row and the point, each product and sum rounded to float, the translation added last.
      */
     private static transform(row: ArrayLike<number>, p: ArrayLike<number>): number {
