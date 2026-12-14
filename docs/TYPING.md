@@ -81,7 +81,7 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by both projects, P3-H): `Math.fround` (every float of Java's,
     ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Object.is` (`Objects.equals`, Java's `Float.equals` and `Double.equals`, AP-T5-2), `Map` (the caches and the property maps), `WeakMap` (the three side
     tables above and the identity hashes of `Objects`) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`); the file declares only what the TypeScript reads (AP-T5-17);
-  - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
+  - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/bridges/Arrays.ts` (`Arrays.arraycopy` on a `Float32Array` whose ranges overlap) and by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
   - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `Object.is` (`Float.equals`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
     `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`

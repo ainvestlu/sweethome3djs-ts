@@ -12,18 +12,31 @@ const { Locales } = page;
 const tags = readFileSync(new URL('../fixtures/locale/tags.txt', import.meta.url), 'utf8').split('\n')
   .filter((line) => line !== '' && !line.startsWith('#')).map((line) => line.split(' '));
 
+// The tags where the bridge differs from Java, ruling P3-T3-10 (carry item 84): Java's Locale.toString of them is in tags.txt (fra, fil, zh_TW_#Hant, sr_RS_#Latn).
+const DIVERGENT = { fra: null, fil: null, 'zh-Hant-TW': 'zh_HANT', 'sr-Latn-RS': 'sr_LATN' };
+
 test('Locales.getDefault gives java.util.Locale.toString of the browser language: a language, or a language and a region (OpenJDK 21, tags.txt)', () => {
-  assert.equal(tags.length, 12);
+  assert.equal(tags.length, 16);
   page.window.defaultLocaleLanguageAndCountry = undefined;
-  for (const [tag, java] of tags) {
+  for (const [tag, java] of tags.filter(([tag]) => !Object.hasOwn(DIVERGENT, tag))) {
     page.navigator = { language: tag };
     assert.equal(Locales.getDefault(), java, tag);
   }
 });
 
+test('Locales.getDefault differs from Locale.toString for a three-letter language and a script tag: our values, Java\'s in tags.txt (P3-T3-10)', () => {
+  page.window.defaultLocaleLanguageAndCountry = undefined;
+  const java = Object.fromEntries(tags);
+  assert.deepEqual([java.fra, java.fil, java['zh-Hant-TW'], java['sr-Latn-RS']], ['fra', 'fil', 'zh_TW_#Hant', 'sr_RS_#Latn']);
+  for (const [tag, ours] of Object.entries(DIVERGENT)) {
+    page.navigator = { language: tag };
+    assert.equal(Locales.getDefault(), ours, tag);
+  }
+});
+
 test('Locales.getDefault is null when the browser language is none, or a language code of another shape', () => {
   page.window.defaultLocaleLanguageAndCountry = undefined;
-  for (const language of [undefined, '', 'fra', 'e']) {
+  for (const language of [undefined, '', 'e']) {
     page.navigator = { language };
     assert.equal(Locales.getDefault(), null, String(language));
   }
