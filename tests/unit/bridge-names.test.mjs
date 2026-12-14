@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BRIDGE_NAMES, FAMILIES, bridgeNameReferences, bridgeNameFiles, bridgeNameCollisions, bridgeStringMentions } from '../../bin/lib/bridge-names.mjs';
+import { BRIDGE_NAMES, FAMILIES, COLLISION_LIBS, bridgeNameReferences, bridgeNameFiles, bridgeNameCollisions, bridgeStringMentions } from '../../bin/lib/bridge-names.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../bin/lib/bridge-names.mjs', import.meta.url));
 
@@ -110,6 +110,34 @@ test('a local taken from the harness names the bridge at each use: const { Float
   ]);
 });
 
+test('a moved member reached through a harness holder is found in every form', () => {
+  const refs = scan({
+    'tests/unit/holders.test.mjs': [
+      "import vm from 'node:vm';",
+      'const page = loadCore();',
+      'const { System } = page;',
+      'const a = System.identityHashCode(1);',
+      'const S = page.System;',
+      'const b = S.arraycopy(1);',
+      "const PageMath = vm.runInContext('Math', page);",
+      'const c = PageMath.signum(1);',
+      'const { toRadians, roundToInt: ri } = PageMath;',
+      'const d = toRadians(1) + ri(2);',
+      "const PageBoolean = vm.runInContext('Boolean', loadCore());",
+      "const e = PageBoolean.unbox(true, 'x');",
+      "const f = vm.runInContext('Math', page).toDegrees(1);",
+      'const { arraycopy } = page.System; arraycopy(1);',
+      "const g = vm.runInContext('Date', page).now(); const h = S.length;",
+      'function other(Math) { return Math.signum(1); }',
+    ].join('\n'),
+  });
+  assert.deepEqual(refs.map((r) => [r.line, r.old, r.kind]), [
+    [4, 'System.identityHashCode', 'harness'], [6, 'System.arraycopy', 'harness'], [8, 'Math.signum', 'harness'],
+    [9, 'Math.toRadians', 'harness'], [9, 'Math.roundToInt', 'harness'], [10, 'Math.toRadians', 'harness'], [10, 'Math.roundToInt', 'harness'],
+    [12, 'Boolean.unbox', 'harness'], [13, 'Math.toDegrees', 'harness'], [14, 'System.arraycopy', 'harness'], [14, 'System.arraycopy', 'harness'],
+  ]);
+});
+
 test('a moved member is found as Object.member (the object alone is not a bridge); characterDigit.isDecimal is one reference, not two', () => {
   const refs = scan({
     'sh3djs/src/m.js': [
@@ -177,6 +205,13 @@ test('--strings lists code held in a string of a test, not a title or a Java ide
   } finally { rmSync(dir, { recursive: true }); }
 });
 
-test('no plain name of the table collides with a declaration of the core, the page or the browser libs on today\'s tree', () => {
+test('the collision scope is the core and page declarations and lib.es5, lib.dom and lib.webworker: none collides on today\'s tree, a planted one is found', () => {
+  assert.deepEqual(COLLISION_LIBS, ['lib.dom.d.ts', 'lib.webworker.d.ts', 'lib.es5.d.ts']);
   assert.deepEqual(bridgeNameCollisions(), []);
+  const dir = scratch({ 'sh3djs/src/p.js': 'function Strings() {}\nvar Floats = 1;\nvar Notes = 2;\n', 'dev/main.js': 'var Chars = 1;\n', 'tests/unit/t.mjs': 'var Ints = 1;\n' });
+  try {
+    assert.deepEqual(bridgeNameCollisions(dir), [
+      { name: 'Chars', where: ['dev/main.js'] }, { name: 'Floats', where: ['sh3djs/src/p.js'] }, { name: 'Strings', where: ['sh3djs/src/p.js'] },
+    ]);
+  } finally { rmSync(dir, { recursive: true }); }
 });

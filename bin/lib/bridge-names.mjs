@@ -43,7 +43,7 @@ export const BRIDGE_NAMES = [
   { old: 'Integer', name: 'Ints', family: 'numbers' },
   { old: 'Long', name: 'Longs', family: 'numbers' },
   { old: 'parseJavaInteger', name: 'Ints.parseInRange', family: 'numbers' },
-  { old: 'Boolean.unbox', name: 'Booleans.unbox', family: 'numbers', member: 'unbox' },
+  { old: 'Boolean.unbox', name: 'Booleans.unbox', family: 'text', member: 'unbox' },
   { old: 'Math.toDegrees', name: 'Angles.toDegrees', family: 'numbers', member: 'toDegrees' },
   { old: 'Math.toRadians', name: 'Angles.toRadians', family: 'numbers', member: 'toRadians' },
   { old: 'Math.roundToInt', name: 'Rounding.roundToInt', family: 'numbers', member: 'roundToInt' },
@@ -66,12 +66,9 @@ const MEMBERS = new Map();
 for (const e of BRIDGE_NAMES) if (e.member) MEMBERS.set(split(e), { ...(MEMBERS.get(split(e)) ?? {}), [e.member]: e });
 /** Files that declare the bridges (they are the global, whatever declares a local of the same name elsewhere). */
 const DECLARING = (p) => p === 'sh3djs/src/core.js' || p.startsWith('sh3djs/src/bridges/') || p.startsWith('sh3djs/src/core/types/') || p.startsWith('sh3djs/src/types/');
-/** `bridgeNameFiles`: the files of `java-names.mjs` plus the bridges project (already below `sh3djs/src/`, listed so it stays in the set whatever java-names.mjs scans). */
+/** `bridgeNameFiles`: the files of `java-names.mjs` (the bridges project, `sh3djs/src/bridges/`, is below `sh3djs/src/`), without this scanner and its test. */
 export function bridgeNameFiles(root = ROOT) {
-  const files = new Set(javaNameFiles(root));
-  const bridges = javaNameFiles(root).filter((f) => f.startsWith('sh3djs/src/bridges/'));
-  for (const f of bridges) files.add(f);
-  return [...files].filter((f) => f !== 'bin/lib/bridge-names.mjs' && f !== 'tests/unit/bridge-names.test.mjs').sort();
+  return javaNameFiles(root).filter((f) => f !== 'bin/lib/bridge-names.mjs' && f !== 'tests/unit/bridge-names.test.mjs').sort();
 }
 
 const unwrap = (e) => { let x = e; while (ts.isParenthesizedExpression(x) || ts.isAwaitExpression(x) || ts.isNonNullExpression(x) || ts.isAsExpression(x)) x = x.expression; return x; };
@@ -114,51 +111,76 @@ export function bridgeNameReferences(root, files, family = 'all') {
       harnessCache.set(sym, r);
       return r;
     };
-    /** A local that holds a bridge taken from the harness (`const { Float } = page`, `const F = page.Float`): its uses name the bridge too. */
-    const harnessAlias = (id) => {
-      if (ts.isVariableDeclaration(id.parent) && id.parent.name === id) return undefined; // the alias's own declaration: its initialiser is the harness reference
-      const sym = checker.getSymbolAtLocation(id);
-      if (!sym || !sym.declarations) return undefined;
-      for (const d of sym.declarations) {
-        if (ts.isBindingElement(d) && ts.isObjectBindingPattern(d.parent) && ts.isVariableDeclaration(d.parent.parent) && d.parent.parent.initializer
-          && isHarness(d.parent.parent.initializer)) {
-          const key = d.propertyName ? (ts.isIdentifier(d.propertyName) || ts.isStringLiteralLike(d.propertyName) ? d.propertyName.text : null) : d.name.text;
-          if (key !== null && WHOLE.has(key)) return WHOLE.get(key);
-        }
-        if (ts.isVariableDeclaration(d) && d.initializer) {
-          const x = unwrap(d.initializer);
-          const key = ts.isPropertyAccessExpression(x) ? x.name.text : (ts.isElementAccessExpression(x) && ts.isStringLiteralLike(x.argumentExpression) ? x.argumentExpression.text : null);
-          if (key !== null && WHOLE.has(key) && (ts.isPropertyAccessExpression(x) || ts.isElementAccessExpression(x)) && isHarness(x.expression)) return WHOLE.get(key);
+    const literalKey = (k) => (k && (ts.isIdentifier(k) || ts.isStringLiteralLike(k)) ? k.text : null);
+    /** The key a binding element reads from its pattern's object (`{ Float }`, `{ Float: F }`, `{ "Float": F }`). */
+    const bindingKey = (el) => (el.propertyName ? literalKey(el.propertyName) : (ts.isIdentifier(el.name) ? el.name.text : null));
+    /** The initialiser of the destructuring that holds a binding element, if any. */
+    const patternInit = (el) => (ts.isBindingElement(el) && ts.isObjectBindingPattern(el.parent) && ts.isVariableDeclaration(el.parent.parent) ? el.parent.parent.initializer : undefined);
+    /**
+     * The bridge global an expression holds when it comes from the harness: `page.System`, `page["Float"]`, `vm.runInContext('Math', page)`, or a local bound to
+     * one (`const S = page.System`, `const { System } = page`, `const PageMath = vm.runInContext('Math', page)`). A `WHOLE` or `MEMBERS` key, else null.
+     */
+    const holderKey = (e, depth = 0) => {
+      const x = unwrap(e);
+      let key = null;
+      if (ts.isPropertyAccessExpression(x) && isHarness(x.expression)) key = x.name.text;
+      else if (ts.isElementAccessExpression(x) && isHarness(x.expression)) key = literalKey(x.argumentExpression);
+      else if (ts.isCallExpression(x) && ts.isPropertyAccessExpression(x.expression) && x.expression.name.text === 'runInContext' && x.arguments.length === 2
+        && ts.isStringLiteralLike(x.arguments[0]) && isHarness(x.arguments[1])) key = x.arguments[0].text;
+      else if (ts.isIdentifier(x) && depth <= 3) {
+        const sym = checker.getSymbolAtLocation(x);
+        for (const d of sym?.declarations ?? []) {
+          if (ts.isVariableDeclaration(d) && ts.isIdentifier(d.name) && d.initializer) key = holderKey(d.initializer, depth + 1);
+          else if (ts.isBindingElement(d) && patternInit(d) && isHarness(patternInit(d))) key = bindingKey(d);
+          if (key !== null) break;
         }
       }
+      return key !== null && (WHOLE.has(key) || MEMBERS.has(key)) ? key : null;
+    };
+    /** The member entry a local holds when it is destructured from a holder (`const { signum } = PageMath`): its uses name the moved member. */
+    const memberLocal = (id) => {
+      for (const d of checker.getSymbolAtLocation(id)?.declarations ?? []) {
+        const init = patternInit(d);
+        const hk = init ? holderKey(init) : null;
+        const entry = hk === null ? undefined : MEMBERS.get(hk)?.[bindingKey(d)];
+        if (entry) return entry;
+      }
       return undefined;
+    };
+    /** Reports the holder `n` (an expression) as the whole bridge, or as the member its parent reads: `page.Float`, `PageMath.signum`. */
+    const reportHolder = (n, key) => {
+      const p = n.parent;
+      const member = p && ts.isPropertyAccessExpression(p) && p.expression === n ? MEMBERS.get(key)?.[p.name.text] : undefined;
+      if (member) add(n, member, 'harness');
+      else if (WHOLE.has(key)) add(n, WHOLE.get(key), 'harness');
     };
     const inDeclaringFile = DECLARING(path);
     const visit = (n) => {
       const p = n.parent;
-      // the harness: `page.Float`, `page["Float"]`, `page.System.arraycopy`
-      if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && isHarness(n.expression)) {
-        const key = ts.isPropertyAccessExpression(n) ? n.name.text : (n.argumentExpression && ts.isStringLiteralLike(n.argumentExpression) ? n.argumentExpression.text : null);
-        if (key !== null) {
-          const member = p && ts.isPropertyAccessExpression(p) && p.expression === n ? MEMBERS.get(key)?.[p.name.text] : undefined;
-          if (member) add(n, member, 'harness');
-          else if (WHOLE.has(key)) add(n, WHOLE.get(key), 'harness');
-        }
+      // the harness: `page.Float`, `page["Float"]`, `page.System.arraycopy`, `vm.runInContext('Math', page)`
+      if (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isCallExpression(n)) {
+        const key = holderKey(n);
+        if (key !== null) reportHolder(n, key);
       }
-      // `const { Float } = loadCore()`, `const { Float: F } = page`
-      if (ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent) && ts.isVariableDeclaration(n.parent.parent) && n.parent.parent.initializer
-        && isHarness(n.parent.parent.initializer)) {
-        const key = n.propertyName ? (ts.isIdentifier(n.propertyName) || ts.isStringLiteralLike(n.propertyName) ? n.propertyName.text : null) : (ts.isIdentifier(n.name) ? n.name.text : null);
-        if (key !== null && WHOLE.has(key)) add(n, WHOLE.get(key), 'harness');
+      // `const { Float } = loadCore()`, `const { Float: F } = page`, `const { signum } = PageMath`
+      if (ts.isBindingElement(n) && patternInit(n)) {
+        const key = bindingKey(n);
+        const init = patternInit(n);
+        const hk = key === null ? null : (isHarness(init) ? (WHOLE.has(key) ? key : null) : holderKey(init));
+        if (hk !== null && isHarness(init)) add(n, WHOLE.get(hk), 'harness');
+        else if (hk !== null && MEMBERS.get(hk)?.[key]) add(n, MEMBERS.get(hk)[key], 'harness');
       }
       if (ts.isIdentifier(n)) {
         const isName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isQualifiedName(p) && p.right === n)
           || ((ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isPropertySignature(p) || ts.isMethodSignature(p)
-            || ts.isEnumMember(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isPropertyAssignment(p)) && p.name === n)
-          || (ts.isBindingElement(p) && (p.propertyName === n || (ts.isObjectBindingPattern(p.parent) && ts.isVariableDeclaration(p.parent.parent) && p.parent.parent.initializer !== undefined && isHarness(p.parent.parent.initializer))))
+            || ts.isEnumMember(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p)) && p.name === n)
+          || (ts.isBindingElement(p) && (p.propertyName === n || (patternInit(p) !== undefined && (isHarness(patternInit(p)) || holderKey(patternInit(p)) !== null))))
           || ts.isImportSpecifier(p) || ts.isExportSpecifier(p) || ts.isLabeledStatement(p) || ts.isJsxAttribute(p);
-        const alias = isName ? undefined : harnessAlias(n);
-        if (alias) add(n, alias, 'harness');
+        const own = ts.isVariableDeclaration(p) && p.name === n; // an alias's own declaration: its initialiser is the harness reference
+        const local = isName || own ? undefined : memberLocal(n);
+        const key = isName || own ? null : holderKey(n);
+        if (local) add(n, local, 'harness');
+        else if (key !== null) reportHolder(n, key);
         else if (!isName && (WHOLE.has(n.text) || MEMBERS.has(n.text)) && isGlobal(n)) {
           const accessed = p && ts.isPropertyAccessExpression(p) && p.expression === n ? MEMBERS.get(n.text)?.[p.name.text] : undefined;
           const declName = (ts.isFunctionDeclaration(p) || ts.isClassDeclaration(p) || ts.isVariableDeclaration(p) || ts.isModuleDeclaration(p) || ts.isInterfaceDeclaration(p)
@@ -183,7 +205,11 @@ export function bridgeNameReferences(root, files, family = 'all') {
   return out;
 }
 
-/** The plain names that something else already declares: the core's and the page's top-level names, the browser libs and Firefox's own globals. `[{ name, where }]`. */
+/** The TypeScript libs `bridgeNameCollisions` reads: the ES5 and DOM and worker globals (read from the compiler's own `lib/`; no Firefox-only list is kept, ruling P3-T1-5). */
+export const COLLISION_LIBS = ['lib.dom.d.ts', 'lib.webworker.d.ts', 'lib.es5.d.ts'];
+const TS_LIB_DIR = join(ROOT, 'node_modules/typescript/lib');
+
+/** The plain names that something else already declares: the top-level names of the core's and the page's files (`sh3djs/src/`, `dev/`) and of `COLLISION_LIBS`. `[{ name, where }]`. */
 export function bridgeNameCollisions(root = ROOT) {
   const plain = new Set();
   for (const e of BRIDGE_NAMES) plain.add(e.name.split('.')[0]);
@@ -193,12 +219,10 @@ export function bridgeNameCollisions(root = ROOT) {
   const add = (name, why) => where.set(name, [...(where.get(name) ?? []), why]);
   for (const f of bridgeNameFiles(root)) {
     if (!f.startsWith('sh3djs/src/') && !f.startsWith('dev/')) continue;
-    const text = readFileSync(join(root, f), 'utf8');
-    for (const n of topLevelNames(f, text)) if (plain.has(n)) add(n, f);
+    for (const n of topLevelNames(f, readFileSync(join(root, f), 'utf8'))) if (plain.has(n)) add(n, f);
   }
-  const libDir = join(root, 'node_modules/typescript/lib');
-  for (const lib of ['lib.dom.d.ts', 'lib.webworker.d.ts', 'lib.es5.d.ts', 'lib.es2015.core.d.ts', 'lib.es2015.collection.d.ts', 'lib.es2015.symbol.d.ts']) {
-    for (const n of topLevelNames(lib, readFileSync(join(libDir, lib), 'utf8'))) if (plain.has(n)) add(n, lib);
+  for (const lib of COLLISION_LIBS) {
+    for (const n of topLevelNames(lib, readFileSync(join(TS_LIB_DIR, lib), 'utf8'))) if (plain.has(n)) add(n, lib);
   }
   return [...where].map(([name, w]) => ({ name, where: w })).sort((a, b) => (a.name < b.name ? -1 : 1));
 }

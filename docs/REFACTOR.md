@@ -2638,45 +2638,53 @@ Rulings of Task 1 (the table and its scanner, `bin/lib/bridge-names.mjs`, `tests
   asks the type checker whether an identifier is the global (nothing declares it, or `core.js`, the bridges project or a declaration file does) or
   a local of the same name. It counts: an identifier naming the global (`use`; its declaration in `core.js`, the bridges or the declaration
   files is `declaration`), a member access or destructuring of the test harness (a binding initialised from `loadCore(...)`, or a parameter or
-  free name `page`) and every use of a local taken from it (`const { Float } = page`, `const F = page.Float`), all `harness`; and `X.member` for a
+  free name `page`), `vm.runInContext('Math', page)` (the page's own built-ins), and every use of a local taken from them (`const { Float } = page`,
+  `const F = page.Float`, `const { System } = page` then `System.identityHashCode`, `const PageMath = vm.runInContext('Math', page)` then
+  `PageMath.signum` or `const { signum } = PageMath` and each use of `signum`), all `harness`; and `X.member` for a
   moved member (`System.arraycopy`, `Math.signum`, `Boolean.unbox`, `characterDigit.isDecimal`, counted once, not also as `characterDigit`). A
   property name (`GeomPath2D.Float`, `Point2D.Float`), `Float32Array`, a shadowing local, a comment, a string and a template are not found.
-  Total 1444: 915 uses, 69 declarations, 460 harness. By area: core TS 543, d.ts 37, core.js 305, page JS 99, tests 460, tools 0.
-  By family: errors 356 (core TS 103, d.ts 11, core.js 45, page 34, tests 163), text 324 (49, 8, 135, 44, 88), numbers 659 (364, 12, 64, 21, 198),
+  Total 1488: 915 uses, 69 declarations, 504 harness. By area: core TS 543, d.ts 37, core.js 305, page JS 99, tests 504, tools 0.
+  By family: errors 356 (core TS 103, d.ts 11, core.js 45, page 34, tests 163), text 341 (52, 9, 136, 44, 100), numbers 686 (361, 11, 63, 21, 230),
   events 105 (27, 6, 61, 0, 11), formats 0.
   By name: `Float` 369, `IllegalArgumentException` 125, `KeyStroke` 105, `JavaString` 97, `JavaHashMapKeys` 75, `Path2DFloat` 57, `Locale` 49,
-  `IllegalStateException` 47, `Math.toDegrees` 44, `Math.toRadians` 43, `NumberFormatException` 39, `IndexOutOfBoundsException` 39, `Math.roundToInt` 36,
-  `Enum` 29, `UnsupportedOperationException` 28, `JavaKeySet` 28, `Math.signum` 21, `Integer` 21, `Long` 21, `ClassCastException` 17,
-  `NoSuchElementException` 16, `javaException` 15, `UUID` 15, `Double` 14, `Math.roundToLongAsInt` 14, `EmptyStackException` 12, `Math.roundToLong` 11,
-  `ArithmeticException` 10, `characterDigit` 10, `System.arraycopy` 7, `System.identityHashCode` 7, `Boolean.unbox` 5, `characterDigit.isDecimal` 5,
+  `IllegalStateException` 47, `Math.toDegrees` 46, `Math.toRadians` 46, `NumberFormatException` 39, `IndexOutOfBoundsException` 39, `Math.roundToInt` 40,
+  `Enum` 29, `UnsupportedOperationException` 28, `JavaKeySet` 28, `Math.signum` 36, `Integer` 21, `Long` 21, `ClassCastException` 17,
+  `NoSuchElementException` 16, `javaException` 15, `UUID` 15, `Double` 14, `Math.roundToLongAsInt` 17, `EmptyStackException` 12, `Math.roundToLong` 16,
+  `ArithmeticException` 10, `characterDigit` 10, `System.arraycopy` 7, `System.identityHashCode` 15, `Boolean.unbox` 9, `characterDigit.isDecimal` 5,
   `ConcurrentModificationException` 4, `ParseException` 4, `parseJavaInteger` 3, `JavaKeyIterator` 2.
   Against the survey (745 core TS, 53 d.ts, 479 core.js, 128 page JS, 558 tests, which counted every helper name of `core.js` by text, the kept
   names `Objects`, `Arrays`, `Collections`, `StringBuilder`, `TimeZone` and the formats among them, and every comment, title, string and Java
   identity): this table holds only the names that are renamed, and code only. Counted by text, the renamed names alone are core TS 1009, d.ts 92,
   core.js 440, page JS 140, tests 1433 (test titles, Java programs and `java.lang.Float` strings are most of the gap), and the kept names add
   core TS 377, d.ts 37, core.js 223, page JS 70, tests 403. So the survey's numbers cannot be compared one by one; the code-only counts above are
-  the ones the zero-gates read. The tests count is lower than the survey's mostly because a test destructures once (`const { Float } = page`) and
-  the scanner counts that line and each later use of the local, but not a title or a comment.
+  the ones the zero-gates read. The tests count is lower than the survey's mostly because the scanner counts code only, not a title, a comment or a Java program. A test
+  destructures once (`const { Float } = page`) and the scanner counts that line and each later use of the local; the first version of the scanner
+  missed the moved members reached through a holder (`vm.runInContext('Math', page)`, `const { System } = page`: 44 references in
+  `Math.test.mjs`, `System.test.mjs`, `Float.test.mjs`, `HomeTexture.test.mjs`, `HomeFurnitureController.test.mjs` and `plan-scenarios.mjs`), now counted.
 - **P3-T1-2, `--strings`** (25 places, the worklist for the tasks that rename; titles and sentences are left out, a lone name is kept because
   `constructor.name === 'IllegalArgumentException'` names a function that gets renamed): `bin/lib/java-signatures.mjs:153` (`Integer`, `Float`, `Long`,
   `Double`), `:155` (`Enum`), `:156-158` (`IllegalArgumentException`, `IllegalStateException`, `UnsupportedOperationException`, `ClassCastException`,
   `IndexOutOfBoundsException`, `NumberFormatException`, `ArithmeticException`: the Java names of the signature tables, which stay Java: P2-B),
   `:1675` (`IllegalArgumentException`), `bin/lib/strict-check.mjs:290` (`Enum.name`), `tests/unit/core/Currency.test.mjs:41-42` (the Java
   exception names read from the Java output and the constructor's `name`), `tests/unit/core/ExceptionBridges.test.mjs:21-23`,
-  `tests/unit/core/io/HomeXMLHandler.test.mjs:270` and `:324`, `tests/unit/core/model/HomeObjectPropertyNames.test.mjs:39`. No `vm` script or
-  child-process source of the tests holds a bridge name in a code position today. Cost if wrong: a name held in code that builds a string at run
+  `tests/unit/core/io/HomeXMLHandler.test.mjs:270` and `:324`, `tests/unit/core/model/HomeObjectPropertyNames.test.mjs:39`. The `vm.runInContext('Math'|'Boolean', page)` calls of the tests are not
+  in this list: they are code, and the scanner counts them and the members read from them (P3-T1-1). No child-process source of the tests holds a bridge
+  name in a code position today. Cost if wrong: a name held in code that builds a string at run
   time is found only by a test failing, as for plan 2.
 - **P3-T1-3, `toLocaleStringUniversal` and `parseLocalizedNumber`** are not in the table: they keep their names and become private to
-  `DecimalFormat.ts` (P3-A), and nothing outside `core.js` names them (measured). Cost: none.
+  `DecimalFormat.ts` (P3-A), and nothing outside `core.js` names them (measured). Because the table does not list them, the absence probe and the unit test of the formats task must name the two
+  explicitly (a top-level helper of a global-script `DecimalFormat.ts` would stay a global). Cost: none.
 - **P3-T1-4, the families.** `formats` has no entry (the formats keep their Java names, P3-A), so `--family formats` is always 0; it stays a
-  family because the plan's conversion order has it. The `Math`, `Boolean` and `System` patches are members, not whole globals, so the object alone
+  family because the plan's conversion order has it. `Boolean.unbox` is in `text` (the plan's Task 3 converts it with `characterDigit`). The `Math`, `Boolean` and `System` patches are members, not whole globals, so the object alone
   is never a bridge reference. `JavaKeyIterator` exists only as an interface of the declaration file (2 references). `Path2DFloat` is in `numbers`
   (the family of its conversion task) though P3-E moves it to the logic project. Cost: none.
-- **P3-T1-5, collisions.** None of the plain names (`errorClass`, the 11 `*Error` names, `Strings`, `Chars`, `Enums`, `Locales`, `Uuids`,
-  `KeyStrokes`, `Floats`, `Doubles`, `Ints`, `Longs`, `Booleans`, `Angles`, `Rounding`, `FloatPaths`, `HashMapKeys`, `HashMapKeySet`,
-  `HashMapKeyIterator`) is declared by the core, the page, `lib.dom.d.ts`, `lib.webworker.d.ts`, `lib.es5.d.ts` or the ES2015 core, collection and
-  symbol libs, and none is a Firefox global; `Math.sign` is the built-in the patch moves to. `bridgeNameCollisions` reports none and a test keeps it
-  so. Cost if wrong: a flattened name that a later browser declares would shadow or be shadowed in a global script; the test re-reads the libs.
+- **P3-T1-5, collisions**. None of the plain names (`errorClass`, the 11 `*Error` names, `Strings`, `Chars`, `Enums`,
+  `Locales`, `Uuids`, `KeyStrokes`, `Floats`, `Doubles`, `Ints`, `Longs`, `Booleans`, `Angles`, `Rounding`, `FloatPaths`, `HashMapKeys`, `HashMapKeySet`,
+  `HashMapKeyIterator`) is a top-level name of a file of `sh3djs/src/` or `dev/`, or of `lib.es5.d.ts`, `lib.dom.d.ts` or `lib.webworker.d.ts`
+  (`COLLISION_LIBS`); `Math.sign` is the built-in the patch moves to. `bridgeNameCollisions` checks exactly that and a test pins the scope and finds a
+  planted collision. No list of browser-specific globals is kept or checked: none exists to measure against without guessing, so the claim
+  is not made. Cost if wrong: a global of a browser that no lib declares would shadow or be shadowed in a global script, and the first run in that
+  browser would show it.
 
 ## Next: carried from the viewcontroller wave
 
