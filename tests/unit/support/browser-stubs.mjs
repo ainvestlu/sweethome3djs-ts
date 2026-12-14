@@ -19,8 +19,10 @@
 //                   the test calls `xhr.flush()`, with the events the browser fires (readystatechange 2 and 3, progress for a file, readystatechange 4, load, loadend); `abort()` fires
 //                   readystatechange 4, abort and loadend at once with status 0 and a null response, then goes back to state 0. `xhr.created` holds every
 //                   request made. A POST (what LocalURLContent.writeBlob sends) keeps its `body`, is answered from `xhr.answers` (a Map of URL to { status, text }; 200 and an empty text when the URL has none)
-//                   or, for a URL in `xhr.failures`, with a network error (readystatechange 4, status 0, `error`, `loadend`), and reports its `responseText`. A synchronous request only opens: it refuses a responseType with InvalidAccessError, as a document's does (the fidelity
-//                   case of Chromium's answer), and is never sent, which is all ZIPTools.getZIP(url, true, ...) meets on the page
+//                   or, for a URL in `xhr.failures`, with a network error (readystatechange 4, status 0, `error`, `loadend`), and reports its `responseText`. A synchronous request refuses a responseType with InvalidAccessError, as a document's does (the fidelity
+//                   case of Chromium's answer), which is all ZIPTools.getZIP(url, true, ...) meets on the page; one with no type is answered inside send(), with readystatechange 4, load and loadend and no
+//                   other event, as the browser does (the fidelity case), the text of the file as `response` and `responseText` (UTF-8, as the browser decodes a body; an asynchronous request with no
+//                   responseType too)
 //   'navigator'     tests/unit/page/OperatingSystem.test.mjs: `navigator.platform` and `navigator.userAgent`, which OperatingSystem reads; a test sets them
 //                   on the page's navigator. The browser has both always, as strings (HTML Standard, NavigatorID)
 //   'document'      tests/unit/page/URLContent.test.mjs and ZIPTools.test.mjs: `document.getElementsByTagName("script")` (the one call URLContent.getURL and
@@ -34,7 +36,9 @@
 //                   getContext("2d"), null for any other type) has fillStyle (an "#rrggbb", "rgb(r, g, b)" or "rgba(r, g, b, a)" colour), fillRect, drawImage (the image's pixels, nearest
 //                   neighbour, replace the canvas's: the canvases ImageTools draws on are new) and getImageData (the Uint8ClampedArray of RGBA pixels the browser gives, alpha rounded to 255);
 //                   toDataURL(type) answers "data:<image/png, image/jpeg or image/webp; any other type is png>;base64,<n>" and keeps the pixels of that URL (jpeg has no alpha: it flattens
-//                   the pixels on black). An Image loads asynchronously (a microtask) the URLs toDataURL made: `width`, `height` and the "load" event, "error" for any other URL
+//                   the pixels on black). An Image loads asynchronously (a microtask) the URLs toDataURL made, a data URL of PNG bytes (the size of its IHDR) and the URLs in `imageFiles` (a Map of URL to
+//                   { width, height }): `width`, `height` and the "load" event, "error" for any other URL; `crossOrigin` (null), `removeEventListener`, and the list of available images: an image whose
+//                   URL was loaded before has its size at once when its src is set, the load event still comes later (the fidelity case)
 //                   `document.body` (appendChild: an element appended is attached), and `document.createElement("span")`, an element with a `style` (see 'getComputedStyle')
 //   'getComputedStyle' tests/unit/page/Font.test.mjs and Graphics2D.test.mjs and the fidelity cases of tests/unit/support/stub-fidelity-cases.cjs (needs 'document'): `window.getComputedStyle(element)` and the `style`
 //                   of an element (a span, or a canvas of the 'canvas' stub). The style takes the font shorthand and fontStyle, fontWeight, fontSize, fontFamily, color and display; the forms of the
@@ -47,7 +51,7 @@
 //                   saves and restores its state (the matrix and the properties), keeps the properties as the browser does (font, fillStyle, strokeStyle, lineWidth, lineDashOffset, lineJoin, lineCap, miterLimit,
 //                   globalAlpha, imageSmoothingEnabled: an invalid value is ignored; a colour is kept as written, where the browser writes "#rrggbb"), and measures text (`measureText`: a width of 0.6 of the size per
 //                   character and a font ascent and descent of 0.9 and 0.2 of the size, rounded up: the browser's depend on its fonts, only their relations are the same). The 2D context's `canvas` is its canvas
-//   'blob'          tests/unit/page/LocalURLContent.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: `Blob`, `URL.createObjectURL` and `atob`, which are Node's own
+//   'blob'          tests/unit/page/LocalURLContent.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: `Blob`, `URL.createObjectURL`, `atob` and `btoa` (TextureManager.test.mjs), which are Node's own
 //                   (a Blob is cloneable and has size, type and arrayBuffer() as the browser's; Node's object URLs read `blob:nodedata:<uuid>` where Chromium's read
 //                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsDataURL(blob)` sets `result` to
 //                   `data:<the blob's type, application/octet-stream when it has none>;base64,<bytes>` and calls `onload` after the blob is read, asynchronously, as the browser does)
@@ -192,7 +196,11 @@ function asyncRequestClass(context) {
 
     send(body) {
       this.body = body;
-      xhr.pending.push(this);
+      if (this.async === false) {
+        this.deliverSynchronously();
+      } else {
+        xhr.pending.push(this);
+      }
     }
 
     abort() {
@@ -219,11 +227,31 @@ function asyncRequestClass(context) {
       this.status = bytes === undefined ? 404 : 200;
       this.setState(2);
       this.setState(3);
-      this.response = toPage(body);
+      this.setBody(body);
       // Chromium reports the whole body of a file in a last progress event before readystatechange 4, and none for the body of a 404 (measured by the fidelity case)
       if (bytes !== undefined) {
         this.fire('progress', { lengthComputable: true, loaded: body.length, total: body.length });
       }
+      this.setState(4);
+      this.fire('load');
+      this.fire('loadend');
+    }
+
+    // The body as the response type asks: the text (UTF-8, as the browser decodes a body) for no type or "text", the ArrayBuffer otherwise
+    setBody(body) {
+      if (this.responseTypeValue === '' || this.responseTypeValue === 'text') {
+        this.response = body.toString('utf8');
+        this.responseText = this.response;
+      } else {
+        this.response = toPage(body);
+      }
+    }
+
+    // A synchronous request is answered inside send(): the browser fires readystatechange 4, load and loadend, and none of the other events (measured by the fidelity case)
+    deliverSynchronously() {
+      const bytes = xhr.files.get(this.url);
+      this.status = bytes === undefined ? 404 : 200;
+      this.setBody(bytes === undefined ? Buffer.from('Not Found') : bytes);
       this.setState(4);
       this.fire('load');
       this.fire('loadend');
@@ -639,15 +667,31 @@ function canvasStubs(context) {
       return url;
     }
   }
+  // The images the stub's Image loads besides those of toDataURL: a data URL whose bytes are a PNG (the size is the IHDR's: the stub does not decode the pixels, so a truncated PNG
+  // that the browser refuses loads here), and the URLs a test puts in `context.imageFiles` (URL to { width, height }, as the files a server would serve)
+  context.imageFiles = new Map();
+  const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  const decodePng = (url) => {
+    const match = /^data:[^,;]*;base64,(.*)$/.exec(url);
+    const data = match === null ? Buffer.alloc(0) : Buffer.from(match[1], 'base64');
+    return data.length >= 24 && PNG_SIGNATURE.every((byte, i) => data[i] === byte) ? { width: data.readUInt32BE(16), height: data.readUInt32BE(20) } : undefined;
+  };
+  // The list of available images of the HTML Standard: an image whose URL was loaded before has its size at once when its src is set (its load event still comes later)
+  const available = new Map();
   class StubImage {
     constructor() {
       this.width = 0;
       this.height = 0;
+      this.crossOrigin = null;
       this.listeners = {};
     }
 
     addEventListener(type, listener) {
       (this.listeners[type] ??= []).push(listener);
+    }
+
+    removeEventListener(type, listener) {
+      this.listeners[type] = (this.listeners[type] ?? []).filter((registered) => registered !== listener);
     }
 
     get src() {
@@ -656,14 +700,20 @@ function canvasStubs(context) {
 
     set src(url) {
       this.srcValue = url;
+      if (available.has(url)) {
+        this.width = available.get(url).width;
+        this.height = available.get(url).height;
+      }
       queueMicrotask(() => {
-        this.decoded = decoded.get(url);
+        this.decoded = decoded.get(url) ?? context.imageFiles.get(url) ?? decodePng(url);
         if (this.decoded !== undefined) {
           this.width = this.decoded.width;
           this.height = this.decoded.height;
+          available.set(url, { width: this.width, height: this.height });
         }
-        for (const listener of this.listeners[this.decoded === undefined ? 'error' : 'load'] ?? []) {
-          listener({ type: this.decoded === undefined ? 'error' : 'load', target: this });
+        const type = this.decoded === undefined ? 'error' : 'load';
+        for (const listener of [...(this.listeners[type] ?? [])]) {
+          listener({ type, target: this });
         }
       });
     }
@@ -677,6 +727,7 @@ function blobStubs(context) {
   context.Blob = Blob;
   context.URL = URL;
   context.atob = atob;
+  context.btoa = btoa;
   context.FileReader = class FileReader {
     readAsDataURL(blob) {
       blob.arrayBuffer().then((bytes) => {

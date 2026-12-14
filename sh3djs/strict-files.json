@@ -239,5 +239,6 @@
   "sh3djs/src/recorder/SimpleURLContent.ts",
   "sh3djs/src/recorder/URLContent.ts",
   "sh3djs/src/recorder/ZIPTools.ts",
-  "sh3djs/src/view/ResourceAction.ts"
+  "sh3djs/src/view/ResourceAction.ts",
+  "sh3djs/src/view/TextureManager.ts"
 ]

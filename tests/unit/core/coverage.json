@@ -3602,8 +3602,8 @@
       "total": 220
     },
     "branches": {
-      "covered": 90,
-      "total": 90
+      "covered": 91,
+      "total": 91
     },
     "functions": {
       "covered": 10,
@@ -3734,8 +3734,8 @@
       "total": 55
     },
     "branches": {
-      "covered": 12,
-      "total": 12
+      "covered": 13,
+      "total": 13
     },
     "functions": {
       "covered": 4,
@@ -7892,8 +7892,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 85,
-      "total": 85
+      "covered": 86,
+      "total": 86
     },
     "functions": {
       "covered": 14,
@@ -7931,6 +7931,39 @@
     "functions": {
       "covered": 7,
       "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/TextureManager.ts": {
+    "lines": {
+      "covered": 334,
+      "total": 334
+    },
+    "branches": {
+      "covered": 72,
+      "total": 72
+    },
+    "functions": {
+      "covered": 21,
+      "total": 21
     },
     "setAside": {
       "branches": {

@@ -14,6 +14,9 @@ for (const fidelityCase of CASES) {
     for (const [path, text] of Object.entries(fidelityCase.serve)) {
       page.xhr.files.set(`${ORIGIN}${path}`, Buffer.from(text));
     }
+    for (const [path, size] of Object.entries(fidelityCase.images ?? {})) {
+      page.imageFiles.set(`${ORIGIN}${path}`, size);
+    }
     for (const [path, answer] of Object.entries(fidelityCase.answers ?? {})) {
       page.xhr.answers.set(`${ORIGIN}${path}`, answer);
     }
