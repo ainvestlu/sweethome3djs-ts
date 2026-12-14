@@ -191,6 +191,9 @@
     "src/core/viewcontroller/PlanController.ts",
     "src/ShapeTools.ts",
     "src/LengthUnit.ts",
-    "src/ContentDigestManager.ts"
+    "src/ContentDigestManager.ts",
+    "src/ResourceBundleTools.ts",
+    "src/DefaultTexturesCatalog.ts",
+    "src/DefaultFurnitureCatalog.ts"
   ]
 }

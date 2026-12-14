@@ -225,14 +225,14 @@ test('DefaultFurnitureCatalog reads an additional property type as Type.valueOf 
   // DFC:718-727: type = ObjectProperty.Type.valueOf(key.substring(colonIndex + 1)), an IllegalArgumentException ignored (type
   // null), then new ObjectProperty(propertyName, type). Type.valueOf takes the name of a constant only (OP:130, java.lang.Enum.valueOf;
   // printed by OpenJDK 21: tests/unit/core/Enum.test.mjs)
-  const catalogPage = loadCore({ application: ['DefaultFurnitureCatalog.js'] });
+  const catalogPage = loadCore({ application: [] });
   const catalog = new catalogPage.DefaultFurnitureCatalog(pageArray(catalogPage, []), 'test://furniture/');
   const resource = pageArray(catalogPage, [{
     'id#1': 'p', 'cost#1:PRICE': '10', 'size#1:LENGTH': '1', 'zero#1:0': 'a', 'nine#1:9': 'b', 'lower#1:price': 'c',
     'method#1:toString': 'd', 'ctor#1:constructor': 'e', 'empty#1:': 'f', 'none#1': 'g',
   }]);
-  const properties = catalog.getCatalogAdditionalProperties(resource)['1'];
-  const types = Object.fromEntries(Object.keys(properties).map((key) => [properties[key].getName(), properties[key].getType()]));
+  const properties = catalog.getCatalogAdditionalProperties(resource).get(1);
+  const types = Object.fromEntries(Array.from(properties.values()).map((property) => [property.getName(), property.getType()]));
   assert.deepEqual(types, {
     cost: Type.PRICE, size: Type.LENGTH, zero: null, nine: null, lower: null, method: null, ctor: null, empty: null, none: null,
   });

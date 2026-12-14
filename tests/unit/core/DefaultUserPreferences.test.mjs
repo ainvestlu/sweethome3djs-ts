@@ -16,7 +16,7 @@ import { loadCore, plain } from '../support/core.mjs';
 
 const RESOURCES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs', 'resources');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(RESOURCES, name), 'utf8'));
-const APPLICATION = ['UserPreferences.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js'];
+const APPLICATION = ['UserPreferences.js'];
 const STUBS = ['XMLHttpRequest', 'localStorage', 'setTimeout'];
 
 /** A page of the harness with the stubs, and a recorder of the property changes of `preferences`. */

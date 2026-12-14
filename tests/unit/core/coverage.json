@@ -32,6 +32,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/DefaultFurnitureCatalog.ts": {
+    "lines": {
+      "covered": 842,
+      "total": 842
+    },
+    "branches": {
+      "covered": 157,
+      "total": 158
+    },
+    "functions": {
+      "covered": 25,
+      "total": 25
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/DefaultTexturesCatalog.ts": {
+    "lines": {
+      "covered": 206,
+      "total": 206
+    },
+    "branches": {
+      "covered": 40,
+      "total": 41
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/LengthUnit.ts": {
     "lines": {
       "covered": 897,
@@ -58,6 +124,39 @@
     "emitted": {
       "superReturn": 12,
       "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ResourceBundleTools.ts": {
+    "lines": {
+      "covered": 114,
+      "total": 114
+    },
+    "branches": {
+      "covered": 29,
+      "total": 29
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     },
     "leftovers": {
       "dispatchChain": 0,
