@@ -2,8 +2,8 @@
 // URLContent.js:<line>), played on the harness's asynchronous XMLHttpRequest, document and navigator stubs (tests/unit/support/browser-stubs.mjs; their fidelity to Chromium is checked by
 // tests/e2e/stub-fidelity.spec.ts), and for the image signatures the formats' own (GIF89a/GIF87a, BM, FF D8 FF, the PNG signature and its IHDR colour type at byte 25) with the length
 // limits of the base (URLContent.js:974-1106).
-// Ours, not the base's, asserted below with the base's behaviour cited: ruling P3b-T2-3 (an observer with no zipError no longer makes the request's callback throw a TypeError: the error is not
-// reported, as the base already did for an URL that cannot be made, URLContent.js:937-941; the 8 callers of the page all give a zipError). The synchronous path (carry item 90) is
+// Defect 644 (P3b-T8): an observer with no zipError no longer makes the request's callback throw a TypeError: the error is not reported, as the base already did
+// for an URL that cannot be made (URLContent.js:937-941); ruling P3b-T2-3 narrowed. The synchronous path (carry item 90) is
 // the page's: a document cannot set the responseType of a synchronous request, so the request fails before send and the error goes to zipError (the fidelity case of
 // stub-fidelity-cases.cjs measures the browser's answer); the base's list bookkeeping for a synchronous request that completes (URLContent.js:904-933) can only be reached in a worker.
 import test from 'node:test';
@@ -198,11 +198,20 @@ test('an exception of the request itself (open refuses) is reported to zipError 
   assert.deepEqual(events, [['error', 'open refused']]);
 });
 
-test('ours (ruling P3b-T2-3): an observer with no zipError is not told of a failure, where the base threw a TypeError from the callback; an observer is required', () => {
+test('defect 644 (P3b-T8): an observer with no zipError is not told of a failure of any kind, where the base threw a TypeError (URLContent.js:913, :920, :935); an observer is required', () => {
+  // an answer that is no archive (URLContent.js:911-913), an answer of 404 (:917-920) and a request that cannot be opened (:934-936): the base called zipObserver.zipError unguarded
+  // in each (measured on 9114070: "TypeError: zipObserver.zipError is not a function" for all three)
   const page = newPage();
   const ready = [];
-  page.ZIPTools.getZIP('http://zip.test/missing.zip', { zipReady: (zip) => ready.push(zip) });
+  const observer = { zipReady: (zip) => ready.push(zip) };
+  const notZip = 'http://zip.test/notzip.zip';
+  page.xhr.files.set(notZip, Buffer.from('this is not a zip archive at all'));
+  page.ZIPTools.getZIP(notZip, observer);
+  page.ZIPTools.getZIP('http://zip.test/missing.zip', observer);
   assert.doesNotThrow(() => page.xhr.flush());
+  assert.deepEqual(ready, []);
+  page.XMLHttpRequest = class { open() { throw pageError(page, 'open refused'); } };
+  assert.doesNotThrow(() => page.ZIPTools.getZIP('http://zip.test/other.zip', observer));
   assert.deepEqual(ready, []);
   // the observer of a cache hit is called at once: zipReady is the one a caller must have
   assert.throws(() => page.ZIPTools.getZIP(ZIP_URL, true), (ex) => ex instanceof vm.runInContext('TypeError', page) && ex.message === 'getZIP needs an observer');

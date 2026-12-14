@@ -33,9 +33,16 @@ test('the fixture of OpenJDK 21 holds 8 sequences of actions and 11 key constant
   assert.equal(ROWS.K.length, 11);
 });
 
-test('the key constants are the strings of javax.swing.Action', () => {
+// Three of the eleven constants of javax.swing.Action have no use in the page and are not kept (P3b-H, ruling P3b-T8-4): nothing reads them, in sh3djs/src, dev/ or the tests.
+const UNUSED_KEYS = ['ACTION_COMMAND_KEY', 'DISPLAYED_MNEMONIC_INDEX_KEY', 'LARGE_ICON_KEY'];
+
+test('the key constants are the strings of javax.swing.Action, but for the three nothing uses (ruling P3b-T8-4)', () => {
   for (const [name, value] of ROWS.K) {
-    assert.equal(AbstractAction[name], value, name);
+    if (UNUSED_KEYS.includes(name)) {
+      assert.equal(name in AbstractAction, false, name);
+    } else {
+      assert.equal(AbstractAction[name], value, name);
+    }
   }
 });
 

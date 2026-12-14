@@ -71,15 +71,6 @@ class AbstractAction {
     public static readonly SMALL_ICON: string = "SmallIcon";
 
     /**
-     * The key used to determine the command <code>String</code> for the
-     * <code>ActionEvent</code> that will be created when an
-     * <code>Action</code> is going to be notified as the result of
-     * residing in a <code>Keymap</code> associated with a
-     * <code>JComponent</code>.
-     */
-    public static readonly ACTION_COMMAND_KEY: string = "ActionCommandKey";
-
-    /**
      * The key used for storing a <code>KeyStroke</code> to be used as the
      * accelerator for the action.
      */
@@ -111,26 +102,6 @@ class AbstractAction {
      * <b>and</b> the <code>Action</code> will <b>both</b> be updated.
      */
     public static readonly SELECTED_KEY: string = "SwingSelectedKey";
-
-    /**
-     * The key used for storing an <code>Integer</code> that corresponds
-     * to the index in the text (identified by the <code>NAME</code>
-     * property) that the decoration for a mnemonic should be rendered at.  If
-     * the value of this property is greater than or equal to the length of
-     * the text, it will treated as -1.
-     */
-    public static readonly DISPLAYED_MNEMONIC_INDEX_KEY: string = "SwingDisplayedMnemonicIndexKey";
-
-    /**
-     * The key used for storing an <code>Icon</code>.  This is typically
-     * used by buttons, such as <code>JButton</code> and
-     * <code>JToggleButton</code>.
-     * <p>If the same <code>Action</code> is used with menus and buttons you'll
-     * typically specify both a <code>SMALL_ICON</code> and a
-     * <code>LARGE_ICON_KEY</code>.  The menu will use the
-     * <code>SMALL_ICON</code> and the button the <code>LARGE_ICON_KEY</code>.
-     */
-    public static readonly LARGE_ICON_KEY: string = "SwingLargeIconKey";
 
     private enabled: boolean = true;
 

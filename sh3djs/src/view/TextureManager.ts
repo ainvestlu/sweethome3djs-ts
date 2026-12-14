@@ -156,13 +156,12 @@ class TextureManager {
                             }
                         },
                         progression: (part: string, info: string, percentage: number): void => {
+                            // the list exists: load() reports its progress before it tells textureLoaded or textureError, which delete it
                             const observers = this.loadingTextureObservers[contentUrl];
-                            if (observers) {
-                                for (let i = 0; i < observers.length; i++) {
-                                    const observer = observers[i];
-                                    if (observer.progression !== undefined) {
-                                        observer.progression(part, info, percentage);
-                                    }
+                            for (let i = 0; i < observers.length; i++) {
+                                const observer = observers[i];
+                                if (observer.progression !== undefined) {
+                                    observer.progression(part, info, percentage);
                                 }
                             }
                         }
