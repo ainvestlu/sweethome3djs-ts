@@ -377,6 +377,8 @@ calls are still checked against the TS); the viewer-only rules of the adapter ar
 (Java 3D, the browser) are compared by name only; the geometry and stroke classes (`Area`, `GeomPath2D`, `BasicStroke`, ports of `java.awt.geom` and `java.awt.BasicStroke`) are plain globals in the core (`lib/geom/`, `lib/stroke/`) but outside the Java
 signature inventory (the geom classes are checked against OpenJDK 21's output, the stroke against the old script's, ruling L2-C; docs/TESTING.md, "Libraries").
 
+Two tables in `bin/lib/java-signatures.mjs` map a Java name to ours (P2-T6-2). `TS_NAMES` is the library classes (`java.awt.geom.Path2D` is `GeomPath2D`, `sun.awt.geom.Curve` is `AreaCurve`, `java.math.BigDecimal` is `BigDecimal`); the audit reads it for the Java superclass a TS class is expected to extend, for a TS parameter type compared with a Java argument and for an `instanceof` against a Java type. `FOREIGN_SUPERCLASSES` names the bridges of `core.js` (`IllegalArgumentException`, `EventObject`), and `typeOf` maps `java.lang.Throwable` and `Exception` to `Error`; renaming a bridge means those two, not `TS_NAMES`.
+
 ## Refactored overload families
 
 Stage 2 of a class (`docs/TESTING.md`, "Refactoring a class: the three stages") replaces JSweet's dispatchers by plain
